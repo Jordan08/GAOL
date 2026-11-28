@@ -93,7 +93,11 @@ runs:
       shell: bash -e {0}
       run: |
         set -e
-        version=$(cat VERSION.txt)
+        # As the builds read it, and release.yml: without the byte order mark of
+        # UTF-8 and the six blanks of ASCII (GAOL v5: a VERSION.txt saved by an
+        # editor of Windows, which the three builds take, had the archives
+        # reported missing)
+        version=$(LC_ALL=C sed "1s/^$(printf '\357\273\277')//" VERSION.txt | tr -d ' \t\r\n\v\f')
         git archive --prefix="gaol-$version/" HEAD | tar -t | grep -v '/$' | sort > git.list
         for a in "build-autotools/gaol-$version.tar.gz" "build-cmake/gaol-$version.tar.gz" "build-meson/meson-dist/gaol-$version.tar.gz"; do
           test -f "$a" || { echo "$a: missing"; exit 1; }
