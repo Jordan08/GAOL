@@ -230,7 +230,7 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     the invalid-operation exception enabled.
   - **The hexadecimal output is an interval literal.** Written with
     `interval_format::hexa` and read again, an interval now gives the same
-    bounds bit for bit (a point interval of zero apart, below), which is the
+    bounds bit for bit (a zero bound apart, below), which is the
     recovery requirement of IEEE 1788-2015 (13.4). GAOL wrote the sixteen
     hexadecimal digits of each double
     (`[3fb999999999999a, ...]`), which is no interval literal at all and which
@@ -245,7 +245,12 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     (`[0x1p+2]`), and a point interval of zero `[0x0p+0]` whatever the signs of
     its bounds (`interval::zero()` is `[-0, +0]` with the SSE2 and the NEON
     intervals, `[+0, +0]` with the FPU ones): `[-0, +0]`, `[+0, +0]` and
-    `[-0, -0]` are all the set {0}, and the text is read back as that set.
+    `[-0, -0]` are all the set {0}, and the text is read back as that set. A
+    zero bound of any other interval is written `0x0p+0` whatever its sign too,
+    the zero of 13.4.1: `[-0, 1]` is `[0x0p+0, 0x1p+0]`, and `sqr([-1, 2])`
+    `[0x0p+0, 0x1p+2]` on every build (they were `[-0x0p+0, 0x1p+0]` and, with
+    the SSE2 and the NEON intervals, `[-0x0p+0, 0x1p+2]` up to 5.0.2). The bound
+    written `0x0p+0` is read back as +0: the same set.
   - **The reader of strings takes the new names.** `gaol::textToInterval("...")`
     reads `exp2`, `log2`, `cbrt`, `sign` and `trunc` besides the functions
     GAOL already had. In the expressions of `gaol/parser/gaol_expression.h`,
@@ -514,7 +519,11 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   that would overflow is replaced by what the operation gives, the infinity or
   the largest double, without being computed; the roots of an argument above
   2^1000 are proved on the argument and the root scaled by powers of 2; `sin()`
-  and `cos()` compare the half of the width with π. `log([0, 1])` and
+  and `cos()` compare the half of the width with π; the step of Newton's method
+  toward the root of `pow_rel()` and `gaol_ieee1788::powRev1()` is left out
+  where it would overflow, for a root just above the largest double (up to 5.0.2
+  `pow_rel([2^-1022, 0.5], [-0.998046875], [1, 10])`, one of whose roots is
+  2^1024, raised the exception). `log([0, 1])` and
   `[1e308] * 10`, whose bounds are infinite, still raise them. A probe of 131
   functions and forms on operands next to the limits of the format found 34 that
   raised them for a finite result; none does with the SSE2 intervals, the FPU
@@ -670,9 +679,14 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     using GAOL where the compiler accepts it (GCC 13 and later on x86, from
     11.4 and 12.4 in the series 11 and 12, and Clang 20 and later; the builds
     test it by linking),
-    which keeps `crtfastmath.o` out of the program. The check of the operations
-    is the only defence against a plug-in, and on the other compilers; on POWER,
-    s390x, RISC-V and MIPS neither defence exists.
+    which keeps `crtfastmath.o` out of the program. `gaol::gaol` gives it to GCC
+    where GAOL is built for x86 only: GCC has the option for x86 alone, whereas
+    Clang 20 and 21 take it whatever the processor, and `gaol::gaol` of a GAOL
+    built by Clang 21 for 64-bit ARM stopped the link of every program built by
+    GCC 13 or a later one (up to 5.0.2; `gaol.pc`, written for the compiler that
+    built GAOL, still gives the option to every program). The check of the
+    operations is the only defence against a plug-in, and on the other
+    compilers; on POWER, s390x, RISC-V and MIPS neither defence exists.
   - **Cost.** `x * y`, `sqrt` and `pow(x, 3)` take 0.6 to 0.7 ns more than with
     the direction alone (Intel Xeon Cascade Lake, Clang 18: 4.0 ns rather than
     3.4, 11.0 rather than 10.3, 13.7 rather than 13.0), the cost of the second
@@ -1015,12 +1029,12 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   in its length: a number of 20000 characters took over 2 s to read under a
   locale writing a decimal comma, and takes about 0.02 s, as under the C locale.
   `exact_string()` and the format `hexa` write the bounds from the bits of the
-  doubles, in the form glibc's `%a` has, with a point whatever the locale and
-  the same text whatever the C library. The formats `width` and `center` of
-  `operator<<` keep the decimal point and the grouping of the digits of the
-  locale of the stream, as for a double; the digits that the format `agreeing`
-  shares have the decimal point of the locale of the program, and the format
-  `bounds` that of the C locale (see below).
+  doubles, in the form glibc's `%a` has (a zero without its sign), with a point
+  whatever the locale and the same text whatever the C library. The formats
+  `width` and `center` of `operator<<` keep the decimal point and the grouping
+  of the digits of the locale of the stream, as for a double; the digits that
+  the format `agreeing` shares have the decimal point of the locale of the
+  program, and the format `bounds` that of the C locale (see below).
   `tests/numbers.cpp` reads and writes under such a locale where one is
   installed.
 - **Reading a number raises no overflow or underflow exception** (see [The
@@ -1418,6 +1432,10 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     the cube root (that of CORE-MATH) do not use these proofs.
   - **`nth_root_rel()`** takes the roots of `nth_root()`: it took the same
     powers, and kept a value within 23 doubles, now 2.
+  - **Tests.** `tests/arithmetic.cpp` requires the roots of order 2 to 7 of
+    10 000 random doubles, and those of order 3, 4 and 17 of 9 extreme ones, to
+    be within 2 doubles of the tightest bounds (16 and 512 for the random ones
+    up to 5.0.2).
   - **Time.** A point interval takes 152 ns rather than 130, its only root
     being looked for once; an interval 194 ns rather than 136 (Intel i7-1185G7,
     GCC 9.4).
@@ -1464,7 +1482,8 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     2^-49·max(1, |x|)·(1 + tan²) for `tan()`, and checks 649 intervals for
     each function: a few doubles around the doubles nearest to kπ/2, k up to
     2^55, widths about π and 2π from one extremum to the next, and consecutive
-    doubles up to the largest.
+    doubles up to the largest. The bounds −1 and 1 have to be exact, one double
+    beyond them passing up to 5.0.2.
 - **`tan()` is finite over an interval of doubles of width π̲, the double below
   π, that holds no pole.** No double is a pole of the tangent: `[-M_PI_2,
   M_PI_2]`, whose bounds are 6.1e-17 inside the poles −π/2 and π/2, holds
@@ -2718,7 +2737,13 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   would have been left out of the archive. The archive of CMake no longer
   carries a `compile_commands.json` of the source tree, which a tool or an
   editor wrote there, as `make dist` (which lists its files) and `meson dist`
-  (which archives the commit) do not.
+  (which archives the commit) do not. Nor does it carry the lock files of
+  `gcore` (`.github/corelocks/`), the `*.loTAGS` of libtool, a
+  `manual_gaolv5.dvi`, a file `x/y/build` nor a directory `x/y.libs/`, which the
+  `.gitignore` files of the repository ignore and which went into it up to
+  5.0.2 where the tree had them: the continuous integration writes a file for
+  each pattern of these files in the tree before it makes that archive, and
+  checks that the archive leaves it out.
 - **The licences are installed**: the three builds install `COPYING.LIB`, the
   GNU LGPL v2 of GAOL, and `3rd/math-core/LICENSE`, the MIT licence of the
   functions of CORE-MATH that `libgaol` holds, as `LICENSE.CORE-MATH`, in
@@ -2853,10 +2878,15 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     -pedantic` for `g++` alone to the optimizations of `--enable-optimize`,
     and GAOL did not compile with it: `gaol/parser/gaol_expression.h` wrote on
     `std::cout` in `GAOL_DEBUG(level, command)` (now `GAOL_DEBUG_VERBOSE`)
-    without including `<iostream>` (`tests/debugging.cpp`). meson's option
-    `enable-optimize` is gone: its build type gives the optimizations and the
-    debugging, as CMake's. So is the `--enable-optimize` of configure, which
-    gave `-O3` (`-O` with `--disable-optimize`): the Release build does. The
+    without including `<iostream>` (`tests/debugging.cpp`). CMake takes the
+    build type whatever its case, as it does to choose the flags:
+    `-DCMAKE_BUILD_TYPE=debug` is the Debug build, with `GAOL_DEBUGGING` and
+    without the target `perf` (up to 5.0.2 it had `-g` and no `NDEBUG`, but not
+    `GAOL_DEBUGGING`), and `release` with `GAOL_COVERAGE` warns as `Release`
+    does. meson's option `enable-optimize` is gone: its build type gives the
+    optimizations and the debugging, as CMake's. So is the `--enable-optimize`
+    of configure, which gave `-O3` (`-O` with `--disable-optimize`): the Release
+    build does. The
     `enable-debug` of meson is a setting of the developers now (see below).
   - **GAOL as a subproject of meson.** GAOL can be a subproject of a meson
     project (`dependency('gaol', fallback: ['gaol', 'gaol_dep'])`, see [Using
