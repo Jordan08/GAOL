@@ -1,8 +1,8 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 28 novembre
-2026 (le commit `348cda4` de `dev`, la fusion de #421, la dernière de VC, dont
-les registres sont à faire par leur session ; avant, `76ccb63`, la fusion de
+2026 (le commit `348cda4` de `dev`, la fusion de #421, après celles de #416 à
+#420 : la tâche VC ; avant, `76ccb63`, la fusion de
 #415, hors des points, après celle de #414, la tâche VG, et `a47a146`, la fusion
 de #411, après celles de #408 à #410 : la tâche VB ; avant, le commit `f684b1a`,
 la fusion de #413, après celle de #412 : la tâche VA ; avant, la version 5.0.2,
@@ -23,9 +23,9 @@ l'ancien `TODO.md` et dans `TODO_mistral.md`, avec les réponses du mainteneur
 des 22 et 23 octobre. #49 et #142 sont fermées le 24 octobre, `TODO_mistral.md`
 est supprimé. Le reste du travail est dans deux autres registres :
 
-- `TODO.md` (issue #179) : ce qu'il reste à faire (les tâches VC à VF et VH à
-  VL ; PJ, la version, est faite le 18 novembre, VA le 27, VB le 28, et VG est
-  close le 28) ;
+- `TODO.md` (issue #179) : ce qu'il reste à faire (les tâches VD à VF et VH à
+  VL ; PJ, la version, est faite le 18 novembre, VA le 27, VB et VC le 28, et VG
+  est close le 28) ;
 - `TODO_AFTER.md` (issue #178) : ce qui est reporté, après la version, jusqu'à
   une décision ou jusqu'à du matériel.
 
@@ -57,7 +57,7 @@ est supprimé. Le reste du travail est dans deux autres registres :
 - Le classement par rang et par tiers (A à I) de l'ancien #142 n'existe plus :
   un « rang N » cité dans un texte d'avant le 24 octobre désigne cet ancien
   classement. Ce qui reste à faire est classé en tâches dans
-  `TODO.md` (VC à VF et VH à VL au 28 novembre).
+  `TODO.md` (VD à VF et VH à VL au 28 novembre).
 - Ce qui sert encore des rapports des agents est dans `todo-notes/synthese.md`,
   retiré du dépôt par #387 (`git show 5d07c3a2:todo-notes/synthese.md`), leurs
   originaux au commit `16a2f60` (`todo-notes/`, ceux du 30 septembre dans
@@ -71,6 +71,14 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 28 novembre 2026
 
+- **La tâche VC est faite** (3.68) : #416 (VC.1 : les racines n-ièmes au hasard
+  à 2 doubles des bornes), #417 (VC.2 : les bornes exactes de `elementary`),
+  #418 (VC.3 : les commentaires sur `GAOL_SOFT_FMA`), #419 (VC.4 : les
+  sous-normaux des tirages au hasard), #420 (VC.5 : `TEST_PEQ` retiré) et #421
+  (VC.6 : l'expression vide), fusionnées par le mainteneur le 28 novembre de 20
+  h 33 à 20 h 40 UTC (`e8c09eb`, `6ffcdb4`, `dbb0f85`, `ed93f5b`, `b0e4238` et
+  `348cda4`) ; la pull request de synthèse est à faire, comme celles de VA et de
+  VB ; aucune pull request n'est ouverte.
 - **La tâche VB est faite** (3.67) : #408 (VB.1 : `gaol::gaol` ne donne
   `-mno-daz-ftz` à GCC 13 et plus que pour x86), #409 (VB.2 :
   `-DCMAKE_BUILD_TYPE=debug` est le build Debug), #410 (VB.3 : l'archive de
@@ -78,9 +86,7 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   système hors de `gaol_core`, le chemin AVX-512 sans FMA dans la CI),
   fusionnées par le mainteneur le 28 novembre de 20 h 21 à 20 h 26 UTC
   (`ff35393`, `4a2c8fb`, `c9e8c19` et `a47a146`) ; la pull request de synthèse
-  est à faire, comme celle de VA. #416 à #421 (VC) sont fusionnées de 20 h 33 à
-  20 h 40 UTC, leurs registres à faire par leur session ; aucune pull request
-  n'est ouverte.
+  est à faire, comme celle de VA.
 - **La tâche VG est close** (3.66) : #414, fusionnée par le mainteneur le 28
   novembre à 20 h 31 UTC (`4864869`), retirait les crédits du CMake d'IBEX ; son
   dernier commit, du mainteneur (`89988a01`, « relecture et corrections »), les
@@ -121,7 +127,8 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   celui de `dev`).
 - **`dev`**, la base du développement depuis le 13 novembre (3.38), est au
   commit `348cda4` (la fusion de #421 le 28 novembre à 20 h 40 UTC, la dernière
-  de celles de #416 à #421, VC), après `d993213` (les registres de VG),
+  de celles de #416 à #421, VC, 3.68), suivi des registres de VB (`f235ce9`),
+  après `d993213` (les registres de VG),
   `76ccb63` (la fusion de #415 à 20 h 32 UTC, hors des points), `4864869` (la
   fusion de #414 à 20 h 31 UTC, VG, 3.66) et celles de #408 à #411 (VB, 3.67),
   de 20 h 21 à 20 h 26 UTC (`a47a146`). Avant, il était au commit `f684b1a` (la
@@ -241,8 +248,8 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `configure-clean`, le 17 pour `dev` : 3.50 ; `MATH-CORE` est supprimée :
   3.32). Au 28 novembre, #414 et #415 (VG et l'index du manuel, 2.3 et 3.66) et
   #408 à #411 (VB, 2.3 et 3.67) sont fusionnées, comme, le 27 novembre, #412 et
-  #413 (VA, 2.3 et 3.65), et #416 à #421 (VC, une autre session) le 28 : aucune
-  n'est ouverte ; avant, aucune n'était ouverte : #373
+  #413 (VA, 2.3 et 3.65), et #416 à #421 (VC, 2.3 et 3.68) le 28 : aucune n'est
+  ouverte ; avant, aucune n'était ouverte : #373
   (hors des points : le diagnostic du contrôle de `pow(x, [2])` de
   `tests/arithmetic.cpp`) est dans
   `dev` par le commit de fusion `cc81735`, que GitHub a fait le 15 novembre à 22
@@ -339,8 +346,8 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   est dans `dev` : 2.4) sont fermées sans fusion, et, du 30 et du 31 octobre,
   #240, #241, #243, #244, #246, #247, #251 à #261, #277 et #278, puis #286, le «
   Revert » de #285 fermé onze secondes après son ouverture (2.4). Les tâches PA,
-  PB, PC, PD, PE, PF, PG, PH, PI, PL, PP, PS, PU, PV, PW, PX, PY, PZ, VA et VB
-  sont faites, VG est close (3.66)
+  PB, PC, PD, PE, PF, PG, PH, PI, PL, PP, PS, PU, PV, PW, PX, PY, PZ, VA, VB et
+  VC sont faites, VG est close (3.66)
   (PE : #200 et #204 pour le 95, #201 pour le 92, #205 pour le 3, #202 pour le
   4, #204 pour le 5, #203 pour le 6 ; PF : #206 pour le reste du 108, #209 pour
   le 109, #210 et #215 pour écrire seulement si ça change, #208 pour
@@ -397,13 +404,14 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   des 19 et 20 novembre), puis l'étiquette `v5.0.0` et sa Release (3.36, 3.56,
   3.57, 3.60 et 3.61) ; VA, les deux défauts du code de la relecture des 19 et
   20 novembre : #412 et #413 (2.3, 3.65 et 4) ; VB, le build CMake : #408 à
-  #411 (2.3, 3.67 et 4) ; VG, close le 28 novembre, #414
+  #411 (2.3, 3.67 et 4) ; VC, les tests qui protégeaient moins que ce qu'ils
+  disaient : #416 à #421 (2.3, 3.68 et 4) ; VG, close le 28 novembre, #414
   (3.66). Restent les signalements de PH
   (dans leurs issues et
   `TODO_AFTER.md` 2.6, 3.48 et 3.49 ; ses textes de GAOL sont faits par #382),
   l'annonce à Frédéric Goualard, la licence des cas d'IBEX et de Codac et le
-  ménage de la fin (`TODO_AFTER.md` 1.6 à 1.8), et les tâches VC à VF et VH à
-  VL de `TODO.md` : VC à VF, VH et VI, les constats de la relecture des 19 et 20
+  ménage de la fin (`TODO_AFTER.md` 1.6 à 1.8), et les tâches VD à VF et VH à
+  VL de `TODO.md` : VD à VF, VH et VI, les constats de la relecture des 19 et 20
   novembre que #399 ne corrige pas (3.61), VJ, les restes de l'issue #400
   (3.62), et VK et VL (3.65). Le 8 novembre, `TODO_fin.md` (la relecture du 4
   novembre) est réparti dans les trois registres et supprimé (3.25).
@@ -5350,6 +5358,89 @@ tournait au moment des registres.
   le mainteneur le 28 novembre à 20 h 26 UTC (`a47a146`, tête `36b5a1d`), la CI
   de sa tête au vert (six workflows, 82 contrôles).
 
+- #416 (VC.1, R66 ; `todo-vc1-nth-root-limit`, vers `dev`, 3.68) : les racines
+  n-ièmes des doubles tirés au hasard par `tests/arithmetic.cpp` étaient
+  acceptées à 16 doubles des bornes les plus fines (exposants de -30 à 30) puis
+  à 512 (tous les doubles), un reste de la fusion de #21 : le paramètre
+  `nth_root_limit` cachait la constante, 2. Il est retiré : la limite est 2
+  partout, comme le dit `doc/accuracy.md` ; la distance mesurée avec les sources
+  de `dev` est d'au plus 1 (n de 4 à 7) et de 0 (n = 2 et 3). Mutant : la borne
+  haute de `root_up()` montée de 3 doubles pour un x sur 8 et n ≥ 4 ; `dev` : 0
+  échec sur 7 765 384 contrôles, la branche : 4 908. `doc/tests.md`. Fusionnée
+  par le mainteneur le 28 novembre à 20 h 33 UTC (`e8c09eb`, tête `2d5579d`), la
+  CI de sa tête au vert (cinq workflows, 60 contrôles).
+
+- #417 (VC.2, R67 ; `todo-vc2-trig-exact-bounds`, vers `dev`, 3.68) :
+  `tests/elementary.cpp` acceptait 1 + 2^-52 à la place de 1 pour sin et cos aux
+  extrema, alors que `doc/tests.md` dit -1 et 1 exacts. Une borne exacte de
+  l'enveloppe doit être celle du résultat dans `trigonometric_intervals()` (les
+  1 947 intervalles voisins des extrema et des pôles) ; dans
+  `at_known_intervals()`, une borne entière de la table aussi (13 contrôles) ;
+  dans `at_intervals()`, la borne basse 1 de cosh sur les intervalles qui
+  contiennent 0 (2 contrôles, `[-1, 0]` et `[0, 2^-1074]`). Trois mutants, `dev`
+  puis la branche : les extrema de sin à 1 double au-delà de ±1, sans bornage, 0
+  puis 264 échecs ; la borne basse de cosh sous 1 sur les intervalles non
+  réduits à un point qui contiennent 0, 0 puis 3 ; la borne haute 2^-1074 de
+  `log([l, 1])`, 1 puis 3. `doc/tests.md`. Fusionnée par le mainteneur le 28
+  novembre à 20 h 36 UTC (`6ffcdb4`, tête `57abf62`), la CI de sa tête au vert
+  (cinq workflows, 60 contrôles).
+
+- #418 (VC.3, R20 ; `todo-vc3-soft-fma-comments`, vers `dev`, 3.68) : des
+  commentaires seulement. `gaol/gaol_config.h`,
+  `gaol/math/gaol_core_math_port.h`, `tests/core_math.cpp` et `doc/tests.md` ne
+  disent plus qu'un test compare la condition de `GAOL_SOFT_FMA` à celle de
+  l'en-tête de portage : `tests/core_math.cpp` la compare à sa propre copie, à
+  changer avec l'en-tête. R20 disait aussi qu'une dérive de la clause
+  `GAOL_FMA_FORCE_SOFTWARE` passe inaperçue : c'est faux dans un job,
+  `check-no-fma-call.sh` tournant aussi dans `fma-software` (`linux.yml`).
+  Essayé avec Clang 18, `-DGAOL_FMA=OFF -DGAOL_FMA_SOFTWARE=ON` (la ligne «
+  clang, without FMA ») : sans la clause, 38 objets de CORE-MATH appellent
+  `fma()` et le script échoue ; avec elle, il passe. Fusionnée par le mainteneur
+  le 28 novembre à 20 h 37 UTC (`dbb0f85`, tête `f8ed1a1`), la CI de sa tête au
+  vert (six workflows, 82 contrôles).
+
+- #419 (VC.4, R68 ; `todo-vc4-compoundm1-subnormals`, vers `dev`, 3.68) :
+  `Random::operator()` de `tests/gaol_tests.h` débordait dans le bit de signe
+  sous l'exposant -1023, et `rnd(-1074, 1023)` de `compoundm1` ne tirait presque
+  jamais de sous-normal. `Random` arrête le programme hors de -1023 à 1023, et
+  `Random::subnormal()` tire des sous-normaux de 1 à 52 bits. La garde a trouvé
+  le même défaut dans `tests/reverse.cpp` (les boîtes d'`atan2_rel`), le
+  relecteur dans `random_double()` de `tests/core_math.cpp` (le cas « subnormal
+  range » des 200 000 triplets de `gaol_fma()` tirait des doubles vers -1e300) ;
+  `random_double()` tire aussi le signe avant la mantisse, en deux instructions.
+  Mutants : `norm64()` décalée d'un bit de trop pour les sous-normaux de 13 à 40
+  bits, `dev` 0 échec sur 248 951 contrôles, la branche 102 ;
+  `gaol_fma_directed()` hors de la direction vers le haut, `c` un binade trop
+  haut quand il est sous-normal de 33 à 35 bits, `dev` 0 échec sur 6 260 701
+  contrôles, la branche 5 742 (des triplets essayés seulement là où
+  l'instruction FMA est sûre). `doc/tests.md`. Fusionnée par le mainteneur le 28
+  novembre à 20 h 38 UTC (`ed93f5b`, tête `e572fe2`), la CI de sa tête au vert
+  (cinq workflows, 60 contrôles).
+
+- #420 (VC.5, R69 ; `todo-vc5-test-peq`, vers `dev`, 3.68) : `TEST_PEQ` (« non
+  disjoint ») est retiré, avec `TEST_PEQ4`. Les quatre puissances paires
+  négatives d'intervalles qui contiennent 0 de `tests/non_arithmetic.cpp`
+  (`pow([-3, 2], -4)`...), que `[0, +oo]` passait, sont des `TEST_HULL` que
+  `tests/hull_values.py` calcule, et les constantes de `tests/misc.cpp` des
+  contrôles exacts. Mutants : la borne basse 0 de `gaol_pown()` pour ces
+  puissances, `non_arithmetic` de `dev` 0 échec, de la branche 4 (`arithmetic`
+  de `dev` le voyait, 7 450 échecs) ; la borne basse 3,14159 de
+  `interval::pi()`, `misc` de `dev` 0, de la branche 1. `doc/tests.md`. Laissé :
+  `TEST_EQ4` (`TODO.md` VF.9, à décider). Fusionnée par le mainteneur le 28
+  novembre à 20 h 39 UTC (`b0e4238`, tête `42b824a`), la CI de sa tête au vert
+  (cinq workflows, 60 contrôles).
+
+- #421 (VC.6, R71 ; `todo-vc6-empty-expression-printed`, vers `dev`, 3.68) : «
+  built expression: the empty one is printed » de `tests/expressions.cpp`
+  appelait `check(..., true)` ; le texte doit être `:null:`. Mutant :
+  `null_node::display()` n'écrit rien, 1 échec avec `dev` (un autre contrôle), 2
+  avec la branche. Fusionnée par le mainteneur le 28 novembre à 20 h 40 UTC
+  (`348cda4`, tête `e2edcdf`), la CI de sa tête à 59 contrôles au vert sur 60
+  (cinq workflows) : le job *MinGW-w64 14.2 and 15.2 Debug x64* échoue,
+  Chocolatey n'ayant pas pu télécharger MinGW 14.2.0 x86 (« exited 404 »),
+  configuration qui n'a donc ni construit ni testé ; les deux autres du job
+  passent.
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -9656,6 +9747,34 @@ remarques sont corrigées (dans la description de chacune). Deux changements de
     registres ont été récrites depuis.
 - **Fait** : #408 à #411, fusionnées le 28 novembre (2.3).
 
+### 3.68 Le 26 novembre : la tâche VC (#416 à #421)
+
+Le mainteneur demande « traite la tache VC » : #416 à #421, une pull request par
+point. Un sous-agent indépendant a relu les six branches le 26 novembre, sans
+rien compiler ; ses remarques sont corrigées, et dites dans la description de
+chacune. Ce qui a été changé ensuite n'a pas été relu : les corrections de ces
+remarques, les bornes entières et la borne 1 de cosh de #417, et
+`random_double()` de #419 ; les deux derniers sont éprouvés par des mutants.
+Celui de cosh a montré, avant l'ouverture de la pull request, que le contrôle
+ajouté à `at_intervals()` ne tournait jamais (la table a 0 parmi les arguments
+de cosh, le cas « even » n'est jamais pris) : il est hors du `switch`.
+
+- **Décidé** (ses réponses aux questions de la session, le 26 novembre) :
+  - VC.3 : « Corriger les commentaires », sans test de l'en-tête réel (le
+    relecteur de R20 proposait un fichier compilé comme CORE-MATH) ;
+  - six pull requests, une par point ;
+  - les deux tirages au hasard trouvés en chemin, `tests/reverse.cpp` et
+    `random_double()` de `tests/core_math.cpp`, restent dans #419 (« Les deux
+    dans VC.4 ») ;
+  - les autres bornes exactes de la table de `elementary` (0 d'exp et de log, 0
+    et 2 de sqrt, 1 de cosh), hors de R67, sont exigées dans #417 (« Les exiger
+    dans VC.2 ») ;
+  - l'ordre des deux appels de `gen()` dans `random_double()` est corrigé dans
+    #419 (« Corriger dans VC.4 »).
+- **Fait** : #416 à #421, fusionnées le 28 novembre (2.3).
+- **À décider** : `TEST_EQ4` (`TODO.md` VF.9), la question ouverte de #420, sans
+  réponse.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -9881,6 +10000,15 @@ dite ici ou dans la section 5.
   par #411 ; décidé pendant le travail : voir 3.67. Ce qu'elles laissent à
   `doc/differences.md`, au `ChangeLog` et au PDF du manuel est pour la pull
   request de synthèse (`TODO.md`, « Les tâches restantes »).
+- [x] **VC** (les tests qui protégeaient moins que ce qu'ils disaient : six
+  constats de la relecture des 19 et 20 novembre) : une pull request par point,
+  fusionnées le 28 novembre : VC.1 (R66, les racines n-ièmes au hasard) par
+  #416, VC.2 (R67, les bornes exactes de `elementary`) par #417, VC.3 (R20, les
+  commentaires sur `GAOL_SOFT_FMA`) par #418, VC.4 (R68, les sous-normaux des
+  tirages) par #419, VC.5 (R69, `TEST_PEQ`) par #420 et VC.6 (R71, l'expression
+  vide) par #421 ; décidé pendant le travail : voir 3.68. Ce qu'elles laissent à
+  `doc/differences.md` et au `ChangeLog` est pour la pull request de synthèse
+  (`TODO.md`, « Les tâches restantes ») ; le manuel ne change pas.
 
 ### Trouvé par la relecture de `configure-clean` du 14 octobre (62dad3a) : ce qui est fait
 
@@ -12533,6 +12661,22 @@ leurs registres n'étaient pas faits :
 - Pas fait : la pull request de synthèse de VB (`doc/differences.md`, le
   `ChangeLog`, le PDF du manuel), ni celle de VA.
 
+### 7.73 Le 28 novembre (la tâche VC : les registres)
+
+- Directement sur `dev`, après les registres de VB (`f235ce9`), depuis un clone
+  du scratchpad : `TODO.md` (l'en-tête, les tâches restantes, VC retirée, VF.9,
+  R66, R67, R20, R68, R69 et R71 retirés de l'annexe 1), ce fichier (l'en-tête,
+  1, 2.3, 3.68, 4, 7.73 et 8.1), `process.md` (l'en-tête et §12) et l'issue
+  #179 ; `TODO_AFTER.md` ne change pas.
+- La CI de `dev` à `348cda4` attendait ses runners au moment des registres ;
+  celles des fusions de #416 à #420 sont annulées chacune par la suivante. Elle
+  dira ce que donne MinGW 14.2.0 x86, que la CI de #421 n'a pas lancé (2.3).
+- En local, l'arbre de `dev` après ces fusions (GCC 15.2, CMake SSE2, `-Wall
+  -Wextra -Wshadow=local -Werror`, exemples compris) : 75 tests sur 75, dont
+  `intervalf` et `interval2f` « Skipped » par construction, et
+  `hull_values.py --check` passe ; rien d'autre n'y a été relancé.
+- Pas fait : les pull requests de synthèse de VA, de VB et de VC.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -12862,6 +13006,12 @@ leurs registres n'étaient pas faits :
   novembre) et dans GAOL_V8 (`git branch -d`, leurs pointes étant dans `dev`).
   L'image Docker des essais de #408 (`gaol-vb1-cross`, Debian forky, Clang 21 et
   GCC 16 pour aarch64) est supprimée.
+
+- [x] Celles de #416 à #421 (`todo-vc1-nth-root-limit`,
+  `todo-vc2-trig-exact-bounds`, `todo-vc3-soft-fma-comments`,
+  `todo-vc4-compoundm1-subnormals`, `todo-vc5-test-peq` et
+  `todo-vc6-empty-expression-printed`), sur GitHub (supprimées à la fusion le 28
+  novembre) ; celles de GAOL_V8 n'y étaient déjà plus au moment des registres.
 
 ### 8.2 Les branches inachevées
 

@@ -1,11 +1,14 @@
 # À faire
 
 Ce qui reste à faire sur GAOL v5 au commit `348cda4` de `dev` (la fusion de
-#421 le 28 novembre à 20 h 40 UTC, la dernière de #416 à #421, VC, dont les
-registres sont à faire par leur session), après les registres de VG, `d993213`,
-`a47a146` (la fusion de #411 à 20 h 26 UTC, VB.4, après celles de #410 à 20 h
-25, `c9e8c19`, VB.3, de #409 à 20 h 23, `4a2c8fb`, VB.2, et de #408 à 20 h 21,
-`ff35393`, VB.1 : la tâche VB est faite), et avant au commit `76ccb63` (la
+#421 le 28 novembre à 20 h 40 UTC, VC.6, après celles de #420 à 20 h 39,
+`b0e4238`, VC.5, de #419 à 20 h 38, `ed93f5b`, VC.4, de #418 à 20 h 37,
+`dbb0f85`, VC.3, de #417 à 20 h 36, `6ffcdb4`, VC.2, et de #416 à 20 h 33,
+`e8c09eb`, VC.1 : la tâche VC est faite), suivi des registres de VB, `f235ce9`,
+après ceux de VG, `d993213`, et `a47a146` (la fusion de #411 à 20 h 26 UTC,
+VB.4, après celles de #410 à 20 h 25, `c9e8c19`, VB.3, de #409 à 20 h 23,
+`4a2c8fb`, VB.2, et de #408 à 20 h 21, `ff35393`, VB.1 : la tâche VB est faite),
+et avant au commit `76ccb63` (la
 fusion de #415 le 28 novembre à 20 h 32 UTC, hors des points : l'index du
 manuel, après celle de #414 à 20 h 31 UTC, `4864869`, VG : la tâche VG est
 close, les crédits du CMake d'IBEX restent), après les registres de VA,
@@ -109,13 +112,12 @@ des points, de #307 et de #306, hors des points, de #305, hors des points, de
 #302, la tâche PP, de #304 et de #303, les registres de la tâche PT, de #301, la
 tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #295, de #294, le manuel dans le style de la thèse, et de #292, de #293, #291,
-#290 et #289), il reste les tâches VC à VF et VH à VL (« Les tâches
+#290 et #289), il reste les tâches VD à VF et VH à VL (« Les tâches
 restantes », plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX, PY,
-PZ, VA et VB sont faites, PK et PM sont closes sans code, VG est close : voir
-`TODO_DONE.md`). Au 28 novembre, aucune pull request n'est ouverte : #416 à #421
-(VC) sont fusionnées de 20 h 33 à 20 h 40 UTC, leurs registres à faire par leur
-session : chaque session fait ceux de ses pull requests (*décidé le 26
-novembre*, `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
+PZ, VA, VB et VC sont faites, PK et PM sont closes sans code, VG est close :
+voir `TODO_DONE.md`). Au 28 novembre, aucune pull request n'est ouverte ; chaque
+session fait les registres de ses pull requests (*décidé le 26 novembre*,
+`TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
 à jour), ce qui est reporté dans `TODO_AFTER.md` (issue #178). Les anciennes
 issues #49 et #142 sont fermées, et `TODO_mistral.md` est supprimé, comme
@@ -350,7 +352,7 @@ runner ; leurs registres sont faits ici (`TODO_DONE.md` 2.3, 3.34, 3.35, 7.31 et
 - La procédure est dans `process.md` ; son §9 dit comment tenir ces trois
   registres à jour après une fusion.
 - Les annexes 1 et 2, à la fin, recopient la relecture des 19 et 20 novembre :
-  les constats qui restent (VC à VF), en entier, et ce que chaque relecteur a
+  les constats qui restent (VD à VF), en entier, et ce que chaque relecteur a
   lu (VH, VI). Rien d'autre n'en est gardé hors de ces registres.
 
 ## Les tâches restantes
@@ -361,16 +363,17 @@ corrections de la relecture complète par #399, puis l'étiquette `v5.0.0` :
 `TODO_DONE.md` 3.56, 3.57, 3.60 et 3.61). Le texte de son point 34 est dans
 `TODO_DONE.md` (section 5, point Y). La version 5.0.1 (l'issue #400, #401 et
 #402 : `TODO_DONE.md` 3.62) laisse la tâche VJ. Restent, pour `dev`, les tâches
-VC à VF, VH et VI de la relecture (VA est faite par #412 et #413 :
-`TODO_DONE.md` 3.65 ; VB par #408 à #411 : 3.67 ; VG est close : 3.66), la tâche
-VJ, et les tâches VK et VL, ajoutées le 26 novembre à la demande du mainteneur
-(deux estimations faites en lisant le code), que le mainteneur donne une à une :
-ne commence rien sans lui. Restent aussi les pull requests de synthèse de VA et
-de VB : `doc/differences.md`, le `ChangeLog` et le PDF du manuel, faits après
-chaque tâche (*décidé le 26 novembre*) ; la version qui portera VA.2, un
-changement du texte écrit (5.0.x ou 5.1.0), se décide à la version (*décidé le
-même jour*, `TODO_DONE.md` 3.65). Celle de VA prend aussi (*décidé le 28
-novembre*, 3.66) :
+VD à VF, VH et VI de la relecture (VA est faite par #412 et #413 :
+`TODO_DONE.md` 3.65 ; VB par #408 à #411 : 3.67 ; VC par #416 à #421 : 3.68 ; VG
+est close : 3.66), la tâche VJ, et les tâches VK et VL, ajoutées le 26 novembre
+à la demande du mainteneur (deux estimations faites en lisant le code), que le
+mainteneur donne une à une : ne commence rien sans lui. Restent aussi les pull
+requests de synthèse de VA, de VB et de VC : `doc/differences.md`, le
+`ChangeLog` et le PDF du manuel, faits après chaque tâche (*décidé le 26
+novembre*) ; celle de VC n'a que les puces des textes de #416, #417, #419 et
+#420, sans rien pour le manuel ; la version qui portera VA.2, un changement du
+texte écrit (5.0.x ou 5.1.0), se décide à la version (*décidé le même jour*,
+`TODO_DONE.md` 3.65). Celle de VA prend aussi (*décidé le 28 novembre*, 3.66) :
 
 - `manual/v5/chapters/contributors.tex` : la phrase de #414, « The first CMake
   build of GAOL v5 (September 2026) was written after the one of GAOL in IBEX,
@@ -386,10 +389,9 @@ novembre*, 3.66) :
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
-| VC | Les tests qui protègent moins que ce qu'ils disent | VC.1 à VC.6 | S |
 | VD | La CI | VD.1 à VD.8 | M |
 | VE | Les exemples | VE.1 à VE.3 | S |
-| VF | Les restes des corrections de la relecture | VF.1 à VF.8 | S |
+| VF | Les restes des corrections de la relecture | VF.1 à VF.9 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 | M |
 | VI | Ce que la relecture n'a pas lu | VI.1 à VI.3 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.2 à VJ.9 | à décider |
@@ -420,26 +422,6 @@ Ce qui vient après la version est dans `TODO_AFTER.md` (issue #178) : l'annonce
 à Frédéric Goualard, faute d'adresse (1.7, issue #389), la licence des cas
 d'IBEX et de Codac (1.8, #281), et le ménage de la fin, dont ces registres à
 vider (1.6).
-
-## VC. Les tests qui protègent moins que ce qu'ils disent [S]
-
-1. **Les racines n-ièmes des 60 000 doubles au hasard acceptées à 16 puis 512
-   doubles des bornes** (R66) : `tests/arithmetic.cpp`, lignes 2505 et 2506 ; la
-   limite de 2 de `doc/accuracy.md` ne vaut que pour les 27 points extrêmes, un
-   reste de la fusion de #21. Correction : passer `root_limit` (2).
-2. **`sin` et `cos` : les bornes -1 et 1 non exigées exactes** (R67) :
-   `tests/elementary.cpp`, ligne 208, et `at_known_intervals()`, lignes 430 à 435.
-3. **La concordance de `GAOL_SOFT_FMA` compare une copie de l'en-tête de
-   portage** (R20) : `tests/core_math.cpp`, lignes 66 à 98, recopie
-   `gaol/math/gaol_core_math_port.h` au lieu de l'inclure : elle ne peut pas
-   échouer.
-4. **`compoundm1` ne tire presque jamais de sous-normal** (R68) :
-   `tests/compoundm1.cpp`, ligne 613, `rnd(-1074, 1023)` sort de la plage de
-   `Random::operator()`.
-5. **`TEST_PEQ` reste dans `non_arithmetic.cpp` et `misc.cpp`** (R69), plus
-   faible que le `TEST_EQ` retiré par #379.
-6. **Un contrôle de `expressions.cpp` ne peut pas échouer** (R71) : ligne 1455,
-   « the empty one is printed ».
 
 ## VD. La CI [M]
 
@@ -514,6 +496,11 @@ vider (1.6).
    `LATEX_BUILT` (`manual/Makefile.am`) n'a pas `v5/*.lot` ; `.gitignore` et
    `CPACK_SOURCE_IGNORE_FILES` l'ont. Ajouter `v5/*.lot`, et `Makefile.in`
    régénéré.
+9. **`TEST_EQ4` reste défini dans `tests/unit_tests.h`** (à décider ; remarqué
+   par #420) sous `GAOL_FLOAT_INTERVALS` : une distance de Hausdorff de 1e-5
+   entre `interval2f`, que seules des lignes commentées de
+   `tests/interval2f.cpp` emploient. La retirer avec ces lignes, ou la laisser
+   aux intervalles de floats des développeurs.
 
 ## VH. Les 29 constats vus et non rapportés [M]
 
@@ -722,10 +709,11 @@ de la même façon. CORE-MATH est déjà en C. Deux pistes en restent :
 
 Les 22 constats de la relecture des 19 et 20 novembre que #399 ne corrige pas,
 et les deux qu'il ne corrige qu'en partie (R46, R102), tels que les relecteurs
-et leurs sceptiques les ont écrits ; les points VC à VF en sont le résumé (en
+et leurs sceptiques les ont écrits ; les points VD à VF en sont le résumé (en
 sont retirés R12 et R17, VA.1 et VA.2, corrigés par #412 et #413, le 27
-novembre, et R32, R34, R108 et R6, VB.1 à VB.4, corrigés par #408 à #411, le 28
-novembre : `git show cf27dff:TODO.md`). Le
+novembre, et, le 28, R32, R34, R108 et R6, VB.1 à VB.4, corrigés par #408 à
+#411, et R66, R67, R20, R68, R69 et R71, VC.1 à VC.6, corrigés par #416 à #421 :
+`git show cf27dff:TODO.md`). Le
 rapport, ses données et ses programmes de preuve étaient dans un dossier
 temporaire, hors du dépôt : ce qu'il faut pour faire ces points est ici. « R52 »
 est le numéro du constat dans la relecture, qui en a 130 ; les 106 autres sont
@@ -737,400 +725,6 @@ gravité peut différer de la sienne). « Vu en exécutant » est ce que la sess
 lancé elle-même le 20 novembre ; ailleurs, la preuve est une lecture du code, ou
 une commande à lancer. Dans les textes des relecteurs et des sceptiques, « SRC »
 est cet arbre relu.
-
-### R66 (VC.1). Les racines n-ièmes de 60 000 doubles tirés au hasard peuvent être à 16 puis 512 doubles des bornes les plus fines, et non à 2 comme le dit doc/accuracy.md
-
-`tests/arithmetic.cpp`, ligne 2505 de `e733f87` (la même après #399). Dimension :
-les tests. Gravité : majeur pour le relecteur, mineur pour les deux sceptiques.
-
-**Constat.** Ligne 2505 : `operations_on_doubles("exponents from -30 to 30",
-..., 16);` ; ligne 2506 : `operations_on_doubles("any doubles", ..., 512);`.
-Ligne 220 : `expect_root("nth_root([|a|],n) ...", nth_root(interval(m), n), m,
-n, nth_root_limit)`. La constante `const int root_limit = 2;` (ligne 71) ne sert
-qu'aux 27 points extrêmes de la ligne 2228. Historique : le commit 410fdc3b du
-18 septembre (« Require the n-th roots within 2 doubles of the tightest bounds
-rather than 16 and 512 ») avait retiré ce paramètre. Le commit f6e6a14b, fait le
-même jour sur une autre branche, l'avait gardé avec 16 et 512. La fusion
-6be00ea8 (PR #21) a réuni les deux : le paramètre `int root_limit` a caché la
-constante globale de valeur 2. Le commit 6685bfa4 (-Wshadow, 15 novembre) l'a
-renommé `nth_root_limit` sans changer 16 et 512. Le commentaire d'en-tête
-(lignes 64 à 67) décrit encore l'algorithme de GAOL 4 (« powers with a rounded
-exponent ... up to 8 doubles between 2^-30 and 2^30 and 234 over all the doubles
-»), que 410fdc3b avait remplacé. Or doc/accuracy.md:138, colonne des tests, dit :
-« within 2 doubles at the doubles they draw (1 found) ».
-
-**Conséquence.** Une régression de la recherche des racines
-(gaol/core/gaol_interval_pow.cpp, n de 4 à 7) qui éloigne les bornes jusqu'à 16
-doubles pour les x entre 2^-30 et 2^30, et jusqu'à 512 doubles ailleurs, passe
-les 60 000 vérifications aléatoires. Seuls les 9 x extrêmes (pour n = 3, 4 et 17)
-et les x en dessous de 2^-1020 gardent la limite de 2. Un mainteneur qui lit
-doc/accuracy.md croit cette précision protégée par le test, alors qu'elle ne
-l'est pas.
-
-**Correction proposée.** Supprimer le paramètre `nth_root_limit` et passer
-`root_limit` (2) à la ligne 220, ou bien passer 2 aux lignes 2505 et 2506.
-Remettre le commentaire des lignes 60 à 67 tel que 410fdc3b l'avait écrit
-(racines prouvées par des puissances entières, au plus 2 doubles).
-
-**Preuve.**
-
-```bash
-cmake --build <build> -j4 --target gaol_test_arithmetic && <build>/tests/gaol_test_arithmetic | command grep -a 'nth_root(\[|a|\],n)'  (le résumé donne « at most N doubles from the tightest bounds » ; vérifier que N <= 2 avant de resserrer)
-```
-
-**Sceptique 1 (confirmé, mineur).** J'ai vérifié chaque preuve dans SRC et dans
-l'historique de GAOL_V8. Le constat est exact.
-
-- **Le code de test.** Dans tests/arithmetic.cpp, la ligne 2505 passe 16 et la
-  ligne 2506 passe 512. Ces valeurs vont au paramètre `int nth_root_limit` de
-  `operations_on_doubles` (ligne 151), qui le transmet à `expect_root` ligne 220
-  pour n de 2 à 7. La constante `root_limit = 2` (ligne 71) ne sert qu'à la
-  ligne 2228 : 9 x et 3 valeurs de n, soit 27 points.
-- **Le commentaire d'en-tête.** Les lignes 64 à 67 décrivent encore les « powers
-  with a rounded exponent... 8 doubles... 234 », c'est-à-dire l'algorithme de
-  GAOL 4.
-- **L'historique.** 410fdc3b avait retiré le paramètre et ramené les appels à 2.
-  Le parent 398ddf98 de la fusion 6be00ea8 avait gardé `int root_limit` (avec
-  `tight_powers`). L'autre parent, 3f8654df, avait la constante à 2. Dans
-  6be00ea8, le paramètre de la fonction cache la constante. 6685bfa4 n'a fait
-  que le renommer en `nth_root_limit`.
-- **La documentation.** doc/accuracy.md:138 dit « within 2 doubles at the
-  doubles they draw » pour les tests. doc/tests.md:147-149 dit que les x sous
-  2^-1020 doivent être « as tight as those of the other x: within 2 doubles ».
-  Ces deux phrases sont fausses pour les 60 000 tirages aléatoires.
-- **Aucune autre garde.** Aucun autre test ne vérifie à 2 doubles les racines de
-  doubles tirés au hasard. non_arithmetic.cpp ne compte qu'une dizaine de
-  valeurs fixes.
-- **Pas déjà connu.** Rien sur ce point dans TODO*.md ni dans doc/*.md.
-
-**Gravité ramenée à mineur.** Aucun résultat n'est faux. `expect_root` vérifie
-toujours que le résultat encadre la racine, et l'algorithme prouve ses bornes
-par des puissances. Seule une perte de finesse, jusqu'à 16 ou 512 doubles,
-passerait inaperçue. Le défaut tient donc à un test trop large et à deux phrases
-de documentation inexactes.
-
-**À vérifier avant de resserrer à 2.** Il faut d'abord mesurer la distance
-réelle, avec la commande de `repro`.
-
-**Sceptique 2 (confirmé, mineur).** J'ai vérifié la preuve moi-même dans SRC. La
-ligne 220 passe le paramètre `nth_root_limit` à `expect_root`, et ce paramètre
-vaut 16 et 512 aux lignes 2505 et 2506. La constante `root_limit = 2` (ligne 71)
-ne sert qu'à la ligne 2228, celle des 10 x extrêmes. Le commentaire des lignes
-64 à 67 décrit encore les « powers with a rounded exponent » de GAOL 4. Le
-commit 410fdc3b avait bien retiré ce paramètre (« rather than 16 and 512 »), et
-dev (56201f11) a toujours 16 et 512 aux lignes 2505 et 2506.
-
-Aucun autre test ne rattrape ce manque. rounding_direction.cpp, core_math.cpp,
-ieee1788.cpp et test_ibex_codac.cpp ne testent nth_root que sur des cas fixes,
-jamais sur des doubles tirés au hasard avec une limite de 2. Rien n'en parle
-dans TODO_AFTER.md ni dans TODO_DONE.md. La colonne Tests de doc/accuracy.md:138
-(« within 2 doubles at the doubles they draw ») surestime donc ce que vérifie le
-test.
-
-Portée : la bibliothèque ne calcule rien de faux, et aucun utilisateur ne voit
-de résultat erroné. Le défaut ne touche que les mainteneurs : le test n'est plus
-assez strict, de sorte qu'une régression de la recherche des racines pour n de 4
-à 7 (n = 2 et n = 3 passent par sqrt et cbrt) passerait les 60 000 tirages tant
-qu'elle reste sous 16 ou 512 doubles. D'où mineur, et non majeur. Le correctif
-est facile (passer 2, puis remettre le commentaire de 410fdc3b), mais il reste à
-vérifier, en exécutant le test, que la limite de 2 tient sur toutes les
-plateformes de la CI.
-
-### R67 (VC.2). sin et cos : le test des 649 intervalles autour des extrema n'exige pas que les bornes -1 et 1 soient exactes, contrairement à ce que dit la doc
-
-`tests/elementary.cpp`, ligne 208 de `e733f87` (la même après #399). Dimension :
-les tests. Gravité : majeur pour le relecteur, mineur pour les deux sceptiques.
-
-**Constat.** Dans trigonometric_intervals() (lignes 198 à 210), le contrôle est
-`check_distance(name, std::max(doubles_between(r.left(), t.least_below),
-doubles_between(t.greatest_above, r.right())), 1, describe)`. Il n'a aucun cas à
-part pour une borne exacte (least_below == least_above), alors que
-pow_of_boxes() (lignes 184 à 187) double la distance quand la borne est 1. Dans
-elementary_values.h, 652 lignes de trig_intervals ont greatest_below ==
-greatest_above == 1, et 677 ont least_below == least_above == -1. Une borne
-supérieure égale à 1+2^-52 donne donc une distance de 1 <= 1 et passe. Il en va
-de même dans at_known_intervals() (lignes 430 à 435 : sin([1,2]), sin([4,5]),
-sin([0,7]), cos([3,4]), cos([-1,1]), cos([0,7])), qui passe par expect_close()
-avec une limite de 1. Ce que disent les textes : doc/tests.md:199-204, « over
-649 intervals next to their extrema and poles ... -1, 1 and [-oo, +oo] being
-exact » ; le commentaire de elementary.cpp:196, « -1 and 1 being exact » ;
-doc/accuracy.md:115, « −1 and 1 exactly where x holds a multiple of π ».
-
-**Conséquence.** Une borne de 1+2^-52 ou de -1-2^-52 pour sin ou cos sur un
-intervalle qui contient un extremum passe le test. C'est le cas en particulier
-aux grandes magnitudes (jusqu'à DBL_MAX), où le chemin des signes de la dérivée
-décide. Le bornage dans [-1, 1] (gaol/core/gaol_interval_trig.cpp, lignes 843 à 848)
-n'est jamais exécuté (coverage/README.md:123, lignes 844 et 847) : s'il était
-retiré, ou si l'affectation `v = 1.0;` de la ligne 835 changeait, rien ne le
-verrait au-delà des quelques cas de trigonometric.cpp (cos, magnitudes de 4.7e15
-au plus) et de test_ibex_codac.cpp:1231 (petites magnitudes).
-
-**Correction proposée.** Faire comme pow_of_boxes() : là où least_below ==
-least_above, exiger r.left() == least_below (par exemple en doublant la
-distance), et de même pour la borne supérieure. Pour at_known_intervals(), faire
-passer les cas de borne ±1 par la table exact[], ou appliquer la même règle.
-
-**Preuve.** Mutation : dans gaol/core/gaol_interval_trig.cpp, remplacer `v =
-1.0;` à la ligne 835 par `v = 0x1.0000000000001p+0;` et retirer le bornage des
-lignes 846 à 848, puis cmake --build <build> -j4 --target gaol_test_elementary
-&& <build>/tests/gaol_test_elementary : le test passe toujours.
-
-**Sceptique 1 (confirmé, mineur).** J'ai vérifié la preuve dans les fichiers et
-elle tient. Dans tests/elementary.cpp:207-209, trigonometric_intervals() appelle
-check_distance(max(doubles_between(r.left(), least_below),
-doubles_between(greatest_above, r.right())), 1) sans cas à part pour une borne
-exacte. pow_of_boxes() (184-187) et atan2 over boxes (336-339) doublent pourtant
-la distance dans ce cas. limit vaut 1 (ligne 43). J'ai recompté dans
-elementary_values.h : 652 lignes ont greatest_below == greatest_above == 1, et
-677 ont least_below == least_above == -1, sur 1947 lignes. Une borne de 1+2^-52
-donne donc doubles_between = 1 <= 1, et le test passe. at_known_intervals()
-passe par expect_close() avec la limite par défaut, 1 : le même trou existe pour
-sin([1,2]), cos([0,7]), etc. Le commentaire de la ligne 196 et
-doc/tests.md:202-203 (« -1, 1 and [-oo, +oo] being exact ») décrivent donc un
-test plus fort que le vrai. Les lignes 844 et 847 que coverage/README.md donne
-comme jamais exécutées sont bien les bornages u = -1.0 et v = 1.0. Je baisse la
-gravité à mineur. Le code actuel est juste : sin_hi et cos_hi arrondissent
-correctement vers le haut, donc jamais au-delà de 1. De plus, l'affectation `v =
-1.0;` de la ligne 835 est commune au chemin sûr et au chemin des signes, et à
-sin et cos. La mutation proposée serait vue par la suite complète :
-tests/trigonometric.cpp:43 et 48 (TEST_HULL_EXACT_HI de cos([10,14]) et
-cos([-102,-100]), borne 1 exacte) et le contrôle « within [-1, 1] » de
-test_ibex_codac.cpp:1231. Seul gaol_test_elementary, pris à part, la laisse
-passer. Il reste un écart entre le texte et le test, et un filet absent pour une
-erreur propre à sin ou aux grandes magnitudes. Correction simple : doubler la
-distance quand least_below == least_above ou greatest_below == greatest_above,
-comme à la ligne 336.
-
-**Sceptique 2 (confirmé, mineur).** J'ai vérifié la preuve moi-même dans SRC.
-Dans tests/elementary.cpp (trigonometric_intervals, lignes 205 à 208), la borne
-passe par check_distance(max(doubles_between...), 1), sans le cas à part qui
-double la distance dans pow_of_boxes (lignes 184 à 187). at_known_intervals
-passe sin([1,2]), sin([0,7]), cos([-1,1]) et les autres par expect_close, avec
-la limite par défaut, et non par la table exact[]. Une borne 1+2^-52 ou -1-2^-52
-passerait donc. Les textes promettent pourtant l'exactitude : le commentaire de
-la ligne 196 (« -1 and 1 being exact ») et doc/tests.md, lignes 206 à 208 (« -1,
-1 and [-oo, +oo] being exact »). Le constat n'est ni dans TODO_AFTER.md ni dans
-TODO_DONE.md.
-
-La gravité est surestimée. (1) Aucun utilisateur ne peut atteindre le défaut. La
-bibliothèque est juste : cos_or_sin affecte la constante littérale ±1.0 dans les
-branches extremum -1, 1 et 2 (lignes 826 à 840), puis la borne à [-1, 1] (lignes
-843 à 848). Les valeurs CORE-MATH arrondies vers le haut d'un sin ou cos
-inférieur à 1 ne dépassent pas 1. C'est un manque de mordant du test, et un
-texte qui en dit plus que le test. (2) La mutation proposée, `v = 1.0;` à la
-ligne 835, ne passe que gaol_test_elementary, pas la suite entière. La ligne 835
-est commune à sin et à cos, en branche extremum == 1 sûre ou non. Elle est donc
-vue par tests/trigonometric.cpp : TEST_HULL_EXACT_HI(cos([10,14])) et
-TEST_HULL_EXACT_HI(cos([-102,-100])), qui exigent right() == 1
-(unit_tests.h:88-90), ainsi que TEST_SEQ(cos([-10,10]), [-1,1]) et
-TEST_SEQ(cos([4.6e15,4.7e15]), [-1,1]). Les branches -1 et 2 sont vues par
-TEST_HULL_EXACT_LO(cos(pi)), cos([3,3.5]) et cos([14,16]). Ce qui reste vrai :
-l'exactitude de ±1 n'est jamais exigée pour sin, ni aux grandes magnitudes. Le
-chemin des signes de la dérivée n'est vérifié qu'à une borne près, sauf par les
-TEST_SEQ de cos.
-
-Correctif : appliquer la règle de pow_of_boxes dans trigonometric_intervals, et
-faire passer les cas ±1 de at_known_intervals par exact[], ou bien corriger le
-texte de doc/tests.md et du commentaire de la ligne 196.
-
-### R20 (VC.3). La « vérification de concordance » de GAOL_SOFT_FMA et du remplacement de __builtin_round()/__builtin_fma() est tautologique : tests/core_math.cpp n'inclut jamais gaol_core_math_port.h
-
-`gaol/gaol_config.h`, ligne 564 de `e733f87` (la même après #399). Dimension :
-la configuration. Gravité : mineur pour le relecteur, mineur pour le sceptique.
-
-**Constat.** gaol_config.h:564-567 affirme : « gaol/math/gaol_core_math_port.h
-makes the same test for the C sources of CORE-MATH […], and tests/core_math.cpp
-checks that the two agree. » (même affirmation dans
-gaol_core_math_port.h:210-212). Or tests/core_math.cpp:66-95 ne lit pas
-l'en-tête de portage : il en recopie les lignes à la main (« these tests do not
-[include it]: the same lines »), et c'est sa propre copie qu'il compare à
-GAOL_SOFT_FMA (l. 97 : `#if GAOL_TESTS_PORT_HAS_SOFT_FMA != GAOL_SOFT_FMA`). Les
-vérifications à l'exécution testent ensuite l'expansion des macros que le test a
-lui-même définies : builtin_fma_of_core_math() (l. 1180-1186) développe le
-`__builtin_fma` de la l. 92, et builtin_round_of_core_math() (l. 569-573)
-développe le `__builtin_round` de la l. 77, défini sous `#if
-GAOL_MINGW_OWN_MATH`, puis vérifie qu'il vaut gaol_round exactement quand
-GAOL_MINGW_OWN_MATH vaut 1. Cette dernière vérification ne peut pas échouer.
-Aucun fichier de tests/ ni de CMake n'inclut gaol_core_math_port.h (grep : seul
-l'`-include` des sources de CORE-MATH dans CMakeLists.txt:798-800 et
-gaol/meson.build:46).
-
-**Conséquence.** Si la condition de gaol_core_math_port.h:216-219 (celle que
-voient réellement les sources C de CORE-MATH) s'écarte de celle de
-gaol_config.h, aucun test ne le voit, alors que le commentaire dit le contraire.
-Le cas d'un remplacement oublié sur mingw-w64 ou Cygwin sans FMA reste couvert
-par .github/scripts/check-no-fma-call.sh dans les jobs de ces chaînes. En
-revanche, une dérive de la branche GAOL_FMA_FORCE_SOFTWARE, ou du remplacement
-de round(), passe inaperçue, et le mainteneur croit l'accord vérifié.
-
-**Correction proposée.** Faire lire l'en-tête réel par le test : un fichier de
-test compilé avec les mêmes options `-include gaol/math/gaol_core_math_port.h`
-que CORE-MATH (ou un .c ajouté à la cible de CORE-MATH) qui exporte la valeur et
-le texte développé de __builtin_fma/__builtin_round. Le comparer à GAOL_SOFT_FMA
-et GAOL_MINGW_OWN_MATH. Sinon, corriger les deux commentaires : le test vérifie
-sa propre copie, pas l'en-tête.
-
-**Preuve.** Dans une copie jetable : retirer de
-gaol/math/gaol_core_math_port.h:216-217 la clause
-`defined(GAOL_FMA_FORCE_SOFTWARE) && GAOL_FMA_FORCE_SOFTWARE && (...) ||`, puis
-`cmake -S . -B b -DWITH_TESTS=ON -DGAOL_FMA_SOFTWARE=ON && cmake --build b -j4
-&& ctest --test-dir b -R '^core_math$'` : l'#error de la l. 98 ne se déclenche
-pas et la vérification « __builtin_fma(): gaol_fma_upward() where GAOL_SOFT_FMA
-is 1 » passe, alors que CORE-MATH n'appelle plus gaol_fma_upward().
-
-**Sceptique (confirmé, mineur).** J'ai vérifié chaque preuve dans les fichiers,
-et toutes sont justes. gaol_config.h:564-567 et gaol_core_math_port.h:210-212
-affirment que tests/core_math.cpp « vérifie que les deux concordent ». Or
-tests/core_math.cpp:66-95 recopie à la main les lignes de l'en-tête de portage,
-et son commentaire le dit lui-même : « these tests do not [include it]: the same
-lines », « this one repeats ». L'#error de la l. 97-98 compare donc
-GAOL_SOFT_FMA à la copie du test (GAOL_TESTS_PORT_HAS_SOFT_FMA), pas à
-gaol_core_math_port.h:216-219.
-
-Les deux vérifications à l'exécution ne peuvent pas échouer :
-
-- builtin_fma_of_core_math() (l. 1180-1186) développe la macro définie l. 92,
-  sous la condition que l'#error vient d'aligner sur GAOL_SOFT_FMA.
-- builtin_round_of_core_math() (l. 569-573) développe le __builtin_round défini
-  l. 77, sous #if GAOL_MINGW_OWN_MATH, puis compare ce développement à ce même
-  GAOL_MINGW_OWN_MATH.
-
-Seules les cibles de CORE-MATH incluent l'en-tête réel : -include dans
-CMakeLists.txt, gaol/meson.build et 3rd/Makefile.am:59. Dans .github, seuls
-check-no-fma-call.sh et linux-gcc-9 le citent, et en commentaire seulement.
-check-no-fma-call.sh couvre bien un fma() de bibliothèque laissé dans les objets
-sur mingw-w64 et Cygwin, mais rien ne compare la branche GAOL_FMA_FORCE_SOFTWARE
-ni le remplacement de round() avec l'en-tête réel. TODO_AFTER.md et TODO_DONE.md
-n'en disent rien ; TODO_DONE.md:4838 décrit seulement GAOL_MINGW_OWN_MATH.
-
-Gravité : mineur, pas plus. Aujourd'hui les trois conditions sont identiques,
-caractère pour caractère, donc il n'y a pas de bogue actuel. Il y a un
-commentaire qui affirme plus que ce qui est vérifié, et un trou de couverture en
-cas de dérive future. Le correctif le plus simple est de réécrire les deux
-commentaires ; un test qui inclurait l'en-tête réel serait mieux.
-
-### R68 (VC.4). compoundm1 : rnd(-1074, 1023) sort de la plage que gère Random::operator() et ne tire presque jamais de sous-normal
-
-`tests/compoundm1.cpp`, ligne 613 de `e733f87` (la même après #399). Dimension :
-les tests. Gravité : mineur pour le relecteur, mineur pour le sceptique.
-
-**Constat.** `values.push_back(rnd(-1074, 1023) * ...)`. Or
-Random::operator()(emin, emax) (tests/gaol_tests.h, lignes 936 à 945 et 972 à 978)
-calcule `static_cast<std::uint64_t>(1023 + integer(emin, emax))` puis
-`(biased_exponent << 52)`, sans masque. Pour e < -1023, 1023 + e est négatif et
-l'exposant biaisé déborde. e = -1024 donne un infini ou un NaN, que la ligne 616
-saute (`!std::isfinite(v)`). e de -1074 à -1025 donne des nombres négatifs
-d'exposant 974 à 1023, le bit de signe forcé. Seul e = -1023 (une chance sur 2098)
-donne un sous-normal. Les autres appels du dépôt restent dans la plage
-(numbers.cpp:390 : positive(-1023, ...), où l'exposant biaisé vaut 0).
-
-**Conséquence.** norm64() n'est vérifiée sur des sous-normaux qu'aux 4 valeurs
-écrites (0x1p-1074, 0x1.fffffffffffffp-1023, 0x1.8p-1070, 7.0e-310), et non sur
-les tirages aléatoires que la plage -1074 annonce. De plus, environ 2,4 % des
-400 tirages ne sont pas ce qui était voulu.
-
-**Correction proposée.** Tirer les sous-normaux explicitement (rnd.any(), ou
-bien rnd(-1023, 1023) complété par des multiples de 2^-1074). Mieux encore,
-borner emin à -1023 dans Random::operator() et dans positive(), par une
-assertion ou un masque de 11 bits.
-
-**Sceptique (confirmé, mineur).** J'ai vérifié la preuve dans les fichiers.
-tests/compoundm1.cpp:613 appelle bien rnd(-1074, 1023). Dans tests/gaol_tests.h,
-operator()(emin, emax) calcule static_cast<uint64_t>(1023 + integer(emin,
-emax)), puis make() calcule (biased_exponent << 52) sans masque de 11 bits. Pour
-e = -1024, 1023 + e vaut -1, et les 12 bits du haut passent tous à 1 : le tirage
-donne -inf ou NaN, que la ligne 616 saute. Pour e de -1074 à -1025, les 12 bits
-du haut vont de 4045 à 4094 : le bit de signe passe à 1 et l'exposant biaisé va
-de 1997 à 2046, soit des exposants non biaisés de 974 à 1023, des nombres
-normaux très grands. Seul e = -1023 donne un exposant biaisé de 0, donc un
-sous-normal : une chance sur 2098 par tirage. 51 valeurs sur 2098 sortent de ce
-qui est voulu, soit 2,4 %, comme le dit le constat. Le signe forcé est ensuite
-remultiplié par un signe aléatoire, ce qui n'a pas d'effet. Les autres appels
-lus restent dans la plage : numbers.cpp:390 avec positive(-1023, ...),
-arithmetic.cpp:1872 et other_functions.cpp:1087/1105 avec -1022. Rien sur ce
-point dans TODO_AFTER.md, TODO_DONE.md ni TODO.md. L'appel vient du commit
-b347c9de. La gravité reste mineure : le test ne se trompe pas, puisque les
-tirages hors plage sont des doubles normaux valides ou sont sautés. Il couvre
-seulement moins que ce que la plage annonce : des sous-normaux, il ne vérifie
-guère que les valeurs écrites dans le code (0x1p-1074, 0x1.fffffffffffffp-1023,
-0x1.8p-1070, 7.0e-310).
-
-### R69 (VC.5). TEST_PEQ (« non disjoint ») est resté dans non_arithmetic.cpp et misc.cpp ; il est plus faible que le TEST_EQ retiré
-
-`tests/non_arithmetic.cpp`, ligne 62 de `e733f87` (la même après #399).
-Dimension : les tests. Gravité : mineur pour le relecteur, mineur pour le
-sceptique.
-
-**Constat.** `TEST_PEQ(pow(interval(-3,2),-4),interval(0.01234567901,
-GAOL_INFINITY));` (ligne 62), et de même aux lignes 64, 72 et 74 pour
-pow([-3,2],-2), pow([-2,3],-4) et pow([-2,3],-2). Ce sont les seuls contrôles de
-ces appels. La ligne 36 double un TEST_SEQ, et misc.cpp:899 et 905-907 font de
-même pour universe et pi, déjà vérifiés par constants.cpp. Dans
-unit_tests.h:146-148, TEST_PEQ vaut `!a.set_disjoint(b)` : [0, +oo], [1, 2] ou
-[-oo, +oo] passent. doc/tests.md:1912-1922 dit que le TEST_EQ de GAOL 4
-(distance de Hausdorff de 1e-8) laissait passer des enveloppes fausses, que « no
-test has it any more », et que non_arithmetic a des TEST_HULL calculés par
-hull_values.py. TEST_PEQ n'y est pas nommé.
-
-**Conséquence.** Une borne inférieure fausse de pown([-3,2],-4), par exemple 0
-au lieu de 1/81, ou une enveloppe qui n'atteint pas +oo passent ces contrôles.
-arithmetic.cpp couvre le même chemin pour n = -2 et n = -6 sur des intervalles
-aléatoires qui contiennent 0 ; le défaut est donc limité. Mais doc/tests.md
-laisse croire que ces suites n'ont plus de contrôle lâche.
-
-**Correction proposée.** Faire générer par hull_values.py des
-TEST_HULL_EXACT_HI(pow(interval(-3,2),-4), <double sous 1/81>, GAOL_INFINITY),
-et de même pour les trois autres appels. Retirer les TEST_PEQ redondants
-(non_arithmetic.cpp:36, misc.cpp:899 et 905-907), puis la macro elle-même.
-
-**Sceptique (confirmé, mineur).** J'ai vérifié chaque preuve dans les fichiers.
-tests/unit_tests.h:147-148 définit bien TEST_PEQ comme `!a.set_disjoint(b)`.
-Dans non_arithmetic.cpp, les lignes 62, 64, 72 et 74 sont les seuls contrôles de
-pow([-3,2],-4), pow([-3,2],-2), pow([-2,3],-4) et pow([-2,3],-2). Un résultat
-[0, +oo] ou [1, 2] passerait ces quatre contrôles. Le TEST_PEQ de la ligne 36
-est suivi d'un TEST_SEQ identique à la ligne 37. Les lignes 899 et 905-907 de
-misc.cpp sont redondantes : constants.cpp:32-34 contrôle déjà pi, two_pi et
-half_pi par TEST_HULL, et constants.cpp:39 contrôle universe par TEST_SEQ.
-doc/tests.md:1912-1917 dit que « no test has » plus le TEST_EQ de 1e-8 et que
-non_arithmetic a des TEST_HULL. La phrase est littéralement vraie, mais elle
-tait le contrôle encore plus lâche qu'est TEST_PEQ. Ni TODO_AFTER.md, ni
-TODO_DONE.md, ni doc/*.md ne nomme TEST_PEQ : le point n'a été ni accepté ni
-traité. La gravité reste mineure, car il s'agit d'une faiblesse de test et non
-d'un défaut de la bibliothèque, et arithmetic.cpp couvre en partie le même
-chemin. Je n'ai pas vérifié moi-même la couverture d'arithmetic.cpp.
-
-### R71 (VC.6). expressions.cpp : un contrôle nommé « the empty one is printed » ne peut pas échouer
-
-`tests/expressions.cpp`, ligne 1455 de `e733f87` (la même après #399). Dimension :
-les tests. Gravité : mineur pour le relecteur, mineur pour le sceptique.
-
-**Constat.** Lignes 1451 à 1455 : `expression empty; std::ostringstream o; o <<
-empty; check("built expression: the empty one is printed", true);`. Le texte
-écrit (`:null:`, null_node::display de gaol/parser/gaol_expression.cpp:523-526)
-n'est pas comparé. Seule la ligne 2436 compare `:null:`, pour une expression
-vide statique.
-
-**Conséquence.** Le nom du contrôle annonce une vérification qui n'a pas lieu :
-un affichage faux ou vide de l'expression vide construite passe. Seul un
-plantage ferait échouer le test. L'effet reste limité, puisque la ligne 2436
-couvre le même affichage.
-
-**Correction proposée.** `check("built expression: the empty one is printed",
-o.str() == ":null:", [&] { return o.str(); });`
-
-**Sceptique (confirmé, mineur).** J'ai vérifié la preuve dans SRC.
-tests/expressions.cpp:1452-1455 contient bien `expression empty;
-std::ostringstream o; o << empty; check("built expression: the empty one is
-printed", true);`. Le texte de o n'est jamais comparé, donc le contrôle ne peut
-échouer que par un plantage ou une exception. null_node::display, dans
-gaol/parser/gaol_expression.cpp:523-526, écrit bien ":null:". La seule autre
-comparaison à ":null:" est à la ligne 2436, et elle porte sur une expression
-vide statique (static_expression), pas sur celle construite à la ligne 1452. Les
-deux arrivent au même null_node (the_null_expr), donc l'affichage reste couvert
-et l'effet est faible. Aucune autre mention de ce contrôle dans les tests, et
-rien sur lui dans TODO_AFTER.md ni dans TODO_DONE.md. La gravité reste mineure :
-un test sans effet, sans défaut dans la bibliothèque. Le correctif proposé est
-juste : `check(..., o.str() == ":null:", [&] { return o.str(); });`.
 
 ### R52 (VD.1). Le chemin AVX-512 compilé par GCC ne tourne presque jamais en CI : la configuration « AVX-512 arithmetic » passe au vert avec un simple avertissement
 
