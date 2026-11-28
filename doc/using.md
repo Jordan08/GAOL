@@ -1398,8 +1398,9 @@ These operations
 set no rounding direction: the program keeps its own, in the default build
 as with `GAOL_PRESERVE_ROUNDING`, and the other operations — `%`, the
 elementary functions, the reading of a number, the integer powers beyond
-the range — leave it
-upward, as they always do. Their instructions raise no floating-point
+the range — set it upward, and leave it so in the default build, or set back
+the direction of the program with `GAOL_PRESERVE_ROUNDING`, as they always
+do. The instructions of the path raise no floating-point
 exception flag, the architecture requiring the exception suppression with
 the embedded rounding; the check of the modes below raises those of the
 other operations (see
