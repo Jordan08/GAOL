@@ -82,7 +82,7 @@ if [ "$total" != 0 ]; then
   if [ "$x86_32" = 1 ]; then
     echo "::notice::$total instructions on 256-bit or 512-bit registers in the objects of GCC for 32-bit Windows: GCC bug 54412 is not known there (GAOL v5), see the lines above"
   else
-    echo "::error::$total instructions on 256-bit or 512-bit registers in the objects of GCC for Windows: GCC bug 54412 (it spills them to a stack aligned on 16 bytes, the Windows x64 ABI, with aligned moves for 32), which -mfma -mprefer-vector-width=128 of GAOL_FMA (CMakeLists.txt) keeps out of the code"
+    echo "::error::$total instructions on 256-bit or 512-bit registers in the objects of GCC for Windows: GCC bug 54412 (it spills them to a stack aligned on 16 bytes, the Windows x64 ABI, with aligned moves for 32), which -mfma -mprefer-vector-width=128 of GAOL_FMA (CMakeLists.txt, meson.build) keeps out of the code"
     failed=1
   fi
 fi
@@ -108,7 +108,7 @@ for source in gaol_interval_core.cpp cos.c; do
     n=$(grep -c -E '[[:space:]]vfn?m(add|sub)[0-9]*[sp][sd][[:space:]]' "$work/dis")
     echo "$n fused multiply-add instructions: $object"
     if [ "$n" = 0 ]; then
-      echo "::error::no fused multiply-add instruction in $object: GAOL_FMA gave GCC for Windows no -mfma (CMakeLists.txt), so that CORE-MATH calls a software fma() and pow(x, 3), log and cos take 3 to 6 times as long"
+      echo "::error::no fused multiply-add instruction in $object: GAOL_FMA gave GCC for Windows no -mfma (CMakeLists.txt, meson.build), so that CORE-MATH calls a software fma() and pow(x, 3), log and cos take 3 to 6 times as long"
       failed=1
     fi
   done < "$work/fma-objects"

@@ -667,10 +667,11 @@ jobs:
   # CMake in windows.yml: GAOL_FMA gives it -mfma -mprefer-vector-width=128,
   # without which GAOL calls gaol_fma() rather than its fma(), which is not
   # correctly rounded. Cygwin is not mingw-w64 (__CYGWIN__, not __MINGW32__).
-  # With meson as with autotools, both options are looked for, and the objects
-  # are read for the 256-bit registers that the second keeps out of the code
-  # (check-gcc-windows-fma.sh); and the three builds have to give Cygwin the
-  # same configuration (GAOL v5: meson alone with -mfma passed, and no audit ran)
+  # Both options are looked for in the flags of autotools and of meson, and the
+  # objects of meson are read for the 256-bit registers that the second keeps out
+  # of the code (check-gcc-windows-fma.sh, as with CMake); and the three builds
+  # have to give Cygwin the same configuration (GAOL v5: a meson build with -mfma
+  # alone passed, and no audit ran)
   cygwin:
     name: ${{ matrix.cfg.desc }}
     runs-on: windows-2025

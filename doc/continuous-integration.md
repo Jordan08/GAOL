@@ -392,7 +392,7 @@ means such a configuration.
   job is a new action; a configuration longer than the others, or that has to
   start from a machine of its own (Cygwin), is a job of its own.
 - Four configurations of `build-systems.yml` are alone in their job, besides
-  the two of Cygwin. *Meson, Visual Studio 2026 x64* (`windows-2025-vs2026`)
+  the three of Cygwin. *Meson, Visual Studio 2026 x64* (`windows-2025-vs2026`)
   and *Meson, Visual Studio 2026 arm64* (`windows-11-vs2026-arm`), 2.4 minutes
   each, have no other of their image of runner in this workflow. They stay so:
   joining a group of `windows.yml` would put actions of another workflow in it
