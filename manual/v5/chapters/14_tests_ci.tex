@@ -1346,7 +1346,10 @@ is proposed, which halves the jobs of a pull request;\newinvfive{}
 \code{workflow\_dispatch} runs them on any branch. \file{performance.yml},
 \file{manual.yml} and \file{release.yml} are the exceptions: the first runs for
 the pull requests that change what it measures only (\pxref{sec:ci-speed}), the
-second for the pushes and pull requests that change \file{manual/} or itself,
+second for the pushes and pull requests that change \file{manual/}, itself, or
+a file that holds the rules of the target \code{pdf} outside \file{manual/}
+(\file{CMakeLists.txt}, \file{meson.build}, \file{meson\_options.txt},
+\file{configure.ac}, \file{configure} and \file{VERSION.txt}),
 the third for the tags that are pushed (it makes the GitHub Release of the
 version with its three packages) and for the pull requests that change it or
 the files of CPack (\file{CMakeLists.txt} and \file{cmake/}). The badges of \file{README.md} show
@@ -1597,7 +1600,8 @@ gives each test 300~s where \cmd{configure} finds \cmd{timeout}
 (\code{make check GAOL\_TEST\_TIMEOUT=900} gives a slower build more), and
 meson gives the examples 300~s too.\newinvfive{} The manual of GAOL v5 is
 built with the LaTeX of Ubuntu 24.04, by the autotools, the CMake and the
-meson builds, when \file{manual/} changes (\file{manual.yml}), and its PDF,
+meson builds, when \file{manual/} or a file that holds the rules of the target
+\code{pdf} changes (\file{manual.yml}), and its PDF,
 \file{manual/Manual\_GAOLv5.pdf}, is an artefact of the run; the manual of
 GAOL~4 is not built; the examples of this manual that show what they
 print are compiled by \file{manual/check\_examples.py} in the job Ubuntu

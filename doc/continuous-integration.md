@@ -24,9 +24,11 @@ is an exception: it runs for the pull requests into `dev` that change what it
 measures only (see
 [The speed of a pull request](#the-speed-of-a-pull-request)); so is
 `manual.yml`, which runs for the pushes and the pull requests that change
-`manual/` or itself; and so is `release.yml`, which runs for every tag of a commit of `master`: it builds
-the three packages of the version, tests them installed, and attaches them to
-the GitHub Release of the tag; a pull request that changes it or the files of
+`manual/`, itself, or a file that holds the rules of the target `pdf` outside
+`manual/` (`CMakeLists.txt`, `meson.build`, `meson_options.txt`, `configure.ac`,
+`configure` and `VERSION.txt`); and so is `release.yml`, which runs for every
+tag of a commit of `master`: it builds the three packages of the version, tests
+them installed, and attaches them to the GitHub Release of the tag; a pull request that changes it or the files of
 CPack builds them without a Release (see
 [doc/building.md](building.md#the-archive-of-the-sources-and-the-packages);
 GAOL v5). The badges of
@@ -331,9 +333,9 @@ to 297 s in 28 runs, and once more than 300.
 
 The manual of GAOL v5 (`manual/v5/manual_gaolv5.tex`) is built with the LaTeX of
 Ubuntu 24.04, by the autotools, the CMake and the meson builds, when `manual/`
-changes (`manual.yml`), each build writing `manual/Manual_GAOLv5.pdf` of the
-sources; the PDF is an artifact of the run. The manual of GAOL 4 is not built:
-its PDF, `manual/v4/Manual_GAOLv4.pdf`, was built once. The examples of the manual of GAOL v5 that show
+or a file that holds the rules of the target changes (`manual.yml`), each build
+writing `manual/Manual_GAOLv5.pdf` of the sources; the PDF is an artifact of the
+run. The manual of GAOL 4 is not built: its PDF, `manual/v4/Manual_GAOLv4.pdf`, was built once. The examples of the manual of GAOL v5 that show
 what they print are compiled in C++11 with the GAOL that the job Ubuntu 24.04
 x86_64 GCC of `linux.yml` installs, at each run, so that a change of the
 library that changes one of their outputs shows, and have to print what the
