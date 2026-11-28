@@ -1,12 +1,13 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 27 novembre
-2026 (le commit `f684b1a` de `dev`, la fusion de #413, après celle de #412 : la
-tâche VA ; avant, la version 5.0.2, publiée : le commit de fusion de #405 dans
-`master`, celui de l'étiquette `v5.0.2`, que #406 fait entrer dans `dev` ; le
-commit `eeb1f1c` de `dev`, la fusion de #404, après celle de #403, les
-registres de 5.0.1 ; avant, le commit de fusion de #402 dans `master`, celui de
-l'étiquette `v5.0.1`,
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 28 novembre
+2026 (le commit `76ccb63` de `dev`, la fusion de #415, hors des points, après
+celle de #414, la tâche VG ; avant, le commit `f684b1a`, la fusion de #413,
+après celle de #412 : la tâche VA ; avant, la version 5.0.2, publiée : le commit
+de fusion de #405 dans `master`, celui de l'étiquette `v5.0.2`, que #406 fait
+entrer dans `dev` ; le commit `eeb1f1c` de `dev`, la fusion de #404, après celle
+de #403, les registres de 5.0.1 ; avant, le commit de fusion de #402 dans
+`master`, celui de l'étiquette `v5.0.1`,
 après celui de #399, celui de l'étiquette `v5.0.0` ;
 `configure-clean`, qui était à `83e2f69`, la fusion de #321, est supprimée le 17
 novembre : voir la section 1). Ce fichier est dans `dev` et dans `master`
@@ -20,8 +21,9 @@ l'ancien `TODO.md` et dans `TODO_mistral.md`, avec les réponses du mainteneur
 des 22 et 23 octobre. #49 et #142 sont fermées le 24 octobre, `TODO_mistral.md`
 est supprimé. Le reste du travail est dans deux autres registres :
 
-- `TODO.md` (issue #179) : ce qu'il reste à faire (les tâches VB à VL ; PJ, la
-  version, est faite le 18 novembre, et VA le 27) ;
+- `TODO.md` (issue #179) : ce qu'il reste à faire (les tâches VB à VF et VH à
+  VL ; PJ, la version, est faite le 18 novembre, VA le 27, et VG est close le
+  28) ;
 - `TODO_AFTER.md` (issue #178) : ce qui est reporté, après la version, jusqu'à
   une décision ou jusqu'à du matériel.
 
@@ -53,27 +55,33 @@ est supprimé. Le reste du travail est dans deux autres registres :
 - Le classement par rang et par tiers (A à I) de l'ancien #142 n'existe plus :
   un « rang N » cité dans un texte d'avant le 24 octobre désigne cet ancien
   classement. Ce qui reste à faire est classé en tâches dans
-  `TODO.md` (VB à VL au 27 novembre).
+  `TODO.md` (VB à VF et VH à VL au 28 novembre).
 - Ce qui sert encore des rapports des agents est dans `todo-notes/synthese.md`,
   retiré du dépôt par #387 (`git show 5d07c3a2:todo-notes/synthese.md`), leurs
   originaux au commit `16a2f60` (`todo-notes/`, ceux du 30 septembre dans
   `todo-notes/2026-09-30/`) ; la procédure suivie pour chaque point est dans
   `process.md`.
 
-Sommaire : 1. L'état au 27 novembre ; 2. Les pull requests ; 3. Les décisions,
+Sommaire : 1. L'état au 28 novembre ; 2. Les pull requests ; 3. Les décisions,
 par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 27 novembre 2026
+## 1. L'état au 28 novembre 2026
 
+- **La tâche VG est close** (3.66) : #414, fusionnée par le mainteneur le 28
+  novembre à 20 h 31 UTC (`4864869`), retirait les crédits du CMake d'IBEX ; son
+  dernier commit, du mainteneur (`89988a01`, « relecture et corrections »), les
+  remet, et c'est sa décision : ils restent. #415 (hors des points : l'index du
+  manuel construit dans un répertoire neuf n'est plus en retard d'un passage)
+  est fusionnée à 20 h 32 UTC (`76ccb63`). Les registres de #408 à #411 (VB) et
+  de #416 à #421 (VC) sont à leurs sessions.
 - **La tâche VA est faite** (3.65) : #412 (VA.1 : `pow_rel()` et `powRev1()` ne
   lèvent plus `FE_OVERFLOW` pour un résultat fini ou vide) et #413 (VA.2 :
   `exact_string()` écrit une borne nulle `0x0p+0` quel que soit son signe),
   fusionnées par le mainteneur le 27 novembre à 6 h 45 et 7 h 08 UTC (`f89e6e1`
   et `f684b1a`) ; la pull request de synthèse (`doc/differences.md`, le
-  `ChangeLog`, le PDF du manuel) est à faire. D'autres sessions traitent VB, VC
-  et VG : #408 à #411, #414, #415 et #416 à #421 sont ouvertes.
+  `ChangeLog`, le PDF du manuel) est à faire.
 - **La version 5.0.2 est publiée.** #405 (`release-5.0.2`, de `dev` vers
   `master`, 2.3 et 3.64) : `dev` à `13f2705` avec `VERSION.txt` et `configure` à
   5.0.2, l'entrée du `ChangeLog`, le PDF du manuel refait et ces registres,
@@ -101,11 +109,14 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `c38417e`, y entre, 2 338 commits et 980 fichiers ; l'arbre de `master` est
   celui de `dev`).
 - **`dev`**, la base du développement depuis le 13 novembre (3.38), est au
-  commit `f684b1a` (la fusion de #413 le 27 novembre à 7 h 08 UTC, VA.2), après
-  `f89e6e1` (la fusion de #412 à 6 h 45 UTC, VA.1), `cf27dff` (les tâches VK et
-  VL de `TODO.md`, le 26 novembre, 3.65) et `e226d87` (les registres de #406).
-  Avant, il était au commit `bc25407` (la fusion de #406 le 24 novembre à 10 h
-  20 UTC : `master`,
+  commit `76ccb63` (la fusion de #415 le 28 novembre à 20 h 32 UTC, hors des
+  points), après `4864869` (la fusion de #414 à 20 h 31 UTC, VG, 3.66) et celles
+  de #408 à #411 (VB), de 20 h 21 à 20 h 26 UTC ; celles de #416 et suivantes
+  (VC) l'ont suivi. Avant, il était au commit `f684b1a` (la fusion de #413 le 27
+  novembre à 7 h 08 UTC, VA.2), après `f89e6e1` (la fusion de #412 à 6 h 45 UTC,
+  VA.1), `cf27dff` (les tâches VK et VL de `TODO.md`, le 26 novembre, 3.65) et
+  `e226d87` (les registres de #406). Avant, il était au commit `bc25407` (la
+  fusion de #406 le 24 novembre à 10 h 20 UTC : `master`,
   la version 5.0.2 publiée, et ses registres), après `13f2705` (les registres de
   #404, 7.67). Avant, il était au
   commit `eeb1f1c` (la fusion de #404 le 24 novembre à 7 h 48 UTC, hors des
@@ -216,9 +227,10 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   novembre à 9 h 42 UTC) n'a bougé qu'à la version, le 17 novembre à 22 h 20
   UTC, par #390 (point Y : `dev` → `master`, *décidé le 12 novembre* pour
   `configure-clean`, le 17 pour `dev` : 3.50 ; `MATH-CORE` est supprimée :
-  3.32). Au 27 novembre, les pull requests ouvertes sont celles d'autres
-  sessions (#408 à #411, #414 à #421 : VB, VC, VG et `build-pdf.sh`), et #412 et
-  #413 (VA) sont fusionnées (2.3 et 3.65) ; avant, aucune n'était ouverte : #373
+  3.32). Au 28 novembre, #414 et #415 (VG et l'index du manuel, 2.3 et 3.66) et
+  #408 à #411 (VB) sont fusionnées, comme, le 27 novembre, #412 et #413 (VA, 2.3
+  et 3.65), et le mainteneur fusionne #416 à #421 (VC, une autre session) ;
+  avant, aucune n'était ouverte : #373
   (hors des points : le diagnostic du contrôle de `pow(x, [2])` de
   `tests/arithmetic.cpp`) est dans
   `dev` par le commit de fusion `cc81735`, que GitHub a fait le 15 novembre à 22
@@ -316,7 +328,7 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   #240, #241, #243, #244, #246, #247, #251 à #261, #277 et #278, puis #286, le «
   Revert » de #285 fermé onze secondes après son ouverture (2.4). Les tâches PA,
   PB, PC, PD, PE, PF, PG, PH, PI, PL, PP, PS, PU, PV, PW, PX, PY, PZ et VA
-  sont faites
+  sont faites, VG est close (3.66)
   (PE : #200 et #204 pour le 95, #201 pour le 92, #205 pour le 3, #202 pour le
   4, #204 pour le 5, #203 pour le 6 ; PF : #206 pour le reste du 108, #209 pour
   le 109, #210 et #215 pour écrire seulement si ça change, #208 pour
@@ -372,15 +384,16 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   (les paquets de la Release) et #399 (les corrections de la relecture complète
   des 19 et 20 novembre), puis l'étiquette `v5.0.0` et sa Release (3.36, 3.56,
   3.57, 3.60 et 3.61) ; VA, les deux défauts du code de la relecture des 19 et
-  20 novembre : #412 et #413 (2.3, 3.65 et 4). Restent les signalements de PH
+  20 novembre : #412 et #413 (2.3, 3.65 et 4) ; VG, close le 28 novembre, #414
+  (3.66). Restent les signalements de PH
   (dans leurs issues et
   `TODO_AFTER.md` 2.6, 3.48 et 3.49 ; ses textes de GAOL sont faits par #382),
   l'annonce à Frédéric Goualard, la licence des cas d'IBEX et de Codac et le
-  ménage de la fin (`TODO_AFTER.md` 1.6 à 1.8), et les tâches VB à VL de
-  `TODO.md` : VB à VI, les constats de la relecture des 19 et 20 novembre que
-  #399 ne corrige pas (3.61), VJ, les restes de l'issue #400 (3.62), et VK et VL
-  (3.65). Le 8 novembre, `TODO_fin.md` (la relecture du 4 novembre) est
-  réparti dans les trois registres et supprimé (3.25).
+  ménage de la fin (`TODO_AFTER.md` 1.6 à 1.8), et les tâches VB à VF et VH à
+  VL de `TODO.md` : VB à VF, VH et VI, les constats de la relecture des 19 et 20
+  novembre que #399 ne corrige pas (3.61), VJ, les restes de l'issue #400
+  (3.62), et VK et VL (3.65). Le 8 novembre, `TODO_fin.md` (la relecture du 4
+  novembre) est réparti dans les trois registres et supprimé (3.25).
 - **Les intervalles de chaque build** (décidé le 25 octobre, #192 à #194) : NEON
   sur tout processeur ARM 64 bits avec tous les compilateurs (GCC, Clang,
   AppleClang, clang-cl, Visual C++, MinGW-w64, MSYS2), SSE2 sur tout processeur
@@ -5226,6 +5239,38 @@ tournait au moment des registres.
   avec `std::hexfloat` et le décimal écrivent encore -0 (`TODO.md` VF.6, à
   décider).
 
+- #414 (VG ; `manual-vg-ibex-credits`, vers `dev`, 3.66) : les crédits du CMake
+  d'IBEX que #399 avait laissés hors de `CMakeLists.txt`. Ses quatre premiers
+  commits les retirent de `doc/differences.md`, de
+  `cmake/gaol_configuration.h.in`, du chapitre 15 et de la liste « GAOL v5 takes
+  up » du manuel, en font une phrase des contributeurs (« The first CMake build
+  of GAOL v5 (September 2026) was written after the one of GAOL in IBEX, which
+  Cyril Bouvier wrote and Gilles Chabert updated. ») et refont le PDF (397
+  pages) ; le cinquième, du mainteneur (`89988a01`, « relecture et
+  corrections », le 28 novembre à 20 h 31 UTC), remet les textes d'avant dans
+  les quatre fichiers, sans retirer la phrase ajoutée ni refaire le PDF : il ne
+  reste de #414 que cette phrase et le PDF, qui ne suit plus ses sources.
+  Fusionnée par le mainteneur à 20 h 31 UTC (`4864869`, tête `89988a01`), la CI
+  du commit d'avant (`e830472`) au vert (huit workflows, 86 contrôles), celle de
+  sa tête en cours.
+
+- #415 (hors des points ; `manual-build-pdf-index`, vers `dev`, 3.66) :
+  `manual/build-pdf.sh` fait un passage de plus de `pdflatex` (jusqu'à cinq)
+  tant que les numéros de page de l'index bougent, ce que LaTeX ne signale pas :
+  il compare la somme (`cksum`) du `.idx` lu par `makeindex` à celle du `.idx`
+  du dernier passage, et un index qui bouge encore après le cinquième est une
+  erreur. Dans un répertoire de build neuf, l'index était en retard d'un
+  passage : « CORE-MATH, accuracy, 211 » pour une entrée de la page 212, ce
+  qu'avait le PDF de `dev`. Les dents : le script d'avant, 3 passages et 211 ;
+  le contrôle final seul, un échec (code 1) ; le script corrigé, 4 passages et
+  212, le texte du PDF égal à celui de `dev` à cette ligne près. Le relecteur a
+  refait ces essais et rejoué la logique dans `dash`, `bash --posix` et
+  `busybox sh` sur six scénarios. Fusionnée par le mainteneur le 28 novembre à
+  20 h 32 UTC (`76ccb63`, tête `dc96e13`), la CI de sa tête au vert (six
+  workflows, 61 contrôles) : le job Manual, dans un répertoire neuf et le TeX
+  Live d'Ubuntu 24.04, a fait quatre passages. Laissé : deux défauts d'avant
+  (`TODO.md` VF.7 et VF.8, à décider).
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -9353,7 +9398,8 @@ de `master` est verte (cinq workflows, 60 contrôles), et l'étiquette attend.
   manuel) ne tient pas : « 1.5 to 2.1 » est juste à la mesure (30,984 / 21,350 =
   1,451), le manuel le garde ; les crédits d'IBEX hors de `CMakeLists.txt`
   (`doc/differences.md`, le chapitre des contributeurs,
-  `cmake/gaol_configuration.h.in`) sont à décider (VG). Trouvé en chemin : #132,
+  `cmake/gaol_configuration.h.in`) étaient à décider (VG ; décidé : ils restent,
+  3.66). Trouvé en chemin : #132,
   #133 et #138 sont fermées sur GitHub depuis le 17 novembre (section 1 et 3.50
   corrigées).
 - **L'étiquette** : sur le commit de fusion de #399, sur le mot du mainteneur,
@@ -9483,6 +9529,30 @@ faites en lisant le code (`cf27dff`), puis demande « traite la tache VA » : #4
 - **Fait** : #412 et #413, fusionnées le 27 novembre (2.3).
 - **À décider** : le zéro signé du format `bounds` avec `std::hexfloat` et du
   décimal (`TODO.md` VF.6), la question ouverte de #413, sans réponse.
+
+### 3.66 Les 26 et 28 novembre : la tâche VG (#414) et l'index du manuel (#415)
+
+- **Décidé le 26 novembre** (ses réponses aux questions de la session sur VG) :
+  la dérivation du CMake d'IBEX retirée de `doc/differences.md` et de
+  `cmake/gaol_configuration.h.in`, une origine seulement dans le manuel, la
+  demi-phrase « with the compilation flags of the IBEX fork of Fabrice Le Bars »
+  retirée, une pull request `manual*` avec le PDF refait : #414.
+- **Décidé le même jour** : le PDF de #414 gardé tel quel (d'un répertoire de
+  build déjà rempli, son index juste) ; la correction de `manual/build-pdf.sh`
+  dans une pull request à part (#415) ; la branche `release-fma-packages` (#397)
+  supprimée (8.1).
+- **Décidé le 28 novembre**, à la place des décisions du 26 sur les crédits :
+  dans le dernier commit de #414 (`89988a01`, « relecture et corrections »),
+  fait par le mainteneur juste avant la fusion, les textes d'avant reviennent
+  dans `doc/differences.md`, `cmake/gaol_configuration.h.in`, `15_migration.tex`
+  et `contributors.tex`. À la question de la session : « VG
+  close, crédits gardés ». De #414 ne restent dans `dev` qu'une phrase de
+  `contributors.tex` et le PDF, que ce commit n'a pas refait.
+- **Décidé le même jour** : « Phrase retirée, PDF à la synthèse » : la phrase,
+  qui double l'entrée remise, sort, et le PDF se refait, dans la pull request de
+  synthèse de VA (`TODO.md`, « Les tâches restantes »).
+- **À décider** : les deux défauts que #415 a remarqués (`TODO.md` VF.7 et
+  VF.8).
 
 ## 4. Les points faits, par lettre
 
@@ -9698,6 +9768,9 @@ dite ici ou dans la section 5.
   nulle écrite `0x0p+0`) par #413 ; décidé pendant le travail : voir 3.65. Ce
   qu'elles laissent à `doc/differences.md`, au `ChangeLog` et au PDF du manuel
   est pour la pull request de synthèse (`TODO.md`, « Les tâches restantes »).
+- [x] **VG** (les crédits d'IBEX hors de `CMakeLists.txt`) : close le 28
+  novembre, les crédits gardés (3.66) ; #414, fusionnée le même jour, ne laisse
+  qu'une phrase de `contributors.tex`, à retirer, et un PDF à refaire.
 
 ### Trouvé par la relecture de `configure-clean` du 14 octobre (62dad3a) : ce qui est fait
 
@@ -12320,6 +12393,19 @@ leurs registres n'étaient pas faits :
 - Pas fait : la pull request de synthèse de VA (`doc/differences.md`, le
   `ChangeLog`, le PDF du manuel).
 
+### 7.71 Le 28 novembre (VG et l'index du manuel : les registres)
+
+- Directement sur `dev`, après la fusion de #415 (`76ccb63`) : `TODO.md`
+  (l'en-tête, les tâches restantes, VG retirée, VF.7 et VF.8), ce fichier
+  (l'en-tête, 1, 2.3, 3.61, 3.66, 4, 7.71 et 8.1), `process.md` (l'en-tête et
+  §12) et l'issue #179 ; `TODO_AFTER.md` ne change pas. Les registres de #408 à
+  #411 (VB) et de #416 et suivantes (VC) sont à leurs sessions.
+- La CI de `4864869` (la fusion de #414) est annulée par le push de #415 ; celle
+  de `89988a01`, le dernier commit de #414, et celle de `dev` attendaient leurs
+  runners au moment des registres (le workflow Manual de `89988a01` au vert).
+- Pas fait : la pull request de synthèse de VA, avec ce qu'elle prend de VG
+  (`TODO.md`, « Les tâches restantes »).
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -12636,6 +12722,12 @@ leurs registres n'étaient pas faits :
   26 novembre. `git ls-remote --heads origin` montre `dev`, `master` et les
   branches des pull requests ouvertes d'autres sessions ; `release-fma-packages`
   (#397) n'y est plus.
+
+- [x] Celle de #397 (`release-fma-packages`), sur GitHub, le 26 novembre, sur la
+  réponse du mainteneur (3.66) : son commit de plus, `5952951e`, n'avait que des
+  lignes de registres. Celles de #414 (`manual-vg-ibex-credits`) et de #415
+  (`manual-build-pdf-index`), supprimées sur GitHub à leur fusion, le 28
+  novembre ; la session a travaillé dans des clones du scratchpad.
 
 ### 8.2 Les branches inachevées
 

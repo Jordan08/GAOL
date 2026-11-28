@@ -1,6 +1,10 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `f684b1a` de `dev` (la fusion de
+Ce qui reste à faire sur GAOL v5 au commit `76ccb63` de `dev` (la fusion de
+#415 le 28 novembre à 20 h 32 UTC, hors des points : l'index du manuel, après
+celle de #414 à 20 h 31 UTC, `4864869`, VG : la tâche VG est close, les crédits
+du CMake d'IBEX restent), après les registres de VA, `cb7eaa0`, et avant au
+commit `f684b1a` de `dev` (la fusion de
 #413 le 27 novembre à 7 h 08 UTC, VA.2, après celle de #412 à 6 h 45 UTC,
 `f89e6e1`, VA.1 : la tâche VA est faite), après `cf27dff` (les tâches VK et VL,
 le 26 novembre) et la version 5.0.2 (#405, de `dev` vers `master`, le 24
@@ -100,13 +104,13 @@ des points, de #307 et de #306, hors des points, de #305, hors des points, de
 #302, la tâche PP, de #304 et de #303, les registres de la tâche PT, de #301, la
 tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #295, de #294, le manuel dans le style de la thèse, et de #292, de #293, #291,
-#290 et #289), il reste les tâches VB à VL (« Les tâches restantes », plus bas ;
-PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX, PY, PZ et VA sont faites,
-PK et PM sont closes sans code : voir `TODO_DONE.md`). Au 27 novembre, les pull
-requests ouvertes sont celles d'autres sessions : #408 à #411 (VB), #414 (VG),
-#415 (`build-pdf.sh`, hors des points) et #416 à #421 (VC) ; chaque session
-fait les registres de ses pull requests (*décidé le 26 novembre*, `TODO_DONE.md`
-3.65).
+#290 et #289), il reste les tâches VB à VF et VH à VL (« Les tâches
+restantes », plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX, PY,
+PZ et VA sont faites, PK et PM sont closes sans code, VG est close : voir
+`TODO_DONE.md`). Au 28 novembre,
+#408 à #411 (VB) sont fusionnées aussi, et le mainteneur fusionne #416 à #421
+(VC), leurs registres à faire par leurs sessions : chaque session fait ceux de
+ses pull requests (*décidé le 26 novembre*, `TODO_DONE.md` 3.65).
 Ce fichier et l'issue #179 ont le même contenu. Ce qui est fait et décidé est
 dans `TODO_DONE.md` (l'issue #177 n'est plus mise à jour), ce qui est reporté
 dans `TODO_AFTER.md` (issue #178). Les anciennes issues #49 et #142 sont
@@ -353,14 +357,27 @@ corrections de la relecture complète par #399, puis l'étiquette `v5.0.0` :
 `TODO_DONE.md` 3.56, 3.57, 3.60 et 3.61). Le texte de son point 34 est dans
 `TODO_DONE.md` (section 5, point Y). La version 5.0.1 (l'issue #400, #401 et
 #402 : `TODO_DONE.md` 3.62) laisse la tâche VJ. Restent, pour `dev`, les tâches
-VB à VI de la relecture (VA est faite par #412 et #413 : `TODO_DONE.md` 3.65),
-la tâche VJ, et les tâches VK et VL, ajoutées le 26 novembre à la demande du
-mainteneur (deux estimations faites en lisant le code), que le mainteneur donne
-une à une : ne commence rien sans lui. Reste aussi la pull request de synthèse
-de VA : `doc/differences.md`, le `ChangeLog` et le PDF du manuel, faits après
-chaque tâche (*décidé le 26 novembre*) ; la version qui portera VA.2, un
-changement du texte écrit (5.0.x ou 5.1.0), se décide à la version (*décidé le
-même jour*, `TODO_DONE.md` 3.65).
+VB à VF, VH et VI de la relecture (VA est faite par #412 et #413 :
+`TODO_DONE.md` 3.65 ; VG est close : 3.66), la tâche VJ, et les tâches VK et VL,
+ajoutées le 26 novembre à la demande du mainteneur (deux estimations faites en
+lisant le code), que le mainteneur donne une à une : ne commence rien sans lui.
+Reste aussi la pull request de synthèse de VA : `doc/differences.md`, le
+`ChangeLog` et le PDF du manuel, faits après chaque tâche (*décidé le 26
+novembre*) ; la version qui portera VA.2, un changement du texte écrit (5.0.x ou
+5.1.0), se décide à la version (*décidé le même jour*, `TODO_DONE.md` 3.65).
+Cette pull request de synthèse prend aussi (*décidé le 28 novembre*, 3.66) :
+
+- `manual/v5/chapters/contributors.tex` : la phrase de #414, « The first CMake
+  build of GAOL v5 (September 2026) was written after the one of GAOL in IBEX,
+  which Cyril Bouvier wrote and Gilles Chabert updated. », est à retirer (avec
+  son `\medskip` et son `\noindent`) : l'entrée « the CMake build of GAOL in
+  IBEX » de la liste « GAOL v5 takes up », que le mainteneur a remise, le dit
+  déjà ;
+- le PDF du manuel, en retard sur ses sources : celui de `dev` (de #414, avant
+  son dernier commit) n'a ni cette entrée, ni « The CMake build derives from the
+  CMake build of GAOL in IBEX » du chapitre 15, ni les textes de VA ;
+- le `ChangeLog` de #415 (dans le texte de la pull request). Celui que le texte
+  de #414 proposait n'est pas à prendre : son dernier commit l'annule.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
@@ -368,8 +385,7 @@ même jour*, `TODO_DONE.md` 3.65).
 | VC | Les tests qui protègent moins que ce qu'ils disent | VC.1 à VC.6 | S |
 | VD | La CI | VD.1 à VD.8 | M |
 | VE | Les exemples | VE.1 à VE.3 | S |
-| VF | Les restes des corrections de la relecture | VF.1 à VF.6 | S |
-| VG | Les crédits d'IBEX hors de `CMakeLists.txt` | VG.1 | à décider |
+| VF | Les restes des corrections de la relecture | VF.1 à VF.8 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 | M |
 | VI | Ce que la relecture n'a pas lu | VI.1 à VI.3 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.2 à VJ.9 | à décider |
@@ -501,18 +517,21 @@ vider (1.6).
    `[-0, 1]`, et `[-0, 4]` pour `sqr([-1, 2])` avec les intervalles SSE2 et
    NEON, `[0, 4]` avec les FPU. Aucun texte ne promet autre chose. À traiter
    comme `exact_string()`, ou à laisser.
-
-## VG. Les crédits d'IBEX hors de `CMakeLists.txt` [à décider]
-
-1. #399 retire de `CMakeLists.txt` les renvois au CMake d'IBEX et à sa licence
-   (LGPL v3), sur la décision du mainteneur (« il ne reste plus grand chose
-   d'IBEX dans le CMake », `TODO_DONE.md` 3.61). `doc/differences.md`
-   (« The CMake build, derived from the CMake build of GAOL in IBEX ») et le
-   chapitre des contributeurs du manuel (« GAOL v5 takes up […] the CMake build
-   of GAOL in IBEX, by Cyril Bouvier and Gilles Chabert ») le disent encore, et
-   `cmake/gaol_configuration.h.in` (« Origin: the version […] with which IBEX
-   builds GAOL with CMake »). À décider : garder le crédit (une origine, non
-   une dérivation), ou le retirer comme dans `CMakeLists.txt`.
+7. **La recette « à la main » du manuel donne un index faux** (à décider ;
+   remarqué par #415) : `doc/building.md` et
+   `manual/v5/chapters/02_installation.tex` (« compiled by hand in
+   `manual/v5` ») disent `pdflatex`, `bibtex`, `makeindex`, puis `pdflatex` deux
+   fois ; l'index y est fait sur le `.idx` du premier passage. Suivie dans une
+   copie neuve de `manual/v5`, elle donne un `.ind` qui diffère de 389 lignes de
+   l'index stabilisé, la plupart des entrées à deux pages près (`-Ofast` 107 au
+   lieu de 109, `abs` 180 au lieu de 182). Renvoyer à `sh manual/build-pdf.sh`,
+   ou donner la suite complète, dans une pull request `manual*` qui refait le
+   PDF.
+8. **`make distclean` laisse `manual/v5/Manual_GAOLv5.lot`** (à décider ;
+   remarqué par #415) après un `make -C manual pdf` d'autotools dans l'arbre :
+   `LATEX_BUILT` (`manual/Makefile.am`) n'a pas `v5/*.lot` ; `.gitignore` et
+   `CPACK_SOURCE_IGNORE_FILES` l'ont. Ajouter `v5/*.lot`, et `Makefile.in`
+   régénéré.
 
 ## VH. Les 29 constats vus et non rapportés [M]
 
