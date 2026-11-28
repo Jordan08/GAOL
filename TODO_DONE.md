@@ -1,8 +1,9 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 28 novembre
-2026 (le commit `348cda4` de `dev`, la fusion de #421, après celles de #416 à
-#420 : la tâche VC ; avant, `76ccb63`, la fusion de
+2026 (le commit `339555a` de `dev`, la fusion directe de `master`, avec #407 ;
+avant, `348cda4`, la fusion de #421, après celles de #416 à #420 : la tâche VC ;
+avant, `76ccb63`, la fusion de
 #415, hors des points, après celle de #414, la tâche VG, et `a47a146`, la fusion
 de #411, après celles de #408 à #410 : la tâche VB ; avant, le commit `f684b1a`,
 la fusion de #413, après celle de #412 : la tâche VA ; avant, la version 5.0.2,
@@ -77,8 +78,9 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   sous-normaux des tirages au hasard), #420 (VC.5 : `TEST_PEQ` retiré) et #421
   (VC.6 : l'expression vide), fusionnées par le mainteneur le 28 novembre de 20
   h 33 à 20 h 40 UTC (`e8c09eb`, `6ffcdb4`, `dbb0f85`, `ed93f5b`, `b0e4238` et
-  `348cda4`) ; la pull request de synthèse est à faire, comme celles de VA et de
-  VB ; aucune pull request n'est ouverte.
+  `348cda4`) ; la CI de `dev` à `348cda4`, où VA, VB, VC et VG sont réunies, est
+  au vert (cinq workflows, 60 jobs) ; une pull request de synthèse est à faire
+  pour VA, VB et VC (3.69) ; aucune pull request n'est ouverte.
 - **La tâche VB est faite** (3.67) : #408 (VB.1 : `gaol::gaol` ne donne
   `-mno-daz-ftz` à GCC 13 et plus que pour x86), #409 (VB.2 :
   `-DCMAKE_BUILD_TYPE=debug` est le build Debug), #410 (VB.3 : l'archive de
@@ -109,9 +111,11 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   02 UTC avec `libgaol-dev_5.0.2_amd64.deb`, `gaol-5.0.2-macos-arm64.pkg` et
   `gaol-5.0.2-windows-x64.exe` (7.69). #406 a fait entrer `master` dans `dev`
   (`bc25407`, 10 h 20 UTC).
-- **`master`**, GAOL 4.3.2 jusqu'au 17 novembre, est au commit de fusion de #405
-  (`c4438d9`, le 24 novembre à 9 h 21 UTC : `dev` avec la version 5.0.2), celui
-  de l'étiquette `v5.0.2`. Avant, il était au commit de fusion de #402
+- **`master`**, GAOL 4.3.2 jusqu'au 17 novembre, est au commit `61f0597` (la
+  fusion de #407, `AUTHORS`, du mainteneur, le 26 novembre à 7 h 50 UTC), après
+  le commit de fusion de #405 (`c4438d9`, le 24 novembre à 9 h 21 UTC : `dev`
+  avec la version 5.0.2), celui de l'étiquette `v5.0.2`. Avant, il était au
+  commit de fusion de #402
   (`dc16487`, le 23 novembre à 12 h 49 UTC : `dev` avec la version 5.0.1), celui
   de l'étiquette `v5.0.1` (3.62), et avant au commit de fusion de #399 (les
   corrections de la relecture complète des 19 et 20 novembre), celui de
@@ -126,9 +130,11 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `c38417e`, y entre, 2 338 commits et 980 fichiers ; l'arbre de `master` est
   celui de `dev`).
 - **`dev`**, la base du développement depuis le 13 novembre (3.38), est au
-  commit `348cda4` (la fusion de #421 le 28 novembre à 20 h 40 UTC, la dernière
-  de celles de #416 à #421, VC, 3.68), suivi des registres de VB (`f235ce9`),
-  après `d993213` (les registres de VG),
+  commit `339555a` (la fusion directe de `master`, avec #407, `AUTHORS`, le 28
+  novembre, sur la réponse du mainteneur : 3.69), après `348cda4` (la fusion de
+  #421 le 28 novembre à 20 h 40 UTC, la dernière de celles de #416 à #421, VC,
+  3.68), suivi des registres de VB (`f235ce9`), après `d993213` (les registres
+  de VG),
   `76ccb63` (la fusion de #415 à 20 h 32 UTC, hors des points), `4864869` (la
   fusion de #414 à 20 h 31 UTC, VG, 3.66) et celles de #408 à #411 (VB, 3.67),
   de 20 h 21 à 20 h 26 UTC (`a47a146`). Avant, il était au commit `f684b1a` (la
@@ -5426,7 +5432,7 @@ tournait au moment des registres.
   puissances, `non_arithmetic` de `dev` 0 échec, de la branche 4 (`arithmetic`
   de `dev` le voyait, 7 450 échecs) ; la borne basse 3,14159 de
   `interval::pi()`, `misc` de `dev` 0, de la branche 1. `doc/tests.md`. Laissé :
-  `TEST_EQ4` (`TODO.md` VF.9, à décider). Fusionnée par le mainteneur le 28
+  `TEST_EQ4` (*décidé le 28 novembre*, 3.69). Fusionnée par le mainteneur le 28
   novembre à 20 h 39 UTC (`b0e4238`, tête `42b824a`), la CI de sa tête au vert
   (cinq workflows, 60 contrôles).
 
@@ -9772,8 +9778,26 @@ de cosh, le cas « even » n'est jamais pris) : il est hors du `switch`.
   - l'ordre des deux appels de `gen()` dans `random_double()` est corrigé dans
     #419 (« Corriger dans VC.4 »).
 - **Fait** : #416 à #421, fusionnées le 28 novembre (2.3).
-- **À décider** : `TEST_EQ4` (`TODO.md` VF.9), la question ouverte de #420, sans
-  réponse.
+- La question ouverte de #420 (`TEST_EQ4`) et ce qui n'a pas été relu : tranchés
+  le 28 novembre (3.69).
+
+### 3.69 Le 28 novembre : après la tâche VC
+
+Ses réponses aux questions de la session, après la fusion de #416 à #421 et la
+CI de `dev` au vert :
+
+- **Les synthèses** de VA, de VB et de VC en une seule pull request (« Une seule
+  pour les trois »), à la place d'une par tâche (*décidé le 26 novembre*, 3.65)
+  ;
+- **Ce qui n'a pas été relu** de #416 à #420 (3.68) : « Laisser tel quel » ;
+- **`TEST_EQ4`** (la distance de Hausdorff de 1e-5 entre `interval2f` de
+  `tests/unit_tests.h`, sous `GAOL_FLOAT_INTERVALS`, que seules des lignes
+  commentées de `tests/interval2f.cpp` emploient) : « Laisser ». VF.9 de
+  `TODO.md` est close sans code ;
+- **#407** (`AUTHORS`, fusionnée par le mainteneur dans `master` le 26
+  novembre, `61f0597`) : « merge directe de master vers dev ». Fait par la
+  session, sans pull request (`339555a`, « Merge branch 'master' into dev »,
+  comme `0173d0a` du mainteneur le 19 novembre) : seul `AUTHORS` change.
 
 ## 4. Les points faits, par lettre
 
@@ -12668,14 +12692,24 @@ leurs registres n'étaient pas faits :
   R66, R67, R20, R68, R69 et R71 retirés de l'annexe 1), ce fichier (l'en-tête,
   1, 2.3, 3.68, 4, 7.73 et 8.1), `process.md` (l'en-tête et §12) et l'issue
   #179 ; `TODO_AFTER.md` ne change pas.
-- La CI de `dev` à `348cda4` attendait ses runners au moment des registres ;
-  celles des fusions de #416 à #420 sont annulées chacune par la suivante. Elle
-  dira ce que donne MinGW 14.2.0 x86, que la CI de #421 n'a pas lancé (2.3).
+- La CI de `dev` à `348cda4` est au vert (cinq workflows, 60 jobs, à 21 h 38
+  UTC) ; elle a lancé MinGW 14.2.0 x86, que la CI de #421 n'avait pas pu
+  (2.3) : 48 tests sur 48. Celles des fusions de #416 à #420 sont annulées
+  chacune par la suivante.
 - En local, l'arbre de `dev` après ces fusions (GCC 15.2, CMake SSE2, `-Wall
   -Wextra -Wshadow=local -Werror`, exemples compris) : 75 tests sur 75, dont
   `intervalf` et `interval2f` « Skipped » par construction, et
   `hull_values.py --check` passe ; rien d'autre n'y a été relancé.
 - Pas fait : les pull requests de synthèse de VA, de VB et de VC.
+
+### 7.74 Le 28 novembre (les réponses après VC : les registres)
+
+- Directement sur `dev` : la fusion de `master` (`339555a`, #407, seul `AUTHORS`
+  change), puis les registres : `TODO.md` (l'en-tête, les synthèses, VF.9
+  retirée), ce fichier (l'en-tête, 1, 2.3, 3.68, 3.69, 7.73,
+  7.74), `process.md` (l'en-tête et §12) et l'issue #179.
+- La CI de `339555a` attendait ses runners au moment des registres.
+- Pas fait : la pull request de synthèse de VA, de VB et de VC.
 
 ## 8. Le ménage fait
 

@@ -1,14 +1,15 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `348cda4` de `dev` (la fusion de
-#421 le 28 novembre à 20 h 40 UTC, VC.6, après celles de #420 à 20 h 39,
-`b0e4238`, VC.5, de #419 à 20 h 38, `ed93f5b`, VC.4, de #418 à 20 h 37,
-`dbb0f85`, VC.3, de #417 à 20 h 36, `6ffcdb4`, VC.2, et de #416 à 20 h 33,
-`e8c09eb`, VC.1 : la tâche VC est faite), suivi des registres de VB, `f235ce9`,
-après ceux de VG, `d993213`, et `a47a146` (la fusion de #411 à 20 h 26 UTC,
-VB.4, après celles de #410 à 20 h 25, `c9e8c19`, VB.3, de #409 à 20 h 23,
-`4a2c8fb`, VB.2, et de #408 à 20 h 21, `ff35393`, VB.1 : la tâche VB est faite),
-et avant au commit `76ccb63` (la
+Ce qui reste à faire sur GAOL v5 au commit `339555a` de `dev` (la fusion directe
+de `master`, avec #407, le 28 novembre à 21 h 55 UTC), et avant au commit
+`348cda4` (la fusion de #421 le 28 novembre à 20 h 40 UTC, VC.6, après celles de
+#420 à 20 h 39, `b0e4238`, VC.5, de #419 à 20 h 38, `ed93f5b`, VC.4, de #418 à
+20 h 37, `dbb0f85`, VC.3, de #417 à 20 h 36, `6ffcdb4`, VC.2, et de #416 à 20 h
+33, `e8c09eb`, VC.1 : la tâche VC est faite), suivi des registres de VB,
+`f235ce9`, après ceux de VG, `d993213`, et `a47a146` (la fusion de #411 à 20 h
+26 UTC, VB.4, après celles de #410 à 20 h 25, `c9e8c19`, VB.3, de #409 à 20 h
+23, `4a2c8fb`, VB.2, et de #408 à 20 h 21, `ff35393`, VB.1 : la tâche VB est
+faite), et avant au commit `76ccb63` (la
 fusion de #415 le 28 novembre à 20 h 32 UTC, hors des points : l'index du
 manuel, après celle de #414 à 20 h 31 UTC, `4864869`, VG : la tâche VG est
 close, les crédits du CMake d'IBEX restent), après les registres de VA,
@@ -367,13 +368,14 @@ VD à VF, VH et VI de la relecture (VA est faite par #412 et #413 :
 `TODO_DONE.md` 3.65 ; VB par #408 à #411 : 3.67 ; VC par #416 à #421 : 3.68 ; VG
 est close : 3.66), la tâche VJ, et les tâches VK et VL, ajoutées le 26 novembre
 à la demande du mainteneur (deux estimations faites en lisant le code), que le
-mainteneur donne une à une : ne commence rien sans lui. Restent aussi les pull
-requests de synthèse de VA, de VB et de VC : `doc/differences.md`, le
-`ChangeLog` et le PDF du manuel, faits après chaque tâche (*décidé le 26
-novembre*) ; celle de VC n'a que les puces des textes de #416, #417, #419 et
-#420, sans rien pour le manuel ; la version qui portera VA.2, un changement du
-texte écrit (5.0.x ou 5.1.0), se décide à la version (*décidé le même jour*,
-`TODO_DONE.md` 3.65). Celle de VA prend aussi (*décidé le 28 novembre*, 3.66) :
+mainteneur donne une à une : ne commence rien sans lui. Reste aussi la pull
+request de synthèse de VA, de VB et de VC : `doc/differences.md`, le
+`ChangeLog` et le PDF du manuel, une seule pour les trois (*décidé le 28
+novembre*, `TODO_DONE.md` 3.69, à la place d'une par tâche) ; VC n'y a que les
+puces des textes de #416, #417, #419 et #420, sans rien pour le manuel ; la
+version qui portera VA.2, un changement du texte écrit (5.0.x ou 5.1.0), se
+décide à la version (*décidé le 26 novembre*, 3.65). Elle prend aussi (*décidé
+le 28 novembre*, 3.66) :
 
 - `manual/v5/chapters/contributors.tex` : la phrase de #414, « The first CMake
   build of GAOL v5 (September 2026) was written after the one of GAOL in IBEX,
@@ -391,7 +393,7 @@ texte écrit (5.0.x ou 5.1.0), se décide à la version (*décidé le même jour
 | --- | --- | --- | --- |
 | VD | La CI | VD.1 à VD.8 | M |
 | VE | Les exemples | VE.1 à VE.3 | S |
-| VF | Les restes des corrections de la relecture | VF.1 à VF.9 | S |
+| VF | Les restes des corrections de la relecture | VF.1 à VF.8 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 | M |
 | VI | Ce que la relecture n'a pas lu | VI.1 à VI.3 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.2 à VJ.9 | à décider |
@@ -496,11 +498,6 @@ vider (1.6).
    `LATEX_BUILT` (`manual/Makefile.am`) n'a pas `v5/*.lot` ; `.gitignore` et
    `CPACK_SOURCE_IGNORE_FILES` l'ont. Ajouter `v5/*.lot`, et `Makefile.in`
    régénéré.
-9. **`TEST_EQ4` reste défini dans `tests/unit_tests.h`** (à décider ; remarqué
-   par #420) sous `GAOL_FLOAT_INTERVALS` : une distance de Hausdorff de 1e-5
-   entre `interval2f`, que seules des lignes commentées de
-   `tests/interval2f.cpp` emploient. La retirer avec ces lignes, ou la laisser
-   aux intervalles de floats des développeurs.
 
 ## VH. Les 29 constats vus et non rapportés [M]
 
