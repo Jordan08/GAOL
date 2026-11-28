@@ -667,6 +667,10 @@ jobs:
   # CMake in windows.yml: GAOL_FMA gives it -mfma -mprefer-vector-width=128,
   # without which GAOL calls gaol_fma() rather than its fma(), which is not
   # correctly rounded. Cygwin is not mingw-w64 (__CYGWIN__, not __MINGW32__).
+  # With meson as with autotools, both options are looked for, and the objects
+  # are read for the 256-bit registers that the second keeps out of the code
+  # (check-gcc-windows-fma.sh); and the three builds have to give Cygwin the
+  # same configuration (GAOL v5: meson alone with -mfma passed, and no audit ran)
   cygwin:
     name: ${{ matrix.cfg.desc }}
     runs-on: windows-2025
@@ -680,6 +684,7 @@ jobs:
         cfg:
           - { build: autotools, desc: 'Autotools, Cygwin GCC x64' }
           - { build: meson,     desc: 'Meson, Cygwin GCC x64' }
+          - { build: agree,     desc: 'The builds agree, Cygwin GCC x64', packages: cmake }
     steps:
       - run: git config --global core.autocrlf input
         shell: pwsh
@@ -693,7 +698,21 @@ jobs:
             pkg-config
             meson
             ninja
+            ${{ matrix.cfg.packages }}
+      # The python3 of the audit is the one meson brings. Ninja: the gmake.exe of
+      # Strawberry Perl, first in PATH, does not know the /cygdrive paths
+      - name: Configure with the three builds and compare
+        if: matrix.cfg.build == 'agree'
+        run: |
+          g++ --version
+          export CMAKE_GENERATOR=Ninja
+          out="$(cygpath -u "$RUNNER_TEMP")/audit"
+          sh .github/audit/audit.sh audit gcc g++ . "$out" meson
+          status=0; python3 .github/audit/compare.py --check "$out"/audit*.json > agree.md || status=$?
+          cat agree.md; cat agree.md >> "$(cygpath -u "$GITHUB_STEP_SUMMARY")"
+          sh .github/audit/logs.sh "$out/audit" $status
       - name: Configure, build and install
+        if: matrix.cfg.build != 'agree'
         run: |
           g++ --version
           g++ -dumpmachine
@@ -712,8 +731,9 @@ jobs:
           else
             meson setup build-meson --prefix="$prefix" --libdir=lib -Dwith-tests=true
             sh .github/scripts/check-intervals.sh build-meson/gaol/gaol_configuration.h sse2
-            grep -F -e "-mfma" build-meson/compile_commands.json > /dev/null
+            grep -F -e "-mfma -mprefer-vector-width=128" build-meson/compile_commands.json > /dev/null
             meson compile -C build-meson && meson install -C build-meson
+            sh .github/scripts/check-gcc-windows-fma.sh build-meson
             ninja -C build-meson test
             sh .github/scripts/comma-locale.sh check build-meson/meson-logs/testlog.txt
           fi
@@ -723,6 +743,7 @@ jobs:
             case "${f##*/}" in libgaol*) ;; *) echo "$f: not GAOL's"; exit 1 ;; esac
           done
       - name: Tests built with the installed GAOL
+        if: matrix.cfg.build != 'agree'
         run: sh .github/scripts/tests.sh "$PWD/../gaol-prefix" static
 
   b11:

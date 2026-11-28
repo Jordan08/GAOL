@@ -43,7 +43,7 @@ FLAGS = ('-frounding-math', '-ffp-contract=off', '-fno-fast-math', '-ffloat-stor
 C_FLAGS = ('-frounding-math', '-ffp-contract=off', '-fno-fast-math', '-ffloat-store', '-mfpmath=sse', '-msse2',
            '-msse3', '-fvisibility=hidden', '-funroll-loops', '-fomit-frame-pointer', '-fexpensive-optimizations',
            '-falign-functions=64', '-Wall', '-Wconversion', '-mfma', '/arch:AVX2', '-mfpu=neon-vfpv4', '-mfloat-abi=hard',
-           '-fexcess-precision=standard')
+           '-mprefer-vector-width=128', '-fexcess-precision=standard')
 C_MACROS = ('NDEBUG', '__FAST_MATH__', '__FINITE_MATH_ONLY__', '__OPTIMIZE__', '__SSE2_MATH__', '__STRICT_ANSI__',
             '__SSE2__', '__SSE3__', '__FMA__', '__ARM_FEATURE_FMA')
 C_VALUES = ('FLT_EVAL_METHOD', '__STDC_VERSION__')

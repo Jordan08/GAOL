@@ -77,6 +77,15 @@ r = result()
 r['cmake']['c']['flags'].remove('-msse2')
 expect('a flag of the C sources that differs', r, 1)
 
+# GCC for Windows: -mfma without -mprefer-vector-width=128, for the C++ sources, then for the C ones
+for title, sources in (('C++', lambda b: b), ('C', lambda b: b['c'])):
+    r = result()
+    for b in ('cmake', 'autotools', 'meson'):
+        sources(r[b])['flags'] += ['-mfma', '-mprefer-vector-width=128']
+    expect('-mfma -mprefer-vector-width=128 for the %s sources with the three builds' % title, r, 0)
+    sources(r['meson'])['flags'].remove('-mprefer-vector-width=128')
+    expect('meson with -mfma alone for the %s sources' % title, r, 1)
+
 r = result()
 r['cmake'] = {'error': 'CMake Error: no compiler'}
 expect('a build that did not configure', r, 1)

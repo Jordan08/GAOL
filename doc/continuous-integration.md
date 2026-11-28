@@ -193,7 +193,8 @@ GAOL v5). The badges of
     MSYS2, with `lld` and `llvm-ar`); the library is built in C++14 there, the
     standard library of Visual C++ needing it;
   - With GCC on x64 and on x86, in Release, MinGW-w64 15, 14, 13, 12 and 11,
-    MSYS2 UCRT64 and MINGW64 and Cygwin, a step reads the objects with `objdump`
+    MSYS2 UCRT64 and MINGW64 and Cygwin (with CMake, and with meson on Cygwin), a
+    step reads the objects with `objdump`
     (`.github/scripts/check-gcc-windows-fma.sh`, GAOL v5):
     `gaol_interval_core.cpp` and the `cos` of CORE-MATH have to hold fused
     multiply-add instructions (`GAOL_FMA` gives these compilers `-mfma
@@ -221,7 +222,9 @@ built in release in the default build type of meson (GAOL v5); check that
 `GAOL_DEBUG` and `enable-debug` build GAOL for debugging, alone and brought
 into another project, and that GAOL built alone with Ninja Multi-Config builds
 Release by default (`linux.yml`, `build-systems.yml`, configured only, GAOL
-v5); check that the three builds agree on each of these machines; check that
+v5); check that the three builds agree on Ubuntu (x86_64 and arm64, GCC and
+Clang), Debian (i386, armhf), macOS (arm64, x86_64), MSYS2 (UCRT64, MINGW32)
+and Cygwin (GAOL v5: the Cygwin one); check that
 configure and meson, and autoconf when it generates configure (Linux), read a
 `VERSION.txt` that starts with a byte order mark or has the line ends of
 Windows (`.github/scripts/version-file.sh`), and that meson reads it with
