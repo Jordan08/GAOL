@@ -1,3 +1,85 @@
+2026-11-28  Jordan Ninin  <jordan.ninin@ensta.fr>
+
+	After GAOL 5.0.2: findings of the review of 19 and 20 November in the
+	code, the CMake build and the tests, and the index of the manual
+	(pull requests #408 to #413 and #415 to #421).
+
+	* gaol/core/gaol_interval_relational.cpp (root_of_power_near): the
+	step of Newton's method toward c^(1/y) is left out where it would
+	overflow.  pow_rel() and gaol_ieee1788::powRev1() raised the overflow
+	exception for a finite or an empty result where the root is just above
+	DBL_MAX, as pow_rel([2^-1022, 0.5], [-0.998046875], [1, 10]), whose
+	root is 2^1024.  tests/rounding_direction.cpp, doc/using.md,
+	doc/tests.md (#412).
+	* gaol/core/gaol_interval_io.cpp (write_hexa_bound): exact_string(),
+	gaol_ieee1788::intervalToExact() and the format hexa write a zero
+	bound 0x0p+0 whatever its sign, the zero of IEEE 1788-2015 (13.4.1):
+	[-0, 1] is [0x0p+0, 0x1p+0], where it was [-0x0p+0, 0x1p+0], and
+	sqr([-1, 2]) is [0x0p+0, 0x1p+2] with every build, where the SSE2
+	and the NEON intervals gave [-0x0p+0, 0x1p+2].  A bound -0 is read
+	back as +0, the same set.  tests/ieee1788.cpp, tests/numbers.cpp,
+	examples/13_rounding_environment.cpp,
+	examples/15_text_and_ieee1788.cpp, examples/examples.md,
+	doc/accuracy.md, doc/using.md, doc/tests.md, manual/v5/chapters
+	(#413).
+	* CMakeLists.txt, cmake/gaolConfig.cmake.in: gaol::gaol gives
+	-mno-daz-ftz to GCC 13 and later where GAOL is built for x86 only.
+	GCC has the option for x86 alone, whereas Clang 20 and 21 take it
+	for every processor: a GAOL built by Clang 21 for 64-bit ARM stopped
+	the link of every program built with it by GCC 13 or a later one.
+	.github/workflows/linux.yml, .github/actions/linux-cmake/action.yml:
+	a test built by GCC with the GAOL that Clang 21 built and installed,
+	on arm64 and on x86-64.  doc/three-builds.md, doc/using.md,
+	manual/v5/chapters (02_installation, 03_using) (#408).
+	* CMakeLists.txt: the name of the build type is compared whatever its
+	case, as CMake reads it.  -DCMAKE_BUILD_TYPE=debug was not the Debug
+	build: it had -g and no NDEBUG, but not GAOL_DEBUGGING, and had the
+	target perf; release with GAOL_COVERAGE did not warn.
+	tests/automatic_configuration.cmake, doc/building.md, doc/tests.md
+	(#409).
+	* CMakeLists.txt (CPACK_SOURCE_IGNORE_FILES): the archive of the
+	sources leaves out everything the .gitignore files ignore, the lock
+	files of gcore (.github/corelocks/) and the *.loTAGS of libtool
+	among others.  .github/actions/buildsystems-dist/action.yml: the job
+	Archives of the sources writes a file for each pattern of these
+	files before it makes the archive.  doc/building.md (#410).
+	* gaol/core/gaol_interval_core.cpp, gaol/core/gaol_interval_sse_impl.h,
+	gaol/gaol_fpu_fenv.h: <immintrin.h> and <xmmintrin.h> are included
+	at the global scope, and no longer in gaol_core; a static_assert
+	fails if the include of <immintrin.h> comes back there.
+	.github/workflows/linux.yml, .github/actions/linux-warnings/action.yml:
+	a configuration builds the AVX-512 path without the fused
+	multiply-add instructions, which nothing built.
+	doc/continuous-integration.md (#411).
+	* manual/build-pdf.sh: one more pass of pdflatex while the page
+	numbers of the index still move, which LaTeX does not report; built
+	in a new build directory, the index of the manual was one pass
+	behind ("CORE-MATH, accuracy" on page 211 instead of 212).  An
+	index that still moves after the last pass is an error (#415).
+	* tests/arithmetic.cpp: the n-th roots of the doubles drawn at random
+	have to be within 2 doubles of the tightest bounds, where 16 and 512
+	were accepted (#416).
+	* tests/elementary.cpp: the bounds -1 and 1 of sin and cos at their
+	extrema have to be exact, over the intervals next to the extrema and
+	the poles and those whose image is known, and the integer bounds of
+	the known images and the lower bound 1 of cosh over the intervals
+	that hold 0 too (#417).
+	* gaol/gaol_config.h, gaol/math/gaol_core_math_port.h,
+	tests/core_math.cpp: the comments no longer say that a test compares
+	GAOL_SOFT_FMA with the CORE-MATH port header (#418).
+	* tests/gaol_tests.h: Random refuses the exponents outside -1023 to
+	1023, and draws subnormal numbers of every length.
+	tests/compoundm1.cpp (norm64()), tests/reverse.cpp (the boxes of
+	atan2_rel) and tests/core_math.cpp (the triplets of gaol_fma() in
+	the subnormal range) draw subnormal numbers, where they drew huge
+	ones (#419).
+	* tests/unit_tests.h: TEST_PEQ and TEST_PEQ4 (not disjoint) are gone.
+	tests/non_arithmetic.cpp: the powers of intervals that hold 0, by an
+	even negative integer, are TEST_HULL's of tests/hull_values.py;
+	tests/misc.cpp: the constants are checked exactly (#420).
+	* tests/expressions.cpp: the check that the empty expression is
+	printed compares its text with :null: (#421).
+
 2026-11-24  Jordan Ninin  <jordan.ninin@ensta.fr>
 
 	GAOL 5.0.2: GAOL builds again with GCC 9.3 and 10.2 for 64-bit ARM
