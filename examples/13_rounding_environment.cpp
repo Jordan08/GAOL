@@ -322,11 +322,11 @@ namespace {
   /*
     The rounding direction of the program, after an operation of GAOL: the one
     its doubles are computed in, which three quotients show, and -1, which is
-    no direction, where std::fegetround() says another. It does not say it
-    all: with the GNU C library on x86-64, it reads the direction of the x87
-    unit, and the operations of the SSE2 intervals of a GAOL built with
-    GAOL_PRESERVE_ROUNDING and FMA, exp() and the division among them, set
-    and restore that of the SSE unit only, which computes the doubles.
+    no direction, where std::fegetround() says another. That function alone
+    is not enough: with the GNU C library on x86-64, it reads the direction of
+    the x87 unit, and most operations of the SSE2 intervals of a GAOL built
+    with GAOL_PRESERVE_ROUNDING and FMA, exp() among them, set and restore that
+    of the SSE unit only, which computes the doubles.
   */
   int direction_now()
   {
