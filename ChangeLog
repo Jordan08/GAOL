@@ -16,8 +16,9 @@
 	bound 0x0p+0 whatever its sign, the zero of IEEE 1788-2015 (13.4.1):
 	[-0, 1] is [0x0p+0, 0x1p+0], where it was [-0x0p+0, 0x1p+0], and
 	sqr([-1, 2]) is [0x0p+0, 0x1p+2] with every build, where the SSE2
-	and the NEON intervals gave [-0x0p+0, 0x1p+2].  That text is read
-	back as +0, the same set.  gaol/core/gaol_interval_core.h,
+	and the NEON intervals gave [-0x0p+0, 0x1p+2].  The bound written
+	0x0p+0 is read back as +0: the same set.
+	gaol/core/gaol_interval_core.h,
 	gaol/gaol_ieee1788.h (comments), tests/ieee1788.cpp,
 	tests/numbers.cpp,
 	examples/13_rounding_environment.cpp,
@@ -42,19 +43,21 @@
 	tests/automatic_configuration.cmake, doc/building.md, doc/tests.md
 	(#409).
 	* CMakeLists.txt (CPACK_SOURCE_IGNORE_FILES): the archive of the
-	sources no longer holds the lock files of gcore (.github/corelocks/)
-	nor the *.loTAGS of libtool, nor the other files of the patterns of
-	the .gitignore files.  .github/actions/buildsystems-dist/action.yml:
-	the job Archives of the sources writes a file for each pattern
-	before it makes the archive.  doc/building.md (#410).
+	sources no longer holds the lock files of gcore (.github/corelocks/),
+	the *.loTAGS and *.loTAGS.tmp of libtool, a manual_gaolv5.dvi, a
+	file x/y/build nor a directory x/y.libs/, which the .gitignore files
+	ignore and which it held where the tree had them.
+	.github/actions/buildsystems-dist/action.yml: the job Archives of the
+	sources writes a file for each pattern of the .gitignore files and
+	checks that the archive leaves it out.  doc/building.md (#410).
 	* gaol/core/gaol_interval_core.cpp, gaol/gaol_fpu_fenv.h:
 	<immintrin.h> and <xmmintrin.h> are included at the global scope,
 	where they were in gaol_core, the second one to no effect.
 	gaol/core/gaol_interval_sse_impl.h no longer includes <cstdint> in
-	gaol_core, where it had no effect either.  A static_assert fails if
-	<immintrin.h> is included in gaol_core again and no other header
-	included it before, as on the AVX-512 path without the fused
-	multiply-add instructions.
+	gaol_core, where it had no effect either.  On the AVX-512 path, a
+	static_assert fails if <immintrin.h> is included in gaol_core again
+	and nothing included it before, without the fused multiply-add
+	instructions.
 	.github/workflows/linux.yml, .github/actions/linux-warnings/action.yml:
 	a configuration builds the AVX-512 path without the fused
 	multiply-add instructions, which nothing built.

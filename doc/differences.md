@@ -249,8 +249,8 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     zero bound of any other interval is written `0x0p+0` whatever its sign too,
     the zero of 13.4.1: `[-0, 1]` is `[0x0p+0, 0x1p+0]`, and `sqr([-1, 2])`
     `[0x0p+0, 0x1p+2]` on every build (they were `[-0x0p+0, 0x1p+0]` and, with
-    the SSE2 and the NEON intervals, `[-0x0p+0, 0x1p+2]` up to 5.0.2). That text
-    is read back as +0, the same set.
+    the SSE2 and the NEON intervals, `[-0x0p+0, 0x1p+2]` up to 5.0.2). The bound
+    written `0x0p+0` is read back as +0: the same set.
   - **The reader of strings takes the new names.** `gaol::textToInterval("...")`
     reads `exp2`, `log2`, `cbrt`, `sign` and `trunc` besides the functions
     GAOL already had. In the expressions of `gaol/parser/gaol_expression.h`,
@@ -2738,10 +2738,12 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   carries a `compile_commands.json` of the source tree, which a tool or an
   editor wrote there, as `make dist` (which lists its files) and `meson dist`
   (which archives the commit) do not. Nor does it carry the lock files of
-  `gcore` (`.github/corelocks/`) nor the `*.loTAGS` of libtool, which went into
-  it up to 5.0.2, nor the other files of the patterns of the `.gitignore` files
-  of the repository: the continuous integration writes a file for each pattern
-  in the tree before it makes that archive.
+  `gcore` (`.github/corelocks/`), the `*.loTAGS` of libtool, a
+  `manual_gaolv5.dvi`, a file `x/y/build` nor a directory `x/y.libs/`, which the
+  `.gitignore` files of the repository ignore and which went into it up to
+  5.0.2 where the tree had them: the continuous integration writes a file for
+  each pattern of these files in the tree before it makes that archive, and
+  checks that the archive leaves it out.
 - **The licences are installed**: the three builds install `COPYING.LIB`, the
   GNU LGPL v2 of GAOL, and `3rd/math-core/LICENSE`, the MIT licence of the
   functions of CORE-MATH that `libgaol` holds, as `LICENSE.CORE-MATH`, in
