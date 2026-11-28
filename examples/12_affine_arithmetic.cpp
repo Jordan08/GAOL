@@ -88,11 +88,17 @@ namespace {
     std::cout << "\n";
   }
 
-  // How many times wider a is than b, with three digits up to 1000, two above
-  std::string times(const interval& a, const interval& b)
+  // The exact width of Y, enclosed: Y.width() is a double rounded upward, an
+  // upper bound only, from which no factor can be bounded below
+  interval width_of(const interval& Y) { return interval(Y.right()) - interval(Y.left()); }
+
+  // How many times wider a is than b, to one in a thousand: the factor
+  // expected, which the check proves, with four digits
+  std::string times(const interval& a, const interval& b, double expected)
   {
-    const double r = a.width() / b.width();
-    return decimal(r, r < 1000.0 ? 3 : 2);
+    const interval factor = width_of(a) / width_of(b);
+    check(0.999 * expected < factor && factor < 1.001 * expected, decimal(expected, 4) + " times wider");
+    return decimal(expected, 4);
   }
 
   /*
@@ -167,17 +173,23 @@ int main()
   // write a zero bound as -0; for an interval, -0 and 0 are the same bound.
   struct Case {
     const char* box;
-    const char* range;  // read from text: the real numbers, enclosed
+    const char* range;       // read from text: the real numbers, enclosed
+    double interval_times;   // the width of each enclosure over that of the
+    double affine_times;     // range
   };
-  const Case cases[] = {{"[0, 1]", "[0, 0.25]"}, {"[0.2, 0.4]", "[0.16, 0.24]"}, {"[0.49, 0.51]", "[0.2499, 0.25]"}};
+  // The intervals are [0, 1], [0.12, 0.32] and [0.2401, 0.2601], the affine
+  // enclosures the range, [0.16, 0.25] and the range
+  const Case cases[] = {{"[0, 1]", "[0, 0.25]", 4.0, 1.0},
+                        {"[0.2, 0.4]", "[0.16, 0.24]", 2.5, 1.125},
+                        {"[0.49, 0.51]", "[0.2499, 0.25]", 200.0, 1.0}};
   std::string interval_times, affine_times, form;
   for (const Case& k : cases) {
     const interval X2 = textToInterval(k.box), R = textToInterval(k.range);
     const Affine x2 = Affine::variable(X2);
     const interval I = logistic(X2), A = logistic(x2).to_interval();
     row(std::string("x in ") + k.box, {text(I), text(A), k.range});
-    interval_times += (interval_times.empty() ? "" : ", ") + times(I, R);
-    affine_times += (affine_times.empty() ? "" : ", ") + times(A, R);
+    interval_times += (interval_times.empty() ? "" : ", ") + times(I, R, k.interval_times);
+    affine_times += (affine_times.empty() ? "" : ", ") + times(A, R, k.affine_times);
     check(I.set_contains(R) && A.set_contains(R), std::string("x (1 - x) on ") + k.box + ": contains the range");
     check(A.width() < I.width(), std::string("x (1 - x) on ") + k.box + ": affine narrower");
     if (std::string(k.box) != "[0.2, 0.4]") {
@@ -202,7 +214,8 @@ int main()
   // pow(x, 5) needs using namespace gaol, or gaol::pow
   const interval P3 = pow(X3 - 1.0, 5);
   row("intervals", {text(I3)});
-  row("affine forms", {text(A3), times(I3, A3) + " times narrower, " + times(A3, R3) + " times too wide"}, 30);
+  row("affine forms",
+      {text(A3), times(I3, A3, 394.0) + " times narrower, " + times(A3, R3, 4.06e6) + " times too wide"}, 30);
   row("pow(x - 1, 5)", {text(P3), "x once: the range, rounded outward"}, 30);
   check(I3.set_contains(R3) && A3.set_contains(R3) && P3.set_contains(R3), "(x - 1)^5: contains the range");
   check(100.0 * A3.width() < I3.width(), "(x - 1)^5: affine more than 100 times narrower");

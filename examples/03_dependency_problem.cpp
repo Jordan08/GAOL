@@ -85,11 +85,11 @@ namespace {
   // upper bound only, from which no factor can be bounded below
   interval width_of(const interval& Y) { return interval(Y.right()) - interval(Y.left()); }
 
-  // True when the number that x encloses is within a millionth of expected,
-  // which is far above the rounding of the bounds: approx() then writes expected
-  bool is_about(const interval& x, double expected)
+  // True when the number that x encloses is expected, to the tolerance, which
+  // is relative and far above the rounding of the bounds
+  bool is_about(const interval& x, double expected, double tolerance = 1e-6)
   {
-    return 0.999999 * expected < x && x < 1.000001 * expected;
+    return (1.0 - tolerance) * expected < x && x < (1.0 + tolerance) * expected;
   }
 
   // A line of a table: a label, an interval, a note. std::string(x) writes x
@@ -183,7 +183,7 @@ int main()
     const char* forms[] = {"x * (1 - x)", "x - sqr(x)", "0.25 - sqr(x - 0.5)"};
     for (int i = 0; i < 3; ++i) {
       const interval times = width_of(fx[i]) / width_of(d.range);
-      const std::string note = i == 2 ? "x once: exact" : approx(times.midpoint()) + " times too wide";
+      const std::string note = i == 2 ? "x once: exact" : approx(d.times[i]) + " times too wide";
       row(forms[i], fx[i], note);
       check(fx[i].set_contains(d.range), std::string(forms[i]) + " " + d.text + ": contains the range");
       check(is_about(times, d.times[i]), std::string(forms[i]) + " " + d.text + ": " + note);
@@ -221,10 +221,11 @@ int main()
   const interval range(-1e-10, 1e-10);
   row("Horner's scheme", horner, "x five times");
   row("pow(x - 1, 5)", power, "x once");
-  const interval horner_times = width_of(horner) / width_of(power);
-  std::cout << "    Horner's scheme gives an enclosure " << approx(horner_times.midpoint()) << " times wider\n";
+  const double horner_times = 1.6e9;
+  std::cout << "    Horner's scheme gives an enclosure " << approx(horner_times) << " times wider\n";
   check(horner.set_contains(range) && power.set_contains(range), "both forms of (x - 1)^5 contain the range");
-  check(1.5e9 < horner_times && horner_times < 1.7e9, "Horner's scheme is 1.6e9 times wider than pow");
+  check(is_about(width_of(horner) / width_of(power), horner_times, 1e-3),
+        "Horner's scheme is 1.6e9 times wider than pow");
 
   // ------------------------------------------------------------------------
   std::cout << "\nx * (1 - x) on n pieces of [0, 1] (true range [0, 0.25])\n";
@@ -269,7 +270,8 @@ int main()
       }
     }
     const interval excess = width_of(hull) - (gp_max - 3.0);
-    row(std::to_string(n * n) + (n == 1 ? " box" : " boxes"), hull, "width " + approx(excess.midpoint()) + " in excess");
+    row(std::to_string(n * n) + (n == 1 ? " box" : " boxes"), hull,
+        "width " + approx(excess.midpoint()) + " in excess");
     check(hull.set_contains(gp_range), "Goldstein-Price on " + std::to_string(n * n) + " boxes contains the range");
     check(n == 1 || excess < excess_before / 4.0,
           "4 times narrower boxes: at least 4 times less excess, n = " + std::to_string(n));
@@ -298,7 +300,8 @@ int main()
   }
   interval::precision(digits);
   check(b.contains(square), "the rotated box contains the true image");
-  check(width_of(b[0]) >= 16.0 * 2.0 && width_of(b[1]) >= 16.0 * 2.0, "the rotated box is 16 times wider");
+  check(is_about(width_of(b[0]) / width_of(square[0]), 16.0) && is_about(width_of(b[1]) / width_of(square[1]), 16.0),
+        "the rotated box is 16 times wider");
 
   gaol::cleanup();
   return all_checks_passed ? 0 : EXIT_FAILURE;
