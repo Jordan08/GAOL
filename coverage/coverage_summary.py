@@ -304,7 +304,7 @@ def main():
           "written in %s" % (gaol_percent, gaol_runnable,
                              "above" if reached else "below", TARGET, target))
     if args.fail_under is not None and (gaol_runnable == 0 or gaol_percent < args.fail_under):
-        print("The tests run less than %.0f %% of the lines of GAOL, or %s holds none"
+        print("The tests run less than %g %% of the lines of GAOL, or %s holds none"
               % (args.fail_under, source))
         return 1
     return 0
