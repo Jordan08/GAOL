@@ -21,10 +21,10 @@
 # with the functions of the C library are in containers.yml, with the same
 # scripts (.github/scripts/performance-ab.sh and compare-performance.py).
 # The build of the base is kept from one run to the next (actions/cache, keyed
-# by the commit of the base, the job and the image of the runner): the base of
-# a pull request is the same for all its pushes, and only the pull request is
-# built again; the programs are kept, not the times, which are measured in turn
-# in each run (GAOL v5).
+# by the commit of the base, the job and the image of the runner, and with MSYS2
+# the versions of its packages): the base of a pull request is the same for all
+# its pushes, and only the pull request is built again; the programs are kept,
+# not the times, which are measured in turn in each run (GAOL v5).
 # Each job first runs the test of the comparison, which needs Python alone
 # (.github/scripts/test-performance-tools.py). See doc/continuous-integration.md.
 #
@@ -228,16 +228,34 @@ jobs:
         with:
           ref: ${{ steps.base.outputs.sha }}
           path: base
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: ${{ matrix.cfg.msystem }}
+          install: mingw-w64-${{ matrix.cfg.packages }}-toolchain mingw-w64-${{ matrix.cfg.packages }}-cmake mingw-w64-${{ matrix.cfg.packages }}-ninja
+      # The compiler, the C runtime and CMake are packages that pacman installs
+      # at each run, whose versions change while the image of the runner does
+      # not: without them in the key, the programs of the base could come from an
+      # older compiler than those of the pull request (GAOL v5). Their versions
+      # are in the log, their digest in the key
+      - name: The packages of the toolchain
+        id: toolchain
+        shell: msys2 {0}
+        run: |
+          pacman -Q | grep '^mingw-w64-' | LC_ALL=C sort | tee toolchain.txt
+          # An empty list would give every toolchain the same key
+          test -s toolchain.txt
+          echo "digest=$(sha256sum < toolchain.txt | cut -c 1-16)" >> "$GITHUB_OUTPUT"
       - name: The key of the cache
         id: image
         shell: bash
         env:
           DESC: ${{ matrix.cfg.desc }}
+          TOOLCHAIN: ${{ steps.toolchain.outputs.digest }}
         run: |
           # As in the jobs above: the AVX-512 instructions of the processor are in the key
           avx=$(pwsh -NoProfile -Command '[System.Runtime.Intrinsics.X86.Avx512F]::IsSupported' 2> /dev/null | tr -d '\r' || true)
           slug() { printf %s "$1" | tr -c 'A-Za-z0-9._-' _; }
-          echo "key=perf-base-$(slug "$DESC")-$(slug "${ImageVersion:-unknown-image}")-$(slug "${PROCESSOR_IDENTIFIER:-unknown-cpu}")-$(slug "${avx:-unknown-avx512}")" >> "$GITHUB_OUTPUT"
+          echo "key=perf-base-$(slug "$DESC")-$(slug "${ImageVersion:-unknown-image}")-$(slug "${PROCESSOR_IDENTIFIER:-unknown-cpu}")-$(slug "${avx:-unknown-avx512}")-$TOOLCHAIN" >> "$GITHUB_OUTPUT"
       - name: The programs of the base, kept from an earlier run
         uses: actions/cache@v6
         with:
@@ -246,10 +264,6 @@ jobs:
       - name: Test of the tools that compare
         shell: bash
         run: python pr/.github/scripts/test-performance-tools.py
-      - uses: msys2/setup-msys2@v2
-        with:
-          msystem: ${{ matrix.cfg.msystem }}
-          install: mingw-w64-${{ matrix.cfg.packages }}-toolchain mingw-w64-${{ matrix.cfg.packages }}-cmake mingw-w64-${{ matrix.cfg.packages }}-ninja
       - name: Build both, and measure them in turn
         shell: msys2 {0}
         run: sh pr/.github/scripts/performance-ab.sh --before-src base --after-src pr --options "${{ matrix.cfg.opts }}" --before-cache perf-base-cache
