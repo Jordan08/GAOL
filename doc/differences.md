@@ -249,8 +249,8 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     zero bound of any other interval is written `0x0p+0` whatever its sign too,
     the zero of 13.4.1: `[-0, 1]` is `[0x0p+0, 0x1p+0]`, and `sqr([-1, 2])`
     `[0x0p+0, 0x1p+2]` on every build (they were `[-0x0p+0, 0x1p+0]` and, with
-    the SSE2 and the NEON intervals, `[-0x0p+0, 0x1p+2]` up to 5.0.2). A bound
-    −0 is read back as +0, the same set.
+    the SSE2 and the NEON intervals, `[-0x0p+0, 0x1p+2]` up to 5.0.2). That text
+    is read back as +0, the same set.
   - **The reader of strings takes the new names.** `gaol::textToInterval("...")`
     reads `exp2`, `log2`, `cbrt`, `sign` and `trunc` besides the functions
     GAOL already had. In the expressions of `gaol/parser/gaol_expression.h`,
@@ -522,8 +522,8 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   and `cos()` compare the half of the width with π; the step of Newton's method
   toward the root of `pow_rel()` and `gaol_ieee1788::powRev1()` is left out
   where it would overflow, for a root just above the largest double (up to 5.0.2
-  `pow_rel([2^-1022, 0.5], [-0.998046875], [1, 10])`, whose root is 2^1024,
-  raised the exception). `log([0, 1])` and
+  `pow_rel([2^-1022, 0.5], [-0.998046875], [1, 10])`, one of whose roots is
+  2^1024, raised the exception). `log([0, 1])` and
   `[1e308] * 10`, whose bounds are infinite, still raise them. A probe of 131
   functions and forms on operands next to the limits of the format found 34 that
   raised them for a finite result; none does with the SSE2 intervals, the FPU
@@ -681,11 +681,12 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     test it by linking),
     which keeps `crtfastmath.o` out of the program. `gaol::gaol` gives it to GCC
     where GAOL is built for x86 only: GCC has the option for x86 alone, whereas
-    Clang 20 and 21 take it whatever the processor, and a GAOL built by Clang
-    21 for 64-bit ARM stopped the link of every program built with it by GCC 13
-    or a later one (up to 5.0.2). The check of the operations
-    is the only defence against a plug-in, and on the other compilers; on POWER,
-    s390x, RISC-V and MIPS neither defence exists.
+    Clang 20 and 21 take it whatever the processor, and `gaol::gaol` of a GAOL
+    built by Clang 21 for 64-bit ARM stopped the link of every program built by
+    GCC 13 or a later one (up to 5.0.2; `gaol.pc`, written for the compiler that
+    built GAOL, still gives the option to every program). The check of the
+    operations is the only defence against a plug-in, and on the other
+    compilers; on POWER, s390x, RISC-V and MIPS neither defence exists.
   - **Cost.** `x * y`, `sqrt` and `pow(x, 3)` take 0.6 to 0.7 ns more than with
     the direction alone (Intel Xeon Cascade Lake, Clang 18: 4.0 ns rather than
     3.4, 11.0 rather than 10.3, 13.7 rather than 13.0), the cost of the second
@@ -2736,11 +2737,11 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   would have been left out of the archive. The archive of CMake no longer
   carries a `compile_commands.json` of the source tree, which a tool or an
   editor wrote there, as `make dist` (which lists its files) and `meson dist`
-  (which archives the commit) do not. Nor does it carry any file that the
-  `.gitignore` files of the repository ignore, as the lock files of `gcore`
-  (`.github/corelocks/`) and the `*.loTAGS` of libtool, which went into it up to
-  5.0.2; the continuous integration writes a file for each of their patterns in
-  the tree before it makes that archive.
+  (which archives the commit) do not. Nor does it carry the lock files of
+  `gcore` (`.github/corelocks/`) nor the `*.loTAGS` of libtool, which went into
+  it up to 5.0.2, nor the other files of the patterns of the `.gitignore` files
+  of the repository: the continuous integration writes a file for each pattern
+  in the tree before it makes that archive.
 - **The licences are installed**: the three builds install `COPYING.LIB`, the
   GNU LGPL v2 of GAOL, and `3rd/math-core/LICENSE`, the MIT licence of the
   functions of CORE-MATH that `libgaol` holds, as `LICENSE.CORE-MATH`, in
