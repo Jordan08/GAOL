@@ -1099,12 +1099,12 @@ runs them with the unit tests (\pxref{sec:tests}).
 \medskip
 Examples 01 to 15 check what they print:\newinvfive{} each enclosure is
 compared with a value computed apart (mpmath, closed forms, exact
-fractions), each proof of uniqueness or of emptiness is tested, and each
-claim of the output (``4 times too wide'', ``the excess is divided by 100'')
-is proved with interval arithmetic. A failed check prints
-\code{FAILED: <claim>} and the program returns a failure, so that ctest runs
-the examples as tests. The checks test containments and qualitative facts,
-never digits: they pass on every build. Example 16 checks its output too,
+fractions), each proof of uniqueness or of emptiness is tested, and the
+claims of the output are checked too, the factors of 03 and 04 (``4 times too
+wide'', ``the excess is divided by 100'') with interval arithmetic. A failed
+check prints \code{FAILED: <claim>} and the program returns a failure, so that
+ctest runs the examples as tests. The checks test containments and qualitative
+facts, never digits: they pass on every build. Example 16 checks its output too,
 with the digits of an enclosure that no operation rounds. All 16 examples
 compile without a warning (\option{-Wall -Wextra}, GCC 9.4 and Clang 18)
 and pass their checks with the four builds tried: the SSE2 intervals, the
