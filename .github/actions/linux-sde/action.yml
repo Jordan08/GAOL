@@ -1,0 +1,93 @@
+# The AVX-512 path of the arithmetic with GCC and Clang for Linux, run (GAOL
+# v5): the runners for Linux have the AVX-512 instructions or not, according to
+# the machine GitHub gives (12 of the 42 jobs of linux.yml that take the path,
+# in 14 runs of November 2026, were on an AMD EPYC 7763, which has none), and
+# the configurations of linux-cmake that take the path leave it out where they
+# have none, with a warning. Here the configuration is told by hand that the
+# machine runs the instructions (-DGAOL_MACHINE_RUNS_AVX512=1, which CMake takes
+# for the result of its own check), and the unit tests that compute with
+# intervals run under Intel SDE, which emulates a Skylake-X processor
+# (.github/scripts/sde-tests.sh), as with Visual C++ and clang-cl
+# (windows-visual-studio-sde): the code of GCC and of Clang is another one,
+# ordered by the asm statements of gaol/core/gaol_interval_avx512_impl.h, which
+# only the tests of the rounding direction and of the flush-to-zero modes can
+# show wrong. The action that sets SDE up takes it from the binaries of its own
+# repository, after checking their SHA-256: by using it, the project accepts
+# Intel's licence of SDE, which is in the files it extracts.
+# The steps of the job sde of linux.yml, for one configuration of
+# the group of the job that calls this action (GAOL v5).
+name: linux-sde
+description: The job sde of linux.yml for one configuration
+inputs:
+  cc:
+    description: The key cc of the row of the matrix of the job
+    default: ''
+  cxx:
+    description: The key cxx of the row of the matrix of the job
+    default: ''
+  desc:
+    description: The key desc of the row of the matrix of the job
+    default: ''
+  opts:
+    description: The key opts of the row of the matrix of the job
+    default: ''
+runs:
+  using: composite
+  steps:
+    # In a group of configurations the job runs several of them: each
+    # starts from the tree as git has it, and from a temporary directory
+    # without what the previous ones left in it (GAOL v5)
+    - name: The tree and the temporary directory as the job found them
+      shell: bash
+      env:
+        DESC: ${{ inputs.desc }}
+      run: |
+        printf '\n## %s\n\n' "$DESC" >> "$GITHUB_STEP_SUMMARY"
+        if [ "$RUNNER_OS" = Linux ]; then
+          # the containers write as root in the tree
+          sudo chown -R "$(id -u):$(id -g)" .
+        fi
+        git clean -ffdx -q
+        git reset --hard -q
+        for name in gaol gaol_installed.lib configure.log no-python build-no-python audit multi multi.log; do rm -rf "${RUNNER_TEMP:?}/$name"; done
+        test -z "$(git status --porcelain --ignored)"
+    - name: Tools
+      shell: bash -e {0}
+      run: |
+        sudo apt-get update -q
+        sudo apt-get install -y -q g++ clang cmake make
+        ${{ inputs.cxx }} --version
+        cmake --version
+    - name: Intel SDE
+      uses: petarpetrovt/setup-sde@6d2773bc0ef3005fd52e0ae0bb91782321793aec # v6.0
+    # SDE starts a program and attaches to it, which the kernel of Ubuntu allows
+    # to the ancestors of a process only (kernel.yama.ptrace_scope=1)
+    - name: SDE is allowed to trace the programs
+      shell: bash -e {0}
+      run: sudo sysctl -w kernel.yama.ptrace_scope=0
+    - name: Configure
+      shell: bash -e {0}
+      run: |
+        cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DWITH_TESTS=ON -DCMAKE_C_COMPILER=${{ inputs.cc }} -DCMAKE_CXX_COMPILER=${{ inputs.cxx }} -DGAOL_MACHINE_RUNS_AVX512=1 ${{ inputs.opts }}
+        sh .github/scripts/check-intervals.sh build/gaol/gaol_configuration.h sse2
+        grep -m 1 "model name" /proc/cpuinfo || true
+        grep -E "^#define GAOL_(HAVE_AVX512_TARGET|PREFER_AVX512|AVX512_ARITHMETIC|PRESERVE_ROUNDING) " build/gaol/gaol_configuration.h || true
+        if ! grep -q "^#define GAOL_AVX512_ARITHMETIC 1" build/gaol/gaol_configuration.h; then
+          echo "::error::the AVX-512 path is not the one of the build"
+          exit 1
+        fi
+    - name: The interprocedural optimization
+      if: contains(inputs.opts, 'CMAKE_INTERPROCEDURAL_OPTIMIZATION=ON')
+      shell: bash -e {0}
+      run: |
+        if ! grep -q -- "-flto" build/CMakeFiles/gaol.dir/flags.make; then
+          echo "::error::CMAKE_INTERPROCEDURAL_OPTIMIZATION=ON, but the target gaol is compiled without -flto"
+          exit 1
+        fi
+        grep -o -- "-flto[^ ]*" build/CMakeFiles/gaol.dir/flags.make | sort -u
+    - name: Build
+      shell: bash -e {0}
+      run: cmake --build build -j 4
+    - name: Tests under SDE
+      shell: bash -e {0}
+      run: sh .github/scripts/sde-tests.sh "$SDE_PATH/sde64" build/tests

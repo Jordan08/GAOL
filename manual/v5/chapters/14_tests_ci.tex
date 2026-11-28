@@ -1520,7 +1520,8 @@ source tree back as git has it after the autotools have built, installed
 and tested GAOL in it; and check the refusals of \exref{sec:ci-refused}.
 Jobs of each build restore the rounding direction
 (\option{GAOL\_PRESERVE\_ROUNDING}): Ubuntu x86\_64 GCC and Clang (which
-take the AVX-512 path where the runner has it) and arm64 GCC and Clang,
+take the AVX-512 path where the runner has it, and under Intel SDE whatever
+the runner has) and arm64 GCC and Clang,
 Debian i386 and armhf, macOS arm64, Visual Studio x86, x64 and arm64, clang-cl x64, MinGW-w64 x86, MSYS2 UCRT64, CLANG64 and CLANGARM64, autotools and
 meson. Jobs of autotools and of meson on Ubuntu x86\_64 build GAOL without
 exceptions and run the examples and the tests, which leave out there the
@@ -1974,7 +1975,8 @@ and the tools and the CI of CORE-MATH under \file{3rd/math-core/}.
 decimal comma (\code{check}), so that \code{numbers} does not pass without having tried a locale writing a decimal comma\\
   \file{scripts/sde-tests.sh} & Runs the tests that compute with intervals (all
     but \code{numbers}, \code{core\_math} and \code{u128}) under Intel SDE,
-    which emulates AVX-512: the runners of GitHub for Windows may have none\\
+    which emulates AVX-512: the runners of GitHub for Windows and for Linux may
+    have none\\
   \file{scripts/version-file.sh} & Checks how \cmd{configure}, meson and
     autoconf read \file{VERSION.txt} written in several ways\\
   \file{scripts/performance-ab.sh} & Builds and measures two builds in turn

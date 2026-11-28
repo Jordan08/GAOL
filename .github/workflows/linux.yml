@@ -25,6 +25,10 @@
 # runners (AMD) do not show (std::numeric_limits<double>::denorm_min() with GCC
 # and -frounding-math: sqrt() was 16 times slower, #224) (GAOL v5).
 #
+# The AVX-512 path of the arithmetic is taken where the runner has the
+# instructions, and run by four configurations under Intel SDE whatever the
+# runner has, with GCC and Clang (GAOL v5).
+#
 # The job Ubuntu 24.04 x86_64 GCC also compiles the examples of the manual of
 # GAOL v5 that show what they print with the GAOL it installs, and checks that
 # they print it (manual/check_examples.py) (GAOL v5).
@@ -259,7 +263,7 @@ jobs:
       # the first to include <immintrin.h>, which it does at the global
       # scope, and checks it (GAOL v5: it included it in gaol_core). Built
       # and not run (linux-warnings), the path being taken on the word of
-      # -DGAOL_MACHINE_RUNS_AVX512=1, since the runners seldom have the
+      # -DGAOL_MACHINE_RUNS_AVX512=1, since a runner may not have the
       # instructions. On Ubuntu 24.04, whose GCC targets the base x86-64: the
       # GCC of the runner ubuntu-26.04 targets x86-64-v3, which has FMA, and
       # GAOL keeps the instructions then, which a step of linux-warnings
@@ -930,3 +934,76 @@ jobs:
           cc: 'gcc'
           cxx: 'g++'
           opts: '-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGAOL_PRESERVE_ROUNDING=ON -DGAOL_PREFER_AVX512=OFF'
+
+  # The AVX-512 path with GCC and Clang, run whatever the runner is, under Intel
+  # SDE (linux-sde): the configurations of the jobs above that take the path
+  # leave it out where the runner has no AVX-512 instructions. Asked for with
+  # the default direction, and taken by GAOL_PRESERVE_ROUNDING, with -flto too
+  # with GCC, and with Clang, which computed a difference of the path after its
+  # guard had set flush-to-zero back (GAOL v5)
+  l11:
+    name: 'Ubuntu 24.04 x86_64, AVX-512 arithmetic under SDE (4 configurations)'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v7
+      - id: c1
+        name: 'Ubuntu 24.04 x86_64 GCC, AVX-512 arithmetic under SDE'
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/linux-sde
+        timeout-minutes: 60
+        with:
+          desc: 'Ubuntu 24.04 x86_64 GCC, AVX-512 arithmetic under SDE'
+          cc: 'gcc'
+          cxx: 'g++'
+          opts: '-DGAOL_PREFER_AVX512=ON'
+      - id: c2
+        name: 'Ubuntu 24.04 x86_64 GCC, AVX-512 arithmetic under SDE, rounding direction preserved'
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/linux-sde
+        timeout-minutes: 60
+        with:
+          desc: 'Ubuntu 24.04 x86_64 GCC, AVX-512 arithmetic under SDE, rounding direction preserved'
+          cc: 'gcc'
+          cxx: 'g++'
+          opts: '-DGAOL_PRESERVE_ROUNDING=ON'
+      - id: c3
+        name: 'Ubuntu 24.04 x86_64 GCC, AVX-512 arithmetic under SDE, interprocedural optimization, rounding direction preserved'
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/linux-sde
+        timeout-minutes: 60
+        with:
+          desc: 'Ubuntu 24.04 x86_64 GCC, AVX-512 arithmetic under SDE, interprocedural optimization, rounding direction preserved'
+          cc: 'gcc'
+          cxx: 'g++'
+          opts: '-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGAOL_PRESERVE_ROUNDING=ON'
+      - id: c4
+        name: 'Ubuntu 24.04 x86_64 Clang, AVX-512 arithmetic under SDE, rounding direction preserved'
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/linux-sde
+        timeout-minutes: 60
+        with:
+          desc: 'Ubuntu 24.04 x86_64 Clang, AVX-512 arithmetic under SDE, rounding direction preserved'
+          cc: 'clang'
+          cxx: 'clang++'
+          opts: '-DGAOL_PRESERVE_ROUNDING=ON'
+      - name: Results of the configurations
+        if: ${{ always() }}
+        shell: bash
+        env:
+          OUTCOMES: >-
+            c1=${{ steps.c1.outcome }} c2=${{ steps.c2.outcome }} c3=${{ steps.c3.outcome }} c4=${{ steps.c4.outcome }}
+        run: |
+          status=0
+          printf '### %s\n\n| Configuration | Result |\n| --- | --- |\n' 'Ubuntu 24.04 x86_64, AVX-512 arithmetic under SDE' >> "$GITHUB_STEP_SUMMARY"
+          for kv in $OUTCOMES; do
+            case "${kv%%=*}" in
+              c1) name='Ubuntu 24.04 x86_64 GCC, AVX-512 arithmetic under SDE' ;;
+              c2) name='Ubuntu 24.04 x86_64 GCC, AVX-512 arithmetic under SDE, rounding direction preserved' ;;
+              c3) name='Ubuntu 24.04 x86_64 GCC, AVX-512 arithmetic under SDE, interprocedural optimization, rounding direction preserved' ;;
+              c4) name='Ubuntu 24.04 x86_64 Clang, AVX-512 arithmetic under SDE, rounding direction preserved' ;;
+            esac
+            printf '| %s | %s |\n' "$name" "${kv#*=}" >> "$GITHUB_STEP_SUMMARY"
+            [ "${kv#*=}" = success ] || status=1
+          done
+          exit $status

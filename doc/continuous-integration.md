@@ -52,7 +52,12 @@ GAOL v5). The badges of
   built, not run, with `-Wall -Wextra -Werror` (GCC of Ubuntu 24.04, whose
   default target has no FMA, unlike the x86-64-v3 of the GCC of the runner
   ubuntu-26.04; the path taken on the word of `-DGAOL_MACHINE_RUNS_AVX512=1`,
-  the runners seldom having the instructions; GAOL v5); the test `automatic_configuration` configures GAOL several
+  since a runner may have no AVX-512; GAOL v5); the AVX-512 path, which the
+  configurations above take where the runner has the instructions, is run
+  whatever the runner has by four configurations under Intel SDE (GCC with
+  `GAOL_PREFER_AVX512`, GCC and Clang with `GAOL_PRESERVE_ROUNDING`, GCC again
+  with it and `-flto`), which run the unit tests that compute with intervals
+  on an emulated Skylake-X, as the five of Windows below (GAOL v5); the test `automatic_configuration` configures GAOL several
   times, with the settings of a user and of a developer and in a
   cross-compilation, and holds the header and the messages to what the checks
   found (the fused multiply-add instructions, the AVX-512 path, the 128-bit
@@ -233,7 +238,8 @@ refuse Clang on 32-bit ARM and Clang 14 on 64-bit ARM, that
 `refused_*` of the three builds, see [Tests](tests.md)), and Visual C++ and
 clang-cl without `/fp:strict`. Jobs of each build
 restore the rounding direction (`GAOL_PRESERVE_ROUNDING`): Ubuntu x86_64 GCC
-and Clang (which take the AVX-512 path where the runner has it, Clang having
+and Clang (which take the AVX-512 path where the runner has it, and under Intel
+SDE whatever the runner has, Clang having
 computed a difference of that path once flush-to-zero was set back, GAOL v5)
 and arm64 GCC and Clang (GCC too since the NEON intervals, GAOL v5: it does not
 model the direction they write into FPCR), Debian i386 and armhf, macOS arm64,
@@ -379,8 +385,8 @@ means such a configuration.
   Studio first in PATH, and which a step of the clang configurations checks:
   an x86 one fails if the `clang++` it finds is the one of Visual Studio for
   x64). Intel SDE is set up by each
-  configuration that runs under it: the action extracts it into the tree,
-  which the next configuration cleans.
+  configuration that runs under it, on Windows and on Linux: the action extracts
+  it into the tree, which the next configuration cleans.
 - Each configuration keeps on its step the `timeout-minutes` its job had, and
   the job has their sum (at most the 6 hours GitHub allows): a configuration
   that hangs is stopped as before, and the ones after it still run.
