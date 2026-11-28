@@ -60,11 +60,6 @@ runs:
         cmake --version
     - name: Intel SDE
       uses: petarpetrovt/setup-sde@6d2773bc0ef3005fd52e0ae0bb91782321793aec # v6.0
-    # SDE starts a program and attaches to it, which the kernel of Ubuntu allows
-    # to the ancestors of a process only (kernel.yama.ptrace_scope=1)
-    - name: SDE is allowed to trace the programs
-      shell: bash -e {0}
-      run: sudo sysctl -w kernel.yama.ptrace_scope=0
     - name: Configure
       shell: bash -e {0}
       run: |

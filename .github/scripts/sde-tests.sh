@@ -12,8 +12,6 @@
 #
 #   sh .github/scripts/sde-tests.sh <sde.exe or sde64> <directory of the test programs>
 #
-# On Linux, SDE has to be allowed to trace the program it starts
-# (kernel.yama.ptrace_scope=0, which .github/actions/linux-sde sets).
 # The output of the tests that failed is printed after the list.
 #
 # Copyright (c) 2026 ENSTA, France
