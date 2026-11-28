@@ -14,13 +14,13 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 28 novembre 2026, au commit `339555a` de `dev` (la fusion
-directe de `master`, avec #407), après `348cda4` (la fusion de #421, après
-celles de #416 à #420 : la tâche VC), après `76ccb63` (la fusion de #415, après
-celle de #414 : la tâche VG, close) et `a47a146` (la fusion de #411, après
-celles de #408 à #410 : la tâche VB), et avant au commit `f684b1a` de `dev` (la
-fusion de #413, après celle de #412 : la tâche VA), après la version 5.0.2
-(#405, de
+Dernière mise à jour : 28 novembre 2026, au commit `06216ba` de `dev` (la fusion
+de #422, la synthèse de VA, de VB et de VC), après `339555a` (la fusion directe
+de `master`, avec #407), et `348cda4` (la fusion de #421, après celles de #416 à
+#420 : la tâche VC), après `76ccb63` (la fusion de #415, après celle de #414 :
+la tâche VG, close) et `a47a146` (la fusion de #411, après celles de #408 à #410
+: la tâche VB), et avant au commit `f684b1a` de `dev` (la fusion de #413, après
+celle de #412 : la tâche VA), après la version 5.0.2 (#405, de
 `dev` vers `master`, fusionnée à `c4438d9`, l'étiquette `v5.0.2` posée sur ce
 commit et la Release publiée ; #406, fusionnée à `bc25407`, a fait entrer
 `master` dans `dev`), et avant au commit
@@ -1207,16 +1207,15 @@ git ls-remote --heads origin
   les points A, C à H et J à V.
 - **En cours** : au 28 novembre, aucune pull request n'est ouverte. #412 et #413
   (la tâche VA), #408 à #411 (la tâche VB), #416 à #421 (la tâche VC), #414 (VG)
-  et #415 sont fusionnées, leurs registres faits, chaque session faisant ceux de
-  ses pull requests (*décidé le 26 novembre*, `TODO_DONE.md` 3.65), et `master`
-  est dans `dev` avec #407 (`339555a`, 3.69) ; la synthèse
-  (`doc/differences.md`, le `ChangeLog`, le PDF du manuel, et ce que VA prend de
-  VG : `TODO.md`, « Les tâches restantes ») est à faire, par une seule pull
-  request pour VA, VB et VC (*décidé le 28 novembre*). Avant, au 24 novembre,
-  aucune pull request n'était ouverte : #406 (`master` dans `dev` après 5.0.2)
-  est fusionnée à `bc25407`, alors le commit de `dev` ; #405 (la version 5.0.2) est fusionnée
-  à `c4438d9`, l'étiquette `v5.0.2` posée et la Release publiée (`TODO_DONE.md`
-  1 et 7.69) ; #401 à #404 sont fusionnées, leurs registres faits. Avant, au 20
+  et #415 sont fusionnées, et leur synthèse (`doc/differences.md`, le
+  `ChangeLog`, le PDF du manuel) par #422 (`06216ba`), les registres faits,
+  chaque session faisant ceux de ses pull requests (*décidé le 26 novembre*,
+  `TODO_DONE.md` 3.65) ; `master` est dans `dev` avec #407 (`339555a`, 3.69).
+  Avant, au 24 novembre, aucune pull request n'était ouverte : #406 (`master`
+  dans `dev` après 5.0.2) est fusionnée à `bc25407`, alors le commit de `dev` ;
+  #405 (la version 5.0.2) est fusionnée à `c4438d9`, l'étiquette `v5.0.2` posée
+  et la Release publiée (`TODO_DONE.md` 1 et 7.69) ; #401 à #404 sont
+  fusionnées, leurs registres faits. Avant, au 20
   novembre, #391 est fusionnée (`a3428f2`), #397
   (`f4b691d`, 20 h 22 UTC : le `.deb` et le `.exe` avec FMA, le `.pkg` pour macOS
   15 et plus), #398 (`e733f87`, 22 h 10 UTC : leurs textes) et #399 aussi (les
@@ -1342,9 +1341,9 @@ git ls-remote --heads origin
   L'issue #177 (`TODO_DONE.md`) n'est plus mise à jour (*décidé le 28 octobre*)
   : GitHub borne le corps d'une issue à 262 144 octets et le texte joint en fait
   plus de 270 000 (voir `TODO_DONE.md` 7.8).
-- **À faire** : la pull request de synthèse de VA, de VB et de VC, puis les
-  tâches VD à VF et VH à VL de `TODO.md`, que le mainteneur donne une à une. Les
-  constats de la relecture du 13 novembre sont faits (PU à PZ), PH est
+- **À faire** : les tâches VD à VF et VH à VL de `TODO.md`, que le mainteneur
+  donne une à une. Les constats de la relecture du 13 novembre sont faits (PU à
+  PZ), PH est
   faite par #382 (les textes de GAOL que les signalements rendent faux ; les
   signalements eux-mêmes sont dans leurs issues et `TODO_AFTER.md` 2.6, avec
   l'accord du mainteneur), et la version (PJ) est publiée : la fusion de `dev`

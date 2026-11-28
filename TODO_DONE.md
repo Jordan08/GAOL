@@ -1,8 +1,9 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 28 novembre
-2026 (le commit `339555a` de `dev`, la fusion directe de `master`, avec #407 ;
-avant, `348cda4`, la fusion de #421, après celles de #416 à #420 : la tâche VC ;
+2026 (le commit `06216ba` de `dev`, la fusion de #422, la synthèse de VA, de VB
+et de VC ; avant, `339555a`, la fusion directe de `master`, avec #407 ; avant,
+`348cda4`, la fusion de #421, après celles de #416 à #420 : la tâche VC ;
 avant, `76ccb63`, la fusion de
 #415, hors des points, après celle de #414, la tâche VG, et `a47a146`, la fusion
 de #411, après celles de #408 à #410 : la tâche VB ; avant, le commit `f684b1a`,
@@ -79,16 +80,17 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   (VC.6 : l'expression vide), fusionnées par le mainteneur le 28 novembre de 20
   h 33 à 20 h 40 UTC (`e8c09eb`, `6ffcdb4`, `dbb0f85`, `ed93f5b`, `b0e4238` et
   `348cda4`) ; la CI de `dev` à `348cda4`, où VA, VB, VC et VG sont réunies, est
-  au vert (cinq workflows, 60 jobs) ; une pull request de synthèse est à faire
-  pour VA, VB et VC (3.69) ; aucune pull request n'est ouverte.
+  au vert (cinq workflows, 60 jobs) ; la synthèse de VA, de VB et de VC est
+  faite par #422 (2.3 et 3.69), fusionnée à 22 h 12 UTC ; aucune pull request
+  n'est ouverte.
 - **La tâche VB est faite** (3.67) : #408 (VB.1 : `gaol::gaol` ne donne
   `-mno-daz-ftz` à GCC 13 et plus que pour x86), #409 (VB.2 :
   `-DCMAKE_BUILD_TYPE=debug` est le build Debug), #410 (VB.3 : l'archive de
   CMake écarte ce que les `.gitignore` ignorent) et #411 (VB.4 : les en-têtes du
   système hors de `gaol_core`, le chemin AVX-512 sans FMA dans la CI),
   fusionnées par le mainteneur le 28 novembre de 20 h 21 à 20 h 26 UTC
-  (`ff35393`, `4a2c8fb`, `c9e8c19` et `a47a146`) ; la pull request de synthèse
-  est à faire, comme celle de VA.
+  (`ff35393`, `4a2c8fb`, `c9e8c19` et `a47a146`) ; sa synthèse est faite par
+  #422.
 - **La tâche VG est close** (3.66) : #414, fusionnée par le mainteneur le 28
   novembre à 20 h 31 UTC (`4864869`), retirait les crédits du CMake d'IBEX ; son
   dernier commit, du mainteneur (`89988a01`, « relecture et corrections »), les
@@ -99,8 +101,8 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   lèvent plus `FE_OVERFLOW` pour un résultat fini ou vide) et #413 (VA.2 :
   `exact_string()` écrit une borne nulle `0x0p+0` quel que soit son signe),
   fusionnées par le mainteneur le 27 novembre à 6 h 45 et 7 h 08 UTC (`f89e6e1`
-  et `f684b1a`) ; la pull request de synthèse (`doc/differences.md`, le
-  `ChangeLog`, le PDF du manuel) est à faire.
+  et `f684b1a`) ; sa synthèse (`doc/differences.md`, le `ChangeLog`, le PDF du
+  manuel) est faite par #422.
 - **La version 5.0.2 est publiée.** #405 (`release-5.0.2`, de `dev` vers
   `master`, 2.3 et 3.64) : `dev` à `13f2705` avec `VERSION.txt` et `configure` à
   5.0.2, l'entrée du `ChangeLog`, le PDF du manuel refait et ces registres,
@@ -130,7 +132,8 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `c38417e`, y entre, 2 338 commits et 980 fichiers ; l'arbre de `master` est
   celui de `dev`).
 - **`dev`**, la base du développement depuis le 13 novembre (3.38), est au
-  commit `339555a` (la fusion directe de `master`, avec #407, `AUTHORS`, le 28
+  commit `06216ba` (la fusion de #422 le 28 novembre à 22 h 12 UTC), après
+  `339555a` (la fusion directe de `master`, avec #407, `AUTHORS`, le 28
   novembre, sur la réponse du mainteneur : 3.69), après `348cda4` (la fusion de
   #421 le 28 novembre à 20 h 40 UTC, la dernière de celles de #416 à #421, VC,
   3.68), suivi des registres de VB (`f235ce9`), après `d993213` (les registres
@@ -5427,14 +5430,16 @@ tournait au moment des registres.
   disjoint ») est retiré, avec `TEST_PEQ4`. Les quatre puissances paires
   négatives d'intervalles qui contiennent 0 de `tests/non_arithmetic.cpp`
   (`pow([-3, 2], -4)`...), que `[0, +oo]` passait, sont des `TEST_HULL` que
-  `tests/hull_values.py` calcule, et les constantes de `tests/misc.cpp` des
-  contrôles exacts. Mutants : la borne basse 0 de `gaol_pown()` pour ces
-  puissances, `non_arithmetic` de `dev` 0 échec, de la branche 4 (`arithmetic`
-  de `dev` le voyait, 7 450 échecs) ; la borne basse 3,14159 de
-  `interval::pi()`, `misc` de `dev` 0, de la branche 1. `doc/tests.md`. Laissé :
-  `TEST_EQ4` (*décidé le 28 novembre*, 3.69). Fusionnée par le mainteneur le 28
-  novembre à 20 h 39 UTC (`b0e4238`, tête `42b824a`), la CI de sa tête au vert
-  (cinq workflows, 60 contrôles).
+  `tests/hull_values.py` calcule ; de `tests/misc.cpp`, `universe()` est
+  contrôlé exactement, et `pi()`, `two_pi()` et `half_pi()` à un double au plus
+  (`TEST_HULL` ; la description de la pull request et ce texte disaient « des
+  contrôles exacts », corrigés le 28 novembre). Mutants : la borne basse 0 de
+  `gaol_pown()` pour ces puissances, `non_arithmetic` de `dev` 0 échec, de la
+  branche 4 (`arithmetic` de `dev` le voyait, 7 450 échecs) ; la borne basse
+  3,14159 de `interval::pi()`, `misc` de `dev` 0, de la branche 1.
+  `doc/tests.md`. Laissé : `TEST_EQ4` (*décidé le 28 novembre*, 3.69). Fusionnée
+  par le mainteneur le 28 novembre à 20 h 39 UTC (`b0e4238`, tête `42b824a`), la
+  CI de sa tête au vert (cinq workflows, 60 contrôles).
 
 - #421 (VC.6, R71 ; `todo-vc6-empty-expression-printed`, vers `dev`, 3.68) : «
   built expression: the empty one is printed » de `tests/expressions.cpp`
@@ -5446,6 +5451,23 @@ tournait au moment des registres.
   Chocolatey n'ayant pas pu télécharger MinGW 14.2.0 x86 (« exited 404 »),
   configuration qui n'a donc ni construit ni testé ; les deux autres du job
   passent.
+
+- #422 (la synthèse de VA, de VB et de VC, 3.69 ; `synthese-va-vb-vc`, vers
+  `dev`, cinq commits) : une entrée du `ChangeLog` « After GAOL 5.0.2 », datée
+  du 28 novembre, dont l'intitulé est à remplacer à la version ;
+  `doc/differences.md` (la borne nulle de `exact_string()`, le pas de Newton de
+  `pow_rel()`, `-mno-daz-ftz`, le type de build en minuscules, l'archive de
+  CMake, les tests des racines n-ièmes et de sin et cos ; les tests et la CI
+  des autres pull requests sont au seul `ChangeLog`, comme #314) ; la phrase de
+  #414 retirée de `contributors.tex`, celle de `03_using.tex` sur `gaol.pc` et
+  `-mno-daz-ftz`, que #408 avait laissée fausse pour GCC hors de x86 ; le PDF
+  refait (399 pages, les mêmes 7 « Overfull » que `dev` reconstruit). Un
+  relecteur indépendant (un sous-agent) y a trouvé des phrases fausses ou trop
+  larges, puis deux de plus dans leurs corrections, corrigées, le dernier
+  commit n'étant pas relu. `check_branch` ne signale que les deux registres,
+  attendu pour une synthèse. Laissé : `TODO.md` VF.9 (l'archive). Fusionnée par
+  le mainteneur le 28 novembre à 22 h 12 UTC (`06216ba`, tête `93c7704`), sa CI
+  juste commencée (61 contrôles en attente).
 
 ### 2.4 Fermées sans fusion
 
@@ -9787,13 +9809,14 @@ Ses réponses aux questions de la session, après la fusion de #416 à #421 et l
 CI de `dev` au vert :
 
 - **Les synthèses** de VA, de VB et de VC en une seule pull request (« Une seule
-  pour les trois »), à la place d'une par tâche (*décidé le 26 novembre*, 3.65)
-  ;
+  pour les trois »), à la place d'une par tâche (*décidé le 26 novembre*,
+  3.65) : #422, fusionnée le même jour ;
 - **Ce qui n'a pas été relu** de #416 à #420 (3.68) : « Laisser tel quel » ;
 - **`TEST_EQ4`** (la distance de Hausdorff de 1e-5 entre `interval2f` de
   `tests/unit_tests.h`, sous `GAOL_FLOAT_INTERVALS`, que seules des lignes
-  commentées de `tests/interval2f.cpp` emploient) : « Laisser ». VF.9 de
-  `TODO.md` est close sans code ;
+  commentées de `tests/interval2f.cpp` emploient) : « Laisser ». Le VF.9 de
+  `TODO.md` d'alors est clos sans code (le numéro sert depuis à une question de
+  #422) ;
 - **#407** (`AUTHORS`, fusionnée par le mainteneur dans `master` le 26
   novembre, `61f0597`) : « merge directe de master vers dev ». Fait par la
   session, sans pull request (`339555a`, « Merge branch 'master' into dev »,
@@ -10012,18 +10035,18 @@ dite ici ou dans la section 5.
   dépassement de `pow_rel()` et de `powRev1()`) par #412 et VA.2 (R17, une borne
   nulle écrite `0x0p+0`) par #413 ; décidé pendant le travail : voir 3.65. Ce
   qu'elles laissent à `doc/differences.md`, au `ChangeLog` et au PDF du manuel
-  est pour la pull request de synthèse (`TODO.md`, « Les tâches restantes »).
+  est repris par #422.
 - [x] **VG** (les crédits d'IBEX hors de `CMakeLists.txt`) : close le 28
-  novembre, les crédits gardés (3.66) ; #414, fusionnée le même jour, ne laisse
-  qu'une phrase de `contributors.tex`, à retirer, et un PDF à refaire.
+  novembre, les crédits gardés (3.66) ; #414, fusionnée le même jour, ne
+  laissait qu'une phrase de `contributors.tex`, à retirer, et un PDF à refaire :
+  fait par #422.
 - [x] **VB** (le build CMake : quatre constats de la relecture des 19 et 20
   novembre) : une pull request par point, fusionnées le 28 novembre : VB.1 (R32,
   `-mno-daz-ftz` de `gaol::gaol` avec GCC hors de x86) par #408, VB.2 (R34, le
   type de build en minuscules) par #409, VB.3 (R108, l'archive de CMake et les
   `.gitignore`) par #410 et VB.4 (R6, les en-têtes du système dans `gaol_core`)
   par #411 ; décidé pendant le travail : voir 3.67. Ce qu'elles laissent à
-  `doc/differences.md`, au `ChangeLog` et au PDF du manuel est pour la pull
-  request de synthèse (`TODO.md`, « Les tâches restantes »).
+  `doc/differences.md`, au `ChangeLog` et au PDF du manuel est repris par #422.
 - [x] **VC** (les tests qui protégeaient moins que ce qu'ils disaient : six
   constats de la relecture des 19 et 20 novembre) : une pull request par point,
   fusionnées le 28 novembre : VC.1 (R66, les racines n-ièmes au hasard) par
@@ -10031,8 +10054,8 @@ dite ici ou dans la section 5.
   commentaires sur `GAOL_SOFT_FMA`) par #418, VC.4 (R68, les sous-normaux des
   tirages) par #419, VC.5 (R69, `TEST_PEQ`) par #420 et VC.6 (R71, l'expression
   vide) par #421 ; décidé pendant le travail : voir 3.68. Ce qu'elles laissent à
-  `doc/differences.md` et au `ChangeLog` est pour la pull request de synthèse
-  (`TODO.md`, « Les tâches restantes ») ; le manuel ne change pas.
+  `doc/differences.md` et au `ChangeLog` est repris par #422 ; le manuel ne
+  change pas.
 
 ### Trouvé par la relecture de `configure-clean` du 14 octobre (62dad3a) : ce qui est fait
 
@@ -12711,6 +12734,17 @@ leurs registres n'étaient pas faits :
 - La CI de `339555a` attendait ses runners au moment des registres.
 - Pas fait : la pull request de synthèse de VA, de VB et de VC.
 
+### 7.75 Le 28 novembre (la synthèse de VA, VB et VC : les registres)
+
+- Directement sur `dev`, après la fusion de #422 (`06216ba`), depuis un clone du
+  scratchpad : `TODO.md` (l'en-tête, la synthèse faite, VF.9), ce fichier
+  (l'en-tête, 1, 2.3 dont l'erreur sur `misc` de #420, 3.69, 4, 7.75 et 8.1),
+  `process.md` (l'en-tête et §12) et l'issue #179 ; la description de #420 est
+  corrigée sur GitHub.
+- La CI de `339555a` (la fusion de `master`) est annulée par la fusion de #422 ;
+  celle de `06216ba` attendait ses runners au moment des registres, et #422 a
+  été fusionnée avec 61 contrôles en attente.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -13046,6 +13080,8 @@ leurs registres n'étaient pas faits :
   `todo-vc4-compoundm1-subnormals`, `todo-vc5-test-peq` et
   `todo-vc6-empty-expression-printed`), sur GitHub (supprimées à la fusion le 28
   novembre) ; celles de GAOL_V8 n'y étaient déjà plus au moment des registres.
+  Celle de #422 (`synthese-va-vb-vc`), sur GitHub (à la fusion, le même jour) et
+  dans le clone du scratchpad (`git branch -d`).
 
 ### 8.2 Les branches inachevées
 
