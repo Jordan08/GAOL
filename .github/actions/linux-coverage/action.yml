@@ -27,9 +27,17 @@ runs:
         git reset --hard -q
         for name in gaol gaol_installed.lib configure.log no-python build-no-python audit multi multi.log; do rm -rf "${RUNNER_TEMP:?}/$name"; done
         test -z "$(git status --porcelain --ignored)"
+    - name: The test of the page of conclusions
+      shell: bash -e {0}
+      run: python3 .github/scripts/test-coverage-summary.py
+    # The version that the published reports are made with (coverage/README.md,
+    # the table of the manual), not the latest: gcovr 8 writes an entry of a line
+    # for each function that holds it, which coverage_summary.py puts together,
+    # and counts the branches of some lines otherwise (GAOL v5: the gcovr of the
+    # day, 8.8 on 28 November 2026)
     - name: gcovr
       shell: bash -e {0}
-      run: pipx install gcovr
+      run: pipx install gcovr==7.2
     - name: Locale writing a decimal comma
       shell: bash -e {0}
       run: sh .github/scripts/comma-locale.sh generate
@@ -46,27 +54,11 @@ runs:
     - name: The page of conclusions
       shell: bash -e {0}
       run: cat coverage/README.md >> "$GITHUB_STEP_SUMMARY"
+    # The raw data of gcovr is in the build directory, coverage/ holding only
+    # coverage.html and README.md, which this writes again (GAOL v5)
     - name: The coverage of GAOL has to stay above 80 %
       shell: bash -e {0}
-      run: |
-        python3 - <<'EOF'
-        import json, sys
-        # the raw data of gcovr goes to the build directory, coverage/
-        # holding only coverage.html and README.md (GAOL v5)
-        d = json.load(open("build/coverage.json"))
-        run = cov = 0
-        for f in d["files"]:
-            if f["file"].startswith("3rd/"):
-                continue
-            for l in f["lines"]:
-                if l.get("gcovr/noncode") is True:
-                    continue
-                run += 1
-                cov += l.get("count", 0) > 0
-        p = 100.0 * cov / run if run else 0.0
-        print("Coverage of GAOL: %.1f %% of %d lines" % (p, run))
-        sys.exit(0 if p >= 80.0 else 1)
-        EOF
+      run: python3 coverage/coverage_summary.py build/coverage.json coverage/README.md --fail-under 80
     - uses: actions/upload-artifact@v7
       if: always()
       with:

@@ -25,6 +25,11 @@ into the JSON this script reads; each --run adds a line saying what a run was:
 
     python3 coverage/coverage_summary.py merged.json coverage/README.md \\
         --run "SSE: x86-64, GCC 15.2" --run "FPU: x86-64, -DGAOL_SIMD=OFF"
+
+With --fail-under 80 the exit status is 1 where the tests run less than 80 % of
+the lines of GAOL, or where the JSON holds none.
+
+.github/scripts/test-coverage-summary.py tests the counts.
 """
 
 # Copyright (c) 2026 ENSTA, France
@@ -62,14 +67,34 @@ def bar(p):
     return "█" * full + "░" * (20 - full)
 
 
+def lines_of(f):
+    """The lines of a file that can run, by number: the count of the line, and
+    those of its branches. gcovr 8 writes an entry of a line for each function
+    that holds it (the instances of a template, the copies of a constructor),
+    gcovr 7 one for the line: the entries of a line are put together, so that it
+    counts once, run if one of them is, and so that its i-th branch counts once
+    (GAOL v5: each entry was a line, with gcovr 8.8 and GCC 15.2 7752 lines of
+    gaol/, 95.3 % run, for 6731, 97.1 % run)."""
+    lines = {}
+    for entry in f.get("lines", []):
+        if entry.get("gcovr/noncode") is True:
+            continue
+        line = lines.setdefault(entry["line_number"], [0, []])
+        line[0] += entry.get("count", 0)
+        for i, branch in enumerate(entry.get("branches", [])):
+            if i == len(line[1]):
+                line[1].append(0)
+            line[1][i] += branch.get("count", 0)
+    return lines
+
+
 def counts(f):
-    lines = f.get("lines", [])
-    runnable = [l for l in lines if l.get("gcovr/noncode") is not True]
-    covered = [l for l in runnable if l.get("count", 0) > 0]
-    branches = [b for l in runnable for b in l.get("branches", [])]
-    taken = [b for b in branches if b.get("count", 0) > 0]
-    missed = sorted(l["line_number"] for l in runnable if l.get("count", 0) == 0)
-    return len(runnable), len(covered), len(branches), len(taken), missed
+    lines = lines_of(f)
+    covered = [n for n, (count, _) in lines.items() if count > 0]
+    branches = [b for _, line_branches in lines.values() for b in line_branches]
+    taken = [b for b in branches if b > 0]
+    missed = sorted(n for n, (count, _) in lines.items() if count == 0)
+    return len(lines), len(covered), len(branches), len(taken), missed
 
 
 def ranges(numbers):
@@ -141,6 +166,8 @@ def main():
     parser.add_argument("target", help="the Markdown page to write")
     parser.add_argument("--run", action="append", default=[], metavar="TEXT",
                         help="a run the JSON merges, one line of the page; repeatable")
+    parser.add_argument("--fail-under", type=float, metavar="PERCENT",
+                        help="exit with 1 where the tests run less of the lines of GAOL")
     args = parser.parse_args()
     source, target, runs = args.source, args.target, args.run
     with open(source) as f:
@@ -276,6 +303,10 @@ def main():
     print("Coverage of GAOL: %.1f %% of %d lines (%s the %.0f %% aimed at), "
           "written in %s" % (gaol_percent, gaol_runnable,
                              "above" if reached else "below", TARGET, target))
+    if args.fail_under is not None and (gaol_runnable == 0 or gaol_percent < args.fail_under):
+        print("The tests run less than %.0f %% of the lines of GAOL, or %s holds none"
+              % (args.fail_under, source))
+        return 1
     return 0
 
 
