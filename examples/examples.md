@@ -112,12 +112,13 @@ before).
 Examples 01 to 15 **check what they print**: each enclosure is compared with
 a value computed apart (mpmath, closed forms, exact fractions), each proof
 (uniqueness, emptiness) is tested, and the claims of the output are checked
-too, the factors of 03 and 04 ("4 times too wide", "the excess is divided by
-100") with interval arithmetic. A failed check prints `FAILED: <claim>` and
-the program returns a failure, so that ctest runs the examples as tests. The
-checks test containments and qualitative facts, never digits: they pass on
-every build. Example 16 checks its output too, with the digits of an enclosure
-that no operation rounds (see below).
+too (13 reports what the C and C++ libraries do with the direction), the
+factors of 03, 04 and 12 ("4 times too wide", "the excess is divided by 100")
+with interval arithmetic. A failed check prints `FAILED: <claim>` and the
+program returns a failure, so that ctest runs the examples as tests. The checks
+test containments and qualitative facts, never digits: they pass on every
+build. Example 16 checks its output too, with the digits of an enclosure that
+no operation rounds (see below).
 
 All 16 examples compile without a warning (`-Wall -Wextra`, GCC 9.4 and
 Clang 18) and pass their checks with the four builds of GAOL tried: SSE2 (the
