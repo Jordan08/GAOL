@@ -1104,8 +1104,9 @@ claims of the output are checked too (13 reports what the C and C++ libraries
 do with the direction), the factors of 03, 04 and 12 (``4 times too wide'',
 ``the excess is divided by 100'') with interval arithmetic. A failed check
 prints \code{FAILED: <claim>} and the program returns a failure, so that ctest
-runs the examples as tests. The checks test containments and qualitative facts,
-never digits: they pass on every build. Example 16 checks its output too,
+runs the examples as tests. The checks test containments, qualitative facts,
+and factors to a tolerance far above the rounding of the bounds, never the
+digits of a bound: they pass on every build. Example 16 checks its output too,
 with the digits of an enclosure that no operation rounds. All 16 examples
 compile without a warning (\option{-Wall -Wextra}, GCC 9.4 and Clang 18)
 and pass their checks with the four builds tried: the SSE2 intervals, the
