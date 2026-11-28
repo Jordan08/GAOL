@@ -81,6 +81,17 @@ namespace {
     return text;
   }
 
+  // The exact width of Y, enclosed: Y.width() is a double rounded upward, an
+  // upper bound only, from which no factor can be bounded below
+  interval width_of(const interval& Y) { return interval(Y.right()) - interval(Y.left()); }
+
+  // True when the number that x encloses is within a millionth of expected,
+  // which is far above the rounding of the bounds: approx() then writes expected
+  bool is_about(const interval& x, double expected)
+  {
+    return 0.999999 * expected < x && x < 1.000001 * expected;
+  }
+
   // A line of a table: a label, an interval, a note. std::string(x) writes x
   // as operator<< does, into one string, which std::setw pads to a column.
   void row(const std::string& label, const interval& x, const std::string& note)
@@ -155,23 +166,28 @@ int main()
   struct Domain {
     const char* text;  // the domain and the true range of f over it
     interval x, range;
+    double times[3];   // the width of each form over that of the range
   };
   // [0.4, 0.6] is read as text, like its range: the interval then holds the
-  // real numbers from 2/5 to 3/5, which are no doubles, and the range too
+  // real numbers from 2/5 to 3/5, which are no doubles, and the range too.
+  // The factors: x * (1 - x) is [0, 1] then [0.16, 0.36], x - sqr(x) is
+  // [-1, 1] then [0.04, 0.44]
   const Domain domains[] = {
-    {"on [0, 1], true range [0, 0.25]", interval(0.0, 1.0), interval(0.0, 0.25)},
-    {"on [0.4, 0.6], true range [0.24, 0.25]", textToInterval("[0.4, 0.6]"), textToInterval("[0.24, 0.25]")},
+    {"on [0, 1], true range [0, 0.25]", interval(0.0, 1.0), interval(0.0, 0.25), {4.0, 8.0, 1.0}},
+    {"on [0.4, 0.6], true range [0.24, 0.25]", textToInterval("[0.4, 0.6]"), textToInterval("[0.24, 0.25]"),
+     {20.0, 40.0, 1.0}},
   };
   for (const Domain& d : domains) {
     std::cout << "  " << d.text << "\n";
     const interval fx[] = {natural(d.x), expanded(d.x), single_use(d.x)};
     const char* forms[] = {"x * (1 - x)", "x - sqr(x)", "0.25 - sqr(x - 0.5)"};
     for (int i = 0; i < 3; ++i) {
-      const double times = fx[i].width() / d.range.width();
-      row(forms[i], fx[i], i == 2 ? "x once: exact" : approx(times) + " times too wide");
+      const interval times = width_of(fx[i]) / width_of(d.range);
+      const std::string note = i == 2 ? "x once: exact" : approx(times.midpoint()) + " times too wide";
+      row(forms[i], fx[i], note);
       check(fx[i].set_contains(d.range), std::string(forms[i]) + " " + d.text + ": contains the range");
+      check(is_about(times, d.times[i]), std::string(forms[i]) + " " + d.text + ": " + note);
     }
-    check(fx[2].width() < 1.000001 * d.range.width(), std::string("0.25 - sqr(x - 0.5) ") + d.text + ": exact");
   }
 
   // ------------------------------------------------------------------------
@@ -205,9 +221,10 @@ int main()
   const interval range(-1e-10, 1e-10);
   row("Horner's scheme", horner, "x five times");
   row("pow(x - 1, 5)", power, "x once");
-  std::cout << "    Horner's scheme gives an enclosure " << approx(horner.width() / power.width()) << " times wider\n";
+  const interval horner_times = width_of(horner) / width_of(power);
+  std::cout << "    Horner's scheme gives an enclosure " << approx(horner_times.midpoint()) << " times wider\n";
   check(horner.set_contains(range) && power.set_contains(range), "both forms of (x - 1)^5 contain the range");
-  check(horner.width() > 1e8 * power.width(), "Horner's scheme is more than 1e8 times wider than pow");
+  check(1.5e9 < horner_times && horner_times < 1.7e9, "Horner's scheme is 1.6e9 times wider than pow");
 
   // ------------------------------------------------------------------------
   std::cout << "\nx * (1 - x) on n pieces of [0, 1] (true range [0, 0.25])\n";
@@ -216,11 +233,11 @@ int main()
   // excess over the true range decreases like 1/n. The convergence is linear,
   // which makes subdivision alone an expensive cure (04_centered_form does
   // better).
-  double excess_before = 0.0;
+  interval excess_before(0.0);
   for (int n : {1, 10, 100, 1000}) {
     const interval hull = mince(natural, unit, n);
-    const double excess = hull.width() - 0.25;
-    row("n = " + std::to_string(n), hull, "width " + approx(excess) + " in excess");
+    const interval excess = width_of(hull) - 0.25;
+    row("n = " + std::to_string(n), hull, "width " + approx(excess.midpoint()) + " in excess");
     check(hull.set_contains(interval(0.0, 0.25)), "x * (1 - x) on " + std::to_string(n) + " pieces contains the range");
     check(n == 1 || (excess < excess_before / 5.0 && excess > excess_before / 20.0),
           "10 times more pieces: about 10 times less excess, n = " + std::to_string(n));
@@ -238,11 +255,12 @@ int main()
   // 2.97e-11 under it, and a range read from that double would be too narrow
   // for the checks below. Read from its text, the interval encloses the real
   // number, textToInterval rounding outward, as [0.4, 0.6] above already does
-  const interval gp_range = textToInterval("[3, 1015690.2717980589082988423120822331039464707651154]");
+  const interval gp_max = textToInterval("1015690.2717980589082988423120822331039464707651154");
+  const interval gp_range = interval(3.0) | gp_max;
   check(gp_range.right() > 1015690.2717980589, "the range of f is read above the double nearest its maximum");
   // The minimum 3 is f(0, -1): this point evaluation is exact
   check(goldstein_price(interval(0.0), interval(-1.0)).set_eq(interval(3.0)), "f(0, -1) = 3");
-  excess_before = 0.0;
+  excess_before = interval(0.0);
   for (int n : {1, 4, 16, 64}) {
     interval hull = interval::emptyset();
     for (int i = 0; i < n; ++i) {
@@ -250,8 +268,8 @@ int main()
         hull |= goldstein_price(piece(side, i, n), piece(side, j, n));
       }
     }
-    const double excess = hull.width() - gp_range.width();
-    row(std::to_string(n * n) + (n == 1 ? " box" : " boxes"), hull, "width " + approx(excess) + " in excess");
+    const interval excess = width_of(hull) - (gp_max - 3.0);
+    row(std::to_string(n * n) + (n == 1 ? " box" : " boxes"), hull, "width " + approx(excess.midpoint()) + " in excess");
     check(hull.set_contains(gp_range), "Goldstein-Price on " + std::to_string(n * n) + " boxes contains the range");
     check(n == 1 || excess < excess_before / 4.0,
           "4 times narrower boxes: at least 4 times less excess, n = " + std::to_string(n));
@@ -280,7 +298,7 @@ int main()
   }
   interval::precision(digits);
   check(b.contains(square), "the rotated box contains the true image");
-  check(b.max_width() >= 16.0 * 2.0, "the rotated box is 16 times wider");
+  check(width_of(b[0]) >= 16.0 * 2.0 && width_of(b[1]) >= 16.0 * 2.0, "the rotated box is 16 times wider");
 
   gaol::cleanup();
   return all_checks_passed ? 0 : EXIT_FAILURE;
