@@ -94,11 +94,12 @@ namespace {
 
   // How many times wider a is than b, to one in a thousand: the factor
   // expected, which the check proves, with four digits
-  std::string times(const interval& a, const interval& b, double expected)
+  std::string times(const std::string& what, const interval& a, const interval& b, double expected)
   {
     const interval factor = width_of(a) / width_of(b);
-    check(0.999 * expected < factor && factor < 1.001 * expected, decimal(expected, 4) + " times wider");
-    return decimal(expected, 4);
+    const std::string digits = decimal(expected, 4);
+    check(0.999 * expected < factor && factor < 1.001 * expected, what + ": " + digits + " times wider");
+    return digits;
   }
 
   /*
@@ -188,8 +189,9 @@ int main()
     const Affine x2 = Affine::variable(X2);
     const interval I = logistic(X2), A = logistic(x2).to_interval();
     row(std::string("x in ") + k.box, {text(I), text(A), k.range});
-    interval_times += (interval_times.empty() ? "" : ", ") + times(I, R, k.interval_times);
-    affine_times += (affine_times.empty() ? "" : ", ") + times(A, R, k.affine_times);
+    const std::string on = std::string("x (1 - x) on ") + k.box;
+    interval_times += (interval_times.empty() ? "" : ", ") + times(on + ", intervals", I, R, k.interval_times);
+    affine_times += (affine_times.empty() ? "" : ", ") + times(on + ", affine forms", A, R, k.affine_times);
     check(I.set_contains(R) && A.set_contains(R), std::string("x (1 - x) on ") + k.box + ": contains the range");
     check(A.width() < I.width(), std::string("x (1 - x) on ") + k.box + ": affine narrower");
     if (std::string(k.box) != "[0.2, 0.4]") {
@@ -214,8 +216,11 @@ int main()
   // pow(x, 5) needs using namespace gaol, or gaol::pow
   const interval P3 = pow(X3 - 1.0, 5);
   row("intervals", {text(I3)});
+  // The exact factors of these two enclosures, in rational arithmetic: 394.025
+  // and 4060351
   row("affine forms",
-      {text(A3), times(I3, A3, 394.0) + " times narrower, " + times(A3, R3, 4.06e6) + " times too wide"}, 30);
+      {text(A3), times("(x - 1)^5, intervals over affine forms", I3, A3, 394.0) + " times narrower, "
+                     + times("(x - 1)^5, affine forms over the range", A3, R3, 4.06e6) + " times too wide"}, 30);
   row("pow(x - 1, 5)", {text(P3), "x once: the range, rounded outward"}, 30);
   check(I3.set_contains(R3) && A3.set_contains(R3) && P3.set_contains(R3), "(x - 1)^5: contains the range");
   check(100.0 * A3.width() < I3.width(), "(x - 1)^5: affine more than 100 times narrower");
