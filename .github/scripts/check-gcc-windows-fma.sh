@@ -89,7 +89,7 @@ fi
 
 # The fused multiply-add instructions, in the objects that compute with fma().
 # The object of meson has the directories of the source in its name
-# (gaol_core_gaol_interval_core.cpp.o, ..._binary64_cos_cos.c.o; not that of
+# (core_gaol_interval_core.cpp.o, ..._binary64_cos_cos.c.o; not that of
 # acos.c, which ends with _acos.c.o)
 for source in gaol_interval_core.cpp cos.c; do
   find "$@" \( -name "$source.obj" -o -name "$source.o" -o -name "*_$source.obj" -o -name "*_$source.o" \) -print |
