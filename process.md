@@ -14,10 +14,12 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 28 novembre 2026, au commit `76ccb63` de `dev` (la fusion
-de #415, après celle de #414 : la tâche VG, close), et avant au commit `f684b1a`
-de `dev` (la fusion de #413, après celle de #412 : la tâche VA), après la
-version 5.0.2 (#405, de
+Dernière mise à jour : 28 novembre 2026, au commit `348cda4` de `dev` (la fusion
+de #421, la dernière de VC, dont les registres sont à faire par leur session),
+après `76ccb63` (la fusion de #415, après celle de #414 : la tâche VG, close) et
+`a47a146` (la fusion de #411, après celles de #408 à #410 : la tâche VB), et
+avant au commit `f684b1a` de `dev` (la fusion de #413, après celle de #412 : la
+tâche VA), après la version 5.0.2 (#405, de
 `dev` vers `master`, fusionnée à `c4438d9`, l'étiquette `v5.0.2` posée sur ce
 commit et la Release publiée ; #406, fusionnée à `bc25407`, a fait entrer
 `master` dans `dev`), et avant au commit
@@ -1004,7 +1006,8 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
 ## 12. Où en est le travail (28 novembre 2026)
 
 Les tâches de `TODO.md` (l'issue #179) sont, depuis la version, celles de la
-relecture des 19 et 20 novembre (VB à VF, VH et VI ; VA est faite, VG close),
+relecture des 19 et 20 novembre (VC à VF, VH et VI ; VA et VB sont faites, VG
+close),
 les restes de l'issue #400 (VJ) et les tâches VK et VL, ajoutées le 26
 novembre ; ce qui est fait et décidé (pull requests fusionnées, décisions,
 mesures) est dans `TODO_DONE.md` (l'issue #177 n'est plus mise à jour) ; ce qui
@@ -1195,22 +1198,23 @@ git ls-remote --heads origin
   novembre, #412 et #413 (la tâche VA ; 2.3, 3.65 et 7.70) à 6 h 45 et 7 h 08
   UTC (`f684b1a`), puis, le 28 novembre, #414 (la tâche VG, close : les crédits
   du CMake d'IBEX restent) et #415 (hors des points : l'index du manuel) à 20 h
-  31 et 20 h 32 UTC (`76ccb63` ; 2.3, 3.66 et 7.71) ; l'audit du 13 octobre a
-  vérifié dans
+  31 et 20 h 32 UTC (`76ccb63` ; 2.3, 3.66 et 7.71), après #408 à #411 (la tâche
+  VB ; 2.3, 3.67 et 7.72) de 20 h 21 à 20 h 26 UTC (`a47a146`) ; l'audit du 13
+  octobre a vérifié dans
   `configure-clean` ce qu'annonçaient alors
   les points A, C à H et J à V.
-- **En cours** : au 28 novembre, #408 à #411 (VB) sont fusionnées et le
-  mainteneur fusionne #416 à #421 (VC, une autre session), leurs registres à
-  faire par leurs sessions, puisque chaque session fait ceux de ses pull
-  requests (*décidé le 26 novembre*, `TODO_DONE.md` 3.65). #412 et #413 (la
-  tâche VA), #414 (VG) et #415 sont fusionnées, leurs registres faits ; la
-  synthèse (`doc/differences.md`, le `ChangeLog`, le PDF du manuel, et ce
-  qu'elle prend de VG : `TODO.md`, « Les tâches restantes ») est à faire par une
-  pull request. Avant, au 24 novembre, aucune pull request n'était ouverte :
-  #406 (`master` dans `dev` après 5.0.2) est fusionnée à `bc25407`, alors le
-  commit de `dev` ; #405 (la version 5.0.2) est fusionnée à `c4438d9`,
-  l'étiquette `v5.0.2` posée et la Release publiée (`TODO_DONE.md` 1 et 7.69) ;
-  #401 à #404 sont fusionnées, leurs registres faits. Avant, au 20
+- **En cours** : au 28 novembre, aucune pull request n'est ouverte. #416 à #421
+  (VC, une autre session) sont fusionnées à `348cda4`, leurs registres à faire
+  par leur session, puisque chaque session fait ceux de ses pull requests
+  (*décidé le 26 novembre*, `TODO_DONE.md` 3.65). #412 et #413 (la tâche VA),
+  #408 à #411 (la tâche VB), #414 (VG) et #415 sont fusionnées, leurs registres
+  faits ; la synthèse (`doc/differences.md`, le `ChangeLog`, le PDF du manuel,
+  et ce que celle de VA prend de VG : `TODO.md`, « Les tâches restantes ») est à
+  faire, par une pull request par tâche. Avant, au 24 novembre, aucune pull
+  request n'était ouverte : #406 (`master` dans `dev` après 5.0.2) est fusionnée
+  à `bc25407`, alors le commit de `dev` ; #405 (la version 5.0.2) est fusionnée
+  à `c4438d9`, l'étiquette `v5.0.2` posée et la Release publiée (`TODO_DONE.md`
+  1 et 7.69) ; #401 à #404 sont fusionnées, leurs registres faits. Avant, au 20
   novembre, #391 est fusionnée (`a3428f2`), #397
   (`f4b691d`, 20 h 22 UTC : le `.deb` et le `.exe` avec FMA, le `.pkg` pour macOS
   15 et plus), #398 (`e733f87`, 22 h 10 UTC : leurs textes) et #399 aussi (les
@@ -1336,9 +1340,9 @@ git ls-remote --heads origin
   L'issue #177 (`TODO_DONE.md`) n'est plus mise à jour (*décidé le 28 octobre*)
   : GitHub borne le corps d'une issue à 262 144 octets et le texte joint en fait
   plus de 270 000 (voir `TODO_DONE.md` 7.8).
-- **À faire** : la pull request de synthèse de VA, puis les tâches VB à VF et VH
-  à VL de `TODO.md`, que le mainteneur donne une à une. Les constats de la
-  relecture du 13 novembre sont faits (PU à PZ), PH est
+- **À faire** : les pull requests de synthèse de VA et de VB, puis les tâches VC
+  à VF et VH à VL de `TODO.md`, que le mainteneur donne une à une. Les constats
+  de la relecture du 13 novembre sont faits (PU à PZ), PH est
   faite par #382 (les textes de GAOL que les signalements rendent faux ; les
   signalements eux-mêmes sont dans leurs issues et `TODO_AFTER.md` 2.6, avec
   l'accord du mainteneur), et la version (PJ) est publiée : la fusion de `dev`

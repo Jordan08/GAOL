@@ -1,10 +1,15 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `76ccb63` de `dev` (la fusion de
-#415 le 28 novembre à 20 h 32 UTC, hors des points : l'index du manuel, après
-celle de #414 à 20 h 31 UTC, `4864869`, VG : la tâche VG est close, les crédits
-du CMake d'IBEX restent), après les registres de VA, `cb7eaa0`, et avant au
-commit `f684b1a` de `dev` (la fusion de
+Ce qui reste à faire sur GAOL v5 au commit `348cda4` de `dev` (la fusion de
+#421 le 28 novembre à 20 h 40 UTC, la dernière de #416 à #421, VC, dont les
+registres sont à faire par leur session), après les registres de VG, `d993213`,
+`a47a146` (la fusion de #411 à 20 h 26 UTC, VB.4, après celles de #410 à 20 h
+25, `c9e8c19`, VB.3, de #409 à 20 h 23, `4a2c8fb`, VB.2, et de #408 à 20 h 21,
+`ff35393`, VB.1 : la tâche VB est faite), et avant au commit `76ccb63` (la
+fusion de #415 le 28 novembre à 20 h 32 UTC, hors des points : l'index du
+manuel, après celle de #414 à 20 h 31 UTC, `4864869`, VG : la tâche VG est
+close, les crédits du CMake d'IBEX restent), après les registres de VA,
+`cb7eaa0`, et avant au commit `f684b1a` de `dev` (la fusion de
 #413 le 27 novembre à 7 h 08 UTC, VA.2, après celle de #412 à 6 h 45 UTC,
 `f89e6e1`, VA.1 : la tâche VA est faite), après `cf27dff` (les tâches VK et VL,
 le 26 novembre) et la version 5.0.2 (#405, de `dev` vers `master`, le 24
@@ -104,20 +109,19 @@ des points, de #307 et de #306, hors des points, de #305, hors des points, de
 #302, la tâche PP, de #304 et de #303, les registres de la tâche PT, de #301, la
 tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #295, de #294, le manuel dans le style de la thèse, et de #292, de #293, #291,
-#290 et #289), il reste les tâches VB à VF et VH à VL (« Les tâches
+#290 et #289), il reste les tâches VC à VF et VH à VL (« Les tâches
 restantes », plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX, PY,
-PZ et VA sont faites, PK et PM sont closes sans code, VG est close : voir
-`TODO_DONE.md`). Au 28 novembre,
-#408 à #411 (VB) sont fusionnées aussi, et le mainteneur fusionne #416 à #421
-(VC), leurs registres à faire par leurs sessions : chaque session fait ceux de
-ses pull requests (*décidé le 26 novembre*, `TODO_DONE.md` 3.65).
-Ce fichier et l'issue #179 ont le même contenu. Ce qui est fait et décidé est
-dans `TODO_DONE.md` (l'issue #177 n'est plus mise à jour), ce qui est reporté
-dans `TODO_AFTER.md` (issue #178). Les anciennes issues #49 et #142 sont
-fermées, et `TODO_mistral.md` est supprimé, comme `TODO_fin.md` : ses articles
-sont répartis dans les trois registres, dont les tâches PS (faite par #297), PT
-(faite par #301 : `TODO_DONE.md` 3.25) et PP (faite par #302 : `TODO_DONE.md`
-2.3 et 7.25).
+PZ, VA et VB sont faites, PK et PM sont closes sans code, VG est close : voir
+`TODO_DONE.md`). Au 28 novembre, aucune pull request n'est ouverte : #416 à #421
+(VC) sont fusionnées de 20 h 33 à 20 h 40 UTC, leurs registres à faire par leur
+session : chaque session fait ceux de ses pull requests (*décidé le 26
+novembre*, `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
+Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
+à jour), ce qui est reporté dans `TODO_AFTER.md` (issue #178). Les anciennes
+issues #49 et #142 sont fermées, et `TODO_mistral.md` est supprimé, comme
+`TODO_fin.md` : ses articles sont répartis dans les trois registres, dont les
+tâches PS (faite par #297), PT (faite par #301 : `TODO_DONE.md` 3.25) et PP
+(faite par #302 : `TODO_DONE.md` 2.3 et 7.25).
 
 Les deux défauts bloquants de la relecture du 13 novembre sont corrigés :
 `acos_rel()`, `asin_rel()` et `atan_rel()` rendaient parfois le vide alors que
@@ -346,7 +350,7 @@ runner ; leurs registres sont faits ici (`TODO_DONE.md` 2.3, 3.34, 3.35, 7.31 et
 - La procédure est dans `process.md` ; son §9 dit comment tenir ces trois
   registres à jour après une fusion.
 - Les annexes 1 et 2, à la fin, recopient la relecture des 19 et 20 novembre :
-  les constats qui restent (VB à VF), en entier, et ce que chaque relecteur a
+  les constats qui restent (VC à VF), en entier, et ce que chaque relecteur a
   lu (VH, VI). Rien d'autre n'en est gardé hors de ces registres.
 
 ## Les tâches restantes
@@ -357,15 +361,16 @@ corrections de la relecture complète par #399, puis l'étiquette `v5.0.0` :
 `TODO_DONE.md` 3.56, 3.57, 3.60 et 3.61). Le texte de son point 34 est dans
 `TODO_DONE.md` (section 5, point Y). La version 5.0.1 (l'issue #400, #401 et
 #402 : `TODO_DONE.md` 3.62) laisse la tâche VJ. Restent, pour `dev`, les tâches
-VB à VF, VH et VI de la relecture (VA est faite par #412 et #413 :
-`TODO_DONE.md` 3.65 ; VG est close : 3.66), la tâche VJ, et les tâches VK et VL,
-ajoutées le 26 novembre à la demande du mainteneur (deux estimations faites en
-lisant le code), que le mainteneur donne une à une : ne commence rien sans lui.
-Reste aussi la pull request de synthèse de VA : `doc/differences.md`, le
-`ChangeLog` et le PDF du manuel, faits après chaque tâche (*décidé le 26
-novembre*) ; la version qui portera VA.2, un changement du texte écrit (5.0.x ou
-5.1.0), se décide à la version (*décidé le même jour*, `TODO_DONE.md` 3.65).
-Cette pull request de synthèse prend aussi (*décidé le 28 novembre*, 3.66) :
+VC à VF, VH et VI de la relecture (VA est faite par #412 et #413 :
+`TODO_DONE.md` 3.65 ; VB par #408 à #411 : 3.67 ; VG est close : 3.66), la tâche
+VJ, et les tâches VK et VL, ajoutées le 26 novembre à la demande du mainteneur
+(deux estimations faites en lisant le code), que le mainteneur donne une à une :
+ne commence rien sans lui. Restent aussi les pull requests de synthèse de VA et
+de VB : `doc/differences.md`, le `ChangeLog` et le PDF du manuel, faits après
+chaque tâche (*décidé le 26 novembre*) ; la version qui portera VA.2, un
+changement du texte écrit (5.0.x ou 5.1.0), se décide à la version (*décidé le
+même jour*, `TODO_DONE.md` 3.65). Celle de VA prend aussi (*décidé le 28
+novembre*, 3.66) :
 
 - `manual/v5/chapters/contributors.tex` : la phrase de #414, « The first CMake
   build of GAOL v5 (September 2026) was written after the one of GAOL in IBEX,
@@ -381,7 +386,6 @@ Cette pull request de synthèse prend aussi (*décidé le 28 novembre*, 3.66) :
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
-| VB | Le build CMake | VB.1 à VB.4 | S |
 | VC | Les tests qui protègent moins que ce qu'ils disent | VC.1 à VC.6 | S |
 | VD | La CI | VD.1 à VD.8 | M |
 | VE | Les exemples | VE.1 à VE.3 | S |
@@ -416,28 +420,6 @@ Ce qui vient après la version est dans `TODO_AFTER.md` (issue #178) : l'annonce
 à Frédéric Goualard, faute d'adresse (1.7, issue #389), la licence des cas
 d'IBEX et de Codac (1.8, #281), et le ménage de la fin, dont ces registres à
 vider (1.6).
-
-## VB. Le build CMake [S]
-
-1. **`gaol::gaol` donne `-mno-daz-ftz` à tout GCC 13 ou plus, quelle que soit
-   l'architecture** (R32, mineur, démontré en partie) : `CMakeLists.txt`, ligne
-   1453 (`GAOL_LINK_FLAGS_GCC13`). Clang 20 et 21 prennent l'option pour aarch64
-   sans rien dire (Clang 18 la refuse), donc un GAOL construit par Clang 20 sur
-   ARM la transmet à un programme construit par GCC, qui la refuse sur ARM.
-   Correction : la condition GCC 13 seulement sur x86, ou l'option seulement si
-   le compilateur du programme est celui qui a construit GAOL.
-2. **`-DCMAKE_BUILD_TYPE=debug`, en minuscules, compile avec `-g` sans
-   `GAOL_DEBUGGING`** (R34, mineur, démontré) : `CMakeLists.txt`, lignes 857 et
-   1963, comparent la casse exacte, alors que CMake choisit les flags sans elle.
-   Correction : comparer en majuscules (`string(TOUPPER)`).
-3. **`CPACK_SOURCE_IGNORE_FILES` ne suit pas `.gitignore` pour
-   `/.github/corelocks/`** (R108, mineur) : les verrous de `gcore` entrent dans
-   l'archive de CMake, non dans celles de `make dist` et de `meson dist`.
-   Correction : l'ajouter (et `\.loTAGS`).
-4. **`<immintrin.h>` et `<cstdint>` inclus à l'intérieur de `namespace
-   gaol_core`** (R6, mineur) : `gaol/core/gaol_interval_core.cpp`, ligne 500,
-   et `gaol/core/gaol_interval_sse_impl.h`, ligne 21. Correction : les inclure
-   en tête du fichier.
 
 ## VC. Les tests qui protègent moins que ce qu'ils disent [S]
 
@@ -672,8 +654,8 @@ utilisateur, même ceux qui n'incluent pas GAOL.
    déjà à zéro FTZ et DAZ (`gaol/gaol_fpu.h`, lignes 50 à 56), et
    `crtfastmath.o` n'est lié qu'avec `-ffast-math`, `-Ofast` ou
    `-funsafe-math-optimizations` à l'édition de liens. L'option paraît
-   redondante : à vérifier par un programme lié avec `-Ofast`. VB.1 (R32)
-   disparaît avec elle.
+   redondante : à vérifier par un programme lié avec `-Ofast`. La
+   condition de #408 (VB.1, R32) disparaît avec elle.
 8. **Les réglages des développeurs** `GAOL_U128_FORCE_EMULATION` et
    `GAOL_FMA_FORCE_SOFTWARE`, `PUBLIC` dans le build CMake (`CMakeLists.txt`,
    lignes 1451 et 1469) : les écrire dans le `gaol_configuration.h` installé
@@ -740,8 +722,9 @@ de la même façon. CORE-MATH est déjà en C. Deux pistes en restent :
 
 Les 22 constats de la relecture des 19 et 20 novembre que #399 ne corrige pas,
 et les deux qu'il ne corrige qu'en partie (R46, R102), tels que les relecteurs
-et leurs sceptiques les ont écrits ; les points VB à VF en sont le résumé (R12
-et R17, VA.1 et VA.2, corrigés par #412 et #413, en sont retirés le 27
+et leurs sceptiques les ont écrits ; les points VC à VF en sont le résumé (en
+sont retirés R12 et R17, VA.1 et VA.2, corrigés par #412 et #413, le 27
+novembre, et R32, R34, R108 et R6, VB.1 à VB.4, corrigés par #408 à #411, le 28
 novembre : `git show cf27dff:TODO.md`). Le
 rapport, ses données et ses programmes de preuve étaient dans un dossier
 temporaire, hors du dépôt : ce qu'il faut pour faire ces points est ici. « R52 »
@@ -754,346 +737,6 @@ gravité peut différer de la sienne). « Vu en exécutant » est ce que la sess
 lancé elle-même le 20 novembre ; ailleurs, la preuve est une lecture du code, ou
 une commande à lancer. Dans les textes des relecteurs et des sceptiques, « SRC »
 est cet arbre relu.
-
-### R32 (VB.1). gaol::gaol donne -mno-daz-ftz à tout GCC 13 ou plus, quelle que soit l'architecture : sur ARM, POWER, RISC-V et s390x, GCC refuse l'option
-
-`CMakeLists.txt`, ligne 1453 de `e733f87` (ligne 1510 après #399). Dimension :
-le build CMake. Gravité : majeur pour le relecteur, majeur et mineur pour les
-sceptiques.
-
-**Constat.** CMakeLists.txt:1453 `set(GAOL_LINK_FLAGS_GCC13
-"$<AND:$<CXX_COMPILER_ID:GNU>,$<VERSION_GREATER_EQUAL:$<CXX_COMPILER_VERSION>,13>>")`
-ne pose aucune condition sur la cible, et les lignes 1458-1459 donnent
-GAOL_LINK_FLAGS dès que ce test est vrai. Or GAOL_LINK_FLAGS (741-747) vient
-seulement d'un essai d'édition de liens fait avec le compilateur qui construit
-GAOL. Le commentaire des lignes 726-729 le dit lui-même : « GCC 13 and later on
-x86 ... GCC for ARM and Clang 18 refuse it, with an error ». Clang 20, lui,
-déclare l'option dans le groupe générique m_Group, et non dans celui des options
-propres à x86 : /usr/lib/llvm-20/include/clang/Driver/Options.inc:7654
-`OPTION(1, ... /* -mno-daz-ftz */, mno_daz_ftz, Flag, m_Group, ...)`. Un
-clang++-20 ou 21 sur aarch64 Linux réussit donc l'essai, et le gaolTargets.cmake
-installé transmet l'option à tout programme lié par un GCC 13 ou plus sur la
-même machine. doc/three-builds.md:677-692 range « GCC for ARM » parmi les
-compilateurs qui refusent l'option, mais seulement pour gaol.pc, et présente
-gaol::gaol comme protégé par son expression.
-
-**Conséquence.** Prenons un GAOL construit par Clang 20 ou 21 sur arm64 Linux
-(le job « Ubuntu 26.04 arm64, GCC and Clang » de la CI en fait un), ou sur
-ppc64le, riscv64 ou s390x, puis installé. Tout projet qui le prend par
-find_package(gaol) et se compile avec g++ 13, 14 ou 15 échoue à l'édition de
-liens : « g++: error: unrecognized command-line option '-mno-daz-ftz' ». C'est
-le cas d'un projet comme Codac compilé avec le g++ par défaut de la machine.
-C'est exactement ce que l'expression de 1449-1459 devait empêcher (« Another
-compiler ... would stop on the option »). Sur macOS, un GAOL construit par
-AppleClang qui prend l'option la transmettrait de même à un GCC de Homebrew
-(vraisemblable, non vérifié).
-
-**Correction proposée.** Ne garder la branche GCC 13 (et la branche Clang 20,
-par cohérence) que si la cible de GAOL est x86. Par exemple :
-check_cxx_source_compiles("#if !defined(__x86_64__) &&
-!defined(__i386__)\n#error\n#endif ..." GAOL_TARGET_IS_X86), puis
-`set(GAOL_LINK_FLAGS_GCC13 0)` hors de x86, comme GAOL_LINK_FLAGS_CLANG20 l'est
-sous WIN32. Ailleurs, seule la branche de la série du compilateur de GAOL
-resterait. Corriger aussi le commentaire de 1438-1450 et
-doc/three-builds.md:677-688.
-
-**Preuve.** Sur arm64 Linux : `cmake -S . -B b -DCMAKE_C_COMPILER=clang-20
--DCMAKE_CXX_COMPILER=clang++-20 -DCMAKE_INSTALL_PREFIX=$PWD/p` (la ligne « Link
-flags of the code using GAOL: -mno-daz-ftz » doit apparaître), puis `cmake
---build b -j4 && cmake --install b && cmake -S tests/find_package -B fp
--DCMAKE_PREFIX_PATH=$PWD/p -DCMAKE_CXX_COMPILER=g++-13 && cmake --build fp -j4`.
-Attendu : g++ refuse -mno-daz-ftz. Vérification plus courte, sans compiler :
-`clang++-20 --target=aarch64-linux-gnu -mno-daz-ftz -### -x c++ /dev/null`
-(accepté) puis `aarch64-linux-gnu-g++-13 -mno-daz-ftz -E -x c++ /dev/null`
-(refusé).
-
-**Vu en exécutant.** Sur la machine de la session (x86-64, sans compilateur
-croisé GCC pour aarch64) :
-
-```text
-clang++-20 --target=aarch64-linux-gnu -mno-daz-ftz -### -x c++ /dev/null   # code 0 : accepté
-clang++-21 --target=aarch64-linux-gnu -mno-daz-ftz -### -x c++ /dev/null   # code 0 : accepté
-clang++-18 --target=aarch64-linux-gnu -mno-daz-ftz -### -x c++ /dev/null
-# clang++-18: error: unknown argument: '-mno-daz-ftz'  (code 1)
-```
-
-Le refus de GCC sur ARM n'est pas essayé ici (pas de GCC aarch64 sur la machine) :
-il vient de la documentation de GCC, où `-mno-daz-ftz` est une option x86.
-
-**Sceptique 1 (confirmé, majeur).** J'ai vérifié chaque preuve citée dans les
-fichiers, et le raisonnement tient.
-
-1. CMakeLists.txt:1453 : `GAOL_LINK_FLAGS_GCC13` =
-   `$<AND:$<CXX_COMPILER_ID:GNU>,$<VERSION_GREATER_EQUAL:...,13>>`, sans aucune
-   condition sur l'architecture. Les lignes 1458-1459 donnent GAOL_LINK_FLAGS à
-   gaol::gaol (INTERFACE, donc exporté) dès que ce test, celui de Clang 20 ou
-   celui de la série est vrai. GAOL_LINK_FLAGS (741-747) vient d'un seul essai
-   d'édition de liens, fait avec le compilateur qui construit GAOL.
-2. Le commentaire des lignes 726-729 dit bien que « GCC for ARM » refuse
-   l'option, avec une erreur. Le commentaire de 1438-1450 rattache lui-même
-   l'option à gcc/config/i386/i386.opt : l'option n'existe donc que pour x86
-   chez GCC.
-3. Clang 20 et 21 acceptent l'option pour une cible ARM. Options.inc:7654 la
-   déclare dans m_Group, avec FLAGS=0 : elle n'est pas TargetSpecific. Je l'ai
-   essayé, sans rien compiler : `clang++-20 --target=aarch64-linux-gnu
-   -mno-daz-ftz -###` et la même commande avec clang++-21 ne donnent ni erreur
-   ni avertissement. clang++-18, lui, répond « unknown argument ». Un GAOL
-   construit par Clang 20 ou 21 sur arm64, ppc64le, riscv64 ou s390x réussit
-   donc l'essai, puis transmet l'option à tout g++ 13 ou plus qui lie un
-   programme avec lui.
-4. Le défaut n'est inscrit nulle part. TODO_AFTER.md 2.13 et TODO_DONE.md (#344)
-   ne parlent que du seuil de version de Clang. Les textes
-   (doc/three-builds.md:677-692, doc/using.md:222) ne citent « GCC for ARM » que
-   pour gaol.pc, et décrivent gaol::gaol comme protégé.
-5. La CI ne l'attrape pas. Le job linux.yml:786 « Ubuntu 26.04 arm64, GCC and
-   Clang » existe bien, mais il ne lie jamais un GAOL construit par Clang à un
-   programme compilé par g++.
-
-Gravité : je garde « majeur ». Le cas demande deux compilateurs différents, mais
-il casse l'édition de liens de tout projet qui prend GAOL par find_package. Il
-pourrait même toucher le paquet officiel : le .pkg macOS arm64 est construit par
-AppleClang (release.yml:118). Si AppleClang accepte l'option, un GCC de Homebrew
-sur Apple silicon la refusera. Je ne l'ai pas vérifié.
-
-Une précision au correctif proposé : une condition sur la cible x86 suffit pour
-la branche GCC 13. La branche Clang 20 n'en a pas besoin pour être juste,
-puisque Clang accepte l'option sur toutes les cibles. On peut la garder pour la
-cohérence du texte.
-
-**Sceptique 2 (confirmé, mineur).** J'ai vérifié la preuve moi-même.
-CMakeLists.txt:1453 ne teste que l'identifiant et la version du compilateur du
-programme (`$<AND:$<CXX_COMPILER_ID:GNU>,$<VERSION_GREATER_EQUAL:...,13>>`),
-jamais l'architecture. La branche Clang 20 n'est retirée que sous WIN32.
-GAOL_LINK_FLAGS (741-747) vient du seul essai d'édition de liens fait avec le
-compilateur de GAOL.
-
-Clang 20 déclare l'option dans m_Group, sans drapeau TargetSpecific
-(/usr/lib/llvm-20/include/clang/Driver/Options.inc:7654). Je l'ai essayé ici :
-`clang++-20 --target=aarch64-linux-gnu`, `riscv64`, `s390x` et `powerpc64le`,
-chacun avec `-mno-daz-ftz -###`, ne donnent ni erreur ni avertissement. Le
-pilote produit même la commande de `ld` sans l'option. L'essai de 742-744
-réussit donc avec Clang 20 ou 21 sur ces cibles. gaolTargets.cmake exporte alors
-l'option à tout GCC 13 ou plus. Or GCC ne déclare `-mno-daz-ftz` que dans
-i386.opt, et le commentaire 726-729 dit lui-même que « GCC for ARM » la refuse
-avec une erreur.
-
-Rien ne traite ce cas ailleurs :
-
-- TODO_AFTER.md 2.13 ne parle que du seuil de version de Clang 19.
-- doc/three-builds.md:677-692 et doc/using.md:222 ne mettent GCC pour ARM en
-  garde que pour gaol.pc.
-- cmake/gaolConfig.cmake.in:13 répète la règle « GCC 13 or a later one »,
-  toujours sans condition d'architecture.
-
-Portée : le défaut est atteignable, mais par un seul chemin. Il faut un GAOL
-construit et installé par Clang 20 ou 21 sur Linux aarch64, ppc64le, riscv64 ou
-s390x, puis un programme lié par g++ 13 ou plus par find_package(gaol).
-Construit par GCC sur ces cibles, GAOL n'a pas l'option du tout, donc le cas
-courant (tout en GCC, comme Codac avec le g++ du système) n'est pas touché. La
-panne est bruyante : une erreur d'édition de liens, jamais un résultat faux. On
-la contourne en liant avec le compilateur de GAOL. Le défaut va contre le but
-même de l'expression (« Another compiler ... would stop on the option »). C'est
-un vrai défaut de l'export, à corriger, mais limité à un mélange de compilateurs
-sur une architecture autre que x86 : je ramène la gravité de majeur à mineur.
-
-Le cas de macOS (AppleClang qui prend l'option, puis un GCC de Homebrew) n'est
-pas vérifié : la branche CLANG20 ne vise pas AppleClang, mais la branche GCC13
-s'y appliquerait.
-
-Correction proposée par le constat : ne garder les branches GCC13 et CLANG20 que
-si GAOL cible x86, et corriger les commentaires et la documentation.
-
-### R34 (VB.2). Le build Debug ne reconnaît que « Debug » : -DCMAKE_BUILD_TYPE=debug compile avec les drapeaux Debug de CMake mais sans GAOL_DEBUG ni GAOL_DEBUGGING
-
-`CMakeLists.txt`, ligne 857 de `e733f87` (ligne 913 après #399). Dimension : le
-build CMake. Gravité : mineur pour le relecteur, mineur pour le sceptique.
-
-**Constat.** Ligne 857 : `if(CMAKE_BUILD_TYPE STREQUAL "Debug" OR GAOL_DEBUG)`,
-et ligne 1963 : `if(CMAKE_BUILD_TYPE STREQUAL "Release")`. CMake, lui, choisit
-CMAKE_<LANG>_FLAGS_<CONFIG> d'après le nom de configuration mis en majuscules,
-et `$<CONFIG:Debug>` ou `$<CONFIG:Release>` (lignes 1328, 1374) ne tiennent pas
-compte de la casse. Avec -DCMAKE_BUILD_TYPE=debug, libgaol est donc compilé avec
-CMAKE_CXX_FLAGS_DEBUG (-g, sans NDEBUG), mais gaol_configuration.h écrit
-GAOL_DEBUGGING 0. La cible perf, réservée aux builds sans GAOL_DEBUG (1896), est
-créée. Et avec « release », l'avertissement de GAOL_COVERAGE manque.
-doc/building.md (table des options, ligne CMAKE_BUILD_TYPE, et table des macros)
-dit pourtant que le build Debug définit GAOL_DEBUGGING.
-
-**Conséquence.** Un utilisateur qui écrit le type de build en minuscules, ce que
-CMake accepte partout ailleurs, obtient une configuration hybride : optimisation
-et NDEBUG retirées, mais GAOL_DEBUG_VERBOSE vide et cible perf présente. Cela
-contredit la règle « the Debug build type is the build for debugging » des
-commentaires 846-856.
-
-**Correction proposée.** Comparer sans tenir compte de la casse :
-`string(TOUPPER "${CMAKE_BUILD_TYPE}" _gaol_bt)`, puis `if(_gaol_bt STREQUAL
-"DEBUG" OR GAOL_DEBUG)`, et de même ligne 1963.
-
-**Preuve.** `cmake -S . -B b -DCMAKE_BUILD_TYPE=debug && grep GAOL_DEBUGGING
-b/gaol/gaol_configuration.h` (attendu aujourd'hui : `#define GAOL_DEBUGGING 0`,
-alors que `grep CMAKE_CXX_FLAGS_DEBUG b/CMakeCache.txt` donne -g).
-
-**Vu en exécutant.** `cmake -S <e733f87> -B b33 -DCMAKE_BUILD_TYPE=debug`, puis
-le cache et l'en-tête produit :
-
-```text
-CMAKE_BUILD_TYPE:STRING=debug
-CMAKE_CXX_FLAGS_DEBUG:STRING=-g
-/* #undef GAOL_DEBUGGING */        (gaol/gaol_configuration.h)
-#  define GAOL_DEBUGGING 0
-```
-
-**Sceptique (confirmé, mineur).** J'ai vérifié dans CMakeLists.txt. Ligne 857,
-`if(CMAKE_BUILD_TYPE STREQUAL "Debug" OR GAOL_DEBUG)` compare en tenant compte
-de la casse, et rien ne normalise le type avant. La ligne 95 ne fixe Release que
-si le type est vide. Avec `debug`, CMake prend quand même CMAKE_CXX_FLAGS_DEBUG,
-puisqu'il met le nom de configuration en majuscules. On obtient donc -g sans
-NDEBUG, alors que GAOL_DEBUG et GAOL_DEBUGGING passent à OFF. Comme personne ne
-le définit, gaol_configuration.h.in:134-135 donne alors `GAOL_DEBUGGING 0`. Le
-`$<$<CONFIG:Debug>:GAOL_DEBUGGING=1>` ne rattrape rien : il n'est posé que pour
-les générateurs multi-configuration (ligne 1353). La cible perf, gardée par
-`GAOL_IS_TOP_LEVEL AND NOT GAOL_DEBUG`, est bien créée (ligne 1915). Ligne 1963,
-avec `release`, l'avertissement de GAOL_COVERAGE manque, alors que
-`$<CONFIG:Release>` (ligne 1278, insensible à la casse) applique bien les
-drapeaux de Release à la bibliothèque. doc/building.md (lignes 120, 186-188 et 606)
-dit que le build Debug définit GAOL_DEBUGGING. Je n'ai trouvé aucune trace de ce
-cas dans TODO_AFTER.md ni dans TODO_DONE.md. Une seule inexactitude dans le
-constat : les numéros de ligne cités pour les expressions `$<CONFIG:...>` et
-pour perf (1328, 1374, 1896) sont faux. Les bons sont 1278, 1353 et 1915. Le
-raisonnement tient quand même. La gravité reste mineure : la configuration est
-hybride mais cohérente avec le défaut (on perd les assertions et
-GAOL_DEBUG_VERBOSE), et les bornes calculées ne sont pas touchées. Le correctif
-proposé (string(TOUPPER) avant les deux comparaisons) convient.
-
-### R108 (VB.3). CPACK_SOURCE_IGNORE_FILES ne suit pas .gitignore pour /.github/corelocks/ : dist de CMake y prend les verrous de gcore, ni make dist ni meson dist ne les prennent
-
-`CMakeLists.txt`, ligne 1699 de `e733f87` (ligne 1775 après #399). Dimension :
-ce que publie la version. Gravité : mineur pour le relecteur, mineur pour le
-sceptique.
-
-**Constat.** Ligne 1692 : « The expressions follow the .gitignore files of the
-repository ». Or .gitignore ligne 48 ignore « /.github/corelocks/ » (commit
-5408fe4e du 17 novembre : « the lock files of gcore, which makes them in the
-tree when it runs there »), et aucune expression des lignes 1699-1717 ne couvre
-ce chemin. .github/scripts/gcore ligne 22 crée $(dirname $0)/../corelocks,
-c'est-à-dire .github/corelocks/, avec gate et token0 à token3, qui restent après
-l'exécution. Même cas pour */*.loTAGS de .gitignore : « \.lo$ » ne couvre pas
-.loTAGS.
-
-**Conséquence.** Après un gcore lancé depuis l'arbre, cmake --build build
---target dist met .github/corelocks/gate et token0 à token3 dans
-gaol-5.0.0.tar.gz. Les trois archives n'ont plus les mêmes fichiers,
-contrairement à ce que disent .gitattributes, doc/building.md et le commentaire.
-Le job de CI part d'un clone propre et ne le voit pas.
-
-**Correction proposée.** Ajouter "/\\.github/corelocks/" (et
-"\\.loTAGS(\\.tmp)?$") à CPACK_SOURCE_IGNORE_FILES.
-
-**Preuve.**
-
-```bash
-.github/scripts/gcore true && cmake -S . -B b && cmake --build b --target dist && tar -tzf b/gaol-5.0.0.tar.gz | grep corelocks
-```
-
-**Sceptique (confirmé, mineur).** J'ai vérifié chaque preuve dans les fichiers
-du src figé.
-
-- **Ce qui est vrai.** Dans CMakeLists.txt, le commentaire des lignes 1692-1698
-  dit « The expressions follow the .gitignore files of the repository ». Or la
-  liste des lignes 1699-1717 n'a aucune expression pour .github ni pour
-  corelocks. .gitignore ignore pourtant `/.github/corelocks/` à la ligne 48 et
-  `*/*.loTAGS(.tmp)` aux lignes 31-32. L'expression `\.lo$` ne couvre pas
-  `.loTAGS`.
-- **Le chemin créé.** À la ligne 22 de .github/scripts/gcore, D vaut `$(dirname
-  $0)/../corelocks`, donc .github/corelocks/. Le script y crée gate et token0 à
-  token3 et ne les supprime pas.
-- **Les deux autres archives ne les prennent pas.** make dist ne prend que les
-  fichiers que EXTRA_DIST nomme (Makefile.am, à partir de la ligne 85). meson
-  dist part de git, qui ignore ces fichiers.
-- **Pas déjà traité.** TODO_DONE.md, lignes 4738 et 8573 : la seule décision du
-  mainteneur pour corelocks est « Ajouter à .gitignore ». La regex de CPack n'a
-  pas été mise à jour, et rien dans TODO_AFTER.md n'accepte cet écart.
-- **Ce qui l'atténue.** doc/tools.md, ligne 85, dit de copier gcore hors de
-  l'arbre avant de le lancer. Le cas ne se produit donc que si on ne suit pas
-  cette consigne. Les .loTAGS sont des restes d'anciens builds. Le constat reste
-  mineur : il ne touche que l'archive faite depuis un arbre de travail sale, et
-  le commentaire promet plus que ce que fait la regex.
-
-### R6 (VB.4). En-têtes système inclus à l'intérieur de namespace gaol_core : <immintrin.h> (gaol_interval_core.cpp:500) et <cstdint> (gaol_interval_sse_impl.h:21)
-
-`gaol/core/gaol_interval_core.cpp`, ligne 500 de `e733f87` (la même après #399).
-Dimension : les noyaux. Gravité : mineur pour le relecteur, mineur pour le
-sceptique.
-
-**Constat.** gaol_interval_core.cpp ouvre `namespace gaol_core {` ligne 57 et ne
-le referme que dans le fichier inclus ligne 504 (gaol_interval_sse_impl.h:164 `}
-// namespace gaol_core`), comme le dit le commentaire des lignes 510-511. Les
-lignes 500-501 (`# include <immintrin.h>` puis gaol_interval_avx512_impl.h) et
-la ligne 21 de gaol_interval_sse_impl.h (`#include <cstdint>`) sont donc dans
-gaol_core. Pour <cstdint>, c'est aujourd'hui sans effet (déjà inclus par
-gaol_port.h:32 et gaol_interval_internal.h:39), mais c'est un en-tête standard
-inclus dans une déclaration, ce que [using.headers]/3 interdit. Pour
-<immintrin.h>, c'est la première inclusion dès que GAOL_POWN_PACKED vaut 0 (pas
-de __FMA__) : gaol_interval_internal.h:101-103 ne l'inclut au niveau global
-qu'avec FMA. Sans FMA, ses déclarations et celles de ses sous-en-têtes pas
-encore inclus (pmmintrin, avx*, x86gprintrin.h, qui inclut <stddef.h> avec GCC 15)
-entrent dans gaol_core : __m512d devient gaol_core::__m512d, etc. Cette
-configuration (-DGAOL_FMA=OFF avec GAOL_PREFER_AVX512, par exemple
--DGAOL_PRESERVE_ROUNDING=ON sur une machine AVX-512) est acceptée par
-CMakeLists.txt:1181-1240 et par configure.ac:565-595, mais aucun job ne la
-construit (les jobs « AVX-512 arithmetic » de linux.yml:230 et
-windows.yml:299/807/830 ont FMA, et les jobs « no FMA » n'ont pas le chemin
-AVX-512).
-
-**Conséquence.** Défaut de portabilité latent : dans une configuration acceptée
-mais jamais construite, la compilation de gaol_interval_core.cpp dépend du
-contenu des en-têtes intrinsèques du compilateur, déclarés dans un namespace
-utilisateur. Une version de GCC, de Clang ou de Visual C++ dont <immintrin.h>
-inclut un en-tête de la bibliothèque C ou définit des entités à lier peut casser
-le build ou le rendre non conforme. Avec les compilateurs relus, cela semble
-compiler : non démontré par exécution.
-
-**Correction proposée.** Inclure <immintrin.h> au niveau global, avant la ligne
-57 de gaol_interval_core.cpp (sous la même condition, ou dans
-gaol_interval_internal.h à côté de la ligne 103 pour GAOL_AVX512_ARITHMETIC).
-Supprimer l'include de <cstdint> de gaol_interval_sse_impl.h:21 (déjà fourni par
-gaol_port.h) ou le déplacer en tête de gaol_interval_core.cpp. Ajouter un job
-(ou une étape de audit.sh) avec FMA désactivé et le chemin AVX-512.
-
-**Preuve.**
-
-```bash
-cmake -S <un clone à e733f87> -B /tmp/b-avx512-nofma -DGAOL_FMA=OFF -DGAOL_PREFER_AVX512=ON -DGAOL_MACHINE_RUNS_AVX512=1 && cmake --build /tmp/b-avx512-nofma -j4 --target gaol   (puis, pour voir les déclarations dans gaol_core : g++ -E avec les flags de compile_commands.json sur gaol/core/gaol_interval_core.cpp | grep -n 'namespace gaol_core\|typedef double __m512d')
-```
-
-**Sceptique (confirmé, mineur).** J'ai vérifié chaque preuve dans les fichiers.
-gaol_interval_core.cpp ouvre `namespace gaol_core {` à la ligne 57. Les lignes
-500-501 incluent <immintrin.h> puis gaol_interval_avx512_impl.h, et le namespace
-ne se referme qu'à la fin de gaol_interval_sse_impl.h (`} // namespace
-gaol_core`), comme le dit le commentaire des lignes 510-511. Le `#include
-<cstdint>` de gaol_interval_sse_impl.h:21 est donc bien dans gaol_core. Il reste
-sans effet grâce à la garde, puisque gaol_port.h:32 et
-gaol_interval_internal.h:39 l'incluent déjà, mais c'est formellement contraire à
-[using.headers]/3.
-
-gaol_interval_internal.h:101-103 n'inclut <immintrin.h> au niveau global que si
-GAOL_FMA_AS_INSTRUCTION est vrai. CMakeLists.txt (vers 1191-1238) active
-GAOL_AVX512_ARITHMETIC indépendamment de FMA (« with FMA, the integer powers » :
-FMA n'est donc pas requis), et -mavx512f n'implique pas -mfma avec GCC. Avec GCC
-ou Clang sans FMA, la ligne 500 est donc bien la première inclusion, et elle se
-fait dans le namespace. C'est le cas de GCC 15, dont immintrin.h inclut
-x86gprintrin.h, qui inclut <stddef.h> (ligne 37 ; déjà inclus avant, donc
-neutralisé par sa garde).
-
-Une précision réduit la portée du constat. Avec Visual C++, <intrin.h> est
-inclus au niveau global avant la ligne 57 (gaol_fma.h:91 et gaol_u128.h:80 sous
-_MSC_VER, gaol_fpu.h:35), et sur x64 il inclut immintrin.h : la ligne 500 n'y
-fait rien. Le risque concerne donc GCC et Clang. <immintrin.h> n'est pas un
-en-tête standard, donc [using.headers] ne s'y applique qu'au sens large.
-
-Le défaut est latent : la configuration est acceptée mais aucun job ne la
-construit, et sa compilation est probable avec les compilateurs actuels mais non
-démontrée. Gravité mineure, comme le disait le constat.
 
 ### R66 (VC.1). Les racines n-ièmes de 60 000 doubles tirés au hasard peuvent être à 16 puis 512 doubles des bornes les plus fines, et non à 2 comme le dit doc/accuracy.md
 

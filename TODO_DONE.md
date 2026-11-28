@@ -1,13 +1,15 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 28 novembre
-2026 (le commit `76ccb63` de `dev`, la fusion de #415, hors des points, après
-celle de #414, la tâche VG ; avant, le commit `f684b1a`, la fusion de #413,
-après celle de #412 : la tâche VA ; avant, la version 5.0.2, publiée : le commit
-de fusion de #405 dans `master`, celui de l'étiquette `v5.0.2`, que #406 fait
-entrer dans `dev` ; le commit `eeb1f1c` de `dev`, la fusion de #404, après celle
-de #403, les registres de 5.0.1 ; avant, le commit de fusion de #402 dans
-`master`, celui de l'étiquette `v5.0.1`,
+2026 (le commit `348cda4` de `dev`, la fusion de #421, la dernière de VC, dont
+les registres sont à faire par leur session ; avant, `76ccb63`, la fusion de
+#415, hors des points, après celle de #414, la tâche VG, et `a47a146`, la fusion
+de #411, après celles de #408 à #410 : la tâche VB ; avant, le commit `f684b1a`,
+la fusion de #413, après celle de #412 : la tâche VA ; avant, la version 5.0.2,
+publiée : le commit de fusion de #405 dans `master`, celui de l'étiquette
+`v5.0.2`, que #406 fait entrer dans `dev` ; le commit `eeb1f1c` de `dev`, la
+fusion de #404, après celle de #403, les registres de 5.0.1 ; avant, le commit
+de fusion de #402 dans `master`, celui de l'étiquette `v5.0.1`,
 après celui de #399, celui de l'étiquette `v5.0.0` ;
 `configure-clean`, qui était à `83e2f69`, la fusion de #321, est supprimée le 17
 novembre : voir la section 1). Ce fichier est dans `dev` et dans `master`
@@ -21,9 +23,9 @@ l'ancien `TODO.md` et dans `TODO_mistral.md`, avec les réponses du mainteneur
 des 22 et 23 octobre. #49 et #142 sont fermées le 24 octobre, `TODO_mistral.md`
 est supprimé. Le reste du travail est dans deux autres registres :
 
-- `TODO.md` (issue #179) : ce qu'il reste à faire (les tâches VB à VF et VH à
-  VL ; PJ, la version, est faite le 18 novembre, VA le 27, et VG est close le
-  28) ;
+- `TODO.md` (issue #179) : ce qu'il reste à faire (les tâches VC à VF et VH à
+  VL ; PJ, la version, est faite le 18 novembre, VA le 27, VB le 28, et VG est
+  close le 28) ;
 - `TODO_AFTER.md` (issue #178) : ce qui est reporté, après la version, jusqu'à
   une décision ou jusqu'à du matériel.
 
@@ -55,7 +57,7 @@ est supprimé. Le reste du travail est dans deux autres registres :
 - Le classement par rang et par tiers (A à I) de l'ancien #142 n'existe plus :
   un « rang N » cité dans un texte d'avant le 24 octobre désigne cet ancien
   classement. Ce qui reste à faire est classé en tâches dans
-  `TODO.md` (VB à VF et VH à VL au 28 novembre).
+  `TODO.md` (VC à VF et VH à VL au 28 novembre).
 - Ce qui sert encore des rapports des agents est dans `todo-notes/synthese.md`,
   retiré du dépôt par #387 (`git show 5d07c3a2:todo-notes/synthese.md`), leurs
   originaux au commit `16a2f60` (`todo-notes/`, ceux du 30 septembre dans
@@ -69,13 +71,22 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 28 novembre 2026
 
+- **La tâche VB est faite** (3.67) : #408 (VB.1 : `gaol::gaol` ne donne
+  `-mno-daz-ftz` à GCC 13 et plus que pour x86), #409 (VB.2 :
+  `-DCMAKE_BUILD_TYPE=debug` est le build Debug), #410 (VB.3 : l'archive de
+  CMake écarte ce que les `.gitignore` ignorent) et #411 (VB.4 : les en-têtes du
+  système hors de `gaol_core`, le chemin AVX-512 sans FMA dans la CI),
+  fusionnées par le mainteneur le 28 novembre de 20 h 21 à 20 h 26 UTC
+  (`ff35393`, `4a2c8fb`, `c9e8c19` et `a47a146`) ; la pull request de synthèse
+  est à faire, comme celle de VA. #416 à #421 (VC) sont fusionnées de 20 h 33 à
+  20 h 40 UTC, leurs registres à faire par leur session ; aucune pull request
+  n'est ouverte.
 - **La tâche VG est close** (3.66) : #414, fusionnée par le mainteneur le 28
   novembre à 20 h 31 UTC (`4864869`), retirait les crédits du CMake d'IBEX ; son
   dernier commit, du mainteneur (`89988a01`, « relecture et corrections »), les
   remet, et c'est sa décision : ils restent. #415 (hors des points : l'index du
   manuel construit dans un répertoire neuf n'est plus en retard d'un passage)
-  est fusionnée à 20 h 32 UTC (`76ccb63`). Les registres de #408 à #411 (VB) et
-  de #416 à #421 (VC) sont à leurs sessions.
+  est fusionnée à 20 h 32 UTC (`76ccb63`).
 - **La tâche VA est faite** (3.65) : #412 (VA.1 : `pow_rel()` et `powRev1()` ne
   lèvent plus `FE_OVERFLOW` pour un résultat fini ou vide) et #413 (VA.2 :
   `exact_string()` écrit une borne nulle `0x0p+0` quel que soit son signe),
@@ -109,14 +120,15 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `c38417e`, y entre, 2 338 commits et 980 fichiers ; l'arbre de `master` est
   celui de `dev`).
 - **`dev`**, la base du développement depuis le 13 novembre (3.38), est au
-  commit `76ccb63` (la fusion de #415 le 28 novembre à 20 h 32 UTC, hors des
-  points), après `4864869` (la fusion de #414 à 20 h 31 UTC, VG, 3.66) et celles
-  de #408 à #411 (VB), de 20 h 21 à 20 h 26 UTC ; celles de #416 et suivantes
-  (VC) l'ont suivi. Avant, il était au commit `f684b1a` (la fusion de #413 le 27
-  novembre à 7 h 08 UTC, VA.2), après `f89e6e1` (la fusion de #412 à 6 h 45 UTC,
-  VA.1), `cf27dff` (les tâches VK et VL de `TODO.md`, le 26 novembre, 3.65) et
-  `e226d87` (les registres de #406). Avant, il était au commit `bc25407` (la
-  fusion de #406 le 24 novembre à 10 h 20 UTC : `master`,
+  commit `348cda4` (la fusion de #421 le 28 novembre à 20 h 40 UTC, la dernière
+  de celles de #416 à #421, VC), après `d993213` (les registres de VG),
+  `76ccb63` (la fusion de #415 à 20 h 32 UTC, hors des points), `4864869` (la
+  fusion de #414 à 20 h 31 UTC, VG, 3.66) et celles de #408 à #411 (VB, 3.67),
+  de 20 h 21 à 20 h 26 UTC (`a47a146`). Avant, il était au commit `f684b1a` (la
+  fusion de #413 le 27 novembre à 7 h 08 UTC, VA.2), après `f89e6e1` (la fusion
+  de #412 à 6 h 45 UTC, VA.1), `cf27dff` (les tâches VK et VL de `TODO.md`, le
+  26 novembre, 3.65) et `e226d87` (les registres de #406). Avant, il était au
+  commit `bc25407` (la fusion de #406 le 24 novembre à 10 h 20 UTC : `master`,
   la version 5.0.2 publiée, et ses registres), après `13f2705` (les registres de
   #404, 7.67). Avant, il était au
   commit `eeb1f1c` (la fusion de #404 le 24 novembre à 7 h 48 UTC, hors des
@@ -228,9 +240,9 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   UTC, par #390 (point Y : `dev` → `master`, *décidé le 12 novembre* pour
   `configure-clean`, le 17 pour `dev` : 3.50 ; `MATH-CORE` est supprimée :
   3.32). Au 28 novembre, #414 et #415 (VG et l'index du manuel, 2.3 et 3.66) et
-  #408 à #411 (VB) sont fusionnées, comme, le 27 novembre, #412 et #413 (VA, 2.3
-  et 3.65), et le mainteneur fusionne #416 à #421 (VC, une autre session) ;
-  avant, aucune n'était ouverte : #373
+  #408 à #411 (VB, 2.3 et 3.67) sont fusionnées, comme, le 27 novembre, #412 et
+  #413 (VA, 2.3 et 3.65), et #416 à #421 (VC, une autre session) le 28 : aucune
+  n'est ouverte ; avant, aucune n'était ouverte : #373
   (hors des points : le diagnostic du contrôle de `pow(x, [2])` de
   `tests/arithmetic.cpp`) est dans
   `dev` par le commit de fusion `cc81735`, que GitHub a fait le 15 novembre à 22
@@ -327,7 +339,7 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   est dans `dev` : 2.4) sont fermées sans fusion, et, du 30 et du 31 octobre,
   #240, #241, #243, #244, #246, #247, #251 à #261, #277 et #278, puis #286, le «
   Revert » de #285 fermé onze secondes après son ouverture (2.4). Les tâches PA,
-  PB, PC, PD, PE, PF, PG, PH, PI, PL, PP, PS, PU, PV, PW, PX, PY, PZ et VA
+  PB, PC, PD, PE, PF, PG, PH, PI, PL, PP, PS, PU, PV, PW, PX, PY, PZ, VA et VB
   sont faites, VG est close (3.66)
   (PE : #200 et #204 pour le 95, #201 pour le 92, #205 pour le 3, #202 pour le
   4, #204 pour le 5, #203 pour le 6 ; PF : #206 pour le reste du 108, #209 pour
@@ -384,13 +396,14 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   (les paquets de la Release) et #399 (les corrections de la relecture complète
   des 19 et 20 novembre), puis l'étiquette `v5.0.0` et sa Release (3.36, 3.56,
   3.57, 3.60 et 3.61) ; VA, les deux défauts du code de la relecture des 19 et
-  20 novembre : #412 et #413 (2.3, 3.65 et 4) ; VG, close le 28 novembre, #414
+  20 novembre : #412 et #413 (2.3, 3.65 et 4) ; VB, le build CMake : #408 à
+  #411 (2.3, 3.67 et 4) ; VG, close le 28 novembre, #414
   (3.66). Restent les signalements de PH
   (dans leurs issues et
   `TODO_AFTER.md` 2.6, 3.48 et 3.49 ; ses textes de GAOL sont faits par #382),
   l'annonce à Frédéric Goualard, la licence des cas d'IBEX et de Codac et le
-  ménage de la fin (`TODO_AFTER.md` 1.6 à 1.8), et les tâches VB à VF et VH à
-  VL de `TODO.md` : VB à VF, VH et VI, les constats de la relecture des 19 et 20
+  ménage de la fin (`TODO_AFTER.md` 1.6 à 1.8), et les tâches VC à VF et VH à
+  VL de `TODO.md` : VC à VF, VH et VI, les constats de la relecture des 19 et 20
   novembre que #399 ne corrige pas (3.61), VJ, les restes de l'issue #400
   (3.62), et VK et VL (3.65). Le 8 novembre, `TODO_fin.md` (la relecture du 4
   novembre) est réparti dans les trois registres et supprimé (3.25).
@@ -5271,6 +5284,72 @@ tournait au moment des registres.
   Live d'Ubuntu 24.04, a fait quatre passages. Laissé : deux défauts d'avant
   (`TODO.md` VF.7 et VF.8, à décider).
 
+- #408 (VB.1, R32 ; `todo-vb1-no-daz-ftz-x86`, vers `dev`, 3.67) : `gaol::gaol`
+  donnait `-mno-daz-ftz` à tout programme construit par GCC 13 ou plus, quelle
+  que soit l'architecture, alors que GCC n'a l'option que pour x86 et que Clang
+  20 et 21 la prennent pour toute cible : un GAOL construit par Clang 21 pour
+  arm64 arrêtait l'édition de liens d'un programme construit avec lui par GCC
+  (`unrecognized command-line option`, essayé avec Clang 21.1.8 et GCC 16.2 en
+  compilation croisée dans une image Docker). La branche de GCC 13 de
+  l'expression exportée vaut 0 hors de x86 (`GAOL_TARGET_IS_X86`, un essai de
+  compilation de `CMakeLists.txt`). Le test : une étape de `linux-cmake`
+  (`other-cxx` et `other-cxx-daz-ftz`) construit un programme de
+  `tests/find_package` par un autre compilateur que celui de GAOL et exige
+  l'option dans son édition de liens là où elle est attendue ; sur *Ubuntu 26.04
+  arm64 Clang*, g++ 15.2 lie ce programme sans l'option et il passe (998 280
+  contrôles), sur *Ubuntu 26.04 x86_64 Clang*, g++ 15.2 la reçoit (1 425 585).
+  Le commentaire de `gaolConfig.cmake.in`, `doc/three-builds.md`, `doc/using.md`
+  et les chapitres 2 et 3 du manuel (sans le PDF). Fusionnée par le mainteneur
+  le 28 novembre à 20 h 21 UTC (`ff35393`, tête `bf8f9eb`), la CI de sa tête au
+  vert (huit workflows, 88 contrôles dont 2 sautés).
+
+- #409 (VB.2, R34 ; `todo-vb2-build-type-case`, vers `dev`, 3.67) :
+  `CMakeLists.txt` compare le type de build en majuscules, comme CMake choisit
+  les drapeaux : `-DCMAKE_BUILD_TYPE=debug` compilait avec `-g` et sans
+  `NDEBUG`, mais sans `GAOL_DEBUGGING` et avec la cible `perf`, et `release`
+  avec `GAOL_COVERAGE` n'avertissait pas. Le test : un cas de
+  `tests/automatic_configuration.cmake`, qui échoue avec le `CMakeLists.txt` de
+  `dev` ; l'avertissement de `GAOL_COVERAGE`, qui demande `gcovr`, est vérifié à
+  la main seulement. `doc/building.md` et `doc/tests.md`. Fusionnée par le
+  mainteneur le 28 novembre à 20 h 23 UTC (`4a2c8fb`, tête `addcb47`), la CI de
+  sa tête au vert (sept workflows, 87 contrôles dont 2 sautés).
+
+- #410 (VB.3, R108 ; `todo-vb3-cpack-gitignore`, vers `dev`, 3.67) :
+  `CPACK_SOURCE_IGNORE_FILES` écarte ce que les cinq `.gitignore` du dépôt
+  ignorent : les verrous de `gcore` (`.github/corelocks/`) et les `*.loTAGS` de
+  R108, et trois motifs de plus que le test a trouvés (`*/*/build`, `*/*.libs/`
+  et `manual_gaolv5.*` sauf `manual_gaolv5.tex`) ; l'expression de `*.libs/`
+  part des sources, dont le chemin pouvait la satisfaire. Le test : le job
+  *Archives of the sources* (`buildsystems-dist`) écrit dans l'arbre un fichier
+  pour chacun des 47 motifs, que git doit ignorer, avant l'archive de CMake,
+  faite en dernier ; avec le `CMakeLists.txt` de `dev` six fichiers y entrent,
+  et les trois archives ont les 781 fichiers de `git archive` avec la
+  correction. Les répertoires créés pour ces fichiers entrent vides dans
+  l'archive du job, que la comparaison, des fichiers seuls, ne voit pas.
+  `doc/building.md`. Fusionnée par le mainteneur le 28 novembre à 20 h 25 UTC
+  (`c9e8c19`, tête `e18db9a`), la CI de sa tête au vert (sept workflows, 87
+  contrôles dont 2 sautés).
+
+- #411 (VB.4, R6 ; `todo-vb4-headers-global-scope`, vers `dev`, 3.67) :
+  `<immintrin.h>` était inclus dans `gaol_core` par `gaol_interval_core.cpp`, où
+  il déclarait `__m512d` sans FMA (le chemin AVX-512 avec `-DGAOL_FMA=OFF`, que
+  rien ne construisait), et `<cstdint>` par `gaol_interval_sse_impl.h`, sans
+  effet : le premier est inclus au niveau global, le second retiré, et un
+  `static_assert` sur `::__m512d` échoue si l'include y revient (GCC 15.2 et
+  Clang 21 : « did you mean `gaol_core::__m512d` »). Les deux `<xmmintrin.h>` de
+  `gaol/gaol_fpu_fenv.h`, sans effet aussi, sont passés au niveau global, sans
+  test possible (3.67). Une configuration de `linux.yml`, *Ubuntu 24.04 x86_64
+  GCC, AVX-512 arithmetic without FMA, -Wall -Wextra -Werror*, construit ce
+  chemin sans le lancer, et une étape de `linux-warnings` vérifie que le chemin
+  est pris et que FMA n'y est pas : elle a arrêté la configuration sur
+  ubuntu-26.04 (run 45902428661), dont le GCC 15.2 donne FMA par défaut
+  (x86-64-v3), alors que le GCC 15.2 de la machine et le 13.3 d'ubuntu-24.04 ne
+  le donnent pas. Le groupe *other intervals and AVX-512* passe de 300 à 360
+  minutes, le plafond de GitHub. Sur l'i7, qui a AVX-512, la suite passe dans
+  cette configuration (75 tests). `doc/continuous-integration.md`. Fusionnée par
+  le mainteneur le 28 novembre à 20 h 26 UTC (`a47a146`, tête `36b5a1d`), la CI
+  de sa tête au vert (six workflows, 82 contrôles).
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -9554,6 +9633,29 @@ faites en lisant le code (`cf27dff`), puis demande « traite la tache VA » : #4
 - **À décider** : les deux défauts que #415 a remarqués (`TODO.md` VF.7 et
   VF.8).
 
+### 3.67 Le 26 novembre : la tâche VB (#408 à #411)
+
+Le mainteneur demande « traite la tache VB » : #408 à #411, une pull request par
+point, relues par un sous-agent indépendant avant d'être poussées, dont les
+remarques sont corrigées (dans la description de chacune). Deux changements de
+#411 sont venus ensuite et n'ont pas été relus : les `<xmmintrin.h>` de
+`gaol/gaol_fpu_fenv.h` et le passage de la configuration à Ubuntu 24.04.
+
+- **Décidé** (ses réponses aux questions de la session, le même jour) :
+  - les trois motifs de `.gitignore` hors du constat R108 (`*/*/build`,
+    `*/*.libs/`, `manual_gaolv5.*`) restent dans #410 (« Garder dans #410 ») ;
+  - les deux `<xmmintrin.h>` que `gaol/gaol_fpu_fenv.h`, un en-tête installé,
+    incluait dans `gaol_core` passent au niveau global dans #411 (« Les déplacer
+    dans #411 ») ; ils étaient sans effet, aucun test ne peut échouer sans ce
+    changement ;
+  - rien n'est fait de `-mno-daz-ftz` avec les Clang de macOS, remarqué en
+    relisant #408 et déjà dans `dev` (« Ne rien faire », `TODO_AFTER.md` 3.13) ;
+  - la branche `release-fma-packages` (#397) est à supprimer sur GitHub : la
+    session de VG l'avait déjà fait (3.66 et 8.1). Son commit hors de `master`,
+    `5952951e`, y a un équivalent (`git cherry`), dont quatre lignes de
+    registres ont été récrites depuis.
+- **Fait** : #408 à #411, fusionnées le 28 novembre (2.3).
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -9771,6 +9873,14 @@ dite ici ou dans la section 5.
 - [x] **VG** (les crédits d'IBEX hors de `CMakeLists.txt`) : close le 28
   novembre, les crédits gardés (3.66) ; #414, fusionnée le même jour, ne laisse
   qu'une phrase de `contributors.tex`, à retirer, et un PDF à refaire.
+- [x] **VB** (le build CMake : quatre constats de la relecture des 19 et 20
+  novembre) : une pull request par point, fusionnées le 28 novembre : VB.1 (R32,
+  `-mno-daz-ftz` de `gaol::gaol` avec GCC hors de x86) par #408, VB.2 (R34, le
+  type de build en minuscules) par #409, VB.3 (R108, l'archive de CMake et les
+  `.gitignore`) par #410 et VB.4 (R6, les en-têtes du système dans `gaol_core`)
+  par #411 ; décidé pendant le travail : voir 3.67. Ce qu'elles laissent à
+  `doc/differences.md`, au `ChangeLog` et au PDF du manuel est pour la pull
+  request de synthèse (`TODO.md`, « Les tâches restantes »).
 
 ### Trouvé par la relecture de `configure-clean` du 14 octobre (62dad3a) : ce qui est fait
 
@@ -12406,6 +12516,23 @@ leurs registres n'étaient pas faits :
 - Pas fait : la pull request de synthèse de VA, avec ce qu'elle prend de VG
   (`TODO.md`, « Les tâches restantes »).
 
+### 7.72 Le 28 novembre (la tâche VB : les registres)
+
+- Directement sur `dev`, après la fusion de #421 (`348cda4`), depuis un clone du
+  scratchpad : `TODO.md` (l'en-tête, les tâches restantes, VB retirée, VK.7,
+  R32, R34, R108 et R6 retirés de l'annexe 1), ce fichier (l'en-tête, 1, 2.3,
+  3.67, 4, 7.72 et 8.1), `TODO_AFTER.md` (3.13), `process.md` (l'en-tête et §12)
+  et les issues #179 et #178. Les registres de #416 à #421 (VC) sont à leur
+  session.
+- Les CI de `dev` à `ff35393`, `4a2c8fb`, `c9e8c19` et `a47a146` sont annulées
+  chacune par la fusion suivante ; celle de `348cda4` attendait ses runners au
+  moment des registres.
+- Une phrase de la description de #410 est corrigée après la fusion : elle
+  comptait quatre fichiers sur six comme ceux du constat, qui n'en a que trois
+  (`.github/corelocks/x` et les deux `x/x.loTAGS*`).
+- Pas fait : la pull request de synthèse de VB (`doc/differences.md`, le
+  `ChangeLog`, le PDF du manuel), ni celle de VA.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -12728,6 +12855,13 @@ leurs registres n'étaient pas faits :
   lignes de registres. Celles de #414 (`manual-vg-ibex-credits`) et de #415
   (`manual-build-pdf-index`), supprimées sur GitHub à leur fusion, le 28
   novembre ; la session a travaillé dans des clones du scratchpad.
+
+- [x] Celles de #408 à #411 (`todo-vb1-no-daz-ftz-x86`,
+  `todo-vb2-build-type-case`, `todo-vb3-cpack-gitignore` et
+  `todo-vb4-headers-global-scope`), sur GitHub (supprimées à la fusion le 28
+  novembre) et dans GAOL_V8 (`git branch -d`, leurs pointes étant dans `dev`).
+  L'image Docker des essais de #408 (`gaol-vb1-cross`, Debian forky, Clang 21 et
+  GCC 16 pour aarch64) est supprimée.
 
 ### 8.2 Les branches inachevées
 

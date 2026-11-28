@@ -499,6 +499,15 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
     `tests/pow_rel_values.py` et `tests/reverse_values.py` ont échoué sans
     argument (`IndexError`) : leurs tables n'ont pas été comparées à leur
     générateur. *À reprendre* si l'on veut ces deux contrôles.
+13. **`-mno-daz-ftz` avec les Clang de macOS** (remarqué en relisant #408,
+    *décidé le 26 novembre* : « Ne rien faire », `TODO_DONE.md` 3.67). L'essai
+    de CMake, sans `-Werror`, prend l'option avec AppleClang 17 et 21 et le
+    clang 23 de Homebrew (logs du run 45373789666), alors que Clang 21 pour une
+    cible macOS avertit qu'elle ne sert pas (`argument unused during
+    compilation`) ; ce que donnent configure, qui essaie avec `-Werror`, et
+    meson sur macOS n'est pas vérifié, et les trois builds peuvent y différer.
+    Aucune borne n'en dépend. *À rouvrir* si une édition de liens de macOS avec
+    `-Werror` s'y arrête.
 
 ## 4. En attente de matériel ou d'un environnement qui manque
 
