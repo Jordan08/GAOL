@@ -100,11 +100,13 @@ int main()
   check(z.set_contains(range), "z encloses the range of f");
   check(z.set_eq(interval(-87881320.0, 147125080.0)), "z is the natural extension of f");
 
-  // The expression of the program of the overview of the manual, with sqr and
-  // its constants written as doubles (the manual writes ints), gives that
-  // enclosure; manual/check_examples.py checks the program of the manual itself
-  const interval w = (1.0 + sqr(x + y + 1.0) * (19.0 - 14.0 * x + 3.0 * sqr(x) - 14.0 * y + 6.0 * x * y + 3.0 * sqr(y)))
-                     * (30.0 + sqr(2.0 * x - 3.0 * y) * (18.0 - 32.0 * x + 12.0 * sqr(x) + 48.0 * y - 36.0 * x * y + 27.0 * sqr(y)));
+  // The program of the overview of the manual, with sqr, and integers as it
+  // writes them (the rest of this example has doubles), gives that enclosure;
+  // manual/check_examples.py runs the program itself
+  const interval x2(-2, 2);
+  const interval y2(-2, 2);
+  const interval w = (1 + sqr(x2 + y2 + 1) * (19 - 14 * x2 + 3 * sqr(x2) - 14 * y2 + 6 * x2 * y2 + 3 * sqr(y2)))
+                     * (30 + sqr(2 * x2 - 3 * y2) * (18 - 32 * x2 + 12 * sqr(x2) + 48 * y2 - 36 * x2 * y2 + 27 * sqr(y2)));
   check(w.set_eq(z), "the program of the manual gives the same enclosure");
 
   // Each occurrence of x and of y ranges over [-2, 2] on its own: the
