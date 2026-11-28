@@ -9,7 +9,8 @@
  * rounding direction it sets is the processor's, which the rest of the
  * program shares: unless GAOL is built with GAOL_PRESERVE_ROUNDING, GAOL
  * sets it upward when it initializes itself, before main(), and each of its
- * operations sets it upward again when it is not, until gaol::cleanup().
+ * operations sets it upward again when it is not, until gaol::cleanup()
+ * (those of the AVX-512 path, which carry their direction, set none).
  * The example shows what this means for a program that also computes with
  * doubles. Its own quotients, std::lrint(), printf(), strtod(), sums, text
  * round trips and error-free transformations follow the direction (section 1,
@@ -141,14 +142,16 @@ namespace {
     the direction it found when the block ends, however it ends: the RAII
     idiom of std::lock_guard, and of the rounding objects of Boost.Interval.
     GAOL needs no such guard, each of its operations setting the direction
-    upward itself when it is not. The program needs it for its own double
-    code written for rounding to nearest: integer rounding with lrint(),
-    decimal input and output, compensated sums, a library it calls.
+    upward itself when it is not, or carrying it in its instructions (the
+    AVX-512 path). The program needs it for its own double code written for
+    rounding to nearest: integer rounding with lrint(), decimal input and
+    output, compensated sums, a library it calls.
 
     Two cautions, which section 3 shows:
     - An operation of GAOL in the block sets the direction upward again
-      (unless GAOL is built with GAOL_PRESERVE_ROUNDING): the block holds the
-      program's double code, not intervals.
+      (unless GAOL is built with GAOL_PRESERVE_ROUNDING, or the operation is
+      one of the AVX-512 path): the block holds the program's double code, not
+      intervals.
     - The compiler may compute the block's doubles outside it (see keep()):
       the block reads its data from volatile memory, or gets them from calls,
       and writes its results through keep() or to volatile memory.
@@ -316,17 +319,23 @@ namespace {
   }
 
   /*
-    Does this GAOL leave the rounding direction upward after its operations,
-    as by default, or restore the one it found, as when built with
-    GAOL_PRESERVE_ROUNDING? The program asks the library it runs with: one
-    operation from the direction to nearest, and a look at the direction
-    afterwards.
+    The direction an operation of GAOL leaves, called from the direction to
+    nearest: what std::fegetround() says, where a quotient of the program's
+    doubles says the same, and -1, which is no direction, otherwise. With the
+    GNU C library on x86-64, std::fegetround() reads the direction of the x87
+    unit, which a GAOL built with GAOL_PRESERVE_ROUNDING and FMA never changes:
+    it sets that of the SSE unit, which computes the doubles, and has to
+    restore it.
   */
-  bool gaol_leaves_upward()
+  template<class Operation>
+  int direction_after(Operation operation)
   {
     nearest_scope nearest;
-    static_cast<void>(interval(1.0) / three);
-    return std::fegetround() == FE_UPWARD;
+    const double third_before = keep(one / three);
+    static_cast<void>(operation());
+    const int direction = std::fegetround();
+    const bool doubles_upward = keep(one / three) > third_before;
+    return doubles_upward == (direction == FE_UPWARD) ? direction : -1;
   }
 
   /*
@@ -404,7 +413,15 @@ int main()
 
   std::cout << "Intervals and the rest of the program: the rounding direction (GAOL v5)\n";
 
-  const bool leaves_upward = gaol_leaves_upward();
+  /* Does this GAOL leave the rounding direction upward after its operations,
+     as by default, or restore the one it found, as when built with
+     GAOL_PRESERVE_ROUNDING? The program asks the library it runs with, and
+     chooses from the answer what it says of GAOL below. exp(), which sets the
+     direction in every build, gives it; the division does not, as it sets
+     none with the AVX-512 path (below). */
+  const int after_exp = direction_after([] { return exp(interval(1.0)); });
+  const int after_division = direction_after([] { return interval(1.0) / three; });
+  const bool leaves_upward = after_exp == FE_UPWARD;
   // GAOL_PRESERVE_ROUNDING is 1 or 0, as every option of
   // gaol/gaol_configuration.h, which #ifdef no longer tells apart (GAOL v5)
 #if GAOL_PRESERVE_ROUNDING
@@ -413,24 +430,26 @@ int main()
   const bool built_to_preserve = false;
 #endif
   /* The AVX-512 path of +, -, *, /, sqr, sqrt and, with FMA, the integer
-     powers beyond 1 and -1 (GAOL_AVX512_ARITHMETIC: GAOL_PREFER_AVX512, and a
-     machine building that runs the instructions): it sets no direction, and
-     the probe's division leaves the one the program set. The other operations
-     leave the direction upward, as in the default build */
+     powers beyond 1 and -1 (GAOL_AVX512_ARITHMETIC: GAOL_PREFER_AVX512, which
+     GAOL_PRESERVE_ROUNDING turns on by default, and a machine building that
+     runs the instructions): it sets no direction, and the division leaves the
+     one the program set. The other operations leave the direction upward, or
+     restore it with GAOL_PRESERVE_ROUNDING, as in a GAOL without the path */
 #if defined(GAOL_USING_SSE2_INSTRUCTIONS) && GAOL_USING_SSE2_INSTRUCTIONS \
     && defined(GAOL_AVX512_ARITHMETIC) && GAOL_AVX512_ARITHMETIC
   const bool embedded_arithmetic = true;
 #else
   const bool embedded_arithmetic = false;
 #endif
-  std::cout << (leaves_upward ? "This GAOL leaves the direction upward after its operations (the default build)\n"
-                              : embedded_arithmetic
-                                  ? "This GAOL's +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1\n"
-                                    "and -1 set no rounding direction (GAOL_AVX512_ARITHMETIC);\n"
-                                    "the other operations leave it upward\n"
-                                  : "This GAOL restores the direction after each operation (GAOL_PRESERVE_ROUNDING)\n");
-  check(leaves_upward == (!built_to_preserve && !embedded_arithmetic),
-        "the behaviour agrees with GAOL_PRESERVE_ROUNDING and GAOL_AVX512_ARITHMETIC in gaol_configuration.h");
+  std::cout << "The direction that the operations of this GAOL leave, called to nearest\n";
+  show("exp(interval(1.0))", direction_name(after_exp),
+       leaves_upward ? "left upward: GAOL without GAOL_PRESERVE_ROUNDING" : "restored: GAOL_PRESERVE_ROUNDING",
+       leaves_upward == !built_to_preserve && after_exp == (leaves_upward ? FE_UPWARD : FE_TONEAREST));
+  show("interval(1.0) / 3.0", direction_name(after_division),
+       embedded_arithmetic ? "not set by +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1:"
+                             " GAOL_AVX512_ARITHMETIC"
+                           : leaves_upward ? "left upward too" : "restored too",
+       after_division == (leaves_upward && !embedded_arithmetic ? FE_UPWARD : FE_TONEAREST));
 
   // ------------------------------------------------------------------------
   std::cout << "1. The program's own doubles in main(): as it runs, then in a nearest_scope\n";
@@ -562,8 +581,9 @@ int main()
 
   /* The references are computed upward, then everything again after the
      program set each other direction: each operation of GAOL sets the
-     direction upward itself when it is not, and its bounds are then the same
-     whatever the direction the program left. */
+     direction upward itself when it is not, or carries it in its instructions
+     (the AVX-512 path), and its bounds are then the same whatever the
+     direction the program left. */
   std::fesetround(FE_UPWARD);
   const std::vector<interval> reference = compute_all();
   const std::vector<std::string> reference_texts = exact_texts(reference);
@@ -582,8 +602,7 @@ int main()
     const int afterwards = std::fegetround();
     show(std::string("after fesetround(") + other.name + ")",
          texts == reference_texts ? "the same 7 intervals, bit for bit" : "OTHER intervals",
-         built_to_preserve ? "and the direction is restored"
-                           : "and the last operation leaves the direction upward",
+         leaves_upward ? "and the direction is left upward" : "and the direction is restored",
          texts == reference_texts && afterwards == (built_to_preserve ? other.direction : FE_UPWARD));
   }
 
@@ -645,8 +664,9 @@ int main()
     }
     again = keep(a / b);
     fresh = keep(one / three);
-    // An operation of GAOL, last, as it sets the direction upward again
-    static_cast<void>(interval(a) / b);
+    // An operation of GAOL, last, as it sets the direction upward again:
+    // exp(), the division of the AVX-512 path setting none
+    static_cast<void>(exp(interval(a)));
     during = std::fegetround();
   }
   const int after_block = std::fegetround();
@@ -730,7 +750,7 @@ int main()
   const bool first = gaol::cleanup();
   const int after_cleanup = std::fegetround();
   const double third_after = keep(one / three);
-  static_cast<void>(interval(1.0) / three);   // GAOL used again after cleanup()
+  static_cast<void>(exp(interval(1.0)));   // GAOL used again after cleanup()
   const int after_late = std::fegetround();
   // The last use of GAOL: cleanup() again, which now does nothing
   const bool second = gaol::cleanup();

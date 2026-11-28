@@ -297,7 +297,8 @@ direction the program leaves, in every thread. The example writes a small
 guard that computes a block to nearest, shows that GCC may reuse inside it a
 value computed before it (GCC bug 34678), and that `cleanup()` sets back the
 direction only once. It adapts itself to the `GAOL_PRESERVE_ROUNDING` build,
-where none of this happens.
+where none of this happens, and says where the AVX-512 path is taken, whose
+operations set no direction.
 
 **14 — Generic code.** One template for `double`, `interval` and `Dual<1>`:
 `using std::sqrt;` finds GAOL's functions by argument-dependent lookup, but
