@@ -1368,10 +1368,11 @@ git ls-remote --heads origin
   et 3.57). La couverture (97,6 % des 8 077 lignes, `TODO_DONE.md` 7.62) et le
   PDF du manuel (395 pages, 7.61) sont refaits le 19 novembre, au code de la
   version ; les temps de PJ.2 ne sont pas remesurés (*décidé le 17 novembre*).
-  Après la version : l'annonce à Frédéric Goualard (reportée, faute d'adresse :
-  l'issue #389 et `TODO_AFTER.md` 1.7) et la licence des cas d'IBEX et de Codac,
-  que la version n'a pas attendue (`TODO_AFTER.md` 1.8 ; *décidé le 17 novembre*
-  : 3.55), puis le ménage de la fin, dont les registres à vider (1.6). Ce qui
+  Après la version : le ménage de la fin, dont les registres à vider
+  (`TODO_AFTER.md` 1.6) ; l'annonce à Frédéric Goualard (l'issue #389, fermée le
+  23 novembre) et la licence des cas d'IBEX et de Codac, que la version n'a pas
+  attendue (*décidé le 17 novembre* : 3.55), n'y sont plus (1.7 et 1.8, retirés
+  par le mainteneur le 29 novembre : `TODO_DONE.md` 7.77). Ce qui
   est reporté (le 113, le site, les traits pour YalAA et VNODE-LP, les
   décorations, ce qui attend du matériel) est dans `TODO_AFTER.md`. Les
   dépendances entre points sont écrites dans chaque tâche. Le mainteneur donne

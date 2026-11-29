@@ -1,6 +1,6 @@
 # Reporté
 
-Tout ce qui est reporté sur GAOL v5 au 19 novembre 2026 (v5.0.0 est publiée :
+Tout ce qui est reporté sur GAOL v5 au 29 novembre 2026 (v5.0.0 est publiée :
 `TODO_DONE.md` 3.57, 3.60 et 3.61) : ce qui vient après la version v5.0.0, ce que le
 mainteneur a reporté indéfiniment, ce qu'il a écarté en laissant une porte
 ouverte, et ce qui attend du matériel. Ce fichier et l'issue #178 ont le même
@@ -331,7 +331,8 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
    - #175 newlib et Cygwin : un correctif et une remarque sur `fma()` à
      newlib@sourceware.org, un e-mail à cygwin@cygwin.com (`llistxattr()`, la
      cause du défaut du lien `README` de CPack) ; rien à CMake.
-   - #389 (l'annonce à Frédéric Goualard, suite de #128) : article 1.7.
+   - #389 (l'annonce à Frédéric Goualard, suite de #128) : fermée par le
+     mainteneur le 23 novembre ; son article, 1.7, est retiré le 29 (`e6b58d1`).
 
    Décisions communes, à prendre d'abord : (1) *la mention d'un outil d'IA* :
    les textes ont été préparés par une session Claude et sont envoyés sous le

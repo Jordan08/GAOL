@@ -438,11 +438,11 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   et 4) ; VG, close le 28 novembre, #414 (3.66). Restent les signalements de PH
   (dans leurs issues et
   `TODO_AFTER.md` 2.6, 3.48 et 3.49 ; ses textes de GAOL sont faits par #382),
-  l'annonce à Frédéric Goualard, la licence des cas d'IBEX et de Codac et le
-  ménage de la fin (`TODO_AFTER.md` 1.6 à 1.8), la synthèse de VD (3.70), et les
-  tâches VE, VF et VH à VL de `TODO.md` : VE, VF, VH et VI, les constats de la
-  relecture des 19 et 20 novembre que #399 ne corrige pas (3.61), VJ, les restes
-  de l'issue #400
+  le ménage de la fin (`TODO_AFTER.md` 1.6 ; 1.7, l'annonce à Frédéric Goualard,
+  et 1.8, la licence des cas d'IBEX et de Codac, sont retirés par le mainteneur
+  le 29 novembre, 7.77), la synthèse de VD (3.70), et les tâches VE, VF et VH à
+  VL de `TODO.md` : VE, VF, VH et VI, les constats de la relecture des 19 et 20
+  novembre que #399 ne corrige pas (3.61), VJ, les restes de l'issue #400
   (3.62), et VK et VL (3.65). Le 8 novembre, `TODO_fin.md` (la relecture du 4
   novembre) est réparti dans les trois registres et supprimé (3.25).
 - **Les intervalles de chaque build** (décidé le 25 octobre, #192 à #194) : NEON
@@ -497,12 +497,12 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   (décorations, reportée indéfiniment le 22 octobre) ; #198 (`x / y` des
   intervalles NEON avec `FPCR.AH`, remarqué pendant la tâche PD, revenu le 28
   octobre sur Windows arm64) ; #374 (le
-  rapport pour GCC du défaut de GCC 12.2 pour aarch64, 3.48) ; #389 (l'annonce
-  de v5.0.0 à Frédéric Goualard, `TODO_AFTER.md` 1.7) ; #394 (le défaut de GCC
-  14.2, 15.3 et 16.2 pour x86 32 bits, `_BitInt(128)`, 3.59) ; et les trois
-  registres #177, #178 et #179. #128
-  (l'annonce à Frédéric Goualard) est fermée depuis le 18 octobre ; le brouillon
-  est dans Gmail. #107 (`parse_interval(nullptr)`, corrigé par #147) et #159
+  rapport pour GCC du défaut de GCC 12.2 pour aarch64, 3.48) ; #394 (le défaut
+  de GCC 14.2, 15.3 et 16.2 pour x86 32 bits, `_BitInt(128)`, 3.59) ; et les
+  trois registres #177, #178 et #179. #128 et #389 (l'annonce à Frédéric
+  Goualard) sont fermées, le 18 octobre et le 23 novembre, par le mainteneur
+  (l'article 1.7 de `TODO_AFTER.md` est retiré : 7.77) ; le brouillon est dans
+  Gmail. #107 (`parse_interval(nullptr)`, corrigé par #147) et #159
   (rapport d'état du 21 octobre, périmé) ont été fermées le 24 octobre, et #185
   (le masquage des exceptions autour de CORE-MATH, gardé) le 25 octobre.
 
@@ -9286,13 +9286,14 @@ préparation de la version laisse ouvertes, et il répond :
 - **La licence des cas d'IBEX et de Codac (#281)** : « Publier sans attendre » :
   la version n'attend pas la réponse des auteurs (aucune depuis plus de 60
   jours), l'en-tête seul reste (2 et 5 novembre) ; ce qui reste à décider à leur
-  réponse est dans `TODO_AFTER.md` 1.8.
+  réponse était dans `TODO_AFTER.md` 1.8, retiré le 29 novembre (7.77).
 - **L'adresse de Frédéric Goualard (PJ.4)** : « Reporter (créer une issue) » :
   l'annonce attend l'adresse et la version. La session crée l'issue #389, en
   français, sans l'adresse (celle de #128 est une donnée d'un tiers, qu'une
   nouvelle issue publique n'a pas à répéter), et non en rouvrant #128, que le
   mainteneur a fermée le 18 octobre quand son texte est passé dans `TODO.md` ;
-  le point sort de `TODO.md` pour `TODO_AFTER.md` 1.7 (2.6 renvoie à #389).
+  le point sort de `TODO.md` pour `TODO_AFTER.md` 1.7 (2.6 renvoie à #389),
+  retiré le 29 novembre (7.77).
 - **La CI de macOS de `dev`** : « Ouvrir quand même, CI de la PR » : si les jobs
   de macOS n'ont pas de runner, le mainteneur ouvre la pull request vers
   `master`, dont la CI (les huit workflows) fait foi, et le texte de la pull
@@ -9358,8 +9359,9 @@ fusion du master, vu que l'on ne peux pas faire de push directe dans le master
 - **Ce que disent les registres** : `TODO.md` n'a plus de tâche (le tableau et
   la tâche PJ sont retirés, le texte du point 34 est dans la section 5, point
   Y) ; `TODO_AFTER.md` garde ce qui vient après la version (1.6 le ménage de la
-  fin, 1.7 l'annonce à Frédéric Goualard, 1.8 la licence de #281) ; `process.md`
-  (§1, §12 et §13) dit la version publiée.
+  fin, 1.7 l'annonce à Frédéric Goualard, 1.8 la licence de #281 ; 1.7 et 1.8
+  sont retirés le 29 novembre : 7.77) ; `process.md` (§1, §12 et §13) dit la
+  version publiée.
 - **Ce que porte l'étiquette** : le code, les tests, la documentation et le
   manuel de `fc8b9ac` (#388 : le tableau de couverture, 97,5 % des 7 822 lignes
   de `gaol/`, et le PDF de 389 pages), et ceux de #392, que le mainteneur a
@@ -9390,7 +9392,7 @@ fusion du master, vu que l'on ne peux pas faire de push directe dans le master
   reçoit que les versions (process.md §13). Restent l'annonce à Frédéric
   Goualard (#389, `TODO_AFTER.md` 1.7), la licence des cas d'IBEX et de Codac
   (1.8, #281) et le ménage de la fin (1.6) : rien n'y est fait sans le
-  mainteneur.
+  mainteneur, qui a retiré 1.7 et 1.8 le 29 novembre (7.77).
 
 ### 3.58 Le 18 novembre : les mingw-w64 dont la bibliothèque est fausse (#392)
 
@@ -10281,8 +10283,8 @@ leur partie faite.
   novembre (*décidé le 13 novembre* : 3.38) : la fusion de `dev` dans `master`
   par #390 le 17 novembre, les registres par #391 et l'étiquette `v5.0.0` le 18
   (3.56 et 3.57) ; le texte du point 34 est dans la section 5, point Y. PJ.4
-  (l'annonce à Frédéric Goualard) est reportée après la version (#389,
-  `TODO_AFTER.md` 1.7).
+  (l'annonce à Frédéric Goualard) est reportée après la version (#389, fermée le
+  23 novembre ; `TODO_AFTER.md` 1.7, retiré le 29 : 7.77).
 
 - **PX.3, le reste.** Les `TEST_EQ` à 1e-8 que PX.3 nomme sont remplacés par
   #353 (`TEST_HULL`, `hull_values.py`) ; les 57 autres
@@ -10724,8 +10726,9 @@ du mainteneur, contre ce que dit le texte plus bas (3.56).
   Chabert, Simon Rohou) pour leur accord, et l'en-tête seul reste en attendant.
   *Décidé le 17 novembre* : la version n'attend pas leur réponse ; ce qui reste
   *à décider* à leur réponse (une ligne dans la section « Licences » du
-  `README.md`, voire un `COPYING.LESSER`) est dans `TODO_AFTER.md` 1.8. *Décidé
-  le 17 novembre* aussi : le message de l'étiquette annotée est « GAOL 5.0.0:
+  `README.md`, voire un `COPYING.LESSER`) était dans `TODO_AFTER.md` 1.8, retiré
+  le 29 novembre (7.77). *Décidé le 17 novembre* aussi : le message de
+  l'étiquette annotée est « GAOL 5.0.0:
   CORE-MATH bounds, IEEE 1788-2015, three alike builds, a new manual » ; si les
   jobs de macOS de `dev` manquent de runner (capacité des runners macOS arm64 de
   GitHub), le mainteneur ouvre quand même la pull request vers `master` et sa
@@ -12932,6 +12935,23 @@ leurs registres n'étaient pas faits :
   passent, `shellcheck` ne dit rien des deux scripts changés ; aucun build n'y a
   été relancé.
 - Pas fait : la pull request de synthèse de VD.
+
+### 7.77 Le 29 novembre (les articles 1.7 et 1.8 de `TODO_AFTER.md` : les renvois)
+
+- Le mainteneur retire les articles 1.7 (l'annonce à Frédéric Goualard, #389) et
+  1.8 (la licence des cas d'IBEX et de Codac, #281) de `TODO_AFTER.md` par un
+  commit direct sur `dev` (`e6b58d1`, « remove old tasks from TODO_AFTER.md »,
+  fusionné par `a2bbf77` avec les registres de VD, `255e08c`). Leur texte se lit
+  par `git show a290939:TODO_AFTER.md`.
+- La session corrige, sur sa demande, ce qui y renvoyait : `TODO.md` (ce qui
+  vient après la version), `TODO_AFTER.md` (l'en-tête et 2.6), ce fichier (1,
+  dont #389, fermée le 23 novembre, que la liste des issues ouvertes donnait
+  encore, 3.55, 3.57, 4 et 5) et `process.md` (§12), et met à jour les issues
+  #178 et #179. Les listes des fichiers changés à une date (7.56 et d'autres)
+  restent.
+- La licence des cas d'IBEX et de Codac n'est pas décrite ici comme réglée :
+  l'en-tête de `tests/test_ibex_codac.cpp` et la section « Licences » de
+  `README.md` ne changent pas.
 
 ## 8. Le ménage fait
 

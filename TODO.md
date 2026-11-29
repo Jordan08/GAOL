@@ -417,10 +417,11 @@ programme le montre (annexe 1, « Vu en exécutant ») ; sinon, vérifié en lis
 Chaque point est une pull request vers `dev`, avec un test qui a des dents
 (process.md §5).
 
-Ce qui vient après la version est dans `TODO_AFTER.md` (issue #178) : l'annonce
-à Frédéric Goualard, faute d'adresse (1.7, issue #389), la licence des cas
-d'IBEX et de Codac (1.8, #281), et le ménage de la fin, dont ces registres à
-vider (1.6).
+Ce qui vient après la version est dans `TODO_AFTER.md` (issue #178), dont le
+ménage de la fin, avec ces registres à vider (1.6). L'annonce à Frédéric
+Goualard (1.7, issue #389, fermée le 23 novembre) et la licence des cas d'IBEX
+et de Codac (1.8, #281) n'y sont plus : le mainteneur les a retirées le 29
+novembre (`e6b58d1`).
 
 ## VE. Les exemples [S]
 
