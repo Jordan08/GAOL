@@ -1,6 +1,8 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `eb74b32` de `dev` (la fusion de #433
+Ce qui reste à faire sur GAOL v5 au commit `287dd9a` de `dev` (la fusion de #439
+le 29 novembre à 18 h 25 UTC, après celle de #438 à 18 h 25 aussi, `360ec47` :
+les suites de la tâche VE), et avant au commit `eb74b32` (la fusion de #433
 le 29 novembre à 15 h 33 UTC, VE.3, après celles de #432 à 15 h 32, `011d757`,
 VE.2, et de #431 à 15 h 31, `d2483fd`, VE.1 : la tâche VE est faite), et avant
 au commit `b820c6e` (la fusion de #437 le 29 novembre à 15 h 28 UTC : la
@@ -129,10 +131,9 @@ tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #290 et #289), il reste les tâches VF et VH à VL (« Les tâches restantes »,
 plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX, PY, PZ et VA à
 VE sont faites, PK et PM sont closes sans code, VG est close : voir
-`TODO_DONE.md`). Au 29 novembre, #438 et #439 (des suites de VE, `TODO_DONE.md`
-3.71) sont ouvertes ; chaque session fait les registres de ses pull requests
-(*décidé le 26 novembre*, `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont
-le même contenu.
+`TODO_DONE.md`). Au 29 novembre, aucune pull request n'est ouverte ; chaque
+session fait les registres de ses pull requests (*décidé le 26 novembre*,
+`TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
 à jour), ce qui est reporté dans `TODO_AFTER.md` (issue #178). Les anciennes
 issues #49 et #142 sont fermées, et `TODO_mistral.md` est supprimé, comme
@@ -386,19 +387,19 @@ estimations faites en lisant le code), que le mainteneur donne une à une : ne
 commence rien sans lui. La synthèse de VA, de VB et de VC est faite par #422
 (*décidé le 28 novembre*, `TODO_DONE.md` 3.69), celle de VD par #437 (*décidé le
 29 novembre*, 3.70) ; celle de VE est à faire, seule, après celle de VD (*décidé
-le 29 novembre*, 3.71), par sa session, après la fusion de #438 et de #439 : les
+le 29 novembre*, 3.71), par sa session, #438 et #439 étant fusionnées : les
 lignes du `ChangeLog` de #431 à #433, de #435, #436, #438 et #439, deux passages
 de `doc/differences.md` (vers 868, la portée du noyau des puissances du chemin
-AVX-512, et vers 1383, les puissances de l'ensemble vide, « leave it upward »),
+AVX-512, et vers 1384, les puissances de l'ensemble vide, « leave it upward »),
 et le PDF du manuel (les textes de #435 et de #436 sont déjà dans celui de
-#437). La version qui portera VA.2, un changement du
-texte écrit (5.0.x ou 5.1.0), se décide à la version (*décidé le 26 novembre*,
-3.65), et l'intitulé « After GAOL 5.0.2 » de l'entrée du `ChangeLog` est à
-remplacer à ce moment-là.
+#437, ceux de #432 et de #438 non). La version qui portera VA.2, un changement
+du texte écrit (5.0.x ou 5.1.0), se décide à la version (*décidé le 26
+novembre*, 3.65), et l'intitulé « After GAOL 5.0.2 » de l'entrée du `ChangeLog`
+est à remplacer à ce moment-là.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
-| VF | Les restes des corrections de la relecture | VF.1 à VF.12 | S |
+| VF | Les restes des corrections de la relecture | VF.1 à VF.13 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 | M |
 | VI | Ce que la relecture n'a pas lu | VI.1 à VI.3 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.2 à VJ.9 | à décider |
@@ -500,6 +501,17 @@ novembre (`e6b58d1`).
     Visual Studio, qui n'a pas autotools, n'est pas audité ; #430 a remplacé la
     même tournure par la liste des machines à un autre endroit. Y mettre la
     liste, ou laisser.
+13. **Deux étapes « The examples » passent sans aucun exemple** (à décider ;
+    remarqué par le relecteur de #438, antérieur à VE) : celles de
+    `buildsystems-autotools` (`make -C examples check`) et de
+    `buildsystems-meson` (`meson test --setup check --suite examples`) n'ont pas
+    l'équivalent du `--no-tests=error` de `ctest`. Un build meson sans exemples
+    répond « No tests defined. » et sort 0 (meson 1.10.1) ;
+    `examples/Makefile.am` ne donne `TESTS` qu'avec `--with-examples`. Aucun
+    effet aujourd'hui : les deux étapes ne tournent que si les options demandent
+    les exemples, et les journaux de #438 en comptent 16 sur 16 dans leurs
+    quatre configurations. Compter les exemples dans ces deux étapes, ou
+    laisser.
 
 ## VH. Les 29 constats vus et non rapportés [M]
 

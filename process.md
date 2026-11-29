@@ -14,8 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 29 novembre 2026, au commit `eb74b32` de `dev` (la fusion
-de #433, après celles de #431 et de #432 : la tâche VE), après `b820c6e` (la
+Dernière mise à jour : 29 novembre 2026, au commit `287dd9a` de `dev` (la fusion
+de #439, après celle de #438 : les suites de la tâche VE), après `eb74b32` (la
+fusion de #433, après celles de #431 et de #432 : la tâche VE), `b820c6e` (la
 fusion de #437, la synthèse de VD), `a290939` (la fusion de #434, hors des
 points, après celles de #423 à #430 : la tâche VD),
 `06216ba` (la fusion de #422, la synthèse de VA, de VB et de VC), `339555a` (la
@@ -1214,14 +1215,15 @@ git ls-remote --heads origin
   (hors des points) de 13 h 06 à 13 h 53 UTC (`a290939`), puis leur synthèse par
   #437 à 15 h 28 UTC (`b820c6e` ; 2.3, 3.70 et 7.78), et #431 à #433 (la tâche
   VE ; 2.3, 3.71 et 7.79) de 15 h 31 à 15 h 33 UTC (`eb74b32`), après #435 et
-  #436 (leurs suites) à 13 h 03 et à 13 h 50 UTC ; l'audit du 13 octobre a
+  #436 (leurs suites) à 13 h 03 et à 13 h 50 UTC, et avant #438 et #439 (de
+  même ; 7.80) à 18 h 25 UTC (`287dd9a`) ; l'audit du 13 octobre a
   vérifié dans
   `configure-clean` ce qu'annonçaient alors
   les points A, C à H et J à V.
-- **En cours** : au 29 novembre, #438 et #439 (des suites de VE) sont ouvertes ;
-  la synthèse de VE, seule, après elles et celle de VD (`TODO_DONE.md` 3.71),
-  est à sa session. #431 à #433 (la tâche VE), #435 et #436 sont fusionnées, les
-  registres faits (3.71). #423 à #430 (la tâche VD)
+- **En cours** : au 29 novembre, aucune pull request n'est ouverte ; la synthèse
+  de VE, seule, après celle de VD (`TODO_DONE.md` 3.71), est à faire par sa
+  session. #431 à #433 (la tâche VE) et leurs suites, #435, #436, #438 et #439,
+  sont fusionnées, les registres faits (3.71). #423 à #430 (la tâche VD)
   et #434 sont fusionnées, et leur synthèse par #437 (`b820c6e`), les registres
   faits (`TODO_DONE.md` 3.70). #412 et #413 (la tâche VA), #408 à #411 (la tâche
   VB), #416 à #421 (la
