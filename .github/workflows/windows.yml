@@ -849,7 +849,7 @@ jobs:
           generator: 'Visual Studio 18 2026'
           arch: 'x64'
           config: 'Release'
-          opts: '-DGAOL_PRESERVE_ROUNDING=ON'
+          opts: '-DGAOL_PRESERVE_ROUNDING=ON -DWITH_EXAMPLES=ON'
       - name: Results of the configurations
         if: ${{ always() }}
         shell: bash

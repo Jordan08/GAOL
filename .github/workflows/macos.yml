@@ -89,7 +89,7 @@ jobs:
         with:
           desc: 'macOS 15 arm64, rounding direction preserved'
           arch: 'arm64'
-          opts: '-DGAOL_PRESERVE_ROUNDING=ON'
+          opts: '-DGAOL_PRESERVE_ROUNDING=ON -DWITH_EXAMPLES=ON'
       - id: c4
         name: 'macOS 15 universal (arm64 and x86_64)'
         if: ${{ !cancelled() }}
