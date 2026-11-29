@@ -5,11 +5,13 @@
 # (x86_64, arm64, and i386 and armhf in containers), macOS (arm64, x86_64) and
 # Windows (MSYS2 for x64 and for x86, Cygwin, and Visual C++ with meson; not
 # Clang with meson, nor Clang with autotools, which run the tests of the
-# build). Checks that the three builds give GAOL the same configuration on each
-# kind of machine (.github/audit). Each job that runs the unit tests checks
-# that numbers read and wrote numbers under a locale writing a decimal comma,
-# which the Linux jobs and the containers generate first, macOS and Windows
-# having one (.github/scripts/comma-locale.sh, GAOL v5). The autotools jobs
+# build). Checks that the three builds give GAOL the same configuration
+# (.github/audit) on Ubuntu (x86_64 and arm64, GCC and Clang), in containers of
+# Debian (i386, armhf), on macOS (arm64, x86_64), MSYS2 (UCRT64, MINGW32) and
+# Cygwin. Each job that runs the unit tests checks that numbers read and wrote
+# numbers under a locale writing a decimal comma, which the Linux jobs and the
+# containers generate first, macOS and Windows having one
+# (.github/scripts/comma-locale.sh, GAOL v5). The autotools jobs
 # check that make distclean gives the sources back as git has them. One job
 # builds GAOL as a subproject of a meson project (tests/meson_subproject, GAOL
 # v5). An autotools job (--disable-exceptions) and a meson job

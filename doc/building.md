@@ -604,7 +604,8 @@ Windows with Visual C++ and clang-cl, whose target decides it by itself; a
 program must not define that macro, a mismatch with the library being a
 mismatch of the layout of the intervals; GAOL v5); the continuous integration
 checks that they
-write the same header on each kind of machine (`.github/audit`). The sources of
+write the same header (`.github/audit`, on the machines listed in
+[The three builds](three-builds.md)). The sources of
 GAOL read all of them but `GAOL_HAVE_AVX512_TARGET` and `GAOL_PREFER_AVX512`,
 which the three builds use to decide `GAOL_AVX512_ARITHMETIC` and the
 continuous integration prints, and `GAOL_UNIVERSAL_SSE2` and
