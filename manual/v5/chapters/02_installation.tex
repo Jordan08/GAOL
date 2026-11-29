@@ -634,7 +634,7 @@ the macros GAOL sees, the macros each writes into
 of its C++ sources and those of a C source of CORE-MATH; the continuous
 integration runs it on Ubuntu 24.04 (x86-64 and arm64, with GCC and Clang),
 macOS 15 (arm64 and x86-64), Debian 12 on 32-bit x86, Debian 13 on 32-bit ARM
-(armhf), and MSYS2 UCRT64 and MINGW32 (\pxref{sec:ci}).\newinvfive
+(armhf), MSYS2 UCRT64 and MINGW32, and Cygwin (\pxref{sec:ci}).\newinvfive
 
 \section{Building and installing with CMake}\label{sec:cmake}
 \cindex{CMake}%
@@ -1891,9 +1891,8 @@ meson from \file{gaol/gaol\_configuration\_meson.h.in}. The three define the
 same macros, and nothing else, but for the switch of a developer that CMake
 alone writes, \code{GAOL\_SSE2\_UNALIGNED\_STORAGE}
 (Table~\ref{tab:install-developers}); the continuous integration checks that
-they write the same header on Ubuntu 24.04 (x86-64 and arm64, GCC and
-Clang), macOS 15 (arm64 and x86-64), Debian 12 (i386), Debian 13 (armhf) and
-MSYS2 (UCRT64 and MINGW32) (Section~\ref{sec:three-builds}).\newinvfive{} The sources of GAOL read all
+they write the same header, on the machines listed in
+Section~\ref{sec:three-builds}.\newinvfive{} The sources of GAOL read all
 of them but \code{GAOL\_HAVE\_AVX512\_TARGET} and \code{GAOL\_PREFER\_AVX512},
 which the three builds use to decide \code{GAOL\_AVX512\_ARITHMETIC} and the
 continuous integration prints, and \code{GAOL\_UNIVERSAL\_SSE2} and

@@ -595,7 +595,8 @@ change with its measures.
   - `mid()` on 64-bit ARM with autotools and meson, which did not give
     `-ffp-contract=off`: the compilers fused its multiplications and
     additions, and it returned a single double. The three builds now give
-    the same flags, which the audit jobs check on each kind of machine.
+    the same flags, which the audit jobs check, on 64-bit ARM too (Ubuntu,
+    macOS).
   - Square roots with Visual C++ for 32-bit x86, whose `sqrt` rounds to
     nearest in every rounding direction.
 - **Operations that were slow on some platforms only**, which the table of
