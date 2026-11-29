@@ -1,7 +1,9 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `a290939` de `dev` (la fusion de #434
-le 29 novembre à 13 h 53 UTC, hors des points : 600 s pour `numbers` sous
+Ce qui reste à faire sur GAOL v5 au commit `b820c6e` de `dev` (la fusion de #437
+le 29 novembre à 15 h 28 UTC : la synthèse de VD), et avant au commit `a290939`
+(la fusion de #434 le 29 novembre à 13 h 53 UTC, hors des points : 600 s pour
+`numbers` sous
 couverture, après celles de #430 à 13 h 53, `8c1b21e`, VD.4, de #429 à 13 h 51,
 `dbe409e`, VD.3, de #428 à 13 h 48, `c88f35d`, VD.8, de #427 à 13 h 15,
 `8790305`, VD.7, de #426 à 13 h 13, `373bf01`, VD.6, de #425 à 13 h 11,
@@ -124,10 +126,11 @@ tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #290 et #289), il reste les tâches VE, VF et VH à VL (« Les tâches restantes »,
 plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX, PY, PZ et VA à
 VD sont faites, PK et PM sont closes sans code, VG est close : voir
-`TODO_DONE.md`). Au 29 novembre, #431 à #433 (VE.1 à VE.3) sont ouvertes ; #435
-et #436, de la même session, sont fusionnées, leurs registres à faire par elle :
-chaque session fait ceux de ses pull requests (*décidé le 26 novembre*,
-`TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
+`TODO_DONE.md`). Au 29 novembre, #431 à #433 (VE.1 à VE.3), #438 et #439 (VE)
+sont ouvertes, d'une même session ; #435 et #436, de la même, sont fusionnées,
+leurs registres à faire par elle : chaque session fait ceux de ses pull requests
+(*décidé le 26 novembre*, `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont
+le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
 à jour), ce qui est reporté dans `TODO_AFTER.md` (issue #178). Les anciennes
 issues #49 et #142 sont fermées, et `TODO_mistral.md` est supprimé, comme
@@ -379,18 +382,18 @@ VE, VF, VH et VI de la relecture (VA est faite par #412 et #413 : `TODO_DONE.md`
 ajoutées le 26 novembre à la demande du mainteneur (deux estimations faites en
 lisant le code), que le mainteneur donne une à une : ne commence rien sans lui.
 La synthèse de VA, de VB et de VC est faite par #422 (*décidé le 28 novembre*,
-`TODO_DONE.md` 3.69). Reste celle de VD, seule, sans attendre VE (*décidé le 29
-novembre*, 3.70) : les puces du `ChangeLog` des textes de #423 à #430 et de
-#434, dans l'entrée « After GAOL 5.0.2 », et le PDF du manuel, dont le chapitre
-14 change ; aucune n'a rien pour `doc/differences.md`. La version qui portera
-VA.2, un changement du texte écrit (5.0.x ou 5.1.0), se décide à la version
-(*décidé le 26 novembre*, 3.65), et l'intitulé « After GAOL 5.0.2 » de l'entrée
-du `ChangeLog` est à remplacer à ce moment-là.
+`TODO_DONE.md` 3.69), celle de VD par #437 (*décidé le 29 novembre*, 3.70) ;
+celle de VE est à sa session, avec les lignes du `ChangeLog` de #435 et de #436
+et le passage de `doc/differences.md` que #436 signale (leurs textes du manuel
+sont déjà dans le PDF de #437). La version qui portera VA.2, un changement du
+texte écrit (5.0.x ou 5.1.0), se décide à la version (*décidé le 26 novembre*,
+3.65), et l'intitulé « After GAOL 5.0.2 » de l'entrée du `ChangeLog` est à
+remplacer à ce moment-là.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
 | VE | Les exemples | VE.1 à VE.3 | S |
-| VF | Les restes des corrections de la relecture | VF.1 à VF.11 | S |
+| VF | Les restes des corrections de la relecture | VF.1 à VF.12 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 | M |
 | VI | Ce que la relecture n'a pas lu | VI.1 à VI.3 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.2 à VJ.9 | à décider |
@@ -497,6 +500,13 @@ novembre (`e6b58d1`).
     plus de 300 s dans 1, sur le même test. Les runs lents sont dans les régions
     AWS, les rapides dans Azure, sauf celui de plus de 300 s, dans Azure aussi.
     La cause n'est pas cherchée : #434 donne 600 s. Chercher, ou laisser.
+12. **L'audit des trois builds est dit tourner « on each kind of machine »** (à
+    décider ; remarqué par le relecteur de #437, antérieur à VD) :
+    `doc/three-builds.md`, ligne 180, `doc/continuous-integration.md`, ligne
+    595, et l'en-tête de `.github/workflows/build-systems.yml`, lignes 8 et 9.
+    Visual Studio, qui n'a pas autotools, n'est pas audité ; #430 a remplacé la
+    même tournure par la liste des machines à un autre endroit. Y mettre la
+    liste, ou laisser.
 
 ## VH. Les 29 constats vus et non rapportés [M]
 

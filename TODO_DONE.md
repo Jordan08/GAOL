@@ -1,10 +1,11 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 29 novembre
-2026 (le commit `a290939` de `dev`, la fusion de #434, hors des points, après
-celles de #423 à #430 : la tâche VD ; avant, `06216ba`, la fusion de #422, la
-synthèse de VA, de VB et de VC ; avant, `339555a`, la fusion directe de
-`master`, avec #407 ; avant,
+2026 (le commit `b820c6e` de `dev`, la fusion de #437, la synthèse de VD ;
+avant, `a290939`, la fusion de #434, hors des points, après celles de #423 à
+#430 : la tâche VD ; avant, `06216ba`, la fusion de #422, la synthèse de VA, de
+VB et de VC ; avant, `339555a`, la fusion directe de `master`, avec #407 ;
+avant,
 `348cda4`, la fusion de #421, après celles de #416 à #420 : la tâche VC ;
 avant, `76ccb63`, la fusion de
 #415, hors des points, après celle de #414, la tâche VG, et `a47a146`, la fusion
@@ -85,9 +86,10 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   mainteneur le 29 novembre de 13 h 06 à 13 h 53 UTC (`bf396e3`, `4a4d964`,
   `bce1e66`, `373bf01`, `8790305`, `c88f35d`, `dbe409e` et `8c1b21e`), avec #434
   (hors des points : 600 s pour `numbers` sous couverture, `a290939`). Leur
-  synthèse est à faire, seule (3.70). #435 et #436 (VE) sont fusionnées le même
-  jour (`1bf7089` et `1bdc2b0`), leurs registres à faire par leur session ; #431
-  à #433 (VE.1 à VE.3) sont ouvertes.
+  synthèse est faite par #437 (2.3 et 3.70), fusionnée à 15 h 28 UTC
+  (`b820c6e`). #435 et #436 (VE) sont fusionnées le même jour (`1bf7089` et
+  `1bdc2b0`), leurs registres à faire par leur session ; #431 à #433 (VE.1 à
+  VE.3), #438 et #439 (VE) sont ouvertes.
 - **La tâche VC est faite** (3.68) : #416 (VC.1 : les racines n-ièmes au hasard
   à 2 doubles des bornes), #417 (VC.2 : les bornes exactes de `elementary`),
   #418 (VC.3 : les commentaires sur `GAOL_SOFT_FMA`), #419 (VC.4 : les
@@ -146,10 +148,13 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `c38417e`, y entre, 2 338 commits et 980 fichiers ; l'arbre de `master` est
   celui de `dev`).
 - **`dev`**, la base du développement depuis le 13 novembre (3.38), est au
-  commit `a290939` (la fusion de #434 le 29 novembre à 13 h 53 UTC, hors des
-  points), après celles de #423 à #430 (VD, 3.70), de 13 h 06 à 13 h 53 UTC, et
-  de #435 et #436 (VE), à 13 h 03 et à 13 h 50. Avant, il était au commit
-  `06216ba` (la fusion de #422 le 28 novembre à 22 h 12 UTC), après `339555a`
+  commit `b820c6e` (la fusion de #437 le 29 novembre à 15 h 28 UTC, la synthèse
+  de VD), après `cfef1be` (les registres), `a2bbf77` (la fusion d'un commit du
+  mainteneur, `e6b58d1`, 7.77) et `a290939` (la fusion de #434 à 13 h 53 UTC,
+  hors des points), après celles de #423 à #430 (VD, 3.70), de 13 h 06 à 13 h 53
+  UTC, et de #435 et #436 (VE), à 13 h 03 et à 13 h 50. Avant, il était au
+  commit `06216ba` (la fusion de #422 le 28 novembre à 22 h 12 UTC), après
+  `339555a`
   (la fusion directe de `master`, avec #407, `AUTHORS`, le 28
   novembre, sur la réponse du mainteneur : 3.69), après `348cda4` (la fusion de
   #421 le 28 novembre à 20 h 40 UTC, la dernière de celles de #416 à #421, VC,
@@ -272,13 +277,13 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   novembre à 9 h 42 UTC) n'a bougé qu'à la version, le 17 novembre à 22 h 20
   UTC, par #390 (point Y : `dev` → `master`, *décidé le 12 novembre* pour
   `configure-clean`, le 17 pour `dev` : 3.50 ; `MATH-CORE` est supprimée :
-  3.32). Au 29 novembre, #423 à #430 (VD, 2.3 et 3.70) et #434 (hors des points)
-  sont fusionnées, comme #435 et #436 (VE, une autre session) ; #431 à #433
-  (VE.1 à VE.3) sont ouvertes. Au 28, #414 et #415 (VG et l'index du manuel, 2.3
-  et 3.66), #408 à #411 (VB, 2.3 et 3.67), #416 à #421 (VC, 2.3 et 3.68) et #422
-  (la synthèse, 2.3 et 3.69) étaient fusionnées, comme, le 27 novembre, #412 et
-  #413 (VA, 2.3 et 3.65) : aucune n'était ouverte ; avant, aucune n'était
-  ouverte : #373
+  3.32). Au 29 novembre, #423 à #430 (VD, 2.3 et 3.70), #434 (hors des points)
+  et #437 (la synthèse de VD) sont fusionnées, comme #435 et #436 (VE, une autre
+  session) ; #431 à #433 (VE.1 à VE.3), #438 et #439 (VE) sont ouvertes. Au 28,
+  #414 et #415 (VG et l'index du manuel, 2.3 et 3.66), #408 à #411 (VB, 2.3 et
+  3.67), #416 à #421 (VC, 2.3 et 3.68) et #422 (la synthèse, 2.3 et 3.69)
+  étaient fusionnées, comme, le 27 novembre, #412 et #413 (VA, 2.3 et 3.65) :
+  aucune n'était ouverte ; avant, aucune n'était ouverte : #373
   (hors des points : le diagnostic du contrôle de `pow(x, [2])` de
   `tests/arithmetic.cpp`) est dans
   `dev` par le commit de fusion `cc81735`, que GitHub a fait le 15 novembre à 22
@@ -440,9 +445,9 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `TODO_AFTER.md` 2.6, 3.48 et 3.49 ; ses textes de GAOL sont faits par #382),
   le ménage de la fin (`TODO_AFTER.md` 1.6 ; 1.7, l'annonce à Frédéric Goualard,
   et 1.8, la licence des cas d'IBEX et de Codac, sont retirés par le mainteneur
-  le 29 novembre, 7.77), la synthèse de VD (3.70), et les tâches VE, VF et VH à
-  VL de `TODO.md` : VE, VF, VH et VI, les constats de la relecture des 19 et 20
-  novembre que #399 ne corrige pas (3.61), VJ, les restes de l'issue #400
+  le 29 novembre, 7.77), et les tâches VE, VF et VH à VL de `TODO.md` : VE, VF,
+  VH et VI, les constats de la relecture des 19 et 20 novembre que #399 ne
+  corrige pas (3.61), VJ, les restes de l'issue #400
   (3.62), et VK et VL (3.65). Le 8 novembre, `TODO_fin.md` (la relecture du 4
   novembre) est réparti dans les trois registres et supprimé (3.25).
 - **Les intervalles de chaque build** (décidé le 25 octobre, #192 à #194) : NEON
@@ -5605,6 +5610,20 @@ tournait au moment des registres.
   53 UTC (`a290939`, tête `7d66903`), la CI de sa tête au vert (six workflows,
   61 contrôles).
 
+- #437 (la synthèse de VD, 3.70 ; `synthese-vd`, vers `dev`, trois commits) :
+  neuf puces dans l'entrée « After GAOL 5.0.2 » du `ChangeLog`, datée du 29
+  novembre, écrites d'après les diffs fusionnés de #423 à #430 et de #434, et
+  son titre ; le PDF refait (401 pages, 399 avant, les mêmes 7 « Overfull »),
+  qui prend aussi les textes du manuel de #435 et de #436 (VE), sans leurs
+  lignes de `ChangeLog`. Rien dans `doc/differences.md`. Un relecteur
+  indépendant (un sous-agent) n'a trouvé aucun point bloquant ; ses quatre
+  remarques sur le `ChangeLog` sont prises dans le dernier commit, non relu.
+  `check_branch` ne signale que le `ChangeLog` et le PDF, attendu pour une
+  synthèse. Laissé : `TODO.md` VF.12. Fusionnée par le mainteneur le 29 novembre
+  à 15 h 28 UTC (`b820c6e`, tête `ff2d307`), la CI de sa tête non finie au
+  moment des registres : Linux, conteneurs, Windows et le manuel au vert, 16 des
+  17 jobs des builds autotools et meson et 3 des 8 de macOS aussi, aucun échec.
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -9977,11 +9996,12 @@ jetables, supprimées, `experiment-vd` (run 46195629360) et `experiment-vd3` (ru
   - `numbers` sous couverture : « 600 s », dans une pull request à part (#434) ;
   - la clé du cache des jobs Linux de `performance.yml`, hors de R56 :
     « Corriger dans #425 » ;
-  - la synthèse : « VD seule », sans attendre VE.
-- **Fait** : #423 à #430 et #434, fusionnées le 29 novembre (2.3).
+  - la synthèse : « VD seule », sans attendre VE : #437, fusionnée le même jour.
+- **Fait** : #423 à #430, #434 et #437, fusionnées le 29 novembre (2.3).
 - **À décider** : la clé du cache qui porte le nom du job et non ses options
   (`TODO.md` VF.10, la question ouverte de #425) et la lenteur de `numbers` sous
-  couverture sur certains runners (VF.11, celle de #434).
+  couverture sur certains runners (VF.11, celle de #434), et l'audit des trois
+  builds dit tourner sur chaque sorte de machine (VF.12, celle de #437).
 
 ## 4. Les points faits, par lettre
 
@@ -10224,8 +10244,7 @@ dite ici ou dans la section 5.
   (R53, Cygwin) par #430, VD.5 (R56, la clé du cache de `performance.yml`) par
   #425, VD.6 (R57, `manual.yml`) par #426, VD.7 (R58, `VERSION.txt`) par #427 et
   VD.8 (R59, `/MD`) par #428 ; décidé pendant le travail : voir 3.70. Ce
-  qu'elles laissent au `ChangeLog` et au PDF du manuel est pour la pull request
-  de synthèse (`TODO.md`, « Les tâches restantes »).
+  qu'elles laissent au `ChangeLog` et au PDF du manuel est repris par #437.
 
 ### Trouvé par la relecture de `configure-clean` du 14 octobre (62dad3a) : ce qui est fait
 
@@ -12953,6 +12972,19 @@ leurs registres n'étaient pas faits :
   l'en-tête de `tests/test_ibex_codac.cpp` et la section « Licences » de
   `README.md` ne changent pas.
 
+### 7.78 Le 29 novembre (la synthèse de VD : les registres)
+
+- Directement sur `dev`, après la fusion de #437 (`b820c6e`), depuis un clone du
+  scratchpad : `TODO.md` (l'en-tête, la synthèse faite, VF.12), ce fichier
+  (l'en-tête, 1, 2.3, 3.70, 4, 7.78 et 8.1), `process.md` (l'en-tête et §12) et
+  l'issue #179 ; `TODO_AFTER.md` ne change pas.
+- La CI de `a290939`, la première à réunir les neuf branches de VD, n'a pas
+  d'échec, mais la fusion de #437 en annule une partie : Linux, conteneurs,
+  Windows et le manuel sont au vert, 16 des 17 jobs des builds autotools et
+  meson et 4 des 8 de macOS aussi ; les autres, dont les sanitizers de macOS 26
+  arm64 (#429), sont annulés. Celle de `b820c6e` tournait au moment des
+  registres.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -13298,7 +13330,9 @@ leurs registres n'étaient pas faits :
   (`todo-vd-coverage-timeout`), sur GitHub (supprimées à la fusion le 29
   novembre) ; dans GAOL_V8 n'y restait que `todo-vd5-msys2-cache-key`, supprimée
   (`git branch -d`, sa pointe étant dans `dev`). Les branches jetables
-  `experiment-vd` et `experiment-vd3` le sont aussi.
+  `experiment-vd` et `experiment-vd3` le sont aussi. Celle de #437
+  (`synthese-vd`), sur GitHub (à la fusion, le même jour) et dans le clone du
+  scratchpad (`git branch -d`).
 
 ### 8.2 Les branches inachevées
 
