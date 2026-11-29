@@ -14,8 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 29 novembre 2026, au commit `b820c6e` de `dev` (la fusion
-de #437, la synthèse de VD), après `a290939` (la fusion de #434, hors des
+Dernière mise à jour : 29 novembre 2026, au commit `eb74b32` de `dev` (la fusion
+de #433, après celles de #431 et de #432 : la tâche VE), après `b820c6e` (la
+fusion de #437, la synthèse de VD), `a290939` (la fusion de #434, hors des
 points, après celles de #423 à #430 : la tâche VD),
 `06216ba` (la fusion de #422, la synthèse de VA, de VB et de VC), `339555a` (la
 fusion directe de `master`, avec #407), et `348cda4` (la fusion de #421, après
@@ -1014,7 +1015,7 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
 ## 12. Où en est le travail (29 novembre 2026)
 
 Les tâches de `TODO.md` (l'issue #179) sont, depuis la version, celles de la
-relecture des 19 et 20 novembre (VE, VF, VH et VI ; VA à VD sont faites, VG
+relecture des 19 et 20 novembre (VF, VH et VI ; VA à VE sont faites, VG
 close), les restes de l'issue #400 (VJ) et les tâches VK et VL, ajoutées le 26
 novembre ; ce qui est fait et décidé (pull requests fusionnées, décisions,
 mesures) est dans `TODO_DONE.md` (l'issue #177 n'est plus mise à jour) ; ce qui
@@ -1211,13 +1212,16 @@ git ls-remote --heads origin
   puis leur synthèse par #422 à 22 h 12 UTC (`06216ba` ; 2.3, 3.69 et 7.75),
   puis, le 29 novembre, #423 à #430 (la tâche VD ; 2.3, 3.70 et 7.76) et #434
   (hors des points) de 13 h 06 à 13 h 53 UTC (`a290939`), puis leur synthèse par
-  #437 à 15 h 28 UTC (`b820c6e` ; 2.3, 3.70 et 7.78) ; l'audit du 13 octobre a
+  #437 à 15 h 28 UTC (`b820c6e` ; 2.3, 3.70 et 7.78), et #431 à #433 (la tâche
+  VE ; 2.3, 3.71 et 7.79) de 15 h 31 à 15 h 33 UTC (`eb74b32`), après #435 et
+  #436 (leurs suites) à 13 h 03 et à 13 h 50 UTC ; l'audit du 13 octobre a
   vérifié dans
   `configure-clean` ce qu'annonçaient alors
   les points A, C à H et J à V.
-- **En cours** : au 29 novembre, #431 à #433 (VE.1 à VE.3), #438 et #439 (VE)
-  sont ouvertes, d'une autre session, qui fait aussi les registres de #435 et de
-  #436, fusionnées le même jour, et la synthèse de VE. #423 à #430 (la tâche VD)
+- **En cours** : au 29 novembre, #438 et #439 (des suites de VE) sont ouvertes ;
+  la synthèse de VE, seule, après elles et celle de VD (`TODO_DONE.md` 3.71),
+  est à sa session. #431 à #433 (la tâche VE), #435 et #436 sont fusionnées, les
+  registres faits (3.71). #423 à #430 (la tâche VD)
   et #434 sont fusionnées, et leur synthèse par #437 (`b820c6e`), les registres
   faits (`TODO_DONE.md` 3.70). #412 et #413 (la tâche VA), #408 à #411 (la tâche
   VB), #416 à #421 (la
@@ -1356,7 +1360,8 @@ git ls-remote --heads origin
   L'issue #177 (`TODO_DONE.md`) n'est plus mise à jour (*décidé le 28 octobre*)
   : GitHub borne le corps d'une issue à 262 144 octets et le texte joint en fait
   plus de 270 000 (voir `TODO_DONE.md` 7.8).
-- **À faire** : les tâches VE, VF et VH à VL de `TODO.md`, que le mainteneur
+- **À faire** : la synthèse de VE, puis les tâches VF et VH à VL de `TODO.md`,
+  que le mainteneur
   donne une à une. Les constats de la relecture du 13 novembre sont faits (PU à
   PZ), PH est
   faite par #382 (les textes de GAOL que les signalements rendent faux ; les

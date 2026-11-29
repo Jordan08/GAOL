@@ -1,7 +1,10 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `b820c6e` de `dev` (la fusion de #437
-le 29 novembre à 15 h 28 UTC : la synthèse de VD), et avant au commit `a290939`
+Ce qui reste à faire sur GAOL v5 au commit `eb74b32` de `dev` (la fusion de #433
+le 29 novembre à 15 h 33 UTC, VE.3, après celles de #432 à 15 h 32, `011d757`,
+VE.2, et de #431 à 15 h 31, `d2483fd`, VE.1 : la tâche VE est faite), et avant
+au commit `b820c6e` (la fusion de #437 le 29 novembre à 15 h 28 UTC : la
+synthèse de VD), et avant au commit `a290939`
 (la fusion de #434 le 29 novembre à 13 h 53 UTC, hors des points : 600 s pour
 `numbers` sous
 couverture, après celles de #430 à 13 h 53, `8c1b21e`, VD.4, de #429 à 13 h 51,
@@ -123,12 +126,11 @@ des points, de #307 et de #306, hors des points, de #305, hors des points, de
 #302, la tâche PP, de #304 et de #303, les registres de la tâche PT, de #301, la
 tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #295, de #294, le manuel dans le style de la thèse, et de #292, de #293, #291,
-#290 et #289), il reste les tâches VE, VF et VH à VL (« Les tâches restantes »,
+#290 et #289), il reste les tâches VF et VH à VL (« Les tâches restantes »,
 plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX, PY, PZ et VA à
-VD sont faites, PK et PM sont closes sans code, VG est close : voir
-`TODO_DONE.md`). Au 29 novembre, #431 à #433 (VE.1 à VE.3), #438 et #439 (VE)
-sont ouvertes, d'une même session ; #435 et #436, de la même, sont fusionnées,
-leurs registres à faire par elle : chaque session fait ceux de ses pull requests
+VE sont faites, PK et PM sont closes sans code, VG est close : voir
+`TODO_DONE.md`). Au 29 novembre, #438 et #439 (des suites de VE, `TODO_DONE.md`
+3.71) sont ouvertes ; chaque session fait les registres de ses pull requests
 (*décidé le 26 novembre*, `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont
 le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
@@ -365,7 +367,7 @@ runner ; leurs registres sont faits ici (`TODO_DONE.md` 2.3, 3.34, 3.35, 7.31 et
 - La procédure est dans `process.md` ; son §9 dit comment tenir ces trois
   registres à jour après une fusion.
 - Les annexes 1 et 2, à la fin, recopient la relecture des 19 et 20 novembre :
-  les constats qui restent (VE et VF), en entier, et ce que chaque relecteur a
+  le constat qui reste (VF), en entier, et ce que chaque relecteur a
   lu (VH, VI). Rien d'autre n'en est gardé hors de ces registres.
 
 ## Les tâches restantes
@@ -376,23 +378,26 @@ corrections de la relecture complète par #399, puis l'étiquette `v5.0.0` :
 `TODO_DONE.md` 3.56, 3.57, 3.60 et 3.61). Le texte de son point 34 est dans
 `TODO_DONE.md` (section 5, point Y). La version 5.0.1 (l'issue #400, #401 et
 #402 : `TODO_DONE.md` 3.62) laisse la tâche VJ. Restent, pour `dev`, les tâches
-VE, VF, VH et VI de la relecture (VA est faite par #412 et #413 : `TODO_DONE.md`
+VF, VH et VI de la relecture (VA est faite par #412 et #413 : `TODO_DONE.md`
 3.65 ; VB par #408 à #411 : 3.67 ; VC par #416 à #421 : 3.68 ; VD par #423 à
-#430 : 3.70 ; VG est close : 3.66), la tâche VJ, et les tâches VK et VL,
-ajoutées le 26 novembre à la demande du mainteneur (deux estimations faites en
-lisant le code), que le mainteneur donne une à une : ne commence rien sans lui.
-La synthèse de VA, de VB et de VC est faite par #422 (*décidé le 28 novembre*,
-`TODO_DONE.md` 3.69), celle de VD par #437 (*décidé le 29 novembre*, 3.70) ;
-celle de VE est à sa session, avec les lignes du `ChangeLog` de #435 et de #436
-et le passage de `doc/differences.md` que #436 signale (leurs textes du manuel
-sont déjà dans le PDF de #437). La version qui portera VA.2, un changement du
+#430 : 3.70 ; VE par #431 à #433 : 3.71 ; VG est close : 3.66), la tâche VJ, et
+les tâches VK et VL, ajoutées le 26 novembre à la demande du mainteneur (deux
+estimations faites en lisant le code), que le mainteneur donne une à une : ne
+commence rien sans lui. La synthèse de VA, de VB et de VC est faite par #422
+(*décidé le 28 novembre*, `TODO_DONE.md` 3.69), celle de VD par #437 (*décidé le
+29 novembre*, 3.70) ; celle de VE est à faire, seule, après celle de VD (*décidé
+le 29 novembre*, 3.71), par sa session, après la fusion de #438 et de #439 : les
+lignes du `ChangeLog` de #431 à #433, de #435, #436, #438 et #439, deux passages
+de `doc/differences.md` (vers 868, la portée du noyau des puissances du chemin
+AVX-512, et vers 1383, les puissances de l'ensemble vide, « leave it upward »),
+et le PDF du manuel (les textes de #435 et de #436 sont déjà dans celui de
+#437). La version qui portera VA.2, un changement du
 texte écrit (5.0.x ou 5.1.0), se décide à la version (*décidé le 26 novembre*,
 3.65), et l'intitulé « After GAOL 5.0.2 » de l'entrée du `ChangeLog` est à
 remplacer à ce moment-là.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
-| VE | Les exemples | VE.1 à VE.3 | S |
 | VF | Les restes des corrections de la relecture | VF.1 à VF.12 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 | M |
 | VI | Ce que la relecture n'a pas lu | VI.1 à VI.3 | M |
@@ -413,7 +418,7 @@ constat, sa conséquence, la correction que le relecteur propose, la preuve,
 ce que la session a vu en l'exécutant et l'avis de chaque sceptique ; l'annexe 2
 dit ce que chaque relecteur a lu. Le rapport et ses programmes de preuve
 étaient dans un dossier temporaire, hors du dépôt : ces deux annexes suffisent.
-« R94 » est le constat 94 de la relecture. Les numéros de ligne sont ceux de
+« R46 » est le constat 46 de la relecture. Les numéros de ligne sont ceux de
 l'arbre relu, `e733f87` (`git show e733f87:<fichier>`) ; l'annexe 1 donne aussi
 celui de l'arbre de #399 quand la ligne s'y retrouve. « Démontré » : un
 programme le montre (annexe 1, « Vu en exécutant ») ; sinon, vérifié en lisant.
@@ -425,18 +430,6 @@ ménage de la fin, avec ces registres à vider (1.6). L'annonce à Frédéric
 Goualard (1.7, issue #389, fermée le 23 novembre) et la licence des cas d'IBEX
 et de Codac (1.8, #281) n'y sont plus : le mainteneur les a retirées le 29
 novembre (`e6b58d1`).
-
-## VE. Les exemples [S]
-
-1. **L'exemple 13 imprime une affirmation fausse avec le chemin AVX-512 et
-   l'arrondi préservé** (R94, démontré sur le i7) : « the other operations leave
-   it upward », puis « and the direction is restored »
-   (`examples/13_rounding_environment.cpp`, lignes 425 à 430).
-2. **`examples.md` dit prouvée chaque affirmation de la sortie, « 4 times too
-   wide » compris** (R95), que l'exemple 03 imprime sans la vérifier.
-3. **L'exemple 16 calcule une variante aux constantes doubles du programme du
-   manuel** (R102) : le commentaire est corrigé par #399 ; à décider, écrire `w`
-   avec des entiers et `interval(-2, 2)`, comme le manuel.
 
 ## VF. Les restes des corrections de la relecture [S]
 
@@ -711,19 +704,19 @@ de la même façon. CORE-MATH est déjà en C. Deux pistes en restent :
    CORE-MATH), à mesurer avec `performance-ab.sh`. Change l'ABI : pour une
    version majeure.
 
-## Annexe 1. Les constats de la relecture qui restent, en entier
+## Annexe 1. Le constat de la relecture qui reste, en entier
 
 Les 22 constats de la relecture des 19 et 20 novembre que #399 ne corrige pas,
 et les deux qu'il ne corrige qu'en partie (R46, R102), tels que les relecteurs
-et leurs sceptiques les ont écrits ; les points VE et VF en sont le résumé (en
+et leurs sceptiques les ont écrits ; le point VF.1 en est le résumé (en
 sont retirés R12 et R17, VA.1 et VA.2, corrigés par #412 et #413, le 27
 novembre, et, le 28, R32, R34, R108 et R6, VB.1 à VB.4, corrigés par #408 à
 #411, et R66, R67, R20, R68, R69 et R71, VC.1 à VC.6, corrigés par #416 à #421,
 et, le 29, R52, R54, R55, R53, R56, R57, R58 et R59, VD.1 à VD.8, corrigés par
-#423 à #430, R55 à l'inverse de ce qu'il propose : `git show cf27dff:TODO.md`).
-Le
+#423 à #430, R55 à l'inverse de ce qu'il propose, puis R94, R95 et R102, VE.1 à
+VE.3, corrigés par #431 à #433 : `git show cf27dff:TODO.md`). Le
 rapport, ses données et ses programmes de preuve étaient dans un dossier
-temporaire, hors du dépôt : ce qu'il faut pour faire ces points est ici. « R94 »
+temporaire, hors du dépôt : ce qu'il faut pour faire ce point est ici. « R46 »
 est le numéro du constat dans la relecture, qui en a 130 ; les 106 autres sont
 corrigés par #399 (`TODO_DONE.md` 3.61 et 7.65). Les numéros de ligne sont ceux
 de l'arbre relu, `e733f87` (`git show e733f87:<fichier>`), et, quand la ligne se
@@ -733,258 +726,6 @@ gravité peut différer de la sienne). « Vu en exécutant » est ce que la sess
 lancé elle-même le 20 novembre ; ailleurs, la preuve est une lecture du code, ou
 une commande à lancer. Dans les textes des relecteurs et des sceptiques, « SRC »
 est cet arbre relu.
-
-### R94 (VE.1). L'exemple 13 imprime des affirmations fausses sur la direction d'arrondi quand GAOL prend le chemin AVX-512, et ses vérifications ne le voient pas
-
-`examples/13_rounding_environment.cpp`, ligne 425 de `e733f87` (la même après #399).
-Dimension : les exemples. Gravité : majeur pour le relecteur, mineur pour les
-deux sceptiques.
-
-**Constat.** Lignes 425-430 : le message est choisi d'après `leaves_upward`
-(sondé par une division) et `embedded_arithmetic` seulement, jamais d'après
-`built_to_preserve`. Quand `embedded_arithmetic` est vrai, il imprime toujours « ...set
-no rounding direction (GAOL_AVX512_ARITHMETIC); the other operations leave it
-upward ». Le commentaire des lignes 414-418 suppose la même chose (« The other
-operations leave the direction upward, as in the default build »). Or depuis
-d9b179f6 (26 octobre), CMakeLists.txt:1176-1177 met `GAOL_PREFER_AVX512` à ON
-par défaut quand `GAOL_PRESERVE_ROUNDING=ON`. doc/using.md:1324 le confirme : le
-chemin est « Taken by the build where the rounding direction is preserved ».
-Dans ce build, les autres opérations rendent la direction (GAOL_RND_LEAVE,
-gaol/gaol_fpu.h:328-332). La section 2 de l'exemple le vérifie elle-même :
-`afterwards == (built_to_preserve ? other.direction : FE_UPWARD)` (ligne 586).
-La première ligne du programme contredit donc sa propre section 2. Dans l'autre
-configuration du chemin, `-DGAOL_PREFER_AVX512=ON` sans préservation,
-`leaves_upward` est faux alors que l'initialisation a mis la direction vers le
-haut et que exp, log, sin la laissent vers le haut. La section 5 (lignes
-741-754) imprime alors « nothing to set back », « to nearest, as all along » (la
-section 1 a pourtant montré 1/3 arrondi vers le haut) et « restore_rounding()
-has nothing to do », qui sont faux. La vérification de la ligne 431
-(`leaves_upward == (!built_to_preserve && !embedded_arithmetic)`) passe dans les
-deux cas : elle ne contrôle pas le texte imprimé.
-
-**Conséquence.** doc/using.md:1406 renvoie à l'exemple 13 pour savoir quel
-chemin un GAOL a pris. Un utilisateur qui compile avec GAOL_PRESERVE_ROUNDING
-sur une machine AVX-512 (la configuration par défaut de ce chemin) lit que les
-fonctions élémentaires laissent la direction vers le haut, alors qu'elles la
-rendent. Avec GAOL_PREFER_AVX512=ON sans préservation, il lit à l'inverse que
-cleanup() et restore_rounding() n'ont rien à faire, alors que ses propres
-doubles sont arrondis vers le haut. L'en-tête de l'exemple promet pourtant que « each
-claim is checked ».
-
-**Correction proposée.** Choisir les messages d'après `built_to_preserve`. Pour
-preserve + AVX-512, imprimer : « This GAOL restores the direction after each
-operation (GAOL_PRESERVE_ROUNDING); its +, -, *, /, sqr, sqrt... set none
-(GAOL_AVX512_ARITHMETIC) ». Garder « the other operations leave it upward » pour
-`embedded_arithmetic && !built_to_preserve` seulement. Dans les sections 3 et 5,
-remplacer `leaves_upward` par `!built_to_preserve` pour choisir les textes, et
-corriger le commentaire des lignes 414-418. Ajouter une vérification qui relie
-le texte au comportement, par exemple une fonction élémentaire appelée depuis
-FE_TONEAREST, puis comparaison de fegetround() avec `built_to_preserve`.
-
-**Preuve.** Sur une machine x86-64 qui a AVX-512 (le Xeon cloud) : cmake -S SRC
--B /tmp/b13 -DGAOL_PRESERVE_ROUNDING=ON -DWITH_EXAMPLES=ON && cmake --build
-/tmp/b13 -j4 --target 13_rounding_environment &&
-/tmp/b13/examples/13_rounding_environment | sed -n '2,4p;/after fesetround/p'.
-Attendu : le message GAOL_AVX512_ARITHMETIC « the other operations leave it
-upward », suivi de lignes « and the direction is restored ».
-
-**Vu en exécutant.** Sur le i7-1185G7 (AVX-512), `cmake -S <e733f87> -B b13
--DGAOL_PRESERVE_ROUNDING=ON -DWITH_EXAMPLES=ON` (« AVX-512 interval arithmetic:
-[...] taken: ON »), puis `b13/examples/13_rounding_environment` :
-
-```text
-This GAOL's +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1
-and -1 set no rounding direction (GAOL_AVX512_ARITHMETIC);
-the other operations leave it upward
-1. The program's own doubles in main(): as it runs, then in a nearest_scope
-  std::fegetround()               to nearest                                  GAOL did not change it
-  after fesetround(FE_TONEAREST)  the same 7 intervals, bit for bit           and the direction is restored
-  after fesetround(FE_DOWNWARD)   the same 7 intervals, bit for bit           and the direction is restored
-  after fesetround(FE_TOWARDZERO) the same 7 intervals, bit for bit           and the direction is restored
-```
-
-« the other operations leave it upward » contredit « GAOL did not change it » et
-« the direction is restored » : avec GAOL_PRESERVE_ROUNDING, les autres
-opérations rendent la direction. L'exemple sort avec le code 0.
-
-**Sceptique 1 (confirmé, mineur).** J'ai vérifié la preuve dans SRC.
-examples/13_rounding_environment.cpp:425-430 choisit le message d'après
-`leaves_upward` et `embedded_arithmetic` seulement. Avec `embedded_arithmetic`,
-il imprime toujours « the other operations leave it upward », et le commentaire
-des lignes 414-418 suppose la même chose.
-
-Avec GAOL_PRESERVE_ROUNDING=ON :
-
-- CMakeLists.txt:1176-1177 met GAOL_PREFER_AVX512 à ON par défaut, et
-  CMakeLists.txt:1238 met GAOL_AVX512_ARITHMETIC à ON quand le chemin est pris.
-- La division de la sonde ne fixe aucune direction, donc `leaves_upward` est
-  faux.
-- GAOL_RND_LEAVE rend la direction quand elle est préservée
-  (gaol/gaol_fpu.h:328-332).
-- La ligne 586 de l'exemple vérifie elle-même que la direction est rendue
-  (`built_to_preserve ? other.direction`) : la première ligne imprimée contredit
-  donc la section 2.
-
-Avec GAOL_PREFER_AVX512=ON sans préservation, réglage décrit dans
-doc/using.md:1324 :
-
-- La ligne 505 accepte un `at_start` vers le haut quand `leaves_upward` est
-  faux.
-- La section 2 laisse la direction vers le haut (vérification de la ligne 586).
-- Les textes de la section 5 (lignes 741-754) sont donc faux : « nothing to set
-  back », « to nearest, as all along », « restore_rounding() has nothing to do
-  ». Les vérifications passent quand même, puisque cleanup() remet bien
-  FE_TONEAREST.
-- Le même défaut touche la section 3, ligne 680 : « GAOL restored the block's
-  direction », alors qu'il n'en fixe aucune.
-
-La vérification de la ligne 431 ne contrôle que le comportement, jamais le
-texte. Le constat n'est noté ni dans TODO_AFTER.md ni dans TODO_DONE.md. Le
-texte vient de 640e45d7, et la valeur par défaut a changé après, avec d9b179f6.
-
-Gravité ramenée à mineur : ce sont des textes faux dans la sortie d'un exemple,
-pour des builds qui ne sont pas ceux par défaut (préservation, ou réglage de
-développeur). Aucun calcul ni aucune vérification n'est faux.
-
-**Sceptique 2 (confirmé, mineur).** Le constat est juste, et j'ai vérifié la
-preuve dans SRC. Je baisse la gravité à mineur.
-
-**Le défaut**
-
-- Lignes 425-430 de examples/13_rounding_environment.cpp : le message ne dépend
-  que de `leaves_upward` (sondé par une division) et de `embedded_arithmetic`.
-  Il ne regarde jamais `built_to_preserve`.
-- Avec la préservation, GAOL_RND_LEAVE rend la direction (gaol/gaol_fpu.h,
-  branche `#if GAOL_PRESERVE_ROUNDING`). La phrase « the other operations leave
-  it upward » est donc fausse dans ce build.
-- La section 2 de l'exemple le vérifie elle-même : `afterwards ==
-  (built_to_preserve ? other.direction : FE_UPWARD)`, ligne 586. L'exemple se
-  contredit.
-- La vérification de la ligne 431 passe dans les deux configurations, et rien ne
-  contrôle le texte imprimé.
-
-**Portée : atteignable par un utilisateur**
-
-- CMakeLists.txt:1176-1177 met `GAOL_PREFER_AVX512` à ON dès que
-  `GAOL_PRESERVE_ROUNDING=ON`.
-- `GAOL_AVX512_ARITHMETIC` passe alors à ON si la machine qui compile exécute
-  AVX-512 (sonde `check_cxx_source_runs`, lignes 1206-1240).
-- `-DGAOL_PRESERVE_ROUNDING=ON` sur un Xeon AVX-512 suffit donc, sans aucun
-  réglage de développeur.
-- doc/using.md:1406 renvoie à l'exemple 13 pour savoir quel chemin un GAOL a
-  pris.
-
-**Historique**
-
-- Le texte date d'avant d9b179f6, qui a mis le chemin par défaut avec la
-  préservation (26 octobre). Selon git blame, les lignes 425-431 viennent de
-  eac339b2 (27 septembre), a18929c5 (5 octobre) et 91095798 (22 octobre). Le
-  texte n'a pas suivi ce changement.
-- Je ne trouve aucune mention de ce défaut dans TODO.md, TODO_AFTER.md ni
-  TODO_DONE.md.
-
-**Second cas : moins exposé**
-
-- `-DGAOL_PREFER_AVX512=ON` sans préservation est un « réglage des développeurs »
-  (doc/using.md:1324-1329). Il est donc peu probable chez un utilisateur.
-- Dans ce cas, les textes des sections 3 et 5 sont bien faux. Par exemple, « nothing
-  to set back » s'imprime alors que `first` est vrai et que l'initialisation
-  avait mis la direction vers le haut. Les vérifications passent quand même.
-
-**Pourquoi mineur et pas majeur**
-
-- Aucun intervalle n'est faux et aucun test n'échoue : seule une phrase imprimée
-  par un exemple est fausse, et les lignes montrées ensuite (section 2) donnent
-  les vraies directions.
-- C'est plus qu'une simple coquille de texte : l'erreur porte sur le sujet même
-  de l'exemple, dans une configuration par défaut d'un utilisateur.
-- La correction proposée (choisir les textes d'après `built_to_preserve`, plus
-  une vérification qui relie le texte au comportement) est la bonne.
-
-### R95 (VE.2). examples.md dit que chaque affirmation de la sortie, « 4 times too wide » compris, est prouvée par intervalles ; l'exemple 03 l'imprime sans la vérifier
-
-`examples/examples.md`, ligne 113 de `e733f87` (ligne 114 après #399). Dimension :
-les exemples. Gravité : mineur pour le relecteur, mineur pour le sceptique.
-
-**Constat.** examples.md:111-115 : « each claim of the output ("4 times too
-wide", "the excess is divided by 100") is proved with interval arithmetic ».
-Dans 03_dependency_problem.cpp:169-173, `times = fx[i].width() /
-d.range.width()` est un quotient de doubles arrondis vers le haut, affiché par
-`approx(times) + " times too wide"` (4 et 8 sur [0, 1], 20 et 40 sur [0.4,
-0.6]). Les seules vérifications de la boucle sont `fx[i].set_contains(d.range)`
-et l'exactitude de la forme où x apparaît une fois : aucun `check` ne porte sur
-le facteur.
-
-**Conséquence.** L'exemple que le document donne lui-même d'une affirmation
-prouvée ne l'est pas. Un facteur faux, par exemple après un changement de
-l'enclosure de `x * (1 - x)`, serait imprimé sans échec de ctest. Le lecteur
-croit à tort que ces chiffres sont protégés.
-
-**Correction proposée.** Dans 03, vérifier le facteur par intervalles, comme 04
-le fait pour les excès : par exemple `check(width_of(fx[i]) / width_of(d.range) >
-3.9 && ... < 4.1, ...)` pour chaque domaine et chaque forme, avec `width_of(Y) =
-interval(Y.right()) - interval(Y.left())`. Sinon, retirer « 4 times too wide »
-de la phrase d'examples.md.
-
-**Sceptique (confirmé, mineur).** Le constat est vérifié dans les fichiers.
-examples/examples.md:111-115 dit bien que chaque affirmation de la sortie, « 4
-times too wide » compris, est « proved with interval arithmetic ». Dans
-examples/03_dependency_problem.cpp:170-173, `times` est un quotient de doubles
-(`fx[i].width() / d.range.width()`). Il est imprimé par `approx(times) + " times
-too wide"`, et aucun `check` ne porte sur lui : la boucle ne vérifie que
-`set_contains(d.range)`, puis l'exactitude de la forme où x apparaît une fois
-(ligne 173).
-
-Je n'ai trouvé aucune garde ailleurs. Les autres facteurs de 03 sont bien
-vérifiés : 1e8 à la ligne 210, 10 fois vers la ligne 226, 4 fois vers la ligne
-257, 16 fois à la ligne 283. Le second exemple de la phrase, « divided by 100 »,
-est vérifié par intervalles dans 04:267-270 (`50 < qc < 200`). Le cas de « 4
-times too wide » est donc isolé, et c'est justement celui que la phrase cite.
-Rien n'en parle dans TODO_AFTER.md, TODO_DONE.md ou TODO.md.
-
-La gravité reste mineur : les chiffres affichés sont sans doute justes, mais la
-promesse du document n'est pas tenue. Un `check` d'une ligne dans 03 réglerait
-le problème, ou bien retirer l'exemple de la phrase d'examples.md, ce qui en
-ferait un simple défaut de texte.
-
-### R102 (VE.3). 16_Goldstein_Price dit vérifier le programme du manuel « with sqr and integers », mais calcule une variante aux constantes doubles
-
-`examples/16_Goldstein_Price.cpp`, ligne 103 de `e733f87`. Dimension : les
-exemples. Gravité : texte pour le relecteur, texte pour le sceptique.
-
-**Ce que #399 en fait.** Il corrige le commentaire de l'exemple et
-`examples/examples.md` (le programme du manuel écrit avec des doubles) ; reste,
-à décider, d'écrire `w` comme le manuel, avec des entiers et `interval x2(-2,
-2)` (VE.3).
-
-**Constat.** Lignes 103-107 : « The program of the overview of the manual, with
-sqr and integers, prints that enclosure », alors que `w` s'écrit `(1.0 + sqr(x +
-y + 1.0) * (19.0 - 14.0 * x ...` : depuis 2b5208be, le code est en doubles et le
-commentaire n'a pas suivi. Le manuel (manual/v5/chapters/03_using.tex:65-71)
-écrit `x(-2,2)` et `1+sqr(x+y+1)*(19-14*x...)` avec des int. examples.md:334-336
-dit que l'exemple vérifie « the enclosure of the program of the manual ».
-
-**Conséquence.** La vérification `w.set_eq(z)` ne passe pas par les surcharges
-entières (`interval(int, int)`, `int * interval`) qu'emploie le programme du
-manuel. Le commentaire et examples.md affirment une couverture que l'exemple n'a
-pas. Le programme du manuel est contrôlé par ailleurs, par
-manual/check_examples.py.
-
-**Correction proposée.** Écrire `w` comme le manuel, avec des constantes int et
-`interval x2(-2, 2)`. Sinon, corriger le commentaire (« with sqr and doubles »)
-et examples.md:335.
-
-**Sceptique (confirmé, texte).** J'ai vérifié les lignes 103-107 de
-examples/16_Goldstein_Price.cpp. Le commentaire dit « with sqr and integers »,
-alors que `w` s'écrit avec des constantes double (1.0, 19.0, 14.0 * x, ...) et
-réutilise les x, y déjà construits. De son côté,
-manual/v5/chapters/03_using.tex:65-71 écrit `x(-2,2)` et
-`1+sqr(x+y+1)*(19-14*x...)` avec des int. Le texte est donc inexact : l'exemple
-ne passe pas par les surcharges int que le programme du manuel emploie. Le
-résultat est le même, puisque toutes les constantes sont des entiers exacts en
-double, et le programme du manuel est contrôlé ailleurs. L'écart reste donc de
-l'ordre du texte. Je n'ai pas relu examples.md:334-336, qui est un point
-secondaire.
 
 ### R46 (VF.1). configure refuse à tort un compilateur dont les drapeaux de l'utilisateur produisent un avertissement : le test « honours the rounding direction » ajoute -Werror aux CXXFLAGS de l'utilisateur, alors que CMake ne cherche que « unsupported rounding mode »
 
