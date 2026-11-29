@@ -1171,7 +1171,9 @@ included), with a \code{long long} beyond the \code{unsigned} ints, and
 operand before they check the rounding direction, as \code{sqr} does, and leave
 the direction and the flush modes as the program had them; the other integer
 powers, of an \code{int}, an \code{unsigned} or a \code{long long} within their
-range, check it first and leave it upward (\pxref{sec:powers}).
+range, check them first, and leave the direction upward and the modes cleared,
+or both as the program had them with \option{GAOL\_PRESERVE\_ROUNDING}
+(\pxref{sec:powers}).
 
 \medskip
 \code{nth\_root(I, n)} is the \ieee{rootn} of IEEE 1788-2015: for an odd

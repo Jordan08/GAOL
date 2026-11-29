@@ -494,9 +494,11 @@ holding 0, a zero bound of the other sign (see
 the rounding direction as the program had it, and the modes that flush the
 subnormal numbers to zero as it had them too (GAOL v5); so do the real and
 interval forms of `pow` for any exponent, an empty exponent included, and the
-`long long` form beyond the unsigned ints. The integer powers of an `int` or of
-an `unsigned int` other than 2 check it first and leave it upward: a program
-does not count on the direction after an operation that computes no bound (see
+`long long` form beyond the unsigned ints. The integer powers of an `int`, of an
+`unsigned int` or of a `long long` within their range, other than 2, check them
+first, and leave the direction upward and the modes cleared, or both as the
+program had them with `GAOL_PRESERVE_ROUNDING`: a program does not count on the
+direction after an operation that computes no bound (see
 [The rounding direction](#the-rounding-direction)).
 
 The rest of GAOL follows the same split:

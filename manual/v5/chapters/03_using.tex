@@ -676,10 +676,12 @@ return as \code{sqr} does, before any check, and leave the rounding direction
 as the program had it, and the modes that flush the subnormal numbers to zero
 as it had them too; so do the real and interval forms of \code{pow} for any
 exponent, an empty exponent included, and the \code{long long} form beyond
-the unsigned ints.\newinvfive{} The integer powers of an \code{int} or of an
-\code{unsigned int} other than 2 check the direction first and leave it
-upward: a program does not count on the direction after an operation that
-computes no bound (\pxref{sec:rounding-direction}).
+the unsigned ints.\newinvfive{} The integer powers of an \code{int}, of an
+\code{unsigned int} or of a \code{long long} within their range, other than 2,
+check them first, and leave the direction upward and the modes cleared, or both
+as the program had them with \option{GAOL\_PRESERVE\_ROUNDING}: a program does
+not count on the direction after an operation that computes no bound
+(\pxref{sec:rounding-direction}).
 
 \medskip
 The rest of GAOL follows the same split. The text \code{"pow([-4,-1],2)"} is read as \itv{1}{16} by the

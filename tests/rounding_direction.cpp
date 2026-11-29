@@ -5310,8 +5310,8 @@ int main()
     check of the rounding direction (GAOL v5: the forms of pow that checked the
     direction first left it upward for the empty set, where sqr() leaves the
     direction of the program, whichever it is, and its flush-to-zero modes).
-    The powers of an int other than 2 set it upward first (not checked here).
-    With GAOL_PRESERVE_ROUNDING, or with the embedded rounding of the AVX-512
+    The powers of an int other than 2 set it upward first (checked below). With
+    GAOL_PRESERVE_ROUNDING, or with the embedded rounding of the AVX-512
     path, no operation changes the direction, and this passes whatever the
     code does. pow(x, 2LL), pow(x, 2u) and pown(x, 2LL) go to sqr() through
     gaol_pown(), and only pow(x, 5000000000LL) to gaol_pown_ll().
@@ -5347,6 +5347,49 @@ int main()
         const State after = state();
         check("an empty operand of a square or a power leaves the direction of the program",
               r.is_empty() && after == before,
+              [&] {
+                return std::string(f.name) + " with the program " + d.name + ": " + text(after) + " after it, "
+                  + text(before) + " before";
+              });
+      }
+    }
+    set(directions[0]);
+
+    /*
+      The integer powers of an int, of an unsigned int and of a long long within
+      their range, other than 2, check the direction first for an empty operand
+      too: as the other operations, they leave it as they found it, or upward,
+      and as they found it only with GAOL_PRESERVE_ROUNDING.
+    */
+    const EmptyForm checked_forms[] = {
+      { "pow(empty, 0)", [] { return pow(E(), 0); } },
+      { "pow(empty, 1)", [] { return pow(E(), 1); } },
+      { "pow(empty, -1)", [] { return pow(E(), -1); } },
+      { "pow(empty, 3)", [] { return pow(E(), 3); } },
+      { "pow(empty, -3)", [] { return pow(E(), -3); } },
+      { "pow(empty, 1000)", [] { return pow(E(), 1000); } },
+      { "pow(empty, 3u)", [] { return pow(E(), 3u); } },
+      { "pow(empty, 3LL)", [] { return pow(E(), 3LL); } },
+      { "pow(empty, -3LL)", [] { return pow(E(), -3LL); } },
+      { "pow(empty, 3000000001u)", [] { return pow(E(), 3000000001u); } },
+      { "gaol_ieee1788::pown(empty, 3)", [] { return gaol_ieee1788::pown(E(), 3); } },
+    };
+#if !GAOL_PRESERVE_ROUNDING
+    const State upward = state();
+#endif
+    for (const Direction& d : directions) {
+      for (const EmptyForm& f : checked_forms) {
+        set(d);
+        const State before = state();
+        const interval r = f.form();
+        const State after = state();
+#if GAOL_PRESERVE_ROUNDING
+        const bool as_it_should = after == before;
+#else
+        const bool as_it_should = after == before || after == upward;
+#endif
+        check("an empty operand of an integer power leaves the direction as it was, or upward without GAOL_PRESERVE_ROUNDING",
+              r.is_empty() && as_it_should,
               [&] {
                 return std::string(f.name) + " with the program " + d.name + ": " + text(after) + " after it, "
                   + text(before) + " before";
