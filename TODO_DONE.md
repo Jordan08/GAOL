@@ -1,8 +1,10 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 28 novembre
-2026 (le commit `06216ba` de `dev`, la fusion de #422, la synthèse de VA, de VB
-et de VC ; avant, `339555a`, la fusion directe de `master`, avec #407 ; avant,
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 29 novembre
+2026 (le commit `a290939` de `dev`, la fusion de #434, hors des points, après
+celles de #423 à #430 : la tâche VD ; avant, `06216ba`, la fusion de #422, la
+synthèse de VA, de VB et de VC ; avant, `339555a`, la fusion directe de
+`master`, avec #407 ; avant,
 `348cda4`, la fusion de #421, après celles de #416 à #420 : la tâche VC ;
 avant, `76ccb63`, la fusion de
 #415, hors des points, après celle de #414, la tâche VG, et `a47a146`, la fusion
@@ -25,9 +27,9 @@ l'ancien `TODO.md` et dans `TODO_mistral.md`, avec les réponses du mainteneur
 des 22 et 23 octobre. #49 et #142 sont fermées le 24 octobre, `TODO_mistral.md`
 est supprimé. Le reste du travail est dans deux autres registres :
 
-- `TODO.md` (issue #179) : ce qu'il reste à faire (les tâches VD à VF et VH à
-  VL ; PJ, la version, est faite le 18 novembre, VA le 27, VB et VC le 28, et VG
-  est close le 28) ;
+- `TODO.md` (issue #179) : ce qu'il reste à faire (les tâches VE, VF et VH à
+  VL ; PJ, la version, est faite le 18 novembre, VA le 27, VB et VC le 28, VD le
+  29, et VG est close le 28) ;
 - `TODO_AFTER.md` (issue #178) : ce qui est reporté, après la version, jusqu'à
   une décision ou jusqu'à du matériel.
 
@@ -59,20 +61,33 @@ est supprimé. Le reste du travail est dans deux autres registres :
 - Le classement par rang et par tiers (A à I) de l'ancien #142 n'existe plus :
   un « rang N » cité dans un texte d'avant le 24 octobre désigne cet ancien
   classement. Ce qui reste à faire est classé en tâches dans
-  `TODO.md` (VD à VF et VH à VL au 28 novembre).
+  `TODO.md` (VE, VF et VH à VL au 29 novembre).
 - Ce qui sert encore des rapports des agents est dans `todo-notes/synthese.md`,
   retiré du dépôt par #387 (`git show 5d07c3a2:todo-notes/synthese.md`), leurs
   originaux au commit `16a2f60` (`todo-notes/`, ceux du 30 septembre dans
   `todo-notes/2026-09-30/`) ; la procédure suivie pour chaque point est dans
   `process.md`.
 
-Sommaire : 1. L'état au 28 novembre ; 2. Les pull requests ; 3. Les décisions,
+Sommaire : 1. L'état au 29 novembre ; 2. Les pull requests ; 3. Les décisions,
 par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 28 novembre 2026
+## 1. L'état au 29 novembre 2026
 
+- **La tâche VD est faite** (3.70) : #423 (VD.1 : le chemin AVX-512 de GCC et de
+  Clang sous Intel SDE), #424 (VD.2 : la couverture compte une fois chaque
+  ligne, gcovr 7.2), #425 (VD.5 : les versions des paquets dans la clé du cache
+  de `performance.yml`), #426 (VD.6 : les chemins de `manual.yml`), #427 (VD.7 :
+  `VERSION.txt` dans le job des archives), #428 (VD.8 : le contrôle `/MD` de la
+  Release), #429 (VD.3 : les sanitizers LLVM de macOS gardent la libc++ de
+  macOS) et #430 (VD.4 : l'audit des trois builds sur Cygwin), fusionnées par le
+  mainteneur le 29 novembre de 13 h 06 à 13 h 53 UTC (`bf396e3`, `4a4d964`,
+  `bce1e66`, `373bf01`, `8790305`, `c88f35d`, `dbe409e` et `8c1b21e`), avec #434
+  (hors des points : 600 s pour `numbers` sous couverture, `a290939`). Leur
+  synthèse est à faire, seule (3.70). #435 et #436 (VE) sont fusionnées le même
+  jour (`1bf7089` et `1bdc2b0`), leurs registres à faire par leur session ; #431
+  à #433 (VE.1 à VE.3) sont ouvertes.
 - **La tâche VC est faite** (3.68) : #416 (VC.1 : les racines n-ièmes au hasard
   à 2 doubles des bornes), #417 (VC.2 : les bornes exactes de `elementary`),
   #418 (VC.3 : les commentaires sur `GAOL_SOFT_FMA`), #419 (VC.4 : les
@@ -81,8 +96,7 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   h 33 à 20 h 40 UTC (`e8c09eb`, `6ffcdb4`, `dbb0f85`, `ed93f5b`, `b0e4238` et
   `348cda4`) ; la CI de `dev` à `348cda4`, où VA, VB, VC et VG sont réunies, est
   au vert (cinq workflows, 60 jobs) ; la synthèse de VA, de VB et de VC est
-  faite par #422 (2.3 et 3.69), fusionnée à 22 h 12 UTC ; aucune pull request
-  n'est ouverte.
+  faite par #422 (2.3 et 3.69), fusionnée à 22 h 12 UTC.
 - **La tâche VB est faite** (3.67) : #408 (VB.1 : `gaol::gaol` ne donne
   `-mno-daz-ftz` à GCC 13 et plus que pour x86), #409 (VB.2 :
   `-DCMAKE_BUILD_TYPE=debug` est le build Debug), #410 (VB.3 : l'archive de
@@ -132,8 +146,11 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `c38417e`, y entre, 2 338 commits et 980 fichiers ; l'arbre de `master` est
   celui de `dev`).
 - **`dev`**, la base du développement depuis le 13 novembre (3.38), est au
-  commit `06216ba` (la fusion de #422 le 28 novembre à 22 h 12 UTC), après
-  `339555a` (la fusion directe de `master`, avec #407, `AUTHORS`, le 28
+  commit `a290939` (la fusion de #434 le 29 novembre à 13 h 53 UTC, hors des
+  points), après celles de #423 à #430 (VD, 3.70), de 13 h 06 à 13 h 53 UTC, et
+  de #435 et #436 (VE), à 13 h 03 et à 13 h 50. Avant, il était au commit
+  `06216ba` (la fusion de #422 le 28 novembre à 22 h 12 UTC), après `339555a`
+  (la fusion directe de `master`, avec #407, `AUTHORS`, le 28
   novembre, sur la réponse du mainteneur : 3.69), après `348cda4` (la fusion de
   #421 le 28 novembre à 20 h 40 UTC, la dernière de celles de #416 à #421, VC,
   3.68), suivi des registres de VB (`f235ce9`), après `d993213` (les registres
@@ -255,10 +272,13 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   novembre à 9 h 42 UTC) n'a bougé qu'à la version, le 17 novembre à 22 h 20
   UTC, par #390 (point Y : `dev` → `master`, *décidé le 12 novembre* pour
   `configure-clean`, le 17 pour `dev` : 3.50 ; `MATH-CORE` est supprimée :
-  3.32). Au 28 novembre, #414 et #415 (VG et l'index du manuel, 2.3 et 3.66) et
-  #408 à #411 (VB, 2.3 et 3.67) sont fusionnées, comme, le 27 novembre, #412 et
-  #413 (VA, 2.3 et 3.65), et #416 à #421 (VC, 2.3 et 3.68) le 28 : aucune n'est
-  ouverte ; avant, aucune n'était ouverte : #373
+  3.32). Au 29 novembre, #423 à #430 (VD, 2.3 et 3.70) et #434 (hors des points)
+  sont fusionnées, comme #435 et #436 (VE, une autre session) ; #431 à #433
+  (VE.1 à VE.3) sont ouvertes. Au 28, #414 et #415 (VG et l'index du manuel, 2.3
+  et 3.66), #408 à #411 (VB, 2.3 et 3.67), #416 à #421 (VC, 2.3 et 3.68) et #422
+  (la synthèse, 2.3 et 3.69) étaient fusionnées, comme, le 27 novembre, #412 et
+  #413 (VA, 2.3 et 3.65) : aucune n'était ouverte ; avant, aucune n'était
+  ouverte : #373
   (hors des points : le diagnostic du contrôle de `pow(x, [2])` de
   `tests/arithmetic.cpp`) est dans
   `dev` par le commit de fusion `cc81735`, que GitHub a fait le 15 novembre à 22
@@ -355,8 +375,8 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   est dans `dev` : 2.4) sont fermées sans fusion, et, du 30 et du 31 octobre,
   #240, #241, #243, #244, #246, #247, #251 à #261, #277 et #278, puis #286, le «
   Revert » de #285 fermé onze secondes après son ouverture (2.4). Les tâches PA,
-  PB, PC, PD, PE, PF, PG, PH, PI, PL, PP, PS, PU, PV, PW, PX, PY, PZ, VA, VB et
-  VC sont faites, VG est close (3.66)
+  PB, PC, PD, PE, PF, PG, PH, PI, PL, PP, PS, PU, PV, PW, PX, PY, PZ et VA à VD
+  sont faites, VG est close (3.66)
   (PE : #200 et #204 pour le 95, #201 pour le 92, #205 pour le 3, #202 pour le
   4, #204 pour le 5, #203 pour le 6 ; PF : #206 pour le reste du 108, #209 pour
   le 109, #210 et #215 pour écrire seulement si ça change, #208 pour
@@ -414,14 +434,15 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   3.57, 3.60 et 3.61) ; VA, les deux défauts du code de la relecture des 19 et
   20 novembre : #412 et #413 (2.3, 3.65 et 4) ; VB, le build CMake : #408 à
   #411 (2.3, 3.67 et 4) ; VC, les tests qui protégeaient moins que ce qu'ils
-  disaient : #416 à #421 (2.3, 3.68 et 4) ; VG, close le 28 novembre, #414
-  (3.66). Restent les signalements de PH
+  disaient : #416 à #421 (2.3, 3.68 et 4) ; VD, la CI : #423 à #430 (2.3, 3.70
+  et 4) ; VG, close le 28 novembre, #414 (3.66). Restent les signalements de PH
   (dans leurs issues et
   `TODO_AFTER.md` 2.6, 3.48 et 3.49 ; ses textes de GAOL sont faits par #382),
   l'annonce à Frédéric Goualard, la licence des cas d'IBEX et de Codac et le
-  ménage de la fin (`TODO_AFTER.md` 1.6 à 1.8), et les tâches VD à VF et VH à
-  VL de `TODO.md` : VD à VF, VH et VI, les constats de la relecture des 19 et 20
-  novembre que #399 ne corrige pas (3.61), VJ, les restes de l'issue #400
+  ménage de la fin (`TODO_AFTER.md` 1.6 à 1.8), la synthèse de VD (3.70), et les
+  tâches VE, VF et VH à VL de `TODO.md` : VE, VF, VH et VI, les constats de la
+  relecture des 19 et 20 novembre que #399 ne corrige pas (3.61), VJ, les restes
+  de l'issue #400
   (3.62), et VK et VL (3.65). Le 8 novembre, `TODO_fin.md` (la relecture du 4
   novembre) est réparti dans les trois registres et supprimé (3.25).
 - **Les intervalles de chaque build** (décidé le 25 octobre, #192 à #194) : NEON
@@ -5469,6 +5490,121 @@ tournait au moment des registres.
   le mainteneur le 28 novembre à 22 h 12 UTC (`06216ba`, tête `93c7704`), sa CI
   juste commencée (61 contrôles en attente).
 
+- #423 (VD.1, R52 ; `todo-vd1-linux-sde`, vers `dev`, 3.70) : un job de plus
+  dans `linux.yml`, « Ubuntu 24.04 x86_64, AVX-512 arithmetic under SDE », de
+  quatre configurations (GCC avec `GAOL_PREFER_AVX512`, GCC avec
+  `GAOL_PRESERVE_ROUNDING`, sans et avec `-flto`, Clang avec
+  `GAOL_PRESERVE_ROUNDING`), par une nouvelle action,
+  `.github/actions/linux-sde` ; `sde-tests.sh` trouve aussi les programmes de
+  Linux. R52 disait que le chemin ne tourne « presque jamais » : mesuré sur 14
+  runs du 26 au 28 novembre, 30 jobs sur 42 étaient sur une machine AVX-512, et
+  la configuration « AVX-512 arithmetic » a pris le chemin SSE2 dans 5 runs.
+  L'autre correction de R52, échouer au lieu d'avertir, est écartée. Les dents,
+  sur un AMD EPYC 7763 sous SDE (run 46195629360, branche jetable) : l'`asm` de
+  `out()` retiré, Clang 18, deux programmes échouent ; `gaol_er` au plus proche,
+  GCC 13.3, 13. Dans la CI de la pull request, 32 programmes par configuration,
+  sans échec et sans le réglage `sysctl` des essais, 6 min.
+  `doc/continuous-integration.md`, `doc/tools.md`, le manuel. Fusionnée par le
+  mainteneur le 29 novembre à 13 h 06 UTC (`bf396e3`, tête `5b60f47`), la CI de
+  sa tête au vert (six workflows, 62 contrôles).
+
+- #424 (VD.2, R54 ; `todo-vd2-coverage-gcovr`, vers `dev`, 3.70) : gcovr 8 écrit
+  une entrée d'une ligne par fonction qui la contient, et
+  `coverage/coverage_summary.py` comptait chaque entrée (sur les mêmes
+  compteurs, 7 752 lignes et 95,3 % avec gcovr 8.8, 6 731 et 97,1 % avec 7.2).
+  Il met ensemble les entrées d'une ligne, et la CI prend gcovr 7.2, celui des
+  rapports publiés ; `--fail-under 80` remplace la copie du calcul dans
+  l'action. `.github/scripts/test-coverage-summary.py` (neuf tests : sept
+  échouent avec le script de `dev`). Dans la CI de la pull request : 97,1 % de
+  6 730 lignes. `doc/tools.md`, le manuel. Fusionnée par le mainteneur le 29
+  novembre à 13 h 08 UTC (`4a4d964`, tête `9f6119e`), la CI de sa tête au vert
+  (six workflows, 61 contrôles).
+
+- #425 (VD.5, R56 ; `todo-vd5-msys2-cache-key`, vers `dev`, 3.70) : la clé du
+  cache de la base, dans `performance.yml`, prend l'empreinte des versions des
+  paquets : ceux de MinGW-w64 avec MSYS2 (R56), et, sur la réponse du
+  mainteneur, tous ceux de Linux (`dpkg-query -W`), `apt-get` passant avant le
+  calcul de la clé ; macOS et Visual Studio ont « image ». Pour Linux, le défaut
+  était possible et n'est pas observé (`apt-get` n'a mis à jour aucun paquet
+  dans les journaux du 26 au 29 novembre). Vu dans la CI : une même version de
+  l'image `ubuntu-24.04` (20261122.23.1) a deux jeux de paquets, 1 221 sur Azure
+  et 1 225 sur AWS (le noyau, les agents du nuage, `liblldb-16` et `liblldb-17`,
+  Boost), avec les mêmes GCC, Clang, glibc, libstdc++, binutils et CMake ; une
+  base d'un nuage n'est pas relue dans l'autre. Non vu : une base relue avec la
+  nouvelle clé (les 20 jobs du second push ont construit la leur). La CI du
+  premier push est relancée une fois (`numbers` sous couverture, plus de 300 s :
+  #434). Laissé : `TODO.md` VF.10. `doc/continuous-integration.md`, le manuel.
+  Fusionnée par le mainteneur le 29 novembre à 13 h 11 UTC (`bce1e66`, tête
+  `12b58b2`), la CI de sa tête au vert (sept workflows, 83 contrôles).
+
+- #426 (VD.6, R57 ; `todo-vd6-manual-paths`, vers `dev`, 3.70) : `manual.yml`
+  tourne aussi quand changent `CMakeLists.txt`, `meson.build`,
+  `meson_options.txt`, `configure.ac`, `configure` ou `VERSION.txt`, qui portent
+  les règles de la cible `pdf` ; le `Makefile.am` de la racine, que proposait
+  R57, n'en porte pas. Vérifié sur la branche jetable `experiment-vd` avec
+  l'ancien et le nouveau filtre. `doc/continuous-integration.md`, le manuel.
+  Fusionnée par le mainteneur le 29 novembre à 13 h 13 UTC (`373bf01`, tête
+  `6ec83ec`), la CI de sa tête au vert (six workflows, 61 contrôles).
+
+- #427 (VD.7, R58 ; `todo-vd7-dist-version-file`, vers `dev`, 3.70) : le job des
+  archives lit `VERSION.txt` sans la marque d'ordre des octets ni les blancs,
+  comme les trois builds et `release.yml`. Avec un `VERSION.txt` marqué et en CR
+  LF, l'étape de `dev` cherche une archive au nom impossible (statut 1), celle
+  de la branche trouve les trois (781 fichiers). Fusionnée par le mainteneur le
+  29 novembre à 13 h 15 UTC (`8790305`, tête `f4cc498`), la CI de sa tête au
+  vert (cinq workflows, 60 contrôles).
+
+- #428 (VD.8, R59 ; `todo-vd8-release-md-core-math`, vers `dev`, 3.70) : le
+  contrôle `/MD` de `release.yml` lit `gaol_core_math.vcxproj` avec
+  `gaol.vcxproj`, et demande `MultiThreadedDLL` dans les quatre configurations
+  de chacun (il refuse aussi `/MTd`, `/MDd`, un élément ou un projet absents).
+  Avec Visual Studio 2026 (run 46195629360) et `gaol_core_math` en `/MT`,
+  l'ancien passe, le nouveau échoue. Les trois paquets sont construits sur la
+  pull request. Fusionnée par le mainteneur le 29 novembre à 13 h 48 UTC
+  (`c88f35d`, tête `89e2c26`), la CI de sa tête au vert (six workflows, 63
+  contrôles, et 2 sautés).
+
+- #429 (VD.3, R55 ; `todo-vd3-macos-llvm-libcxx`, vers `dev`, 3.70) : l'inverse
+  de ce que R55 propose. Le `LDFLAGS` de `macos-sanitizers`, qui n'atteignait
+  pas l'édition de liens, est retiré, et la configuration LLVM garde la libc++
+  de macOS, qu'une étape vérifie (`otool -L`). Le premier commit liait celle de
+  Homebrew : `numbers` échoue sous ASan (`stack-buffer-underflow` dans
+  `unw_init_local`), un faux positif qu'un programme de 30 lignes sans GAOL
+  donne aussi. Le runtime d'ASan suit `__cxa_throw` et `_Unwind_RaiseException`
+  de macOS, non ceux de Homebrew (déduit de `nm -m` et des variantes, les
+  sources de compiler-rt n'étant pas lues). Les quatre variantes, run
+  46221981817 (branche jetable `experiment-vd3`), 46 tests : la libc++ de macOS
+  passe, celle de Homebrew échoue dans `numbers`, et passe avec
+  `ASAN_OPTIONS=detect_stack_use_after_return=1` ou avec UBSan seul. La libc++
+  de LLVM n'est exécutée par aucune configuration de macOS, comme avant.
+  `doc/continuous-integration.md`. Fusionnée par le mainteneur le 29 novembre à
+  13 h 51 UTC (`dbe409e`, tête `ab453c6`), la CI de sa tête au vert (cinq
+  workflows, 60 contrôles).
+
+- #430 (VD.4, R53 ; `todo-vd4-cygwin-audit`, vers `dev`, 3.70) : le job meson de
+  Cygwin cherche les deux options de `GAOL_FMA` (`-mfma` et
+  `-mprefer-vector-width=128`) et fait lire ses objets par
+  `check-gcc-windows-fma.sh`, qui connaît maintenant les noms d'objets de
+  meson ; une configuration « The builds agree, Cygwin GCC x64 » lance l'audit
+  (7 min 18 s) ; `compare.py` compare `-mprefer-vector-width=128` des sources C
+  aussi. Avec `meson.build` sans la seconde option (run 46195629360), l'ancienne
+  recherche passe, la nouvelle, l'audit et le script (5 986 lignes avec un
+  `%ymm` ou un `%zmm`) échouent. `doc/continuous-integration.md`,
+  `doc/three-builds.md`, le manuel. Fusionnée par le mainteneur le 29 novembre à
+  13 h 53 UTC (`8c1b21e`, tête `1d2d4df`), la CI de sa tête au vert (six
+  workflows, 62 contrôles).
+
+- #434 (hors des points ; `todo-vd-coverage-timeout`, vers `dev`, 3.70) : 600 s
+  au lieu de 300 pour `numbers` dans la configuration « Coverage » de
+  `linux.yml` (`-DGAOL_NUMBERS_TIMEOUT=600`), qui dépasse parfois 300 s sans que
+  le code ait changé (#425, et le 23 novembre). Dans les 25 runs terminés, créés
+  du 27 au 29 novembre : 66 à 86 s (10 runs), 145 s (1), 244 à 257 s (13), plus
+  de 300 s (1). Dans la CI de la pull request, 77 s : le délai plus long n'y a
+  pas servi. Laissé : `TODO.md` VF.11. `doc/continuous-integration.md`,
+  `doc/tests.md`, le manuel. Fusionnée par le mainteneur le 29 novembre à 13 h
+  53 UTC (`a290939`, tête `7d66903`), la CI de sa tête au vert (six workflows,
+  61 contrôles).
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -9822,6 +9958,29 @@ CI de `dev` au vert :
   session, sans pull request (`339555a`, « Merge branch 'master' into dev »,
   comme `0173d0a` du mainteneur le 19 novembre) : seul `AUTHORS` change.
 
+### 3.70 Les 28 et 29 novembre : la tâche VD (#423 à #430, #434)
+
+Le mainteneur demande « traite la tache VD » : #423 à #430, une pull request par
+point. Un relecteur indépendant (un sous-agent) a relu chaque branche, puis les
+commits faits après ; ses remarques sont corrigées, et dites dans la description
+de chacune. Les corrections faites après la dernière relecture ne sont pas
+relues (le commentaire de l'action et l'étape de #429, entre autres). Ce que la
+machine ne peut pas lancer a été essayé sur les runners par deux branches
+jetables, supprimées, `experiment-vd` (run 46195629360) et `experiment-vd3` (run
+46221981817).
+
+- **Décidé** (ses réponses aux questions de la session, le 29 novembre) :
+  - VD.3 : « Celle de macOS » ; l'autre choix était de lier la libc++ et la
+    libunwind de Homebrew avec `ASAN_OPTIONS=detect_stack_use_after_return=1` ;
+  - `numbers` sous couverture : « 600 s », dans une pull request à part (#434) ;
+  - la clé du cache des jobs Linux de `performance.yml`, hors de R56 :
+    « Corriger dans #425 » ;
+  - la synthèse : « VD seule », sans attendre VE.
+- **Fait** : #423 à #430 et #434, fusionnées le 29 novembre (2.3).
+- **À décider** : la clé du cache qui porte le nom du job et non ses options
+  (`TODO.md` VF.10, la question ouverte de #425) et la lenteur de `numbers` sous
+  couverture sur certains runners (VF.11, celle de #434).
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -10056,6 +10215,15 @@ dite ici ou dans la section 5.
   vide) par #421 ; décidé pendant le travail : voir 3.68. Ce qu'elles laissent à
   `doc/differences.md` et au `ChangeLog` est repris par #422 ; le manuel ne
   change pas.
+- [x] **VD** (la CI : huit constats de la relecture des 19 et 20 novembre) : une
+  pull request par point, fusionnées le 29 novembre : VD.1 (R52, le chemin
+  AVX-512 sous SDE) par #423, VD.2 (R54, gcovr 8) par #424, VD.3 (R55, la libc++
+  des sanitizers LLVM de macOS, à l'inverse de ce qu'il propose) par #429, VD.4
+  (R53, Cygwin) par #430, VD.5 (R56, la clé du cache de `performance.yml`) par
+  #425, VD.6 (R57, `manual.yml`) par #426, VD.7 (R58, `VERSION.txt`) par #427 et
+  VD.8 (R59, `/MD`) par #428 ; décidé pendant le travail : voir 3.70. Ce
+  qu'elles laissent au `ChangeLog` et au PDF du manuel est pour la pull request
+  de synthèse (`TODO.md`, « Les tâches restantes »).
 
 ### Trouvé par la relecture de `configure-clean` du 14 octobre (62dad3a) : ce qui est fait
 
@@ -12745,6 +12913,26 @@ leurs registres n'étaient pas faits :
   celle de `06216ba` attendait ses runners au moment des registres, et #422 a
   été fusionnée avec 61 contrôles en attente.
 
+### 7.76 Le 29 novembre (la tâche VD : les registres)
+
+- Directement sur `dev`, après la fusion de #434 (`a290939`), depuis un clone du
+  scratchpad : `TODO.md` (l'en-tête, les tâches restantes, VD retirée, VF.10 et
+  VF.11, R52 à R59 retirés de l'annexe 1), ce fichier (l'en-tête, 1, 2.3, 3.70,
+  4, 7.76 et 8.1), `process.md` (l'en-tête, §5, §10, §12 et §13) et l'issue
+  #179 ; `TODO_AFTER.md` ne change pas. #435 et #436 (VE) n'y sont que citées :
+  leurs registres sont à leur session.
+- La CI de `06216ba` (la fusion de #422) est au vert, six workflows. Celle de
+  `a290939` attendait ses runners au moment des registres ; celles des fusions
+  d'avant sont annulées chacune par la suivante (sauf `manual.yml`, fini au vert
+  à trois d'entre elles), et les neuf branches ne sont donc réunies, avec #435
+  et #436, que dans cette CI.
+- En local, l'arbre de `a290939` : `Makefile.in` est celui qu'écrit automake
+  1.18.1, les deux fichiers nouveaux sont dans `EXTRA_DIST`,
+  `test-coverage-summary.py`, `test_compare.py` et `test-performance-tools.py`
+  passent, `shellcheck` ne dit rien des deux scripts changés ; aucun build n'y a
+  été relancé.
+- Pas fait : la pull request de synthèse de VD.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -13082,6 +13270,15 @@ leurs registres n'étaient pas faits :
   novembre) ; celles de GAOL_V8 n'y étaient déjà plus au moment des registres.
   Celle de #422 (`synthese-va-vb-vc`), sur GitHub (à la fusion, le même jour) et
   dans le clone du scratchpad (`git branch -d`).
+
+- [x] Celles de #423 à #430 (`todo-vd1-linux-sde`, `todo-vd2-coverage-gcovr`,
+  `todo-vd3-macos-llvm-libcxx`, `todo-vd4-cygwin-audit`,
+  `todo-vd5-msys2-cache-key`, `todo-vd6-manual-paths`,
+  `todo-vd7-dist-version-file` et `todo-vd8-release-md-core-math`) et de #434
+  (`todo-vd-coverage-timeout`), sur GitHub (supprimées à la fusion le 29
+  novembre) ; dans GAOL_V8 n'y restait que `todo-vd5-msys2-cache-key`, supprimée
+  (`git branch -d`, sa pointe étant dans `dev`). Les branches jetables
+  `experiment-vd` et `experiment-vd3` le sont aussi.
 
 ### 8.2 Les branches inachevées
 

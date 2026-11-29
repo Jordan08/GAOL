@@ -14,13 +14,15 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 28 novembre 2026, au commit `06216ba` de `dev` (la fusion
-de #422, la synthèse de VA, de VB et de VC), après `339555a` (la fusion directe
-de `master`, avec #407), et `348cda4` (la fusion de #421, après celles de #416 à
-#420 : la tâche VC), après `76ccb63` (la fusion de #415, après celle de #414 :
-la tâche VG, close) et `a47a146` (la fusion de #411, après celles de #408 à #410
-: la tâche VB), et avant au commit `f684b1a` de `dev` (la fusion de #413, après
-celle de #412 : la tâche VA), après la version 5.0.2 (#405, de
+Dernière mise à jour : 29 novembre 2026, au commit `a290939` de `dev` (la fusion
+de #434, hors des points, après celles de #423 à #430 : la tâche VD), après
+`06216ba` (la fusion de #422, la synthèse de VA, de VB et de VC), `339555a` (la
+fusion directe de `master`, avec #407), et `348cda4` (la fusion de #421, après
+celles de #416 à #420 : la tâche VC), après `76ccb63` (la fusion de #415, après
+celle de #414 : la tâche VG, close) et `a47a146` (la fusion de #411, après
+celles de #408 à #410 : la tâche VB), et avant au commit `f684b1a` de `dev` (la
+fusion de #413, après celle de #412 : la tâche VA), après la version 5.0.2
+(#405, de
 `dev` vers `master`, fusionnée à `c4438d9`, l'étiquette `v5.0.2` posée sur ce
 commit et la Release publiée ; #406, fusionnée à `bc25407`, a fait entrer
 `master` dans `dev`), et avant au commit
@@ -399,10 +401,12 @@ un est refusée, quel que soit son gain.
   mets-le à jour.
 - `numbers` est le test le plus long. Son délai est de 300 s
   (`GAOL_NUMBERS_TIMEOUT`), 400 s dans les jobs avec sanitizers de `linux.yml`
-  (109 à 287 s, et plus de 300 s une fois), 600 s dans le job macOS 26 arm64
-  LLVM Clang avec les sanitizers et 900 s dans le job macOS 15 x86_64 GCC avec
-  les sanitizers (#312) ; avec autotools, `make check` donne 300 s à chaque test
-  (`timeout`, `make check GAOL_TEST_TIMEOUT=900` pour plus ; #343).
+  (109 à 287 s, et plus de 300 s une fois), 600 s dans la configuration
+  « Coverage » de `linux.yml` (66 à 257 s, et parfois plus de 300 s ; #434) et
+  dans le job macOS 26 arm64 LLVM Clang avec les sanitizers, et 900 s dans le
+  job macOS 15 x86_64 GCC avec les sanitizers (#312) ; avec autotools,
+  `make check` donne 300 s à chaque test (`timeout`,
+  `make check GAOL_TEST_TIMEOUT=900` pour plus ; #343).
 
 ## 6. Valider en local
 
@@ -792,9 +796,9 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
   deux actions clang le vérifie).
 - **Les workflows** (`.github/workflows/`, décrits dans
   `doc/continuous-integration.md`) :
-  - `linux.yml` : GCC et Clang, sanitizers, CMake 3.14, GCC 9, GAOL inclus
-    par FetchContent, l'IPO (`-flto`) sur les chemins AVX-512 et SSE2, jobs
-    `warnings` en `-Werror` ;
+  - `linux.yml` : GCC et Clang, sanitizers, CMake 3.14, GCC 9, GAOL inclus par
+    FetchContent, l'IPO (`-flto`) sur les chemins AVX-512 et SSE2, le chemin
+    AVX-512 sous Intel SDE (#423), jobs `warnings` en `-Werror` ;
   - `containers.yml` : Debian, manylinux, Alpine, qemu ;
   - `macos.yml` : dont un job AppleClang en `-Werror` et les sanitizers ;
   - `windows.yml` : Visual Studio 2022 et 2026, clang-cl, MinGW-w64, MSYS2, et
@@ -802,7 +806,9 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
     x64 Debug, x86 Release) ;
   - `build-systems.yml` : autotools, meson, audit des trois builds,
     `make distclean` ;
-  - `manual.yml` : ne tourne que si `manual/` change ;
+  - `manual.yml` : ne tourne que si changent `manual/` ou les fichiers qui
+    portent les règles de la cible `pdf` (`CMakeLists.txt`, `meson.build`,
+    `meson_options.txt`, `configure.ac`, `configure`, `VERSION.txt` ; #426) ;
   - `performance.yml` : ne tourne que sur les pull requests vers `dev` qui
     touchent le code, les `CMakeLists.txt` ou les outils de mesure (vers `dev`
     seulement depuis #395, le 18 novembre) ; construit et mesure
@@ -1004,12 +1010,11 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
   est passé sur `master` le 17 novembre), fais les registres dans un clone du
   scratchpad, dont tu pousses `origin` vers GitHub par SSH, sans le toucher.
 
-## 12. Où en est le travail (28 novembre 2026)
+## 12. Où en est le travail (29 novembre 2026)
 
 Les tâches de `TODO.md` (l'issue #179) sont, depuis la version, celles de la
-relecture des 19 et 20 novembre (VD à VF, VH et VI ; VA, VB et VC sont faites,
-VG close),
-les restes de l'issue #400 (VJ) et les tâches VK et VL, ajoutées le 26
+relecture des 19 et 20 novembre (VE, VF, VH et VI ; VA à VD sont faites, VG
+close), les restes de l'issue #400 (VJ) et les tâches VK et VL, ajoutées le 26
 novembre ; ce qui est fait et décidé (pull requests fusionnées, décisions,
 mesures) est dans `TODO_DONE.md` (l'issue #177 n'est plus mise à jour) ; ce qui
 est reporté est dans `TODO_AFTER.md` et l'issue #178. L'état qui suit est daté :
@@ -1201,16 +1206,23 @@ git ls-remote --heads origin
   du CMake d'IBEX restent) et #415 (hors des points : l'index du manuel) à 20 h
   31 et 20 h 32 UTC (`76ccb63` ; 2.3, 3.66 et 7.71), après #408 à #411 (la tâche
   VB ; 2.3, 3.67 et 7.72) de 20 h 21 à 20 h 26 UTC (`a47a146`), et avant #416 à
-  #421 (la tâche VC ; 2.3, 3.68 et 7.73) de 20 h 33 à 20 h 40 UTC (`348cda4`) ;
-  l'audit du 13 octobre a vérifié dans
+  #421 (la tâche VC ; 2.3, 3.68 et 7.73) de 20 h 33 à 20 h 40 UTC (`348cda4`),
+  puis leur synthèse par #422 à 22 h 12 UTC (`06216ba` ; 2.3, 3.69 et 7.75),
+  puis, le 29 novembre, #423 à #430 (la tâche VD ; 2.3, 3.70 et 7.76) et #434
+  (hors des points) de 13 h 06 à 13 h 53 UTC (`a290939`) ; l'audit du 13 octobre
+  a vérifié dans
   `configure-clean` ce qu'annonçaient alors
   les points A, C à H et J à V.
-- **En cours** : au 28 novembre, aucune pull request n'est ouverte. #412 et #413
-  (la tâche VA), #408 à #411 (la tâche VB), #416 à #421 (la tâche VC), #414 (VG)
-  et #415 sont fusionnées, et leur synthèse (`doc/differences.md`, le
-  `ChangeLog`, le PDF du manuel) par #422 (`06216ba`), les registres faits,
-  chaque session faisant ceux de ses pull requests (*décidé le 26 novembre*,
-  `TODO_DONE.md` 3.65) ; `master` est dans `dev` avec #407 (`339555a`, 3.69).
+- **En cours** : au 29 novembre, #431 à #433 (VE.1 à VE.3) sont ouvertes, d'une
+  autre session, qui fait aussi les registres de #435 et de #436, fusionnées le
+  même jour. #423 à #430 (la tâche VD) et #434 sont fusionnées, leurs registres
+  faits, leur synthèse à faire, seule (*décidé le 29 novembre*, `TODO_DONE.md`
+  3.70). #412 et #413 (la tâche VA), #408 à #411 (la tâche VB), #416 à #421 (la
+  tâche VC), #414 (VG) et #415 sont fusionnées, et leur synthèse
+  (`doc/differences.md`, le `ChangeLog`, le PDF du manuel) par #422 (`06216ba`),
+  les registres faits, chaque session faisant ceux de ses pull requests (*décidé
+  le 26 novembre*, `TODO_DONE.md` 3.65) ; `master` est dans `dev` avec #407
+  (`339555a`, 3.69).
   Avant, au 24 novembre, aucune pull request n'était ouverte : #406 (`master`
   dans `dev` après 5.0.2) est fusionnée à `bc25407`, alors le commit de `dev` ;
   #405 (la version 5.0.2) est fusionnée à `c4438d9`, l'étiquette `v5.0.2` posée
@@ -1341,9 +1353,9 @@ git ls-remote --heads origin
   L'issue #177 (`TODO_DONE.md`) n'est plus mise à jour (*décidé le 28 octobre*)
   : GitHub borne le corps d'une issue à 262 144 octets et le texte joint en fait
   plus de 270 000 (voir `TODO_DONE.md` 7.8).
-- **À faire** : les tâches VD à VF et VH à VL de `TODO.md`, que le mainteneur
-  donne une à une. Les constats de la relecture du 13 novembre sont faits (PU à
-  PZ), PH est
+- **À faire** : la pull request de synthèse de VD, puis les tâches VE, VF et VH
+  à VL de `TODO.md`, que le mainteneur donne une à une. Les constats de la
+  relecture du 13 novembre sont faits (PU à PZ), PH est
   faite par #382 (les textes de GAOL que les signalements rendent faux ; les
   signalements eux-mêmes sont dans leurs issues et `TODO_AFTER.md` 2.6, avec
   l'accord du mainteneur), et la version (PJ) est publiée : la fusion de `dev`
@@ -1428,8 +1440,8 @@ les tâches PU à PZ et la relecture complète des 19 et 20 novembre (*décidé 
    repos/Jordan08/GAOL/pulls/402/merge -f merge_method=merge`. Les
    relances de la CI sont celles du §10 : la configuration « Coverage » de
    `linux.yml` (le délai de 300 s de `numbers`, de 66 s à plus de 300 s sur le
-   même code), puis trois jobs macOS arm64 sans runner (« The job was not
-   acquired by Runner of type hosted »), `gh api -X POST
+   même code ; 600 s depuis #434), puis trois jobs macOS arm64 sans runner («
+   The job was not acquired by Runner of type hosted »), `gh api -X POST
    repos/Jordan08/GAOL/actions/runs/<id>/rerun-failed-jobs` ; de même pour le
    `.pkg` de `release.yml`. **Le conteneur de la session ne peut pas pousser
    l'étiquette** : son proxy refuse l'écriture des références hors de sa branche
