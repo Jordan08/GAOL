@@ -413,10 +413,10 @@ un est refusée, quel que soit son gain.
   (#312) ; avec autotools, `make check` donne 300 s à chaque test (`timeout`,
   `make check GAOL_TEST_TIMEOUT=900` pour plus ; #343). Depuis #443 (les
   produits des nombres exacts des tests par pointeurs), il prend 16 à 86 s sous
-  couverture et 29 à 91 s avec les sanitizers ; les délais n'ont pas changé
-  (`TODO.md` VF.15). Sous couverture, les tests paient des compteurs
-  verrouillés : un test lent là l'est par ses propres boucles autant que par
-  GAOL, et selon le processeur du runner.
+  couverture et 29 à 91 s avec les sanitizers ; les délais restent (*décidé le
+  29 novembre*, `TODO_DONE.md` 3.72). Sous couverture, les tests paient des
+  compteurs verrouillés : un test lent là l'est par ses propres boucles autant
+  que par GAOL, et selon le processeur du runner.
 
 ## 6. Valider en local
 
@@ -1230,10 +1230,10 @@ git ls-remote --heads origin
   les points A, C à H et J à V.
 - **En cours** : au 29 novembre, aucune pull request n'est ouverte. #440, #441
   et #443 (VF.10, VF.12 et VF.11) sont fusionnées, les registres faits
-  (`TODO_DONE.md` 3.72), leur synthèse à faire. #431 à #433 (la tâche VE) et
-  leurs suites, #435, #436, #438 et #439, sont fusionnées, et leur synthèse par
-  #442 (`82c3434`), les registres faits (`TODO_DONE.md` 3.71). #423 à #430 (la
-  tâche VD)
+  (`TODO_DONE.md` 3.72), leur synthèse à faire avec toute la tâche VF (*décidé
+  le 29 novembre*). #431 à #433 (la tâche VE) et leurs suites, #435, #436, #438
+  et #439, sont fusionnées, et leur synthèse par #442 (`82c3434`), les registres
+  faits (`TODO_DONE.md` 3.71). #423 à #430 (la tâche VD)
   et #434 sont fusionnées, et leur synthèse par #437 (`b820c6e`), les registres
   faits (`TODO_DONE.md` 3.70). #412 et #413 (la tâche VA), #408 à #411 (la tâche
   VB), #416 à #421 (la
@@ -1372,7 +1372,7 @@ git ls-remote --heads origin
   L'issue #177 (`TODO_DONE.md`) n'est plus mise à jour (*décidé le 28 octobre*)
   : GitHub borne le corps d'une issue à 262 144 octets et le texte joint en fait
   plus de 270 000 (voir `TODO_DONE.md` 7.8).
-- **À faire** : la synthèse de VF.10 à VF.12, puis les tâches VF et VH à VL de
+- **À faire** : les tâches VF (avec la synthèse de VF.10 à VF.12) et VH à VL de
   `TODO.md`, que le mainteneur donne une à une. Les constats de la relecture du
   13 novembre sont faits (PU à PZ), PH est
   faite par #382 (les textes de GAOL que les signalements rendent faux ; les

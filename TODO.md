@@ -392,17 +392,17 @@ novembre à la demande du mainteneur (deux estimations faites en lisant le code)
 que le mainteneur donne une à une : ne commence rien sans lui. La synthèse de
 VA, de VB et de VC est faite par #422 (*décidé le 28 novembre*, `TODO_DONE.md`
 3.69), celle de VD par #437 (*décidé le 29 novembre*, 3.70) et celle de VE,
-seule, par #442 (*décidé le 29 novembre*, 3.71) ; celle de VF.10 à VF.12 est à
-faire : les lignes du `ChangeLog` de #440 et de #443, rien dans
-`doc/differences.md`, et le PDF du manuel (les chapitres 2 et 14, changés par
-#440, #441 et #443). La version qui portera VA.2, un changement du texte écrit
-(5.0.x ou 5.1.0), se décide à la version (*décidé le 26 novembre*, 3.65), et
-l'intitulé « After GAOL 5.0.2 » de l'entrée du `ChangeLog` est à remplacer à ce
-moment-là.
+seule, par #442 (*décidé le 29 novembre*, 3.71) ; celle de VF.10 à VF.12 se fera
+avec toute la tâche VF (*décidé le 29 novembre*, 3.72) : les lignes du
+`ChangeLog` de #440 et de #443, rien dans `doc/differences.md`, et le PDF du
+manuel (les chapitres 2 et 14, changés par #440, #441 et #443). La version qui
+portera VA.2, un changement du texte écrit (5.0.x ou 5.1.0), se décide à la
+version (*décidé le 26 novembre*, 3.65), et l'intitulé « After GAOL 5.0.2 » de
+l'entrée du `ChangeLog` est à remplacer à ce moment-là.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
-| VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.13 à VF.15 | S |
+| VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.13, VF.14 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 | M |
 | VI | Ce que la relecture n'a pas lu | VI.1 à VI.3 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.2 à VJ.9 | à décider |
@@ -485,8 +485,9 @@ novembre (`e6b58d1`).
    commentaire de `CMakeLists.txt` disent « ce que git ignore ». Élargir les
    expressions, ou corriger ces deux phrases.
 
-VF.10, VF.11 et VF.12 sont faits, par #440, #443 et #441 (`TODO_DONE.md` 3.72) ;
-les numéros des autres ne changent pas.
+VF.10, VF.11 et VF.12 sont faits, par #440, #443 et #441, et VF.15 (les délais
+de `numbers`) est clos (`TODO_DONE.md` 3.72) ; les numéros des autres ne
+changent pas.
 
 13. **Deux étapes « The examples » passent sans aucun exemple** (à décider ;
     remarqué par le relecteur de #438, antérieur à VE) : celles de
@@ -514,13 +515,6 @@ les numéros des autres ne changent pas.
     2^31), et l'arrondi de K n'est que de quelques 2^-52 relatifs. Calculer K
     avec l'arrondi dans l'instruction (proposé, dans une branche à part, les
     textes devenant vrais), ou corriger les trois textes et le commentaire.
-15. **Les délais relevés de `numbers`** (à décider ; question ouverte de #443) :
-    600 s sous couverture (#434), 400 s avec les sanitizers de `linux.yml`, 600
-    et 900 s dans deux jobs de `macos.yml` avec les sanitizers. Depuis #443,
-    `numbers` a pris 16 à 86 s sous couverture (12 runners) et 29 à 91 s dans
-    les huit configurations avec les sanitizers (un run de chacune). Revenir aux
-    300 s par défaut pour la couverture et pour Linux, et attendre quelques runs
-    pour macOS (proposé), ou laisser.
 
 ## VH. Les 29 constats vus et non rapportés [M]
 

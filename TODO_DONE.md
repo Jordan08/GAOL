@@ -85,7 +85,8 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   machines que l'audit des trois builds contrôle) et #443 (VF.11 : la cause de
   la lenteur de `numbers` sous couverture, et ses produits par pointeurs),
   fusionnées par le mainteneur le 29 novembre de 21 h 46 à 22 h 12 UTC
-  (`e70c467`, `a3ff027` et `4265451`). Leur synthèse est à faire.
+  (`e70c467`, `a3ff027` et `4265451`). Leur synthèse se fera avec toute la tâche
+  VF (3.72).
 - **La tâche VE est faite** (3.71) : #431 (VE.1 : l'exemple 13 dit juste la
   direction d'arrondi avec le chemin AVX-512), #432 (VE.2 : les facteurs des
   exemples 03 et 12 prouvés par intervalles) et #433 (VE.3 : l'exemple 16
@@ -5819,8 +5820,9 @@ tournait au moment des registres.
   contrôles (177 930 en Debug, 433 432 en Release avec GCC 12.2 pour aarch64),
   les mêmes lignes couvertes (13 278 sur 14 903), 400 000 produits tirés au
   hasard sans différence, et des mutants tous vus. Aucun délai ne change.
-  Laissé : `TODO.md` VF.15 ; les autres tests restent lents sous couverture sur
-  les Xeon (`arithmetic` 177 à 212 s, sans délai avec CMake).
+  Laissé (3.72) : les délais relevés de `numbers`, et les autres tests, encore
+  lents sous couverture sur les Xeon (`arithmetic` 177 à 212 s, sans délai avec
+  CMake).
   `doc/continuous-integration.md`, le manuel. Fusionnée par le mainteneur le 29
   novembre à 22 h 12 UTC (`4265451`, tête `bc4ed7e`), la CI de sa tête au vert
   (six workflows, 63 contrôles, un job MinGW-w64 relancé : Chocolatey répondait
@@ -10267,8 +10269,19 @@ corrections faites ensuite ne sont pas relues.
   Xeon. Les durées de #434 s'en déduisent (145 s, l'EPYC 9V45 ; plus de 300 s,
   sans doute le Xeon 8573C), les anciens journaux ne donnant pas le processeur.
 - **Fait** : #440, #441 et #443, fusionnées le 29 novembre (2.3).
-- **À décider** : les délais relevés de `numbers` (`TODO.md` VF.15). **À
-  faire** : la synthèse, le `ChangeLog` de #440 et de #443 et le PDF du manuel.
+- **Décidé** (ses réponses aux questions de la session, le 29 novembre, après
+  les fusions) :
+  - les délais relevés de `numbers` (VF.15, ajouté par les registres et clos le
+    même jour : 600 s sous couverture, 400 s avec les sanitizers de Linux, 600
+    et 900 s dans deux jobs de macOS) : « Laisser les délais » ; les autres
+    choix étaient de revenir aux 300 s par défaut pour la couverture et Linux,
+    ou partout, ou une issue ;
+  - la synthèse : « Avec toute la tâche VF », quand VF.1 à VF.9, VF.13 et VF.14
+    seront faits ; elle reprend le `ChangeLog` de #440 et de #443, et le PDF du
+    manuel ;
+  - les autres tests, lents sous couverture sur les Xeon parce que les tests
+    sont instrumentés : « Laisser » ; l'exclusion des tests
+    (`-fprofile-exclude-files`) n'est pas étudiée.
 
 ## 4. Les points faits, par lettre
 
@@ -10525,8 +10538,9 @@ dite ici ou dans la section 5.
   fusionnées le 29 novembre : VF.10 (la clé du cache de `performance.yml`) par
   #440, VF.11 (`numbers` sous couverture) par #443 et VF.12 (les machines de
   l'audit des trois builds) par #441 ; voir 3.72. Ce qu'elles laissent au
-  `ChangeLog` et au PDF du manuel est pour leur synthèse (`TODO.md`, « Les
-  tâches restantes »).
+  `ChangeLog` et au PDF du manuel est pour la synthèse de toute la tâche VF
+  (`TODO.md`, « Les tâches restantes »). VF.15 (les délais de `numbers`) est
+  clos sans changement : voir 3.72.
 
 ### Trouvé par la relecture de `configure-clean` du 14 octobre (62dad3a) : ce qui est fait
 
@@ -13317,6 +13331,13 @@ leurs registres n'étaient pas faits :
   des registres. Celles de `e70c467` et de `a3ff027` sont annulées en partie par
   les fusions qui suivent, sans échec.
 - Pas fait : la pull request de synthèse de VF.10 à VF.12.
+
+### 7.83 Le 29 novembre (les réponses après VF.10 à VF.12 : les registres)
+
+- Directement sur `dev`, après les réponses du mainteneur (3.72) : `TODO.md`
+  (VF.15 retiré, la synthèse avec toute la tâche VF), ce fichier (1, 2.3, 3.72,
+  4 et 7.83), `process.md` (§5 et §12) et l'issue #179 ; `TODO_AFTER.md` ne
+  change pas.
 
 ## 8. Le ménage fait
 
