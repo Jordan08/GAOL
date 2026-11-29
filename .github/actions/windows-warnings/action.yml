@@ -11,7 +11,8 @@
 # warning of its test program. In PowerShell, which passes /W4 as it is.
 # The Debug build has a job too: it finds what the Release build does not,
 # as the unreachable code that Visual C++ reports there (C4702), which
-# CMakeLists.txt turns off for the parser that bison writes.
+# CMakeLists.txt turns off for the parser that bison writes. The examples run
+# too, in each build (GAOL v5).
 # The steps of the job warnings of windows.yml, for one configuration of
 # the group of the job that calls this action (GAOL v5).
 name: windows-warnings
@@ -62,4 +63,11 @@ runs:
       shell: pwsh
       run: |
         cmake --build build --config ${{ inputs.config }} -j 4
+        if ($LASTEXITCODE) { exit 1 }
+    # --timeout: an example that stops on a dialog of the Debug runtime, which
+    # no one closes on a runner, ends here
+    - name: The examples
+      shell: pwsh
+      run: |
+        ctest --test-dir build -C ${{ inputs.config }} -L example --no-tests=error --timeout 300
         if ($LASTEXITCODE) { exit 1 }
