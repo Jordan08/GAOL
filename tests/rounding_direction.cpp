@@ -48,7 +48,8 @@
  * beyond the largest double on the way (sqrt(), the roots, sin(), cos(),
  * tan(), div_rel(), the reverse functions...) raise the overflow or the
  * division-by-zero exception for a result with no infinite bound;
- * every operation keeps the exception flags and masks of the program (GAOL v5).
+ * every operation keeps the exception flags and masks of the program, and
+ * those of the AVX-512 path raise no flag of IEEE 754 (GAOL v5).
  *
  * On 64-bit ARM with GCC or Clang, whatever the intervals (NEON or FPU), the
  * control register FPCR is read and written directly, with mrs and msr, and on
@@ -5265,13 +5266,15 @@ int main()
     (doc/using.md, The AVX-512 path): +, -, *, /, sqr(), sqrt() and, with FMA,
     the integer powers beyond 1 and -1 within the range of their kernel. Those
     of a negative exponent raised the inexact flag, the bound of the error of
-    their kernel being computed in doubles (GAOL v5). The powers below are within
-    that range, the smallest and the largest exponents included. The denormal-
-    operand flag of the SSE instructions, which the check of the flush modes
-    raises, is none of the five. sqrt() of the empty set leaves the path: it
-    checks the direction (doc/using.md, The rounding direction), which raises the
-    inexact flag where the check is an addition. Where the path is not taken,
-    the operations raise flags, and nothing is checked.
+    their kernel being computed in doubles (GAOL v5). The powers below are
+    within that range, the smallest and the largest exponents included, x^2,
+    which is sqr(), left out. The flush modes are off: with flush-to-zero
+    alone, the check of the modes raises flags. The denormal-operand flag of
+    the SSE instructions, which that check raises, is none of the five. sqrt()
+    of the empty set leaves the path: it checks the direction (doc/using.md,
+    The rounding direction), which raises the inexact flag where the check is
+    an addition. Where the path is not taken, the operations raise flags, and
+    nothing is checked.
   */
 #if defined(GAOL_USING_SSE2_INSTRUCTIONS) && GAOL_USING_SSE2_INSTRUCTIONS \
     && defined(GAOL_AVX512_ARITHMETIC) && GAOL_AVX512_ARITHMETIC
@@ -5334,14 +5337,16 @@ int main()
       int n;
     };
     std::vector<PathPower> powers;
-    for (int n = 2; n <= 40; ++n) {
-      for (const int signed_n : { n, -n }) {
-        powers.push_back({ 1.5, 2.5, signed_n });
-        powers.push_back({ -2.5, -1.5, signed_n });
-        powers.push_back({ 0.6, 0.9, signed_n });
+    for (int n = -40; n <= 40; ++n) {
+      if (n <= -2 || n >= 3) {
+        powers.push_back({ 1.5, 2.5, n });
+        powers.push_back({ -2.5, -1.5, n });
+        powers.push_back({ 0.6, 0.9, n });
       }
-      powers.push_back({ -1.5, 2.5, n });
-      powers.push_back({ 0.0, 2.5, n });
+      if (n >= 3) {
+        powers.push_back({ -1.5, 2.5, n });
+        powers.push_back({ 0.0, 2.5, n });
+      }
     }
     for (const int sign : { 1, -1 }) {
       powers.push_back({ 1.25, 1.5, sign*1000 });

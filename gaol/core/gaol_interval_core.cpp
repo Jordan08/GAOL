@@ -210,8 +210,8 @@ namespace gaol_core {
   // term of the other, 2 K_m + 64 2^-104, are integers below 2^41 times 2^-104,
   // exact in any rounding direction and without an exception flag;
   // pown_bound_inverse() adds the term in m^3, rounded, and is for the upward
-  // rounding (pown_er_bound_inverse() of gaol_interval_avx512_impl.h is its twin
-  // by the embedded rounding)
+  // rounding (its twin by the embedded rounding is pown_er_bound_inverse() of
+  // gaol_interval_avx512_impl.h: keep them alike)
   static GAOL_POWN_INLINE double pown_bound(unsigned int m, unsigned int L)
   {
     return (8.0*m*L + 16.0)*4.930380657631324e-32;

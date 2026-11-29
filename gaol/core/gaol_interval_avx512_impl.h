@@ -860,11 +860,12 @@
     static GAOL_POWN_INLINE void add_rest(rests& s, lanes e) { s = _mm_or_pd(s, e.v); }
   };
 
-  // pown_bound_inverse() by the embedded rounding, the same K: its first term
-  // and the product by 2^-155 are exact, and fma() rounds their sum once.
-  // Computed in doubles, the term in m^3 was rounded in the direction of the
-  // program, and raised the inexact flag, which no other operation of the path
-  // raises: 90 % of the pown(x, n), n <= -2, drawn at random did (GAOL v5)
+  // pown_bound_inverse() by the embedded rounding, the same K (keep them
+  // alike): its first term and the product by 2^-155 are exact, and fma()
+  // rounds their sum once. Computed in doubles, the term in m^3 was rounded in
+  // the direction of the program, and raised the inexact flag for 90 % of the
+  // m from 2 to 40 and nearly all of those up to 2^31, where the path raises
+  // none but those of its check of the flush modes (doc/using.md) (GAOL v5)
   static GAOL_POWN_INLINE_T __m128d pown_er_bound_inverse(unsigned int m, unsigned int L)
   {
     const pown_er_lanes first = { _mm_set1_pd(pown_bound_inverse_first(m, L)) };
