@@ -582,11 +582,10 @@ fi
 # the AVX-512 path, as CMakeLists.txt decides it: the path preferred, a compiler
 # that takes it, and a machine building that runs it, which a program compiled
 # and run tells. When cross-compiling no program can be run, and the path is
-# left out, unless
-# gaol_cv_machine_runs_avx512=yes is given to configure (GAOL_MACHINE_RUNS_AVX512
-# of CMake) to say that the machine running GAOL runs it. The library then needs
-# a processor with the AVX-512 instructions, and the operations test nothing as
-# they run (GAOL v5)
+# left out, unless gaol_cv_machine_runs_avx512=yes is given to configure
+# (GAOL_MACHINE_RUNS_AVX512 of CMake) to say that the machine running GAOL runs
+# it. The library then needs a processor with the AVX-512 instructions, and the
+# operations test nothing as they run (GAOL v5)
 avx512_arithmetic=no
 if test "${prefer_avx512}" = yes; then
     AC_LANG_PUSH([C++])

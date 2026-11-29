@@ -589,14 +589,14 @@ endif
 # enable-prefer-avx512: the AVX-512 path of +, -, *, /, sqr, sqrt and, with
 # FMA, the integer powers beyond 1 and -1 within the range of their kernel
 # (doc/using.md), as CMakeLists.txt and configure take it (see CMakeLists.txt).
-# The compiler has to accept its instructions in a
-# function with __attribute__((target("avx512f"))) and
-# __builtin_cpu_supports(), which GCC and Clang on x86-64 do, but GCC for
-# Windows, which does not align the stack for AVX-512 (see CMakeLists.txt): no
-# flag, the attribute is per function. Visual C++ and clang-cl for x64 take it
-# too (GAOL v5), with cpuid and xgetbv for __builtin_cpu_supports() and no
-# attribute for Visual C++ (see CMakeLists.txt). The path is taken where the
-# machine building runs it (GAOL_AVX512_ARITHMETIC below).
+# The compiler has to accept its instructions in a function with
+# __attribute__((target("avx512f"))) and __builtin_cpu_supports(), which GCC
+# and Clang on x86-64 do, but GCC for Windows, which does not align the stack
+# for AVX-512 (see CMakeLists.txt): no flag, the attribute is per function.
+# Visual C++ and clang-cl for x64 take it too (GAOL v5), with cpuid and xgetbv
+# for __builtin_cpu_supports() and no attribute for Visual C++ (see
+# CMakeLists.txt). The path is taken where the machine building runs it
+# (GAOL_AVX512_ARITHMETIC below).
 avx512_msvc_probe = '''
     #include <immintrin.h>
     #include <intrin.h>

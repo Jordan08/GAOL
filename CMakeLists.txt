@@ -1146,10 +1146,9 @@ endif()
 # cached under a name of its own, GAOL_COMPILER_TAKES_AVX512_PATH, so that a
 # build directory configured before that check checks again. Only the
 # functions of the AVX-512 path of +, -, *, /, sqr, sqrt and, with FMA, the
-# integer powers beyond 1 and -1 within the range of their kernel
-# (gaol/core/gaol_interval_avx512_impl.h, doc/using.md) carry the attribute, and
-# the rest of the library is compiled as without it; the path is compiled in
-# where GAOL_AVX512_ARITHMETIC below is (GAOL v5).
+# integer powers beyond 1 and -1 (gaol/core/gaol_interval_avx512_impl.h) carry the
+# attribute, and the rest of the library is compiled as without it; the path
+# is compiled in where GAOL_AVX512_ARITHMETIC below is (GAOL v5).
 # The program that finds out whether Visual C++ and clang-cl for x64 run the
 # AVX-512 instructions, which the checks below compile and run: the same
 # cpuid and xgetbv as cpu_runs_avx512f() of gaol/gaol_common.cpp, and an
@@ -1214,20 +1213,20 @@ endif()
 # GAOL_PREFER_AVX512, whether +, -, *, /, sqr, sqrt and, with FMA, the integer
 # powers beyond 1 and -1 within the range of their kernel (doc/using.md) take
 # the AVX-512 path, where the compiler takes it and the machine building runs
-# it (GAOL_AVX512_ARITHMETIC below). It is no option
-# (GAOL v5): the build decides, and the rule is that of the measures of
-# doc/simd.md, four builds of one source: the path spares the store of the
-# rounding direction every operation pays with GAOL_PRESERVE_ROUNDING, where
-# every operation gains (2.9 times at the median of + - * / sqr sqrt and pown,
-# 1.9 to 4.6 times on the long lines), and costs where the direction is left
-# upward and written only when it is not, as by default (20 % longer at the
-# median, 72 % longer on the long lines, `sqrt` alone gaining). So it follows
-# GAOL_PRESERVE_ROUNDING. -DGAOL_PREFER_AVX512=ON asks for it without, and
-# =OFF refuses it with: settings of the developers, and of the users who build a
-# package for any processor (-DGAOL_PREFER_AVX512=OFF where the rounding
-# direction is preserved); the value is read at every configure, and a value
-# that no compiler can take is an error (GAOL v5: the entry held the default
-# derived at the last configure, and a record told it from a request).
+# it (GAOL_AVX512_ARITHMETIC below). It is no option (GAOL v5): the build
+# decides, and the rule is that of the measures of doc/simd.md, four builds of
+# one source: the path spares the store of the rounding direction every
+# operation pays with GAOL_PRESERVE_ROUNDING, where every operation gains (2.9
+# times at the median of + - * / sqr sqrt and pown, 1.9 to 4.6 times on the
+# long lines), and costs where the direction is left upward and written only
+# when it is not, as by default (20 % longer at the median, 72 % longer on the
+# long lines, `sqrt` alone gaining). So it follows GAOL_PRESERVE_ROUNDING.
+# -DGAOL_PREFER_AVX512=ON asks for it without, and =OFF refuses it with:
+# settings of the developers, and of the users who build a package for any
+# processor (-DGAOL_PREFER_AVX512=OFF where the rounding direction is
+# preserved); the value is read at every configure, and a value that no
+# compiler can take is an error (GAOL v5: the entry held the default derived at
+# the last configure, and a record told it from a request).
 set(GAOL_PREFER_AVX512_ASKED OFF)
 if(DEFINED GAOL_PREFER_AVX512)
   set(GAOL_PREFER_AVX512_ASKED ON)
