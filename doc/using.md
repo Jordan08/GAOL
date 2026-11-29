@@ -1399,11 +1399,12 @@ less where x has no zero, whose two corners are within the range of the exact pr
 kernel (the exponents 0, 1 and -1, and the powers beyond the range, which a
 corner near 0 or a large exponent makes, take the path of the direction) (GAOL v5).
 These operations
-set no rounding direction: the program keeps its own, in the default build
-as with `GAOL_PRESERVE_ROUNDING`, and the other operations — `%`, the
-elementary functions, the reading of a number, the integer powers beyond
-the range — leave it
-upward, as they always do. Their instructions raise no floating-point
+set no rounding direction: the program keeps its own, with or without
+`GAOL_PRESERVE_ROUNDING`, and the other operations — `%`, the elementary
+functions, the reading of a number, the integer powers beyond the range —
+set it upward, and leave it so, or set back the direction of the program with
+`GAOL_PRESERVE_ROUNDING`, as they always do. The instructions of the path
+raise no floating-point
 exception flag, the architecture requiring the exception suppression with
 the embedded rounding; the check of the modes below raises those of the
 other operations (see

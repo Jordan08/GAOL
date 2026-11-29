@@ -111,13 +111,15 @@ before).
 
 Examples 01 to 15 **check what they print**: each enclosure is compared with
 a value computed apart (mpmath, closed forms, exact fractions), each proof
-(uniqueness, emptiness) is tested, and each claim of the output ("4 times too
-wide", "the excess is divided by 100") is proved with interval arithmetic. A
-failed check prints `FAILED: <claim>` and the program returns a failure, so
-that ctest runs the examples as tests. The checks test containments and
-qualitative facts, never digits: they pass on every build. Example 16 checks
-its output too, with the digits of an enclosure that no operation rounds (see
-below).
+(uniqueness, emptiness) is tested, and the claims of the output are checked
+too (13 reports what the C and C++ libraries do with the direction), the
+factors of 03, 04 and 12 ("4 times too wide", "the excess is divided by 100")
+with interval arithmetic. A failed check prints `FAILED: <claim>` and the
+program returns a failure, so that ctest runs the examples as tests. The checks
+test containments, qualitative facts, and factors to a tolerance far above the
+rounding of the bounds, never the digits of a bound: they pass on every build.
+Example 16 checks its output too, with the digits of an enclosure that no
+operation rounds (see below).
 
 All 16 examples compile without a warning (`-Wall -Wextra`, GCC 9.4 and
 Clang 18) and pass their checks with the four builds of GAOL tried: SSE2 (the
@@ -297,7 +299,8 @@ direction the program leaves, in every thread. The example writes a small
 guard that computes a block to nearest, shows that GCC may reuse inside it a
 value computed before it (GCC bug 34678), and that `cleanup()` sets back the
 direction only once. It adapts itself to the `GAOL_PRESERVE_ROUNDING` build,
-where none of this happens.
+where none of this happens, and says where the AVX-512 path is taken, whose
+operations set no direction.
 
 **14 — Generic code.** One template for `double`, `interval` and `Dual<1>`:
 `using std::sqrt;` finds GAOL's functions by argument-dependent lookup, but
@@ -335,11 +338,11 @@ have the true function. The enclosure contains the range
 [3, 1015690.27…], and is 231 times wider than it, for lack of a link between
 the occurrences of x and y (the dependency problem, example 03). The example
 checks f(0, −1) = 3, the enclosure, computed by exact arithmetic (its bounds
-are integers that no operation rounds), the enclosure of the expression of
-the program of the manual, its constants written as doubles, and the ratio of
-the widths. Its `main()` keeps the layout of GAOL 4
-(`endl`, `cout.precision(16)`, the timing loop on one line); the constants
-and the declarations follow the style of the other examples.
+are integers that no operation rounds), the enclosure of the program of the
+manual, written with integers as there, and the ratio of the widths. Its
+`main()` keeps the layout of GAOL 4 (`endl`, `cout.precision(16)`, the timing
+loop); the constants and the declarations follow the style of the other
+examples, but for those of the program of the manual.
 
 ## 2. How intervals are used, and what GAOL v5 gives for it
 
