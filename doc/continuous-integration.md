@@ -457,20 +457,23 @@ job:
    was started;
 2. configures both with CMake in Release and builds `gaol_performance` alone,
    with the options of the job; the programs of the base are kept from one run
-   to the next (`actions/cache`, keyed by the job, the image of the runner and
-   the commit of the base, `--before-cache` of `performance-ab.sh`), so that
-   the next push of the same pull request builds only the pull request (GAOL
-   v5). What is kept is the programs, not the times, which are measured in
-   turn in every run; the image of the runner, the model of the processor and
+   to the next (`actions/cache`, `--before-cache` of `performance-ab.sh`), so
+   that the next push of the same pull request builds only the pull request
+   (GAOL v5). What is kept is the programs, not the times, which are measured in
+   turn in every run. The key of the cache has the name of the job, the commit
+   of the base, the image of the runner, the model of the processor and
    whether it has the AVX-512 instructions (processors of one model do not all
-   have them) are in the key so that the two builds come from the same tools
-   and the same choices (the AVX-512 path and the fused multiply-add
-   instructions are taken where the machine building runs them, and a program
-   built on a runner with AVX-512 stops on one that has none), and a digest of
-   the versions of the packages on Linux, of those of MinGW-w64 with MSYS2, which
-   may change while the image of the runner does not (GAOL v5); a key has no
-   comma, which the names of the jobs have, so they are written with underscores
-   in it;
+   have them), so that the two builds come from the same tools and the same
+   choices (the AVX-512 path and the fused multiply-add instructions are taken
+   where the machine building runs them, and a program built on a runner with
+   AVX-512 stops on one that has none); a digest of the versions of the packages
+   on Linux, of those of MinGW-w64 with MSYS2, which may change while the image
+   of the runner does not (GAOL v5); and a digest of the workflow and of
+   `performance-ab.sh`, which hold the options, so that a pull request that
+   changes them does not read the base that its previous push built with the
+   former ones (GAOL v5: the key had the name of the job, not its options). A key
+   has no comma, which the names of the jobs have, so they are written with
+   underscores in it;
 3. runs `gaol_performance` three times with each build, the base first in the
    first and third runs and the pull request first in the second
    (`.github/scripts/performance-ab.sh`);
