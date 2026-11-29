@@ -395,8 +395,9 @@ means such a configuration.
   dealt with where it changes it: the CMake 3.14.7 of `cmake-3-14` is put first
   in the PATH of its own steps only, and `launcher-ninja` puts back the Ninja
   it removes; the MinGW-w64 of Chocolatey replaces the previous one, each
-  configuration installing its own and checking that its `g++` is the first in
-  PATH; MSYS2 is installed once for the group, the configurations choosing their
+  configuration installing its own, with up to four tries (the site answers 503
+  or 504 at times, GAOL v5), and checking that its `g++` is the first in PATH;
+  MSYS2 is installed once for the group, the configurations choosing their
   environment with `MSYSTEM` (the action refuses a second installation); meson
   is installed with `pipx install --force`, so that 0.53.2 and the latest follow
   each other; the macOS sanitizers set `CC` and `CXX` for every compiler.
