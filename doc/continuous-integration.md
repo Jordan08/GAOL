@@ -455,9 +455,11 @@ job:
    have them) are in the key so that the two builds come from the same tools
    and the same choices (the AVX-512 path and the fused multiply-add
    instructions are taken where the machine building runs them, and a program
-   built on a runner with AVX-512 stops on one that has none); a key has no
-   comma, which the names of
-   the jobs have, so they are written with underscores in it;
+   built on a runner with AVX-512 stops on one that has none), and a digest of
+   the versions of the packages on Linux, of those of MinGW-w64 with MSYS2, which
+   may change while the image of the runner does not (GAOL v5); a key has no
+   comma, which the names of the jobs have, so they are written with underscores
+   in it;
 3. runs `gaol_performance` three times with each build, the base first in the
    first and third runs and the pull request first in the second
    (`.github/scripts/performance-ab.sh`);
