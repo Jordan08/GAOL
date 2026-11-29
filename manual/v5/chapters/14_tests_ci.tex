@@ -1633,9 +1633,9 @@ and \file{cmake/}, and the scripts and the workflow themselves. A job:
   from one run to the next, keyed by the job, the image of the runner, the
   model of the processor, whether it has the AVX-512 instructions
   (processors of one model do not all have them), the commit of the
-  base and, with MSYS2, the versions of its packages, so that the next push
-  of the same pull request builds only the pull request, and the two builds
-  come from the same tools and the same choices;
+  base and the versions of the packages (on Linux, and those of MinGW-w64 with
+  MSYS2), so that the next push of the same pull request builds only the pull
+  request, and the two builds come from the same tools and the same choices;
 \item runs \code{gaol\_performance} three times with each build, the base
   first in the first and third runs and the pull request first in the second
   (\file{.github/scripts/performance-ab.sh});
