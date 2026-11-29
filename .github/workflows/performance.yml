@@ -21,11 +21,12 @@
 # with the functions of the C library are in containers.yml, with the same
 # scripts (.github/scripts/performance-ab.sh and compare-performance.py).
 # The build of the base is kept from one run to the next (actions/cache, keyed
-# by the commit of the base, the job and the image of the runner, and the versions
-# of the packages on Linux, those of MinGW-w64 with MSYS2): the base of a pull
-# request is the same for all its pushes, and only the pull request is built
-# again; the programs are kept, not the times, which are measured in turn in each
-# run (GAOL v5).
+# by the commit of the base, the job, the image of the runner and its processor,
+# the versions of the packages on Linux, those of MinGW-w64 with MSYS2, and this
+# workflow and the script that builds, whose options are those of the base too):
+# the base of a pull request is the same for all its pushes, and only the pull
+# request is built again; the programs are kept, not the times, which are
+# measured in turn in each run (GAOL v5).
 # Each job first runs the test of the comparison, which needs Python alone
 # (.github/scripts/test-performance-tools.py). See doc/continuous-integration.md.
 #
@@ -153,22 +154,31 @@ jobs:
       # The programs of the build of the base, kept for the next push of the
       # pull request (see the top of this file)
       # The key of the cache: the job, the image of the runner, the processor that
-      # built and the packages (Linux), with the commit of the base. The programs
-      # of the base and of the pull request have to come from the same tools, or
-      # the difference would be the compiler's (ImageVersion is a variable of the
-      # runner, which the env context does not hold), and the processor decides the
-      # build (the AVX-512 path and the fused multiply-add instructions are
-      # taken where the machine building runs them: a base built on a runner
-      # with AVX-512 stops on another that has none, and the model of the
-      # processor does not tell: the key has the AVX-512 instructions of the
-      # processor, GAOL v5). macOS and Windows take the tools of the image, and
-      # Linux those that apt-get may have changed. A key has no comma
+      # built, the packages (Linux), this workflow and performance-ab.sh, and the
+      # commit of the base. The programs of the base and of the pull request have
+      # to come from the same tools, or the difference would be the compiler's
+      # (ImageVersion is a variable of the runner, which the env context does not
+      # hold), and the processor decides the build (the AVX-512 path and the fused
+      # multiply-add instructions are taken where the machine building runs them:
+      # a base built on a runner with AVX-512 stops on another that has none, and
+      # the model of the processor does not tell: the key has the AVX-512
+      # instructions of the processor, GAOL v5). macOS and Windows take the tools
+      # of the image, and Linux those that apt-get may have changed. The options of
+      # the base are those of the job (its row of the matrix and its environment,
+      # here) and those that performance-ab.sh gives CMake: a pull request that
+      # changes one of the two files builds its base again, where it would have
+      # read the one that its previous push built otherwise (GAOL v5: the key had
+      # the name of the job, not its options). A key has no comma
       - name: The key of the cache
         id: image
         env:
           DESC: ${{ matrix.cfg.desc }}
           TOOLCHAIN: ${{ steps.toolchain.outputs.digest }}
+          BUILT_BY: ${{ hashFiles('pr/.github/workflows/performance.yml', 'pr/.github/scripts/performance-ab.sh') }}
         run: |
+          # hashFiles() says nothing of a file that is not there
+          test -f pr/.github/workflows/performance.yml
+          test -f pr/.github/scripts/performance-ab.sh
           # The processors of a runner of one model do not all have the AVX-512 instructions
           # (the same PROCESSOR_IDENTIFIER of the AMD EPYC 9V74 with and without them): the key
           # tells which the processor has, as the build decides on it
@@ -184,7 +194,7 @@ jobs:
               avx=$(pwsh -NoProfile -Command '[System.Runtime.Intrinsics.X86.Avx512F]::IsSupported' 2> /dev/null | tr -d '\r' || true) ;;
           esac
           slug() { printf %s "$1" | tr -c 'A-Za-z0-9._-' _; }
-          echo "key=perf-base-$(slug "$DESC")-$(slug "${ImageVersion:-unknown-image}")-$(slug "${cpu:-unknown-cpu}")-$(slug "${avx:-unknown-avx512}")-${TOOLCHAIN:-image}" >> "$GITHUB_OUTPUT"
+          echo "key=perf-base-$(slug "$DESC")-$(slug "${ImageVersion:-unknown-image}")-$(slug "${cpu:-unknown-cpu}")-$(slug "${avx:-unknown-avx512}")-${TOOLCHAIN:-image}-${BUILT_BY:0:16}" >> "$GITHUB_OUTPUT"
       - name: The programs of the base, kept from an earlier run
         uses: actions/cache@v6
         with:
@@ -268,11 +278,15 @@ jobs:
         env:
           DESC: ${{ matrix.cfg.desc }}
           TOOLCHAIN: ${{ steps.toolchain.outputs.digest }}
+          BUILT_BY: ${{ hashFiles('pr/.github/workflows/performance.yml', 'pr/.github/scripts/performance-ab.sh') }}
         run: |
-          # As in the jobs above: the AVX-512 instructions of the processor are in the key
+          # As in the jobs above: this workflow, the script that builds and the
+          # AVX-512 instructions of the processor are in the key
+          test -f pr/.github/workflows/performance.yml
+          test -f pr/.github/scripts/performance-ab.sh
           avx=$(pwsh -NoProfile -Command '[System.Runtime.Intrinsics.X86.Avx512F]::IsSupported' 2> /dev/null | tr -d '\r' || true)
           slug() { printf %s "$1" | tr -c 'A-Za-z0-9._-' _; }
-          echo "key=perf-base-$(slug "$DESC")-$(slug "${ImageVersion:-unknown-image}")-$(slug "${PROCESSOR_IDENTIFIER:-unknown-cpu}")-$(slug "${avx:-unknown-avx512}")-$TOOLCHAIN" >> "$GITHUB_OUTPUT"
+          echo "key=perf-base-$(slug "$DESC")-$(slug "${ImageVersion:-unknown-image}")-$(slug "${PROCESSOR_IDENTIFIER:-unknown-cpu}")-$(slug "${avx:-unknown-avx512}")-$TOOLCHAIN-${BUILT_BY:0:16}" >> "$GITHUB_OUTPUT"
       - name: The programs of the base, kept from an earlier run
         uses: actions/cache@v6
         with:
