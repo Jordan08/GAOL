@@ -365,8 +365,9 @@ The option changes four other things.
   AVX-512 path (it was the default of an option,
   \option{GAOL\_PREFER\_AVX512}): where the machine building has the AVX-512
   instructions, the four arithmetic operations, the square, the square root
-  and, with FMA, the integer powers beyond 1 and $-1$ take them, which carry
-  their rounding direction, set none and store none. The library then needs a
+  and, with FMA, the integer powers beyond 1 and $-1$ within the range of their
+  kernel (\pxref{sec:avx512}) take them, which carry their rounding direction,
+  set none and store none. The library then needs a
   processor with them.\newinvfive
 \item[$\bullet$] \textbf{The initialization.} It leaves the whole
   floating-point environment as it found it, where the default build sets the

@@ -109,15 +109,16 @@
    -Denable-prefer-avx512=true|false of meson ask otherwise (settings of the
    developers, and of the users who build a package for any processor), which
    GAOL_AVX512_ARITHMETIC below takes where it can: +, -, *, /, sqr, sqrt
-   and, with FMA, the integer powers beyond 1 and -1 then set no rounding
-   direction, their instructions carrying theirs and raising no exception
-   flag; they clear the modes that flush the subnormals to zero, with the
-   check of the other operations, which may raise the flags doc/using.md
-   lists, and leave them cleared, or give them back with
-   GAOL_PRESERVE_ROUNDING (GAOL v5) */
+   and, with FMA, the integer powers beyond 1 and -1 within the range of their
+   kernel (doc/using.md) then set no rounding direction, their instructions
+   carrying theirs and raising no exception flag; they clear the modes that
+   flush the subnormals to zero, with the check of the other operations, which
+   may raise the flags doc/using.md lists, and leave them cleared, or give them
+   back with GAOL_PRESERVE_ROUNDING (GAOL v5) */
 #cmakedefine GAOL_PREFER_AVX512 1
 /* Defined to 1 where +, -, *, /, sqr, sqrt and, with FMA, the integer powers
-   beyond 1 and -1 take the AVX-512 path, which the configuration decides:
+   beyond 1 and -1 within the range of their kernel (doc/using.md) take the
+   AVX-512 path, which the configuration decides:
    GAOL_PREFER_AVX512, a compiler that takes the path
    (GAOL_HAVE_AVX512_TARGET), and a machine building that runs it (when
    cross-compiling no program can be run, and the path is left out unless

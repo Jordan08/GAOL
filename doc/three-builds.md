@@ -109,11 +109,11 @@ build, and the CMake build follows them, apart from the errors corrected (see
   `-ffp-contract=off` stays, which forbids the compiler to contract a
   multiplication and an addition into a fused one, as CORE-MATH asks;
 - with the AVX-512 path of `x + y`, `x - y`, `x * y`, `x / y`, `sqrt(x)`,
-  `sqr(x)` and, with FMA, the integer powers beyond 1 and -1, taken where
-  the rounding direction is preserved, whose every operation the path
-  relieves of the store of that direction (`GAOL_PREFER_AVX512`, a setting
-  of the developers, asks for the path without that option and refuses it
-  with it, see [Building GAOL](building.md#the-settings-of-the-developers)),
+  `sqr(x)` and, with FMA, the integer powers beyond 1 and -1 within the range
+  of their kernel, taken where the rounding direction is preserved, whose every
+  operation the path relieves of the store of that direction
+  (`GAOL_PREFER_AVX512`, a setting of the developers, asks for the path without
+  that option and refuses it with it, see [Building GAOL](building.md#the-settings-of-the-developers)),
   and where the machine building runs the instructions
   (`GAOL_AVX512_ARITHMETIC`), which is checked as for the fused
   multiply-add instructions, the path being left out when cross-compiling:
