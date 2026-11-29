@@ -161,6 +161,7 @@ EXTRA_DIST = \
 	.github/scripts/newlib-fe-values.h \
 	.github/scripts/performance-ab.sh \
 	.github/scripts/sde-tests.sh \
+	.github/scripts/test-coverage-summary.py \
 	.github/scripts/test-performance-tools.py \
 	.github/scripts/tests.sh \
 	.github/scripts/version-file.sh \
