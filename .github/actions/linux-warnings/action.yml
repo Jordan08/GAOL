@@ -8,7 +8,9 @@
 # other job installs GAOL in that form. The flags of the warnings go to every
 # compilation, and -Werror to those of the targets only
 # (CMAKE_COMPILE_WARNING_AS_ERROR), so that no check of CMake fails on a
-# warning of its test program.
+# warning of its test program. The examples run too, but for the AVX-512 path
+# built on the word of -DGAOL_MACHINE_RUNS_AVX512=1, which the runner may not
+# run (GAOL v5).
 # The steps of the job warnings of linux.yml, for one configuration of
 # the group of the job that calls this action (GAOL v5).
 name: linux-warnings
@@ -87,6 +89,11 @@ runs:
     - name: Build
       shell: bash -e {0}
       run: cmake --build build -j 4
+    # --timeout: an example that stops on a dialog or loops ends here
+    - name: The examples
+      if: ${{ !contains(inputs.opts, 'GAOL_MACHINE_RUNS_AVX512') }}
+      shell: bash -e {0}
+      run: ctest --test-dir build -L example --no-tests=error --timeout 300
     - name: Install
       shell: bash -e {0}
       run: cmake --install build

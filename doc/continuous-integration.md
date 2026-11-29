@@ -290,7 +290,11 @@ build the library, the sources of CORE-MATH included, the tests and the
 examples with `-Wall -Wextra -Werror`, and four of `windows.yml` with `/W4 /WX`,
 with the Visual C++ of Visual Studio 2026: x64 in Release, and again asking for the
 AVX-512 path (compiled where the runner has the instructions), x64 in Debug,
-and x86 in Release. On arm64, the check of the
+and x86 in Release. Each runs the 16 examples too (`ctest -L example`),
+which check what they print, as do the two jobs of `build-systems.yml` that
+build them (on Ubuntu 24.04 x86_64, with autotools and meson); the `-Werror`
+configuration of `linux.yml` that builds the AVX-512 path on the word of
+`-DGAOL_MACHINE_RUNS_AVX512=1` compiles them only. On arm64, the check of the
 installed headers below compiles the header of the NEON intervals, which
 `gaol/core/gaol_interval_core.h` includes, with the warnings of the headers
 (`-Wold-style-cast`, `-Wundef`) that the intrinsics of `<arm_neon.h>` have to
