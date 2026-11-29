@@ -3,7 +3,7 @@
 # included, the tests and the examples, and each header GAOL installs,
 # included alone (.github/scripts/headers.sh). -Werror goes to the targets
 # only (CMAKE_COMPILE_WARNING_AS_ERROR), so that no check of CMake fails on a
-# warning of its test program.
+# warning of its test program. The examples run too (GAOL v5).
 # The steps of the job warnings of macos.yml, for one configuration of
 # the group of the job that calls this action (GAOL v5).
 name: macos-warnings
@@ -42,6 +42,9 @@ runs:
     - name: Build
       shell: bash -e {0}
       run: cmake --build build -j 4
+    - name: The examples
+      shell: bash -e {0}
+      run: ctest --test-dir build -L example --no-tests=error --timeout 300
     - name: Install
       shell: bash -e {0}
       run: cmake --install build

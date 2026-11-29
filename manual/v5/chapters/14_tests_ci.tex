@@ -1564,8 +1564,14 @@ sources of CORE-MATH included, the tests and the examples with
 and one with the AppleClang of macOS 26 arm64. Four configurations do so with \option{/W4 /WX}, with the Visual C++ of Visual Studio 2026: x64
 in Release, and again asking for the AVX-512 path (compiled where the runner has
 the instructions), x64 in Debug, and x86 in
-Release. On arm64, the check of the installed headers below compiles the header
-of the NEON intervals, which \file{gaol/core/gaol\_interval\_core.h} includes,
+Release. Each runs the 16 examples too, which check what they print, as do the
+four configurations of \file{build-systems.yml} that build them, on Ubuntu 24.04
+x86\_64 (autotools and meson without exceptions, meson 0.53.2, and
+\cmd{make distcheck}); the \option{-Werror} configuration of
+\file{linux.yml} that builds the AVX-512 path on the word of
+\option{-DGAOL\_MACHINE\_RUNS\_AVX512=1} compiles them
+only.\newinvfive{} On arm64, the check of the installed headers below compiles
+the header of the NEON intervals, which \file{gaol/core/gaol\_interval\_core.h} includes,
 with the warnings of the headers (\option{-Wold-style-cast},
 \option{-Wundef}) that the intrinsics of \file{<arm\_neon.h>} have to stay clear
 of.\newinvfive{} The
