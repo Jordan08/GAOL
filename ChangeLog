@@ -181,19 +181,19 @@
 	.github/actions/windows-warnings/action.yml: the configurations that
 	compile the examples with -Werror or /WX run them, but for the one
 	that builds the AVX-512 path on the word of GAOL_MACHINE_RUNS_AVX512.
-	They ran on Ubuntu 24.04 x86-64 only, and run on Ubuntu 26.04 x86-64
-	and arm64, on macOS 26 arm64 and with Visual C++ for x64 and x86 too.
-	doc/continuous-integration.md, manual/v5/chapters (14_tests_ci)
-	(#435).
+	The examples ran on Ubuntu 24.04 x86-64 only, and run on Ubuntu 26.04
+	x86-64 and arm64, on macOS 26 arm64 and with Visual C++ for x64 and
+	x86 too.  doc/continuous-integration.md, manual/v5/chapters
+	(14_tests_ci) (#435).
 	* doc/using.md, doc/differences.md, manual/v5/chapters (03_using,
-	04_rounding, 15_migration): the powers of the empty set by an integer
-	other than 2, within the ints or the unsigned ints, leave the rounding
-	direction upward and the modes that flush the subnormals to zero
-	cleared, or both as the program had them with GAOL_PRESERVE_ROUNDING,
-	where the text said upward with every build; the text on empty + y and
-	sqrt(empty) is corrected in the same way.
-	tests/rounding_direction.cpp, doc/tests.md: 11 forms of these powers
-	are checked, in each direction and with these modes (#436).
+	04_rounding, 15_migration): the powers of the empty set whose
+	exponent, of an integer type, is within the ints or the unsigned ints,
+	other than 2, leave the rounding direction upward and the modes that
+	flush the subnormals to zero cleared, or both as the program had them
+	with GAOL_PRESERVE_ROUNDING, where the text said upward with every
+	build; the text on empty + y and sqrt(empty) is corrected in the same
+	way.  tests/rounding_direction.cpp, doc/tests.md: 11 forms of these
+	powers are checked, in each direction and with these modes (#436).
 	* .github/workflows/build-systems.yml, .github/workflows/macos.yml,
 	.github/workflows/windows.yml, .github/actions/macos-cmake/action.yml,
 	.github/actions/windows-visual-studio/action.yml: four configurations
@@ -209,6 +209,12 @@
 	(02_installation, 04_rounding, 15_migration): the comments, the
 	messages and the texts say that the integer powers of the AVX-512 path
 	are those within the range of their kernel (#436, #439).
+	* doc/using.md, manual/v5/chapters/04_rounding.tex: example 13 reports
+	what printf("%.2f") and the stream do while the direction is upward,
+	without checking it, where the texts said that it checks every row of
+	their table.  The manual says what the AVX-512 path does to the
+	direction with and without GAOL_PRESERVE_ROUNDING, where it said in
+	the default build, which does not take the path.
 	* manual/v5/chapters/03_using.tex: gaol.pc and -mno-daz-ftz, which GCC
 	has for x86 alone.  The PDF of the manual is rebuilt, with the texts
 	of #408, #413, #423 to #426, #430, #432, #434 to #436 and #438.

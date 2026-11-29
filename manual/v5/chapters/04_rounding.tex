@@ -210,7 +210,7 @@ initializer of a static variable, is still rounded to nearest.
 Table~\ref{tab:upward-effects} gives what the program computes, with GCC~9.4
 or Clang~18 and the GNU C library~2.31 on x86-64;
 \file{examples/13\_rounding\_environment.cpp} of the sources computes each row
-and checks it.
+and checks it, but for \code{printf("\%.2f")} and the stream, which it reports.
 
 \begin{table}[htbp]\centering
 \renewcommand{\arraystretch}{1.1}\footnotesize\setlength{\tabcolsep}{3pt}
@@ -483,12 +483,12 @@ computed by the rounding direction the instructions carry. So are, with the fuse
 whose two corners are within the range of the exact products of their kernel;
 the exponents 0, 1 and $-1$, and the powers beyond the range, which a corner
 near 0 or a large exponent makes, take the path of the direction. These
-operations set no rounding direction: the program keeps its own, in the
-default build as with \option{GAOL\_PRESERVE\_ROUNDING}, and the other
-operations (\code{\%}, the elementary functions, the reading of a number, the
-integer powers beyond the range) set it upward, and leave it so in the default
-build, or set back the direction of the program with
-\option{GAOL\_PRESERVE\_ROUNDING}, as they always do.
+operations set no rounding direction: the program keeps its own, with or
+without \option{GAOL\_PRESERVE\_ROUNDING}, and the other operations
+(\code{\%}, the elementary functions, the reading of a number, the integer
+powers beyond the range) set it upward, and leave it so, or set back the
+direction of the program with \option{GAOL\_PRESERVE\_ROUNDING}, as they
+always do.
 
 \medskip
 \paragraph{The flags and the flush modes.} The instructions of the path raise no
