@@ -177,7 +177,7 @@ jobs:
         timeout-minutes: 60
         with:
           desc: 'Autotools, Ubuntu 24.04 x86_64, rounding direction preserved'
-          configure: '--enable-preserve-rounding'
+          configure: '--enable-preserve-rounding --with-examples'
       - id: c2
         name: 'Meson, Ubuntu 24.04 x86_64, rounding direction preserved'
         if: ${{ !cancelled() }}
@@ -185,7 +185,7 @@ jobs:
         timeout-minutes: 60
         with:
           desc: 'Meson, Ubuntu 24.04 x86_64, rounding direction preserved'
-          options: '-Denable-preserve-rounding=true'
+          options: '-Denable-preserve-rounding=true -Dwith-examples=true'
       - id: c3
         name: 'Autotools, Ubuntu 24.04 x86_64, without exceptions'
         if: ${{ !cancelled() }}
