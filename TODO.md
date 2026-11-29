@@ -1,7 +1,10 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `82c3434` de `dev` (la fusion de #442
-le 29 novembre à 19 h 44 UTC : la synthèse de VE), et avant au commit `287dd9a`
+Ce qui reste à faire sur GAOL v5 au commit `4265451` de `dev` (la fusion de #443
+le 29 novembre à 22 h 12 UTC, VF.11, après celles de #441 à 21 h 52, `a3ff027`,
+VF.12, et de #440 à 21 h 46, `e70c467`, VF.10), et avant au commit `82c3434` (la
+fusion de #442 le 29 novembre à 19 h 44 UTC : la synthèse de VE), et avant au
+commit `287dd9a`
 (la fusion de #439 le 29 novembre à 18 h 25 UTC, après celle de #438 à 18 h 25
 aussi, `360ec47` : les suites de la tâche VE), et avant au commit `eb74b32` (la
 fusion de #433
@@ -133,10 +136,9 @@ tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #290 et #289), il reste les tâches VF et VH à VL (« Les tâches restantes »,
 plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX, PY, PZ et VA à
 VE sont faites, PK et PM sont closes sans code, VG est close : voir
-`TODO_DONE.md`). Au 29 novembre, #440 (VF.10), #441 (VF.12) et #443 (VF.11)
-sont ouvertes, d'une autre session ; chaque session fait les registres de ses
-pull requests (*décidé le 26 novembre*, `TODO_DONE.md` 3.65). Ce fichier et
-l'issue #179 ont le même contenu.
+`TODO_DONE.md`). Au 29 novembre, aucune pull request n'est ouverte ; chaque
+session fait les registres de ses pull requests (*décidé le 26 novembre*,
+`TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
 à jour), ce qui est reporté dans `TODO_AFTER.md` (issue #178). Les anciennes
 issues #49 et #142 sont fermées, et `TODO_mistral.md` est supprimé, comme
@@ -384,19 +386,23 @@ corrections de la relecture complète par #399, puis l'étiquette `v5.0.0` :
 #402 : `TODO_DONE.md` 3.62) laisse la tâche VJ. Restent, pour `dev`, les tâches
 VF, VH et VI de la relecture (VA est faite par #412 et #413 : `TODO_DONE.md`
 3.65 ; VB par #408 à #411 : 3.67 ; VC par #416 à #421 : 3.68 ; VD par #423 à
-#430 : 3.70 ; VE par #431 à #433 : 3.71 ; VG est close : 3.66), la tâche VJ, et
-les tâches VK et VL, ajoutées le 26 novembre à la demande du mainteneur (deux
-estimations faites en lisant le code), que le mainteneur donne une à une : ne
-commence rien sans lui. La synthèse de VA, de VB et de VC est faite par #422
-(*décidé le 28 novembre*, `TODO_DONE.md` 3.69), celle de VD par #437 (*décidé le
-29 novembre*, 3.70) et celle de VE, seule, par #442 (*décidé le 29 novembre*,
-3.71). La version qui portera VA.2, un changement du texte écrit (5.0.x ou
-5.1.0), se décide à la version (*décidé le 26 novembre*, 3.65), et l'intitulé «
-After GAOL 5.0.2 » de l'entrée du `ChangeLog` est à remplacer à ce moment-là.
+#430 : 3.70 ; VE par #431 à #433 : 3.71 ; VF.10 à VF.12 par #440, #443 et #441 :
+3.72 ; VG est close : 3.66), la tâche VJ, et les tâches VK et VL, ajoutées le 26
+novembre à la demande du mainteneur (deux estimations faites en lisant le code),
+que le mainteneur donne une à une : ne commence rien sans lui. La synthèse de
+VA, de VB et de VC est faite par #422 (*décidé le 28 novembre*, `TODO_DONE.md`
+3.69), celle de VD par #437 (*décidé le 29 novembre*, 3.70) et celle de VE,
+seule, par #442 (*décidé le 29 novembre*, 3.71) ; celle de VF.10 à VF.12 est à
+faire : les lignes du `ChangeLog` de #440 et de #443, rien dans
+`doc/differences.md`, et le PDF du manuel (les chapitres 2 et 14, changés par
+#440, #441 et #443). La version qui portera VA.2, un changement du texte écrit
+(5.0.x ou 5.1.0), se décide à la version (*décidé le 26 novembre*, 3.65), et
+l'intitulé « After GAOL 5.0.2 » de l'entrée du `ChangeLog` est à remplacer à ce
+moment-là.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
-| VF | Les restes des corrections de la relecture | VF.1 à VF.14 | S |
+| VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.13 à VF.15 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 | M |
 | VI | Ce que la relecture n'a pas lu | VI.1 à VI.3 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.2 à VJ.9 | à décider |
@@ -478,26 +484,10 @@ novembre (`e6b58d1`).
    fichier par motif. Ces fichiers sont peu probables ; `doc/building.md` et le
    commentaire de `CMakeLists.txt` disent « ce que git ignore ». Élargir les
    expressions, ou corriger ces deux phrases.
-10. **La clé du cache de `performance.yml` porte le nom du job, pas ses
-    options** (à décider ; question ouverte de #425, antérieure à elle) : le
-    commentaire de `.github/scripts/performance-ab.sh` dit le cache « keyed by
-    the commit built and the options », et la clé n'a ni `opts`, ni `toolset`,
-    ni `arch`. Une pull request qui changerait les options d'un job sans changer
-    son nom relirait une base construite avec les anciennes. Mettre les options
-    dans la clé, ou corriger le commentaire.
-11. **`numbers` sous couverture est trois fois plus lent sur certains runners**
-    (à décider ; question ouverte de #434) : 66 à 86 s dans 10 runs de
-    `linux.yml` créés du 27 au 29 novembre, 145 s dans 1, 244 à 257 s dans 13,
-    plus de 300 s dans 1, sur le même test. Les runs lents sont dans les régions
-    AWS, les rapides dans Azure, sauf celui de plus de 300 s, dans Azure aussi.
-    La cause n'est pas cherchée : #434 donne 600 s. Chercher, ou laisser.
-12. **L'audit des trois builds est dit tourner « on each kind of machine »** (à
-    décider ; remarqué par le relecteur de #437, antérieur à VD) :
-    `doc/three-builds.md`, ligne 180, `doc/continuous-integration.md`, ligne
-    595, et l'en-tête de `.github/workflows/build-systems.yml`, lignes 8 et 9.
-    Visual Studio, qui n'a pas autotools, n'est pas audité ; #430 a remplacé la
-    même tournure par la liste des machines à un autre endroit. Y mettre la
-    liste, ou laisser.
+
+VF.10, VF.11 et VF.12 sont faits, par #440, #443 et #441 (`TODO_DONE.md` 3.72) ;
+les numéros des autres ne changent pas.
+
 13. **Deux étapes « The examples » passent sans aucun exemple** (à décider ;
     remarqué par le relecteur de #438, antérieur à VE) : celles de
     `buildsystems-autotools` (`make -C examples check`) et de
@@ -524,6 +514,13 @@ novembre (`e6b58d1`).
     2^31), et l'arrondi de K n'est que de quelques 2^-52 relatifs. Calculer K
     avec l'arrondi dans l'instruction (proposé, dans une branche à part, les
     textes devenant vrais), ou corriger les trois textes et le commentaire.
+15. **Les délais relevés de `numbers`** (à décider ; question ouverte de #443) :
+    600 s sous couverture (#434), 400 s avec les sanitizers de `linux.yml`, 600
+    et 900 s dans deux jobs de `macos.yml` avec les sanitizers. Depuis #443,
+    `numbers` a pris 16 à 86 s sous couverture (12 runners) et 29 à 91 s dans
+    les huit configurations avec les sanitizers (un run de chacune). Revenir aux
+    300 s par défaut pour la couverture et pour Linux, et attendre quelques runs
+    pour macOS (proposé), ou laisser.
 
 ## VH. Les 29 constats vus et non rapportés [M]
 

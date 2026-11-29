@@ -14,8 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 29 novembre 2026, au commit `82c3434` de `dev` (la fusion
-de #442, la synthèse de VE), après `287dd9a` (la fusion de #439, après celle de
+Dernière mise à jour : 29 novembre 2026, au commit `4265451` de `dev` (la fusion
+de #443, après celles de #441 et de #440 : VF.10 à VF.12), après `82c3434` (la
+fusion de #442, la synthèse de VE), `287dd9a` (la fusion de #439, après celle de
 #438 : les suites de la tâche VE), `eb74b32` (la
 fusion de #433, après celles de #431 et de #432 : la tâche VE), `b820c6e` (la
 fusion de #437, la synthèse de VD), `a290939` (la fusion de #434, hors des
@@ -403,14 +404,19 @@ un est refusée, quel que soit son gain.
   `tests/CMakeLists.txt`, `tests/Makefile.am` (et `Makefile.in`),
   `tests/meson.build`. `doc/tests.md` décrit ce que vérifie chaque programme :
   mets-le à jour.
-- `numbers` est le test le plus long. Son délai est de 300 s
+- `numbers` est l'un des tests les plus longs. Son délai est de 300 s
   (`GAOL_NUMBERS_TIMEOUT`), 400 s dans les jobs avec sanitizers de `linux.yml`
-  (109 à 287 s, et plus de 300 s une fois), 600 s dans la configuration
-  « Coverage » de `linux.yml` (66 à 257 s, et parfois plus de 300 s ; #434) et
-  dans le job macOS 26 arm64 LLVM Clang avec les sanitizers, et 900 s dans le
-  job macOS 15 x86_64 GCC avec les sanitizers (#312) ; avec autotools,
-  `make check` donne 300 s à chaque test (`timeout`,
-  `make check GAOL_TEST_TIMEOUT=900` pour plus ; #343).
+  (109 à 287 s, et plus de 300 s une fois, avant #443), 600 s dans la
+  configuration « Coverage » de `linux.yml` (66 à 257 s, et parfois plus de 300
+  s, avant #443 ; #434) et dans le job macOS 26 arm64 LLVM Clang avec les
+  sanitizers, et 900 s dans le job macOS 15 x86_64 GCC avec les sanitizers
+  (#312) ; avec autotools, `make check` donne 300 s à chaque test (`timeout`,
+  `make check GAOL_TEST_TIMEOUT=900` pour plus ; #343). Depuis #443 (les
+  produits des nombres exacts des tests par pointeurs), il prend 16 à 86 s sous
+  couverture et 29 à 91 s avec les sanitizers ; les délais n'ont pas changé
+  (`TODO.md` VF.15). Sous couverture, les tests paient des compteurs
+  verrouillés : un test lent là l'est par ses propres boucles autant que par
+  GAOL, et selon le processeur du runner.
 
 ## 6. Valider en local
 
@@ -1218,15 +1224,16 @@ git ls-remote --heads origin
   VE ; 2.3, 3.71 et 7.79) de 15 h 31 à 15 h 33 UTC (`eb74b32`), après #435 et
   #436 (leurs suites) à 13 h 03 et à 13 h 50 UTC, et avant #438 et #439 (de
   même ; 7.80) à 18 h 25 UTC (`287dd9a`), puis leur synthèse par #442 à 19 h 44
-  UTC (`82c3434` ; 2.3, 3.71 et 7.81) ; l'audit du 13 octobre a
-  vérifié dans
-  `configure-clean` ce qu'annonçaient alors
+  UTC (`82c3434` ; 2.3, 3.71 et 7.81), et #440, #441 et #443 (VF.10, VF.12 et
+  VF.11 ; 2.3, 3.72 et 7.82) de 21 h 46 à 22 h 12 UTC (`4265451`) ; l'audit du
+  13 octobre a vérifié dans `configure-clean` ce qu'annonçaient alors
   les points A, C à H et J à V.
-- **En cours** : au 29 novembre, #440, #441 et #443 (VF.10, VF.12 et VF.11)
-  sont ouvertes, d'une autre session, qui en fait les registres. #431 à #433 (la
-  tâche VE) et leurs suites, #435, #436, #438 et #439, sont fusionnées, et leur
-  synthèse par #442 (`82c3434`), les registres faits (`TODO_DONE.md` 3.71). #423
-  à #430 (la tâche VD)
+- **En cours** : au 29 novembre, aucune pull request n'est ouverte. #440, #441
+  et #443 (VF.10, VF.12 et VF.11) sont fusionnées, les registres faits
+  (`TODO_DONE.md` 3.72), leur synthèse à faire. #431 à #433 (la tâche VE) et
+  leurs suites, #435, #436, #438 et #439, sont fusionnées, et leur synthèse par
+  #442 (`82c3434`), les registres faits (`TODO_DONE.md` 3.71). #423 à #430 (la
+  tâche VD)
   et #434 sont fusionnées, et leur synthèse par #437 (`b820c6e`), les registres
   faits (`TODO_DONE.md` 3.70). #412 et #413 (la tâche VA), #408 à #411 (la tâche
   VB), #416 à #421 (la
@@ -1365,9 +1372,9 @@ git ls-remote --heads origin
   L'issue #177 (`TODO_DONE.md`) n'est plus mise à jour (*décidé le 28 octobre*)
   : GitHub borne le corps d'une issue à 262 144 octets et le texte joint en fait
   plus de 270 000 (voir `TODO_DONE.md` 7.8).
-- **À faire** : les tâches VF et VH à VL de `TODO.md`, que le mainteneur
-  donne une à une. Les constats de la relecture du 13 novembre sont faits (PU à
-  PZ), PH est
+- **À faire** : la synthèse de VF.10 à VF.12, puis les tâches VF et VH à VL de
+  `TODO.md`, que le mainteneur donne une à une. Les constats de la relecture du
+  13 novembre sont faits (PU à PZ), PH est
   faite par #382 (les textes de GAOL que les signalements rendent faux ; les
   signalements eux-mêmes sont dans leurs issues et `TODO_AFTER.md` 2.6, avec
   l'accord du mainteneur), et la version (PJ) est publiée : la fusion de `dev`

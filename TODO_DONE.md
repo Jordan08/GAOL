@@ -1,9 +1,10 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 29 novembre
-2026 (le commit `82c3434` de `dev`, la fusion de #442, la synthèse de VE ;
-avant, `287dd9a`, la fusion de #439, après celle de #438 : les
-suites de la tâche VE ; avant, `eb74b32`, la fusion de #433, après celles de
+2026 (le commit `4265451` de `dev`, la fusion de #443, après celles de #441 et
+de #440 : VF.10 à VF.12 ; avant, `82c3434`, la fusion de #442, la synthèse de
+VE ; avant, `287dd9a`, la fusion de #439, après celle de #438 : les suites de la
+tâche VE ; avant, `eb74b32`, la fusion de #433, après celles de
 #431 et de #432 : la tâche VE ; avant, `b820c6e`, la fusion de #437, la synthèse
 de VD ; avant, `a290939`, la fusion de #434, hors des points, après celles de
 #423 à #430 : la tâche VD ; avant, `06216ba`, la fusion de #422, la synthèse de
@@ -79,6 +80,12 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 29 novembre 2026
 
+- **VF.10, VF.11 et VF.12 sont faits** (3.72) : #440 (VF.10 : les options de la
+  base dans la clé du cache de `performance.yml`), #441 (VF.12 : la liste des
+  machines que l'audit des trois builds contrôle) et #443 (VF.11 : la cause de
+  la lenteur de `numbers` sous couverture, et ses produits par pointeurs),
+  fusionnées par le mainteneur le 29 novembre de 21 h 46 à 22 h 12 UTC
+  (`e70c467`, `a3ff027` et `4265451`). Leur synthèse est à faire.
 - **La tâche VE est faite** (3.71) : #431 (VE.1 : l'exemple 13 dit juste la
   direction d'arrondi avec le chemin AVX-512), #432 (VE.2 : les facteurs des
   exemples 03 et 12 prouvés par intervalles) et #433 (VE.3 : l'exemple 16
@@ -161,8 +168,11 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `c38417e`, y entre, 2 338 commits et 980 fichiers ; l'arbre de `master` est
   celui de `dev`).
 - **`dev`**, la base du développement depuis le 13 novembre (3.38), est au
-  commit `82c3434` (la fusion de #442 le 29 novembre à 19 h 44 UTC, la synthèse
-  de VE), après les registres `23883a4`, `287dd9a` (la fusion de #439 à 18 h 25
+  commit `4265451` (la fusion de #443 le 29 novembre à 22 h 12 UTC, VF.11),
+  après celles de #441 à 21 h 52 (`a3ff027`, VF.12) et de #440 à 21 h 46
+  (`e70c467`, VF.10 ; 3.72), les registres `7e98280`, `82c3434` (la fusion de
+  #442 à 19 h 44 UTC, la synthèse de VE), les registres `23883a4`, `287dd9a` (la
+  fusion de #439 à 18 h 25
   UTC) et celle de #438 (`360ec47`, 18 h 25 aussi ; les suites de VE, 3.71), les
   registres
   `5368c45` et `eb74b32` (la fusion de #433 à 15 h 33 UTC, VE.3), après
@@ -298,9 +308,9 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `configure-clean`, le 17 pour `dev` : 3.50 ; `MATH-CORE` est supprimée :
   3.32). Au 29 novembre, #423 à #430 (VD, 2.3 et 3.70), #434 (hors des points),
   #437 (la synthèse de VD), #431 à #433 (VE, 2.3 et 3.71), #435, #436, #438 et
-  #439 (les suites de VE) et #442 (la synthèse de VE) sont fusionnées ; #440,
-  #441 et #443 (VF.10, VF.12 et VF.11, d'une autre session) sont ouvertes. Au
-  28,
+  #439 (les suites de VE), #442 (la synthèse de VE) et #440, #441 et #443
+  (VF.10, VF.12 et VF.11, 2.3 et 3.72) sont fusionnées : aucune n'est ouverte.
+  Au 28,
   #414 et #415 (VG et l'index du manuel, 2.3 et 3.66), #408 à #411 (VB, 2.3 et
   3.67), #416 à #421 (VC, 2.3 et 3.68) et #422 (la synthèse, 2.3 et 3.69)
   étaient fusionnées, comme, le 27 novembre, #412 et #413 (VA, 2.3 et 3.65) :
@@ -461,9 +471,9 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   20 novembre : #412 et #413 (2.3, 3.65 et 4) ; VB, le build CMake : #408 à
   #411 (2.3, 3.67 et 4) ; VC, les tests qui protégeaient moins que ce qu'ils
   disaient : #416 à #421 (2.3, 3.68 et 4) ; VD, la CI : #423 à #430 (2.3, 3.70
-  et 4) ; VE, les exemples : #431 à #433 (2.3, 3.71 et 4) ; VG, close le 28
-  novembre, #414 (3.66). Restent les signalements de PH
-  (dans leurs issues et
+  et 4) ; VE, les exemples : #431 à #433 (2.3, 3.71 et 4) ; VF.10 à VF.12 :
+  #440, #443 et #441 (2.3, 3.72 et 4) ; VG, close le 28 novembre, #414 (3.66).
+  Restent les signalements de PH (dans leurs issues et
   `TODO_AFTER.md` 2.6, 3.48 et 3.49 ; ses textes de GAOL sont faits par #382),
   le ménage de la fin (`TODO_AFTER.md` 1.6 ; 1.7, l'annonce à Frédéric Goualard,
   et 1.8, la licence des cas d'IBEX et de Codac, sont retirés par le mainteneur
@@ -5642,9 +5652,9 @@ tournait au moment des registres.
   remarques sur le `ChangeLog` sont prises dans le dernier commit, non relu.
   `check_branch` ne signale que le `ChangeLog` et le PDF, attendu pour une
   synthèse. Laissé : `TODO.md` VF.12. Fusionnée par le mainteneur le 29 novembre
-  à 15 h 28 UTC (`b820c6e`, tête `ff2d307`), la CI de sa tête non finie au
-  moment des registres : Linux, conteneurs, Windows et le manuel au vert, 16 des
-  17 jobs des builds autotools et meson et 3 des 8 de macOS aussi, aucun échec.
+  à 15 h 28 UTC (`b820c6e`, tête `ff2d307`), la CI de sa tête, non finie au
+  moment des registres, au vert depuis (six workflows, 63 contrôles, les
+  sanitizers de macOS compris).
 
 - #431 (VE.1, R94 ; `todo-ve1-example13-direction`, vers `dev`, 3.71) : avec le
   chemin AVX-512, l'exemple 13 imprimait des phrases fausses sur la direction («
@@ -5761,6 +5771,56 @@ tournait au moment des registres.
   à 19 h 44 UTC (`82c3434`, tête `f4162c4`), la CI de sa tête non finie au
   moment des registres : 17 contrôles sur 63 réussis, dont le manuel, aucun
   échec.
+
+- #440 (VF.10 ; `todo-vf10-performance-cache-key`, vers `dev`, 3.72) : la clé du
+  cache de la base, dans `performance.yml`, prend 16 chiffres de l'empreinte
+  (`hashFiles()`) de `performance.yml` et de `performance-ab.sh`, qui
+  contiennent toutes les options ; elle avait le nom du job. Écarté : la ligne
+  de la matrice seule, qui laisse de côté l'environnement du job et le script.
+  L'étape s'arrête si l'un des deux fichiers manque. Sur un runner (branche
+  jetable `experiment-vf10`, run 46297586372, Ubuntu 24.04 arm64), avec des
+  options changées sous le même nom, la clé de `dev` relit la base sans l'option
+  et la nouvelle la reconstruit ; quand rien ne change, la base est relue, ce
+  que #425 n'avait pas vu. Dans la CI, l'empreinte est dans la clé des 20 jobs
+  qui ont un cache, et un second passage de « Visual Studio 2026 arm64 » a relu
+  la base du premier. `doc/continuous-integration.md`, le manuel. Fusionnée par
+  le mainteneur le 29 novembre à 21 h 46 UTC (`e70c467`, tête `1e32948`), la CI
+  de sa tête au vert (sept workflows, 85 contrôles).
+
+- #441 (VF.12 ; `todo-vf12-audit-machines`, vers `dev`, 3.72) : « on each kind
+  of machine » devient la liste des machines que l'audit des trois builds
+  contrôle (Ubuntu x86_64 et arm64 avec GCC et Clang, Debian i386 et armhf,
+  macOS arm64 et x86_64, MSYS2 UCRT64 et MINGW32, Cygwin : 11 configurations)
+  dans `doc/three-builds.md` et l'en-tête de `build-systems.yml`, ou un renvoi à
+  elle (`doc/building.md`, `.github/audit/README.md`, le manuel), et « on 64-bit
+  ARM too » là où la phrase parle de l'ARM 64 bits. Deux listes du chapitre 2 du
+  manuel n'avaient pas Cygwin, que #430 a ajouté ; le relecteur a trouvé la
+  seconde. Fusionnée par le mainteneur le 29 novembre à 21 h 52 UTC (`a3ff027`,
+  tête `d203a63`), la CI de sa tête au vert (six workflows, 63 contrôles).
+
+- #443 (VF.11 ; `todo-vf11-numbers-products`, vers `dev`, 3.72) : pourquoi
+  `numbers` est plus lent sous couverture sur certains runners. 81 % de son
+  temps est dans le produit des grands entiers des tests (`Natural`,
+  `tests/gaol_tests.h`), à `-O0`, compté par des instructions verrouillées
+  (`-fprofile-update=atomic`), dont le coût dépend du processeur (2,0 à 2,4 ns
+  sur les EPYC 7763 et 9V74, 4,4 à 6,1 ns sur l'EPYC 9V45 et les Xeon), et
+  quatre tests tournent à la fois sur deux cœurs (1,8 à 2,3 fois le temps d'un
+  seul sur les Xeon, 1,1 à 1,2 sur les EPYC) : l'écart est celui des
+  processeurs, non d'AWS et d'Azure. Le produit lit ses chiffres par pointeurs
+  (`resize()` au lieu d'`assign()`), et `decimal()` (`tests/numbers.cpp`) fait
+  les puissances de 5 par 13. Sur 12 runners (branche jetable `experiment-vf11`,
+  run 46298491780), `numbers` passe de 66 à 321 s à 16 à 86 s dans un `ctest` de
+  quatre tests à la fois ; dans la CI, de 115 à 275 s à 29 à 91 s avec les
+  sanitizers (un run des huit configurations, comparé à #440). Les mêmes
+  contrôles (177 930 en Debug, 433 432 en Release avec GCC 12.2 pour aarch64),
+  les mêmes lignes couvertes (13 278 sur 14 903), 400 000 produits tirés au
+  hasard sans différence, et des mutants tous vus. Aucun délai ne change.
+  Laissé : `TODO.md` VF.15 ; les autres tests restent lents sous couverture sur
+  les Xeon (`arithmetic` 177 à 212 s, sans délai avec CMake).
+  `doc/continuous-integration.md`, le manuel. Fusionnée par le mainteneur le 29
+  novembre à 22 h 12 UTC (`4265451`, tête `bc4ed7e`), la CI de sa tête au vert
+  (six workflows, 63 contrôles, un job MinGW-w64 relancé : Chocolatey répondait
+  504).
 
 ### 2.4 Fermées sans fusion
 
@@ -10139,7 +10199,8 @@ jetables, supprimées, `experiment-vd` (run 46195629360) et `experiment-vd3` (ru
 - **À décider** : la clé du cache qui porte le nom du job et non ses options
   (`TODO.md` VF.10, la question ouverte de #425) et la lenteur de `numbers` sous
   couverture sur certains runners (VF.11, celle de #434), et l'audit des trois
-  builds dit tourner sur chaque sorte de machine (VF.12, celle de #437).
+  builds dit tourner sur chaque sorte de machine (VF.12, celle de #437) ; faits
+  par #440, #443 et #441 (3.72).
 
 ### 3.71 Les 28 et 29 novembre : la tâche VE (#431 à #433, et leurs suites)
 
@@ -10180,6 +10241,30 @@ Les questions ouvertes de ces pull requests et leurs suites sont #435, #436,
   pas l'équivalent de `--no-tests=error` (préexistant, remarqué par le relecteur
   de #438 : `TODO.md` VF.13) ; les largeurs et les nombres mesurés que les
   exemples impriment sont des mesures, non vérifiées au chiffre près (#432).
+
+### 3.72 Le 29 novembre : VF.10, VF.11 et VF.12 (#440, #443 et #441)
+
+Le mainteneur demande « traite VF.10, VF.11 et VF.12 » : une pull request par
+point, faites dans un clone du scratchpad. Un relecteur indépendant (un
+sous-agent) a relu les branches de #440 et de #441, un autre celle de #443 ; les
+corrections faites ensuite ne sont pas relues.
+
+- **Choisi**, les trois points laissant le choix, et dit dans chaque pull
+  request :
+  - VF.10 : les options dans la clé, plutôt que le commentaire corrigé ;
+  - VF.11 : chercher, plutôt que laisser ; écarté : ne pas instrumenter les
+    tests (`-fprofile-exclude-files`), qui change les trois builds et peut
+    retirer du rapport les fonctions `always_inline` des en-têtes, et
+    `-fprofile-update=single`, qui compte mal les threads ;
+  - VF.12 : la liste, plutôt que laisser.
+- **Trouvé** : la durée de `numbers` sous couverture suit le coût d'un
+  `lock incq` du processeur du runner et, sur les Xeon, les quatre tests lancés
+  à la fois ; AWS n'a donné que des Xeon 6975P-C, Azure trois EPYC et trois
+  Xeon. Les durées de #434 s'en déduisent (145 s, l'EPYC 9V45 ; plus de 300 s,
+  sans doute le Xeon 8573C), les anciens journaux ne donnant pas le processeur.
+- **Fait** : #440, #441 et #443, fusionnées le 29 novembre (2.3).
+- **À décider** : les délais relevés de `numbers` (`TODO.md` VF.15). **À
+  faire** : la synthèse, le `ChangeLog` de #440 et de #443 et le PDF du manuel.
 
 ## 4. Les points faits, par lettre
 
@@ -10431,6 +10516,13 @@ dite ici ou dans la section 5.
   #436, #438 et #439, sont fusionnées le même jour ; décidé pendant le travail :
   voir 3.71. Ce qu'elles laissent au `ChangeLog`, à `doc/differences.md` et au
   PDF du manuel est repris par #442.
+- [x] **VF.10, VF.11 et VF.12** (trois restes des corrections de la relecture ;
+  les autres points de VF sont dans `TODO.md`) : une pull request par point,
+  fusionnées le 29 novembre : VF.10 (la clé du cache de `performance.yml`) par
+  #440, VF.11 (`numbers` sous couverture) par #443 et VF.12 (les machines de
+  l'audit des trois builds) par #441 ; voir 3.72. Ce qu'elles laissent au
+  `ChangeLog` et au PDF du manuel est pour leur synthèse (`TODO.md`, « Les
+  tâches restantes »).
 
 ### Trouvé par la relecture de `configure-clean` du 14 octobre (62dad3a) : ce qui est fait
 
@@ -13210,6 +13302,18 @@ leurs registres n'étaient pas faits :
   workflows). Celles de la tête de #442 et de `82c3434` tournaient au moment des
   registres.
 
+### 7.82 Le 29 novembre (VF.10, VF.11 et VF.12 : les registres)
+
+- Directement sur `dev`, après la fusion de #443 (`4265451`), depuis un clone du
+  scratchpad : `TODO.md` (l'en-tête, les tâches restantes, VF.10 à VF.12
+  retirés, VF.15), ce fichier (l'en-tête, 1, 2.3, dont la CI de #437, 3.70,
+  3.72, 4, 7.82 et 8.1), `process.md` (l'en-tête, §5 et §12) et l'issue #179 ;
+  `TODO_AFTER.md` ne change pas. VF.13 et VF.14 gardent leur numéro.
+- La CI de `4265451`, le premier commit à réunir les trois, tournait au moment
+  des registres. Celles de `e70c467` et de `a3ff027` sont annulées en partie par
+  les fusions qui suivent, sans échec.
+- Pas fait : la pull request de synthèse de VF.10 à VF.12.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -13566,6 +13670,13 @@ leurs registres n'étaient pas faits :
   branch -d`, leurs pointes étant dans `dev`) ; de même celles de #438
   (`todo-ve-ci-examples-preserve`) et de #439 (`todo-ve-avx512-powers-range`),
   et celle de #442 (`synthese-ve`).
+
+- [x] Celles de #440 (`todo-vf10-performance-cache-key`), de #441
+  (`todo-vf12-audit-machines`) et de #443 (`todo-vf11-numbers-products`), sur
+  GitHub (supprimées à la fusion le 29 novembre) et dans le clone du scratchpad
+  (`git branch -d`, leurs pointes étant dans `dev`) ; GAOL_V8 est sur la
+  première, laissée au mainteneur. Les branches jetables `experiment-vf10` et
+  `experiment-vf11` sont supprimées aussi.
 
 ### 8.2 Les branches inachevées
 
