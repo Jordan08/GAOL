@@ -152,9 +152,9 @@ fi
 ## in a prefix of its own: the benchmark has a column for it. The AVX-512 path is
 ## the configuration's to take, which it does with GAOL_PRESERVE_ROUNDING where the
 ## compiler takes the AVX-512 instructions and the machine building runs them:
-## +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 then
-## take them, the rounding direction being in the instruction (the library then
-## needs a processor with them)
+## +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 within
+## the range of their kernel then take them, the rounding direction being in the
+## instruction (the library then needs a processor with them)
 if [ -f "$GAOL_PRESERVE_PREFIX/include/gaol/gaol.h" ] && [ -z "${FORCE_GAOL:-}" ]; then
   echo "== GAOL, rounding direction preserved: already in $GAOL_PRESERVE_PREFIX (FORCE_GAOL=1 to rebuild)"
 else

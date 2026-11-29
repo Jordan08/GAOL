@@ -501,8 +501,9 @@ namespace gaol_core {
 
 #if (defined(__x86_64__) || defined(_M_X64)) && GAOL_USING_SSE2_INSTRUCTIONS && GAOL_AVX512_ARITHMETIC
   // GAOL_AVX512_ARITHMETIC, decided when GAOL is configured: +, -, *, /, sqr,
-  // sqrt and, with FMA, the integer powers beyond 1 and -1 take the AVX-512
-  // path of gaol/core/gaol_interval_avx512_impl.h, which sets no rounding direction,
+  // sqrt and, with FMA, the integer powers beyond 1 and -1 within the range of
+  // their kernel (pown_checked()) take the AVX-512 path of
+  // gaol/core/gaol_interval_avx512_impl.h, which sets no rounding direction,
   // and clears the flush-to-zero modes as the other operations do
   // (flush_guard there; GAOL v5). Its intrinsics, <immintrin.h>, are included
   // at the top of this file
