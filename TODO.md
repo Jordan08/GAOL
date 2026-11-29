@@ -1,8 +1,10 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `287dd9a` de `dev` (la fusion de #439
-le 29 novembre à 18 h 25 UTC, après celle de #438 à 18 h 25 aussi, `360ec47` :
-les suites de la tâche VE), et avant au commit `eb74b32` (la fusion de #433
+Ce qui reste à faire sur GAOL v5 au commit `82c3434` de `dev` (la fusion de #442
+le 29 novembre à 19 h 44 UTC : la synthèse de VE), et avant au commit `287dd9a`
+(la fusion de #439 le 29 novembre à 18 h 25 UTC, après celle de #438 à 18 h 25
+aussi, `360ec47` : les suites de la tâche VE), et avant au commit `eb74b32` (la
+fusion de #433
 le 29 novembre à 15 h 33 UTC, VE.3, après celles de #432 à 15 h 32, `011d757`,
 VE.2, et de #431 à 15 h 31, `d2483fd`, VE.1 : la tâche VE est faite), et avant
 au commit `b820c6e` (la fusion de #437 le 29 novembre à 15 h 28 UTC : la
@@ -131,9 +133,10 @@ tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #290 et #289), il reste les tâches VF et VH à VL (« Les tâches restantes »,
 plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX, PY, PZ et VA à
 VE sont faites, PK et PM sont closes sans code, VG est close : voir
-`TODO_DONE.md`). Au 29 novembre, aucune pull request n'est ouverte ; chaque
-session fait les registres de ses pull requests (*décidé le 26 novembre*,
-`TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
+`TODO_DONE.md`). Au 29 novembre, #440 (VF.10), #441 (VF.12) et #443 (VF.11)
+sont ouvertes, d'une autre session ; chaque session fait les registres de ses
+pull requests (*décidé le 26 novembre*, `TODO_DONE.md` 3.65). Ce fichier et
+l'issue #179 ont le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
 à jour), ce qui est reporté dans `TODO_AFTER.md` (issue #178). Les anciennes
 issues #49 et #142 sont fermées, et `TODO_mistral.md` est supprimé, comme
@@ -386,20 +389,14 @@ les tâches VK et VL, ajoutées le 26 novembre à la demande du mainteneur (deux
 estimations faites en lisant le code), que le mainteneur donne une à une : ne
 commence rien sans lui. La synthèse de VA, de VB et de VC est faite par #422
 (*décidé le 28 novembre*, `TODO_DONE.md` 3.69), celle de VD par #437 (*décidé le
-29 novembre*, 3.70) ; celle de VE est à faire, seule, après celle de VD (*décidé
-le 29 novembre*, 3.71), par sa session, #438 et #439 étant fusionnées : les
-lignes du `ChangeLog` de #431 à #433, de #435, #436, #438 et #439, deux passages
-de `doc/differences.md` (vers 868, la portée du noyau des puissances du chemin
-AVX-512, et vers 1384, les puissances de l'ensemble vide, « leave it upward »),
-et le PDF du manuel (les textes de #435 et de #436 sont déjà dans celui de
-#437, ceux de #432 et de #438 non). La version qui portera VA.2, un changement
-du texte écrit (5.0.x ou 5.1.0), se décide à la version (*décidé le 26
-novembre*, 3.65), et l'intitulé « After GAOL 5.0.2 » de l'entrée du `ChangeLog`
-est à remplacer à ce moment-là.
+29 novembre*, 3.70) et celle de VE, seule, par #442 (*décidé le 29 novembre*,
+3.71). La version qui portera VA.2, un changement du texte écrit (5.0.x ou
+5.1.0), se décide à la version (*décidé le 26 novembre*, 3.65), et l'intitulé «
+After GAOL 5.0.2 » de l'entrée du `ChangeLog` est à remplacer à ce moment-là.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
-| VF | Les restes des corrections de la relecture | VF.1 à VF.13 | S |
+| VF | Les restes des corrections de la relecture | VF.1 à VF.14 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 | M |
 | VI | Ce que la relecture n'a pas lu | VI.1 à VI.3 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.2 à VJ.9 | à décider |
@@ -512,6 +509,21 @@ novembre (`e6b58d1`).
     les exemples, et les journaux de #438 en comptent 16 sur 16 dans leurs
     quatre configurations. Compter les exemples dans ces deux étapes, ou
     laisser.
+14. **Le chemin AVX-512 lève « inexact » pour une puissance entière négative**
+    (à décider ; question ouverte de #442, antérieur à VE) : avec un GAOL
+    préservé et x = [1.5, 2.5], `pow(x, -2)`, `pow(x, -3)` et `pow(x, -5)`
+    lèvent `FE_INEXACT`, `pow(x, 3)`, `pow(x, 5)` et `pow(x, -8)` aucun drapeau
+    de la norme IEEE 754. `doc/differences.md` (vers 873), `15_migration.tex`
+    (vers 862) et `04_rounding.tex` (vers 1221) disent que le chemin n'en lève
+    aucun. La cause : `pown_bound_inverse()` (`gaol_interval_core.cpp`, 215),
+    appelée par `pown_large_er()`, calcule K en doubles scalaires, dans la
+    direction du programme, où son commentaire (ligne 205) dit « in the upward
+    rounding » ; `pown_bound()`, celle des exposants positifs, est exacte. Les
+    bornes restent justes : l'erreur que K doit couvrir est au plus 0,475 K (les
+    rationnels de `tests/tools/pow/pown_bound.py`, sur plus de 6 000 m de 2 à
+    2^31), et l'arrondi de K n'est que de quelques 2^-52 relatifs. Calculer K
+    avec l'arrondi dans l'instruction (proposé, dans une branche à part, les
+    textes devenant vrais), ou corriger les trois textes et le commentaire.
 
 ## VH. Les 29 constats vus et non rapportés [M]
 
