@@ -45,7 +45,9 @@ runs:
       shell: bash -e {0}
       run: |
         # numbers took 66 to 86 s in 10 runs, 145 in one, 244 to 257 in 13 and
-        # more than 300 in one (27 to 29 November), according to the runner: 600
+        # more than 300 in one (27 to 29 November), according to the runner: 600.
+        # It has taken 16 to 86 s since its products read their digits through
+        # pointers (tests/gaol_tests.h; 12 runners, 29 November)
         cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DWITH_TESTS=ON -DGAOL_COVERAGE=ON -DGAOL_NUMBERS_TIMEOUT=600
     - name: Tests and report
       shell: bash -e {0}

@@ -114,9 +114,14 @@ namespace
     if (i < s.size()) {
       k += std::stol(s.substr(i + 1));
     }
-    // n*10^k = n*2^k*5^k
+    // n*10^k = n*2^k*5^k. 5^13 = 1220703125 is the largest power of 5 that is
+    // one digit of a Natural, and makes one product of thirteen (GAOL v5)
     Natural five_k(1);
-    for (long j = 0; j < (k < 0 ? -k : k); ++j) {
+    long j = (k < 0) ? -k : k;
+    for (; j >= 13; j -= 13) {
+      five_k = five_k*Natural(1220703125u);
+    }
+    for (; j > 0; --j) {
       five_k = five_k*Natural(5);
     }
     Dyadic scaled, power_of_five;

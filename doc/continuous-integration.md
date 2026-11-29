@@ -349,7 +349,16 @@ in the job of macOS 26 arm64 LLVM Clang with the sanitizers, where it took 162
 to 297 s in 28 runs, and once more than 300; and 600 too in the configuration
 of the coverage of `linux.yml`, where it took 66 to 86 s in 10 runs, 145 in one
 and 244 to 257 s in 13, according to the runner, and once more than 300 (GAOL
-v5).
+v5). These are the times from before the products of the exact numbers of the
+tests (`tests/gaol_tests.h`) read their digits through pointers. Under the
+coverage, in a `ctest` of four tests at once, as that of the job, `numbers` now
+takes 16 to 19 s on the AMD EPYC 7763 and 9V74 of the runners (66 to 77 before),
+33 to 38 s on the EPYC 9V45 (138 to 154) and 70 to 86 s on the Intel Xeon (256
+to 321): the counters are incremented by locked instructions
+(`-fprofile-update=atomic`), which take 2.0 to 2.4 ns on the first two and 4.4
+to 6.1 ns on the others, and four copies of `numbers` at once took 1.8 to 2.3
+times as long as one on the Xeon, and 1.1 to 1.2 times on the EPYC (12 runners,
+29 November 2026; GAOL v5).
 
 The manual of GAOL v5 (`manual/v5/manual_gaolv5.tex`) is built with the LaTeX of
 Ubuntu 24.04, by the autotools, the CMake and the meson builds, when `manual/`
