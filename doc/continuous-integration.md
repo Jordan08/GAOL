@@ -312,10 +312,10 @@ that builds the AVX-512 path on the word of `-DGAOL_MACHINE_RUNS_AVX512=1`
 compiles them only. On arm64, the check of the installed headers below compiles
 the header of the NEON intervals, which `gaol/core/gaol_interval_core.h`
 includes, with the warnings of the headers (`-Wold-style-cast`, `-Wundef`) that
-the intrinsics of `<arm_neon.h>` have to stay clear of (GAOL v5). The first seven
-check the headers
-GAOL installs with `.github/scripts/headers.sh` (GAOL v5): each compiles alone
-with `-std=c++11`, the oldest standard GAOL takes, and
+the intrinsics of `<arm_neon.h>` have to stay clear of (GAOL v5). The first seven,
+those of `linux.yml` and of `macos.yml`, check the headers GAOL installs with
+`.github/scripts/headers.sh` (GAOL v5): each compiles alone with `-std=c++11`, the
+oldest standard GAOL takes, and
 `-Wall -Wextra -Wold-style-cast -Wundef -Werror` (they have no cast of C,
 nor any `#if` on a macro that may be undefined), but the
 three that other headers include in the middle of their code, and the macros they define start with `GAOL_` or `gaol_`. The two jobs
