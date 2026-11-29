@@ -1,9 +1,9 @@
 2026-11-29  Jordan Ninin  <jordan.ninin@ensta.fr>
 
 	After GAOL 5.0.2: findings of the review of 19 and 20 November in the
-	code, the CMake build, the tests and the continuous integration, and
-	the index of the manual (pull requests #408 to #413, #415 to #421,
-	#423 to #430 and #434).
+	code, the CMake build, the tests and the continuous integration, the
+	index of the manual, and a time limit of the continuous integration
+	(pull requests #408 to #413, #415 to #421, #423 to #430 and #434).
 
 	* gaol/core/gaol_interval_relational.cpp (root_of_power_near): the
 	step of Newton's method toward c^(1/y) is left out where it would
@@ -105,7 +105,8 @@
 	* coverage/coverage_summary.py: the entries that gcovr 8 writes for a
 	line, one for each function that holds it, count as one line.  Each of
 	them counted: with gcovr 8.8 and GCC 15.2, 7752 lines of gaol/, 95.3 %
-	of them run, for 6731, 97.1 % of them run.  The option --fail-under.
+	of them run, for 6731, 97.1 % of them run.  With --fail-under, the exit
+	status is 1 where the tests run less of the lines than that percentage.
 	.github/scripts/test-coverage-summary.py tests the counts.
 	.github/actions/linux-coverage/action.yml: gcovr 7.2, which the
 	published reports are made with, and --fail-under 80 in place of a
@@ -118,11 +119,11 @@
 	the key had, does not: the base could come from an older compiler than
 	the pull request.  doc/continuous-integration.md, manual/v5/chapters
 	(14_tests_ci) (#425).
-	* .github/workflows/manual.yml: runs too where a change touches
-	CMakeLists.txt, meson.build, meson_options.txt, configure.ac, configure
-	or VERSION.txt, which hold the rules of the target pdf or its version,
-	and not the manual.  doc/continuous-integration.md, manual/v5/chapters
-	(14_tests_ci) (#426).
+	* .github/workflows/manual.yml: runs too where a change that leaves the
+	manual as it is touches CMakeLists.txt, meson.build, meson_options.txt,
+	configure.ac, configure or VERSION.txt, which hold the rules of the
+	target pdf or the version of the manual.
+	doc/continuous-integration.md, manual/v5/chapters (14_tests_ci) (#426).
 	* .github/actions/buildsystems-dist/action.yml: the job Archives of the
 	sources reads VERSION.txt without the byte order mark of UTF-8 and the
 	blanks, as the three builds do.  With a VERSION.txt saved by an editor
@@ -134,10 +135,10 @@
 	* .github/actions/macos-sanitizers/action.yml: LDFLAGS, which asked for
 	the libc++ of Homebrew with the Clang of LLVM and had no effect on the
 	link of the tests, is gone.  These are linked with the libc++ of macOS,
-	as they were, which a step checks.  With the libc++ and the libunwind
-	of Homebrew, ASan reports a stack-buffer-underflow in the test numbers,
-	and the same in a program without GAOL.  doc/continuous-integration.md
-	(#429).
+	as they were, which a step checks on the test numbers.  With the libc++
+	and the libunwind of Homebrew, ASan reports a stack-buffer-underflow in
+	that test, and the same in a program without GAOL.
+	doc/continuous-integration.md (#429).
 	* .github/workflows/build-systems.yml: a job compares the three builds
 	on Cygwin.  There, the job of meson looks for both options of GAOL_FMA,
 	-mfma and -mprefer-vector-width=128, rather than for -mfma alone, and
