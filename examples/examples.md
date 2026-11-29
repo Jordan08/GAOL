@@ -338,11 +338,11 @@ have the true function. The enclosure contains the range
 [3, 1015690.27…], and is 231 times wider than it, for lack of a link between
 the occurrences of x and y (the dependency problem, example 03). The example
 checks f(0, −1) = 3, the enclosure, computed by exact arithmetic (its bounds
-are integers that no operation rounds), the enclosure of the expression of
-the program of the manual, its constants written as doubles, and the ratio of
-the widths. Its `main()` keeps the layout of GAOL 4
-(`endl`, `cout.precision(16)`, the timing loop on one line); the constants
-and the declarations follow the style of the other examples.
+are integers that no operation rounds), the enclosure of the program of the
+manual, written with integers as there, and the ratio of the widths. Its
+`main()` keeps the layout of GAOL 4 (`endl`, `cout.precision(16)`, the timing
+loop); the constants and the declarations follow the style of the other
+examples, but for those of the program of the manual.
 
 ## 2. How intervals are used, and what GAOL v5 gives for it
 
