@@ -164,18 +164,26 @@ jobs:
             echo "::error::the configuration left out the fused multiply-add instructions (${{ matrix.cfg.fma }}): the package would be built without them"
             exit 1
           }
-      # /MD: every configuration of the library that Visual Studio builds in
-      # Release takes the DLL runtime (MultiThreadedDLL), which the programs of
-      # the users link with by default; /MT (MultiThreaded) would refuse them
+      # /MD: every configuration of the two projects whose objects are in
+      # gaol.lib, gaol and gaol_core_math (the C sources of CORE-MATH, an object
+      # library, which Visual Studio compiles with a project of its own), takes
+      # the DLL runtime (MultiThreadedDLL), which the programs of the users link
+      # with by default; /MT (MultiThreaded) would refuse them, and a gaol.lib of
+      # both too (GAOL v5: gaol.vcxproj alone was read). Each of the four
+      # configurations has to name that runtime: another one, a configuration
+      # without any and a project that does not exist fail
       - name: The library is built with /MD
         if: matrix.cfg.generator == 'NSIS'
         run: |
-          grep -o "<RuntimeLibrary>[A-Za-z]*</RuntimeLibrary>" build/gaol.vcxproj | sort | uniq -c
-          grep -q "<RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>" build/gaol.vcxproj
-          if grep -q "<RuntimeLibrary>MultiThreaded</RuntimeLibrary>" build/gaol.vcxproj; then
-            echo "::error::a configuration of the library takes the static runtime, /MT"
-            exit 1
-          fi
+          for project in build/gaol.vcxproj build/gaol_core_math.vcxproj; do
+            runtimes=$(grep -o "<RuntimeLibrary>[A-Za-z]*</RuntimeLibrary>" "$project" | sort | uniq -c || true)
+            echo "$project:"
+            echo "$runtimes"
+            if [ "$(echo "$runtimes" | awk '{ print $1, $2 }')" != "4 <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>" ]; then
+              echo "::error::$project: not the DLL runtime, /MD, in each of the four configurations"
+              exit 1
+            fi
+          done
       - name: Build
         run: cmake --build build --config Release -j 4
       # The version of macOS the library is built for: without a deployment
