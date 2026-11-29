@@ -413,10 +413,11 @@ un est refusée, quel que soit son gain.
   (#312) ; avec autotools, `make check` donne 300 s à chaque test (`timeout`,
   `make check GAOL_TEST_TIMEOUT=900` pour plus ; #343). Depuis #443 (les
   produits des nombres exacts des tests par pointeurs), il prend 16 à 86 s sous
-  couverture et 29 à 91 s avec les sanitizers ; les délais restent (*décidé le
-  29 novembre*, `TODO_DONE.md` 3.72). Sous couverture, les tests paient des
-  compteurs verrouillés : un test lent là l'est par ses propres boucles autant
-  que par GAOL, et selon le processeur du runner.
+  couverture et 27 à 125 s avec les sanitizers (deux runs, le plus long sur
+  macOS 15 x86_64) ; les délais restent (*décidé le 29 novembre*, `TODO_DONE.md`
+  3.72). Sous couverture, les tests paient des compteurs verrouillés : un test
+  lent là l'est par ses propres boucles autant que par GAOL, et selon le
+  processeur du runner.
 
 ## 6. Valider en local
 

@@ -13338,6 +13338,10 @@ leurs registres n'étaient pas faits :
   (VF.15 retiré, la synthèse avec toute la tâche VF), ce fichier (1, 2.3, 3.72,
   4 et 7.83), `process.md` (§5 et §12) et l'issue #179 ; `TODO_AFTER.md` ne
   change pas.
+- La CI de `4265451` est au vert depuis (six workflows, 63 jobs). `numbers` y
+  prend 71 s sous couverture et 27 à 125 s avec les sanitizers : macOS 15 x86_64
+  GCC y passe de 80 à 125 s sans changement de code, hors de la plage de #443
+  (29 à 91 s).
 
 ## 8. Le ménage fait
 
