@@ -1,9 +1,11 @@
 2026-11-29  Jordan Ninin  <jordan.ninin@ensta.fr>
 
 	After GAOL 5.0.2: findings of the review of 19 and 20 November in the
-	code, the CMake build, the tests and the continuous integration, the
-	index of the manual, and a time limit of the continuous integration
-	(pull requests #408 to #413, #415 to #421, #423 to #430 and #434).
+	code, the CMake build, the tests, the examples and the continuous
+	integration, the examples run by the continuous integration, what the
+	texts say of the rounding direction and of the AVX-512 path, the index
+	of the manual, and a time limit of the continuous integration (pull
+	requests #408 to #413, #415 to #421, #423 to #436, #438 and #439).
 
 	* gaol/core/gaol_interval_relational.cpp (root_of_power_near): the
 	step of Newton's method toward c^(1/y) is left out where it would
@@ -148,13 +150,74 @@
 	-mprefer-vector-width=128 is compared for the C sources too.
 	doc/continuous-integration.md, doc/three-builds.md, manual/v5/chapters
 	(14_tests_ci) (#430).
+	* examples/13_rounding_environment.cpp: the direction that the
+	operations of GAOL leave is asked of exp(), and what the example says
+	of it at its start is checked.  It was asked of a division, which sets
+	no direction with the AVX-512 path: there, with
+	GAOL_PRESERVE_ROUNDING, the example said that the other operations
+	leave the direction upward, where they set it back, and doc/using.md
+	did too.  The direction is also read in doubles that the example
+	computes: with the GNU C library on x86-64, std::fegetround() reads
+	that of the x87 unit, which most operations of the SSE2 intervals do
+	not set where GAOL preserves the direction with the fused multiply-add
+	instructions.  doc/using.md, examples/examples.md (#431).
+	* examples/03_dependency_problem.cpp,
+	examples/12_affine_arithmetic.cpp: the factors printed ("4 times too
+	wide") are proved with interval arithmetic: the quotient of the
+	widths, enclosed, is within 1e-6 of the factor, relatively, or 1e-3
+	for Horner's scheme and in example 12.  They were quotients of
+	doubles, which the examples did not check, or bounded on one side
+	only.  examples/examples.md, manual/v5/chapters (14_tests_ci) (#432).
+	* examples/16_Goldstein_Price.cpp: the program of the manual is
+	checked with integers, as the manual writes it, and so with the
+	operators of GAOL for the integers, where its constants were doubles.
+	examples/examples.md (#433).
 	* .github/actions/linux-coverage/action.yml: the test numbers has 600 s
 	in the configuration Coverage, where it takes 66 to more than 300 s
 	according to the runner.  doc/continuous-integration.md, doc/tests.md,
 	manual/v5/chapters (14_tests_ci) (#434).
+	* .github/actions/linux-warnings/action.yml,
+	.github/actions/macos-warnings/action.yml,
+	.github/actions/windows-warnings/action.yml: the configurations that
+	compile the examples with -Werror or /WX run them, but for the one
+	that builds the AVX-512 path on the word of GAOL_MACHINE_RUNS_AVX512.
+	The examples ran on Ubuntu 24.04 x86-64 only, and run on Ubuntu 26.04
+	x86-64 and arm64, on macOS 26 arm64 and with Visual C++ for x64 and
+	x86 too.  doc/continuous-integration.md, manual/v5/chapters
+	(14_tests_ci) (#435).
+	* doc/using.md, doc/differences.md, manual/v5/chapters (03_using,
+	04_rounding, 15_migration): the powers of the empty set whose
+	exponent, of an integer type, is within the ints or the unsigned ints,
+	other than 2, leave the rounding direction upward and the modes that
+	flush the subnormals to zero cleared, or both as the program had them
+	with GAOL_PRESERVE_ROUNDING, where the text said upward with every
+	build; the text on empty + y and sqrt(empty) is corrected in the same
+	way.  tests/rounding_direction.cpp, doc/tests.md: 11 forms of these
+	powers are checked, in each direction and with these modes (#436).
+	* .github/workflows/build-systems.yml, .github/workflows/macos.yml,
+	.github/workflows/windows.yml, .github/actions/macos-cmake/action.yml,
+	.github/actions/windows-visual-studio/action.yml: four configurations
+	with GAOL_PRESERVE_ROUNDING run the examples, which none did:
+	autotools and meson on Ubuntu 24.04 x86-64, macOS 15 arm64, and Visual
+	C++ for x64.  doc/continuous-integration.md, manual/v5/chapters
+	(14_tests_ci) (#438).
+	* CMakeLists.txt, meson.build, meson_options.txt, configure.ac,
+	configure, the three gaol_configuration headers,
+	gaol/core/gaol_interval_core.cpp, doc/building.md,
+	doc/three-builds.md, doc/differences.md, doc/compare/performance.md,
+	doc/compare/code (bench.py, setup.sh), manual/v5/chapters
+	(02_installation, 04_rounding, 15_migration): the comments, the
+	messages and the texts say that the integer powers of the AVX-512 path
+	are those within the range of their kernel (#436, #439).
+	* doc/using.md, manual/v5/chapters/04_rounding.tex: example 13 reports
+	what printf("%.2f") and the stream do while the direction is upward,
+	without checking it, where the texts said that it checks every row of
+	their table.  The manual says what the AVX-512 path does to the
+	direction with and without GAOL_PRESERVE_ROUNDING, where it said in
+	the default build, which does not take the path.
 	* manual/v5/chapters/03_using.tex: gaol.pc and -mno-daz-ftz, which GCC
 	has for x86 alone.  The PDF of the manual is rebuilt, with the texts
-	of #408, #413, #423 to #426, #430 and #434 to #436.
+	of #408, #413, #423 to #426, #430, #432, #434 to #436 and #438.
 
 2026-11-24  Jordan Ninin  <jordan.ninin@ensta.fr>
 

@@ -1252,7 +1252,8 @@ initializer of a static variable, is still rounded to nearest.
 What the program computes, with GCC 9.4 or Clang 18 and the GNU C library 2.31
 on x86-64
 ([examples/13_rounding_environment.cpp](../examples/13_rounding_environment.cpp)
-computes each row and checks it):
+computes each row and checks it, but for `printf("%.2f")` and the stream, which
+it reports):
 
 | The program computes | While GAOL is initialized | After `gaol::cleanup()` |
 |---|---|---|

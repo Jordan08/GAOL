@@ -865,8 +865,8 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   Visual C++ for arm64 (`GAOL_SIMD=OFF`) clear neither.
 - **The AVX-512 path carries the rounding direction in the instruction.**
   `x + y`, `x - y`, `x * y`, `x / y`, `sqrt(x)`, `sqr(x)`, the `+`, `-`, `*`
-  and `/` of an interval and a double, and the integer powers beyond 1 and -1
-  (with the fused multiply-add instructions) are computed with the rounding
+  and `/` of an interval and a double and, with FMA, the integer powers beyond
+  1 and -1 within the range of their kernel are computed with the rounding
   that the AVX-512 instructions carry in themselves, on x86-64 where the
   compiler takes them (never GCC for Windows, which does not align the stack
   for the AVX-512 registers: GCC bug 54412). They set no rounding direction,
@@ -1380,10 +1380,12 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   `pow(x, 2)` in all its forms, which is `sqr(x)`, in the forms with a real
   exponent or an interval exponent (an empty exponent included) and with a
   `long long` beyond the `unsigned` ints, and in `gaol_ieee1788::pow`. The
-  integer powers other than 2, of an `int` or an `unsigned`, check it first and
-  leave it upward. A program does not count on the direction after an operation
-  that computes no bound (see [The rounding
-  direction](using.md#the-rounding-direction)).
+  powers whose exponent, of an integer type, is within the ints or the
+  `unsigned` ints, other than 2, check the direction and the modes first, as the
+  operations that set the direction do, and leave the direction upward and the
+  modes cleared, or both as the program had them with `GAOL_PRESERVE_ROUNDING`.
+  A program does not count on the direction after an operation that computes no
+  bound (see [The rounding direction](using.md#the-rounding-direction)).
 - **`nth_root(I, n)`** is the `rootn` of IEEE 1788-2015 (Table 10.5): for an
   odd `n`, it is defined on the whole real line, the root of a negative number
   being the opposite of the root of its magnitude, and `nth_root([-8, 27], 3)`
