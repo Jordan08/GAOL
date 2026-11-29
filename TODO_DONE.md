@@ -5768,9 +5768,13 @@ tournait au moment des registres.
   pris dans le commit `3563d07`, et le PDF refait, non relus. `check_branch` ne
   signale que le `ChangeLog` et `doc/differences.md`, attendu pour une
   synthèse. Laissé : `TODO.md` VF.14. Fusionnée par le mainteneur le 29 novembre
-  à 19 h 44 UTC (`82c3434`, tête `f4162c4`), la CI de sa tête non finie au
-  moment des registres : 17 contrôles sur 63 réussis, dont le manuel, aucun
-  échec.
+  à 19 h 44 UTC (`82c3434`, tête `f4162c4`), la CI de sa tête finie ensuite : 61
+  contrôles sur 63 réussis, les deux autres (« MinGW-w64 15.2 Release and x86 »
+  et « MinGW-w64 14.2 and 15.2 Debug x64 ») arrêtés à `choco install` par une
+  panne de `community.chocolatey.org` (503 et 504), non relancés. `dev` à
+  `82c3434`, du même arbre, a passé le premier ; avec #442, il ne manque sur cet
+  arbre que MinGW-w64 15.2.0 x64 Debug (la relance de `dev` est annulée par la
+  fusion de #440).
 
 - #440 (VF.10 ; `todo-vf10-performance-cache-key`, vers `dev`, 3.72) : la clé du
   cache de la base, dans `performance.yml`, prend 16 chiffres de l'empreinte
