@@ -86,7 +86,9 @@ runs:
     # The processor of the runner, and whether the arithmetic takes the
     # AVX-512 path, which the configuration decides from the instructions
     # the runner has (GAOL_AVX512_ARITHMETIC): a warning where
-    # GAOL_PREFER_AVX512 asked for it and the runner has none (GAOL v5)
+    # GAOL_PREFER_AVX512 asked for it and the runner has none, the path being
+    # run by the configurations under Intel SDE whatever the runner is (linux-sde,
+    # GAOL v5)
     - name: The processor, and the AVX-512 path
       shell: bash -e {0}
       run: |

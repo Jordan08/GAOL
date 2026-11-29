@@ -125,6 +125,7 @@ EXTRA_DIST = \
 	.github/actions/linux-gcc-9/action.yml \
 	.github/actions/linux-launcher-ninja/action.yml \
 	.github/actions/linux-sanitizers/action.yml \
+	.github/actions/linux-sde/action.yml \
 	.github/actions/linux-u128-emulation/action.yml \
 	.github/actions/linux-warnings/action.yml \
 	.github/actions/macos-cmake/action.yml \
