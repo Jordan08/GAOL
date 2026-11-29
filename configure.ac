@@ -511,12 +511,13 @@ if test "${preserve_rounding}" = yes; then
    AC_DEFINE([GAOL_PRESERVE_ROUNDING],1,[define this to 1 if rounding direction should be preserved])
 fi
 # --enable-prefer-avx512: the AVX-512 path of +, -, *, /, sqr, sqrt and, with
-# FMA, the integer powers beyond 1 and -1, as CMakeLists.txt and meson.build
-# take it (see CMakeLists.txt). The compiler has to accept its instructions in
-# a function with __attribute__((target("avx512f"))) and
-# __builtin_cpu_supports(), which GCC and Clang on x86-64 do, but GCC for
-# Windows, which does not align the stack for AVX-512 (see CMakeLists.txt): no
-# flag, the attribute is per function.
+# FMA, the integer powers beyond 1 and -1 within the range of their kernel
+# (doc/using.md), as CMakeLists.txt and meson.build take it (see
+# CMakeLists.txt). The compiler has to accept its instructions in a function
+# with __attribute__((target("avx512f"))) and __builtin_cpu_supports(), which
+# GCC and Clang on x86-64 do, but GCC for Windows, which does not align the
+# stack for AVX-512 (see CMakeLists.txt): no flag, the attribute is per
+# function.
 # It is no option of the user (GAOL v5; the build decides, as CMakeLists.txt
 # says, from the measures of doc/simd.md): the path spares the store of the
 # rounding direction every operation pays with --enable-preserve-rounding, where
@@ -569,22 +570,22 @@ if test "${prefer_avx512}" = yes; then
         # or the architecture takes no path: the operations keep setting
         # the direction upward and giving it back, as a build with
         # --enable-preserve-rounding always did (GAOL v5)
-        AC_MSG_NOTICE([no AVX-512 path of +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1: the operations keep setting the rounding direction upward])
+        AC_MSG_NOTICE([no AVX-512 path of +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 within the range of their kernel: the operations keep setting the rounding direction upward])
         prefer_avx512="no"
     else
         AC_DEFINE([GAOL_PREFER_AVX512],1,
-            [Define this to 1 to ask for the AVX-512 path of +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1])
+            [Define this to 1 to ask for the AVX-512 path of +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 within the range of their kernel])
     fi
 fi
 # GAOL_AVX512_ARITHMETIC: +, -, *, /, sqr, sqrt and, with FMA, the integer
-# powers beyond 1 and -1 take the AVX-512 path, as CMakeLists.txt decides it:
-# the path preferred, a compiler that takes it, and a machine building that
-# runs it, which a program compiled and run tells. When cross-compiling no
-# program can be run, and the path is left out, unless
-# gaol_cv_machine_runs_avx512=yes is given to configure (GAOL_MACHINE_RUNS_AVX512
-# of CMake) to say that the machine running GAOL runs it. The library then needs
-# a processor with the AVX-512 instructions, and the operations test nothing as
-# they run (GAOL v5)
+# powers beyond 1 and -1 within the range of their kernel (doc/using.md) take
+# the AVX-512 path, as CMakeLists.txt decides it: the path preferred, a compiler
+# that takes it, and a machine building that runs it, which a program compiled
+# and run tells. When cross-compiling no program can be run, and the path is
+# left out, unless gaol_cv_machine_runs_avx512=yes is given to configure
+# (GAOL_MACHINE_RUNS_AVX512 of CMake) to say that the machine running GAOL runs
+# it. The library then needs a processor with the AVX-512 instructions, and the
+# operations test nothing as they run (GAOL v5)
 avx512_arithmetic=no
 if test "${prefer_avx512}" = yes; then
     AC_LANG_PUSH([C++])
@@ -603,7 +604,7 @@ return __builtin_cpu_supports("avx512f") != 0 && er_add(one, tiny) > 1.0 ? 0 : 1
     AC_LANG_POP([C++])
     if test "${avx512_arithmetic}" = yes; then
         AC_DEFINE([GAOL_AVX512_ARITHMETIC],1,
-            [Define this to 1 where +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 take the AVX-512 path])
+            [Define this to 1 where +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 within the range of their kernel take the AVX-512 path])
     else
         AC_MSG_NOTICE([the AVX-512 path left out: this machine does not run the AVX-512 instructions, or GAOL is cross-compiled])
     fi

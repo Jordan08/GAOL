@@ -245,7 +245,8 @@ def report(results_path, machine_path, out):
                      "`GAOL_PRESERVE_ROUNDING=ON`: each operation restores the rounding direction it found, "
                      "where GAOL V5.0.0 leaves it upward. AVX-512 stays enabled in it: `GAOL_PREFER_AVX512`, "
                      "which that option turns on by default, is left on, so that `+`, `−`, `×`, `/`, `√`, `sqr` and the "
-                     "integer powers take the AVX-512 instructions, the rounding direction being in the "
+                     "integer powers beyond 1 and −1 within the range of their kernel (see [The AVX-512 "
+                     "path](../using.md#the-avx-512-path)) take the AVX-512 instructions, the rounding direction being in the "
                      "instruction (the machine description above says whether the library took them); the "
                      "other operations read the direction, set it upward and restore it. Its column is in this table only: "
                      "its results are those of GAOL V5.0.0.\n\n")
