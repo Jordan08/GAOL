@@ -1612,7 +1612,11 @@ where it took 182 to 577~s in 30 runs, and more than 400 six times, and 600
 in the job of macOS 26 arm64 LLVM Clang with the sanitizers, where it took
 162 to 297~s in 28 runs, and once more than 300; and 600 too in the configuration
 of the coverage on Linux, where it took 66 to 86~s in 10 runs, 145 in one and 244
-to 257~s in 13, according to the runner, and once more than 300.\newinvfive{} With
+to 257~s in 13, according to the runner, and once more than 300.\newinvfive{}
+These are the times from before the products of the exact numbers of the tests
+(\file{tests/gaol\_tests.h}) read their digits through pointers: under the
+coverage, \code{numbers} now takes 16 to 86~s, according to the processor of the
+runner.\newinvfive{} With
 autotools, \cmd{make check}
 gives each test 300~s where \cmd{configure} finds \cmd{timeout}
 (\code{make check GAOL\_TEST\_TIMEOUT=900} gives a slower build more), and
