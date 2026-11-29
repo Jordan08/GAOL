@@ -5310,10 +5310,9 @@ int main()
     check of the rounding direction (GAOL v5: the forms of pow that checked the
     direction first left it upward for the empty set, where sqr() leaves the
     direction of the program, whichever it is, and its flush-to-zero modes).
-    The powers of an int other than 2 set it upward first (checked below). With
-    GAOL_PRESERVE_ROUNDING, or with the embedded rounding of the AVX-512
-    path, no operation changes the direction, and this passes whatever the
-    code does. pow(x, 2LL), pow(x, 2u) and pown(x, 2LL) go to sqr() through
+    The powers of an int other than 2 check it first (below). With
+    GAOL_PRESERVE_ROUNDING, every operation gives the direction back, and this
+    passes whatever the code does. pow(x, 2LL), pow(x, 2u) and pown(x, 2LL) go to sqr() through
     gaol_pown(), and only pow(x, 5000000000LL) to gaol_pown_ll().
   */
   {
@@ -5356,10 +5355,13 @@ int main()
     set(directions[0]);
 
     /*
-      The integer powers of an int, of an unsigned int and of a long long within
-      their range, other than 2, check the direction first for an empty operand
-      too: as the other operations, they leave it as they found it, or upward,
-      and as they found it only with GAOL_PRESERVE_ROUNDING.
+      The powers of an integer exponent within the ints or the unsigned ints,
+      other than 2, check the direction and the modes that flush the subnormals
+      to zero first for an empty operand too, as the operations that compute a
+      bound do: they leave the direction as they found it, or upward, and as
+      they found it only with GAOL_PRESERVE_ROUNDING, and the modes cleared,
+      or as they found them with it (the AVX-512 path, which checks no
+      direction, has no empty operand).
     */
     const EmptyForm checked_forms[] = {
       { "pow(empty, 0)", [] { return pow(E(), 0); } },
@@ -5374,9 +5376,6 @@ int main()
       { "pow(empty, 3000000001u)", [] { return pow(E(), 3000000001u); } },
       { "gaol_ieee1788::pown(empty, 3)", [] { return gaol_ieee1788::pown(E(), 3); } },
     };
-#if !GAOL_PRESERVE_ROUNDING
-    const State upward = state();
-#endif
     for (const Direction& d : directions) {
       for (const EmptyForm& f : checked_forms) {
         set(d);
@@ -5396,6 +5395,31 @@ int main()
               });
       }
     }
+#if GAOL_TESTS_FLUSH
+    for (const FlushMode& m : flush_modes()) {
+      for (const Direction& d : directions) {
+        for (const EmptyForm& f : checked_forms) {
+          set(d);
+          set_flush_bits(m.bits);
+          const unsigned int found = flush_bits();
+          const interval r = f.form();
+          const unsigned int left = flush_bits();
+          set_flush_bits(0u);
+#if GAOL_PRESERVE_ROUNDING
+          const unsigned int expected = found;
+#else
+          const unsigned int expected = 0u;
+#endif
+          check("an empty operand of an integer power: flush-to-zero modes cleared, or restored with GAOL_PRESERVE_ROUNDING",
+                r.is_empty() && left == expected,
+                [&] {
+                  return std::string(f.name) + " with " + m.name + " set and the program " + d.name + ": modes "
+                    + std::to_string(left) + " after it, " + std::to_string(found) + " before";
+                });
+        }
+      }
+    }
+#endif
     set(directions[0]);
   }
 

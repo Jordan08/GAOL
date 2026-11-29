@@ -494,11 +494,12 @@ holding 0, a zero bound of the other sign (see
 the rounding direction as the program had it, and the modes that flush the
 subnormal numbers to zero as it had them too (GAOL v5); so do the real and
 interval forms of `pow` for any exponent, an empty exponent included, and the
-`long long` form beyond the unsigned ints. The integer powers of an `int`, of an
-`unsigned int` or of a `long long` within their range, other than 2, check them
-first, and leave the direction upward and the modes cleared, or both as the
-program had them with `GAOL_PRESERVE_ROUNDING`: a program does not count on the
-direction after an operation that computes no bound (see
+`long long` form beyond the unsigned ints. The powers of an integer exponent
+within the ints or the unsigned ints, other than 2, check the direction and the
+modes first, as the operations that compute a bound do, and leave the direction
+upward and the modes cleared, or both as the program had them with
+`GAOL_PRESERVE_ROUNDING`: a program does not count on the direction after an
+operation that computes no bound (see
 [The rounding direction](#the-rounding-direction)).
 
 The rest of GAOL follows the same split:
@@ -1224,8 +1225,9 @@ after one of them sets it itself.
   `exact_string()`.
 - Those that return before their check. Some return the empty set at once for
   an empty operand, and some do not: `y * empty` and `exp(empty)` leave the
-  direction, where `empty + y` and `sqrt(empty)` set it upward, so that a
-  program counts on neither. And `hausdorff(x, y)` returns +∞ when a bound is
+  direction, where `empty + y` and `sqrt(empty)` set it upward, and leave it so
+  without `GAOL_PRESERVE_ROUNDING` (`empty + y` not with the AVX-512 path), so
+  that a program counts on neither. And `hausdorff(x, y)` returns +∞ when a bound is
   infinite in one of the two intervals only, where it sets the direction
   upward otherwise.
 - The operations of the AVX-512 path (below), which set none.

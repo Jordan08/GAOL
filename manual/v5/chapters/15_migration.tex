@@ -855,8 +855,9 @@ than 38 to 44 with the FPU intervals (\pxref{sec:neon}).
 The AVX-512 path carries the rounding direction in the
 instruction.\newinvfive{} \code{x + y}, \code{x - y}, \code{x * y},
 \code{x / y}, \code{sqrt(x)}, \code{sqr(x)}, the operators of an interval and
-a double, and the integer powers beyond 1 and $-1$ are computed with the
-rounding that the AVX-512 instructions carry in themselves, on x86-64 where
+a double and, with FMA, the integer powers beyond 1 and $-1$ within the range
+of their kernel are computed with the rounding that the AVX-512 instructions
+carry in themselves, on x86-64 where
 the compiler takes them, never GCC for Windows, which does not align the
 stack for the AVX-512 registers (GCC bug 54412). They set no rounding
 direction and raise no exception flag. The bounds are those of the SSE2
@@ -1171,9 +1172,9 @@ included), with a \code{long long} beyond the \code{unsigned} ints, and
 operand before they check the rounding direction, as \code{sqr} does, and leave
 the direction and the flush modes as the program had them; the other integer
 powers, of an \code{int}, an \code{unsigned} or a \code{long long} within their
-range, check them first, and leave the direction upward and the modes cleared,
-or both as the program had them with \option{GAOL\_PRESERVE\_ROUNDING}
-(\pxref{sec:powers}).
+range, check them first, as the operations that compute a bound do, and leave
+the direction upward and the modes cleared, or both as the program had them with
+\option{GAOL\_PRESERVE\_ROUNDING} (\pxref{sec:powers}).
 
 \medskip
 \code{nth\_root(I, n)} is the \ieee{rootn} of IEEE 1788-2015: for an odd
