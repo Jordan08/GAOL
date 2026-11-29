@@ -5310,11 +5310,11 @@ int main()
     check of the rounding direction (GAOL v5: the forms of pow that checked the
     direction first left it upward for the empty set, where sqr() leaves the
     direction of the program, whichever it is, and its flush-to-zero modes).
-    The powers of an int other than 2 set it upward first (not checked here).
-    With GAOL_PRESERVE_ROUNDING, or with the embedded rounding of the AVX-512
-    path, no operation changes the direction, and this passes whatever the
-    code does. pow(x, 2LL), pow(x, 2u) and pown(x, 2LL) go to sqr() through
-    gaol_pown(), and only pow(x, 5000000000LL) to gaol_pown_ll().
+    The powers of an int other than 2 check it first (below). With
+    GAOL_PRESERVE_ROUNDING, every operation gives the direction back, and this
+    passes whether they check it first or not. pow(x, 2LL), pow(x, 2u) and
+    pown(x, 2LL) go to sqr() through gaol_pown(), and only
+    pow(x, 5000000000LL) to gaol_pown_ll().
   */
   {
     struct EmptyForm
@@ -5353,6 +5353,74 @@ int main()
               });
       }
     }
+    set(directions[0]);
+
+    /*
+      The powers whose exponent, of an integer type, is within the ints or the
+      unsigned ints, other than 2, check the direction and the modes that flush
+      the subnormals to zero first for an empty operand too, as the operations
+      that set the direction do: they leave the direction as they found it, or
+      upward, and as they found it only with GAOL_PRESERVE_ROUNDING, and the
+      modes cleared, or as they found them with it (the powers of the AVX-512
+      path, which check no direction, take no empty operand).
+    */
+    const EmptyForm checked_forms[] = {
+      { "pow(empty, 0)", [] { return pow(E(), 0); } },
+      { "pow(empty, 1)", [] { return pow(E(), 1); } },
+      { "pow(empty, -1)", [] { return pow(E(), -1); } },
+      { "pow(empty, 3)", [] { return pow(E(), 3); } },
+      { "pow(empty, -3)", [] { return pow(E(), -3); } },
+      { "pow(empty, 1000)", [] { return pow(E(), 1000); } },
+      { "pow(empty, 3u)", [] { return pow(E(), 3u); } },
+      { "pow(empty, 3LL)", [] { return pow(E(), 3LL); } },
+      { "pow(empty, -3LL)", [] { return pow(E(), -3LL); } },
+      { "pow(empty, 3000000001u)", [] { return pow(E(), 3000000001u); } },
+      { "gaol_ieee1788::pown(empty, 3)", [] { return gaol_ieee1788::pown(E(), 3); } },
+    };
+    for (const Direction& d : directions) {
+      for (const EmptyForm& f : checked_forms) {
+        set(d);
+        const State before = state();
+        const interval r = f.form();
+        const State after = state();
+#if GAOL_PRESERVE_ROUNDING
+        const bool as_it_should = after == before;
+#else
+        const bool as_it_should = after == before || after == upward;
+#endif
+        check("an empty operand of an integer power leaves the direction as it was, or upward without GAOL_PRESERVE_ROUNDING",
+              r.is_empty() && as_it_should,
+              [&] {
+                return std::string(f.name) + " with the program " + d.name + ": " + text(after) + " after it, "
+                  + text(before) + " before";
+              });
+      }
+    }
+#if GAOL_TESTS_FLUSH
+    for (const FlushMode& m : flush_modes_honoured) {
+      for (const Direction& d : directions) {
+        for (const EmptyForm& f : checked_forms) {
+          set(d);
+          set_flush_bits(m.bits);
+          const unsigned int found = flush_bits();
+          const interval r = f.form();
+          const unsigned int left = flush_bits();
+          set_flush_bits(0u);
+#if GAOL_PRESERVE_ROUNDING
+          const unsigned int expected = found;
+#else
+          const unsigned int expected = 0u;
+#endif
+          check("an empty operand of an integer power: flush-to-zero modes cleared, or restored with GAOL_PRESERVE_ROUNDING",
+                r.is_empty() && left == expected,
+                [&] {
+                  return std::string(f.name) + " with " + m.name + " set and the program " + d.name + ": modes "
+                    + std::to_string(left) + " after it, " + std::to_string(found) + " before";
+                });
+        }
+      }
+    }
+#endif
     set(directions[0]);
   }
 

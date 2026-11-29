@@ -172,7 +172,9 @@ after one of them sets it itself.\newinvfive
 \item Those that return before their check. Some return the empty set at once
   for an empty operand, and some do not: \code{y * empty} and
   \code{exp(empty)} leave the direction, where \code{empty + y} and
-  \code{sqrt(empty)} set it upward, so that a program counts on neither. And
+  \code{sqrt(empty)} set it upward, and leave it so without
+  \option{GAOL\_PRESERVE\_ROUNDING} (\code{empty + y} not with the AVX-512
+  path), so that a program counts on neither. And
   \code{hausdorff(x, y)} returns $+\infty$ when a bound is infinite in one of
   the two intervals only, where it sets the direction upward otherwise.
 \item The operations of the AVX-512 path, which set none
@@ -365,8 +367,9 @@ The option changes four other things.
   AVX-512 path (it was the default of an option,
   \option{GAOL\_PREFER\_AVX512}): where the machine building has the AVX-512
   instructions, the four arithmetic operations, the square, the square root
-  and, with FMA, the integer powers beyond 1 and $-1$ take them, which carry
-  their rounding direction, set none and store none. The library then needs a
+  and, with FMA, the integer powers beyond 1 and $-1$ within the range of their
+  kernel (\pxref{sec:avx512}) take them, which carry their rounding direction,
+  set none and store none. The library then needs a
   processor with them.\newinvfive
 \item[$\bullet$] \textbf{The initialization.} It leaves the whole
   floating-point environment as it found it, where the default build sets the

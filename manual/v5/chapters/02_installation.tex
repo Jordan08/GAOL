@@ -557,10 +557,10 @@ its meson build, and the CMake build gives the same, apart from the errors corre
 \cindex{fused multiply-add}%
 \item[$\bullet$] \textbf{The AVX-512 path} of $x + y$, $x - y$,
   $x \times y$, $x / y$, \code{sqrt(x)}, \code{sqr(x)} and, with FMA, the
-  integer powers beyond 1 and $-1$, taken where the rounding direction is
-  preserved: the path spares each of these operations the store of that
-  direction (\option{GAOL\_PREFER\_AVX512}, a setting of the developers, asks
-  for the path without \option{GAOL\_PRESERVE\_ROUNDING} and refuses it with it), and where the
+  integer powers beyond 1 and $-1$ within the range of their kernel, taken
+  where the rounding direction is preserved: the path spares each of these
+  operations the store of that direction (\option{GAOL\_PREFER\_AVX512}, a
+  setting of the developers, asks for the path without \option{GAOL\_PRESERVE\_ROUNDING} and refuses it with it), and where the
   machine building runs the instructions (\code{GAOL\_AVX512\_ARITHMETIC}),
   which is checked as for the fused multiply-add instructions, the path being
   left out when cross-compiling. The library then needs a processor with
@@ -939,8 +939,8 @@ carry the flags of the code using GAOL.\newinvfive
 \item[$\bullet$] \textbf{The AVX-512 path} (was
   \option{GAOL\_PREFER\_AVX512}, \loption{enable-prefer-avx512},
   \code{enable-prefer-avx512}). The four arithmetic operations, the square,
-  the square root and, with FMA, the integer powers beyond 1 and $-1$ take
-  the AVX-512 instructions, which carry their rounding direction and set
+  the square root and, with FMA, the integer powers beyond 1 and $-1$ within
+  the range of their kernel take the AVX-512 instructions, which carry their rounding direction and set
   none, where \option{GAOL\_PRESERVE\_ROUNDING} is on, the compiler takes the
   instructions (a program that uses them, linked) and the machine building
   runs them; otherwise the SSE2 intervals compute them. The rule comes from
@@ -1944,8 +1944,9 @@ well: \code{\#ifdef} is now true of each of the others.
   direction they found (\option{GAOL\_PRESERVE\_ROUNDING},
   \loption{enable-preserve-rounding}, \code{enable-preserve-rounding})\\
   \code{GAOL\_PREFER\_AVX512} & The four arithmetic operations, the square,
-  the square root and, with FMA, the integer powers beyond 1 and $-1$ are to
-  take the AVX-512 instructions: with \option{GAOL\_PRESERVE\_ROUNDING},
+  the square root and, with FMA, the integer powers beyond 1 and $-1$ within
+  the range of their kernel (\pxref{sec:avx512}) are to take the AVX-512
+  instructions: with \option{GAOL\_PRESERVE\_ROUNDING},
   where the compiler takes the path (\code{GAOL\_HAVE\_AVX512\_TARGET});
   \option{GAOL\_PREFER\_AVX512=ON} or \code{OFF},
   \loption{enable-prefer-avx512}, \loption{disable-prefer-avx512} and

@@ -155,8 +155,10 @@ GAOL.
   machine building runs a program compiled with it.
 - **The AVX-512 path** (was `GAOL_PREFER_AVX512`, `--enable-prefer-avx512`,
   `enable-prefer-avx512`): +, -, *, /, sqr, sqrt and, with FMA, the integer
-  powers beyond 1 and -1 take the AVX-512 instructions and the rounding
-  direction they carry in themselves, which sets no rounding direction, where
+  powers beyond 1 and -1 within the range of their kernel (see
+  [The AVX-512 path](using.md#the-avx-512-path)) take the AVX-512 instructions
+  and the rounding direction they carry in themselves, which sets no rounding
+  direction, where
   `GAOL_PRESERVE_ROUNDING` is on, the compiler takes the instructions (a
   program that uses them, linked) and the machine building runs them; otherwise
   the SSE2 intervals compute them. The
@@ -623,8 +625,8 @@ now true of each of them.
 | `GAOL_DEBUGGING` | In a Debug build: `GAOL_DEBUG_VERBOSE(level, command)` runs its commands | `CMAKE_BUILD_TYPE=Debug` (`GAOL_DEBUG=ON`, a setting of the developers) | `--enable-debug` | `--buildtype=debug` (`enable-debug`) |
 | `GAOL_EXCEPTIONS_ENABLED` | GAOL raises exceptions rather than abort | by default (`GAOL_EXCEPTIONS_ENABLED=OFF`, a setting of the developers) | by default (`--disable-exceptions`) | by default (`enable-exception=false`) |
 | `GAOL_PRESERVE_ROUNDING` | The operations restore the rounding direction they found | `GAOL_PRESERVE_ROUNDING` | `--enable-preserve-rounding` | `enable-preserve-rounding` |
-| `GAOL_PREFER_AVX512` | +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 are to take the AVX-512 instructions | with `GAOL_PRESERVE_ROUNDING` (`GAOL_PREFER_AVX512=ON` or `OFF`, a setting of the developers) | with `--enable-preserve-rounding` (`--enable-prefer-avx512`, `--disable-prefer-avx512`) | with `enable-preserve-rounding` (`enable-prefer-avx512`) |
-| `GAOL_AVX512_ARITHMETIC` | +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 take the AVX-512 instructions: `GAOL_PREFER_AVX512`, `GAOL_HAVE_AVX512_TARGET`, and a machine building that runs them, not when cross-compiling; the library then needs a processor with them (GAOL v5) | checked | checked | checked |
+| `GAOL_PREFER_AVX512` | +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 within the range of their kernel (see [The AVX-512 path](using.md#the-avx-512-path)) are to take the AVX-512 instructions | with `GAOL_PRESERVE_ROUNDING` (`GAOL_PREFER_AVX512=ON` or `OFF`, a setting of the developers) | with `--enable-preserve-rounding` (`--enable-prefer-avx512`, `--disable-prefer-avx512`) | with `enable-preserve-rounding` (`enable-prefer-avx512`) |
+| `GAOL_AVX512_ARITHMETIC` | +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 within the range of their kernel (see [The AVX-512 path](using.md#the-avx-512-path)) take the AVX-512 instructions: `GAOL_PREFER_AVX512`, `GAOL_HAVE_AVX512_TARGET`, and a machine building that runs them, not when cross-compiling; the library then needs a processor with them (GAOL v5) | checked | checked | checked |
 | `GAOL_VERBOSE_MODE` | A line on the standard error when GAOL initializes and cleans up | `GAOL_VERBOSE_MODE=ON`, a setting of the developers | `--enable-verbose-mode` | `enable-verbose-mode` |
 | `GAOL_USING_SSE2_INSTRUCTIONS` | The intervals computed with SSE2 (x86; on 32-bit Windows with GCC and Clang told to ask for aligned memory, `-faligned-new=8`, and with Visual C++ and clang-cl, whose bounds are two doubles there) | `GAOL_SIMD` (default) | `--enable-simd` (default) | `enable-simd` (default) |
 | `GAOL_USING_NEON_INSTRUCTIONS` | The intervals computed with NEON (64-bit ARM, with every compiler; not 32-bit ARM) (GAOL v5; `GAOL_ARM64`, `--enable-arm64` and `enable-arm64` were options of their own) | `GAOL_SIMD` (default) | `--enable-simd` (default) | `enable-simd` (default) |

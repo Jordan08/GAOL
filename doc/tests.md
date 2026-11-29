@@ -310,7 +310,11 @@ which `numbers` checks there too.
   `gaol_ieee1788::pow(x, y)`) have to leave the rounding direction as the
   program had it, in each direction the test sets (15 forms; four, or six with
   the SSE instructions): those of `pow` that checked the direction before
-  returning the empty set left it upward (GAOL v5).
+  returning the empty set left it upward (GAOL v5). The powers whose exponent,
+  of an integer type, is within the ints or the unsigned ints, other than 2 (11
+  forms), check it first, and have to leave it as they found it or upward, as
+  they found it only with `GAOL_PRESERVE_ROUNDING`, and the modes that flush
+  the subnormals to zero cleared, or as they found them with it (GAOL v5).
   `is_empty()` has to be true for six empty sets (`interval::emptyset()`,
   `[3, 2]`, `sqrt([-2, -1])`, `log([-2, -1])` and the two orders of
   `[1, 2] & [3, 4]`) and false for three nonempty intervals, and to raise no
