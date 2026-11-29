@@ -561,15 +561,25 @@ namespace gaol_tests
         if (a.is_zero() || b.is_zero()) {
           return p;
         }
-        p.d_.assign(a.d_.size() + b.d_.size(), 0);
-        for (std::size_t i = 0; i < a.d_.size(); ++i) {
+        // Pointers to the digits, and resize() rather than assign(): without
+        // optimization, each operator[] and each size() of the vectors is a
+        // call or more, as is each digit that assign() writes with the
+        // libstdc++ of GCC 15, and the coverage build (GAOL_COVERAGE) counts
+        // them with locked instructions (-fprofile-update=atomic). numbers
+        // spent four fifths of its time in these products (GAOL v5)
+        const std::size_t na = a.d_.size(), nb = b.d_.size();
+        p.d_.resize(na + nb);
+        const std::uint32_t *const da = a.d_.data();
+        const std::uint32_t *const db = b.d_.data();
+        std::uint32_t *const dp = p.d_.data();
+        for (std::size_t i = 0; i < na; ++i) {
           std::uint64_t carry = 0;
-          for (std::size_t j = 0; j < b.d_.size(); ++j) {
-            const std::uint64_t t = static_cast<std::uint64_t>(a.d_[i])*b.d_[j] + p.d_[i+j] + carry;
-            p.d_[i+j] = static_cast<std::uint32_t>(t);
+          for (std::size_t j = 0; j < nb; ++j) {
+            const std::uint64_t t = static_cast<std::uint64_t>(da[i])*db[j] + dp[i+j] + carry;
+            dp[i+j] = static_cast<std::uint32_t>(t);
             carry = t >> 32;
           }
-          p.d_[i + b.d_.size()] = static_cast<std::uint32_t>(carry);
+          dp[i+nb] = static_cast<std::uint32_t>(carry);
         }
         p.trim();
         return p;
