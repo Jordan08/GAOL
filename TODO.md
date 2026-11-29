@@ -1,7 +1,14 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `06216ba` de `dev` (la fusion de #422
-le 28 novembre à 22 h 12 UTC : la synthèse de VA, de VB et de VC), après la
+Ce qui reste à faire sur GAOL v5 au commit `a290939` de `dev` (la fusion de #434
+le 29 novembre à 13 h 53 UTC, hors des points : 600 s pour `numbers` sous
+couverture, après celles de #430 à 13 h 53, `8c1b21e`, VD.4, de #429 à 13 h 51,
+`dbe409e`, VD.3, de #428 à 13 h 48, `c88f35d`, VD.8, de #427 à 13 h 15,
+`8790305`, VD.7, de #426 à 13 h 13, `373bf01`, VD.6, de #425 à 13 h 11,
+`bce1e66`, VD.5, de #424 à 13 h 08, `4a4d964`, VD.2, et de #423 à 13 h 06,
+`bf396e3`, VD.1 : la tâche VD est faite ; #435 et #436, de la session de VE, y
+sont entrées à 13 h 03 et à 13 h 50), et avant au commit `06216ba` (la fusion de
+#422 le 28 novembre à 22 h 12 UTC : la synthèse de VA, de VB et de VC), après la
 fusion directe de `master`, avec #407 (`339555a`, 21 h 55 UTC), et avant au
 commit `348cda4` (la fusion de #421 le 28 novembre à 20 h 40 UTC, VC.6, après
 celles de #420 à 20 h 39, `b0e4238`, VC.5, de #419 à 20 h 38, `ed93f5b`, VC.4,
@@ -114,11 +121,12 @@ des points, de #307 et de #306, hors des points, de #305, hors des points, de
 #302, la tâche PP, de #304 et de #303, les registres de la tâche PT, de #301, la
 tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #295, de #294, le manuel dans le style de la thèse, et de #292, de #293, #291,
-#290 et #289), il reste les tâches VD à VF et VH à VL (« Les tâches
-restantes », plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX, PY,
-PZ, VA, VB et VC sont faites, PK et PM sont closes sans code, VG est close :
-voir `TODO_DONE.md`). Au 28 novembre, aucune pull request n'est ouverte ; chaque
-session fait les registres de ses pull requests (*décidé le 26 novembre*,
+#290 et #289), il reste les tâches VE, VF et VH à VL (« Les tâches restantes »,
+plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX, PY, PZ et VA à
+VD sont faites, PK et PM sont closes sans code, VG est close : voir
+`TODO_DONE.md`). Au 29 novembre, #431 à #433 (VE.1 à VE.3) sont ouvertes ; #435
+et #436, de la même session, sont fusionnées, leurs registres à faire par elle :
+chaque session fait ceux de ses pull requests (*décidé le 26 novembre*,
 `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
 à jour), ce qui est reporté dans `TODO_AFTER.md` (issue #178). Les anciennes
@@ -354,7 +362,7 @@ runner ; leurs registres sont faits ici (`TODO_DONE.md` 2.3, 3.34, 3.35, 7.31 et
 - La procédure est dans `process.md` ; son §9 dit comment tenir ces trois
   registres à jour après une fusion.
 - Les annexes 1 et 2, à la fin, recopient la relecture des 19 et 20 novembre :
-  les constats qui restent (VD à VF), en entier, et ce que chaque relecteur a
+  les constats qui restent (VE et VF), en entier, et ce que chaque relecteur a
   lu (VH, VI). Rien d'autre n'en est gardé hors de ces registres.
 
 ## Les tâches restantes
@@ -365,21 +373,24 @@ corrections de la relecture complète par #399, puis l'étiquette `v5.0.0` :
 `TODO_DONE.md` 3.56, 3.57, 3.60 et 3.61). Le texte de son point 34 est dans
 `TODO_DONE.md` (section 5, point Y). La version 5.0.1 (l'issue #400, #401 et
 #402 : `TODO_DONE.md` 3.62) laisse la tâche VJ. Restent, pour `dev`, les tâches
-VD à VF, VH et VI de la relecture (VA est faite par #412 et #413 :
-`TODO_DONE.md` 3.65 ; VB par #408 à #411 : 3.67 ; VC par #416 à #421 : 3.68 ; VG
-est close : 3.66), la tâche VJ, et les tâches VK et VL, ajoutées le 26 novembre
-à la demande du mainteneur (deux estimations faites en lisant le code), que le
-mainteneur donne une à une : ne commence rien sans lui. La synthèse de VA, de
-VB et de VC est faite par #422 (*décidé le 28 novembre*, `TODO_DONE.md` 3.69) ;
-la version qui portera VA.2, un changement du texte écrit (5.0.x ou 5.1.0), se
-décide à la version (*décidé le 26 novembre*, 3.65), et l'intitulé « After GAOL
-5.0.2 » de l'entrée du `ChangeLog` est à remplacer à ce moment-là.
+VE, VF, VH et VI de la relecture (VA est faite par #412 et #413 : `TODO_DONE.md`
+3.65 ; VB par #408 à #411 : 3.67 ; VC par #416 à #421 : 3.68 ; VD par #423 à
+#430 : 3.70 ; VG est close : 3.66), la tâche VJ, et les tâches VK et VL,
+ajoutées le 26 novembre à la demande du mainteneur (deux estimations faites en
+lisant le code), que le mainteneur donne une à une : ne commence rien sans lui.
+La synthèse de VA, de VB et de VC est faite par #422 (*décidé le 28 novembre*,
+`TODO_DONE.md` 3.69). Reste celle de VD, seule, sans attendre VE (*décidé le 29
+novembre*, 3.70) : les puces du `ChangeLog` des textes de #423 à #430 et de
+#434, dans l'entrée « After GAOL 5.0.2 », et le PDF du manuel, dont le chapitre
+14 change ; aucune n'a rien pour `doc/differences.md`. La version qui portera
+VA.2, un changement du texte écrit (5.0.x ou 5.1.0), se décide à la version
+(*décidé le 26 novembre*, 3.65), et l'intitulé « After GAOL 5.0.2 » de l'entrée
+du `ChangeLog` est à remplacer à ce moment-là.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
-| VD | La CI | VD.1 à VD.8 | M |
 | VE | Les exemples | VE.1 à VE.3 | S |
-| VF | Les restes des corrections de la relecture | VF.1 à VF.9 | S |
+| VF | Les restes des corrections de la relecture | VF.1 à VF.11 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 | M |
 | VI | Ce que la relecture n'a pas lu | VI.1 à VI.3 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.2 à VJ.9 | à décider |
@@ -399,7 +410,7 @@ constat, sa conséquence, la correction que le relecteur propose, la preuve,
 ce que la session a vu en l'exécutant et l'avis de chaque sceptique ; l'annexe 2
 dit ce que chaque relecteur a lu. Le rapport et ses programmes de preuve
 étaient dans un dossier temporaire, hors du dépôt : ces deux annexes suffisent.
-« R52 » est le constat 52 de la relecture. Les numéros de ligne sont ceux de
+« R94 » est le constat 94 de la relecture. Les numéros de ligne sont ceux de
 l'arbre relu, `e733f87` (`git show e733f87:<fichier>`) ; l'annexe 1 donne aussi
 celui de l'arbre de #399 quand la ligne s'y retrouve. « Démontré » : un
 programme le montre (annexe 1, « Vu en exécutant ») ; sinon, vérifié en lisant.
@@ -410,29 +421,6 @@ Ce qui vient après la version est dans `TODO_AFTER.md` (issue #178) : l'annonce
 à Frédéric Goualard, faute d'adresse (1.7, issue #389), la licence des cas
 d'IBEX et de Codac (1.8, #281), et le ménage de la fin, dont ces registres à
 vider (1.6).
-
-## VD. La CI [M]
-
-1. **Le chemin AVX-512 compilé par GCC ne tourne presque jamais** (R52) : les
-   runners Linux sont le plus souvent sans AVX-512 et la configuration ne fait
-   qu'avertir (`.github/actions/linux-cmake/action.yml`, ligne 89). Correction :
-   Intel SDE sous Linux, comme sous Windows, ou échouer au lieu d'avertir.
-2. **La couverture de la CI prend le gcovr du jour (8.x)** (R54) :
-   `.github/actions/linux-coverage/action.yml`, ligne 32 ; épingler 7.2, ou
-   dédoublonner par ligne.
-3. **Le `LDFLAGS` des sanitizers LLVM de macOS n'atteint pas l'édition de
-   liens** (R55) : `.github/actions/macos-sanitizers/action.yml`, ligne 66.
-4. **Cygwin n'a pas d'audit des trois builds, et le job meson ne vérifie que
-   `-mfma`** (R53) : `.github/workflows/build-systems.yml`, ligne 715.
-5. **La clé du cache de performance de MSYS2 ne contient pas la version de la
-   chaîne** (R56) : `.github/workflows/performance.yml`, ligne 240.
-6. **`manual.yml` ne tourne que si `manual/` change** (R57), alors que les règles
-   de la cible `pdf` sont dans `CMakeLists.txt`, `meson.build` et `configure.ac`.
-7. **Le job des archives lit `VERSION.txt` sans retirer la marque d'ordre des
-   octets ni les CR** (R58) : `.github/actions/buildsystems-dist/action.yml`,
-   ligne 67.
-8. **Le contrôle `/MD` de `release.yml` ne lit pas `gaol_core_math.vcxproj`**
-   (R59), dont les objets sont dans `gaol.lib`.
 
 ## VE. Les exemples [S]
 
@@ -495,6 +483,19 @@ vider (1.6).
    fichier par motif. Ces fichiers sont peu probables ; `doc/building.md` et le
    commentaire de `CMakeLists.txt` disent « ce que git ignore ». Élargir les
    expressions, ou corriger ces deux phrases.
+10. **La clé du cache de `performance.yml` porte le nom du job, pas ses
+    options** (à décider ; question ouverte de #425, antérieure à elle) : le
+    commentaire de `.github/scripts/performance-ab.sh` dit le cache « keyed by
+    the commit built and the options », et la clé n'a ni `opts`, ni `toolset`,
+    ni `arch`. Une pull request qui changerait les options d'un job sans changer
+    son nom relirait une base construite avec les anciennes. Mettre les options
+    dans la clé, ou corriger le commentaire.
+11. **`numbers` sous couverture est trois fois plus lent sur certains runners**
+    (à décider ; question ouverte de #434) : 66 à 86 s dans 10 runs de
+    `linux.yml` créés du 27 au 29 novembre, 145 s dans 1, 244 à 257 s dans 13,
+    plus de 300 s dans 1, sur le même test. Les runs lents sont dans les régions
+    AWS, les rapides dans Azure, sauf celui de plus de 300 s, dans Azure aussi.
+    La cause n'est pas cherchée : #434 donne 600 s. Chercher, ou laisser.
 
 ## VH. Les 29 constats vus et non rapportés [M]
 
@@ -703,13 +704,15 @@ de la même façon. CORE-MATH est déjà en C. Deux pistes en restent :
 
 Les 22 constats de la relecture des 19 et 20 novembre que #399 ne corrige pas,
 et les deux qu'il ne corrige qu'en partie (R46, R102), tels que les relecteurs
-et leurs sceptiques les ont écrits ; les points VD à VF en sont le résumé (en
+et leurs sceptiques les ont écrits ; les points VE et VF en sont le résumé (en
 sont retirés R12 et R17, VA.1 et VA.2, corrigés par #412 et #413, le 27
 novembre, et, le 28, R32, R34, R108 et R6, VB.1 à VB.4, corrigés par #408 à
-#411, et R66, R67, R20, R68, R69 et R71, VC.1 à VC.6, corrigés par #416 à #421 :
-`git show cf27dff:TODO.md`). Le
+#411, et R66, R67, R20, R68, R69 et R71, VC.1 à VC.6, corrigés par #416 à #421,
+et, le 29, R52, R54, R55, R53, R56, R57, R58 et R59, VD.1 à VD.8, corrigés par
+#423 à #430, R55 à l'inverse de ce qu'il propose : `git show cf27dff:TODO.md`).
+Le
 rapport, ses données et ses programmes de preuve étaient dans un dossier
-temporaire, hors du dépôt : ce qu'il faut pour faire ces points est ici. « R52 »
+temporaire, hors du dépôt : ce qu'il faut pour faire ces points est ici. « R94 »
 est le numéro du constat dans la relecture, qui en a 130 ; les 106 autres sont
 corrigés par #399 (`TODO_DONE.md` 3.61 et 7.65). Les numéros de ligne sont ceux
 de l'arbre relu, `e733f87` (`git show e733f87:<fichier>`), et, quand la ligne se
@@ -719,473 +722,6 @@ gravité peut différer de la sienne). « Vu en exécutant » est ce que la sess
 lancé elle-même le 20 novembre ; ailleurs, la preuve est une lecture du code, ou
 une commande à lancer. Dans les textes des relecteurs et des sceptiques, « SRC »
 est cet arbre relu.
-
-### R52 (VD.1). Le chemin AVX-512 compilé par GCC ne tourne presque jamais en CI : la configuration « AVX-512 arithmetic » passe au vert avec un simple avertissement
-
-`.github/actions/linux-cmake/action.yml`, ligne 89 de `e733f87` (la même après #399).
-Dimension : la CI. Gravité : majeur pour le relecteur, mineur pour les deux
-sceptiques.
-
-**Constat.** Seule l'étape « The processor, and the AVX-512 path » regarde le
-chemin pris, et elle ne fait qu'avertir : `if grep -q "^#define
-GAOL_PREFER_AVX512 1" ... && ! grep -q "^#define GAOL_AVX512_ARITHMETIC 1" ...;
-then echo "::warning::GAOL_PREFER_AVX512, on a runner without the AVX-512
-instructions: the tests take the SSE2 path"`. Toutes les configurations GCC qui
-doivent prendre ce chemin tournent sur ubuntu-24.04 : linux.yml l2 c4 (230-238,
-`-DGAOL_PREFER_AVX512=ON`), l1 c3 et c5 (avec l'arrondi préservé). Or ces
-runners sont le plus souvent des AMD EPYC 7763 sans AVX-512 (commentaire de
-linux.yml 884-891). Sous Windows, le même problème est réglé par Intel SDE
-(windows-visual-studio-sde, sde-tests.sh), mais seulement pour Visual C++ et
-clang-cl : GCC pour Windows ne prend jamais ce chemin
-(doc/continuous-integration.md, la puce UCRT64/CLANG64). Aucun job Linux ne
-lance SDE (grep `sde` : rien en dehors de windows.yml). Le code que GCC génère
-pour gaol/core/gaol_interval_avx512_impl.h (la branche `__GNUC__`, barrières
-asm, l. 161 et 236) n'est donc exécuté que quand GitHub donne par hasard un
-runner Intel avec AVX-512.
-
-**Conséquence.** Les bornes du chemin AVX-512 compilé par GCC (+, -, *, /, sqr,
-sqrt, pown, pris par défaut avec GAOL_PRESERVE_ROUNDING sur une machine AVX-512)
-ne sont pas protégées. Une régression de GCC sur la direction d'arrondi, du type
-déjà vu dans ce projet (bug 34678, sommes intervalle + double avec -flto),
-passerait au vert. Le nom de la configuration laisse croire au mainteneur que ce
-chemin est testé à chaque run.
-
-**Correction proposée.** Lancer les tests sous Intel SDE sur Linux comme sous
-Windows : `sde64 -skx -- ctest`, ou sde-tests.sh adapté aux binaires ELF, avec
--DGAOL_MACHINE_RUNS_AVX512=1, pour au moins une configuration GCC avec
-PREFER_AVX512 et une avec PRESERVE_ROUNDING. Ou faire échouer la configuration « AVX-512
-arithmetic » au lieu d'avertir quand GAOL_AVX512_ARITHMETIC est absent, et la
-relancer.
-
-**Preuve.** Dans les journaux de l2 « Ubuntu 24.04 x86_64 GCC, AVX-512
-arithmetic » de plusieurs runs : `grep -m1 'model name'` puis l'annotation
-::warning:: de l'étape « The processor, and the AVX-512 path ».
-
-**Sceptique 1 (confirmé, mineur).** J'ai vérifié la preuve dans les fichiers,
-elle est exacte.
-
-- `.github/actions/linux-cmake/action.yml`, l. 81-93 : l'étape « The processor,
-  and the AVX-512 path » ne fait qu'émettre `::warning::` quand
-  GAOL_PREFER_AVX512 vaut 1 sans GAOL_AVX512_ARITHMETIC. Aucun `exit 1`.
-- `linux.yml` : l2 c4 (l. 229-238, `-DGAOL_PREFER_AVX512=ON`), l1 c3
-  (`-DGAOL_PRESERVE_ROUNDING=ON`) et l1 c5 (LTO + PRESERVE_ROUNDING) tournent
-  sur `ubuntu-24.04`. Le chemin y est pris ou non selon la machine
-  (CMakeLists.txt l. 1206-1238).
-- Le commentaire de l10 (l. 884-891) nomme l'AMD EPYC 7763 comme runner sans
-  AVX-512.
-- `grep -i sde` ne trouve rien hors de windows.yml, windows-visual-studio-sde et
-  sde-tests.sh.
-- doc/continuous-integration.md (l. 115-123) limite SDE à Visual C++ et
-  clang-cl, et la l. 155 dit que GCC pour Windows ne prend jamais le chemin.
-- TODO_AFTER 6 confirme : « Les jobs SDE de la CI exécutent le chemin avec
-  Visual C++ et clang-cl x64 ».
-- La branche `__GNUC__` existe bien dans gaol/core/gaol_interval_avx512_impl.h :
-  macros de flush à la l. 161, `flush_guard` avec barrières asm aux l. 236-249.
-
-Ce n'est accepté nulle part. TODO_AFTER 12 dit même l'inverse (« la CI couvre le
-reste »).
-
-Une réserve sur l'exactitude : « le plus souvent des AMD EPYC 7763 » n'est pas
-prouvé par les fichiers. Le commentaire nomme ce modèle mais ne donne aucune
-fréquence, et seuls les journaux CI peuvent la donner.
-
-Gravité ramenée à mineur. Aucun défaut de calcul n'est montré, c'est un trou de
-couverture CI. Ce code est aussi exécuté sur l'i7-1185G7 du mainteneur (AVX-512)
-et sur les runners Intel que GitHub attribue au hasard. Il ne bloque pas
-l'étiquette. Le correctif proposé est réaliste : SDE sur Linux, avec
-GAOL_MACHINE_RUNS_AVX512 qui existe déjà (CMakeLists.txt l. 225, 1208-1235), ou
-une erreur au lieu d'un avertissement pour c4.
-
-Le constat vaut aussi pour Clang sous Linux (même étape, même dépendance au
-runner), même si clang-cl sous SDE couvre en partie son code.
-
-**Sceptique 2 (confirmé, mineur).** J'ai vérifié le mécanisme dans les fichiers.
-L'étape « The processor, and the AVX-512 path »
-(.github/actions/linux-cmake/action.yml, l. 84-92) ne fait qu'émettre un
-`::warning::`. Aucun workflow Linux ne lance SDE : sde-tests.sh ne sert que dans
-windows.yml, et seulement pour cl et clang-cl. Linux l2 c4
-(`-DGAOL_PREFER_AVX512=ON`) et les jobs GCC avec `GAOL_PRESERVE_ROUNDING` ne
-prennent donc ce chemin que si GitHub leur donne un runner avec AVX-512.
-
-Sur la portée, la gravité est à baisser à mineur :
-
-1. Le chemin n'est pas celui par défaut. CMakeLists.txt (l. 1168-1189) ne le met
-   à ON qu'avec `GAOL_PRESERVE_ROUNDING` ou sur demande explicite. Les paquets
-   de release.yml le refusent (`-DGAOL_PREFER_AVX512=OFF`, l. 117 et 122). Il ne
-   touche donc que l'utilisateur qui choisit cette option, avec GCC, sur une
-   machine AVX-512.
-2. Le trou est écrit noir sur blanc. doc/continuous-integration.md (l. 114-123)
-   dit : « they take it where the runner has the instructions, which the step
-   tells, with a warning where it has not. The runners have them or not,
-   according to the machine GitHub gives ». La même page précise que SDE ne
-   couvre que Visual Studio et clang-cl. Le mainteneur n'est donc pas trompé par
-   le nom du job : l'argument « laisse croire » tombe.
-3. Le chemin n'est pas sans aucune exécution. L'i7-1185G7 du mainteneur a
-   AVX-512 (TODO_AFTER.md 12), et une mesure de couverture AVX-512 avec
-   `PRESERVE_ROUNDING` a été faite et versée (5d07c3a2). Ce sont des exécutions
-   manuelles, pas une garde à chaque run.
-
-Le reste du constat tient. Aucun registre ne note que le chemin GCC n'a pas
-d'équivalent SDE : TODO_AFTER.md 4 cite « le chemin AVX-512 sous Intel SDE »
-comme si tout x86 était couvert. Une régression d'arrondi de GCC sur ce chemin
-pourrait passer au vert sur un runner AMD EPYC 7763. Je n'ai pas pu vérifier la
-fréquence réelle des runners AVX-512 sans les journaux. Le défaut ne bloque pas
-l'étiquette : c'est une suite de CI à prévoir (SDE sous Linux pour une
-configuration GCC, ou au moins une note dans TODO_AFTER.md).
-
-### R54 (VD.2). La couverture de la CI est calculée avec un gcovr non épinglé (8.x), qui compte une ligne par fonction : le seuil de 80 % et la page de conclusions comptent mal
-
-`.github/actions/linux-coverage/action.yml`, ligne 32 de `e733f87` (la même
-après #399). Dimension : la CI. Gravité : mineur pour le relecteur, mineur pour
-le sceptique.
-
-**Constat.** `run: pipx install gcovr` installe la dernière version, 8.x. Le
-commentaire de CMakeLists.txt:1993 (« which gcovr 8 refuses to merge unless it
-is told ») montre que la CI tourne bien avec gcovr 8. TODO_DONE.md:11572-11575
-note le piège : « gcovr 8.x écrit une entrée par fonction et par ligne dans
-coverage.json, et coverage_summary.py les compte comme des lignes (94,9 % de 7
-356 au lieu de 96,9 % de 6 387) : le rapport se fait avec gcovr 7.2 ». Or le
-contrôle en ligne de l'action (l. 57-68 : `for l in f["lines"]: ... run += 1`)
-et coverage/coverage_summary.py:66-71 (aucun dédoublonnage par line_number)
-comptent de la même façon, et la page de conclusions est recopiée dans le résumé
-du job (l. 48).
-
-**Conséquence.** Chaque run affiche un pourcentage et un nombre de lignes faux
-(environ 2 points et 15 % de lignes en trop), en désaccord avec
-coverage/README.md et le tableau 14.8 du manuel, faits avec 7.2. Le seuil de 80
-% reste prudent, puisque le défaut fait baisser le pourcentage, mais il ne
-mesure pas ce qu'il annonce.
-
-**Correction proposée.** Épingler la version, `pipx install gcovr==7.2` comme
-pour les rapports publiés, ou dédoublonner les entrées par (fichier,
-line_number) dans le contrôle en ligne et dans coverage_summary.py, ce qui
-marche avec les deux versions.
-
-**Preuve.** Dans le journal de l4 « Coverage, Ubuntu 24.04 x86_64 GCC »,
-comparer la ligne « Coverage of GAOL: X % of N lines » avec `pipx run --spec
-gcovr==7.2 gcovr ... --json` sur le même build.
-
-**Sceptique (confirmé, mineur).** Toute la preuve se vérifie dans les fichiers.
-action.yml:32 lance `pipx install gcovr` sans épingler de version, et c'est
-encore le cas sur origin/master et origin/dev de GAOL_V8. Le commentaire de
-CMakeLists.txt:1993 parle bien du comportement de gcovr 8.
-TODO_DONE.md:11572-11575 note bien le piège : gcovr 8 écrit une entrée par
-fonction et par ligne, d'où 94,9 % de 7 356 au lieu de 96,9 % de 6 387, et les
-rapports publiés se font avec 7.2.
-
-Le contrôle en ligne (l. 58-65) et coverage_summary.py:66-71 comptent chaque
-entrée sans les regrouper par line_number. La cible coverage
-(CMakeLists.txt:1995-2008) régénère coverage/README.md à partir de ce
-coverage.json, et la l. 48 recopie ce README dans le résumé du job. La CI
-affiche donc un chiffre faussé et une page de conclusions faussée.
-
-Rien ne trouve ce problème dans TODO_AFTER.md : la note de TODO_DONE ne concerne
-que les rapports locaux.
-
-Le défaut fait baisser le pourcentage, donc le seuil de 80 % reste prudent et
-rien ne passe à tort. La gravité reste mineure. Les chiffres « 2 points, 15 % »
-viennent d'un rapport local fusionné, pas d'un job de CI : il faut les lire
-comme un ordre de grandeur.
-
-### R55 (VD.3). macOS, sanitizers LLVM : le LDFLAGS qui doit lier la libc++ de Homebrew n'atteint jamais l'édition de liens
-
-`.github/actions/macos-sanitizers/action.yml`, ligne 66 de `e733f87` (la même
-après #399). Dimension : la CI. Gravité : mineur pour le relecteur, mineur pour
-le sceptique.
-
-**Constat.** La branche llvm écrit `echo "LDFLAGS=-L$prefix/lib/c++
--Wl,-rpath,$prefix/lib/c++" >> "$GITHUB_ENV"` (l. 51). Mais Configure passe
-`"-DCMAKE_EXE_LINKER_FLAGS=$flags"` (l. 66) au premier configure. CMake
-n'initialise CMAKE_EXE_LINKER_FLAGS depuis $ENV{LDFLAGS}
-(CMAKE_EXE_LINKER_FLAGS_INIT, puis set(... CACHE)) que si l'entrée de cache
-n'existe pas encore ; une entrée créée par -D l'emporte, donc LDFLAGS est ignoré
-pour les exécutables (les tests et les try_run). La bibliothèque est statique,
-donc CMAKE_SHARED_LINKER_FLAGS n'y change rien. Le réglage date du premier
-commit (527b86fa), avec le même -D.
-
-**Conséquence.** La configuration « macOS 26 arm64 LLVM Clang Debug ASan+UBSan »
-compile avec les en-têtes libc++ de LLVM (Homebrew) mais lie avec la libc++ du
-système, ce que le réglage voulait éviter. Elle ne teste donc pas ce qu'elle
-dit, et doc/continuous-integration.md:360 (« the macOS sanitizers set LDFLAGS
-for every compiler ») laisse croire que ce réglage sert.
-
-**Correction proposée.** Passer les drapeaux de LLVM dans le -D :
-`"-DCMAKE_EXE_LINKER_FLAGS=$flags $LDFLAGS"`, ou ne pas donner
--DCMAKE_EXE_LINKER_FLAGS et mettre les sanitizers dans LDFLAGS.
-
-**Preuve.** Dans cette configuration : `grep '^CMAKE_EXE_LINKER_FLAGS:'
-build/CMakeCache.txt` (sans -L.../lib/c++) et `otool -L
-build/tests/gaol_test_arithmetic | grep c++` (/usr/lib/libc++.1.dylib).
-
-**Sceptique (confirmé, mineur).** J'ai vérifié la preuve dans la copie figée
-(src/.github/actions/macos-sanitizers/action.yml). La ligne 51 écrit
-`LDFLAGS=-L$prefix/lib/c++ -Wl,-rpath,$prefix/lib/c++` dans GITHUB_ENV, et la
-ligne 66 passe `"-DCMAKE_EXE_LINKER_FLAGS=$flags"` à un configure lancé dans un
-build neuf.
-
-Dans CMake (Modules/CMakeCommonLanguageInclude.cmake, l. 9-13), $ENV{LDFLAGS}
-n'est ajouté qu'à CMAKE_EXE_LINKER_FLAGS_INIT. La valeur passe ensuite par
-cmake_initialize_per_config_variable, c'est-à-dire un set(... CACHE), qui ne
-remplace pas une entrée déjà créée par -D. LDFLAGS est donc bien ignoré pour les
-exécutables.
-
-Ni CMakeLists.txt ni cmake/ ne reprend LDFLAGS ailleurs. TODO_AFTER.md et
-TODO_DONE.md n'en parlent pas. Le pickaxe `git log -S'lib/c++'` remonte bien à
-527b86fa.
-
-Ce que je n'ai pas vérifié par exécution : que le binaire lie vraiment
-/usr/lib/libc++. C'est ce qu'il faut attendre, puisque Homebrew LLVM demande ces
-LDFLAGS pour sa propre libc++. Le texte de doc/continuous-integration.md (l.
-360, « the macOS sanitizers set LDFLAGS for every compiler ») est exact au sens
-strict, mais il laisse croire que le réglage sert. La gravité reste mineure :
-c'est une seule configuration de CI, et la bibliothèque n'est pas touchée.
-
-### R53 (VD.4). Cygwin n'a pas d'audit des trois builds, et le job meson ne vérifie que -mfma, sans -mprefer-vector-width=128
-
-`.github/workflows/build-systems.yml`, ligne 715 de `e733f87` (la même après #399).
-Dimension : la CI. Gravité : mineur pour le relecteur, mineur pour le sceptique.
-
-**Constat.** Job cygwin de build-systems.yml. La branche autotools vérifie la
-paire (l. 708 : `grep -F -e "-mfma -mprefer-vector-width=128" gaol/Makefile`),
-la branche meson seulement `grep -F -e "-mfma"
-build-meson/compile_commands.json` (l. 715). Aucune configuration « The builds
-agree » n'existe pour Cygwin (agree : Ubuntu x86_64/arm64, Debian i386/armhf,
-MSYS2 MINGW32/UCRT64, macOS 15 arm64/x86_64), et check-gcc-windows-fma.sh ne lit
-que les objets de la build CMake de windows.yml. Pourtant l'en-tête du job (l.
-666-669 : « with autotools and with meson as with CMake ... GAOL_FMA gives it
--mfma -mprefer-vector-width=128 ») et doc/continuous-integration.md:213 (« check
-that the three builds agree on each of these machines », la liste qui précède
-nommant Cygwin) disent le contraire.
-
-**Conséquence.** Une régression de meson.build qui donnerait -mfma seul à Cygwin
-x86-64 (ABI Windows x64, pile alignée sur 16 octets : le bug GCC 54412 que
--mprefer-vector-width=128 évite) passerait au vert. Toute autre divergence de
-drapeaux ou de macros entre les trois builds sous Cygwin aussi. La documentation
-promet un audit qui n'a pas lieu.
-
-**Correction proposée.** Dans la branche meson, faire le même grep que pour
-autotools (`-mfma -mprefer-vector-width=128` dans compile_commands.json) et
-lancer `sh .github/scripts/check-gcc-windows-fma.sh build-meson`. Ajouter une
-configuration « The builds agree, Cygwin GCC x64 » (audit.sh tourne dans le bash
-de Cygwin), ou retirer Cygwin de la phrase de la doc.
-
-**Preuve.** `grep -n 'grep -F -e "-mfma' .github/workflows/build-systems.yml` ;
-`grep -n 'buildsystems-agree' .github/workflows/build-systems.yml` (aucune ligne
-dans le job cygwin).
-
-**Sceptique (confirmé, mineur).** J'ai vérifié la preuve dans
-SRC/.github/workflows/build-systems.yml. Dans le job cygwin (l. 670-726), la
-branche autotools cherche la paire `-mfma -mprefer-vector-width=128` dans
-gaol/Makefile (l. 708). La branche meson ne cherche que `-mfma` dans
-build-meson/compile_commands.json (l. 715). Une régression de meson.build qui
-donnerait `-mfma` seul passerait donc au vert, alors que meson.build l. 735 doit
-donner la paire. Aucune configuration « The builds agree » ne concerne Cygwin :
-les seules sont aux l. 94-851, pour Ubuntu, Debian, MSYS2 et macOS.
-
-Le constat va un peu trop loin sur un point. L'en-tête du job (l. 666-669) dit
-ce que GAOL_FMA donne à Cygwin. Il ne promet pas de le vérifier, donc il n'est
-pas faux. En revanche, doc/continuous-integration.md (l. 213, « check that the
-three builds agree on each of these machines ») est inexact pour Cygwin, qui a
-pourtant les trois builds. Ce point est aussi en partie trop large pour Visual
-Studio, qui n'a pas autotools. Il reste vrai pour MSYS2, qui a son audit.
-
-Rien dans TODO_AFTER.md ni TODO_DONE.md n'accepte ce manque. TODO_DONE.md l.
-1531 ne parle que d'autotools et de meson pour Cygwin, sans audit. Gravité « mineur »
-maintenue : c'est une vérification de CI moins stricte, pas un défaut de la
-bibliothèque.
-
-### R56 (VD.5). performance.yml, job msys2 : la clé du cache de la base ne contient pas la version de la chaîne MSYS2, et la base peut être compilée par un autre GCC que la PR
-
-`.github/workflows/performance.yml`, ligne 240 de `e733f87` (la même après #399).
-Dimension : la CI. Gravité : mineur pour le relecteur, mineur pour le sceptique.
-
-**Constat.** Clé :
-`perf-base-<desc>-${ImageVersion}-${PROCESSOR_IDENTIFIER}-<avx>` + SHA de la
-base (l. 240, 245). Le commentaire (l. 135-139) et
-doc/continuous-integration.md:421-428 expliquent que la clé contient l'image du
-runner pour que « the two builds come from the same tools ». Dans le job msys2,
-le compilateur ne vient pas de l'image : il vient de `msys2/setup-msys2@v2`
-(étiquette mobile) et des dépôts pacman au moment du run (`install:
-mingw-w64-...-toolchain`, l. 249-252), dont les versions changent sans que
-ImageVersion change.
-
-**Conséquence.** Au push suivant d'une PR, le gaol_performance de la base, gardé
-en cache, peut venir d'un GCC ou d'un Clang de MSYS2 plus ancien que celui de la
-tête, et le tableau compare alors deux compilateurs. C'est justement les
-environnements dont les temps varient le plus (sqrt de 6,8 à 170 ns). Aucun job
-n'échoue, mais la table peut induire en erreur.
-
-**Correction proposée.** Ajouter à la clé la version du compilateur, lue après
-setup-msys2 (`gcc -dumpfullversion` ou `clang --version | head -1`, dans le
-shell msys2, avant actions/cache), ou ne pas mettre la base en cache dans ce
-job, comme pour les conteneurs.
-
-**Preuve.** Pousser deux fois sur une PR vers dev à quelques jours d'intervalle
-et comparer, dans le journal msys2, la version de g++ du run qui a rempli le
-cache et celle du run qui le lit.
-
-**Sceptique (confirmé, mineur).** J'ai vérifié la preuve dans les fichiers.
-Ligne 240 : la clé du job msys2 vaut
-perf-base-<desc>-${ImageVersion}-${PROCESSOR_IDENTIFIER}-<avx>, et la l. 245 y
-ajoute le SHA de la base. Rien d'autre n'y entre. La clé est calculée et le
-cache restauré avant `msys2/setup-msys2@v2` (l. 249-252). Le compilateur vient
-des paquets pacman `mingw-w64-*-toolchain` installés au moment du run, donc la
-clé ne peut pas porter sa version. ImageVersion décrit l'image Windows, pas les
-paquets de MSYS2.
-
-Le commentaire des l. 135-139 et doc/continuous-integration.md (l. 419-428)
-donnent justement pour raison d'être de la clé que « the two builds come from
-the same tools ». Le job msys2 n'a qu'un commentaire, « As in the jobs above »
-(l. 237), qui ne parle que de l'AVX-512. Il ne remplit donc pas cette promesse.
-
-Je n'ai trouvé aucune garde en aval. `performance-ab.sh` (l. 141-166) reprend le
-gaol_performance du cache dès qu'il le trouve, sans comparer la version du
-compilateur. TODO_AFTER.md et TODO_DONE.md ne mentionnent rien sur ce point. Les
-seules mentions de MSYS2 concernent paccache et CLANGARM64.
-
-Je garde la gravité « mineur ». Le défaut ne touche que la table de performance
-des PR, sans job en échec et sans effet sur la bibliothèque. De plus, la base ne
-reste en cache que tant que le SHA de la base ne change pas, ce qui limite la
-durée de l'écart. La correction proposée tient : calculer la clé après
-setup-msys2 en y ajoutant `gcc -dumpfullversion` ou `clang --version | head -1`,
-ou ne pas mettre la base en cache, comme dans le job des conteneurs.
-
-### R57 (VD.6). manual.yml ne tourne que si manual/ change, alors que les règles de la cible pdf sont dans CMakeLists.txt, meson.build et configure.ac
-
-`.github/workflows/manual.yml`, ligne 24 de `e733f87`. Dimension : la CI.
-Gravité : mineur pour le relecteur, mineur pour le sceptique.
-
-**Constat.** `paths: ['manual/**', '.github/workflows/manual.yml']` pour push et
-pull_request (l. 24 et 26). Or la cible pdf de CMake est définie à la racine
-(CMakeLists.txt:1823-1850 : WITH_DOC, find_program(pdflatex...),
-add_custom_target(pdf ...)), l'option de meson aussi (meson.build:208 `doc =
-get_option('with-doc')`, 949 `subdir('manual')`), et configure.ac fournit les
-outils et les fichiers du manuel (l. 978, 1064-1066, avec
-GAOL_V5_EDITION/UPDATED l. 142-143, à changer « together » selon
-CMakeLists.txt:1818). Aucun autre workflow ne construit WITH_DOC ni with-doc
-(grep).
-
-**Conséquence.** Une PR qui casse `cmake --build --target pdf`, `meson compile
-pdf` ou `make -C manual pdf` en ne touchant que CMakeLists.txt, meson.build ou
-configure.ac passe au vert, et la panne n'apparaît qu'à la PR suivante qui
-touche manual/, qui n'en est pas la cause. C'est exactement le cas que le
-workflow dit attraper (l. 4-5 : « so that a change of the manual that no longer
-compiles shows »).
-
-**Correction proposée.** Ajouter aux deux filtres 'CMakeLists.txt',
-'meson.build', 'meson_options.txt', 'configure.ac', 'configure', 'Makefile.am'
-et 'VERSION.txt' (qui alimente gaol_version.tex).
-
-**Preuve.** Une PR qui change seulement `add_custom_target(pdf` de
-CMakeLists.txt (par exemple un chemin faux pour build-pdf.sh) : manual.yml ne se
-lance pas.
-
-**Sceptique (confirmé, mineur).** J'ai vérifié la preuve dans les fichiers. Dans
-manual.yml, les lignes 24 et 26 filtrent bien sur `paths: ['manual/**',
-'.github/workflows/manual.yml']`, pour push comme pour pull_request. La cible
-pdf de CMake est à la racine : CMakeLists.txt définit WITH_DOC, les find_program
-et add_custom_target(pdf ...), et le commentaire juste au-dessus demande de
-changer « together » GAOL_V5_EDITION/UPDATED de configure.ac, CMakeLists.txt et
-manual/meson.build. Dans meson.build, la ligne 208 lit `doc =
-get_option('with-doc')` et `subdir('manual')` se trouve vers la ligne 948. Aucun
-autre workflow ne passe WITH_DOC ou with-doc (grep sur .github). La mention
-`manual: 'true'` de linux.yml ne compile que les exemples du manuel, pas la
-cible pdf. Le filtre est volontaire et documenté (en-tête de manual.yml,
-doc/continuous-integration.md:26 et 322), mais aucun texte ne dit que les règles
-de build hors de manual/ ne sont pas couvertes, et ce trou n'est accepté ni dans
-TODO_AFTER.md ni dans TODO_DONE.md. Le raisonnement tient : une PR qui ne change
-que la règle pdf de CMakeLists.txt, meson_options.txt ou configure.ac ne lance
-pas le job. Deux éléments atténuent : manual/meson.build est dans manual/ et
-déclenche donc le job, et le workflow_dispatch permet de le lancer à la main. La
-gravité reste mineure, puisque la panne se verrait à la PR suivante qui touche
-manual/.
-
-### R58 (VD.7). Le job des archives lit VERSION.txt sans retirer la marque d'ordre des octets ni les CR, que les trois builds acceptent
-
-`.github/actions/buildsystems-dist/action.yml`, ligne 67 de `e733f87` (la même
-après #399). Dimension : la CI. Gravité : mineur pour le relecteur, mineur pour
-le sceptique.
-
-**Constat.** `version=$(cat VERSION.txt)` puis `git archive
---prefix="gaol-$version/"` et `test -f "build-autotools/gaol-$version.tar.gz"`.
-version-file.sh (l. 141-150) exige que configure, meson et autoconf acceptent
-une marque UTF-8, des CR LF, des blancs et des lignes vides autour de la version ;
-release.yml (l. 94, 185) et l'action autotools (l. 55) la nettoient. Pas cette
-action.
-
-**Conséquence.** Un VERSION.txt que les builds acceptent (enregistré par un
-éditeur Windows avec une marque ou en CR LF) fait échouer « Archives of the
-sources » avec « gaol-5.0.0\r.tar.gz: missing », une fausse alerte qui accuse
-les archives.
-
-**Correction proposée.** Lire la version comme release.yml : `version=$(LC_ALL=C
-sed "1s/^$(printf '\357\273\277')//" VERSION.txt | tr -d ' \t\r\n\v\f')`.
-
-**Preuve.** `printf '5.0.0\r\n' > VERSION.txt` dans une branche : les trois
-builds configurent, l'étape « The three archives have the same name » échoue.
-
-**Sceptique (confirmé, mineur).** J'ai vérifié la preuve. Dans
-`.github/actions/buildsystems-dist/action.yml`, la ligne 67 est bien
-`version=$(cat VERSION.txt)`, et les lignes 68 à 70 construisent
-`--prefix="gaol-$version/"` et testent `test -f "build-*/gaol-$version.tar.gz"`.
-Or `$(...)` ne retire que les fins de ligne LF finales. Avec un fichier en CR
-LF, il reste un `\r` dans `$version` ; avec un fichier qui commence par une
-marque UTF-8, les octets EF BB BF restent devant la version. Le test échoue
-alors avec « ...gaol-5.0.0\r.tar.gz: missing ».
-
-De leur côté, `version-file.sh` (l. 141-150) exige que les builds acceptent la
-marque, les CR LF, les blancs, `\v` et `\f`. `release.yml` nettoie la version
-(l. 94 et 185, correction faite dans #345 d'après TODO_DONE.md l. 4064-4073), et
-l'action autotools aussi (l. 55). La correction de #345 n'a pas été portée dans
-cette action, et ni TODO_AFTER.md ni TODO_DONE.md ne la mentionnent. Aucune
-autre protection n'existe en amont : le `.gitattributes` ne règle que
-l'export-ignore, pas les fins de ligne.
-
-Le défaut est latent : le `VERSION.txt` actuel est en ASCII pur. Il ne s'agit
-que d'une fausse alerte de la CI, sans effet sur la bibliothèque. La gravité
-reste donc mineure. La correction proposée (la même lecture que `release.yml`)
-est la bonne.
-
-### R59 (VD.8). release.yml : le contrôle /MD ne lit que gaol.vcxproj, pas gaol_core_math.vcxproj dont les objets sont dans gaol.lib
-
-`.github/workflows/release.yml`, ligne 164 de `e733f87` (ligne 174 après #399).
-Dimension : la CI. Gravité : mineur pour le relecteur, mineur pour le sceptique.
-
-**Constat.** `grep -q "<RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>"
-build/gaol.vcxproj` et le refus de MultiThreaded ne portent que sur
-build/gaol.vcxproj. Le commentaire (l. 157-159) dit « every configuration of the
-library ... takes the DLL runtime ». Or CORE-MATH est une bibliothèque OBJECT à
-part (CMakeLists.txt:1319 `add_library(gaol_core_math OBJECT ...)`, mise dans
-gaol par `$<TARGET_OBJECTS:gaol_core_math>`, l. 1345), compilée par son propre
-build/gaol_core_math.vcxproj.
-
-**Conséquence.** Si une propriété MSVC_RUNTIME_LIBRARY (ou un drapeau propre à
-gaol_core_math) donnait /MT aux 38 sources C de CORE-MATH, le .exe partirait
-avec une gaol.lib mixte (LNK4098 ou symboles CRT non résolus chez
-l'utilisateur), et le contrôle censé l'empêcher resterait vert.
-
-**Correction proposée.** Faire la même vérification sur
-build/gaol_core_math.vcxproj : boucle sur les deux fichiers, ou `grep -L` sur
-build/*.vcxproj des cibles de la bibliothèque.
-
-**Preuve.** `grep -o '<RuntimeLibrary>[A-Za-z]*</RuntimeLibrary>'
-build/gaol_core_math.vcxproj` dans le job NSIS.
-
-**Sceptique (confirmé, mineur).** J'ai vérifié la preuve dans les fichiers.
-release.yml l. 157-168 : le commentaire parle de « every configuration of the
-library », mais les deux grep (MultiThreadedDLL exigé, MultiThreaded refusé) ne
-lisent que build/gaol.vcxproj. CMakeLists.txt l. 1319 déclare bien
-`add_library(gaol_core_math OBJECT ...)`, et l. 1345/1347 mettent
-`$<TARGET_OBJECTS:gaol_core_math>` dans gaol. Avec Visual Studio, cette cible a
-son propre gaol_core_math.vcxproj, que le contrôle ne lit pas. Le trou existe
-donc, mais il ne joue aujourd'hui sur aucun build : CMakeLists.txt et cmake/ ne
-contiennent aucun MSVC_RUNTIME_LIBRARY par cible ni aucun /MT, et le job NSIS
-(l. 122) passe `-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL` à la
-configuration, valeur que les deux cibles reçoivent. Le défaut ne pourrait
-apparaître qu'après une modification future propre à gaol_core_math. Gravité
-laissée à mineur : le contrôle couvre moins que ce que dit son commentaire, sans
-erreur dans le .exe actuel. Correctif simple : faire les deux grep sur
-build/gaol.vcxproj et sur build/gaol_core_math.vcxproj.
 
 ### R94 (VE.1). L'exemple 13 imprime des affirmations fausses sur la direction d'arrondi quand GAOL prend le chemin AVX-512, et ses vérifications ne le voient pas
 
