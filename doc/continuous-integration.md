@@ -327,7 +327,10 @@ four jobs of `linux.yml` with the sanitizers, where it took 109 to 287 s and
 once more than 300, 900 in the job of macOS 15 x86_64 GCC with the sanitizers,
 where it took 182 to 577 s in 30 runs, and more than 400 six times, and 600
 in the job of macOS 26 arm64 LLVM Clang with the sanitizers, where it took 162
-to 297 s in 28 runs, and once more than 300.
+to 297 s in 28 runs, and once more than 300; and 600 too in the configuration
+of the coverage of `linux.yml`, where it took 66 to 86 s in 10 runs, 145 in one
+and 244 to 257 s in 13, according to the runner, and once more than 300 (GAOL
+v5).
 
 The manual of GAOL v5 (`manual/v5/manual_gaolv5.tex`) is built with the LaTeX of
 Ubuntu 24.04, by the autotools, the CMake and the meson builds, when `manual/`
