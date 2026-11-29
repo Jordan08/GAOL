@@ -1,7 +1,7 @@
 #!/bin/sh
-# check-gcc-windows-fma.sh BUILD_DIR...: checks the objects of a CMake build of
-# GAOL by GCC for Windows (x86-64 and 32-bit x86), which GAOL_FMA gives -mfma
-# -mprefer-vector-width=128 (CMakeLists.txt; GAOL v5):
+# check-gcc-windows-fma.sh BUILD_DIR...: checks the objects of a CMake or meson
+# build of GAOL by GCC for Windows (x86-64 and 32-bit x86), which GAOL_FMA gives
+# -mfma -mprefer-vector-width=128 (CMakeLists.txt, meson.build; GAOL v5):
 #
 # - no object, GAOL's, CORE-MATH's and the tests', holds an instruction that
 #   names a 256-bit or 512-bit register (%ymm, %zmm). GCC takes the stack to be
@@ -82,14 +82,18 @@ if [ "$total" != 0 ]; then
   if [ "$x86_32" = 1 ]; then
     echo "::notice::$total instructions on 256-bit or 512-bit registers in the objects of GCC for 32-bit Windows: GCC bug 54412 is not known there (GAOL v5), see the lines above"
   else
-    echo "::error::$total instructions on 256-bit or 512-bit registers in the objects of GCC for Windows: GCC bug 54412 (it spills them to a stack aligned on 16 bytes, the Windows x64 ABI, with aligned moves for 32), which -mfma -mprefer-vector-width=128 of GAOL_FMA (CMakeLists.txt) keeps out of the code"
+    echo "::error::$total instructions on 256-bit or 512-bit registers in the objects of GCC for Windows: GCC bug 54412 (it spills them to a stack aligned on 16 bytes, the Windows x64 ABI, with aligned moves for 32), which -mfma -mprefer-vector-width=128 of GAOL_FMA (CMakeLists.txt, meson.build) keeps out of the code"
     failed=1
   fi
 fi
 
-# The fused multiply-add instructions, in the objects that compute with fma()
+# The fused multiply-add instructions, in the objects that compute with fma().
+# The object of meson has the directories of the source in its name
+# (core_gaol_interval_core.cpp.o, ..._binary64_cos_cos.c.o; not that of
+# acos.c, which ends with _acos.c.o)
 for source in gaol_interval_core.cpp cos.c; do
-  find "$@" \( -name "$source.obj" -o -name "$source.o" \) -print | sort > "$work/fma-objects"
+  find "$@" \( -name "$source.obj" -o -name "$source.o" -o -name "*_$source.obj" -o -name "*_$source.o" \) -print |
+    sort > "$work/fma-objects"
   if [ ! -s "$work/fma-objects" ]; then
     echo "::error::no object of $source: the fused multiply-add instructions cannot be looked for"
     failed=1
@@ -104,7 +108,7 @@ for source in gaol_interval_core.cpp cos.c; do
     n=$(grep -c -E '[[:space:]]vfn?m(add|sub)[0-9]*[sp][sd][[:space:]]' "$work/dis")
     echo "$n fused multiply-add instructions: $object"
     if [ "$n" = 0 ]; then
-      echo "::error::no fused multiply-add instruction in $object: GAOL_FMA gave GCC for Windows no -mfma (CMakeLists.txt), so that CORE-MATH calls a software fma() and pow(x, 3), log and cos take 3 to 6 times as long"
+      echo "::error::no fused multiply-add instruction in $object: GAOL_FMA gave GCC for Windows no -mfma (CMakeLists.txt, meson.build), so that CORE-MATH calls a software fma() and pow(x, 3), log and cos take 3 to 6 times as long"
       failed=1
     fi
   done < "$work/fma-objects"

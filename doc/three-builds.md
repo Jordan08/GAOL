@@ -270,8 +270,9 @@ and the tests built so by GCC 16.2 (MSYS2 UCRT64), against 30,598 lines with
 three. That is a count of instructions, and no proof that the defect cannot
 occur: the continuous integration makes the count again on the objects it
 builds, and the check of the fused multiply-add instructions with it
-(`.github/scripts/check-gcc-windows-fma.sh`, in `windows.yml`). A GCC without
-the option gets no flag. The code using GAOL is given the two flags
+(`.github/scripts/check-gcc-windows-fma.sh`, in `windows.yml`, and in
+`build-systems.yml` with meson on Cygwin). A GCC without the option gets no
+flag. The code using GAOL is given the two flags
 (`gaol::gaol`, `gaol.pc`); the 256-bit intrinsics it writes itself would stay
 exposed to the defect, as with `-mavx`.
 
