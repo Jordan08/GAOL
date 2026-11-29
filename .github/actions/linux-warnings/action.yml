@@ -89,7 +89,7 @@ runs:
     - name: Build
       shell: bash -e {0}
       run: cmake --build build -j 4
-    # --timeout: an example that stops on a dialog or loops ends here
+    # --timeout: an example that loops ends here
     - name: The examples
       if: ${{ !contains(inputs.opts, 'GAOL_MACHINE_RUNS_AVX512') }}
       shell: bash -e {0}
