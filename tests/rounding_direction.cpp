@@ -5312,8 +5312,9 @@ int main()
     direction of the program, whichever it is, and its flush-to-zero modes).
     The powers of an int other than 2 check it first (below). With
     GAOL_PRESERVE_ROUNDING, every operation gives the direction back, and this
-    passes whatever the code does. pow(x, 2LL), pow(x, 2u) and pown(x, 2LL) go to sqr() through
-    gaol_pown(), and only pow(x, 5000000000LL) to gaol_pown_ll().
+    passes whether they check it first or not. pow(x, 2LL), pow(x, 2u) and
+    pown(x, 2LL) go to sqr() through gaol_pown(), and only
+    pow(x, 5000000000LL) to gaol_pown_ll().
   */
   {
     struct EmptyForm
@@ -5355,13 +5356,13 @@ int main()
     set(directions[0]);
 
     /*
-      The powers of an integer exponent within the ints or the unsigned ints,
-      other than 2, check the direction and the modes that flush the subnormals
-      to zero first for an empty operand too, as the operations that compute a
-      bound do: they leave the direction as they found it, or upward, and as
-      they found it only with GAOL_PRESERVE_ROUNDING, and the modes cleared,
-      or as they found them with it (the AVX-512 path, which checks no
-      direction, has no empty operand).
+      The powers whose exponent, of an integer type, is within the ints or the
+      unsigned ints, other than 2, check the direction and the modes that flush
+      the subnormals to zero first for an empty operand too, as the operations
+      that set the direction do: they leave the direction as they found it, or
+      upward, and as they found it only with GAOL_PRESERVE_ROUNDING, and the
+      modes cleared, or as they found them with it (the powers of the AVX-512
+      path, which check no direction, take no empty operand).
     */
     const EmptyForm checked_forms[] = {
       { "pow(empty, 0)", [] { return pow(E(), 0); } },
@@ -5396,7 +5397,7 @@ int main()
       }
     }
 #if GAOL_TESTS_FLUSH
-    for (const FlushMode& m : flush_modes()) {
+    for (const FlushMode& m : flush_modes_honoured) {
       for (const Direction& d : directions) {
         for (const EmptyForm& f : checked_forms) {
           set(d);

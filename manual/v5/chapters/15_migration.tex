@@ -1172,7 +1172,7 @@ included), with a \code{long long} beyond the \code{unsigned} ints, and
 operand before they check the rounding direction, as \code{sqr} does, and leave
 the direction and the flush modes as the program had them; the other integer
 powers, of an \code{int}, an \code{unsigned} or a \code{long long} within their
-range, check them first, as the operations that compute a bound do, and leave
+range, check them first, as the operations that set the direction do, and leave
 the direction upward and the modes cleared, or both as the program had them with
 \option{GAOL\_PRESERVE\_ROUNDING} (\pxref{sec:powers}).
 
