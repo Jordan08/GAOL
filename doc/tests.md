@@ -798,8 +798,10 @@ which `numbers` checks there too.
   would otherwise let run with no limit, fails after 5 minutes should it hang
   again (GAOL v5), in `tests/find_package`, `tests/fetch_content` and
   `tests/meson_subproject` too; the cache variable `GAOL_NUMBERS_TIMEOUT`
-  gives it more time on a slower build (900 s with GCC and the sanitizers on
-  macOS x86_64, 600 s with LLVM Clang and the sanitizers on macOS arm64).
+  gives it more time on a slower build (in the continuous integration, 900 s
+  with GCC and the sanitizers on macOS x86_64, 600 s with LLVM Clang and the
+  sanitizers on macOS arm64, 600 s for the coverage and 400 s with the
+  sanitizers on Linux).
   Meson gives every test, the examples included, 300 s, and so does
   `make check` of the autotools build where `configure` finds `timeout` (GNU
   coreutils, `gtimeout` where Homebrew installs it, as the macOS jobs of the
