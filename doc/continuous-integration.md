@@ -381,7 +381,7 @@ means such a configuration.
   PATH; MSYS2 is installed once for the group, the configurations choosing their
   environment with `MSYSTEM` (the action refuses a second installation); meson
   is installed with `pipx install --force`, so that 0.53.2 and the latest follow
-  each other; the macOS sanitizers set `LDFLAGS` for every compiler.
+  each other; the macOS sanitizers set `CC` and `CXX` for every compiler.
 - The groups are of about fifteen minutes of work. The configurations that
   change the machine come last in their group, and the ones that need it as it
   is come first (the meson of Ubuntu before any `pipx install meson`, the

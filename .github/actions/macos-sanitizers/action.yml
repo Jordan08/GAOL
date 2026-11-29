@@ -37,7 +37,6 @@ runs:
       run: |
         case "${{ inputs.compiler }}" in
           gcc)
-            echo "LDFLAGS=" >> "$GITHUB_ENV"
             brew install gcc
             major=$(brew list --versions gcc | awk '{print $2}' | cut -d. -f1)
             echo "CC=gcc-$major" >> "$GITHUB_ENV"
@@ -48,10 +47,8 @@ runs:
             prefix=$(brew --prefix llvm)
             echo "CC=$prefix/bin/clang" >> "$GITHUB_ENV"
             echo "CXX=$prefix/bin/clang++" >> "$GITHUB_ENV"
-            echo "LDFLAGS=-L$prefix/lib/c++ -Wl,-rpath,$prefix/lib/c++" >> "$GITHUB_ENV"
             ;;
           *)
-            echo "LDFLAGS=" >> "$GITHUB_ENV"
             echo "CC=clang" >> "$GITHUB_ENV"
             echo "CXX=clang++" >> "$GITHUB_ENV"
             ;;
@@ -68,6 +65,31 @@ runs:
     - name: Build
       shell: bash -e {0}
       run: cmake --build build -j 4
+    # The Clang of Homebrew compiles with the headers of its own libc++ and links
+    # the one of macOS, as its formula advises. Its own libc++ and libunwind do not
+    # go with ASan: the runtime of ASan follows the __cxa_throw and the
+    # _Unwind_RaiseException of the libraries of macOS, not those of Homebrew, and
+    # so does not see the exceptions its libc++ throws. The frames these skip stay
+    # poisoned, and the libunwind of Homebrew, which writes there next, is reported
+    # as a stack-buffer-underflow (the test numbers, where std::getline() throws; a
+    # program without GAOL gives the same report). With its libc++ alone that
+    # program passes, one exception going through the two libunwinds.
+    # GAOL v5: LDFLAGS asked for that libc++, without effect on the link of the
+    # tests, CMake taking LDFLAGS for CMAKE_EXE_LINKER_FLAGS only where -D gives none
+    - name: The libc++ of macOS
+      if: inputs.compiler == 'llvm'
+      shell: bash -e {0}
+      run: |
+        libraries=$(otool -L build/tests/gaol_test_numbers)
+        echo "$libraries"
+        if ! echo "$libraries" | grep -qE '^[[:space:]]*/usr/lib/libc\+\+\.'; then
+          echo "::error::the tests are not linked with the libc++ of macOS"
+          exit 1
+        fi
+        if echo "$libraries" | grep -E 'libc\+\+|libunwind' | grep -v '^[[:space:]]*/usr/lib/'; then
+          echo "::error::the tests are linked with a libc++ or a libunwind that is not the one of macOS"
+          exit 1
+        fi
     - name: Tests (make test)
       shell: bash -e {0}
       run: cmake --build build --target test
