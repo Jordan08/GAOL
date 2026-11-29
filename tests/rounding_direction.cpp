@@ -5259,6 +5259,119 @@ int main()
 #endif
 
   /*
+    The operations of the AVX-512 path, whose instructions carry their rounding
+    and suppress their exceptions, raise none of the five flags of IEEE 754,
+    from any direction of the program, overflow and division by zero included
+    (doc/using.md, The AVX-512 path): +, -, *, /, sqr(), sqrt() and, with FMA,
+    the integer powers beyond 1 and -1 within the range of their kernel. Those
+    of a negative exponent raised the inexact flag, the bound of the error of
+    their kernel being computed in doubles (GAOL v5). The powers below are within
+    that range, the smallest and the largest exponents included. The denormal-
+    operand flag of the SSE instructions, which the check of the flush modes
+    raises, is none of the five. sqrt() of the empty set leaves the path: it
+    checks the direction (doc/using.md, The rounding direction), which raises the
+    inexact flag where the check is an addition. Where the path is not taken,
+    the operations raise flags, and nothing is checked.
+  */
+#if defined(GAOL_USING_SSE2_INSTRUCTIONS) && GAOL_USING_SSE2_INSTRUCTIONS \
+    && defined(GAOL_AVX512_ARITHMETIC) && GAOL_AVX512_ARITHMETIC
+  {
+    const int ieee_flags = FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW | FE_UNDERFLOW | FE_INEXACT;
+    const auto flags_text = [](int raised) {
+      return std::string((raised & FE_INVALID) != 0 ? " invalid" : "") + ((raised & FE_DIVBYZERO) != 0 ? " divide-by-zero" : "")
+        + ((raised & FE_OVERFLOW) != 0 ? " overflow" : "") + ((raised & FE_UNDERFLOW) != 0 ? " underflow" : "")
+        + ((raised & FE_INEXACT) != 0 ? " inexact" : "");
+    };
+    struct PathOperation
+    {
+      const char *name;
+      interval (*run)(const interval& x, const interval& y, double d);
+    };
+    const PathOperation path_operations[] = {
+      { "x + y", [](const interval& x, const interval& y, double) { return x + y; } },
+      { "x - y", [](const interval& x, const interval& y, double) { return x - y; } },
+      { "x * y", [](const interval& x, const interval& y, double) { return x * y; } },
+      { "x / y", [](const interval& x, const interval& y, double) { return x / y; } },
+      { "x + d", [](const interval& x, const interval&, double d) { return x + d; } },
+      { "x - d", [](const interval& x, const interval&, double d) { return x - d; } },
+      { "x * d", [](const interval& x, const interval&, double d) { return x * d; } },
+      { "x / d", [](const interval& x, const interval&, double d) { return x / d; } },
+      { "sqr(x)", [](const interval& x, const interval&, double) { return sqr(x); } },
+      { "sqrt(x)", [](const interval& x, const interval&, double) { return sqrt(x); } },
+    };
+    std::vector<interval> xs = infinite_operands();
+    xs.push_back(interval(1.5, 2.5));
+    xs.push_back(interval(-0.1, 0.3));
+    xs.push_back(interval(1e-310, 2.5));
+    xs.push_back(interval(-1e-310, -1e-320));
+    xs.push_back(interval(-1e308, largest));
+    xs.push_back(interval(largest));
+    const double ds[] = { 3.0, -0.1, 1e300, -1e-310 };
+    for (const Direction& dir : directions) {
+      for (const interval& x0 : xs) {
+        for (std::size_t j = 0; j < xs.size(); ++j) {
+          for (const PathOperation& op : path_operations) {
+            if (x0.is_empty() && std::strcmp(op.name, "sqrt(x)") == 0) {
+              continue;
+            }
+            const interval x = opaque(x0), y = opaque(xs[j]);
+            const double d = gaol_core::rnd_keep(ds[j % 4]);
+            set(dir);
+            std::feclearexcept(FE_ALL_EXCEPT);
+            const interval r = opaque(op.run(x, y, d));
+            const int raised = std::fetestexcept(ieee_flags);
+            check("an operation of the AVX-512 path raises no flag of IEEE 754", raised == 0,
+                  [&] { return std::string(op.name) + ", x = " + hex(x) + ", y = " + hex(y) + ", d = " + S(d) + ", "
+                               + dir.name + ": " + hex(r) + ", flags" + flags_text(raised); });
+          }
+        }
+      }
+    }
+#  if defined(GAOL_FMA_AS_INSTRUCTION) && GAOL_FMA_AS_INSTRUCTION
+    struct PathPower
+    {
+      double l, r;
+      int n;
+    };
+    std::vector<PathPower> powers;
+    for (int n = 2; n <= 40; ++n) {
+      for (const int signed_n : { n, -n }) {
+        powers.push_back({ 1.5, 2.5, signed_n });
+        powers.push_back({ -2.5, -1.5, signed_n });
+        powers.push_back({ 0.6, 0.9, signed_n });
+      }
+      powers.push_back({ -1.5, 2.5, n });
+      powers.push_back({ 0.0, 2.5, n });
+    }
+    for (const int sign : { 1, -1 }) {
+      powers.push_back({ 1.25, 1.5, sign*1000 });
+      powers.push_back({ -1.0005, -1.0001, sign*1000001 });
+      powers.push_back({ 1.0, 1.0 + 0x1p-23, sign*INT_MAX });
+    }
+    powers.push_back({ 1.0, 1.0 + 0x1p-23, INT_MIN });
+    for (const Direction& dir : directions) {
+      for (const PathPower& p : powers) {
+        const interval x = make(p.l, p.r);
+        set(dir);
+        std::feclearexcept(FE_ALL_EXCEPT);
+        const interval r = opaque(pow(x, p.n));
+        const int raised = std::fetestexcept(ieee_flags);
+        check("an integer power of the AVX-512 path raises no flag of IEEE 754", raised == 0,
+              [&] { return "pow(" + hex(x) + ", " + std::to_string(p.n) + "), " + dir.name + ": " + hex(r) + ", flags"
+                           + flags_text(raised); });
+      }
+    }
+#  else
+    std::printf("Without the FMA instructions, the integer powers do not take the AVX-512 path: their flags are not checked\n");
+#  endif
+    std::feclearexcept(FE_ALL_EXCEPT);
+    set(directions[0]);
+  }
+#else
+  std::printf("The AVX-512 path is not taken: the flags that its operations do not raise are not checked\n");
+#endif
+
+  /*
     d * x is computed as x * d (GAOL v5, decided on 2026-11-05): the same
     bounds, bit for bit, the sign of a zero bound included, with every kind of
     intervals and from each direction of the program. It was the product of

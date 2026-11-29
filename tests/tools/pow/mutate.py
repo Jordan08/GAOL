@@ -381,6 +381,11 @@ MUTANTS = [
          file='gaol/core/gaol_interval_avx512_impl.h',
          edits=[('      pown_er_ops::add_rest(s, r);\n', '')],
          survives='as sse-fma-inverse-unflagged'),
+    # K in doubles, rounded in the direction of the program: the same bounds, and the inexact flag
+    # (rounding_direction)
+    dict(name='er-inverse-bound-in-doubles',
+         file='gaol/core/gaol_interval_avx512_impl.h',
+         edits=[('K = pown_er_bound_inverse(m, L);', 'K = _mm_set1_pd(pown_bound_inverse(m, L));')]),
     dict(name='er-sign-dropped',
          file='gaol/core/gaol_interval_avx512_impl.h',
          edits=[('    const __m128d sign = _mm_xor_pd(_mm_set_pd(0.0, -0.0), _mm_and_pd(c, odd));\n    const pown_er_lanes vs',

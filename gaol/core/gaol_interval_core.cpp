@@ -202,21 +202,30 @@ namespace gaol_core {
 #endif
   }
 
-  // K for c^m and for c^-m (see above), in the upward rounding: 2^-104 is
-  // 4.930380657631324e-32 and 2^-155 2.1895288505075267e-47. pown_bound() is
-  // for m >= 3: x^2 is sqr(), which gaol_pown() and pown_upward() take before
-  // the kernel (c^2 is h + l exactly, and its K was 0, GAOL v5); c^-2 comes
-  // to pown_bound_inverse(), whose K covers the roundings of the inverse
+  // K for c^m and for c^-m (see above): 2^-104 is 4.930380657631324e-32 and
+  // 2^-155 2.1895288505075267e-47. pown_bound() is for m >= 3: x^2 is sqr(),
+  // which gaol_pown() and pown_upward() take before the kernel (c^2 is h + l
+  // exactly, and its K was 0, GAOL v5); c^-2 comes to pown_bound_inverse(),
+  // whose K covers the roundings of the inverse. pown_bound() and the first
+  // term of the other, 2 K_m + 64 2^-104, are integers below 2^41 times 2^-104,
+  // exact in any rounding direction and without an exception flag;
+  // pown_bound_inverse() adds the term in m^3, rounded, and is for the upward
+  // rounding (pown_er_bound_inverse() of gaol_interval_avx512_impl.h is its twin
+  // by the embedded rounding)
   static GAOL_POWN_INLINE double pown_bound(unsigned int m, unsigned int L)
   {
     return (8.0*m*L + 16.0)*4.930380657631324e-32;
   }
 
+  static GAOL_POWN_INLINE double pown_bound_inverse_first(unsigned int m, unsigned int L)
+  {
+    return 2.0*(8.0*m*L + 16.0)*4.930380657631324e-32 + 64.0*4.930380657631324e-32;
+  }
+
   static GAOL_POWN_INLINE double pown_bound_inverse(unsigned int m, unsigned int L)
   {
     const double dm = m;
-    return 2.0*(8.0*m*L + 16.0)*4.930380657631324e-32 + 64.0*4.930380657631324e-32
-      + dm*dm*dm*2.1895288505075267e-47;
+    return pown_bound_inverse_first(m, L) + dm*dm*dm*2.1895288505075267e-47;
   }
 
   static GAOL_POWN_INLINE std::uint64_t pown_bits_of(double x)

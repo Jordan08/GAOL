@@ -454,7 +454,14 @@ which `numbers` checks there too.
   path, `[-0, +0]` with the AVX-512 path of `GAOL_PREFER_AVX512` and
   `[+0, -0]` without it (the exception to "bit for bit" of the AVX-512 path,
   which `==` does not see; GAOL v5); where the intervals are not SSE2 the test
-  says it skips that check. With every kind of intervals, `d * x`, which is
+  says it skips that check. On the AVX-512 path, `+`, `-`, `*` and `/` of two
+  intervals and of an interval and a double, `sqr()` and `sqrt()`, with finite,
+  infinite, zero, subnormal and huge bounds, and, with FMA, 319 integer powers
+  within the range of their kernel, of exponents from −2<sup>31</sup> to
+  2<sup>31</sup> − 1, raise none of the five flags of IEEE 754, from each
+  direction (GAOL v5: the powers of a negative exponent raised the inexact
+  one), but `sqrt()` of the empty set, which leaves the path; where the path is
+  not taken, the test says it skips that check. With every kind of intervals, `d * x`, which is
   computed as `x * d`, has its bits, the sign of a zero bound included, for
   the intervals with bounds among ±∞, ±4 and the zeros of either sign, two
   with a subnormal bound and the empty set, and fifteen doubles (nonzero,
