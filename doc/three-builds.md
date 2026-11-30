@@ -557,7 +557,8 @@ is not to be compiled with them.
   and the operators `<`, `<=`, `>`, `>=`), which Clang vectorized into the
   signaling comparisons `vcmplepd`, `vcmpnlepd` and `vcmpnltpd`, made for the
   empty operands too, whose bounds are NaNs. The quiet comparisons of
-  `gaol/gaol_port.h` are intrinsics that Clang makes no other instruction of, and
+  `gaol/gaol_port.h` are intrinsics that Clang makes no other instruction of (an
+  asm statement of `fcmp` on 64-bit ARM), and
   its test of the bits of a bound goes through an empty asm statement.
   `tests/rounding_direction.cpp` runs such loops on empty operands, and fails
   when one raises the flag or gives a wrong result.

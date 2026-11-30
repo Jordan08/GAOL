@@ -352,7 +352,7 @@ above. The code using GAOL is not to be compiled with them.
   \code{vcmplepd}, \code{vcmpnlepd} and \code{vcmpnltpd}, made for the empty
   operands too, whose bounds are NaNs. The quiet comparisons of
   \file{gaol/gaol\_port.h} are intrinsics that Clang makes no other instruction
-  of, and its test of the bits of a bound goes through an empty asm statement.
+  of (an asm statement of \code{fcmp} on 64-bit ARM), and its test of the bits of a bound goes through an empty asm statement.
 \end{itemize}
 
 \paragraph{Linking with \option{-Ofast}, \option{-ffast-math} or

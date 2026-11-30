@@ -2052,9 +2052,10 @@ bounds.
   them and took as long as before. Clang, in a program compiled without
   `-frounding-math`, as all now are, makes signaling predicates of the quiet
   comparisons of `<cmath>` too (`cmplesd`, `cmplepd`, and `fcmge` on 64-bit
-  ARM): on x86 the comparisons of the headers are the intrinsics of `ucomisd`,
-  elsewhere one operand goes through an empty asm statement, and
-  `tests/rounding_direction.cpp`, compiled without the flag, passes (GAOL v5). A
+  ARM): the comparisons of the headers are the intrinsics of `ucomisd` on x86, an
+  asm statement of `fcmp` on 64-bit ARM, elsewhere one operand goes through an
+  empty asm statement, and `tests/rounding_direction.cpp`, compiled without the
+  flag, passes (GAOL v5). A
   choice the program makes on a relation, `x.set_contains(y) ? a : b`, and a loop of relations other than those of
   `tests/rounding_direction.cpp` are not known to raise the exception, but
   nothing keeps a compiler from compiling them so.
