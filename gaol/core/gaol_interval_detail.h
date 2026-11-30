@@ -170,9 +170,10 @@ namespace gaol_detail {
     vectorizes), rounded in the direction of the program where it is compiled
     without -frounding-math, and 0 is -0 downward: interval(0ULL) was [-0, -0] on
     x86-64, and interval(0U) on 32-bit x86, converted from a signed type too,
-    where Clang knows that n is not negative. The sign is therefore taken away
-    from |n|, behind an empty asm statement without which Clang, for which it has
-    none, drops that
+    where Clang knows that n is not negative. So is 0 of a long long with Visual
+    C++ for 32-bit x86, whose library converts it. The sign is therefore taken
+    away from |n|, behind an empty asm statement with Clang, which drops that
+    otherwise, for it the difference has none
   */
   template <class T>
   GAOL_INLINE double double_of_integer(T n, std::true_type) { return static_cast<double>(n); } // int, short...
@@ -180,11 +181,13 @@ namespace gaol_detail {
   GAOL_INLINE double double_of_integer(T n, std::false_type)
   {
     const long long u = static_cast<long long>(n);
-#if defined(__clang__) && (defined(__x86_64__) || defined(__i386__))
+#if (defined(__clang__) && (defined(__x86_64__) || defined(__i386__))) || defined(_M_IX86)
     double d = static_cast<double>(u < 0 ? -u : u);
+#  if defined(__clang__)
     if (!__builtin_constant_p(d)) {
       GAOL_FP_REGISTER_ASM(d);
     }
+#  endif
     d = std::fabs(d);
     return u < 0 ? -d : d;
 #else

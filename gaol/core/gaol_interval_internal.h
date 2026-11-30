@@ -983,14 +983,17 @@ namespace gaol_core {
 #endif
   static inline interval sqrt_upward(const interval& I)
   {
-    const interval Ipos = I & interval::positive();
-
-    if (Ipos.is_empty()) {
+    // The part of I in [0, +oo], none for the NaN bounds of an empty I: quiet
+    // comparisons of C++, as the check before this function cleared the modes that
+    // flush the subnormals to zero. Not I & interval::positive(), whose comparisons
+    // of bounds the compiler knows nothing of (gaol_port.h): sqrt() took 21% more
+    // with GCC 15 for x86-64 (GAOL v5)
+    const double left = I.left(), right = I.right();
+    if (!gaol_detail::quiet_greater_equal(right, 0.0)) {
       return interval::emptyset();
     }
-
-    const double l = (Ipos.left() == 0.0) ? 0.0 : -gaol_minus_sqrt_down(Ipos.left(), gaol_sqrt_up(Ipos.left()));
-    const double r = gaol_sqrt_up(Ipos.right());
+    const double l = gaol_detail::quiet_greater(left, 0.0) ? -gaol_minus_sqrt_down(left, gaol_sqrt_up(left)) : 0.0;
+    const double r = gaol_sqrt_up(right);
     return interval(l,r);
   }
 
@@ -1022,11 +1025,10 @@ namespace gaol_core {
       return interval(neon_detail::sqrt_bounds(I.get_neoninterval()), gaol_detail::unchecked_bounds);
     }
 #endif
-    // The part of I in [0, +oo], as nth_root() takes it: the intersection
-    // compares the bounds with quiet comparisons, and keeps an empty I as it
-    // is, where the constructor, given its NaN bounds, raised the
-    // invalid-operation exception (GAOL v5). A lower bound -0 is taken as 0
-    // below. The check before the intersection: with denormals-are-zero, a
+    // sqrt_upward() takes the part of I in [0, +oo] with quiet comparisons, and
+    // the empty set for an empty I, where the constructor, given its NaN bounds,
+    // raised the invalid-operation exception (GAOL v5). A lower bound -0 is taken
+    // as 0 there. The check before it: with denormals-are-zero, a
     // lower bound -1e-310 compared equal to 0 and stayed, and its root, once
     // the check had cleared the mode, made the result empty (GAOL v5, see
     // gaol/gaol_fpu.h)
