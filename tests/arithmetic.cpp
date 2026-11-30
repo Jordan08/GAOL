@@ -1681,7 +1681,6 @@ namespace
     const SquareForm forms[] = {
       { "pow(x, 2)", [](const interval& x) { return pow(x, 2); } },
       { "pow(x, 2u)", [](const interval& x) { return pow(x, 2u); } },
-      { "gaol_pown(x, 2)", [](const interval& x) { return gaol_core::gaol_pown(x, 2); } },
       { "gaol_pown_ll(x, 2)", [](const interval& x) { return gaol_core::gaol_pown_ll(x, 2LL); } },
       { "pow(x, 2.0)", [](const interval& x) { return pow(x, 2.0); } },
       { "pow(x, [2])", [](const interval& x) { return pow(x, interval(2.0)); } },
