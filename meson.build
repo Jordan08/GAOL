@@ -303,26 +303,23 @@ endforeach
 # (without it, compilers contract a multiplication and an addition into a fused
 # one as if rounding to nearest: on 64-bit ARM, -(.5*l - .5*r) and -.5*l + .5*r
 # both became fnma(.5, l, .5*r), and mid() a single double); -fno-fast-math.
-# These flags, and the others below, are arguments of the project rather than
-# global ones, which meson refuses in a subproject: GAOL can then be a
-# subproject of a meson project, whose own targets they do not reach, and
-# gaol_dep gives that project's code the flags gaol.pc gives (pc_cflags, see
-# gaol/meson.build) (GAOL v5)
-pc_cflags = []  # the flags of interval arithmetic, which gaol.pc gives the code using GAOL
-# The same flags for the C compiler. Both lists are given to the libraries of
-# GAOL and CORE-MATH as their own arguments too (gaol/meson.build), which meson
+# interval_cpp_args and interval_c_args are those of GAOL and CORE-MATH, given to
+# the libraries as their own arguments (gaol/meson.build), which meson
 # puts after cpp_args, c_args, CXXFLAGS and CFLAGS, as CMake and configure put
 # the flags of GAOL after those of the user: a flag of the user cannot undo
-# them there (-ffp-contract=fast, -fno-rounding-math), where the arguments of
-# the project come before those of the user (GAOL v5)
+# them there (-ffp-contract=fast, -fno-rounding-math). pc_cflags is what gaol.pc
+# and gaol_dep give the code using GAOL, on a 32-bit x86 processor alone (GAOL
+# v5; it was all these flags, which the project's arguments gave the tests and
+# the examples too): they are compiled without the first, but the tests of the
+# sources (tests/meson.build).
+pc_cflags = []
+interval_cpp_args = []
 interval_c_args = []
 foreach flag : ['-frounding-math', '-ffp-contract=off', '-fno-fast-math']
   if cpp_comp.has_argument(flag)
-    add_project_arguments([flag], language: 'cpp')
-    pc_cflags += [flag]
+    interval_cpp_args += [flag]
   endif
   if c_comp.has_argument(flag)
-    add_project_arguments([flag], language: 'c')
     interval_c_args += [flag]
   endif
 endforeach
@@ -365,26 +362,23 @@ if cpp_comp.compiles('''
 int main(void) { return 0; }
 ''', name: 'the C++ compiler is GCC 12 for a 64-bit ARM target')
   if cpp_comp.has_argument('-fno-section-anchors')
-    add_project_arguments(['-fno-section-anchors'], language: 'cpp')
-    pc_cflags += ['-fno-section-anchors']
+    interval_cpp_args += ['-fno-section-anchors']
   endif
   if c_comp.has_argument('-fno-section-anchors')
-    add_project_arguments(['-fno-section-anchors'], language: 'c')
     interval_c_args += ['-fno-section-anchors']
   endif
 endif
 # Visual C++: /fp:strict, as CMakeLists.txt gives it to GAOL and to CORE-MATH,
 # without which gaol/gaol_config.h refuses to compile
 if msvc
-  add_project_arguments(['/fp:strict'], language: ['c', 'cpp'])
   interval_c_args += ['/fp:strict']
-  pc_cflags += ['/fp:strict']
+  interval_cpp_args += ['/fp:strict']
   # clang-cl for 32-bit x86 computes doubles on the x87 unit, even with
   # /arch:SSE2, which gaol/gaol_config.h refuses: -msse2 has it compute them
   # in SSE2, as CMakeLists.txt gives it
   if cpp_comp.get_id() == 'clang-cl' and host_machine.cpu_family() == 'x86'
-    add_project_arguments(['-msse2'], language: ['c', 'cpp'])
     interval_c_args += ['-msse2']
+    interval_cpp_args += ['-msse2']
     pc_cflags += ['-msse2']
   endif
 endif
@@ -484,9 +478,8 @@ endif
 if target_x86
   if target_x86_32 and cpp_comp.has_multi_arguments('-msse2', '-mfpmath=sse')
     x86_args = ['-msse2', '-mfpmath=sse']
-    add_project_arguments(x86_args, language: 'cpp')
-    add_project_arguments(x86_args, language: 'c')
     interval_c_args += x86_args
+    interval_cpp_args += x86_args
     pc_cflags += x86_args
   endif
   sse2_possible = simd
@@ -510,19 +503,15 @@ if target_x86
     elif cpp_comp.has_argument('-msse2')
       use_sse2 = true
       conf_data.set('GAOL_USING_SSE2_INSTRUCTIONS', 1)
-      add_project_arguments(['-msse2'], language: 'cpp')
-      pc_cflags += ['-msse2']
+      interval_cpp_args += ['-msse2']
       # And the C sources, those of CORE-MATH, as CMake gives them (GAOL v5)
       if c_comp.has_argument('-msse2')
-        add_project_arguments(['-msse2'], language: 'c')
         interval_c_args += ['-msse2']
       endif
       if cpp_comp.has_argument('-msse3')
         conf_data.set('GAOL_USING_SSE3_INSTRUCTIONS', 1)
-        add_project_arguments(['-msse3'], language: 'cpp')
-        pc_cflags += ['-msse3']
+        interval_cpp_args += ['-msse3']
         if c_comp.has_argument('-msse3')
-          add_project_arguments(['-msse3'], language: 'c')
           interval_c_args += ['-msse3']
         endif
       endif
@@ -531,7 +520,7 @@ if target_x86
   # The aligned memory, for the code of C++ only, GAOL's and the code using it
   # (gaol_dep, gaol.pc)
   if use_sse2 and aligned_new_args.length() > 0
-    add_project_arguments(aligned_new_args, language: 'cpp')
+    interval_cpp_args += aligned_new_args
     pc_cflags += aligned_new_args
   endif
 endif
@@ -548,8 +537,7 @@ endif
 # or, on x86, with SSE2. The refusals above (Clang 14, Clang on 32-bit ARM)
 # come first. The program is the same as that of CMakeLists.txt (and configure,
 # for GCC and Clang: it does not build with Visual C++); the flags of interval
-# arithmetic are given to it, as the checks of the compiler do not get
-# add_project_arguments().
+# arithmetic are given to it.
 use_neon = false
 if arm64 and cpp_comp.get_id() == 'msvc'
   use_neon = cpp_comp.compiles('''
@@ -565,7 +553,7 @@ int main()
   const float64x2_t x = vaddq_f64(vdupq_n_f64(1.0), vdupq_n_f64(2.0));
   return static_cast<int>(vgetq_lane_f64(x, 0)) - 3;
 }
-''', args: pc_cflags, name: 'Visual C++ takes the NEON intrinsics and the registers of the rounding mode for a 64-bit ARM target')
+''', args: interval_cpp_args, name: 'Visual C++ takes the NEON intrinsics and the registers of the rounding mode for a 64-bit ARM target')
 elif arm64
   use_neon = cpp_comp.compiles('''
 #if !defined(__aarch64__)
@@ -580,7 +568,7 @@ int main()
   const float64x2_t x = vaddq_f64(vdupq_n_f64(1.0), vdupq_n_f64(2.0));
   return static_cast<int>(vgetq_lane_f64(x, 0)) - 3;
 }
-''', args: pc_cflags, name: 'the compiler takes the NEON intrinsics and the registers of the rounding mode for a 64-bit ARM target')
+''', args: interval_cpp_args, name: 'the compiler takes the NEON intrinsics and the registers of the rounding mode for a 64-bit ARM target')
 endif
 if use_neon
   conf_data.set('GAOL_USING_NEON_INSTRUCTIONS', 1)
@@ -731,8 +719,8 @@ endif
 # -mfma turns on (GCC bug 54412): -mfma -mprefer-vector-width=128 there, for
 # x86-64 and 32-bit x86, which keeps the vectorizer to the 128-bit registers;
 # -mfpu=neon-vfpv4 -mfloat-abi=hard on 32-bit ARM, where FMA is not
-# on already. Given to the C and C++ sources (GAOL, CORE-MATH), and to the code
-# using GAOL (gaol.pc), compiled for the same processor. -ffp-contract=off
+# on already. Given to the C and C++ sources (GAOL, CORE-MATH), and no longer to
+# the code using GAOL (GAOL v5). -ffp-contract=off
 # stays. Left out where the machine building does not run a program compiled
 # with them, but when cross-compiling (see CMakeLists.txt: macOS 14 under
 # Rosetta).
@@ -835,18 +823,15 @@ elif get_option('enable-fma')
     endif
   endif
   if fma_args.length() > 0
-    add_project_arguments(fma_args, language: 'c')
     interval_c_args += fma_args
-    add_project_arguments(fma_args, language: 'cpp')
-    pc_cflags += fma_args
+    interval_cpp_args += fma_args
   endif
 endif
 message('Fused multiply-add flags: ' + ' '.join(fma_args))
 
 # -ffloat-store only where doubles are still computed on the x87 unit
 # (FLT_EVAL_METHOD not 0), whose 80-bit registers keep more digits than a
-# double (as CMakeLists.txt): checked with the flags of 32-bit x86 above, which
-# the checks of the compiler do not get from add_project_arguments()
+# double (as CMakeLists.txt): checked with the flags of 32-bit x86 above
 float_store_needed = cpp_comp.compiles('''
   #include <cfloat>
   #if defined(FLT_EVAL_METHOD) && FLT_EVAL_METHOD == 0
@@ -855,28 +840,9 @@ float_store_needed = cpp_comp.compiles('''
   int main() { return 0; }
 ''', args: x86_args, name: 'doubles computed in extended precision')
 if float_store_needed and cpp_comp.has_argument('-ffloat-store')
-  add_project_arguments(['-ffloat-store'], language: 'c')
   interval_c_args += ['-ffloat-store']
-  add_project_arguments(['-ffloat-store'], language: 'cpp')
-  pc_cflags += ['-ffloat-store']
+  interval_cpp_args += ['-ffloat-store']
 endif
-
-# The link option -mno-daz-ftz, where the compiler takes it (GCC 13 and later on
-# x86, and from 11.4 and 12.4 in the series 11 and 12, and Clang 20 and later;
-# GCC 9.4, 12.3, GCC for ARM and Clang 18 refuse it), which the code using GAOL is given (gaol_dep,
-# gaol.pc) and the tests are linked with, as CMakeLists.txt gives it (GAOL v5):
-# GCC links crtfastmath.o into a program linked with -Ofast, -ffast-math or
-# -funsafe-math-optimizations, and its constructor sets the flush-to-zero and
-# denormals-are-zero modes of the SSE instructions, which make the bounds of
-# every operation with a subnormal operand or result wrong. The option keeps
-# that file out of the link; each operation of GAOL clears the modes when it
-# starts (gaol/gaol_fpu.h). Checked by linking, since it is a link option
-# (tests/fast_math_link.cpp).
-gaol_link_args = []
-if not msvc and cpp_comp.has_link_argument('-mno-daz-ftz')
-  gaol_link_args += ['-mno-daz-ftz']
-endif
-message('Link flags of the code using GAOL: ' + ' '.join(gaol_link_args))
 
 # The 128-bit integer of the accurate phases of CORE-MATH and of GAOL's exact
 # products (gaol/math/gaol_u128.h): the type of the compiler where it has one,
@@ -1014,7 +980,7 @@ install_data('3rd/math-core/LICENSE', install_dir: get_option('datadir') / 'doc'
 ## In a meson project: gaol_dep = dependency('gaol')
 pkg = import('pkgconfig')
 pkg.generate(
-  libraries: [gaollib] + gaol_link_args,
+  libraries: [gaollib],
   name: 'gaol',
   description: 'GAOL, Not Just Another Interval Library',
   url: gaol_url,

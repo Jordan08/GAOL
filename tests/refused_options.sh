@@ -9,7 +9,7 @@
 # the message of the refusal; with neither, it has to succeed. The same for
 # -fno-signed-zeros, -fno-trapping-math, -funsafe-math-optimizations and
 # -freciprocal-math, where the compiler shows them by a macro (below). The option comes
-# after the flags, whose -fno-fast-math turns it off otherwise. A compilation
+# after the flags, as in a program that gives it. A compilation
 # fails for many reasons, so its exit status only counts for the one that has
 # to succeed. Only the preprocessor and the parser run (-fsyntax-only): the
 # refusal is an #error. Not with Visual C++, which has neither option nor

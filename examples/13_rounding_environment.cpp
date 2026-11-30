@@ -126,7 +126,8 @@ namespace {
   /* x, through volatile memory: x is computed where the source code computes
      it, before the change of rounding direction that follows. GCC does not
      see that std::fesetround() changes the result of a division (GCC bug
-     34678, even with -frounding-math, which gaol.pc passes): it may compute
+     34678, even with -frounding-math, which this example is compiled with, as
+     gaol.pc gives no flag: examples/CMakeLists.txt): it may compute
      after a change of direction a value that the source code computes before
      it, and reuse after the change a value computed before it. A write to
      volatile memory is made where the source code makes it, and what it

@@ -4,7 +4,7 @@
 #
 # Builds the tests of the parent directory with the GAOL that find_package()
 # finds, as a project using GAOL would, which checks that gaol::gaol carries
-# what they need (include directories, compilation flags):
+# what they need (the include directories), and that it gives them no flag:
 #
 #   cmake -S tests/find_package -B build-find-package -DCMAKE_PREFIX_PATH=<prefix of GAOL>
 #   cmake --build build-find-package
@@ -23,6 +23,26 @@ project(gaol_tests_find_package CXX)
 
 find_package(gaol REQUIRED)
 message(STATUS "GAOL found in ${gaol_DIR}")
+
+# What gaol::gaol gives the code using GAOL: its include directory and the
+# library, and no flag of compilation, definition or option of link (GAOL v5),
+# but on a 32-bit x86 processor, where doubles have to be computed with SSE2 and,
+# on Windows, the memory of the SSE2 intervals to be aligned. The coverage builds
+# (GAOL_COVERAGE, a setting of the developers) give --coverage too
+set(_gaol_given "")
+foreach(_property INTERFACE_COMPILE_OPTIONS INTERFACE_COMPILE_DEFINITIONS INTERFACE_LINK_OPTIONS INTERFACE_COMPILE_FEATURES)
+  get_target_property(_value gaol::gaol ${_property})
+  if(_value)
+    list(APPEND _gaol_given ${_value})
+  endif()
+endforeach()
+list(REMOVE_ITEM _gaol_given "--coverage" "-fprofile-update=atomic")
+if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+  list(FILTER _gaol_given EXCLUDE REGEX "^(-msse2|-mfpmath=sse|.*-faligned-new=8.*)$")
+endif()
+if(_gaol_given)
+  message(FATAL_ERROR "gaol::gaol gives the code using GAOL more than its headers and its library: ${_gaol_given}")
+endif()
 
 enable_testing()
 

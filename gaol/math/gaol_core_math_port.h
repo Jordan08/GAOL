@@ -59,6 +59,12 @@ compute on scalars. */
 #pragma GCC optimize ("no-tree-slp-vectorize")
 #endif
 
+/* /fp:strict, as gaol/math/gaol_double_op.h checks it for the sources of GAOL
+(GAOL v5) */
+#if defined(_MSC_VER) && (!defined(__clang__) || __clang_major__ >= 16) && !defined(_M_FP_STRICT)
+#error "CORE-MATH cannot be compiled by Visual C++ or clang-cl without /fp:strict for GAOL: they then assume rounding to nearest, and the bounds GAOL computes would not be certified"
+#endif
+
 #include <stdint.h>
 
 /*---------------------------------------------------------------------------

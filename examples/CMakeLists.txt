@@ -66,6 +66,16 @@ foreach(ex ${GAOL_EXAMPLES})
   set_tests_properties(${ex} PROPERTIES LABELS example)
   list(APPEND GAOL_CHECK_TARGETS ${ex})
 endforeach()
+# 13_rounding_environment computes doubles of its own in two rounding directions,
+# error-free transformations among them: the flags that keep the compiler from
+# rewriting them are those of the program, as gaol::gaol gives none (GAOL v5).
+# Without -ffp-contract=off, a compiler with the fused multiply-add instructions
+# makes Dekker's product exact upward too, where the example shows it is not
+if(MSVC)
+  target_compile_options(13_rounding_environment PRIVATE /fp:strict)
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(13_rounding_environment PRIVATE -frounding-math -ffp-contract=off)
+endif()
 # The examples, which make check builds before running them, in the build of
 # GAOL (CMakeLists.txt)
 if(NOT CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)

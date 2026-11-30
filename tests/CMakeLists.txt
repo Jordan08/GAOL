@@ -7,10 +7,13 @@
 # check/ and ran with CppUnit, check the results of the operations on chosen
 # intervals (see unit_tests.h); test_ibex_codac runs the cases of the unit tests
 # of IBEX and of Codac on their intervals, against the exact results. They are
-# compiled as any code using GAOL, with the flags gaol::gaol carries, and in
+# compiled as any code using GAOL, which gaol::gaol gives no flag but on 32-bit
+# x86 (GAOL v5: with the flags of interval arithmetic, which it carried), and in
 # C++17 for the hexadecimal floating literals of the tests, such as 0x1p-1060:
 # those of gaol_tests.h, which all but u128.cpp and interval_ieee_basic.cpp
-# include, of the *_values.h, and of several of the programs.
+# include, of the *_values.h, and of several of the programs. Four of them,
+# which call the sources of the library and its headers that are not installed,
+# are compiled as the library is (GAOL_TESTS_OF_THE_SOURCES below).
 # WITH_TESTS builds them (CMakeLists.txt); make test and make check run them,
 # with the label unit.
 #
@@ -66,8 +69,7 @@ set(GAOL_TESTS
   # GAOL's headers with GAOL_DEBUGGING, which the Debug builds define (GAOL v5)
   debugging
   # A program linked with -ffast-math, which links crtfastmath.o and the modes
-  # flushing the subnormals to zero that it sets, unless gaol::gaol keeps it
-  # out with -mno-daz-ftz (GAOL v5): see below
+  # flushing the subnormals to zero that it sets (GAOL v5): see below
   fast_math_link
   # The cases of the unit tests that IBEX and Codac run on their intervals,
   # checked against the exact results (GAOL v5)
@@ -145,14 +147,20 @@ if(TARGET gaol_test_bad_snprintf)
   target_link_options(gaol_test_bad_snprintf PRIVATE -Wl,--wrap=snprintf -Wl,--wrap=__snprintf_chk)
 endif()
 # fast_math_link: -ffast-math to its link only, with GCC and Clang, its source
-# being compiled as any code using GAOL, and GAOL_TESTS_NO_DAZ_FTZ where
-# gaol::gaol gives the link -mno-daz-ftz
+# being compiled as any code using GAOL
 if(NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_link_options(gaol_test_fast_math_link PRIVATE -ffast-math)
 endif()
-if(GAOL_LINK_FLAGS)
-  target_compile_definitions(gaol_test_fast_math_link PRIVATE GAOL_TESTS_NO_DAZ_FTZ=1)
-endif()
+# The tests of the sources of the library: compoundm1, core_math and
+# extended_precision, which compute with gaol/math/gaol_compoundm1.h and
+# CORE-MATH themselves, in the four rounding directions, and misc, which reads
+# the macros that the flags of the library decide (GAOL_RND_MXCSR_ONLY), are
+# compiled with those flags, as the sources of gaol/ are. gaol::gaol gives no
+# flag to the others (GAOL v5)
+set(GAOL_TESTS_OF_THE_SOURCES compoundm1 core_math extended_precision misc)
+foreach(test ${GAOL_TESTS_OF_THE_SOURCES})
+  target_compile_options(gaol_test_${test} PRIVATE ${GAOL_INTERVAL_FLAGS} ${GAOL_FMA_FLAGS})
+endforeach()
 
 # Under a locale writing a decimal comma, the reading of a number never
 # returned (GAOL v5): numbers, which reads numbers under such a locale, fails
@@ -217,15 +225,15 @@ endfunction()
 # refusal; refused_positive compiles it with neither, and the compilation has
 # to succeed. Each is a compile test (gaol_compile_test() above).
 #
-# The option has to come after the flags of interval arithmetic, whose
-# -fno-fast-math turns it off otherwise: CMake would put the options of a
-# linked gaol::gaol after those of the target, which is one more reason to
-# write out what it carries. Not with Visual C++, which has neither option nor
+# Compiled with what the code using GAOL is given, GAOL_USER_FLAGS, and the
+# option (GAOL v5: after all the flags of interval arithmetic, whose
+# -fno-fast-math, which that code is no longer given, turned it off before it).
+# Not with Visual C++, which has neither option nor
 # macro (see doc/three-builds.md). The autotools and meson builds run the same
 # checks with tests/refused_options.sh.
 function(gaol_refused_test name flag text)
   gaol_compile_test(${name} refused_options.cpp "${text}")
-  target_compile_options(gaol_${name} PRIVATE ${GAOL_INTERVAL_FLAGS} ${GAOL_FMA_FLAGS} ${GAOL_ALIGNED_NEW_FLAGS} ${flag})
+  target_compile_options(gaol_${name} PRIVATE ${GAOL_USER_FLAGS} ${GAOL_ALIGNED_NEW_FLAGS} ${flag})
 endfunction()
 if(NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   gaol_refused_test(refused_finite_math_only -ffinite-math-only
@@ -281,7 +289,7 @@ if(GAOL_USING_SSE2_INSTRUCTIONS AND NOT GAOL_SSE2_UNALIGNED_STORAGE AND NOT WIN3
   function(gaol_aligned_new_test name standard flag text)
     gaol_compile_test(${name} refused_aligned_new.cpp "${text}")
     set_target_properties(gaol_${name} PROPERTIES CXX_STANDARD ${standard} CXX_STANDARD_REQUIRED ON)
-    target_compile_options(gaol_${name} PRIVATE ${GAOL_INTERVAL_FLAGS} ${GAOL_FMA_FLAGS} -D_WIN32 -U_WIN64 ${flag})
+    target_compile_options(gaol_${name} PRIVATE ${GAOL_USER_FLAGS} -D_WIN32 -U_WIN64 ${flag})
   endfunction()
   gaol_aligned_new_test(refused_aligned_new 11 "" "need the compiler to ask for aligned memory")
   gaol_aligned_new_test(refused_aligned_new_cxx17 17 "" "need the compiler to ask for aligned memory")
@@ -312,7 +320,7 @@ if(NOT WIN32 AND NOT CYGWIN AND NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|
    AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64|i[3-6]86|x86)$")
   function(gaol_mingw_arm_test name message bits major)
     gaol_compile_test(${name} refused_mingw_arm.cpp "${message}")
-    target_compile_options(gaol_${name} PRIVATE ${GAOL_INTERVAL_FLAGS} ${GAOL_FMA_FLAGS})
+    target_compile_options(gaol_${name} PRIVATE ${GAOL_USER_FLAGS})
     target_compile_definitions(gaol_${name} PRIVATE GAOL_TEST_MINGW_ARM_BITS=${bits}
                                GAOL_TEST_MINGW_MAJOR=${major} ${ARGN})
   endfunction()
@@ -429,7 +437,7 @@ function(gaol_nodiscard_test standard flags message)
       gaol_compile_test(${name} nodiscard.cpp "")
     endif()
     set_target_properties(gaol_${name} PROPERTIES CXX_STANDARD ${standard} CXX_STANDARD_REQUIRED ON)
-    target_compile_options(gaol_${name} PRIVATE ${GAOL_INTERVAL_FLAGS} ${GAOL_FMA_FLAGS} ${GAOL_ALIGNED_NEW_FLAGS} ${flags})
+    target_compile_options(gaol_${name} PRIVATE ${GAOL_USER_FLAGS} ${GAOL_ALIGNED_NEW_FLAGS} ${flags})
     set_tests_properties(${name} PROPERTIES ENVIRONMENT "LC_ALL=C;LANGUAGE=C")
   endforeach()
 endfunction()

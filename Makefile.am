@@ -158,6 +158,7 @@ EXTRA_DIST = \
 	.github/scripts/compare-performance.py \
 	.github/scripts/gcore \
 	.github/scripts/headers.sh \
+	.github/scripts/library-flags.sh \
 	.github/scripts/newlib-fe-values.h \
 	.github/scripts/performance-ab.sh \
 	.github/scripts/sde-tests.sh \
