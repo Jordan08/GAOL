@@ -325,7 +325,7 @@
 #  error "GAOL cannot be compiled with -fassociative-math or -freciprocal-math (which -funsafe-math-optimizations, -ffast-math and -Ofast turn on): the compiler may then reorder and rewrite the operations whose rounding the bounds depend on, and the bounds would not be certified (remove the option that turns them on, or put -fno-fast-math after that option)"
 #endif
 #if defined(_M_FP_FAST)
-#  error "GAOL cannot be compiled with /fp:fast: the bounds it computes would not enclose the exact results (it needs /fp:strict)"
+#  error "GAOL cannot be compiled with /fp:fast: the bounds it computes would not enclose the exact results (use /fp:precise, the default, or /fp:strict)"
 #endif
 #if (defined(__i386__) || defined(__x86_64__)) && defined(__GNUC__) && !defined(__SSE2_MATH__)
 #  error "GAOL needs doubles computed with SSE2 on x86 processors (-msse2 -mfpmath=sse): computed on the x87 unit, in extended precision, CORE-MATH rounds some results twice and some of its bounds are wrong (see tests/extended_precision.cpp)"

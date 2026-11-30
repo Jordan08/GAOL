@@ -129,8 +129,7 @@ machine, the same with the three builds, each told in the messages of `cmake`,
 `configure` and `meson setup`. They assume that the compiler, the architecture
 and the system that configure and compile GAOL are those of the code using it
 (GAOL v5): a program compiled and run by the configuration tells what the
-machine does, and the headers and `gaol.pc` carry the flags of the code using
-GAOL.
+machine does, and the headers hold the type of intervals it chose.
 
 - **The fused multiply-add instructions** (was `GAOL_FMA`, `--enable-fma`,
   `enable-fma`): GAOL and CORE-MATH are compiled with them whenever the C++ and
@@ -143,8 +142,8 @@ GAOL.
   -mfloat-abi=hard` on 32-bit ARM; 64-bit ARM, POWER, s390x and RISC-V have
   them without a flag. The library then needs a processor with them (on x86,
   Intel Haswell and AMD Piledriver, 2012-2013, and later). The code using GAOL
-  is given the flag too, in `gaol::gaol` and `gaol.pc`, and `-ffp-contract=off`
-  stays (see [The three builds](three-builds.md)). Where no program can be run,
+  is not given the flag (GAOL v5; `gaol::gaol` and `gaol.pc` gave it), and
+  `-ffp-contract=off` stays (see [The three builds](three-builds.md)). Where no program can be run,
   in a cross-compilation, they are left out, with a message. A universal build
   of macOS leaves the flag out, its arm64 part refusing `-mfma` while it has the
   instructions without a flag: the x86_64 part is then built without them, runs
@@ -195,8 +194,9 @@ GAOL.
   sanitizers...); the tests and the examples, and the code of a project bringing
   GAOL in, keep their build type.
 - **The memory and the flags of the intervals**: the aligned memory the SSE2
-  intervals need on 32-bit Windows, the flags of interval arithmetic, the link
-  option `-mno-daz-ftz`, `<fenv.h>`, the visibility, the type of the intervals
+  intervals need on 32-bit Windows, the flags of interval arithmetic, which GAOL
+  and CORE-MATH alone are compiled with (GAOL v5), `<fenv.h>`, the visibility,
+  the type of the intervals
   of a universal build. The flags of interval arithmetic (`-frounding-math`,
   `-ffp-contract=off`, `-fno-fast-math`) come after the flags of the user in
   the three builds, so that a `-ffp-contract=fast` of `CXXFLAGS` cannot undo
@@ -597,8 +597,9 @@ Each build writes `gaol/gaol_configuration.h`, which `gaol/gaol_config.h`
 includes with every compiler: CMake from `cmake/gaol_configuration.h.in`,
 configure from `gaol/gaol_configuration.h.in` (written by hand, not by
 autoheader), meson from `gaol/gaol_configuration_meson.h.in`. The three define
-the same macros, and nothing else, but for the switch of a developer that CMake
-alone writes, `GAOL_SSE2_UNALIGNED_STORAGE` (`-DGAOL_SSE2_UNALIGNED_STORAGE=ON`:
+the same macros, and nothing else, but for the two switches of a developer that
+CMake alone writes, `GAOL_FMA_FORCE_SOFTWARE` (`-DGAOL_FMA_SOFTWARE=ON`) and
+`GAOL_SSE2_UNALIGNED_STORAGE` (`-DGAOL_SSE2_UNALIGNED_STORAGE=ON`:
 the SSE2 intervals keep their two bounds as two doubles, as they do on 32-bit
 Windows with Visual C++ and clang-cl, whose target decides it by itself; a
 program must not define that macro, a mismatch with the library being a

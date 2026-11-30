@@ -1,6 +1,6 @@
 # GAOL as a subproject of a meson project, tests/meson_subproject, which
-# builds tests of tests/ with gaol_dep and checks that their code gets the
-# flags of interval arithmetic, and that GAOL is built in release in the
+# builds tests of tests/ with gaol_dep and checks that their code gets none of
+# the flags GAOL is compiled with, and that GAOL is built in release in the
 # default build type of meson: meson refused the add_global_arguments() of
 # meson.build in a subproject, and before 1.8.4 gives a subproject the build
 # type of the project, which the meson of Ubuntu 24.04 (1.3.2) checks (GAOL
