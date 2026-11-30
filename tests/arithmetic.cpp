@@ -2165,6 +2165,20 @@ namespace
       check("pow(x, n) for large negative n: [x], the tightest", !r.is_empty() && r.left() == c.lo && r.right() == c.hi,
             [&] { return "pow(" + hex(x) + ", " + std::to_string(c.n) + ") = " + hex(r); });
     }
+    // The powers of 1 + 2^-52, within 2K of a double: their bounds show the bound K of the error of 1/c^m
+    // (pown_bound_inverse(), and pown_er_bound_inverse() on the AVX-512 path), the first its constant term
+    // and the second its term in m^3. One of the two bounds is one double beyond the tightest, the lower
+    // one, 0x1.ffffffffffffcp-1, then the upper one, 0x1.fffff00000402p-1, the same in every build (GAOL v5)
+    const struct { int n; double lo, hi; } near_a_double[] = {
+      { -2, 0x1.ffffffffffffbp-1, 0x1.ffffffffffffdp-1 },
+      { -2147483647, 0x1.fffff00000401p-1, 0x1.fffff00000403p-1 },
+    };
+    for (const auto& c : near_a_double) {
+      const interval x(1.0 + 0x1p-52), r = pow(x, c.n);
+      check("pow([1 + 2^-52], n) for n < 0: one double beyond the tightest, as K says",
+            !r.is_empty() && r.left() == c.lo && r.right() == c.hi,
+            [&] { return "pow(" + hex(x) + ", " + std::to_string(c.n) + ") = " + hex(r); });
+    }
   }
 
   // The n-th roots at special values: the rootn of IEEE 1788-2015 (Table
