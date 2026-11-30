@@ -1414,7 +1414,7 @@ namespace
     lines_on_pools("special bounds and any doubles", wild, wild_positive, 1500, random);
   }
 
-  // gaol::pow(x, n) for an unsigned n, gaol_uipow(), the pown of IEEE 1788
+  // gaol::pow(x, n) for an unsigned n, gaol_pown_ll(), the pown of IEEE 1788
   // for an unsigned exponent, as for an int n: GAOL declared it public, as
   // uipow(), but defined it GAOL_INLINE with the SSE2 intervals, and a program
   // calling it did not link (GAOL v5)
@@ -1529,7 +1529,7 @@ namespace
   /*
     x^2 is sqr(x), bit for bit, the signs of the zeros included (GAOL v5): the
     integer power with the exponent 2 takes sqr() in every form that computes
-    it, gaol_pown() before it checks the rounding direction (pow(x, 2),
+    it, gaol_pown_ll() before it checks the rounding direction (pow(x, 2),
     pow(x, 2u), gaol_ieee1788::pown(x, 2)), and pown_upward() after the check
     of its callers (gaol_pown_ll(), pow(x, 2.0), pow(x, [2]) and
     gaol_ieee1788::pow(x, [2])). It made the square from exact products, the

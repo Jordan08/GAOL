@@ -373,7 +373,7 @@ namespace gaol_core {
     of this file). No installed header declares them.
   */
   // gaol_interval_core.cpp: the kernel of the integer powers of the kind of
-  // intervals (pown_large_inline()), and gaol_pown() after the test of n = 2
+  // intervals (pown_large_inline()), and gaol_pown_ll() after the test of n = 2
   GAOL_POWN_TARGET interval pown_large_upward(const interval& I, int n);
   GAOL_POWN_TARGET GAOL_POWN_NOINLINE interval pown_checked(const interval& I, int n);
   // gaol_interval_pow.cpp: whether x^y is a double, and the n-th root after
@@ -840,7 +840,7 @@ namespace gaol_core {
     q < 0, which check the direction once and take the inverse or the square
     after it, without checking it again as inverse() and sqr() do; and
     checked_sqr() and checked_inverse(), sqr() and inverse() with their check,
-    for x^2 in gaol_pown() and 1/sqrt(x) in nth_root(x, -2) (GAOL v5). A friend of interval (gaol/core/gaol_interval_core.h), for its stored
+    for x^2 in gaol_pown_ll() and 1/sqrt(x) in nth_root(x, -2) (GAOL v5). A friend of interval (gaol/core/gaol_interval_core.h), for its stored
     bounds. Its functions are inline in the header of the kernels of each kind
     of intervals, included below, and the square and the inverse of the
     library call checked_sqr() and checked_inverse(): inverse() and sqr() were inverse_upward() and sqr_upward(), private
@@ -884,9 +884,9 @@ namespace gaol_core {
 
   /*
     I^n for an int n, the rounding direction being upward already: the body
-    of gaol_pown() and gaol_uipow(), which pow_standard(), gaol_pow_hybrid()
+    of gaol_pown_ll(), which pow_standard(), gaol_pow_hybrid()
     and gaol_pow_real() call after their own check (GAOL v5: they called
-    gaol_pown(), which checked the direction a second time). The empty set
+    gaol_pown_ll(), which checked the direction a second time). The empty set
     is given back as it is; x^0 is 1, x^1 x, and x^-1 the inverse, correctly
     rounded, which takes x^-1 at 0 as IEEE 1788-2015 does (recip, Table 9.1)
     and as x^n for n < 0 does: [1/b, +oo] for [0, b], [-oo, +oo] for an x

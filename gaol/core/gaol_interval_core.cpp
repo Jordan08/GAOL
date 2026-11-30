@@ -65,7 +65,7 @@
 namespace gaol_core {
 
   /*
-    x^n for an int n, |n| >= 2 but n = 2 (x^2 is sqr(), which gaol_pown() and
+    x^n for an int n, |n| >= 2 but n = 2 (x^2 is sqr(), which gaol_pown_ll() and
     pown_upward() take before this code, GAOL v5), with the tightest bounds,
     from exact products (GAOL v5). GAOL rounded each
     product of its binary exponentiation outward, and its bounds were up to
@@ -204,7 +204,7 @@ namespace gaol_core {
 
   // K for c^m and for c^-m (see above): 2^-104 is 4.930380657631324e-32 and
   // 2^-155 2.1895288505075267e-47. pown_bound() is for m >= 3: x^2 is sqr(),
-  // which gaol_pown() and pown_upward() take before the kernel (c^2 is h + l
+  // which gaol_pown_ll() and pown_upward() take before the kernel (c^2 is h + l
   // exactly, and its K was 0, GAOL v5); c^-2 comes to pown_bound_inverse(),
   // whose K covers the roundings of the inverse. pown_bound() and the first
   // term of the other, 2 K_m + 64 2^-104, are integers below 2^41 times 2^-104,
@@ -502,7 +502,7 @@ namespace gaol_core {
     corners at once, in the lanes of the kind, where they are within the range
     of pown_least[] and pown_greatest[], and pown_by_corners() otherwise (see
     pown_products()). It is inlined in pown_checked() alone, the body of
-    gaol_pown() for n != 2: its switch over the small exponents is long, and
+    gaol_pown_ll() for n != 2: its switch over the small exponents is long, and
     the callers that take pown_upward() after their own check call
     pown_large_upward(). pown_large_er() of gaol_interval_avx512_impl.h is its
     twin rounded by the embedded rounding.
@@ -607,7 +607,7 @@ namespace gaol_core {
   /*
     One check of the rounding direction for each call (GAOL v5). The body of
     pown_large_upward() is inlined here, the function of gaol::pow(x, n) and
-    of gaol_ieee1788::pown(x, n) for n != 2 (see gaol_pown() in
+    of gaol_ieee1788::pown(x, n) for n != 2 (see gaol_pown_ll() in
     gaol_interval_pow.cpp): its call
     took 0.4 to 0.6 ns more for x^3 to x^1000 (5.9 ns rather than 5.5 for x^3,
     with Clang 21 on an i7-1185G7).

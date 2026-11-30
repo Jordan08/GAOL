@@ -57,7 +57,7 @@
   accept the AVX-512 instructions in them alone, and the code outside them
   is compiled as before; the library then needs a processor with the
   instructions. +, -, *, / and sqrt take this path, and so do sqr() and the
-  integer powers of gaol_pown() (pown_large_er() of this file; GAOL v5), with no
+  integer powers of gaol_pown_ll() (pown_large_er() of this file; GAOL v5), with no
   flag to
   test as they run (gaol::init() once set one, which every operation tested):
   they never touch the rounding direction, whatever the
@@ -879,7 +879,7 @@
     rounding (GAOL v5): the same operations in the same
     order, on pown_er_lanes, so that the bounds are the same bit for bit, and
     no direction of MXCSR is read or written. With GAOL_PRESERVE_ROUNDING,
-    gaol_pown() saved the direction, set it upward and restored it around the
+    gaol_pown_ll() saved the direction, set it upward and restored it around the
     kernel: pown(x, 3) took 19.0 ns, the direction being read and written
     through the C library and the control word of the x87 unit as well, 8.4
     ns with the writes of MXCSR alone (see gaol/gaol_fpu.h), and takes 6.2
