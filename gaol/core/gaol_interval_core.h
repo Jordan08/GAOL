@@ -1060,7 +1060,7 @@ namespace gaol_core {
     an empty operand, which GCC 14 for RISC-V compiles into a signaling
     comparison in some loops (FE_INVALID raised for an empty operand of x <= y,
     tests/rounding_direction.cpp).
-    The equal bounds are found by quiet_less_equal(r, l), not by r == l. With a
+    The equal bounds are found by opaque_less_equal(r, l), not by r == l. With a
     constant bound other than zero on either side of <= or >= (x >= 1.5,
     x <= 2.5...), GCC 14 for x86-64, 64-bit ARM and RISC-V folds
     quiet_less(r, l) || r == l into the signaling comparison r <= l, which
@@ -1073,9 +1073,9 @@ namespace gaol_core {
   {
     const double r = I.right(), l = left();
 #if GAOL_RELATION_BOUNDS_FIRST
-    return GAOL_LIKELY(gaol_detail::quiet_less(r, l)) || GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || (GAOL_UNLIKELY(gaol_detail::quiet_less_equal(r, l)) && gaol_detail::bound_tied_less(r, l));
+    return GAOL_LIKELY(gaol_detail::opaque_less(r, l)) || GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || (GAOL_UNLIKELY(gaol_detail::opaque_less_equal(r, l)) && gaol_detail::bound_tied_less(r, l));
 #else
-    return GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || GAOL_LIKELY(gaol_detail::quiet_less(r, l)) || (GAOL_UNLIKELY(gaol_detail::quiet_less_equal(r, l)) && gaol_detail::bound_tied_less(r, l));
+    return GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || GAOL_LIKELY(gaol_detail::opaque_less(r, l)) || (GAOL_UNLIKELY(gaol_detail::opaque_less_equal(r, l)) && gaol_detail::bound_tied_less(r, l));
 #endif
   }
 
@@ -1083,9 +1083,9 @@ namespace gaol_core {
   {
     const double r = I.right(), l = left();
 #if GAOL_RELATION_BOUNDS_FIRST
-    return GAOL_LIKELY(gaol_detail::quiet_less(r, l)) || GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || (GAOL_UNLIKELY(gaol_detail::quiet_less_equal(r, l)) && gaol_detail::bound_tied_less_equal(r, l));
+    return GAOL_LIKELY(gaol_detail::opaque_less(r, l)) || GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || (GAOL_UNLIKELY(gaol_detail::opaque_less_equal(r, l)) && gaol_detail::bound_tied_less_equal(r, l));
 #else
-    return GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || GAOL_LIKELY(gaol_detail::quiet_less(r, l)) || (GAOL_UNLIKELY(gaol_detail::quiet_less_equal(r, l)) && gaol_detail::bound_tied_less_equal(r, l));
+    return GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || GAOL_LIKELY(gaol_detail::opaque_less(r, l)) || (GAOL_UNLIKELY(gaol_detail::opaque_less_equal(r, l)) && gaol_detail::bound_tied_less_equal(r, l));
 #endif
   }
 
@@ -1093,9 +1093,9 @@ namespace gaol_core {
   {
     const double r = right(), l = I.left();
 #if GAOL_RELATION_BOUNDS_FIRST
-    return GAOL_LIKELY(gaol_detail::quiet_less(r, l)) || GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || (GAOL_UNLIKELY(gaol_detail::quiet_less_equal(r, l)) && gaol_detail::bound_tied_less(r, l));
+    return GAOL_LIKELY(gaol_detail::opaque_less(r, l)) || GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || (GAOL_UNLIKELY(gaol_detail::opaque_less_equal(r, l)) && gaol_detail::bound_tied_less(r, l));
 #else
-    return GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || GAOL_LIKELY(gaol_detail::quiet_less(r, l)) || (GAOL_UNLIKELY(gaol_detail::quiet_less_equal(r, l)) && gaol_detail::bound_tied_less(r, l));
+    return GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || GAOL_LIKELY(gaol_detail::opaque_less(r, l)) || (GAOL_UNLIKELY(gaol_detail::opaque_less_equal(r, l)) && gaol_detail::bound_tied_less(r, l));
 #endif
   }
 
@@ -1103,9 +1103,9 @@ namespace gaol_core {
   {
     const double r = right(), l = I.left();
 #if GAOL_RELATION_BOUNDS_FIRST
-    return GAOL_LIKELY(gaol_detail::quiet_less(r, l)) || GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || (GAOL_UNLIKELY(gaol_detail::quiet_less_equal(r, l)) && gaol_detail::bound_tied_less_equal(r, l));
+    return GAOL_LIKELY(gaol_detail::opaque_less(r, l)) || GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || (GAOL_UNLIKELY(gaol_detail::opaque_less_equal(r, l)) && gaol_detail::bound_tied_less_equal(r, l));
 #else
-    return GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || GAOL_LIKELY(gaol_detail::quiet_less(r, l)) || (GAOL_UNLIKELY(gaol_detail::quiet_less_equal(r, l)) && gaol_detail::bound_tied_less_equal(r, l));
+    return GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || GAOL_LIKELY(gaol_detail::opaque_less(r, l)) || (GAOL_UNLIKELY(gaol_detail::opaque_less_equal(r, l)) && gaol_detail::bound_tied_less_equal(r, l));
 #endif
   }
 

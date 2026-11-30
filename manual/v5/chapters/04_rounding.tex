@@ -1164,12 +1164,12 @@ first one, \code{abs(interval(-1e-309, -1e-310))} stayed negative,
 \code{interval(}$2^{-1073}$\code{, }$2^{-1074}$\code{)} kept its bounds in
 the wrong order, and the hull \code{|} of the same two intervals, inline in
 the headers of GAOL, depended on how the compiler of the program arranged its
-comparisons. With a constant subnormal bound in the program, some were still
-wrong, GCC and Clang reading the constant in the place of the bound that the
-processor finds equal to it: the hull of $[200\cdot2^{-1074}]$ and of the
+comparisons. With a constant bound in the program, a subnormal one or 0, some
+were still wrong, the compiler reading the constant in the place of the bound
+that the processor finds equal to it: the hull of $[200\cdot2^{-1074}]$ and of the
 constants $\itv{50\cdot2^{-1074}}{100\cdot2^{-1074}}$ was the first one under
-denormals-are-zero with GCC 11 to 16, and Clang 17 and 18 without
-\option{-frounding-math}.\newinvfive
+denormals-are-zero with GCC 11 to 16, with Clang 17 and 18 without
+\option{-frounding-math}, and with Visual C++ for 64-bit ARM.\newinvfive
 
 \medskip
 \code{midpoint()}, \code{split()} and \code{chi()}, which compute, and the

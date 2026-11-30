@@ -164,20 +164,33 @@ namespace gaol_detail {
   GAOL_INLINE bool integer_is_double(T n) { return integer_is_double(n, integer_type_is_double<T>()); }
 
   /*
-    The double n, an integer that is one, converted from a signed type (GAOL
-    v5): from the unsigned types wider than its registers, Clang for x86
-    subtracts two constants, in the rounding direction of the program where it
-    is compiled without -frounding-math, and 0 was -0 downward:
-    interval(0ULL) was [-0, -0]
+    The double n, an integer that is one, +0 for 0 (GAOL v5). From an unsigned
+    type, Clang for x86 without AVX-512 may make the difference of two constants
+    and of the bits of n (from a type as wide as its registers, or in a loop it
+    vectorizes), rounded in the direction of the program where it is compiled
+    without -frounding-math, and 0 is -0 downward: interval(0ULL) was [-0, -0] on
+    x86-64, and interval(0U) on 32-bit x86, converted from a signed type too,
+    where Clang knows that n is not negative. The sign is therefore taken away
+    from |n|, behind an empty asm statement without which Clang, for which it has
+    none, drops that
   */
   template <class T>
-  GAOL_INLINE double double_of_integer(T n, std::true_type) { return static_cast<double>(n); }
+  GAOL_INLINE double double_of_integer(T n, std::true_type) { return static_cast<double>(n); } // int, short...
   template <class T>
   GAOL_INLINE double double_of_integer(T n, std::false_type)
   {
-    return static_cast<double>(static_cast<long long>(n));
+    const long long u = static_cast<long long>(n);
+#if defined(__clang__) && (defined(__x86_64__) || defined(__i386__))
+    double d = static_cast<double>(u < 0 ? -u : u);
+    if (!__builtin_constant_p(d)) {
+      GAOL_FP_REGISTER_ASM(d);
+    }
+    d = std::fabs(d);
+    return u < 0 ? -d : d;
+#else
+    return static_cast<double>(u);
+#endif
   }
-  // Every value of T is a double, or n is at most 2^53
   template <class T>
   GAOL_INLINE double double_of_integer(T n)
   {

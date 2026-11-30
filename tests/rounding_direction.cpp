@@ -4739,7 +4739,9 @@ int main()
         { "x.is_canonical()", 1, false, [](const interval& x, const interval&) { return kept(x.is_canonical()); } },
         { "feven(x.left())", 1, false, [](const interval& x, const interval&) { return kept(feven(x.left())); } },
         // With constants of 50 and 100 times 2^-1074, which a compiler reads in the place of a bound that the
-        // processor finds equal to them, as it does any two subnormals under denormals-are-zero (gaol/gaol_port.h)
+        // processor finds equal to them, as it does any two subnormals under denormals-are-zero (gaol/gaol_port.h);
+        // then with a constant that is one of two, and with the zero for a bound that the compiler knows not to be
+        // negative
         { "interval(x.left(), 100*2^-1074)", 1, false, [](const interval& x, const interval&) { return kept(interval(x.left(), 0x64p-1074)); } },
         { "interval(100*2^-1074, x.right())", 1, false, [](const interval& x, const interval&) { return kept(interval(0x64p-1074, x.right())); } },
         { "x & [50, 100]*2^-1074", 1, false, [](const interval& x, const interval&) { return kept(x & interval(0x32p-1074, 0x64p-1074)); } },
@@ -4759,6 +4761,15 @@ int main()
         { "x.less([50, 100]*2^-1074)", 1, false, [](const interval& x, const interval&) { return kept(x.less(interval(0x32p-1074, 0x64p-1074))); } },
         { "x.strictly_less([50, 100]*2^-1074)", 1, false, [](const interval& x, const interval&) { return kept(x.strictly_less(interval(0x32p-1074, 0x64p-1074))); } },
         { "lexicographic_less()(x, [50, 100]*2^-1074)", 1, false, [](const interval& x, const interval&) { return kept(lexicographic_less()(x, interval(0x32p-1074, 0x64p-1074))); } },
+        { "x | (b ? [50, 100]*2^-1074 : [50*2^-1074, 1])", 2, false, [](const interval& x, const interval& y) {
+            return kept(x | (y.right() > 0.5 ? interval(0x32p-1074, 0x64p-1074) : interval(0x32p-1074, 1.0))); } },
+        { "interval(x.left(), b ? x.left() : 100*2^-1074)", 2, false, [](const interval& x, const interval& y) {
+            const double a = x.left();
+            return kept(interval(a, y.right() > 0.5 ? a : 0x64p-1074)); } },
+        { "interval(0, 1).set_strictly_contains(|x.left()|)", 1, false, [](const interval& x, const interval&) {
+            return kept(interval(0.0, 1.0).set_strictly_contains(std::fabs(x.left()))); } },
+        { "interval(|x.left()|, 0)", 1, false, [](const interval& x, const interval&) { return kept(interval(std::fabs(x.left()), 0.0)); } },
+        { "interval(|x.left()|) <= 0", 1, false, [](const interval& x, const interval&) { return kept(interval(std::fabs(x.left())) <= 0.0); } },
         { "x.midpoint()", 1, true, [](const interval& x, const interval&) { return kept(x.midpoint()); } },
         { "x.split()", 1, true, [](const interval& x, const interval&) { interval l, r; x.split(l, r); return kept(l, r); } },
         { "x.split_left()", 1, true, [](const interval& x, const interval&) { return kept(x.split_left()); } },

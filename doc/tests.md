@@ -526,9 +526,10 @@ which `numbers` checks there too.
   `[1e-322]` with 1 digit, below its upper bound: before the change, 10 900 of
   these checks fail. Some take constants of 50 and 100 times 2^-1074 the compiler
   knows, which it read in the place of a bound the processor finds equal to them
-  (GAOL v5; 230 of these checks fail with GCC 15, and 78 with Clang 18 without
-  `-frounding-math`, when that bound and the constant are compared by `==`). The
-  check of `<a, b>` by the parser, which compares the two numbers by their bits, is in
+  (GAOL v5; 440 of these checks fail with GCC 15, 78 with Clang 18 without
+  `-frounding-math`, and 121 with Visual C++ for 64-bit ARM, when that bound and the
+  constant are compared by comparisons that the compiler knows). The check of
+  `<a, b>` by the parser, which compares the two numbers by their bits, is in
   `numbers`. A mode the processor keeps without honouring it, as an emulator
   may, is named and skipped: one that flushes neither the exact subnormal sum
   2^-1060 + 0 nor the inexact product 1e-300·1e-20.
