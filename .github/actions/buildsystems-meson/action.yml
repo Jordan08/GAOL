@@ -131,7 +131,13 @@ runs:
     - name: The examples
       if: contains(inputs.options, '-Dwith-examples=true')
       shell: bash -e {0}
-      run: meson test -C build-meson --setup check --suite examples --print-errorlogs
+      run: |
+        set -o pipefail
+        meson test -C build-meson --setup check --suite examples --print-errorlogs | tee build-meson/examples.log
+        # meson test without a test is a success, where --no-tests=error of
+        # ctest makes it an error (GAOL v5)
+        grep -E '^Ok: +[1-9]' build-meson/examples.log || {
+          echo "::error::meson test --suite examples ran no example"; exit 1; }
     - name: The test numbers ran under a locale writing a decimal comma
       shell: bash -e {0}
       run: sh .github/scripts/comma-locale.sh check build-meson/meson-logs/testlog.txt
