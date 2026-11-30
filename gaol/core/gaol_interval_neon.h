@@ -91,8 +91,8 @@ namespace neon_detail {
     qemu (GCC 12 and 14), interval(l, r) takes 6 instructions where l < r (14
     with GCC 12 before), 14 to 20 where the bounds are the same double or
     zeros of different signs (19 to 28 before), and 7 for the wrong order and
-    a NaN, as before. The flags are those of bound_less_equal(): the same
-    quiet comparison first, and l == r after it, as there
+    a NaN, as before. The flags are those of bound_less_equal(): a quiet
+    comparison first, and opaque_equal() after it (gaol_port.h)
   */
   GAOL_INLINE bool valid_bounds(double l, double r)
   {

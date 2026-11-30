@@ -172,8 +172,9 @@ namespace gaol_detail {
     x86-64, and interval(0U) on 32-bit x86, converted from a signed type too,
     where Clang knows that n is not negative. So is 0 of a long long with Visual
     C++ for 32-bit x86, whose library converts it. The sign is therefore taken
-    away from |n|, behind an empty asm statement with Clang, which drops that
-    otherwise, for it the difference has none
+    away from |n| (std::fabs()); with Clang, for which the conversion of an unsigned
+    integer is never negative, behind an empty asm statement, without which it drops
+    that
   */
   template <class T>
   GAOL_INLINE double double_of_integer(T n, std::true_type) { return static_cast<double>(n); } // int, short...
