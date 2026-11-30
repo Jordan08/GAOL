@@ -272,10 +272,11 @@ Cygwin and the older MinGW-w64; \code{\_\_builtin\_fma}, which GAOL calls
 itself, is the instruction with \option{-mfma}). \code{gaol::gaol\_fma(a, b, c)},
 which \code{gaol\_ieee1788} has too, spares a program that trouble: it is
 $a\times b + c$ rounded once in the direction in effect, the same on every
-platform, the instruction where the program has it (\option{-mfma}, any 64-bit
-ARM), the \code{fma()} of the C library where that is right, and GAOL's own
-computation with integers where it is not (those toolchains, without
-\option{-mfma}). It is not called \code{fma}, which would be ambiguous with
+platform, the instruction where GAOL is compiled with it (\option{-mfma}, any
+64-bit ARM), the \code{fma()} of the C library where that is right, and GAOL's
+own computation with integers where it is not (those toolchains, without
+\option{-mfma}). It is a function of the library, whatever the flags of the
+program.\newinvfive{} It is not called \code{fma}, which would be ambiguous with
 \code{std::fma} for a program with \code{using namespace gaol;} and
 \code{using namespace std;}. Compensated sums, and the
 double-double arithmetic built on such algorithms, lose their accuracy the
@@ -1155,8 +1156,9 @@ nothing to the control register, with \option{GAOL\_PRESERVE\_ROUNDING} or
 without. On the Intel i7-1185G7, with Clang~18 (\cmd{gaol\_performance},
 medians of 9 interleaved runs), this left the constructor as fast as before,
 and made \code{x <= y}, \code{x.set\_contains(y)}, \code{x \&= y} and
-\code{x | y} 0.5 to 0.8~ns slower, and \code{floor()} 1.7~ns. Before, under
-denormals-are-zero, \code{max()} of
+\code{x | y} 0.5 to 0.8~ns slower, and \code{floor()} 1.7~ns (inline then; a
+function of the library since, as the other functions to the
+integers).\newinvfive{} Before, under denormals-are-zero, \code{max()} of
 $\itv{3\cdot2^{-1074}}{100\cdot2^{-1074}}$ and $[200\cdot2^{-1074}]$ was the
 first one, \code{abs(interval(-1e-309, -1e-310))} stayed negative,
 \code{interval(}$2^{-1073}$\code{, }$2^{-1074}$\code{)} kept its bounds in

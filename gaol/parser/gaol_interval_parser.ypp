@@ -32,6 +32,7 @@
 #include "gaol/gaol_ieee1788.h"
 #include "gaol/parser/gaol_parser.h"
 #include "gaol/gaol_port.h"
+#include "gaol/math/gaol_double_op.h"
 
 /*
   The depth of the stack of the parser: the 10000 entries that bison gives it

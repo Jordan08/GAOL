@@ -1302,11 +1302,61 @@ namespace gaol_core {
 #endif
 
   /*
+    floor(), ceil(), integer(), trunc() and the roundings to the nearest
+    integer, compiled with the flags of the library (GAOL v5). They were inline
+    in gaol_interval_core.h but round_ties_to_even(), compiled with those of the
+    program: without -frounding-math, a compiler may compute std::round() and
+    the others with additions, which round in the direction in effect, upward.
+    round_ties_to_away([-1.5]) was [-1] rather than [-2] with Clang 18 and 21
+    and the instructions of SSE4.1 (std::round(x) there is the truncation of
+    x + copysign(1/2 - 2^-54, x)); and Clang 20 told the subnormals of
+    bound_is_subnormal() by a comparison of doubles, which denormals-are-zero
+    changes.
+
+    The rounding to an integer being non-decreasing, the bounds of the result
+    are those of I rounded, in the right order, and NaN, as the empty set holds
+    them, for the empty set: rounded_bounds() gives them to the interval without
+    the comparisons of its constructor, but with the FPU intervals, which have
+    no such constructor and whose own tells the NaN bounds with a quiet
+    comparison. The floor, the ceil, the truncation and the rounding of a bound
+    are those of gaol/math/gaol_double_op.h, which the modes flushing the
+    subnormals to zero do not change: under denormals-are-zero, floor([-1e-310])
+    was [-0, -0].
+  */
+  static inline interval rounded_bounds(double l, double r)
+  {
+#if GAOL_USING_SSE2_INSTRUCTIONS
+    return interval(_mm_set_pd(r, -l), unchecked_bounds);
+#elif GAOL_USING_NEON_INSTRUCTIONS
+    return interval(neon_detail::stored(-l, r), unchecked_bounds);
+#else
+    return interval(l, r);
+#endif
+  }
+
+  interval floor(const interval &I)
+  {
+    return rounded_bounds(bound_floor(I.left()), bound_floor(I.right()));
+  }
+
+  interval ceil(const interval &I)
+  {
+    return rounded_bounds(bound_ceil(I.left()), bound_ceil(I.right()));
+  }
+
+  interval integer(const interval &I)
+  {
+    return interval(bound_ceil(I.left()), bound_floor(I.right()));
+  }
+
+  interval trunc(const interval &I)
+  {
+    return rounded_bounds(bound_trunc(I.left()), bound_trunc(I.right()));
+  }
+
+  /*
     gaol_roundeven() reads the bits of its argument: it is exact whatever the
-    rounding direction, and this function changes none, as the inline
-    round_ties_to_away() beside it in gaol_interval_core.h. The rounding to
-    the nearest integer being non-decreasing, the bounds of the result are
-    those of I rounded.
+    rounding direction, and this function changes none.
   */
   interval round_ties_to_even(const interval& I)
   {
@@ -1316,40 +1366,61 @@ namespace gaol_core {
     return interval(gaol_roundeven(I.left()), gaol_roundeven(I.right()));
   }
 
-#if GAOL_MINGW_OWN_MATH
   /*
-    The round() of mingw-w64's own math library depends on the rounding
-    direction (gaol/gaol_config.h, gaol/math/gaol_round.h): gaol_round() reads
-    the bits, as gaol_roundeven() above, and is exact whatever the direction,
-    which this function does not change. The other toolchains have it inline in
-    gaol_interval_core.h, with std::round(). The rounding to the nearest
-    integer being non-decreasing, the bounds of the result are those of I
-    rounded (GAOL v5).
+    std::round(), or with the mingw-w64 whose round() depends on the rounding
+    direction (gaol/gaol_config.h, gaol/math/gaol_round.h) gaol_round(), which
+    reads the bits, as gaol_roundeven() above, and is exact whatever the
+    direction, which this function does not change (GAOL v5).
   */
   interval round_ties_to_away(const interval& I)
   {
     if (I.is_empty()) {
       return interval::emptyset();
     }
+#if GAOL_MINGW_OWN_MATH
     return interval(gaol_round(I.left()), gaol_round(I.right()));
-  }
+#else
+    return interval(bound_round(I.left()), bound_round(I.right()));
 #endif
+  }
+
+  // The floor of a subnormal l is 0 or -1 (bound_floor(), gaol_double_op.h), which no
+  // subnormal equals: compared as bounds, it is not taken for l under
+  // denormals-are-zero (GAOL v5)
+  bool interval::is_an_int(void) const
+  {
+    double l = left(), r = right();
+    GAOL_FPU_SCALAR(l);
+    GAOL_FPU_SCALAR(r);
+    return bound_equal(l, r) && bound_equal(bound_floor(l), l) &&
+      (quiet_less_equal(l, static_cast<double>((std::numeric_limits<int>::max)())) && // Strange call way needed by msvc++
+       quiet_greater_equal(l, static_cast<double>((std::numeric_limits<int>::min)())));
+  }
 
   /*
-    gaol_fma() of gaol_interval_core.h where the code of the program has no
-    instruction: the fma() of the C library where it is right (fma_once(), the
-    instruction where this library has it), and the gaol_fma() of
-    gaol/math/gaol_fma.h, which computes with integers and is right in the four
-    directions, where the C library's is wrong and this library has no
-    instruction (GAOL_SOFT_FMA) (GAOL v5).
+    The fma() of the C library where it is right (fma_once(), the instruction
+    where this library has it), and the gaol_fma() of gaol/math/gaol_fma.h,
+    which computes with integers and is right in the four directions, where the
+    C library's is wrong and this library has no instruction (GAOL_SOFT_FMA)
+    (GAOL v5). fma_exact() was what the inline gaol_fma() of
+    gaol_interval_core.h called in a program compiled without the instruction,
+    and which a program compiled with the headers of that version still calls:
+    gaol_fma() is no longer inline, GCC and Clang computing at compile time, to
+    nearest, the __builtin_fma() of three constants in a program compiled
+    without -frounding-math.
   */
-  double fma_exact(double a, double b, double c)
+  double gaol_fma(double a, double b, double c)
   {
 #if GAOL_SOFT_FMA
     return ::gaol_fma(a, b, c);
 #else
     return fma_once(a, b, c);
 #endif
+  }
+
+  double fma_exact(double a, double b, double c)
+  {
+    return gaol_core::gaol_fma(a, b, c);
   }
 
 
@@ -1433,6 +1504,69 @@ namespace gaol_core {
     middle = gaol_core::rnd_keep(middle);
     GAOL_RND_RESTORE();
     return middle;
+  }
+
+  /*
+    width(), mid_rad() and rad(), which subtract the bounds, compiled with the
+    flags of the library rather than with those of the program (GAOL v5: they
+    were inline in gaol_interval_core.h, the only operations of the installed
+    headers that computed a bound).
+  */
+  double interval::width(void) const
+  {
+    if (is_empty()) {
+      return GAOL_NAN;
+    }
+    GAOL_RND_ENTER();
+    // The bounds go through rnd_reread() after the check: in registers, GCC may
+    // subtract them before the check writes the control register, in the
+    // program's direction (see rnd_reread() of gaol/gaol_fpu.h; GAOL v5)
+    const double r = rnd_reread(right());
+    const double l = rnd_reread(left());
+    double res = r - l;
+    // The width of the point zero is +0 (IEEE 1788-2015, 12.12.8: +0 by
+    // every function but inf): r - l is -0 for [+0, -0] (GAOL v5)
+    res = std::fabs(res);
+    GAOL_RND_KEEP(res);
+    GAOL_RND_LEAVE();
+    return res;
+  }
+
+  /*
+    The radius is the smallest double r such that m-r <= left() and
+    m+r >= right(), m being the midpoint: the greater of m-left() and
+    right()-m, rounded upward (GAOL v5).
+  */
+  void interval::mid_rad(double& m, double& r) const
+  {
+    if (is_empty()) {
+      m = midpoint();
+      r = GAOL_NAN;
+      return;
+    }
+    // midpoint() compares the bounds: after the check (see gaol/gaol_fpu.h)
+    GAOL_RND_ENTER();
+    // Through rnd_reread() after midpoint(), which sets the direction to nearest
+    // and back, and which this source may take inline: the subtractions below
+    // are then made after that write of the control register (GAOL v5)
+    const double middle = rnd_reread(midpoint());
+    const double below = middle - left();
+    const double above = right() - middle;
+    double res = (below > above) ? below : above;
+    // The radius of the point -0 is +0 (IEEE 1788-2015, 12.12.8: +0 by every
+    // function but inf): right() - m is -0 there, m being +0 (GAOL v5)
+    res = std::fabs(res);
+    GAOL_RND_KEEP(res);
+    GAOL_RND_LEAVE();
+    m = middle;
+    r = res;
+  }
+
+  double interval::rad(void) const
+  {
+    double m, r;
+    mid_rad(m, r);
+    return r;
   }
 
   /*

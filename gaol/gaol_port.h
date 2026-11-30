@@ -33,10 +33,36 @@
 #include <cstring>
 #include <limits>
 
-// _mm_ucomigt_sd() and the others, for the quiet comparisons of Visual C++
-// below
-#if defined(_MSC_VER) && !defined(__clang__)  && (defined(_M_X64) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2))
+// GAOL_QUIET_UCOMISD: 1 where the quiet comparisons below are ucomisd, through
+// _mm_ucomigt_sd() and the others, with Visual C++ and Clang for x86 with SSE2
+// (GAOL v5). Always defined, to 0 or 1
+#if (defined(_MSC_VER) && !defined(__clang__) && (defined(_M_X64) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2))) \
+    || (defined(__clang__) && (defined(__x86_64__) || defined(_M_X64) || defined(__SSE2__)))
+#  define GAOL_QUIET_UCOMISD 1
 #  include <emmintrin.h>
+#else
+#  define GAOL_QUIET_UCOMISD 0
+#endif
+
+/* GAOL_FP_REGISTER_ASM(x): an empty asm statement that leaves the double x in a
+   register of the floating-point unit of the processor, or in memory, at no
+   cost, and gives it back as a value the compiler knows nothing of; with GCC
+   and Clang (GAOL v5). GAOL_FPU_SCALAR() of gaol/core/gaol_interval_detail.h
+   has GCC make it, and the quiet comparisons below Clang. */
+#if defined(__GNUC__) || defined(__clang__)
+#  if (defined(__x86_64__) || defined(__i386__)) && defined(__SSE2_MATH__)
+#    define GAOL_FP_REGISTER_ASM(x) __asm__ ("" : "+x" (x))
+#  elif defined(__aarch64__) || (defined(__arm__) && defined(__ARM_FP) && (__ARM_FP & 8))
+#    define GAOL_FP_REGISTER_ASM(x) __asm__ ("" : "+w" (x)) // a register that holds a double
+#  elif (defined(__powerpc__) || defined(__PPC__)) && !defined(_SOFT_FLOAT) && !defined(__NO_FPRS__)
+#    define GAOL_FP_REGISTER_ASM(x) __asm__ ("" : "+d" (x))
+#  elif defined(__s390__) || defined(__loongarch_double_float) \
+      || (defined(__riscv) && defined(__riscv_flen) && __riscv_flen >= 64) \
+      || (defined(__mips__) && defined(__mips_hard_float))
+#    define GAOL_FP_REGISTER_ASM(x) __asm__ ("" : "+f" (x))
+#  else
+#    define GAOL_FP_REGISTER_ASM(x) __asm__ ("" : "+m" (x))
+#  endif
 #endif
 
 // Alignment on an 'nbytes' bytes boundary
@@ -197,8 +223,9 @@ namespace gaol_core {
     std::isunordered(): "greater" and "greater or equal" are false for
     unordered operands with every compiler, where _mm_ucomilt_sd(),
     _mm_ucomile_sd() and _mm_ucomieq_sd() are true for them with GCC 9.4,
-    which reads the flags ucomisd sets without its parity flag. Elsewhere they
-    are those of <cmath>.
+    which reads the flags ucomisd sets without its parity flag. Clang for x86
+    takes the same intrinsics, for another reason (below; GAOL v5). Elsewhere
+    they are those of <cmath>.
     They are in gaol_detail, which holds what GAOL's headers define for their
     own use; it is a namespace of its own, not gaol_core::detail, which the
     namespace gaol took whole: a program with a namespace detail of its own
@@ -208,57 +235,123 @@ namespace gaol_core {
 } // namespace gaol_core
 
 namespace gaol_detail {
-#if defined(_MSC_VER) && !defined(__clang__) && (defined(_M_X64) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2))
+  /*
+    What Clang needs for these comparisons to stay quiet in a program compiled
+    without -frounding-math (GAOL v5), which GAOL is compiled with: without it,
+    a comparison of doubles is an operation of LLVM that raises nothing, which
+    it compiles into a signaling instruction where that is shorter, cmplesd in
+    x.is_empty() ? a : b, cmplepd where it compares the two bounds at once or
+    vectorizes a loop, fcmge on 64-bit ARM. An empty operand, whose bounds are
+    NaN, then raised the invalid-operation exception: with that and with
+    bound_bits() below, 190 to 204 checks of tests/rounding_direction.cpp failed
+    on x86-64 with Clang 21 (at -O1 to -O3, with and without AVX), 14 and 39
+    with Clang 18, and 270 on 64-bit ARM with Clang 21.
+    On x86 with SSE2, the comparison is ucomisd, by the intrinsics of Visual C++
+    above, which LLVM makes no other instruction of: it is the instruction that
+    -frounding-math gives. Elsewhere one of the operands goes through an empty
+    asm statement, at no cost, which keeps the loops and the pairs of
+    comparisons scalar: a scalar comparison (fcmp on 64-bit ARM) is quiet.
+    Two constants are compared as the compiler folds them. With GCC,
+    -frounding-math changes none of these comparisons: it is -ftrapping-math, the
+    default, that keeps them quiet.
+  */
+#if defined(__clang__)
+#  define GAOL_BOTH_CONSTANT(x, y) (__builtin_constant_p(x) && __builtin_constant_p(y))
+#  define GAOL_FOLDED_OR(x, y, folded, compared) (GAOL_BOTH_CONSTANT(x, y) ? (folded) : (compared))
+#else
+#  define GAOL_FOLDED_OR(x, y, folded, compared) (compared)
+#endif
+#if GAOL_QUIET_UCOMISD
   GAOL_INLINE bool quiet_less(double x, double y)
   {
-    return _mm_ucomigt_sd(_mm_set_sd(y), _mm_set_sd(x)) != 0;
+    return GAOL_FOLDED_OR(x, y, x < y, _mm_ucomigt_sd(_mm_set_sd(y), _mm_set_sd(x)) != 0);
   }
 
   GAOL_INLINE bool quiet_less_equal(double x, double y)
   {
-    return _mm_ucomige_sd(_mm_set_sd(y), _mm_set_sd(x)) != 0;
+    return GAOL_FOLDED_OR(x, y, x <= y, _mm_ucomige_sd(_mm_set_sd(y), _mm_set_sd(x)) != 0);
   }
 
   GAOL_INLINE bool quiet_greater(double x, double y)
   {
-    return _mm_ucomigt_sd(_mm_set_sd(x), _mm_set_sd(y)) != 0;
+    return GAOL_FOLDED_OR(x, y, x > y, _mm_ucomigt_sd(_mm_set_sd(x), _mm_set_sd(y)) != 0);
   }
 
   GAOL_INLINE bool quiet_greater_equal(double x, double y)
   {
-    return _mm_ucomige_sd(_mm_set_sd(x), _mm_set_sd(y)) != 0;
-  }
-
-  GAOL_INLINE bool quiet_unordered(double x, double y)
-  {
-    return (_mm_movemask_pd(_mm_cmpunord_sd(_mm_set_sd(x), _mm_set_sd(y))) & 1) != 0;
+    return GAOL_FOLDED_OR(x, y, x >= y, _mm_ucomige_sd(_mm_set_sd(x), _mm_set_sd(y)) != 0);
   }
 #else
+#  if defined(__clang__)
+#    define GAOL_QUIET_OPERAND(x, y) do { if (!GAOL_BOTH_CONSTANT(x, y)) { GAOL_FP_REGISTER_ASM(x); } } while (0)
+#  else
+#    define GAOL_QUIET_OPERAND(x, y) ((void)0)
+#  endif
   GAOL_INLINE bool quiet_less(double x, double y)
   {
+    GAOL_QUIET_OPERAND(x, y);
     return std::isless(x, y);
   }
 
   GAOL_INLINE bool quiet_less_equal(double x, double y)
   {
+    GAOL_QUIET_OPERAND(x, y);
     return std::islessequal(x, y);
   }
 
   GAOL_INLINE bool quiet_greater(double x, double y)
   {
+    GAOL_QUIET_OPERAND(x, y);
     return std::isgreater(x, y);
   }
 
   GAOL_INLINE bool quiet_greater_equal(double x, double y)
   {
+    GAOL_QUIET_OPERAND(x, y);
     return std::isgreaterequal(x, y);
   }
+#endif
 
+#if defined(_MSC_VER) && !defined(__clang__) && GAOL_QUIET_UCOMISD
   GAOL_INLINE bool quiet_unordered(double x, double y)
   {
+    return (_mm_movemask_pd(_mm_cmpunord_sd(_mm_set_sd(x), _mm_set_sd(y))) & 1) != 0;
+  }
+#else
+  // With Clang for x86, quiet as it is, vectorized or not: cmpunordpd signals no
+  // quiet NaN
+  GAOL_INLINE bool quiet_unordered(double x, double y)
+  {
+#  if !GAOL_QUIET_UCOMISD
+    GAOL_QUIET_OPERAND(x, y);
+#  endif
     return std::isunordered(x, y);
   }
 #endif
+
+  /*
+    Whether the bound x, which a quiet comparison told is no NaN, is below +oo,
+    and above -oo: a plain comparison, made after that one, with GCC, with
+    which a quiet one costs the constructors 30% (gaol/core/gaol_interval_fpu.h),
+    and a quiet one with Clang and Visual C++, at no cost (GAOL v5)
+  */
+  GAOL_INLINE bool below_infinity(double x)
+  {
+#if defined(__clang__) || GAOL_QUIET_UCOMISD
+    return quiet_less(x, GAOL_INFINITY);
+#else
+    return x < GAOL_INFINITY;
+#endif
+  }
+
+  GAOL_INLINE bool above_minus_infinity(double x)
+  {
+#if defined(__clang__) || GAOL_QUIET_UCOMISD
+    return quiet_greater(x, -GAOL_INFINITY);
+#else
+    return x > -GAOL_INFINITY;
+#endif
+  }
 
   /*
     The comparisons of bounds that the modes flushing the subnormal numbers to
@@ -288,11 +381,30 @@ namespace gaol_detail {
     (ARM with the FPU intervals of Visual C++).
   */
 
-  //! The bits of x
+  /*!
+    The bits of x
+
+    With Clang they go through an empty asm statement, unless they are known
+    (GAOL v5): in a program compiled without -frounding-math, LLVM takes x == 0.0
+    to tell the bits of x, those of a zero, and a test of these bits to be a
+    comparison of x with a zero or with the least normal double, as if no mode
+    flushed the subnormals to zero. Under denormals-are-zero, is_zero() of
+    [100*2^-1074] was true with Clang 21, and the floor() of a subnormal, inline
+    then, wrong with Clang 20.
+  */
   GAOL_INLINE std::uint64_t bound_bits(double x)
   {
     std::uint64_t bits;
     std::memcpy(&bits, &x, sizeof bits);
+#if defined(__clang__)
+    if (!__builtin_constant_p(bits)) {
+#  if defined(__LP64__) || defined(_WIN64)
+      __asm__ ("" : "+r" (bits));
+#  else
+      __asm__ ("" : "+m" (bits)); // no register holds it on a 32-bit processor
+#  endif
+    }
+#endif
     return bits;
   }
 
@@ -365,62 +477,6 @@ namespace gaol_detail {
   GAOL_INLINE bool bound_equal(double x, double y)
   {
     return x == y && (bound_bits(x) == bound_bits(y) || bound_key(x) == bound_key(y));
-  }
-
-  /*
-    The roundings of a bound to an integer, as without the modes that flush
-    the subnormals to zero (GAOL v5). Under
-    denormals-are-zero, the instruction that rounds (roundsd on x86) reads a
-    subnormal as a zero of its sign, so that the floor of -2^-1074 was -0 and
-    the ceil of 2^-1074 +0; and musl's floor() and ceil() return x itself
-    where x == 0, which a subnormal is under that mode. A subnormal x, whose
-    exponent bits are 0, is therefore rounded from its bits: its floor is -1
-    below 0, its ceil 1 above 0, and its other roundings a zero of its sign.
-    The other doubles are rounded by the C library: these modes change
-    neither them, which are no subnormal, nor their results, which are
-    integers or zeros. No comparison of x as a double: GCC vectorizes the
-    loops of floor() into signaling comparisons, which raise the
-    invalid-operation exception on the NaN bounds of the empty set (see
-    GAOL_FPU_SCALAR() in gaol/core/gaol_interval_detail.h).
-  */
-  //! Whether x is subnormal, as its bits tell
-  GAOL_INLINE bool bound_is_subnormal(double x)
-  {
-    const std::uint64_t bits = bound_bits(x);
-    return (bits & 0x7ff0000000000000ULL) == 0 && (bits << 1) != 0;
-  }
-
-  GAOL_INLINE double bound_floor(double x)
-  {
-    if (bound_is_subnormal(x)) {
-      return std::signbit(x) ? -1.0 : 0.0;
-    }
-    return std::floor(x);
-  }
-
-  GAOL_INLINE double bound_ceil(double x)
-  {
-    if (bound_is_subnormal(x)) {
-      return std::signbit(x) ? -0.0 : 1.0;
-    }
-    return std::ceil(x);
-  }
-
-  GAOL_INLINE double bound_trunc(double x)
-  {
-    if (bound_is_subnormal(x)) {
-      return std::signbit(x) ? -0.0 : 0.0;
-    }
-    return std::trunc(x);
-  }
-
-  //! std::round(), halfway values away from zero
-  GAOL_INLINE double bound_round(double x)
-  {
-    if (bound_is_subnormal(x)) {
-      return std::signbit(x) ? -0.0 : 0.0;
-    }
-    return std::round(x);
   }
 } // namespace gaol_detail
 

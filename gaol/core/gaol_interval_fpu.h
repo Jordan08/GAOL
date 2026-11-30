@@ -91,7 +91,7 @@
     GAOL_FPU_SCALAR(a);
     // A branch rather than two conditional moves, which would make the bounds
     // depend on the comparison and lengthen the loops accumulating intervals
-    if (gaol_detail::quiet_less(-GAOL_INFINITY, a) && a < GAOL_INFINITY) { // false for a NaN
+    if (gaol_detail::quiet_less(-GAOL_INFINITY, a) && gaol_detail::below_infinity(a)) { // false for a NaN
       lb_ = -a;
       rb_ = a;
     } else {
@@ -110,7 +110,8 @@
   // bounds that are no NaN once it is true:
   // made quiet too, they cost GCC a conditional move through the integer
   // registers where it if-converts them, and 30% more in a loop of
-  // constructions (GCC 9.4, FPU intervals). GCC for 64-bit ARM computed them
+  // constructions (GCC 9.4, FPU intervals), and are quiet with the compilers
+  // where that costs nothing (below_infinity(), gaol_port.h). GCC for 64-bit ARM computed them
   // for every element of a loop of constructions it vectorized, an empty one
   // included: the bounds go through GAOL_FPU_SCALAR() (gaol_interval_detail.h),
   // which keeps GCC from vectorizing that loop. On 32-bit ARM and on POWER9,
@@ -141,7 +142,7 @@
 #else
     GAOL_FPU_SCALAR(a);
     GAOL_FPU_SCALAR(b);
-    if (gaol_detail::bound_less_equal(a, b) && a < GAOL_INFINITY && b > -GAOL_INFINITY) {
+    if (gaol_detail::bound_less_equal(a, b) && gaol_detail::below_infinity(a) && gaol_detail::above_minus_infinity(b)) {
       lb_ = -a;
       rb_ = b;
     } else {

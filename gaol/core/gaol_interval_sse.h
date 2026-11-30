@@ -79,7 +79,7 @@ GAOL_INLINE interval::interval(double v)
 {
   // The bounds are set in a register: written to a pair in memory, their
   // 16-byte load stalls on the two 8-byte stores, which costs several ns
-  if (gaol_detail::quiet_less(-GAOL_INFINITY, v) && v < GAOL_INFINITY) { // false for a NaN
+  if (gaol_detail::quiet_less(-GAOL_INFINITY, v) && gaol_detail::below_infinity(v)) { // false for a NaN
     xmmbounds = _mm_set_pd(v, -v);
   } else {
     xmmbounds = _mm_set1_pd(std::numeric_limits<double>::quiet_NaN());
@@ -96,7 +96,8 @@ GAOL_INLINE interval::interval(double v)
 // bounds that are no NaN once it is true:
 // made quiet too, they cost GCC a conditional move through the integer
 // registers where it if-converts them, and 30% more in a loop of
-// constructions (GCC 9.4, FPU intervals). The first one is also right with
+// constructions (GCC 9.4, FPU intervals), and are quiet with the compilers
+// where that costs nothing (below_infinity(), gaol_port.h). The first one is also right with
 // the modes that flush the subnormals to zero
 // (gaol_detail::bound_less_equal(), gaol_port.h): under denormals-are-zero,
 // interval(2^-1073, 2^-1074) kept its bounds in the wrong order (GAOL v5); the
@@ -104,7 +105,7 @@ GAOL_INLINE interval::interval(double v)
 // modes do not change
 GAOL_INLINE interval::interval(double l, double r)
 {
-  if (gaol_detail::bound_less_equal(l, r) && l < GAOL_INFINITY && r > -GAOL_INFINITY) {
+  if (gaol_detail::bound_less_equal(l, r) && gaol_detail::below_infinity(l) && gaol_detail::above_minus_infinity(r)) {
     xmmbounds = _mm_set_pd(r, -l);
   } else {
     xmmbounds = _mm_set1_pd(std::numeric_limits<double>::quiet_NaN());

@@ -42,7 +42,8 @@
 */
 
 // __m128d and _mm_storeu_pd() of unaligned_xmm: gaol_port.h includes
-// <emmintrin.h> for Visual C++ alone, and this header compiles alone (GAOL v5)
+// <emmintrin.h> for Visual C++ and Clang alone, and this header compiles alone
+// (GAOL v5)
 #if GAOL_USING_SSE2_INSTRUCTIONS && GAOL_SSE2_UNALIGNED_STORAGE
 #  include <emmintrin.h>
 #endif
@@ -66,23 +67,10 @@
    cost but keeps GCC from vectorizing these loops (GAOL v5), with a register
    of the floating-point unit of each processor, memory elsewhere; not the
    constants, which GCC still folds. The scalar code then makes the first,
-   quiet comparison before the others. Clang 18 keeps such loops scalar, and
-   the SSE2 intervals were not concerned. */
+   quiet comparison before the others. The SSE2 intervals were not concerned,
+   and the quiet comparisons of gaol_port.h keep Clang from it (GAOL v5). */
 #if !GAOL_USING_SSE2_INSTRUCTIONS && defined(__GNUC__) && !defined(__clang__)
-#  if (defined(__x86_64__) || defined(__i386__)) && defined(__SSE2_MATH__)
-#    define GAOL_FPU_SCALAR_ASM(x) __asm__ ("" : "+x" (x))
-#  elif defined(__aarch64__) || (defined(__arm__) && defined(__ARM_FP) && (__ARM_FP & 8))
-#    define GAOL_FPU_SCALAR_ASM(x) __asm__ ("" : "+w" (x)) // a register that holds a double
-#  elif (defined(__powerpc__) || defined(__PPC__)) && !defined(_SOFT_FLOAT) && !defined(__NO_FPRS__)
-#    define GAOL_FPU_SCALAR_ASM(x) __asm__ ("" : "+d" (x))
-#  elif defined(__s390__) || defined(__loongarch_double_float) \
-      || (defined(__riscv) && defined(__riscv_flen) && __riscv_flen >= 64) \
-      || (defined(__mips__) && defined(__mips_hard_float))
-#    define GAOL_FPU_SCALAR_ASM(x) __asm__ ("" : "+f" (x))
-#  else
-#    define GAOL_FPU_SCALAR_ASM(x) __asm__ ("" : "+m" (x))
-#  endif
-#  define GAOL_FPU_SCALAR(x) do { if (!__builtin_constant_p(x)) { GAOL_FPU_SCALAR_ASM(x); } } while (0)
+#  define GAOL_FPU_SCALAR(x) do { if (!__builtin_constant_p(x)) { GAOL_FP_REGISTER_ASM(x); } } while (0)
 #else
 #  define GAOL_FPU_SCALAR(x) ((void)0)
 #endif

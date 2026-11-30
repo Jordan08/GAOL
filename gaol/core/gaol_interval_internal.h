@@ -78,8 +78,8 @@
   there is inline here, and the function of the library is a call of it, so
   that the other sources take it inline too (GAOL v5). Two are called:
   pown_large_upward(), whose kernel is the long switch of pown_large_inline(),
-  and midpoint(), which the output alone calls (through mid_rad(), inline in
-  gaol_interval_core.h), where the writing of the digits costs far more.
+  and mid_rad(), which the output alone calls, where the writing of the digits
+  costs far more.
 */
 // Whether pow_up_without_overflow_exception() writes the control register of
 // the SSE instructions, MXCSR, which compute the doubles on x86 (not with

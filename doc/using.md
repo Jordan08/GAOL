@@ -1305,10 +1305,12 @@ the processor has the instructions).
 `gaol::gaol_fma(a, b, c)`, which `gaol_ieee1788` has too, spares a program that
 trouble, and is what the example `13_rounding_environment.cpp` computes the
 error of a product with: it is `a*b + c` rounded once in the direction in effect, the same on
-every platform, the instruction where the program has it (`-mfma`, any 64-bit
-ARM), the `fma()` of the C library where that is right, and GAOL's own
+every platform, the instruction where GAOL is compiled with it (`-mfma`, any
+64-bit ARM), the `fma()` of the C library where that is right, and GAOL's own
 computation with integers where it is not (those toolchains, without
-`-mfma`). It is not called `fma`, which would be ambiguous with `std::fma` for a
+`-mfma`). It is a function of the library, whatever the flags of the program
+(GAOL v5): inline, GCC and Clang computed it to nearest at compile time for
+three constants, in a program compiled without `-frounding-math`. It is not called `fma`, which would be ambiguous with `std::fma` for a
 program with `using namespace gaol;` and `using namespace std;`.
 Compensated sums, and the
 double-double arithmetic built on such algorithms, lose their accuracy the
@@ -1920,7 +1922,9 @@ the control register, with `GAOL_PRESERVE_ROUNDING` or without. On the Intel
 i7-1185G7, with Clang 18 (`gaol_performance`, medians of 9 interleaved runs),
 this left the constructor as fast as before, and made `x <= y`,
 `x.set_contains(y)`, `x &= y` and `x | y` 0.5 to 0.8 ns slower, and
-`floor()` 1.7 ns. Before, under
+`floor()` 1.7 ns (inline then; a function of the library since, as `ceil()`,
+`integer()`, `trunc()` and the two roundings to the nearest integer: GAOL v5).
+Before, under
 denormals-are-zero, `max()` of `interval(3*2^-1074, 100*2^-1074)` and
 `interval(200*2^-1074)` was the first one, `abs(interval(-1e-309, -1e-310))`
 stayed negative, `interval(2^-1073, 2^-1074)` kept its bounds in the wrong
