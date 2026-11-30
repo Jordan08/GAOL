@@ -106,12 +106,10 @@
   // cost: a NaN bound, which <= compared, raised the invalid-operation
   // exception, and so did interval(NAN), x += NAN and the functions giving
   // the constructor the NaN bounds of an empty operand (floor(), max()...),
-  // which had to tell the empty set first (GAOL v5). The other two compare
-  // bounds that are no NaN once it is true:
-  // made quiet too, they cost GCC a conditional move through the integer
-  // registers where it if-converts them, and 30% more in a loop of
-  // constructions (GCC 9.4, FPU intervals), and are quiet with the compilers
-  // where that costs nothing (below_infinity(), gaol_port.h). GCC for 64-bit ARM computed them
+  // which had to tell the empty set first (GAOL v5). The infinities are told for
+  // equal bounds alone (gaol_detail::valid_bounds(), gaol_port.h): l < r tells that
+  // neither bound is an infinity of the wrong side. Compared with each bound, after
+  // that first comparison, they were computed by GCC for 64-bit ARM
   // for every element of a loop of constructions it vectorized, an empty one
   // included: the bounds go through GAOL_FPU_SCALAR() (gaol_interval_detail.h),
   // which keeps GCC from vectorizing that loop. On 32-bit ARM and on POWER9,
@@ -121,11 +119,10 @@
   // after it, through the empty asm statement of gaol_detail::keep_ordered() (GAOL
   // v5): floor(), max(), min()... give it the NaN bounds of an empty operand
   // without testing it first. The bounds are compared with
-  // gaol_detail::bound_less_equal() (gaol_port.h), which the modes that flush
-  // the subnormals to zero do not change: under denormals-are-zero,
-  // interval(2^-1073, 2^-1074) kept its bounds in the wrong order (GAOL v5);
-  // the comparisons with an infinity are the same under
-  // these modes
+  // gaol_detail::valid_bounds() and bound_less_equal() (gaol_port.h), which the modes
+  // that flush the subnormals to zero do not change: under denormals-are-zero,
+  // interval(2^-1073, 2^-1074) kept its bounds in the wrong order (GAOL v5); the
+  // comparisons with an infinity are the same under these modes
   GAOL_INLINE
   interval::interval(double a, double b)
   {
@@ -142,7 +139,7 @@
 #else
     GAOL_FPU_SCALAR(a);
     GAOL_FPU_SCALAR(b);
-    if (gaol_detail::bound_less_equal(a, b) && gaol_detail::below_infinity(a) && gaol_detail::above_minus_infinity(b)) {
+    if (gaol_detail::valid_bounds(a, b)) {
       lb_ = -a;
       rb_ = b;
     } else {

@@ -99,7 +99,7 @@ namespace neon_detail {
     if (gaol_detail::quiet_less(l, r)) {
       return true;
     }
-    if (!gaol_detail::quiet_equal(l, r)) {
+    if (!gaol_detail::opaque_equal(l, r)) {
       return false;
     }
     const std::uint64_t left_bits = gaol_detail::bound_bits(l);
