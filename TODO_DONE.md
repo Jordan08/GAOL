@@ -1,10 +1,11 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 29 novembre
-2026 (le commit `4265451` de `dev`, la fusion de #443, après celles de #441 et
-de #440 : VF.10 à VF.12 ; avant, `82c3434`, la fusion de #442, la synthèse de
-VE ; avant, `287dd9a`, la fusion de #439, après celle de #438 : les suites de la
-tâche VE ; avant, `eb74b32`, la fusion de #433, après celles de
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 30 novembre
+2026 (le commit `12a82ac` de `dev`, la fusion de #446, après celles de #445 et
+de #444 : VF.13 et VF.14 ; avant, `4265451`, la fusion de #443, après celles de
+#441 et de #440 : VF.10 à VF.12 ; avant, `82c3434`, la fusion de #442, la
+synthèse de VE ; avant, `287dd9a`, la fusion de #439, après celle de #438 : les
+suites de la tâche VE ; avant, `eb74b32`, la fusion de #433, après celles de
 #431 et de #432 : la tâche VE ; avant, `b820c6e`, la fusion de #437, la synthèse
 de VD ; avant, `a290939`, la fusion de #434, hors des points, après celles de
 #423 à #430 : la tâche VD ; avant, `06216ba`, la fusion de #422, la synthèse de
@@ -78,8 +79,15 @@ par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 29 novembre 2026
+## 1. L'état au 30 novembre 2026
 
+- **VF.13 et VF.14 sont faits** (3.73) : #444 (VF.13 : les étapes « The
+  examples » d'autotools et de meson échouent si aucun exemple n'a tourné) et
+  #446 (VF.14 : les puissances entières négatives du chemin AVX-512 ne lèvent
+  plus « inexact »), et, hors des points, #445 (quatre essais de `choco install`
+  pour MinGW-w64), fusionnées par le mainteneur le 30 novembre de 8 h 32 à 8 h
+  46 UTC (`6aae4bc`, `12a82ac` et `f803ffe`). Leur synthèse se fera avec toute
+  la tâche VF.
 - **VF.10, VF.11 et VF.12 sont faits** (3.72) : #440 (VF.10 : les options de la
   base dans la clé du cache de `performance.yml`), #441 (VF.12 : la liste des
   machines que l'audit des trois builds contrôle) et #443 (VF.11 : la cause de
@@ -169,7 +177,10 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `c38417e`, y entre, 2 338 commits et 980 fichiers ; l'arbre de `master` est
   celui de `dev`).
 - **`dev`**, la base du développement depuis le 13 novembre (3.38), est au
-  commit `4265451` (la fusion de #443 le 29 novembre à 22 h 12 UTC, VF.11),
+  commit `12a82ac` (la fusion de #446 le 30 novembre à 8 h 46 UTC, VF.14), après
+  celles de #445 à 8 h 45 (`f803ffe`, hors des points) et de #444 à 8 h 32
+  (`6aae4bc`, VF.13 ; 3.73), les registres `369bd88`, `a424b0c`, `a2ae663` et
+  `9863034`, `4265451` (la fusion de #443 le 29 novembre à 22 h 12 UTC, VF.11),
   après celles de #441 à 21 h 52 (`a3ff027`, VF.12) et de #440 à 21 h 46
   (`e70c467`, VF.10 ; 3.72), les registres `7e98280`, `82c3434` (la fusion de
   #442 à 19 h 44 UTC, la synthèse de VE), les registres `23883a4`, `287dd9a` (la
@@ -307,11 +318,13 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   novembre à 9 h 42 UTC) n'a bougé qu'à la version, le 17 novembre à 22 h 20
   UTC, par #390 (point Y : `dev` → `master`, *décidé le 12 novembre* pour
   `configure-clean`, le 17 pour `dev` : 3.50 ; `MATH-CORE` est supprimée :
-  3.32). Au 29 novembre, #423 à #430 (VD, 2.3 et 3.70), #434 (hors des points),
+  3.32). Au 30 novembre, #444 à #446 (VF.13, VF.14 et, hors des points, #445 ;
+  2.3 et 3.73) sont fusionnées : aucune n'est ouverte.
+  Au 29, #423 à #430 (VD, 2.3 et 3.70), #434 (hors des points),
   #437 (la synthèse de VD), #431 à #433 (VE, 2.3 et 3.71), #435, #436, #438 et
   #439 (les suites de VE), #442 (la synthèse de VE) et #440, #441 et #443
-  (VF.10, VF.12 et VF.11, 2.3 et 3.72) sont fusionnées : aucune n'est ouverte.
-  Au 28,
+  (VF.10, VF.12 et VF.11, 2.3 et 3.72) étaient fusionnées, aucune n'étant
+  ouverte. Au 28,
   #414 et #415 (VG et l'index du manuel, 2.3 et 3.66), #408 à #411 (VB, 2.3 et
   3.67), #416 à #421 (VC, 2.3 et 3.68) et #422 (la synthèse, 2.3 et 3.69)
   étaient fusionnées, comme, le 27 novembre, #412 et #413 (VA, 2.3 et 3.65) :
@@ -473,7 +486,8 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   #411 (2.3, 3.67 et 4) ; VC, les tests qui protégeaient moins que ce qu'ils
   disaient : #416 à #421 (2.3, 3.68 et 4) ; VD, la CI : #423 à #430 (2.3, 3.70
   et 4) ; VE, les exemples : #431 à #433 (2.3, 3.71 et 4) ; VF.10 à VF.12 :
-  #440, #443 et #441 (2.3, 3.72 et 4) ; VG, close le 28 novembre, #414 (3.66).
+  #440, #443 et #441 (2.3, 3.72 et 4) ; VF.13 et VF.14 : #444 et #446 (2.3, 3.73
+  et 4) ; VG, close le 28 novembre, #414 (3.66).
   Restent les signalements de PH (dans leurs issues et
   `TODO_AFTER.md` 2.6, 3.48 et 3.49 ; ses textes de GAOL sont faits par #382),
   le ménage de la fin (`TODO_AFTER.md` 1.6 ; 1.7, l'annonce à Frédéric Goualard,
@@ -5768,7 +5782,7 @@ tournait au moment des registres.
   et `doc/using.md`, l'exemple 13 qui vérifierait chaque ligne du tableau), sont
   pris dans le commit `3563d07`, et le PDF refait, non relus. `check_branch` ne
   signale que le `ChangeLog` et `doc/differences.md`, attendu pour une
-  synthèse. Laissé : `TODO.md` VF.14. Fusionnée par le mainteneur le 29 novembre
+  synthèse. Laissé : VF.14 (#446). Fusionnée par le mainteneur le 29 novembre
   à 19 h 44 UTC (`82c3434`, tête `f4162c4`), la CI de sa tête finie ensuite : 61
   contrôles sur 63 réussis, les deux autres (« MinGW-w64 15.2 Release and x86 »
   et « MinGW-w64 14.2 and 15.2 Debug x64 ») arrêtés à `choco install` par une
@@ -5827,6 +5841,54 @@ tournait au moment des registres.
   novembre à 22 h 12 UTC (`4265451`, tête `bc4ed7e`), la CI de sa tête au vert
   (six workflows, 63 contrôles, un job MinGW-w64 relancé : Chocolatey répondait
   504).
+
+- #444 (VF.13 ; `todo-vf13-examples-count`, vers `dev`, 3.73) : les étapes « The
+  examples » de `buildsystems-autotools` et de `buildsystems-meson` échouent si
+  aucun exemple n'a tourné, comme `ctest` avec `--no-tests=error` : elles
+  cherchent la ligne « # PASS: » de `examples/test-suite.log`, ou « Ok: » de la
+  sortie de `meson test`. Les commandes mêmes des étapes, sans exemples,
+  sortaient 0 et sortent 1 (autotools sans `--with-examples`, meson sans
+  exemples ni tests, meson avec les tests seuls). Vu dans la CI : 16 exemples
+  comptés dans les quatre configurations. Laissé : `TODO.md` VF.16. Fusionnée
+  par le mainteneur le 30 novembre à 8 h 32 UTC (`6aae4bc`, tête `fcd9844`), la
+  CI de sa tête au vert (cinq workflows, 62 contrôles).
+
+- #445 (hors des points ; `todo-ci-chocolatey-retry`, vers `dev`, 3.73) :
+  l'étape « MinGW-w64, from Chocolatey » de `windows-mingw` fait jusqu'à quatre
+  essais de `choco install`, espacés de 30, 60 et 120 s ; elle en faisait un, et
+  la panne de `community.chocolatey.org` du 29 novembre (503 et 504) a fait
+  échouer deux jobs de #442 et trois de `dev`. Une panne de plus d'une heure,
+  comme celle-là, les ferait encore échouer. Vérifiée avec un faux `choco` (0,
+  1, 3 et 4 échecs). Dans la CI, les 16 configurations ont installé leur
+  compilateur au premier essai : une relance après un vrai échec reste à voir.
+  `doc/continuous-integration.md`. Laissé : `TODO.md` VF.17. Fusionnée par le
+  mainteneur le 30 novembre à 8 h 45 UTC (`f803ffe`, tête `9ebdbb0`), la CI de
+  sa tête au vert (cinq workflows, 62 contrôles).
+
+- #446 (VF.14 ; `todo-vf14-avx512-inverse-bound`, vers `dev`, 3.73) : sur le
+  chemin AVX-512, `pow(x, n)` et `pown(x, n)` de `n <= -2` ne lèvent plus «
+  inexact » (865 217 appels sur 963 620 d'une sonde avant, 0 après, GCC 15.2 et
+  Clang 21) : la borne K de l'erreur est calculée par l'arrondi de l'instruction
+  (`pown_er_bound_inverse()`, `gaol_interval_avx512_impl.h`), comme le reste du
+  noyau, au lieu de doubles scalaires dans la direction du programme ;
+  `pown_bound_inverse_first()` est son premier terme, commun aux deux codes. Les
+  bornes (6 394 000 puissances, mêmes condensats) et le temps ne changent pas.
+  `tests/rounding_direction.cpp` vérifie qu'aucun des cinq drapeaux d'IEEE 754
+  n'est levé sur ce chemin (43 578 et 1 884 contrôles), et
+  `tests/arithmetic.cpp` fixe deux puissances de [1 + 2^-52] dont les bornes
+  dépendent de K, qu'aucun test ne fixait (le relecteur : quatre mutants
+  survivaient) ; quatre mutants de plus dans `mutate.py` (114). Le relecteur a
+  comparé K, pour tous les m de 2 à 2^31, à l'ancien code vers le haut : bit à
+  bit le même. Les textes de `doc/differences.md` et du manuel deviennent vrais,
+  l'ensemble vide à part (`TODO.md` VF.18). `doc/tests.md`,
+  `tests/tools/pow/README.md`. Laissé : `TODO.md` VF.18. Vu dans la CI, le
+  chemin pris : Intel SDE sous Windows (cinq configurations, Visual C++ 2022 et
+  2026, clang-cl) et sous Linux (quatre), tous sur des processeurs qui ont
+  AVX-512 (3.73), et sans SDE un EPYC 9V74 (Visual C++ 2026 et clang-cl) et un
+  Xeon 6975P-C (GCC). Fusionnée par le mainteneur le 30 novembre à 8 h 46 UTC
+  (`12a82ac`, tête `c622a27`), la CI de sa tête au vert (six workflows, 84
+  contrôles, le job MSYS2 CLANGARM64 relancé : `pacman` disait la signature des
+  dépôts MSYS2 « unknown trust », avant toute compilation).
 
 ### 2.4 Fermées sans fusion
 
@@ -10242,11 +10304,12 @@ Les questions ouvertes de ces pull requests et leurs suites sont #435, #436,
   ne se distinguent pas après l'opération (#431).
 - **La synthèse** : #442, seule, fusionnée le 29 novembre (2.3) ; elle laisse
   une question, le drapeau « inexact » des puissances entières négatives sur le
-  chemin AVX-512 (`TODO.md` VF.14).
+  chemin AVX-512 (VF.14, fait par #446 : 3.73).
 - **Laissé** : `make -C examples check` et `meson test --suite examples` n'ont
   pas l'équivalent de `--no-tests=error` (préexistant, remarqué par le relecteur
-  de #438 : `TODO.md` VF.13) ; les largeurs et les nombres mesurés que les
-  exemples impriment sont des mesures, non vérifiées au chiffre près (#432).
+  de #438 : VF.13, fait par #444, 3.73) ; les largeurs et les nombres mesurés
+  que les exemples impriment sont des mesures, non vérifiées au chiffre près
+  (#432).
 
 ### 3.72 Le 29 novembre : VF.10, VF.11 et VF.12 (#440, #443 et #441)
 
@@ -10282,6 +10345,35 @@ corrections faites ensuite ne sont pas relues.
   - les autres tests, lents sous couverture sur les Xeon parce que les tests
     sont instrumentés : « Laisser » ; l'exclusion des tests
     (`-fprofile-exclude-files`) n'est pas étudiée.
+
+### 3.73 Les 29 et 30 novembre : VF.13, VF.14 et Chocolatey (#444 à #446)
+
+Après la synthèse de VE (#442), la session de VE pose au mainteneur les
+questions que cette tâche laisse. Une pull request par réponse, faites dans
+GAOL_V9/GAOL, GAOL_V8 étant à une autre session. Un relecteur indépendant (un
+sous-agent) a relu les trois branches ; les corrections faites ensuite ne sont
+pas relues.
+
+- **Décidé** (ses réponses aux questions de la session, le 29 novembre) :
+  - VF.14, « inexact » sur le chemin AVX-512 : « Corriger le code », plutôt que
+    les trois textes (#446) ;
+  - VF.13, les étapes « The examples » : « Compter les exemples » (#444) ;
+  - les pannes de Chocolatey : « Réessayer » (#445), sans cache de MinGW-w64 ;
+  - la CI de #442 dans les registres : « Tout de suite » (`a2ae663`).
+- **Fait** : #444, #445 et #446, fusionnées le 30 novembre (2.3).
+- **Non vu** : ce que le contrôle des drapeaux donne sous Intel SDE quand le
+  runner n'a pas AVX-512. Il y passe, mais les neuf configurations de la CI de
+  #446 sous SDE ont tourné sur des processeurs qui l'ont (EPYC 9V45 et 9V74,
+  Xeon 8573C et 6975P-C) : rien ne dit que SDE y supprime lui-même les
+  exceptions des instructions à arrondi porté (`{ru-sae}`).
+- **À décider** : compter les tests dans trois autres étapes (`TODO.md` VF.16,
+  la question ouverte de #444), réessayer `choco install nsis` (VF.17, celle de
+  #445), et des textes sur les drapeaux qui oublient le chemin AVX-512 ou
+  l'ensemble vide (VF.18, celle de #446). Le texte de #446 dit « dans le build
+  par défaut » des drapeaux de l'ensemble vide : c'est, pour ce chemin, sans
+  `GAOL_PRESERVE_ROUNDING` (VF.18, vérifié au moment des registres).
+- **La synthèse** : avec toute la tâche VF (3.72) ; elle prend les lignes du
+  `ChangeLog` de #444 à #446, rien dans `doc/differences.md` ni dans le manuel.
 
 ## 4. Les points faits, par lettre
 
@@ -10541,6 +10633,11 @@ dite ici ou dans la section 5.
   `ChangeLog` et au PDF du manuel est pour la synthèse de toute la tâche VF
   (`TODO.md`, « Les tâches restantes »). VF.15 (les délais de `numbers`) est
   clos sans changement : voir 3.72.
+- [x] **VF.13 et VF.14** (deux restes de plus, les questions que #438 et #442
+  laissaient ; les autres points de VF sont dans `TODO.md`) : fusionnées le
+  30 novembre : VF.13 (les étapes « The examples » d'autotools et de meson) par
+  #444 et VF.14 (« inexact » sur le chemin AVX-512) par #446 ; voir 3.73. Ce
+  qu'elles laissent au `ChangeLog` est pour la synthèse de toute la tâche VF.
 
 ### Trouvé par la relecture de `configure-clean` du 14 octobre (62dad3a) : ce qui est fait
 
@@ -13343,6 +13440,18 @@ leurs registres n'étaient pas faits :
   GCC y passe de 80 à 125 s sans changement de code, hors de la plage de #443
   (29 à 91 s).
 
+### 7.84 Le 30 novembre (VF.13, VF.14 et Chocolatey : les registres)
+
+- Directement sur `dev`, après la fusion de #446 (`12a82ac`), depuis un clone du
+  scratchpad : `TODO.md` (l'en-tête, les tâches restantes, VF.13 et VF.14
+  retirés, VF.16 à VF.18), ce fichier (l'en-tête, 1, 2.3, 3.71, 3.73, 4, 7.84 et
+  8.1), `process.md` (l'en-tête, §10 et §12) et l'issue #179 ; `TODO_AFTER.md`
+  ne change pas.
+- La CI de `12a82ac`, le premier commit à réunir les trois, tournait au moment
+  des registres. Celles de `6aae4bc` et de `f803ffe` sont annulées par les
+  fusions qui suivent.
+- Pas fait : la pull request de synthèse, avec toute la tâche VF.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -13706,6 +13815,11 @@ leurs registres n'étaient pas faits :
   (`git branch -d`, leurs pointes étant dans `dev`) ; GAOL_V8 est sur la
   première, laissée au mainteneur. Les branches jetables `experiment-vf10` et
   `experiment-vf11` sont supprimées aussi.
+
+- [x] Celles de #444 (`todo-vf13-examples-count`), de #445
+  (`todo-ci-chocolatey-retry`) et de #446 (`todo-vf14-avx512-inverse-bound`),
+  sur GitHub (supprimées à la fusion le 30 novembre) et dans GAOL_V9/GAOL (`git
+  branch -d`, leurs pointes étant dans `dev`).
 
 ### 8.2 Les branches inachevées
 

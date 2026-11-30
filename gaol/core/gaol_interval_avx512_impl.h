@@ -860,6 +860,20 @@
     static GAOL_POWN_INLINE void add_rest(rests& s, lanes e) { s = _mm_or_pd(s, e.v); }
   };
 
+  // pown_bound_inverse() by the embedded rounding, the same K (keep them
+  // alike): its first term and the product by 2^-155 are exact, and fma()
+  // rounds their sum once. Computed in doubles, the term in m^3 was rounded in
+  // the direction of the program, and raised the inexact flag for 90 % of the
+  // m from 2 to 40 and nearly all of those up to 2^31, where the path raises
+  // none but those of its check of the flush modes (doc/using.md) (GAOL v5)
+  static GAOL_POWN_INLINE_T __m128d pown_er_bound_inverse(unsigned int m, unsigned int L)
+  {
+    const pown_er_lanes first = { _mm_set1_pd(pown_bound_inverse_first(m, L)) };
+    const pown_er_lanes dm = { _mm_set1_pd(static_cast<double>(m)) };
+    const pown_er_lanes tiny = { _mm_set1_pd(2.1895288505075267e-47) }; // 2^-155
+    return pown_er_ops::fma(pown_er_ops::mul(pown_er_ops::mul(dm, dm), dm), tiny, first).v;
+  }
+
   /*
     The packed kernel of pown_large_inline(), rounded upward by the embedded
     rounding (GAOL v5): the same operations in the same
@@ -916,7 +930,7 @@
       l = pown_er_ops::fma(qr, r, qr); // q (r + r^2)
       h = q;
       pown_er_ops::add_rest(s, r);
-      K = _mm_set1_pd(pown_bound_inverse(m, L));
+      K = pown_er_bound_inverse(m, L);
     } else {
       K = _mm_set1_pd(pown_bound(m, L));
     }
