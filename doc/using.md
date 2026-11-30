@@ -17,10 +17,11 @@ which the three builds compile with these flags (see
 [The three builds](three-builds.md)). The inline functions of the headers
 compare, negate and choose bounds, which gives the same result in every rounding
 direction, evaluated when compiling or not; they raise no exception on the empty
-set, and compare the subnormal bounds right under denormals-are-zero, whatever
-the flags. The tests and the examples are compiled so in the three builds, and
-the continuous integration reads the code of the inline functions
-(`tests/tools/asm-order/check_inline.py`). Compiled without the flags, the
+set, and compare the subnormal bounds right under denormals-are-zero, with the
+flags a project usually has (the options that they do not stand are below). The
+tests and the examples are compiled so in the three builds, but a few (see
+[Tests](tests.md)), and the continuous integration reads the code of the inline
+functions (`tests/tools/asm-order/check_inline.py`). Compiled without the flags, the
 headers of GAOL 5.0 gave `round_ties_to_away([-1.5])` = [-1] with Clang and
 SSE4.1, `gaol_fma()` of constants to nearest, and relations that raised the
 invalid-operation exception on the empty set with Clang: the functions are in
@@ -68,7 +69,22 @@ What is left to the project:
   `target_compile_options(my_target PRIVATE -fno-fast-math)`. That is enough with
   Clang too, where `-ffast-math` also turns `-frounding-math` off: the tests
   `rounding_direction` and `elementary` pass so with GCC 15 and Clang 18 and 21,
-  where 54 to 126 checks failed.
+  where 54 to 126 checks failed. `-Ofast` is to be replaced by `-O3`: with Clang
+  18, `-fno-fast-math` leaves the compiler free to flush the subnormal constants
+  of the program. With GCC 12 and later, `-fno-signed-zeros`, `-fno-trapping-math`,
+  `-freciprocal-math` and `-funsafe-math-optimizations` are refused, and turned
+  off, in the same way.
+- **The options GAOL cannot see**, which no macro of the compiler shows and
+  nothing refuses: `-fno-honor-nans` or `-fno-honor-infinities` alone with Clang,
+  and, with Clang and with GCC before 12, `-fno-signed-zeros`,
+  `-fno-trapping-math` and `-funsafe-math-optimizations`, whose effects are in
+  [Compilers and options refused](three-builds.md#compilers-and-options-refused).
+  `gaol::gaol` and `gaol.pc` turned them off, with `-fno-fast-math` after the flags
+  of the project; they now reach the inline functions of GAOL, which do not stand
+  them: with Clang 21 and `-fno-honor-nans`, `(empty + [1, 2]).is_empty()` is
+  false, and with `-fno-honor-infinities`, [-oo, 5] is empty. A project that has
+  one of them puts `-fno-fast-math` after it for its sources that include GAOL
+  (GAOL v5).
 - **The processor**: where GAOL is compiled with the fused multiply-add
   instructions (`-mfma` on x86, `/arch:AVX2` with Visual C++ for x64,
   `-mfpu=neon-vfpv4` on 32-bit ARM; see [Building GAOL](building.md)), a program

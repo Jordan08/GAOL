@@ -305,7 +305,10 @@ the options by these macros.
 No macro of the compiler shows the following options, which
 \file{gaol/gaol\_config.h} cannot refuse and which give wrong results all the
 same: with GCC before 12, and with Clang, which defines none of the macros
-above. The code using GAOL is not to be compiled with them.
+above. The code using GAOL is not to be compiled with them, or with
+\option{-fno-fast-math} after them. \code{gaol::gaol} and \file{gaol.pc} gave it,
+after the flags of the project, and turned them off but for the last one; they
+reach the code using GAOL now.\newinvfive
 
 \begin{itemize}
 \item[$\bullet$] \textbf{\option{-funsafe-math-\allowbreak optimizations}, and
@@ -1164,7 +1167,7 @@ build, in the directory of the build:
 \noindent
 The packages hold \file{libgaol} as the build compiled it: where the machine
 building has the fused multiply-add instructions, only the processors that
-have them run it, and the code using it is compiled with \option{-mfma};
+have them run it;
 \option{-DGAOL\_FMA=OFF} makes packages for any processor of the
 architecture that has SSE3 on x86 (\option{-msse3} is given wherever the
 compiler takes it). So does \option{-DGAOL\_PREFER\_AVX512=OFF} where
@@ -2059,7 +2062,6 @@ system, not with a toolchain for ARM, which no job builds; the processors POWER,
 the flush-to-zero modes of these processors are neither checked nor cleared;
 the Python aliases of Windows were read in the sources of meson, not checked;
 and the cause of the failure of \code{package\_source} on Cygwin is not known.
-The code using GAOL still has to be compiled with the flags of interval
-arithmetic and without the options that no macro shows: the next chapter
-shows how a program includes the headers, compiles with these flags, from
+The code using GAOL still has to be compiled without the options that no macro
+shows: the next chapter shows how a program includes the headers, takes GAOL from
 CMake, pkg-config or meson, and uses the library.

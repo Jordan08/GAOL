@@ -528,7 +528,9 @@ options by these macros, which the configuration and the script look for.
 
 No macro of the compiler shows the following, which `gaol/gaol_config.h`
 cannot refuse and which give wrong results all the same: the code using GAOL
-is not to be compiled with them.
+is not to be compiled with them, or with `-fno-fast-math` after them.
+`gaol::gaol` and `gaol.pc` gave it, after the flags of the project, and turned
+them off but for the last one; they reach the code using GAOL now (GAOL v5).
 
 - These options with GCC before 12.
 - With Clang, which defines none of the macros above: `-fno-signed-zeros`,

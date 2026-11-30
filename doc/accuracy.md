@@ -58,9 +58,9 @@ at most k doubles beyond the tightest one.
 The statements hold for GAOL as the three builds make it: with the CORE-MATH
 of `3rd/math-core`, compiled as they do it (see
 [3rd/README.md](../3rd/README.md)), and the code including GAOL's
-headers compiled with the flags of its project, whatever they are but those
-GAOL refuses (GAOL v5; with the flags of interval arithmetic, see
-[Using GAOL](using.md)); for the SSE2 intervals, the NEON intervals (GAOL v5) and the FPU intervals alike, and for the AVX-512 path
+headers compiled with the flags of its project, but for the options that GAOL
+refuses and those it cannot see (GAOL v5; with the flags of interval arithmetic,
+see [Using GAOL](using.md)); for the SSE2 intervals, the NEON intervals (GAOL v5) and the FPU intervals alike, and for the AVX-512 path
 of `GAOL_PREFER_AVX512`, whose bounds are those of the SSE2 path, bit for
 bit but for the sign of a zero bound of `x * d` (see [The same bounds on every
 machine](#the-same-bounds-on-every-machine));

@@ -338,8 +338,7 @@ checks in the objects of the library) and
 `gaol-<version>-windows-x64.exe` (Windows Server 2025, Visual C++ 2026 x64,
 `/MD`), in Release, with `-DGAOL_PREFER_AVX512=OFF` on x86-64. The two
 packages for x86-64 take the fused multiply-add instructions (`-mfma` for the
-`.deb`, `/arch:AVX2` for the `.exe`, which the code using them is compiled
-with too: `gaol.pc`, the CMake package), and the job fails if the
+`.deb`, `/arch:AVX2` for the `.exe`), and the job fails if the
 configuration leaves them out. Only the processors that have them run these
 two: Intel Haswell and AMD Excavator (2013-2015) and later ones. The `.exe` is
 built with `/arch:AVX2`, which takes AVX2 as well as FMA; the `.deb` is built
@@ -374,7 +373,7 @@ where the Makefile generators ran CPack at once.
 
 The packages hold `libgaol` as the build compiled it: where the machine
 building has the fused multiply-add instructions, only the processors that have
-them run it, and the code using it is compiled with `-mfma`;
+them run it;
 `-DGAOL_FMA=OFF` makes packages for any processor of the architecture. So
 does `-DGAOL_PREFER_AVX512=OFF` where `GAOL_PRESERVE_ROUNDING` is `ON`,
 whose AVX-512 path makes a library that only the processors with the AVX-512
