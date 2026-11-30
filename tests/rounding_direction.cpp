@@ -5331,7 +5331,11 @@ int main()
         }
       }
     }
-#  if defined(GAOL_FMA_AS_INSTRUCTION) && GAOL_FMA_AS_INSTRUCTION
+    // Where the library has the instructions: GAOL_FMA_AS_INSTRUCTION is that of
+    // this program, which is compiled without the flags of the library, and
+    // GAOL_TESTS_LIBRARY_FMA what the three builds give it where they give the
+    // library a flag for them (GAOL v5)
+#  if (defined(GAOL_FMA_AS_INSTRUCTION) && GAOL_FMA_AS_INSTRUCTION) || defined(GAOL_TESTS_LIBRARY_FMA)
     struct PathPower
     {
       double l, r;

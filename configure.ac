@@ -981,6 +981,9 @@ if test "${gaol_cxx_wno_psabi}" = yes; then
     GAOL_TESTS_CXXFLAGS="-Wno-psabi"
 fi
 AC_SUBST([GAOL_TESTS_CXXFLAGS])
+# tests/rounding_direction.cpp, which is compiled without the flag of the fused
+# multiply-add instructions, is told that the library has it (GAOL v5)
+AM_CONDITIONAL([GAOL_LIBRARY_FMA], [test -n "${gaol_fma_flags}"])
 
 # --with-examples: the examples of examples/, built by make and run by make
 # check, as WITH_EXAMPLES of CMake and with-examples of meson (GAOL v5)

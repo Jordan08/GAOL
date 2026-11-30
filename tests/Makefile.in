@@ -312,7 +312,8 @@ reverse_mappings_OBJECTS = reverse_mappings.$(OBJEXT)
 reverse_mappings_LDADD = $(LDADD)
 reverse_mappings_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
 rounding_direction_SOURCES = rounding_direction.cpp
-rounding_direction_OBJECTS = rounding_direction.$(OBJEXT)
+rounding_direction_OBJECTS =  \
+	rounding_direction-rounding_direction.$(OBJEXT)
 rounding_direction_LDADD = $(LDADD)
 rounding_direction_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
 static_initialization_SOURCES = static_initialization.cpp
@@ -367,7 +368,7 @@ am__depfiles_remade = ./$(DEPDIR)/arithmetic.Po \
 	./$(DEPDIR)/numbers.Po ./$(DEPDIR)/other_functions.Po \
 	./$(DEPDIR)/relations.Po ./$(DEPDIR)/reverse.Po \
 	./$(DEPDIR)/reverse_mappings.Po \
-	./$(DEPDIR)/rounding_direction.Po \
+	./$(DEPDIR)/rounding_direction-rounding_direction.Po \
 	./$(DEPDIR)/static_initialization.Po \
 	./$(DEPDIR)/test_ibex_codac.Po ./$(DEPDIR)/trigonometric.Po \
 	./$(DEPDIR)/u128.Po ./$(DEPDIR)/u128_select.Po
@@ -847,6 +848,9 @@ compoundm1_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
 core_math_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
 extended_precision_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
 misc_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
+# The library has the fused multiply-add instructions, which rounding_direction,
+# compiled without their flag, cannot tell by itself (GAOL v5)
+@GAOL_LIBRARY_FMA_TRUE@rounding_direction_CPPFLAGS = $(AM_CPPFLAGS) -DGAOL_TESTS_LIBRARY_FMA=1
 @GAOL_STATIC_LIBRARY_TRUE@@HOST_LINUX_TRUE@bad_snprintf_LDFLAGS = $(AM_LDFLAGS) -Wl,--wrap=snprintf -Wl,--wrap=__snprintf_chk
 
 # fast_math_link: -ffast-math to its link only, its source being compiled as
@@ -1168,7 +1172,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/relations.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/reverse.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/reverse_mappings.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/rounding_direction.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/rounding_direction-rounding_direction.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/static_initialization.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test_ibex_codac.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/trigonometric.Po@am__quote@ # am--include-marker
@@ -1298,6 +1302,20 @@ misc-misc.obj: misc.cpp
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='misc.cpp' object='misc-misc.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(misc_CXXFLAGS) $(CXXFLAGS) -c -o misc-misc.obj `if test -f 'misc.cpp'; then $(CYGPATH_W) 'misc.cpp'; else $(CYGPATH_W) '$(srcdir)/misc.cpp'; fi`
+
+rounding_direction-rounding_direction.o: rounding_direction.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rounding_direction_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT rounding_direction-rounding_direction.o -MD -MP -MF $(DEPDIR)/rounding_direction-rounding_direction.Tpo -c -o rounding_direction-rounding_direction.o `test -f 'rounding_direction.cpp' || echo '$(srcdir)/'`rounding_direction.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/rounding_direction-rounding_direction.Tpo $(DEPDIR)/rounding_direction-rounding_direction.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='rounding_direction.cpp' object='rounding_direction-rounding_direction.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rounding_direction_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o rounding_direction-rounding_direction.o `test -f 'rounding_direction.cpp' || echo '$(srcdir)/'`rounding_direction.cpp
+
+rounding_direction-rounding_direction.obj: rounding_direction.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rounding_direction_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT rounding_direction-rounding_direction.obj -MD -MP -MF $(DEPDIR)/rounding_direction-rounding_direction.Tpo -c -o rounding_direction-rounding_direction.obj `if test -f 'rounding_direction.cpp'; then $(CYGPATH_W) 'rounding_direction.cpp'; else $(CYGPATH_W) '$(srcdir)/rounding_direction.cpp'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/rounding_direction-rounding_direction.Tpo $(DEPDIR)/rounding_direction-rounding_direction.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='rounding_direction.cpp' object='rounding_direction-rounding_direction.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rounding_direction_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o rounding_direction-rounding_direction.obj `if test -f 'rounding_direction.cpp'; then $(CYGPATH_W) 'rounding_direction.cpp'; else $(CYGPATH_W) '$(srcdir)/rounding_direction.cpp'; fi`
 
 mostlyclean-libtool:
 	-rm -f *.lo
@@ -1892,7 +1910,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/relations.Po
 	-rm -f ./$(DEPDIR)/reverse.Po
 	-rm -f ./$(DEPDIR)/reverse_mappings.Po
-	-rm -f ./$(DEPDIR)/rounding_direction.Po
+	-rm -f ./$(DEPDIR)/rounding_direction-rounding_direction.Po
 	-rm -f ./$(DEPDIR)/static_initialization.Po
 	-rm -f ./$(DEPDIR)/test_ibex_codac.Po
 	-rm -f ./$(DEPDIR)/trigonometric.Po
@@ -1973,7 +1991,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/relations.Po
 	-rm -f ./$(DEPDIR)/reverse.Po
 	-rm -f ./$(DEPDIR)/reverse_mappings.Po
-	-rm -f ./$(DEPDIR)/rounding_direction.Po
+	-rm -f ./$(DEPDIR)/rounding_direction-rounding_direction.Po
 	-rm -f ./$(DEPDIR)/static_initialization.Po
 	-rm -f ./$(DEPDIR)/test_ibex_codac.Po
 	-rm -f ./$(DEPDIR)/trigonometric.Po

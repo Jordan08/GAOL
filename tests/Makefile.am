@@ -50,6 +50,11 @@ compoundm1_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
 core_math_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
 extended_precision_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
 misc_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
+# The library has the fused multiply-add instructions, which rounding_direction,
+# compiled without their flag, cannot tell by itself (GAOL v5)
+if GAOL_LIBRARY_FMA
+rounding_direction_CPPFLAGS = $(AM_CPPFLAGS) -DGAOL_TESTS_LIBRARY_FMA=1
+endif
 
 # The rounding direction after the automatic cleanup of GAOL, read by a
 # function registered in a constructor of priority 101, which ELF runs before

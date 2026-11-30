@@ -676,6 +676,8 @@ HOST_LINUX_TRUE
 PTHREAD_FLAGS
 WITH_EXAMPLES_FALSE
 WITH_EXAMPLES_TRUE
+GAOL_LIBRARY_FMA_FALSE
+GAOL_LIBRARY_FMA_TRUE
 GAOL_TESTS_CXXFLAGS
 GAOL_HAVE_TIMEOUT_FALSE
 GAOL_HAVE_TIMEOUT_TRUE
@@ -21306,6 +21308,16 @@ if test "${gaol_cxx_wno_psabi}" = yes; then
     GAOL_TESTS_CXXFLAGS="-Wno-psabi"
 fi
 
+# tests/rounding_direction.cpp, which is compiled without the flag of the fused
+# multiply-add instructions, is told that the library has it (GAOL v5)
+ if test -n "${gaol_fma_flags}"; then
+  GAOL_LIBRARY_FMA_TRUE=
+  GAOL_LIBRARY_FMA_FALSE='#'
+else
+  GAOL_LIBRARY_FMA_TRUE='#'
+  GAOL_LIBRARY_FMA_FALSE=
+fi
+
 
 # --with-examples: the examples of examples/, built by make and run by make
 # check, as WITH_EXAMPLES of CMake and with-examples of meson (GAOL v5)
@@ -22011,6 +22023,10 @@ Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${GAOL_HAVE_TIMEOUT_TRUE}" && test -z "${GAOL_HAVE_TIMEOUT_FALSE}"; then
   as_fn_error $? "conditional \"GAOL_HAVE_TIMEOUT\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${GAOL_LIBRARY_FMA_TRUE}" && test -z "${GAOL_LIBRARY_FMA_FALSE}"; then
+  as_fn_error $? "conditional \"GAOL_LIBRARY_FMA\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${WITH_EXAMPLES_TRUE}" && test -z "${WITH_EXAMPLES_FALSE}"; then

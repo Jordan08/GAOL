@@ -69,6 +69,12 @@ foreach t : gaol_tests
   # any code using GAOL (GAOL v5)
   test_cpp_args = tests_of_the_sources.contains(t) ? interval_cpp_args : []
   test_link_args = []
+  # The library has the fused multiply-add instructions, which
+  # rounding_direction, compiled without their flag, cannot tell by itself
+  # (GAOL v5)
+  if t == 'rounding_direction' and fma_args.length() > 0
+    test_cpp_args += ['-DGAOL_TESTS_LIBRARY_FMA=1']
+  endif
   # bad_snprintf: snprintf() and __snprintf_chk(), which the fortified calls of
   # the C library of GNU reach, go to the functions of the test (see
   # bad_snprintf.cpp)
