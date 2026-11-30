@@ -369,7 +369,8 @@ int main(void) { return 0; }
   endif
 endif
 # Visual C++: /fp:strict, as CMakeLists.txt gives it to GAOL and to CORE-MATH,
-# without which gaol/gaol_config.h refuses to compile
+# without which gaol/math/gaol_double_op.h and gaol/math/gaol_core_math_port.h,
+# headers of their sources, refuse to compile
 if msvc
   interval_c_args += ['/fp:strict']
   interval_cpp_args += ['/fp:strict']
@@ -975,8 +976,9 @@ install_data('COPYING.LIB', install_dir: get_option('datadir') / 'doc' / 'gaol')
 install_data('3rd/math-core/LICENSE', install_dir: get_option('datadir') / 'doc' / 'gaol',
   rename: ['LICENSE.CORE-MATH'])
 
-## The pkg-config file (pkg-config --cflags --libs gaol): the flags of interval
-## arithmetic, which the code including GAOL's headers has to be compiled with.
+## The pkg-config file (pkg-config --cflags --libs gaol): the include directory and
+## the library, and on 32-bit x86 the flags that the headers need (GAOL v5; it gave
+## the flags of interval arithmetic).
 ## In a meson project: gaol_dep = dependency('gaol')
 pkg = import('pkgconfig')
 pkg.generate(

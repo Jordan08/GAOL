@@ -27,7 +27,8 @@ import shlex
 import sys
 
 GAOLS_OWN = ('-frounding-math', '-ffp-contract=off', '-fno-fast-math', '/fp:strict', '-mfma', '/arch:AVX2',
-             '-mprefer-vector-width=128', '-fno-section-anchors', '-ffloat-store', '-mno-daz-ftz')
+             '-mprefer-vector-width=128', '-fno-section-anchors', '-ffloat-store', '-mno-daz-ftz', '-msse3',
+             '-mfpu=neon-vfpv4', '-mfloat-abi=hard')
 
 build, source = sys.argv[1], sys.argv[2]
 failed = 0

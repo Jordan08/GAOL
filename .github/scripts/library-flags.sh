@@ -18,7 +18,7 @@ build=${1:?the directory of a CMake build of GAOL}
 if [ -f "$build/CMakeFiles/gaol.dir/flags.make" ]; then
   flags=$(sed -n 's/^CXX_FLAGS = //p' "$build/CMakeFiles/gaol.dir/flags.make")
 elif [ -f "$build/build.ninja" ]; then
-  flags=$(sed -n '/^build CMakeFiles\/gaol\.dir\/gaol\/gaol_interval\.cpp\./,/^$/s/^ *FLAGS = //p' "$build/build.ninja")
+  flags=$(tr -d '\r' < "$build/build.ninja" | sed -n '/^build CMakeFiles\/gaol\.dir\/gaol\/gaol_interval\.cpp\./,/^$/s/^ *FLAGS = //p')
 else
   flags=""
 fi
@@ -26,5 +26,6 @@ if [ -z "$flags" ]; then
   echo "library-flags.sh: the flags of the target gaol not found in $build" >&2
   exit 1
 fi
-printf '%s\n' "$flags" | tr ' ' '\n' | grep -E '^-[mf]' | tr '\n' ' '
+# A native CMake of Windows may end the lines of these files with CR LF
+printf '%s\n' "$flags" | tr -d '\r' | tr ' ' '\n' | grep -E '^-[mf]' | tr '\n' ' '
 echo

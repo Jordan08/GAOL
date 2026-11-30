@@ -36,6 +36,12 @@ foreach(_property INTERFACE_COMPILE_OPTIONS INTERFACE_COMPILE_DEFINITIONS INTERF
     list(APPEND _gaol_given ${_value})
   endif()
 endforeach()
+# An option given to the link as a library
+get_target_property(_value gaol::gaol INTERFACE_LINK_LIBRARIES)
+if(_value)
+  list(FILTER _value INCLUDE REGEX "(^|[:<,])-")
+  list(APPEND _gaol_given ${_value})
+endif()
 list(REMOVE_ITEM _gaol_given "--coverage" "-fprofile-update=atomic")
 if(CMAKE_SIZEOF_VOID_P EQUAL 4)
   list(FILTER _gaol_given EXCLUDE REGEX "^(-msse2|-mfpmath=sse|.*-faligned-new=8.*)$")

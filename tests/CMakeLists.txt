@@ -160,6 +160,10 @@ endif()
 set(GAOL_TESTS_OF_THE_SOURCES compoundm1 core_math extended_precision misc)
 foreach(test ${GAOL_TESTS_OF_THE_SOURCES})
   target_compile_options(gaol_test_${test} PRIVATE ${GAOL_INTERVAL_FLAGS} ${GAOL_FMA_FLAGS})
+  if(GAOL_U128_EMULATION)
+    # The two halves of gaol/math/gaol_u128.h, as in the library
+    target_compile_definitions(gaol_test_${test} PRIVATE GAOL_U128_FORCE_EMULATION=1)
+  endif()
 endforeach()
 # The library has the fused multiply-add instructions, which rounding_direction,
 # compiled without their flag, cannot tell by itself (GAOL v5)
