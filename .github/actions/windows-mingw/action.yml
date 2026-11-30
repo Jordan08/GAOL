@@ -41,10 +41,19 @@ runs:
         git reset --hard -q
         for name in gaol gaol_installed.lib configure.log no-python build-no-python audit multi multi.log; do rm -rf "${RUNNER_TEMP:?}/$name"; done
         test -z "$(git status --porcelain --ignored)"
+    # community.chocolatey.org answers 503 or 504 at times: four tries, 30, 60
+    # and 120 s apart, before the configuration fails (GAOL v5: it was one try)
     - name: MinGW-w64, from Chocolatey
       shell: bash
       run: |
-        choco install -y -r --no-progress mingw --version=${{ inputs.version }} --force ${{ inputs.choco_flags }}
+        for delay in 30 60 120 0; do
+          choco install -y -r --no-progress mingw --version=${{ inputs.version }} --force ${{ inputs.choco_flags }} && break
+          if [ "$delay" = 0 ]; then
+            exit 1
+          fi
+          echo "choco install failed: again in $delay s"
+          sleep "$delay"
+        done
         echo '${{ inputs.bin }}' >> "$GITHUB_PATH"
     # The MinGW-w64 of this configuration is the first in PATH, whatever the
     # configurations before it of the job installed (GAOL v5)

@@ -113,7 +113,12 @@ runs:
     - name: The examples
       if: contains(inputs.configure, '--with-examples')
       shell: bash -e {0}
-      run: make -j 4 -C examples check || { cat examples/test-suite.log; exit 1; }
+      run: |
+        make -j 4 -C examples check || { cat examples/test-suite.log; exit 1; }
+        # make check without a test is a success, where --no-tests=error of
+        # ctest makes it an error (GAOL v5)
+        grep -E '^# PASS: +[1-9]' examples/test-suite.log || {
+          echo "::error::make -C examples check ran no example"; exit 1; }
     - name: The test numbers ran under a locale writing a decimal comma
       shell: bash -e {0}
       run: sh .github/scripts/comma-locale.sh check tests/numbers.log
