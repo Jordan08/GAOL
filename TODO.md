@@ -1,8 +1,11 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `4265451` de `dev` (la fusion de #443
-le 29 novembre à 22 h 12 UTC, VF.11, après celles de #441 à 21 h 52, `a3ff027`,
-VF.12, et de #440 à 21 h 46, `e70c467`, VF.10), et avant au commit `82c3434` (la
+Ce qui reste à faire sur GAOL v5 au commit `12a82ac` de `dev` (la fusion de #446
+le 30 novembre à 8 h 46 UTC, VF.14, après celles de #445 à 8 h 45, `f803ffe`,
+hors des points, et de #444 à 8 h 32, `6aae4bc`, VF.13), et avant au commit
+`4265451` (la fusion de #443 le 29 novembre à 22 h 12 UTC, VF.11, après celles
+de #441 à 21 h 52, `a3ff027`, VF.12, et de #440 à 21 h 46, `e70c467`, VF.10), et
+avant au commit `82c3434` (la
 fusion de #442 le 29 novembre à 19 h 44 UTC : la synthèse de VE), et avant au
 commit `287dd9a`
 (la fusion de #439 le 29 novembre à 18 h 25 UTC, après celle de #438 à 18 h 25
@@ -136,7 +139,7 @@ tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #290 et #289), il reste les tâches VF et VH à VL (« Les tâches restantes »,
 plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX, PY, PZ et VA à
 VE sont faites, PK et PM sont closes sans code, VG est close : voir
-`TODO_DONE.md`). Au 29 novembre, aucune pull request n'est ouverte ; chaque
+`TODO_DONE.md`). Au 30 novembre, aucune pull request n'est ouverte ; chaque
 session fait les registres de ses pull requests (*décidé le 26 novembre*,
 `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
@@ -387,22 +390,23 @@ corrections de la relecture complète par #399, puis l'étiquette `v5.0.0` :
 VF, VH et VI de la relecture (VA est faite par #412 et #413 : `TODO_DONE.md`
 3.65 ; VB par #408 à #411 : 3.67 ; VC par #416 à #421 : 3.68 ; VD par #423 à
 #430 : 3.70 ; VE par #431 à #433 : 3.71 ; VF.10 à VF.12 par #440, #443 et #441 :
-3.72 ; VG est close : 3.66), la tâche VJ, et les tâches VK et VL, ajoutées le 26
-novembre à la demande du mainteneur (deux estimations faites en lisant le code),
-que le mainteneur donne une à une : ne commence rien sans lui. La synthèse de
-VA, de VB et de VC est faite par #422 (*décidé le 28 novembre*, `TODO_DONE.md`
-3.69), celle de VD par #437 (*décidé le 29 novembre*, 3.70) et celle de VE,
-seule, par #442 (*décidé le 29 novembre*, 3.71) ; celle de VF.10 à VF.12 se fera
-avec toute la tâche VF (*décidé le 29 novembre*, 3.72) : les lignes du
-`ChangeLog` de #440 et de #443, rien dans `doc/differences.md`, et le PDF du
-manuel (les chapitres 2 et 14, changés par #440, #441 et #443). La version qui
-portera VA.2, un changement du texte écrit (5.0.x ou 5.1.0), se décide à la
-version (*décidé le 26 novembre*, 3.65), et l'intitulé « After GAOL 5.0.2 » de
-l'entrée du `ChangeLog` est à remplacer à ce moment-là.
+3.72 ; VF.13 et VF.14 par #444 et #446 : 3.73 ; VG est close : 3.66), la tâche
+VJ, et les tâches VK et VL, ajoutées le 26 novembre à la demande du mainteneur
+(deux estimations faites en lisant le code), que le mainteneur donne une à une :
+ne commence rien sans lui. La synthèse de VA, de VB et de VC est faite par #422
+(*décidé le 28 novembre*, `TODO_DONE.md` 3.69), celle de VD par #437 (*décidé le
+29 novembre*, 3.70) et celle de VE, seule, par #442 (*décidé le 29 novembre*,
+3.71) ; celle de VF.10 à VF.14 se fera avec toute la tâche VF (*décidé le 29
+novembre*, 3.72) : les lignes du `ChangeLog` de #440 et de #443 à #446, rien
+dans `doc/differences.md`, et le PDF du manuel (les chapitres 2 et 14, changés
+par #440, #441 et #443). La version qui portera VA.2, un changement du texte
+écrit (5.0.x ou 5.1.0), se décide à la version (*décidé le 26 novembre*, 3.65),
+et l'intitulé « After GAOL 5.0.2 » de l'entrée du `ChangeLog` est à remplacer à
+ce moment-là.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
-| VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.13, VF.14 | S |
+| VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.18 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 | M |
 | VI | Ce que la relecture n'a pas lu | VI.1 à VI.3 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.2 à VJ.9 | à décider |
@@ -485,36 +489,34 @@ novembre (`e6b58d1`).
    commentaire de `CMakeLists.txt` disent « ce que git ignore ». Élargir les
    expressions, ou corriger ces deux phrases.
 
-VF.10, VF.11 et VF.12 sont faits, par #440, #443 et #441, et VF.15 (les délais
-de `numbers`) est clos (`TODO_DONE.md` 3.72) ; les numéros des autres ne
-changent pas.
+VF.10 à VF.14 sont faits, par #440, #443, #441, #444 et #446, dans cet ordre, et
+VF.15 (les délais de `numbers`) est clos (`TODO_DONE.md` 3.72 et 3.73) ; les
+numéros des autres ne changent pas.
 
-13. **Deux étapes « The examples » passent sans aucun exemple** (à décider ;
-    remarqué par le relecteur de #438, antérieur à VE) : celles de
-    `buildsystems-autotools` (`make -C examples check`) et de
-    `buildsystems-meson` (`meson test --setup check --suite examples`) n'ont pas
-    l'équivalent du `--no-tests=error` de `ctest`. Un build meson sans exemples
-    répond « No tests defined. » et sort 0 (meson 1.10.1) ;
-    `examples/Makefile.am` ne donne `TESTS` qu'avec `--with-examples`. Aucun
-    effet aujourd'hui : les deux étapes ne tournent que si les options demandent
-    les exemples, et les journaux de #438 en comptent 16 sur 16 dans leurs
-    quatre configurations. Compter les exemples dans ces deux étapes, ou
-    laisser.
-14. **Le chemin AVX-512 lève « inexact » pour une puissance entière négative**
-    (à décider ; question ouverte de #442, antérieur à VE) : avec un GAOL
-    préservé et x = [1.5, 2.5], `pow(x, -2)`, `pow(x, -3)` et `pow(x, -5)`
-    lèvent `FE_INEXACT`, `pow(x, 3)`, `pow(x, 5)` et `pow(x, -8)` aucun drapeau
-    de la norme IEEE 754. `doc/differences.md` (vers 873), `15_migration.tex`
-    (vers 862) et `04_rounding.tex` (vers 1221) disent que le chemin n'en lève
-    aucun. La cause : `pown_bound_inverse()` (`gaol_interval_core.cpp`, 215),
-    appelée par `pown_large_er()`, calcule K en doubles scalaires, dans la
-    direction du programme, où son commentaire (ligne 205) dit « in the upward
-    rounding » ; `pown_bound()`, celle des exposants positifs, est exacte. Les
-    bornes restent justes : l'erreur que K doit couvrir est au plus 0,475 K (les
-    rationnels de `tests/tools/pow/pown_bound.py`, sur plus de 6 000 m de 2 à
-    2^31), et l'arrondi de K n'est que de quelques 2^-52 relatifs. Calculer K
-    avec l'arrondi dans l'instruction (proposé, dans une branche à part, les
-    textes devenant vrais), ou corriger les trois textes et le commentaire.
+16. **Trois autres étapes passent sans aucun test** (à décider ; question
+    ouverte de #444, qui compte les exemples de deux étapes, VF.13 ; antérieur à
+    elle) : « Tests and examples » de `buildsystems-meson-oldest` (`meson test`
+    seul), `make distcheck` de `buildsystems-dist`, dont les tests et les
+    exemples tiennent à `AM_DISTCHECK_CONFIGURE_FLAGS` (`Makefile.am`, 24), et
+    les étapes `cmake --build build-find-package --target test`, qui lancent les
+    tests avec le GAOL installé. Aucun effet aujourd'hui : la CI de #444 compte
+    16 exemples dans l'archive des sources, et 50 tests et exemples avec meson
+    0.53.2. Compter là aussi, ou laisser.
+17. **`choco install nsis` n'a qu'un essai** (à décider ; question ouverte de
+    #445, qui donne quatre essais à celui de MinGW-w64) : `release.yml`, ligne
+    147, quand le runner n'a pas `makensis`. Réessayer de même, ou laisser.
+18. **Des textes sur les drapeaux oublient le chemin AVX-512 ou l'ensemble
+    vide** (à décider ; question ouverte de #446, antérieur à elle) :
+    `doc/using.md` (vers 1968) dit que `[1e308]*10` lève « overflow », ce qui
+    est faux sur ce chemin (le manuel le dit, `04_rounding.tex`, 1222) ; la
+    liste des opérations après lesquelles « inexact » n'est pas toujours levé
+    (`doc/using.md`, vers 2097, et `04_rounding.tex`, vers 1386) n'a pas ce
+    chemin ; et le manuel (1222) dit que `sqrt()` et les puissances entières du
+    noyau n'y lèvent aucun drapeau, où `sqrt()`, `pow(x, 3)` et `pow(x, -3)` de
+    l'ensemble vide, qui quittent le chemin, lèvent « inexact » sans
+    `GAOL_PRESERVE_ROUNDING`, la vérification de la direction étant une
+    addition (aucun drapeau avec elle et FMA). Corriger ces textes dans une
+    branche, ou laisser.
 
 ## VH. Les 29 constats vus et non rapportés [M]
 

@@ -146,7 +146,11 @@ which `numbers` checks there too.
   the rest it carries, and was 1962 doubles below the tightest for
   `pow([1.0000001], 2^32 − 1)`. The same for 46 negative n from −2^31 to
   −2^24, 1/x^n corrected to the second order (44 of these checks fail without
-  the term r^2 of the correction). The n-th roots of x below 2^-1020, the
+  the term r^2 of the correction). The powers −2 and −2^31 + 1 of
+  `[1 + 2^-52]`, within the error bound of a double, have to be one double
+  beyond the tightest on one side, as that bound says: without its constant
+  term or its term in n^3, one of them is not (GAOL v5).
+  The n-th roots of x below 2^-1020, the
   subnormal x included, have to be as tight as those of the other x: within 2
   doubles of the tightest bounds (4 for `rootn(x, q)`, q < 0, the inverse of a
   root) for n = 4, 5, 33, 65, 129 and 1025 against exact arithmetic and for n
@@ -459,8 +463,16 @@ which `numbers` checks there too.
   path, `[-0, +0]` with the AVX-512 path of `GAOL_PREFER_AVX512` and
   `[+0, -0]` without it (the exception to "bit for bit" of the AVX-512 path,
   which `==` does not see; GAOL v5); where the intervals are not SSE2 the test
-  says it skips that check. With every kind of intervals, `d * x`, which is
-  computed as `x * d`, has its bits, the sign of a zero bound included, for
+  says it skips that check. On the AVX-512 path, `+`, `-`, `*` and `/` of two
+  intervals and of an interval and a double, `sqr()` and `sqrt()`, with finite,
+  infinite, zero, subnormal and huge bounds, and, with FMA, 314 integer powers
+  within the range of their kernel, of exponents from −2<sup>31</sup> to
+  2<sup>31</sup> − 1, raise none of the five flags of IEEE 754, from each
+  direction, the flush modes off (GAOL v5: the powers of a negative exponent
+  raised the inexact one), but `sqrt()` of the empty set, which leaves the
+  path; where the path is not taken, the test says it skips that check. With
+  every kind of intervals, `d * x`, which is computed as `x * d`, has its bits,
+  the sign of a zero bound included, for
   the intervals with bounds among ±∞, ±4 and the zeros of either sign, two
   with a subnormal bound and the empty set, and fifteen doubles (nonzero,
   subnormal, the largest, the zeros of either sign, the infinities and a
