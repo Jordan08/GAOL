@@ -317,10 +317,10 @@ namespace
   }
 
   /*
-    An interval built in the function from its arguments (GAOL v5), so that its
-    bounds are registers when width() is inlined there, and the call through
-    a pointer that keeps the compiler from inlining the function in the loop of
-    the test. GCC subtracted them before the check of the rounding direction
+    An interval built in the function from its arguments (GAOL v5), whose bounds
+    were registers when width() was inlined there, before it was a function of
+    the library, and the call through a pointer that keeps the compiler from
+    inlining the function in the loop of the test. GCC subtracted them before the check of the rounding direction
     wrote the control register, in the program's direction, with the control
     register of 64-bit and 32-bit ARM read and written by asm statements,
     which it does not order with the operations on registers (bug 34678):
@@ -2251,6 +2251,19 @@ namespace
                        + ", x * n = " + hex(b) + with_double; });
   }
 
+  // interval(n) of the integer 0 has the bits of interval(0.0), whatever the rounding direction (GAOL v5): Clang for
+  // x86-64, without -frounding-math, made the conversion of an unsigned 0 to a double two subtractions, -0 downward
+  template <class T>
+  void check_integer_zero(const Direction& dir, const char *type)
+  {
+    volatile T kept = 0; // a value the compiler does not know
+    set(dir);
+    const interval a = opaque(interval(T(kept)));
+    const interval b = opaque(interval(gaol_core::rnd_keep(0.0)));
+    check("interval(n) of the integer 0 has the bits of interval(0.0)", same_bits(a, b),
+          [&] { return std::string(type) + ", " + dir.name + ": " + hex(a) + " rather than " + hex(b); });
+  }
+
   // The doubles of the operations with a double: finite ones, then the ones for which interval(d) is empty
   std::vector<double> finite_doubles() { return std::vector<double>{ -8.0, -0.5, 0.0, 2.0 }; }
   std::vector<double> empty_doubles()
@@ -3250,6 +3263,105 @@ namespace
     }
     return right;
   }
+
+  /*
+    Choices the program makes on is_empty(), of intervals and of several of
+    them at once (GAOL v5): Clang for 64-bit ARM, in a program compiled without
+    -frounding-math, made of them comparisons of vectors (fcmge), which signal,
+    from -O1 for a choice between two intervals, whose bounds are the two lanes
+    of a register, and at -O2 for four intervals or-ed or counted. Each takes the
+    operands of one family of loop_operands() (four of them, x[0] to x[3] and
+    y[0] to y[3]), and gives intervals or a number
+  */
+  GAOL_TESTS_NOINLINE interval choice_of_operands(const interval *x, const interval *y) { return x[0].is_empty() ? y[0] : x[0]; }
+  GAOL_TESTS_NOINLINE interval choice_of_constants(const interval *x, const interval *y)
+  {
+    return (x[0] & y[0]).is_empty() ? interval(1.0, 2.0) : y[0];
+  }
+  GAOL_TESTS_NOINLINE interval choice_by_if(const interval *x, const interval *y)
+  {
+    interval z = x[0] & y[0];
+    if (z.is_empty()) {
+      z = x[1];
+    }
+    return z;
+  }
+  GAOL_TESTS_NOINLINE interval choices_in_a_loop(const interval *x, const interval *y)
+  {
+    interval z[4];
+    for (int i = 0; i < 4; ++i) {
+      z[i] = (x[i] & y[i]).is_empty() ? interval(1.0, 2.0) : y[i];
+    }
+    return (z[0] | z[1]) | (z[2] | z[3]);
+  }
+  GAOL_TESTS_NOINLINE interval any_empty(const interval *x, const interval*)
+  {
+    bool any = x[0].is_empty();
+    any |= x[1].is_empty();
+    any |= x[2].is_empty();
+    any |= x[3].is_empty();
+    return interval(any ? 1.0 : 0.0);
+  }
+  GAOL_TESTS_NOINLINE interval none_empty(const interval *x, const interval*)
+  {
+    bool none = true;
+    none &= !x[0].is_empty();
+    none &= !x[1].is_empty();
+    none &= !x[2].is_empty();
+    none &= !x[3].is_empty();
+    return interval(none ? 1.0 : 0.0);
+  }
+  GAOL_TESTS_NOINLINE interval number_empty(const interval *x, const interval*)
+  {
+    int count = 0;
+    for (int i = 0; i < 4; ++i) {
+      count += x[i].is_empty();
+    }
+    return interval(static_cast<double>(count));
+  }
+
+  // The same, from an is_empty() that is computed one at a time, and kept as a volatile
+  bool empty_alone(const interval& x)
+  {
+    const volatile bool empty = opaque(x).is_empty();
+    return empty;
+  }
+
+  struct EmptyChoice
+  {
+    const char *name;
+    interval (*run)(const interval *x, const interval *y);
+    interval (*expected)(const interval *x, const interval *y);
+  };
+
+  const EmptyChoice empty_choices[] = {
+    { "x.is_empty() ? y : x", choice_of_operands,
+      [](const interval *x, const interval *y) { return empty_alone(x[0]) ? y[0] : x[0]; } },
+    { "(x & y).is_empty() ? [1, 2] : y", choice_of_constants,
+      [](const interval *x, const interval *y) { return empty_alone(x[0] & y[0]) ? interval(1.0, 2.0) : y[0]; } },
+    { "z = x & y, and another interval where z is empty", choice_by_if,
+      [](const interval *x, const interval *y) { return empty_alone(x[0] & y[0]) ? x[1] : x[0] & y[0]; } },
+    { "(x & y).is_empty() ? [1, 2] : y, of four pairs", choices_in_a_loop,
+      [](const interval *x, const interval *y) {
+        interval z = interval::emptyset();
+        for (int i = 0; i < 4; ++i) {
+          z |= empty_alone(x[i] & y[i]) ? interval(1.0, 2.0) : y[i];
+        }
+        return z;
+      } },
+    { "whether one of four intervals is empty", any_empty,
+      [](const interval *x, const interval*) {
+        return interval(empty_alone(x[0]) || empty_alone(x[1]) || empty_alone(x[2]) || empty_alone(x[3]) ? 1.0 : 0.0);
+      } },
+    { "whether none of four intervals is empty", none_empty,
+      [](const interval *x, const interval*) {
+        return interval(empty_alone(x[0]) || empty_alone(x[1]) || empty_alone(x[2]) || empty_alone(x[3]) ? 0.0 : 1.0);
+      } },
+    { "the number of the empty ones of four intervals", number_empty,
+      [](const interval *x, const interval*) {
+        return interval(static_cast<double>(empty_alone(x[0]) + empty_alone(x[1]) + empty_alone(x[2]) + empty_alone(x[3])));
+      } },
+  };
 
 #if GAOL_TESTS_TRAPS
   // How a child process that enabled the floating-point exceptions of excepts
@@ -4625,6 +4737,27 @@ int main()
         { "x.is_an_int()", 1, false, [](const interval& x, const interval&) { return kept(x.is_an_int()); } },
         { "x.is_canonical()", 1, false, [](const interval& x, const interval&) { return kept(x.is_canonical()); } },
         { "feven(x.left())", 1, false, [](const interval& x, const interval&) { return kept(feven(x.left())); } },
+        // With constants of 50 and 100 times 2^-1074, which a compiler reads in the place of a bound that the
+        // processor finds equal to them, as it does any two subnormals under denormals-are-zero (gaol/gaol_port.h)
+        { "interval(x.left(), 100*2^-1074)", 1, false, [](const interval& x, const interval&) { return kept(interval(x.left(), 0x64p-1074)); } },
+        { "interval(100*2^-1074, x.right())", 1, false, [](const interval& x, const interval&) { return kept(interval(0x64p-1074, x.right())); } },
+        { "x & [50, 100]*2^-1074", 1, false, [](const interval& x, const interval&) { return kept(x & interval(0x32p-1074, 0x64p-1074)); } },
+        { "x | [50, 100]*2^-1074", 1, false, [](const interval& x, const interval&) { return kept(x | interval(0x32p-1074, 0x64p-1074)); } },
+        { "max(x, [50, 100]*2^-1074)", 1, false, [](const interval& x, const interval&) { return kept(max(x, interval(0x32p-1074, 0x64p-1074))); } },
+        { "x.set_eq([100*2^-1074])", 1, false, [](const interval& x, const interval&) { return kept(x.set_eq(interval(0x64p-1074))); } },
+        { "x.certainly_le([100*2^-1074])", 1, false, [](const interval& x, const interval&) { return kept(x.certainly_le(interval(0x64p-1074))); } },
+        { "x.certainly_leq([100*2^-1074])", 1, false, [](const interval& x, const interval&) { return kept(x.certainly_leq(interval(0x64p-1074))); } },
+        { "x.certainly_ge([100*2^-1074])", 1, false, [](const interval& x, const interval&) { return kept(x.certainly_ge(interval(0x64p-1074))); } },
+        { "x.certainly_geq([100*2^-1074])", 1, false, [](const interval& x, const interval&) { return kept(x.certainly_geq(interval(0x64p-1074))); } },
+        { "x < 100*2^-1074", 1, false, [](const interval& x, const interval&) { return kept(x < 0x64p-1074); } },
+        { "x >= 100*2^-1074", 1, false, [](const interval& x, const interval&) { return kept(x >= 0x64p-1074); } },
+        { "x.set_contains(100*2^-1074)", 1, false, [](const interval& x, const interval&) { return kept(x.set_contains(0x64p-1074)); } },
+        { "[50, 100]*2^-1074.set_contains(x)", 1, false, [](const interval& x, const interval&) { return kept(interval(0x32p-1074, 0x64p-1074).set_contains(x)); } },
+        { "x.set_strictly_contains([50, 100]*2^-1074)", 1, false, [](const interval& x, const interval&) { return kept(x.set_strictly_contains(interval(0x32p-1074, 0x64p-1074))); } },
+        { "x.set_disjoint([100*2^-1074])", 1, false, [](const interval& x, const interval&) { return kept(x.set_disjoint(interval(0x64p-1074))); } },
+        { "x.less([50, 100]*2^-1074)", 1, false, [](const interval& x, const interval&) { return kept(x.less(interval(0x32p-1074, 0x64p-1074))); } },
+        { "x.strictly_less([50, 100]*2^-1074)", 1, false, [](const interval& x, const interval&) { return kept(x.strictly_less(interval(0x32p-1074, 0x64p-1074))); } },
+        { "lexicographic_less()(x, [50, 100]*2^-1074)", 1, false, [](const interval& x, const interval&) { return kept(lexicographic_less()(x, interval(0x32p-1074, 0x64p-1074))); } },
         { "x.midpoint()", 1, true, [](const interval& x, const interval&) { return kept(x.midpoint()); } },
         { "x.split()", 1, true, [](const interval& x, const interval&) { interval l, r; x.split(l, r); return kept(l, r); } },
         { "x.split_left()", 1, true, [](const interval& x, const interval&) { return kept(x.split_left()); } },
@@ -5004,6 +5137,20 @@ int main()
           [&] { return std::string(r.name); });
     check("a loop that counts relations with empty operands gives the count", right, [&] { return std::string(r.name); });
   }
+  for (const EmptyChoice& c : empty_choices) {
+    for (int family = 0; family < 5; ++family) {
+      std::vector<interval> x, y;
+      loop_operands(x, y, family);
+      std::feclearexcept(FE_ALL_EXCEPT);
+      const interval chosen = opaque(c.run(x.data(), y.data()));
+      const int raised = std::fetestexcept(FE_INVALID);
+      const interval wanted = opaque(c.expected(x.data(), y.data()));
+      check("a choice made on is_empty() of empty operands raises no invalid-operation flag", raised == 0,
+            [&] { return std::string(c.name) + ", family " + std::to_string(family); });
+      check("a choice made on is_empty() of empty operands is the right one", same_bits(chosen, wanted),
+            [&] { return std::string(c.name) + ", family " + std::to_string(family) + ": " + hex(chosen) + " rather than " + hex(wanted); });
+    }
+  }
 #if GAOL_USING_NEON_INSTRUCTIONS
   // x op= d with an empty x and a signaling NaN d (GAOL v5): the empty x is told first and d is not compared, so
   // that nothing is raised (an order of the two tests swapped raises the invalid-operation flag for d)
@@ -5299,6 +5446,10 @@ int main()
         check_integer_product(x0, 9007199254740993LL, dir);
         check_integer_product(x0, -9007199254740993LL, dir);
       }
+      check_integer_zero<int>(dir, "int");
+      check_integer_zero<unsigned>(dir, "unsigned");
+      check_integer_zero<long long>(dir, "long long");
+      check_integer_zero<unsigned long long>(dir, "unsigned long long");
     }
     set(directions[0]);
   }

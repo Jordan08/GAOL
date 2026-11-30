@@ -1310,8 +1310,9 @@ every platform, the instruction where GAOL is compiled with it (`-mfma`, any
 computation with integers where it is not (those toolchains, without
 `-mfma`). It is a function of the library, whatever the flags of the program
 (GAOL v5): inline, GCC and Clang computed it to nearest at compile time for
-three constants, in a program compiled without `-frounding-math`. It is not called `fma`, which would be ambiguous with `std::fma` for a
-program with `using namespace gaol;` and `using namespace std;`.
+three constants, in a program compiled without `-frounding-math`. It is not
+called `fma`, which would be ambiguous with `std::fma` for a program with
+`using namespace gaol;` and `using namespace std;`.
 Compensated sums, and the
 double-double arithmetic built on such algorithms, lose their accuracy the
 same way. Built with `GAOL_PRESERVE_ROUNDING`, the program computes the right-hand
@@ -1929,7 +1930,12 @@ denormals-are-zero, `max()` of `interval(3*2^-1074, 100*2^-1074)` and
 `interval(200*2^-1074)` was the first one, `abs(interval(-1e-309, -1e-310))`
 stayed negative, `interval(2^-1073, 2^-1074)` kept its bounds in the wrong
 order, and the hull `|` of the same two intervals, inline in the headers of
-GAOL, depended on how the compiler of the program arranged its comparisons.
+GAOL, depended on how the compiler of the program arranged its comparisons. With
+a constant subnormal bound in the program, some were still wrong, GCC and Clang
+reading the constant in the place of the bound that the processor finds equal to
+it: `x | interval(0x32p-1074, 0x64p-1074)` was [200, 200]·2^-1074 for x =
+[200]·2^-1074 under denormals-are-zero with GCC 11 to 16, and Clang 17 and 18
+without `-frounding-math`; it is [50, 200]·2^-1074 (GAOL v5).
 `midpoint()`, `split()` and `chi()`, which compute, and the writing of an
 interval (`operator<<`, `intervalToText()`) make the check, which clears the
 modes, or sets them back after them with `GAOL_PRESERVE_ROUNDING` (1.3 ns

@@ -390,7 +390,12 @@ which `numbers` checks there too.
   comparisons, as `doc/three-builds.md` says; with fewer instructions
   (`-mavx2` alone, or SSE2) fewer of these loops fail, so that their teeth
   depend on the processor the code is compiled for), compared with each
-  relation computed on its own. The midpoints
+  relation computed on its own. Choices made on `is_empty()`, of intervals and of
+  several of them at once (`x.is_empty() ? y : x`, four of them or-ed or
+  counted), raise nothing either and are the right ones (GAOL v5): Clang 21 for
+  64-bit ARM, without `-frounding-math`, made signaling comparisons of vectors
+  (`fcmge`) of them, when an empty asm statement was all that kept the comparisons
+  of the headers scalar there. The midpoints
   of five intervals with a bound of 2^1023 or more in magnitude, `[DBL_MAX]`
   among them, (`midpoint()`, `mid()`, `rad()`, `mid_rad()`, `split()`...)
   have to be right, `mid()` the tightest enclosure of the exact midpoint, and
@@ -507,8 +512,11 @@ which `numbers` checks there too.
   [200·2^-1074])` was the first one, `[2, 5]·2^-1074` contained 7·2^-1074,
   the midpoint of `[3, 100]·2^-1074` was 0 and `[22·2^-1074]` was written
   `[1e-322]` with 1 digit, below its upper bound: before the change, 10 900 of
-  these checks fail. The check of
-  `<a, b>` by the parser, which compares the two numbers by their bits, is in
+  these checks fail. Some take constants of 50 and 100 times 2^-1074 the compiler
+  knows, which it read in the place of a bound the processor finds equal to them
+  (GAOL v5; 230 of these checks fail with GCC 15, and 78 with Clang 18 without
+  `-frounding-math`, when that bound and the constant are compared by `==`). The
+  check of `<a, b>` by the parser, which compares the two numbers by their bits, is in
   `numbers`. A mode the processor keeps without honouring it, as an emulator
   may, is named and skipped: one that flushes neither the exact subnormal sum
   2^-1060 + 0 nor the inexact product 1e-300·1e-20.
@@ -2193,7 +2201,7 @@ builds some of the same tests with an installed GAOL, and
 `.github/scripts/tests.sh` with a GAOL installed by configure or meson, with the
 flags of interval arithmetic and, for four of them, without: `elementary`,
 `other_functions`, `rounding_direction` and `test_ibex_codac`, with `-O2` and, on
-x86-64, with `-O3 -march=native` (GAOL v5). Without them, with Clang 21, 190 to
+x86-64 Linux and macOS, with `-O3 -march=native` (GAOL v5). Without them, with Clang 21, 190 to
 204 checks of `rounding_direction` failed on x86-64 and 270 on 64-bit ARM, the
 comparisons of the NaN bounds of an empty interval raising the invalid-operation
 exception and those of subnormal bounds being wrong under denormals-are-zero,
