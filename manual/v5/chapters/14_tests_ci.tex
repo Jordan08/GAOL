@@ -151,7 +151,8 @@ reader refuses.\newinvfive
 \medskip
 \file{tests/find\_package} builds some of the same tests with an installed
 GAOL, and \file{.github/scripts/tests.sh} with a GAOL installed by
-\cmd{configure} or meson. \file{tests/fetch\_content} builds them with a GAOL
+\cmd{configure} or meson, with the flags of interval arithmetic and, for four
+of them, without.\newinvfive{} \file{tests/fetch\_content} builds them with a GAOL
 brought into a project by \code{FetchContent}, and
 \file{tests/meson\_subproject} with a GAOL brought in as a meson
 subproject,\newinvfive{} which meson refused while \file{meson.build} called \code{add\_global\_arguments()}. Its test \code{flags} checks
@@ -1401,9 +1402,10 @@ the platforms GAOL supports is in the chapter on the installation
 the address and undefined behaviour sanitizers, with
 \option{-Wall -Wextra -Werror}, with CMake 3.14, with the self-test of the
 check of the assembly (\file{tests/tools/asm-order/check\_order.py}
-\option{-{}-selftest}, in Python alone), and the check of the library itself
+\option{-{}-selftest}, in Python alone), the check of the library itself
 with GCC 13.3 and Clang 18, with and without the rounding direction
-preserved,\newinvfive{} with the compilers of Ubuntu
+preserved, and that of the inline functions of the headers it installs
+(\file{check\_inline.py}),\newinvfive{} with the compilers of Ubuntu
 22.04 (GCC 11 and Clang 14 on x86\_64, GCC 11 on arm64), whose images GitHub
 retires by April 2027, with GCC 9, which has no
 \code{\_\_builtin\_roundeven()}, and as a shared library
@@ -2095,6 +2097,10 @@ decimal comma (\code{check}), so that \code{numbers} does not pass without havin
   \file{tools/cos/accurate\_values.py} & Computes the roundings of
     $\cos x$ with mpmath and checks the table of the accurate path of
     \code{core\_math}\\
+  \file{tools/asm-order/check\_inline.py} & Reads the assembly of the inline
+    functions of the installed headers (GCC for x86-64), compiled without the
+    flags of interval arithmetic, for an instruction that rounds: what rounds
+    is in the library\\
   \file{tools/asm-order/check\_order.py} & Reads the assembly of the library
     (x86-64, GCC and Clang) for an instruction that rounds on the wrong side
     of a write of the control register (GCC bug 34678), and for the

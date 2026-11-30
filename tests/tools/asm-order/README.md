@@ -35,14 +35,33 @@ any finding, DENORMAL included: it sees what the benchmark of the pull requests
 cannot, the runners being AMD processors.
 
 `--build` compiles the sources of `gaol/` again with `-S` and the flags of the
-build (into `build/asm-order`), and [inline.cpp](inline.cpp) with the flags of
-`gaol_interval.cpp`: `width()`, `rad()` and `mid_rad()` are inline in a header,
-so that no source of the library holds them. It reads the assembly (not the C
+build (into `build/asm-order`). It reads the assembly (not the C
 of CORE-MATH, whose writes of MXCSR give back the exception flags that `pow`,
 `cbrt`, `hypot`, `exp`, `exp2` and `exp10` kept and which sets no direction);
 `FILE.s` arguments read the assembly of GCC or Clang that is given.
 `--preserve` is for the builds with `GAOL_PRESERVE_ROUNDING`, whose operations
 write the register back. The exit status is 1 for a finding.
+
+## The inline functions of the headers
+
+[check_inline.py](check_inline.py) reads the other side of the library, the
+inline functions of the headers it installs, which the code using GAOL compiles
+with the flags of its own project, `-frounding-math` not being among them: none
+may compute with the rounding direction. It has GCC emit every inline function
+that is no template (`-fkeep-inline-functions`), without the flags of interval
+arithmetic, for x86-64 and for x86-64-v3, and fails for a function of GAOL with
+an instruction that rounds, but `round_upward_if_needed()` of `gaol/gaol_fpu.h`,
+which the library calls and whose probe has to be among what it finds.
+
+```sh
+python3 tests/tools/asm-order/check_inline.py --include . --include build
+```
+
+Read so, the headers of GAOL 5.0.2 have 14 such functions for x86-64 (`width()`,
+`rad()`, `mid_rad()`, `floor()`, `ceil()`, `integer()`, `trunc()`,
+`is_an_int()`, the roundings of a bound and the three functions of
+`gaol_ieee1788` that call the first ones), and `gaol_fma()` for x86-64-v3; the
+ones of this version none. It runs in the configuration `asm-order-library` too.
 
 ## What it looks for
 
@@ -179,7 +198,7 @@ of the reverse functions of `pow`), of two kinds, both harmless:
 
 With `GAOL_RND_KEEP()` removed from `width()`, GCC 15 still kept the subtraction
 before the write that sets the direction back, at `-O1` to `-O3`, and Clang 21
-at `-O1` and `-O3`: `inline.cpp` is what reads `width()` in a build. The check
+at `-O1` and `-O3`. The check
 has teeth on assembly written for it (`--selftest`, 132 cases: a sum before a
 write, after the write that sets back, hoisted above the probe, among the
 instructions of the probe, in a loop, behind a jump table of GCC and of Clang,

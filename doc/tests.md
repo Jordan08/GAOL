@@ -940,7 +940,11 @@ which `numbers` checks there too.
   every magnitude, where every double of x sampled that the definition puts in
   the set has to be in the result, which has to lie within x with its finite
   bounds in the set, or at its open end (0 for `sign_rel`, floor(sup z) + 1 for
-  `floor_rel`).
+  `floor_rel`). `gaol_fma()`, `width()`, `rad()`, `floor()`, `ceil()`,
+  `integer()`, `trunc()` and the two roundings to the nearest integer have to
+  give, for constants the compiler knows and in the four directions, what they
+  give at run time (GAOL v5): `gaol_fma()` was inline, and GCC and Clang computed
+  it to nearest in a program compiled without `-frounding-math`.
 - **`ieee1788`:** `gaol_ieee1788` as a program uses it, under
   `using namespace gaol_ieee1788;` alone. Every name of the standard it provides
   is called unqualified, which compiles only if none of them is ambiguous with
@@ -2186,7 +2190,14 @@ without exceptions (configure `--disable-exceptions`, meson
 leave out the checks of an exception and of a text the reader refuses (GAOL v5).
 The continuous integration runs `make test` in every job. `tests/find_package`
 builds some of the same tests with an installed GAOL, and
-`.github/scripts/tests.sh` with a GAOL installed by configure or meson.
+`.github/scripts/tests.sh` with a GAOL installed by configure or meson, with the
+flags of interval arithmetic and, for four of them, without: `elementary`,
+`other_functions`, `rounding_direction` and `test_ibex_codac`, with `-O2` and, on
+x86-64, with `-O3 -march=native` (GAOL v5). Without them, with Clang 21, 190 to
+204 checks of `rounding_direction` failed on x86-64 and 270 on 64-bit ARM, the
+comparisons of the NaN bounds of an empty interval raising the invalid-operation
+exception and those of subnormal bounds being wrong under denormals-are-zero,
+and 1 044 of `elementary` with SSE4.1, `round_ties_to_away([-1.5])` being [-1].
 `tests/fetch_content` builds them with a GAOL brought in by FetchContent, and
 `tests/meson_subproject` with a GAOL brought in as a meson subproject (GAOL
 v5), which meson refused. Its test `flags` checks that `gaol_dep` gives their
