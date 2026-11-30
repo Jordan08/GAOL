@@ -47,14 +47,23 @@
 // GAOL_QUIET_FCMP: 1 where they are an asm statement of fcmp, with Clang for
 // 64-bit ARM; GAOL_QUIET_KEYS: 1 where the bits of the two doubles are compared,
 // as integers, with Clang for the other processors and Visual C++ for 64-bit ARM
-// (GAOL v5). Always defined, to 0 or 1; -DGAOL_QUIET_KEYS=1 asks for the last one
-#if GAOL_QUIET_UCOMISD || !(defined(__clang__) && (defined(__aarch64__) || defined(_M_ARM64)))
-#  define GAOL_QUIET_FCMP 0
-#else
+// (GAOL v5). Always defined, to 0 or 1; -DGAOL_QUIET_KEYS=1 asks for the last one.
+// Neither with Clang in the sources that define GAOL_FLAGS_OF_THE_LIBRARY to 1,
+// before this header (gaol/core/gaol_interval_internal.h): with -frounding-math, of
+// which Clang has no macro, a comparison of C++ is what it has to be (below), and
+// shorter than the asm statement, whose flag Clang 21 writes into a register that
+// it tests (inverse() took 10% more and sqrt() 7% on an Apple M2)
+#ifndef GAOL_FLAGS_OF_THE_LIBRARY
+#  define GAOL_FLAGS_OF_THE_LIBRARY 0
+#endif
+#if defined(__clang__) && (defined(__aarch64__) || defined(_M_ARM64)) && !GAOL_QUIET_UCOMISD && !GAOL_FLAGS_OF_THE_LIBRARY
 #  define GAOL_QUIET_FCMP 1
+#else
+#  define GAOL_QUIET_FCMP 0
 #endif
 #ifndef GAOL_QUIET_KEYS
-#  if (defined(__clang__) || defined(_MSC_VER)) && !GAOL_QUIET_UCOMISD && !GAOL_QUIET_FCMP
+#  if ((defined(__clang__) && !GAOL_FLAGS_OF_THE_LIBRARY) || (defined(_MSC_VER) && !defined(__clang__))) \
+      && !GAOL_QUIET_UCOMISD && !GAOL_QUIET_FCMP
 #    define GAOL_QUIET_KEYS 1
 #  else
 #    define GAOL_QUIET_KEYS 0
@@ -283,7 +292,8 @@ namespace gaol_detail {
     - on x86 with SSE2, Visual C++ and Clang, it is ucomisd, by the intrinsics
       above, which are no comparison to them, nor any other instruction;
     - on 64-bit ARM with Clang, it is fcmp, which is quiet, in an asm statement
-      whose result is a flag of the processor, or a register before Clang 17. An
+      whose result is a flag of the processor, or a register before Clang 17 (but in
+      the sources of the library, which have -frounding-math: above). An
       empty asm statement on one operand, before a comparison of C++, was not
       enough: LLVM made fcmge of the two lanes of it in x.is_empty() ? y : x,
       whose two results are the two lanes of a register, and in four tests or-ed
@@ -293,7 +303,10 @@ namespace gaol_detail {
       of fcmp on 64-bit ARM, and elsewhere their operands go through an empty asm
       statement, so that what they tell is told of copies of them;
     - elsewhere the bits of the two doubles are compared as integers.
-    Two constants are compared as the compiler folds them. What the program
+    Two constants are compared as the compiler folds them, by the quiet comparisons
+    of <cmath>: with -frounding-math, Clang 14 does not fold NaN <= NaN, and computes
+    it when the program runs, where it raised the invalid-operation exception in
+    interval::emptyset().is_empty() (tests/rounding_direction.cpp). What the program
     compares itself is not GAOL's: under denormals-are-zero, a program that tests
     a < C before it builds interval(a, C) may see its own a replaced by C, with GCC,
     is_empty() telling it the other half (a <= C).
@@ -353,12 +366,12 @@ namespace gaol_detail {
 #elif GAOL_QUIET_UCOMISD
   GAOL_INLINE bool quiet_less(double x, double y)
   {
-    return GAOL_FOLDED_OR(x, y, x < y, _mm_ucomigt_sd(_mm_set_sd(y), _mm_set_sd(x)) != 0);
+    return GAOL_FOLDED_OR(x, y, std::isless(x, y), _mm_ucomigt_sd(_mm_set_sd(y), _mm_set_sd(x)) != 0);
   }
 
   GAOL_INLINE bool quiet_less_equal(double x, double y)
   {
-    return GAOL_FOLDED_OR(x, y, x <= y, _mm_ucomige_sd(_mm_set_sd(y), _mm_set_sd(x)) != 0);
+    return GAOL_FOLDED_OR(x, y, std::islessequal(x, y), _mm_ucomige_sd(_mm_set_sd(y), _mm_set_sd(x)) != 0);
   }
 
   GAOL_INLINE bool opaque_equal(double x, double y)
@@ -396,8 +409,8 @@ namespace gaol_detail {
     GAOL_FCMP_ASM(compared, x, y, condition); \
     return compared != 0
 
-  GAOL_INLINE bool quiet_less(double x, double y) { GAOL_FCMP(x, y, "mi", x < y); }
-  GAOL_INLINE bool quiet_less_equal(double x, double y) { GAOL_FCMP(x, y, "ls", x <= y); }
+  GAOL_INLINE bool quiet_less(double x, double y) { GAOL_FCMP(x, y, "mi", std::isless(x, y)); }
+  GAOL_INLINE bool quiet_less_equal(double x, double y) { GAOL_FCMP(x, y, "ls", std::islessequal(x, y)); }
   GAOL_INLINE bool opaque_equal(double x, double y) { GAOL_FCMP(x, y, "eq", x == y); }
   GAOL_INLINE bool quiet_unordered(double x, double y) { GAOL_FCMP(x, y, "vs", std::isunordered(x, y)); }
 #else
@@ -418,9 +431,12 @@ namespace gaol_detail {
     one path only, is seen by no __builtin_constant_p(), and GCC replaced the
     constant by the bound too
   */
-#if GAOL_QUIET_KEYS || GAOL_QUIET_UCOMISD || GAOL_QUIET_FCMP
+#if GAOL_QUIET_KEYS || GAOL_QUIET_UCOMISD || GAOL_QUIET_FCMP || defined(__clang__)
   GAOL_INLINE bool opaque_less(double x, double y) { return quiet_less(x, y); }
   GAOL_INLINE bool opaque_less_equal(double x, double y) { return quiet_less_equal(x, y); }
+#  if !GAOL_QUIET_KEYS && !GAOL_QUIET_UCOMISD && !GAOL_QUIET_FCMP
+  GAOL_INLINE bool opaque_equal(double x, double y) { return x == y; } // Clang, -frounding-math
+#  endif
 #elif defined(__GCC_ASM_FLAG_OUTPUTS__) && (defined(__x86_64__) || defined(__i386__)) && defined(__SSE2_MATH__)
 #  if defined(__AVX__)
 #    define GAOL_UCOMISD "vucomisd"
