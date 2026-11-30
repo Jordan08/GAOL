@@ -65,8 +65,9 @@ env:
   GIT_CONFIG_COUNT: 1
   GIT_CONFIG_KEY_0: init.defaultBranch
   GIT_CONFIG_VALUE_0: main
-  # The flags code using GAOL is compiled with (see CMakeLists.txt); on a
-  # 32-bit x86 processor, tests.sh adds -msse2 -mfpmath=sse
+  # The flags of interval arithmetic, with which tests.sh compiles the tests a
+  # first time, and then without, as the code using GAOL is (see CMakeLists.txt);
+  # on a 32-bit x86 processor, it adds -msse2 -mfpmath=sse
   TEST_FLAGS: -std=c++17 -O2 -frounding-math -fno-fast-math -ffp-contract=off
   # Four tests at a time with make test (automake) and ninja test (meson)
   MESON_TESTTHREADS: 4

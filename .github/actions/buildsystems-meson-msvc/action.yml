@@ -87,7 +87,8 @@ runs:
         $gaol_lib = "$env:RUNNER_TEMP/gaol_installed.lib"
         Copy-Item $lib.FullName $gaol_lib
         # /MD: the C runtime of the DLLs, which meson builds libgaol with
-        cl /nologo /MD /O2 /EHsc /std:c++17 /fp:strict /D_CRT_SECURE_NO_WARNINGS "/I$prefix/include" /Itests tests/rounding_direction.cpp $gaol_lib /Fe:rounding_direction.exe
+        # As a project compiles it, without /fp:strict (GAOL v5)
+        cl /nologo /MD /O2 /EHsc /std:c++17 /D_CRT_SECURE_NO_WARNINGS "/I$prefix/include" /Itests tests/rounding_direction.cpp $gaol_lib /Fe:rounding_direction.exe
         if ($LASTEXITCODE) { exit 1 }
         ./rounding_direction.exe
         if ($LASTEXITCODE) { exit 1 }
