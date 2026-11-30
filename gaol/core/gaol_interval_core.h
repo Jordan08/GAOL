@@ -237,7 +237,7 @@ namespace gaol_core {
     // the type is a double, as before (GAOL v5), the two doubles around n
     // otherwise
     template <class T>
-    static interval integer_interval(T n, std::true_type) { return interval(static_cast<double>(n)); }
+    static interval integer_interval(T n, std::true_type) { return interval(gaol_detail::double_of_integer(n)); }
     template <class T>
     static interval integer_interval(T n, std::false_type) { return interval(gaol_detail::double_below(n), gaol_detail::double_above(n)); }
   public:
@@ -305,15 +305,15 @@ namespace gaol_core {
       which contains it
     */
     template <class T, gaol_detail::if_integer<T> = 0>
-    interval& operator+=(T n) { return gaol_detail::integer_is_double(n) ? (*this += static_cast<double>(n)) : (*this += interval(n)); }
+    interval& operator+=(T n) { return gaol_detail::integer_is_double(n) ? (*this += gaol_detail::double_of_integer(n)) : (*this += interval(n)); }
     template <class T, gaol_detail::if_integer<T> = 0>
-    interval& operator-=(T n) { return gaol_detail::integer_is_double(n) ? (*this -= static_cast<double>(n)) : (*this -= interval(n)); }
+    interval& operator-=(T n) { return gaol_detail::integer_is_double(n) ? (*this -= gaol_detail::double_of_integer(n)) : (*this -= interval(n)); }
     template <class T, gaol_detail::if_integer<T> = 0>
-    interval& operator*=(T n) { return gaol_detail::integer_is_double(n) ? (*this *= static_cast<double>(n)) : (*this *= interval(n)); }
+    interval& operator*=(T n) { return gaol_detail::integer_is_double(n) ? (*this *= gaol_detail::double_of_integer(n)) : (*this *= interval(n)); }
     template <class T, gaol_detail::if_integer<T> = 0>
-    interval& operator/=(T n) { return gaol_detail::integer_is_double(n) ? (*this /= static_cast<double>(n)) : (*this /= interval(n)); }
+    interval& operator/=(T n) { return gaol_detail::integer_is_double(n) ? (*this /= gaol_detail::double_of_integer(n)) : (*this /= interval(n)); }
     template <class T, gaol_detail::if_integer<T> = 0>
-    interval& operator%=(T n) { return gaol_detail::integer_is_double(n) ? (*this %= static_cast<double>(n)) : (*this %= interval(n)); }
+    interval& operator%=(T n) { return gaol_detail::integer_is_double(n) ? (*this %= gaol_detail::double_of_integer(n)) : (*this %= interval(n)); }
     interval& operator+=(const interval& I);
     interval& operator-=(const interval& I);
     interval& operator*=(const interval& I);
@@ -433,7 +433,7 @@ namespace gaol_core {
     template <class T, gaol_detail::if_integer<T> = 0>
     GAOL_NODISCARD bool set_contains(T n) const
     {
-      return gaol_detail::integer_is_double(n) ? set_contains(static_cast<double>(n)) : set_contains(interval(n));
+      return gaol_detail::integer_is_double(n) ? set_contains(gaol_detail::double_of_integer(n)) : set_contains(interval(n));
     }
     /*!
       \brief Whether the integer n belongs to the interior of *this (GAOL v5):
@@ -445,7 +445,7 @@ namespace gaol_core {
     GAOL_NODISCARD bool set_strictly_contains(T n) const
     {
       if (gaol_detail::integer_is_double(n)) {
-        return set_strictly_contains(static_cast<double>(n));
+        return set_strictly_contains(gaol_detail::double_of_integer(n));
       }
       const interval N(n);
       return N.left() == N.right() ? set_strictly_contains(N.left()) : set_contains(N);
@@ -1971,9 +1971,9 @@ GAOL_NODISCARD extern GAOL_PUBLIC   interval integer(const interval &I);
   "regardless of the current rounding direction". std::nearbyint and std::rint
   are the ones that do read it, and are not used; roundTiesToEven, which no
   function of C++ gives, is gaol/math/gaol_roundeven.h, which reads the bits,
-  and so is roundTiesToAway gaol/math/gaol_round.h with the mingw-w64 whose
+  and roundTiesToAway is gaol/math/gaol_round.h with the mingw-w64 whose
   round() is wrong, which does read the rounding direction
-  (GAOL_MINGW_OWN_MATH, gaol/gaol_config.h; GAOL v5). But sign, they are defined
+  (GAOL_MINGW_OWN_MATH, gaol/gaol_config.h; GAOL v5). All but sign are defined
   in gaol/core/gaol_interval_core.cpp, where the compiler is told of the
   rounding direction (-frounding-math): without it, Clang computes std::round(x)
   as the truncation of x + copysign(1/2 - 2^-54, x) with the instructions of
@@ -2547,7 +2547,7 @@ template <class T, gaol_detail::if_integer<T> = 0>
 GAOL_NODISCARD GAOL_INLINE bool operator<(const interval &I, T n)
   {
     if (gaol_detail::integer_is_double(n)) {
-      return I < static_cast<double>(n);
+      return I < gaol_detail::double_of_integer(n);
     }
     const interval N(n);
     return N.left() == N.right() ? I < N : I <= N;
@@ -2557,7 +2557,7 @@ template <class T, gaol_detail::if_integer<T> = 0>
 GAOL_NODISCARD GAOL_INLINE bool operator<(T n, const interval &I)
   {
     if (gaol_detail::integer_is_double(n)) {
-      return static_cast<double>(n) < I;
+      return gaol_detail::double_of_integer(n) < I;
     }
     const interval N(n);
     return N.left() == N.right() ? N < I : N <= I;
@@ -2567,7 +2567,7 @@ template <class T, gaol_detail::if_integer<T> = 0>
 GAOL_NODISCARD GAOL_INLINE bool operator>(const interval &I, T n)
   {
     if (gaol_detail::integer_is_double(n)) {
-      return I > static_cast<double>(n);
+      return I > gaol_detail::double_of_integer(n);
     }
     const interval N(n);
     return N.left() == N.right() ? I > N : I >= N;
@@ -2577,7 +2577,7 @@ template <class T, gaol_detail::if_integer<T> = 0>
 GAOL_NODISCARD GAOL_INLINE bool operator>(T n, const interval &I)
   {
     if (gaol_detail::integer_is_double(n)) {
-      return static_cast<double>(n) > I;
+      return gaol_detail::double_of_integer(n) > I;
     }
     const interval N(n);
     return N.left() == N.right() ? N > I : N >= I;

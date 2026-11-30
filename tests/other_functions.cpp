@@ -1915,7 +1915,11 @@ namespace
     the library. gaol_fma() was inline, and GCC and Clang, with the instruction
     and without -frounding-math, computed it to nearest at compile time:
     gaol_fma(1 + 2^-30, 1 + 2^-30, 0) rounding upward was 1 + 2^-29, below the
-    product. round_ties_to_away([-1.5]) was [-1] with Clang and SSE4.1.
+    product, which the two checks of gaol_fma() see. The inline versions of the
+    others passed theirs: no compiler tried computed width() of constants to
+    nearest, its result going through an asm statement, and std::round() of a
+    constant is folded exactly (that of a value the compiler does not know was
+    wrong with Clang and SSE4.1, which tests/elementary.cpp sees).
   */
   void functions_of_constants()
   {

@@ -164,6 +164,27 @@ namespace gaol_detail {
   GAOL_INLINE bool integer_is_double(T n) { return integer_is_double(n, integer_type_is_double<T>()); }
 
   /*
+    The double n, an integer that is one, converted from a signed type (GAOL
+    v5): from the unsigned types wider than its registers, Clang for x86
+    subtracts two constants, in the rounding direction of the program where it
+    is compiled without -frounding-math, and 0 was -0 downward:
+    interval(0ULL) was [-0, -0]
+  */
+  template <class T>
+  GAOL_INLINE double double_of_integer(T n, std::true_type) { return static_cast<double>(n); }
+  template <class T>
+  GAOL_INLINE double double_of_integer(T n, std::false_type)
+  {
+    return static_cast<double>(static_cast<long long>(n));
+  }
+  // Every value of T is a double, or n is at most 2^53
+  template <class T>
+  GAOL_INLINE double double_of_integer(T n)
+  {
+    return double_of_integer(n, std::integral_constant<bool, std::is_signed<T>::value && integer_type_is_double<T>::value>());
+  }
+
+  /*
     The doubles around the integer n of a type of more than 53 bits,
     computed on integers alone, whatever the rounding direction and the
     precision the conversions are made in: |n|, unsigned, keeps its 53
@@ -184,7 +205,7 @@ namespace gaol_detail {
     const U u = negative ? static_cast<U>(U(0) - static_cast<U>(n)) : static_cast<U>(n);
     double low, high;
     if (u <= static_cast<U>(9007199254740992ULL)) {
-      low = high = static_cast<double>(u);
+      low = high = double_of_integer(u);
     } else {
       int length = 0;
       for (U v = u; v != 0; v = static_cast<U>(v >> 1)) {
@@ -205,7 +226,7 @@ namespace gaol_detail {
     around it otherwise, as interval(n) takes them
   */
   template <class T>
-  GAOL_INLINE double double_below(T n, std::true_type) { return static_cast<double>(n); }
+  GAOL_INLINE double double_below(T n, std::true_type) { return double_of_integer(n); }
   template <class T>
   GAOL_INLINE double double_below(T n, std::false_type)
   {
@@ -217,7 +238,7 @@ namespace gaol_detail {
   GAOL_INLINE double double_below(T n) { return double_below(n, integer_type_is_double<T>()); }
 
   template <class T>
-  GAOL_INLINE double double_above(T n, std::true_type) { return static_cast<double>(n); }
+  GAOL_INLINE double double_above(T n, std::true_type) { return double_of_integer(n); }
   template <class T>
   GAOL_INLINE double double_above(T n, std::false_type)
   {

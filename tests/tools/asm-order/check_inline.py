@@ -22,8 +22,12 @@
 # for x86-64, where std::floor() and the others are made of additions and
 # conversions, and for x86-64-v3, where std::fma() is an instruction.
 #
-# The templates are not read: the functions of the integers of
-# gaol/core/gaol_interval_detail.h, whose conversions and one sum are exact.
+# Not seen: the templates, the functions of the integers of
+# gaol/core/gaol_interval_detail.h, whose conversions and one sum are exact; a call
+# of a function of the C library that rounds (round(), rint()...), the one of
+# std::round() in the round_ties_to_away() of GAOL 5.0 for instance; and what
+# another compiler than GCC makes of them (tests/elementary.cpp and
+# tests/rounding_direction.cpp, compiled without the flags, are what sees it).
 #
 # Copyright (c) 2026 ENSTA, France
 #
@@ -58,7 +62,7 @@ def rounding_functions(text):
             continue
         owners = [name for entry, name in starts if entry <= i]
         name = pretty.get(owners[-1], owners[-1]) if owners else '?'
-        if OURS.search(name.split('(')[0]) or OURS.search(name):
+        if OURS.search(name):
             found.setdefault(name, set()).add(ins.mnemonic)
     return found
 

@@ -1314,8 +1314,8 @@ namespace gaol_core {
     floor(), ceil(), integer(), trunc() and the roundings to the nearest
     integer, compiled with the flags of the library (GAOL v5). They were inline
     in gaol_interval_core.h but round_ties_to_even(), compiled with those of the
-    program: without -frounding-math, a compiler may compute std::round() and
-    the others with additions, which round in the direction in effect, upward.
+    program: without -frounding-math, a compiler may compute std::round() with an
+    addition, which rounds in the direction in effect, upward.
     round_ties_to_away([-1.5]) was [-1] rather than [-2] with Clang 18 and 21
     and the instructions of SSE4.1 (std::round(x) there is the truncation of
     x + copysign(1/2 - 2^-54, x)); and Clang 20 told the subnormals of
@@ -1418,18 +1418,29 @@ namespace gaol_core {
     nearest, the __builtin_fma() of three constants in a program compiled
     without -frounding-math.
   */
+  namespace {
+    // Neither of the two functions below calls the other: the inline gaol_fma()
+    // of such a program, where it is compiled out of line (-O0), takes the place
+    // of that of a shared library, and would be called by the fma_exact() that
+    // it calls
+    GAOL_INLINE double fused(double a, double b, double c)
+    {
+#if GAOL_SOFT_FMA
+      return ::gaol_fma(a, b, c);
+#else
+      return fma_once(a, b, c);
+#endif
+    }
+  }
+
   double gaol_fma(double a, double b, double c)
   {
-#if GAOL_SOFT_FMA
-    return ::gaol_fma(a, b, c);
-#else
-    return fma_once(a, b, c);
-#endif
+    return fused(a, b, c);
   }
 
   double fma_exact(double a, double b, double c)
   {
-    return gaol_core::gaol_fma(a, b, c);
+    return fused(a, b, c);
   }
 
 
