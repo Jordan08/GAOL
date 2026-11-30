@@ -24,6 +24,10 @@
 #ifndef GAOL_INTERVAL_INTERNAL_H
 #define GAOL_INTERVAL_INTERNAL_H
 
+// The sources that include this header, the first of GAOL's they include, are
+// compiled with the flags of interval arithmetic: see gaol/gaol_port.h (GAOL v5)
+#define GAOL_FLAGS_OF_THE_LIBRARY 1
+
 #include <iostream>
 #include <iomanip>
 #include <ios>
