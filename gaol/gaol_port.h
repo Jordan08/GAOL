@@ -279,7 +279,7 @@ namespace gaol_detail {
     constant that is one of several (b ? C : D), and the zero for an operand whose
     sign is known, are such constants too.
 
-    So none of them is a comparison the compiler knows:
+    So the compilers know none of the comparisons that have to be so:
     - on x86 with SSE2, Visual C++ and Clang, it is ucomisd, by the intrinsics
       above, which are no comparison to them, nor any other instruction;
     - on 64-bit ARM with Clang, it is fcmp, which is quiet, in an asm statement
@@ -293,7 +293,10 @@ namespace gaol_detail {
       of fcmp on 64-bit ARM, and elsewhere their operands go through an empty asm
       statement, so that what they tell is told of copies of them;
     - elsewhere the bits of the two doubles are compared as integers.
-    Two constants are compared as the compiler folds them.
+    Two constants are compared as the compiler folds them. What the program
+    compares itself is not GAOL's: under denormals-are-zero, a program that tests
+    a < C before it builds interval(a, C) may see its own a replaced by C, with GCC,
+    is_empty() telling it the other half (a <= C).
   */
 
   /*!
@@ -500,9 +503,10 @@ namespace gaol_detail {
 
   /*
     Whether the bound x, which a quiet comparison told is no NaN, is below +oo: a
-    plain comparison, made after that one, with GCC, with which a quiet one costs
-    the constructors 30% (gaol/core/gaol_interval_fpu.h), and a quiet one with
-    Clang and Visual C++, at no cost (GAOL v5)
+    quiet comparison with Clang, and with Visual C++ for x86, at no cost, and a
+    plain one, made after that one, with the others. Made quiet too, it cost GCC a
+    conditional move through the integer registers where it if-converts it, and 30%
+    more in a loop of constructions (GCC 9.4, FPU intervals; GAOL v5)
   */
   GAOL_INLINE bool below_infinity(double x)
   {
@@ -559,7 +563,7 @@ namespace gaol_detail {
   /*
     What bound_less() and bound_less_equal() add to the quiet comparison (GAOL
     v5), for two bounds that the quiet comparison x < y found false and
-    quiet_less_equal(x, y) true: the processor finds them equal, which the
+    opaque_less_equal(x, y) true: the processor finds them equal, which the
     relations between intervals (gaol/core/gaol_interval_core.h) know before
     they call bound_tied_less() or bound_tied_less_equal(), and which these
     two do not test again. Both bounds are then no NaN, so that their integers

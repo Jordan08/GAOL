@@ -983,9 +983,9 @@ namespace gaol_core {
 #endif
   static inline interval sqrt_upward(const interval& I)
   {
-    // The part of I in [0, +oo], none for the NaN bounds of an empty I: quiet
-    // comparisons of C++, as the check before this function cleared the modes that
-    // flush the subnormals to zero. Not I & interval::positive(), whose comparisons
+    // The part of I in [0, +oo], none for the NaN bounds of an empty I: the quiet
+    // comparisons, as the check before this function cleared the modes that flush
+    // the subnormals to zero. Not I & interval::positive(), whose comparisons
     // of bounds the compiler knows nothing of (gaol_port.h): sqrt() took 21% more
     // with GCC 15 for x86-64 (GAOL v5)
     const double left = I.left(), right = I.right();
