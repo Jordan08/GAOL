@@ -454,7 +454,13 @@ comparison rather than by reading:
   random arguments do not reach: `tests/core_math.cpp` checks twenty of them
   (`pow_beyond_the_doubles()`), and fails 28 of its checks with the `pow.c` and
   `pow.h` of before. A fault put in `cr_cos_large()` makes twelve of the
-  hashes of `cos` differ;
+  hashes of `cos` differ. `cr_cos_large()` decides most of the arguments
+  beyond 2<sup>31</sup> (0.8 % of them take the accurate path), so that 13 of
+  the 17 arguments of `cos_accurate_path()` there did not any more, and are
+  replaced by 13 that do, of the same range of exponents of the table of
+  1/(2π), sign of the remainder, `i1` and way of combining: with them, the
+  17 errors of `tests/tools/cos/mutate.py` get the verdicts they had (15 are
+  found, and the swap of the halves of `U128` with the halves forced);
 - **against the native type.** `tests/u128.cpp` compares every operation of the
   two halves with the same operation on `unsigned __int128` and `__int128`, over
   8 million values and every shift count, and the whole of GAOL is built and
@@ -551,10 +557,12 @@ November 2026, GCC 15.2, Clang 18 and 21, MPFR 4.2.1).
 Upstream has moved a third time. Its master of 30 November 2026, `4531625f`,
 is the one GAOL imports on 1 December 2026. It still has the defects of patches
 2, 5, 7, 8, 9 and 10, and these six apply to it as they are (`git apply
---check` on `src/binary64`). Patch 1 does not, as said above, nor does patch 6
-for `asinpi.c`, `cbrt.c` and `rsqrt.c`, the `__CYGWIN__` branch of `70076f6a`
-being among the lines it changes: the Cygwin part is upstream's, the others are
-to be made again on the master of the day the patches are sent (issue #125).
+--check` on `src/binary64`; the table above is that of `0b2ae6d1`). Patch 1
+does not (`cos.c`, `cosh.c`, `sinh.c`, `sinpi.c` and `sincos.c`), nor does
+patch 6 for `asinpi.c`, `cbrt.c` and `rsqrt.c`, the `__CYGWIN__` branch of
+`70076f6a` being among the lines it changes: the Cygwin part is upstream's, the
+others are to be made again on the master of the day the patches are sent
+(issue #125).
 Patches 3 and 4 are upstream's. Upstream has fixed meanwhile what the import
 brings: defects of `pow` in `exact_pow()` (a base ±2<sup>E</sup> and a huge y),
 `qint_toi()` and `qint_tod()` (commits `6ab02d67`, `75519465`, `457b0640` and
