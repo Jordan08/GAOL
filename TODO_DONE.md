@@ -1,7 +1,9 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 30 novembre
-2026 (le commit `12a82ac` de `dev`, la fusion de #446, après celles de #445 et
+2026 (le commit `75f38b16` de `dev`, la fusion de #447, hors des points :
+`gaol_pown_ll()` seule pour les puissances entières, après `12a82ac`, la fusion
+de #446, après celles de #445 et
 de #444 : VF.13 et VF.14 ; avant, `4265451`, la fusion de #443, après celles de
 #441 et de #440 : VF.10 à VF.12 ; avant, `82c3434`, la fusion de #442, la
 synthèse de VE ; avant, `287dd9a`, la fusion de #439, après celle de #438 : les
@@ -81,6 +83,8 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 30 novembre 2026
 
+- **#447 est fusionnée** (hors des points) : `gaol_pown_ll()` seule pour les
+  puissances entières, `gaol_pown()` et `gaol_uipow()` fusionnées dedans (2.3).
 - **VF.13 et VF.14 sont faits** (3.73) : #444 (VF.13 : les étapes « The
   examples » d'autotools et de meson échouent si aucun exemple n'a tourné) et
   #446 (VF.14 : les puissances entières négatives du chemin AVX-512 ne lèvent
@@ -5889,6 +5893,18 @@ tournait au moment des registres.
   (`12a82ac`, tête `c622a27`), la CI de sa tête au vert (six workflows, 84
   contrôles, le job MSYS2 CLANGARM64 relancé : `pacman` disait la signature des
   dépôts MSYS2 « unknown trust », avant toute compilation).
+- #447 (hors des points ; `pow-integer-dispatch-simplify`, vers `dev`, 2 commits)
+  : `gaol_pown_ll()` seule pour les puissances entières de tout type,
+  `gaol_pown(int)` et `gaol_uipow(unsigned)` fusionnées dedans, le fast path
+  `n == 2` → `sqr()` préservé, le chemin AVX-512 ER préservé via
+  `pown_checked()` pour les `n` dans les ints ; les wrappers inline de
+  `gaol::pow` et `gaol_ieee1788::pown` convertissent en `long long` ;
+  `integer_power()` appelle directement `gaol_pown_ll()`. Banc A/B
+  (`performance-ab.sh --lines`, 9 runs, meilleur de 9) : aucune régression
+  (`pow(x, 2)` −0.2 %, `pow(x, 3)` +0.9 %, `sqr(x)` −5.3 %, lignes longues
+  ±0 à +4.5 %). Changement de comportement : `pow(empty, n)` pour `n` au-delà
+  de `INT_MAX` retourne avant le check de direction, comme pour un `long long`.
+  Fusionnée par le mainteneur le 30 novembre (`75f38b16`, tête `b2076a20`).
 
 ### 2.4 Fermées sans fusion
 
@@ -13452,6 +13468,12 @@ leurs registres n'étaient pas faits :
   fusions qui suivent.
 - Pas fait : la pull request de synthèse, avec toute la tâche VF.
 
+### 7.85 Le 30 novembre (#447 : les registres)
+
+- Directement sur `dev`, après la fusion de #447 (`75f38b16`) : `TODO.md`
+  (l'en-tête), ce fichier (l'en-tête, 1, 2.3, 7.85 et 8.1), `process.md`
+  (l'en-tête et §12) et l'issue #179 ; `TODO_AFTER.md` ne change pas.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -13820,6 +13842,8 @@ leurs registres n'étaient pas faits :
   (`todo-ci-chocolatey-retry`) et de #446 (`todo-vf14-avx512-inverse-bound`),
   sur GitHub (supprimées à la fusion le 30 novembre) et dans GAOL_V9/GAOL (`git
   branch -d`, leurs pointes étant dans `dev`).
+- [x] Celle de #447 (`pow-integer-dispatch-simplify`), supprimée à la fusion
+  le 30 novembre.
 
 ### 8.2 Les branches inachevées
 
