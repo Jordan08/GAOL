@@ -305,7 +305,13 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
    ce qui demande une réplique à écrire, puis ce qui ne demande probablement
    rien.
    - #125 CORE-MATH : envoyer la série de 8 correctifs, par e-mail à
-     core-math@inria.fr ou par merge request sur gitlab.inria.fr.
+     core-math@inria.fr ou par merge request sur gitlab.inria.fr. Au 1er
+     décembre, #450 importe la tête de `master` de l'amont, `4531625f` : avec
+     la numérotation de `3rd/README.md`, les patches 2, 5, 7, 8, 9 et 10
+     s'appliquent à elle, pas le 1 (`cos.c`, `cosh.c`, `sinh.c`, `sinpi.c` et
+     `sincos.c`) ni le 6 (`asinpi.c`, `cbrt.c` et `rsqrt.c`, où l'amont a
+     ajouté sa branche `__CYGWIN__`) : à refaire sur la tête du jour de
+     l'envoi, avec les états des autres projets.
    - #126 GCC : deux commentaires sur les bogues 91861 et 118541 de Bugzilla,
      un troisième, facultatif, sur le 52258 ; le texte du rapport pour GCC 12.2
      sur aarch64 est dans #374.

@@ -1,7 +1,9 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `75f38b16` de `dev` (la fusion de
-#447 le 30 novembre, hors des points : `gaol_pown_ll()` seule pour les puissances
+Ce qui reste à faire sur GAOL v5 au commit `7dc5789f` de `dev` (la fusion de
+#450 le 1er décembre à 11 h 42 UTC, hors des points : CORE-MATH importé à
+l'amont `4531625f`), et avant au commit `75f38b16` (la fusion de #447 le 30
+novembre, hors des points : `gaol_pown_ll()` seule pour les puissances
 entières), et avant au commit `12a82ac` (la fusion de #446
 le 30 novembre à 8 h 46 UTC, VF.14, après celles de #445 à 8 h 45, `f803ffe`,
 hors des points, et de #444 à 8 h 32, `6aae4bc`, VF.13), et avant au commit
@@ -141,7 +143,8 @@ tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #290 et #289), il reste les tâches VF et VH à VM (« Les tâches restantes »,
 plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX, PY, PZ et VA à
 VE sont faites, PK et PM sont closes sans code, VG est close : voir
-`TODO_DONE.md`). Au 1er décembre, #448 et #449 (VK) sont ouvertes ; chaque
+`TODO_DONE.md`). Au 1er décembre, #448 et #449 (VK) sont ouvertes, et #450
+(hors des points : CORE-MATH importé) est fusionnée ; chaque
 session fait les registres de ses pull requests (*décidé le 26 novembre*,
 `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
@@ -402,10 +405,12 @@ lui. La synthèse de VA, de VB et de VC est faite par #422
 3.71) ; celle de VF.10 à VF.14 se fera avec toute la tâche VF (*décidé le 29
 novembre*, 3.72) : les lignes du `ChangeLog` de #440 et de #443 à #446, rien
 dans `doc/differences.md`, et le PDF du manuel (les chapitres 2 et 14, changés
-par #440, #441 et #443). La version qui portera VA.2, un changement du texte
-écrit (5.0.x ou 5.1.0), se décide à la version (*décidé le 26 novembre*, 3.65),
-et l'intitulé « After GAOL 5.0.2 » de l'entrée du `ChangeLog` est à remplacer à
-ce moment-là.
+par #440, #441 et #443). Celle de #450, hors des points, est à faire de même
+(3.74) : les puces de sa description pour le `ChangeLog` et, si
+`doc/differences.md` décrit ce `pow`, pour ce fichier. La version qui portera
+VA.2, un changement du texte écrit (5.0.x ou 5.1.0), se décide à la version
+(*décidé le 26 novembre*, 3.65), et l'intitulé « After GAOL 5.0.2 » de l'entrée
+du `ChangeLog` est à remplacer à ce moment-là.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |

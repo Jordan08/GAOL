@@ -1,9 +1,10 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 30 novembre
-2026 (le commit `75f38b16` de `dev`, la fusion de #447, hors des points :
-`gaol_pown_ll()` seule pour les puissances entières, après `12a82ac`, la fusion
-de #446, après celles de #445 et
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 1er décembre
+2026 (le commit `7dc5789f` de `dev`, la fusion de #450, hors des points :
+CORE-MATH importé à l'amont `4531625f`, après `75f38b16`, la fusion de #447,
+hors des points : `gaol_pown_ll()` seule pour les puissances entières ; avant,
+`12a82ac`, la fusion de #446, après celles de #445 et
 de #444 : VF.13 et VF.14 ; avant, `4265451`, la fusion de #443, après celles de
 #441 et de #440 : VF.10 à VF.12 ; avant, `82c3434`, la fusion de #442, la
 synthèse de VE ; avant, `287dd9a`, la fusion de #439, après celle de #438 : les
@@ -76,13 +77,17 @@ est supprimé. Le reste du travail est dans deux autres registres :
   `todo-notes/2026-09-30/`) ; la procédure suivie pour chaque point est dans
   `process.md`.
 
-Sommaire : 1. L'état au 29 novembre ; 2. Les pull requests ; 3. Les décisions,
+Sommaire : 1. L'état au 1er décembre ; 2. Les pull requests ; 3. Les décisions,
 par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 30 novembre 2026
+## 1. L'état au 1er décembre 2026
 
+- **#450 est fusionnée** (hors des points) : le CORE-MATH vendu passe à l'amont
+  `4531625f`, avec ses corrections de `pow` (les exposants énormes d'une
+  puissance de deux, juste au-dessus de 2^-1075), de `tan` et de `cos` (2.3 et
+  3.74).
 - **#447 est fusionnée** (hors des points) : `gaol_pown_ll()` seule pour les
   puissances entières, `gaol_pown()` et `gaol_uipow()` fusionnées dedans (2.3).
 - **VF.13 et VF.14 sont faits** (3.73) : #444 (VF.13 : les étapes « The
@@ -181,7 +186,10 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `c38417e`, y entre, 2 338 commits et 980 fichiers ; l'arbre de `master` est
   celui de `dev`).
 - **`dev`**, la base du développement depuis le 13 novembre (3.38), est au
-  commit `12a82ac` (la fusion de #446 le 30 novembre à 8 h 46 UTC, VF.14), après
+  commit `7dc5789f` (la fusion de #450 le 1er décembre à 11 h 42 UTC, hors des
+  points ; 3.74), après `75f38b16` (la fusion de #447 le 30 novembre, hors des
+  points) et les registres `9711dc7` et `25d967b`, `12a82ac` (la fusion de #446
+  le 30 novembre à 8 h 46 UTC, VF.14), après
   celles de #445 à 8 h 45 (`f803ffe`, hors des points) et de #444 à 8 h 32
   (`6aae4bc`, VF.13 ; 3.73), les registres `369bd88`, `a424b0c`, `a2ae663` et
   `9863034`, `4265451` (la fusion de #443 le 29 novembre à 22 h 12 UTC, VF.11),
@@ -322,8 +330,10 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   novembre à 9 h 42 UTC) n'a bougé qu'à la version, le 17 novembre à 22 h 20
   UTC, par #390 (point Y : `dev` → `master`, *décidé le 12 novembre* pour
   `configure-clean`, le 17 pour `dev` : 3.50 ; `MATH-CORE` est supprimée :
-  3.32). Au 30 novembre, #444 à #446 (VF.13, VF.14 et, hors des points, #445 ;
-  2.3 et 3.73) sont fusionnées : aucune n'est ouverte.
+  3.32). Au 1er décembre, #450 (hors des points ; 2.3 et 3.74) est fusionnée, et
+  #448 et #449 (VK) sont ouvertes. Au 30 novembre, #444 à #446 (VF.13, VF.14 et,
+  hors des points, #445 ; 2.3 et 3.73) et #447 étaient fusionnées, aucune
+  n'étant ouverte.
   Au 29, #423 à #430 (VD, 2.3 et 3.70), #434 (hors des points),
   #437 (la synthèse de VD), #431 à #433 (VE, 2.3 et 3.71), #435, #436, #438 et
   #439 (les suites de VE), #442 (la synthèse de VE) et #440, #441 et #443
@@ -5906,6 +5916,53 @@ tournait au moment des registres.
   de `INT_MAX` retourne avant le check de direction, comme pour un `long long`.
   Fusionnée par le mainteneur le 30 novembre (`75f38b16`, tête `b2076a20`).
 
+- #450 (hors des points ; `ccr-4b804c08-dwd7tn`, vers `dev`, 6 commits, 3.74) :
+  le CORE-MATH vendu passe de `0b2ae6d1` (27 octobre) à `4531625f`, la tête de
+  `master` de l'amont au 30 novembre (97 commits plus loin), par la copie
+  complète de l'amont et la fusion à trois voies des changements `/* GAOL */` :
+  21 fichiers en portent, 13 ont aussi été changés par l'amont, 7 se fusionnent
+  sans conflit (`pow.c`, `tan.c`, `log1p.c`, `cosh.c`, `sinh.c`, `tanh.c`,
+  `sinpi.c`) et 6 sont résolus à la main : `cbrt.c`, `rsqrt.c` et `asinpi.c` (la
+  branche `__CYGWIN__` de l'amont tombe dans le bloc que le patch 6 de GAOL a
+  remplacé : les lignes de GAOL restent), `atan2/tint.h`, `sin.c` et `cos.c`,
+  dont la nouvelle `reduce_large()` est portée sur `gaol_u128_*()` avec les
+  lignes de celle de `sin.c`, et la comparaison corrigée par l'amont (`c1u <=
+  s1u`) écrite `!gaol_u128_gt(c1u, s1u)`. Ce que l'amont corrige et que GAOL
+  reprend : `exact_pow()` de `pow` convertissait `E·y` en `int64_t` au-delà de
+  2^63 (le `pow` vendu rendait 1 pour 2^265 à la puissance
+  `0x1.5b5e5d4dad97fp+1015`, dans les quatre sens, et `gaol::pow([2^265],
+  [0x1.5b5e5d4dad97fp+1015])` valait `[0x1.fffffffffffffp-1, 1]`, un encadrement
+  faux ; c'est maintenant `[DBL_MAX, +oo]`) ; `qint_toi()` et `qint_tod()` (un
+  décalage négatif, un décalage de 64, une puissance juste au-dessus de 2^-1075
+  arrondie à 0 au plus près) ; `set_dd()` de `tan.c` ; `cos.c` (`c1u <= s1u` et
+  un chemin rapide à part pour |x| ≥ 2^31, `cr_cos_large()`). Sur les 137
+  entrées que l'amont a ajoutées à `pow.wc` pour ces défauts, le `pow` de `dev`
+  se trompait sur 136 (295 résultats faux sur 548), celui de l'import sur aucune
+  (mpmath, 3 000 bits). Test : `pow_beyond_the_doubles()` de
+  `tests/core_math.cpp` (vingt puissances dans les quatre sens, trois
+  encadrements ; 28 vérifications échouent avec les `pow.c` et `pow.h` de `dev`)
+  et `tests/tools/pow/beyond_values.py`, qui recalcule la table (20 lignes, 0
+  écart). Comparaison avec l'arbre de `dev` : 19 fonctions, les mêmes bits dans
+  les quatre sens sur 32 millions d'arguments ou de couples chacune, avec le
+  type natif et avec les moitiés forcées. Le relecteur (un sous-agent) a refait
+  l'import, la fusion et la table : aucun défaut dans l'import, trois corrigés
+  ensuite : `check_internal`, un motif de plus du `.gitignore` de CORE-MATH,
+  dans `CPACK_SOURCE_IGNORE_FILES` (l'archive de CMake avait un fichier de plus
+  que `git archive` : l'étape de `buildsystems-dist` aurait échoué) ; 13 des 17
+  arguments de `cos_accurate_path()` au-delà de 2^31 qui ne prenaient plus le
+  chemin précis depuis `cr_cos_large()` (0,8 % des arguments le prennent
+  maintenant), remplacés par 13 de mêmes caractéristiques, la mutation donnant
+  ses verdicts d'avant (15 erreurs sur 17) ; le mutant M04 de
+  `tests/tools/cos/mutate.py`. `3rd/Makefile.am` et `Makefile.in` (les deux
+  fichiers nouveaux de l'amont), `tests/Makefile.am` et `Makefile.in`,
+  `doc/tests.md`, `doc/tools.md`, `3rd/README.md`. Laissé : les patches 1 et 6
+  de la série #125 ne s'appliquent plus à la nouvelle tête (`TODO_AFTER.md` 2.6)
+  ; le `is_exact()` de `pow` (patch 9) n'est pas corrigé par l'amont, et
+  `pow_rounded_up()` garde son cas des |y| ≥ 2^1013. Fusionnée par le mainteneur
+  le 1er décembre à 11 h 42 UTC (`7dc5789f`, tête `9f5cd79`), la CI de sa tête
+  au vert (huit workflows, 90 contrôles : 88 réussis et 2 sautés, l'étiquette et
+  la Release, sans relance).
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -10391,6 +10448,57 @@ pas relues.
 - **La synthèse** : avec toute la tâche VF (3.72) ; elle prend les lignes du
   `ChangeLog` de #444 à #446, rien dans `doc/differences.md` ni dans le manuel.
 
+### 3.74 Le 1er décembre : CORE-MATH importé à l'amont (#450)
+
+Le mainteneur demande de regarder si l'amont de CORE-MATH a corrigé ce que GAOL
+en utilise, et de faire une pull request vers `dev` pour les intégrer : « Va
+voir s'il y a eu des corrections sur le dépôt de CORE-MATH dans la partie que
+l'on utilise dans GAOL. S'il y en a, fait une PR pour les intégrer à la branche
+dev. Pose moi des questions si tu as des doutes ou que tu préfères que je
+choisisse ». Une seule pull request, faite dans `/home/user/GAOL` (la session
+est dans le nuage, hors de GAOL_V8 et de GAOL_V9) ; un relecteur indépendant (un
+sous-agent sans le contexte de la session) a relu la branche, et ses corrections
+ont été faites avant la fusion.
+
+- **Décidé** (ses réponses aux deux questions de la session, le 1er décembre) :
+  - le commit de l'amont : « Tête de master », `c8f7570f` au moment de la
+    question ; `master` a avancé de deux commits pendant le travail, dont un
+    correctif de `pow` de plus, et la session a importé la nouvelle tête,
+    `4531625f`, en le disant dans la pull request, que le mainteneur a fusionnée
+    ainsi ;
+  - la méthode : « Copie complète de l'amont » (la procédure « To update
+    CORE-MATH » de `3rd/README.md`), plutôt qu'un choix des commits de
+    correction, qui aurait laissé un arbre égal à aucun commit de l'amont.
+- **Fait** : #450, fusionnée le 1er décembre (2.3).
+- **Non vu** : la vitesse. `performance.yml` a tourné sur la pull request (il ne
+  fait échouer aucun job pour un temps) et son tableau n'a pas été relu ; la
+  session n'a rien mesuré, ni `cos` au-delà de 2^31, qui a un chemin rapide à
+  part, ni `pow`. Les temps de PJ.2 ne sont pas remesurés (*décidé le 17
+  novembre*).
+- **À décider** : rien de nouveau. Les patches 1 et 6 de la série #125 sont à
+  refaire sur la tête de l'amont du jour de l'envoi (`TODO_AFTER.md` 2.6). Les
+  commits de la session ont pour auteur `Jordan08` (`process.md` §3.1) et ne
+  sont pas signés : GitHub les affiche « Unverified » ; un hook de
+  l'environnement demandait l'identité de la session, que la session n'a pas
+  prise.
+- **La synthèse** : avec toute la tâche VF (3.72) ; elle prend les puces de la
+  description de #450 : CORE-MATH vendu mis à jour, le `pow` d'une puissance de
+  deux à exposant énorme et celui de juste au-dessus de 2^-1075 corrigés, le
+  chemin rapide de `cos` pour |x| ≥ 2^31 (`ChangeLog`, et
+  `doc/differences.md` si elle décrit ce `pow`).
+- **À retenir pour le prochain import de CORE-MATH** : l'amont se lit par un
+  clone partiel (`git clone --filter=blob:none --no-checkout`) et un
+  `git sparse-checkout` sans cône (`/*`, `!/src/`, `/src/binary64/`, `!*.wc`) ;
+  `git ls-tree -l`, `git cat-file -s` et `git archive` de tout l'arbre
+  téléchargent les `.wc` (plus de 500 Mo) et sont à éviter ;
+  gitlab.inria.fr affiche parfois une page de maintenance (attendre). Un motif
+  de plus dans le `.gitignore` de CORE-MATH va dans `CPACK_SOURCE_IGNORE_FILES`
+  de `CMakeLists.txt`, un fichier de plus dans `EXTRA_DIST` de
+  `3rd/Makefile.am` et dans son `Makefile.in` (`process.md` §6.3). Si `cos.c`
+  ou `sin.c` changent, compter avec une copie instrumentée les arguments de
+  `cos_accurate_path()` qui prennent encore le chemin précis
+  (`tests/tools/cos/README.md`), et lancer `mutate.py`.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -13474,6 +13582,16 @@ leurs registres n'étaient pas faits :
   (l'en-tête), ce fichier (l'en-tête, 1, 2.3, 7.85 et 8.1), `process.md`
   (l'en-tête et §12) et l'issue #179 ; `TODO_AFTER.md` ne change pas.
 
+### 7.86 Le 1er décembre (#450 : les registres)
+
+- Directement sur `dev`, après la fusion de #450 (`7dc5789f`), depuis le clone
+  de la session : `TODO.md` (l'en-tête et la synthèse), `TODO_AFTER.md` (2.6,
+  #125), ce fichier (l'en-tête, 1, 2.3, 3.74, 7.86 et 8.1), `process.md`
+  (l'en-tête et §12) et les issues #179 et #178.
+- La CI du commit de fusion de #450 tournait au moment des registres ; ce commit
+  ne change que des notes, en `paths-ignore` des workflows : il ne l'annule pas.
+- Pas fait : la pull request de synthèse, avec toute la tâche VF.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -13844,6 +13962,8 @@ leurs registres n'étaient pas faits :
   branch -d`, leurs pointes étant dans `dev`).
 - [x] Celle de #447 (`pow-integer-dispatch-simplify`), supprimée à la fusion
   le 30 novembre.
+- [x] Celle de #450 (`ccr-4b804c08-dwd7tn`), supprimée à la fusion le 1er
+  décembre ; la branche locale de la session reste, sa pointe étant dans `dev`.
 
 ### 8.2 Les branches inachevées
 
