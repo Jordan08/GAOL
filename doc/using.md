@@ -419,8 +419,11 @@ base included, and the pow of IEEE 1788-2015 for any other exponent, and is the
 hull of the two over a box (see
 [the powers in the two namespaces](#the-powers-in-the-two-namespaces)). In
 `gaol_core`, the functions computing it are named apart from `pow`:
-`gaol_pown()`, `gaol_uipow()`, `gaol_pown_ll()`, `gaol_pow_real()` and
-`gaol_pow_hybrid()`, which are not in `gaol`.
+`gaol_pown_ll()` for every integer exponent, `gaol_pow_real()` and
+`gaol_pow_hybrid()`, which are not in `gaol`. The headers of GAOL 5.0.0 to 5.0.2
+declared `gaol_pown()` and `gaol_uipow()` too, for the `int` and the `unsigned`
+exponents: the shared library keeps them for the programs compiled with those
+headers (GAOL v5).
 
 ## The powers in the two namespaces
 

@@ -14,7 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 30 novembre 2026, au commit `12a82ac` de `dev` (la fusion
+Dernière mise à jour : 30 novembre 2026, au commit `75f38b16` de `dev` (la fusion
+de #447, hors des points : `gaol_pown_ll()` seule pour les puissances entières),
+après `12a82ac` (la fusion
 de #446, après celles de #445 et de #444 : VF.13 et VF.14), après `4265451` (la
 fusion de #443, après celles de #441 et de #440 : VF.10 à VF.12), `82c3434` (la
 fusion de #442, la synthèse de VE), `287dd9a` (la fusion de #439, après celle de
@@ -1236,7 +1238,9 @@ git ls-remote --heads origin
   novembre, #444, #445 (hors des points) et #446 (VF.13 et VF.14 ; 2.3, 3.73 et
   7.84) de 8 h 32 à 8 h 46 UTC (`12a82ac`) ; l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : au 30 novembre, aucune pull request n'est ouverte. #444 à #446
+- **En cours** : au 30 novembre, aucune pull request n'est ouverte. #447 (hors des
+  points : `gaol_pown_ll()` seule pour les puissances entières) est fusionnée
+  (`75f38b16`), les registres faits (`TODO_DONE.md` 2.3). #444 à #446
   (VF.13, VF.14 et les essais de Chocolatey) sont fusionnées, les registres
   faits (`TODO_DONE.md` 3.73), comme #440, #441 et #443 (VF.10, VF.12 et VF.11 ;
   3.72), leur synthèse à faire avec toute la tâche VF (*décidé le 29 novembre*).

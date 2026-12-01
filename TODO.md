@@ -1,6 +1,8 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `12a82ac` de `dev` (la fusion de #446
+Ce qui reste à faire sur GAOL v5 au commit `75f38b16` de `dev` (la fusion de
+#447 le 30 novembre, hors des points : `gaol_pown_ll()` seule pour les puissances
+entières), et avant au commit `12a82ac` (la fusion de #446
 le 30 novembre à 8 h 46 UTC, VF.14, après celles de #445 à 8 h 45, `f803ffe`,
 hors des points, et de #444 à 8 h 32, `6aae4bc`, VF.13), et avant au commit
 `4265451` (la fusion de #443 le 29 novembre à 22 h 12 UTC, VF.11, après celles

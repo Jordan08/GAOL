@@ -96,7 +96,7 @@ INTERNAL = 'gaol/core/gaol_interval_internal.h'
 # each bound (std-degenerate-*), a base from 0 with exponents above 0 has a
 # branch again (std-zero-base-*), and an exponent [+oo] or [-oo], which only
 # an SSE2 register holds, gives the empty set (std-infinite-exponent-*); x^2 is
-# sqr(), which gaol_pown() and pown_upward() take before pown_products(), and
+# sqr(), which gaol_pown_ll() and pown_upward() take before pown_products(), and
 # the mutant pown-square-bound, which gave K back to m = 2 in pown_bound(), went
 # with that branch of pown_bound(), no n reaching it any longer. The texts of
 # std-empty-y-unchecked and std-infinite-exponent-unchecked follow
@@ -314,7 +314,7 @@ MUTANTS = [
          edits=[('const bool odd_d = std::fabs(d) < 9007199254740992.0 && std::fmod(d, 2.0) != 0.0;',
                  'const bool odd_d = false;')]),
     dict(name='pown-unsigned-beyond-ints-as-int', file=POW,
-         edits=[('(e <= static_cast<unsigned int>(INT_MAX))', '(true)')]),
+         edits=[('if (n >= INT_MIN && n <= INT_MAX) {', 'if (n >= INT_MIN && n <= UINT_MAX) {')]),
     dict(name='pown-beyond-64-bits-parity',
          file='gaol/core/gaol_interval_core.h',
          edits=[('(n % 2 != 0) ? 9223372036854775807LL : 9223372036854775806LL',

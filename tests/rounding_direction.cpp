@@ -5598,8 +5598,8 @@ int main()
     The powers of an int other than 2 check it first (below). With
     GAOL_PRESERVE_ROUNDING, every operation gives the direction back, and this
     passes whether they check it first or not. pow(x, 2LL), pow(x, 2u) and
-    pown(x, 2LL) go to sqr() through gaol_pown(), and only
-    pow(x, 5000000000LL) to gaol_pown_ll().
+    pown(x, 2LL) go to sqr() through gaol_pown_ll(), and only
+    pow(x, 5000000000LL) beyond the ints.
   */
   {
     struct EmptyForm
@@ -5613,6 +5613,7 @@ int main()
       { "pow(empty, 2u)", [] { return pow(E(), 2u); } },
       { "pow(empty, 2LL)", [] { return pow(E(), 2LL); } },
       { "pow(empty, 5000000000LL)", [] { return pow(E(), 5000000000LL); } },
+      { "pow(empty, 3000000001u)", [] { return pow(E(), 3000000001u); } },
       { "pow(empty, 2.0)", [] { return pow(E(), 2.0); } },
       { "pow(empty, 2.5)", [] { return pow(E(), 2.5); } },
       { "pow(empty, [2])", [] { return pow(E(), interval(2.0)); } },
@@ -5659,7 +5660,6 @@ int main()
       { "pow(empty, 3u)", [] { return pow(E(), 3u); } },
       { "pow(empty, 3LL)", [] { return pow(E(), 3LL); } },
       { "pow(empty, -3LL)", [] { return pow(E(), -3LL); } },
-      { "pow(empty, 3000000001u)", [] { return pow(E(), 3000000001u); } },
       { "gaol_ieee1788::pown(empty, 3)", [] { return gaol_ieee1788::pown(E(), 3); } },
     };
     for (const Direction& d : directions) {

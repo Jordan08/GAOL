@@ -55,9 +55,8 @@
     and gaol_set_rounding_x86(), which GAOL v5 declared in gaol in its 4.3
     releases and GAOL 4 did not,
     get_flush_modes()...), the functions computing GAOL's powers, which gaol
-    names pow (gaol_pown(), gaol_uipow(), gaol_pown_ll(), gaol_pow_real() and
-    gaol_pow_hybrid()), and the other
-    internals, those GAOL 4 declared in gaol too (gaol_signbit(), uintdouble,
+    names pow (gaol_pown_ll(), gaol_pow_real() and gaol_pow_hybrid()), and the
+    other internals, those GAOL 4 declared in gaol too (gaol_signbit(), uintdouble,
     ullidouble, Interval_struct, modulo_k_pi(),
     round_downward_sse(), round_to_nearest_sse() and round_upward_sse(), which
     its manual did not document) and rnd_reread(), gaol_sign_of(),
@@ -207,12 +206,12 @@ namespace gaol {
   using gaol_core::trunc;
   using gaol_core::exact_string;
 
-  //! pow(I, e), pow(I, J), pow(I, p): GAOL's power, gaol_pown(I, e), gaol_pow_hybrid(I, J), gaol_pow_real(I, p)
-  GAOL_NODISCARD inline interval pow(const interval& I, int e) { return gaol_core::gaol_pown(I, e); }
+  //! pow(I, e), pow(I, J), pow(I, p): GAOL's power, gaol_pown_ll(I, e), gaol_pow_hybrid(I, J), gaol_pow_real(I, p)
+  GAOL_NODISCARD inline interval pow(const interval& I, int e) { return gaol_core::gaol_pown_ll(I, e); }
   GAOL_NODISCARD inline interval pow(const interval& I, const interval& J) { return gaol_core::gaol_pow_hybrid(I, J); }
   GAOL_NODISCARD inline interval pow(const interval& I, double p) { return gaol_core::gaol_pow_real(I, p); }
-  //! pow(I, e): gaol_uipow(I, e), I^e for an unsigned e
-  GAOL_NODISCARD inline interval pow(const interval& I, unsigned int e) { return gaol_core::gaol_uipow(I, e); }
+  //! pow(I, e): I^e for an unsigned e
+  GAOL_NODISCARD inline interval pow(const interval& I, unsigned int e) { return gaol_core::gaol_pown_ll(I, e); }
   //! pow(I, n) for an integer n of another type, long, long long, short... (GAOL v5): see gaol_detail::integer_power()
   template <class T, gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline interval pow(const interval& I, T n) { return gaol_detail::integer_power(I, n); }
