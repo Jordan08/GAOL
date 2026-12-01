@@ -1975,7 +1975,11 @@ bounds.
   `exp(1e400)`), as for any other interval. Nor does the reading of a number
   below the least normal double (`1e-310`, `1e-400`, `0x1p-1075`) raise the
   underflow exception, which `strtod()` raises when it rounds such a number to
-  a subnormal or to 0.
+  a subnormal or to 0. A program for 32-bit x86 that enabled that exception may
+  still die where a function that is not inlined, `x.left()` without
+  optimization (`-O0`, or `-fno-inline`), returns a subnormal: it is in a
+  register of the x87 unit, whose store signals every subnormal, in any program
+  (GAOL v5).
 - Almost every operation raises the inexact exception: most bounds are rounded
   results, and where GAOL checks the rounding direction with an addition,
   1 + 2^-60 or 1 + (2^-1060 + 0), whose result is inexact (see

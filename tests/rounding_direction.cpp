@@ -5193,7 +5193,19 @@ int main()
             [&] { return std::string(outcome_text(oc)); });
     }
   }
-  if (run_with_exceptions_enabled(FE_UNDERFLOW, underflow_operation) != trapped) {
+  // A function for 32-bit x86 returns its double in a register of the x87 unit,
+  // whose store signals every subnormal, exact or not, when the underflow
+  // exception is enabled: without inlining (-O0, -fno-inline), the small functions
+  // that give a bound, left() and the others, are calls, in the test and in the library
+#  if defined(__i386__) && defined(__NO_INLINE__)
+  const bool returned_doubles_trap = true;
+#  else
+  const bool returned_doubles_trap = false;
+#  endif
+  if (returned_doubles_trap) {
+    std::printf("Without inlining on 32-bit x86, a function returning a subnormal underflows: the readings with the "
+                "underflow exception enabled are not checked\n");
+  } else if (run_with_exceptions_enabled(FE_UNDERFLOW, underflow_operation) != trapped) {
     std::printf("The processor does not trap an underflow here: the readings with the underflow exception "
                 "enabled are not checked\n");
   } else {

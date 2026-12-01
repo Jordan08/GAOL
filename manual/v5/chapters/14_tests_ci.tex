@@ -845,7 +845,9 @@ base 2 from $1024-2^{-13}$ in steps of $2^{-24}$.\newinvfive{} The reading
 of a number above the largest double (\code{1e400}, \code{0x1p1024}) has to
 be $\itv{\mathit{DBL\_MAX}}{+\infty}$ and raise no overflow flag, which
 \code{strtod()} raised, and a number below the least normal double no
-underflow flag.\newinvfive{} CORE-MATH, called without GAOL in each of the
+underflow flag, nor die with the exception enabled, which is not tried on 32-bit
+x86 without inlining, where a function returning a subnormal underflows in the
+x87 unit.\newinvfive{} CORE-MATH, called without GAOL in each of the
 six directions of x86, has to round in the direction of MXCSR; on a 32-bit
 x86 processor its \code{fegetround()} was the C library's, reading the x87
 unit (glibc) or giving $-1$ (Visual C++) when the two differ. \code{erf}
