@@ -96,7 +96,7 @@ namespace neon_detail {
   */
   GAOL_INLINE bool valid_bounds(double l, double r)
   {
-    if (gaol_detail::quiet_less(l, r)) {
+    if (gaol_detail::opaque_less(l, r)) {
       return true;
     }
     if (!gaol_detail::opaque_equal(l, r)) {

@@ -271,8 +271,8 @@ namespace gaol_detail {
     x.is_empty() ? a : b, cmplepd where it compares the two bounds at once or
     vectorizes a loop, fcmge on 64-bit ARM, fle.d on RISC-V. An empty operand,
     whose bounds are NaN, then raised the invalid-operation exception: with that
-    and with bound_bits() below, 190 to 204 checks of
-    tests/rounding_direction.cpp failed on x86-64 with Clang 21 (at -O1 to -O3,
+    and with bound_bits() below, 190 to 204 checks of the
+    tests/rounding_direction.cpp of then failed on x86-64 with Clang 21 (at -O1 to -O3,
     with and without AVX), 14 and 39 with Clang 18, and 270 on 64-bit ARM with
     Clang 21. With GCC, -frounding-math changes none of these comparisons: it is
     -ftrapping-math, the default, that keeps them quiet.
@@ -308,9 +308,10 @@ namespace gaol_detail {
     of <cmath>: with -frounding-math, Clang 14 does not fold NaN <= NaN, and computes
     it when the program runs, where it raised the invalid-operation exception in
     interval::emptyset().is_empty() (tests/rounding_direction.cpp). What the program
-    compares itself is not GAOL's: under denormals-are-zero, a program that tests
-    a < C before it builds interval(a, C) may see its own a replaced by C, with GCC,
-    is_empty() telling it the other half (a <= C).
+    compares itself is not GAOL's, and denormals-are-zero may make it false: a
+    comparison of GAOL that told the compiler the other half of one, the a <= C of
+    is_empty() after a test of the program a < C, had the bound, or the a of the
+    program, read as C with GCC 15 (GAOL v5).
   */
 
   /*!

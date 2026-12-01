@@ -1171,9 +1171,10 @@ that the processor finds equal to it: the hull of $[200\cdot2^{-1074}]$ and of t
 constants $\itv{50\cdot2^{-1074}}{100\cdot2^{-1074}}$ was the first one under
 denormals-are-zero with GCC 11 to 16, with Clang 17 and 18 without
 \option{-frounding-math}, and with Visual C++ for 64-bit ARM.\newinvfive{} The
-comparisons of doubles of the program itself stay those of its compiler: after a
-test of its own \code{a < C}, GCC may read the constant in the place of its
-subnormal \code{a}.
+comparisons of doubles of the program itself stay those of its compiler, which
+those of GAOL tell nothing: after a test of the program \code{a < C}, the lower
+bound of \code{interval(a, C)} was read as \code{C} with GCC~15, for a subnormal
+\code{a} below \code{C}, \code{is\_empty()} telling it \code{a <= C}.\newinvfive
 
 \medskip
 \code{midpoint()}, \code{split()} and \code{chi()}, which compute, and the
