@@ -729,6 +729,18 @@ instead of the standard header.
 \end{itemize}
 
 \noindent
+A program compiled with the headers of GAOL 5.0.0 to 5.0.2 is to be compiled
+again with those of this library, shared or static: the inline integer powers
+of those headers, \code{pow(x, n)} and \code{pown(x, n)} of an \code{int} or
+an \code{unsigned} n, call \code{gaol\_core::gaol\_pown()} and
+\code{gaol\_core::gaol\_uipow()}, which the library no longer has, although
+the soname of the shared library is the same (\file{libgaol.so.5}). On Windows
+the linker may refuse the older objects that hold a copy of a function that was
+inline, \code{width()}, \code{mid\_rad()}, \code{floor()}\dots, and is in
+the library now: the two definitions are not merged as those of ELF are. With
+MinGW-w64, \emph{multiple definition} is the message of the GNU linker, and
+\emph{duplicate symbol} that of LLD.\newinvfive
+
 From \file{VERSION.txt} come the macros \code{GAOL\_MAJOR\_VERSION},
 \code{GAOL\_MINOR\_VERSION}, \code{GAOL\_MICRO\_VERSION} and
 \code{GAOL\_VERSION} of \file{gaol/gaol\_configuration.h}

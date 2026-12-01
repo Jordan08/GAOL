@@ -64,6 +64,18 @@ header.
   runs no autoheader over `gaol/gaol_configuration.h.in`, which is written by
   hand.
 
+A program compiled with the headers of GAOL 5.0.0 to 5.0.2 is to be compiled
+again with those of this library, shared or static: the inline integer powers
+of those headers, `pow(x, n)` and `pown(x, n)` of an `int` or an `unsigned` n,
+call `gaol_core::gaol_pown()` and `gaol_core::gaol_uipow()`, which the library
+no longer has, although the soname of the shared library is the same
+(`libgaol.so.5`). On Windows the linker may refuse the older objects that hold a
+copy of a function that was inline, `width()`, `mid_rad()`, `floor()`..., and
+is in the library now: the two definitions are not merged as those of ELF are.
+With MinGW-w64, `multiple definition of
+gaol_core::interval::mid_rad(double&, double&) const` is the message of the GNU
+linker, and `duplicate symbol` that of LLD (GAOL v5).
+
 From `VERSION.txt` come the macros `GAOL_MAJOR_VERSION`, `GAOL_MINOR_VERSION`,
 `GAOL_MICRO_VERSION` and `GAOL_VERSION` of `gaol/gaol_configuration.h`
 (`gaol_core::version_major`... of `gaol/gaol_version.h`), the shared library
