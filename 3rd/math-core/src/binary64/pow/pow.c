@@ -1138,11 +1138,10 @@ static void exp_2 (dint64_t *r, dint64_t *x) {
   r->ex = r->ex + M; /* exact */
 }
 
-/* put in r an approximation of exp(x), for |x| < 744.45,
+/* put in r an approximation of exp(x), for |x| < 1024,
    with relative error < 2^-241.10 */
 static void exp_3 (qint64_t *r, qint64_t *x) {
   qint64_t K, y;
-
 
   /* the following multiplication does not need to be fully accurate,
      since it is only used to round x*2^12/log(2) to the nearest integer k */
@@ -1260,7 +1259,7 @@ exact_pow (double *r, double x, double y, const dint64_t *z,
 {
   int64_t _s = z->sgn ? -1 : 1;
 
-  // Check if x = 2^E
+  // Check if |x| = 2^E
   uint64_t m;
   int64_t E;
   extract (&E, &m, x); /* x = 2^E*m with m odd */
@@ -1271,8 +1270,19 @@ exact_pow (double *r, double x, double y, const dint64_t *z,
 
     if (is_int (G)) {
       *r = z->sgn ? -1.0 : 1.0;
-      int64_t g = (int64_t) G;
-      pow2(r, g);
+      int64_t g;
+      if (G <= -1075) { // underflow
+        *r = _s * 0x1p-1074 * 0.5;
+        g = -1075;
+      }
+      else if (1024 <= G) { // overflow
+        *r = _s * (0x1p1023 + 0x1p1023);
+        g = 1024;
+      }
+      else {
+        g = (int64_t) G;
+        pow2(r, g);
+      }
 #ifdef CORE_MATH_SUPPORT_ERRNO
       if (g >= 1024 || g <= -1075)
         errno = ERANGE;
@@ -1728,7 +1738,7 @@ double cr_pow (double x, double y) {
       return NAN;
     }
 
-    double cs[] = {1.0, -1.0};
+    static const double cs[] = {1.0, -1.0};
 
     // set sign to 1 for y even, to -1 for y odd
     int y_parity = __builtin_fabs (y) >= 0x1p53 ? 0 : ((int64_t) y & 0x1);
@@ -1949,6 +1959,16 @@ double cr_pow (double x, double y) {
      bounded by (1+e1)*(1+e2)-1 with e1=2^-250.74 and e2=2*2^-255,
      which gives a relative error less than 2^-250.59:
      qR = y*log|x| * (1+eps1) with |eps1| < 2^-250.59 */
+
+  // If |qR| >= 1024 we have underflow/overflow
+  if (qR.ex >= 10) {
+#ifdef CORE_MATH_SUPPORT_ERRNO
+    errno = ERANGE; // underflow/overflow
+#endif
+    /* to avoid clang bug 157395, we use if (a) return b; else return c;
+       instead of return (a) ? b : c, where both b and c are evaluated */
+    if (qR.sgn == 0) return 0x1p1023 + 0x1p1023; else return 0x1p-1074 * 0.5;
+  }
 
   qint64_t qZ;
   exp_3 (&qZ, &qR); /* relative error < 2^-241.10:

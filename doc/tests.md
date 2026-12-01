@@ -1121,7 +1121,15 @@ which `numbers` checks there too.
   the pairs is 8 to the double nearest 1/3, whose product 3y rounds to 1 without
   being 1. With flush-to-zero set (x86), the lower bound of
   `pow([0.5], [2^-1074])` has to stay below 1, the product 1024y
-  being flushed to 0. `exp2`, `exp10`, `log2` and `log10` have
+  being flushed to 0. Twenty powers at the ends of the doubles (those that
+  overflow or underflow by far, those next to the limits 2<sup>1024</sup> and
+  2<sup>−1075</sup>, and six just above 2<sup>−1075</sup>), among them a power
+  of two to a huge exponent (2<sup>265</sup> to the power
+  0x1.5b5e5d4dad97fp+1015, which CORE-MATH's `pow` gave as 1 before its import
+  of 30 November 2026), have to be the roundings mpmath computes in each of the
+  four directions (`tests/tools/pow/beyond_values.py` recomputes them), and the
+  enclosures of the power of two are [the largest double, +∞] and [0, the
+  smallest subnormal] (GAOL v5). `exp2`, `exp10`, `log2` and `log10` have
   to be the tightest enclosures, and the exact values themselves where they are
   doubles (`exp2` of a whole number, `exp10` of 0 to 22, `log2` of a power of
   two, `log10` of a power of ten up to 10^22). `nth_root(I, q)` has to be an

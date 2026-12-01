@@ -1,6 +1,6 @@
 /* Correctly-rounded cosine function for binary64 value.
 
-Copyright (c) 2022-2025 Paul Zimmermann and Tom Hubrecht
+Copyright (c) 2026 Paul Zimmermann
 
 This file is part of the CORE-MATH project
 (https://core-math.gitlabpages.inria.fr/).
@@ -24,9 +24,17 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-/* code adapted from sin.c */
+/* This code is adapted from sin.c. It copies the following tables
+   from sin.c, which can be shared between both functions:
+   pih, pil      - argument reduction for x < 2^31
+   _T            - for Payne-Hanek argument reduction
+   PS, PC        - polynomials for the accurate path
+   U1, U2        - tables for the fast path
+   S1u, S2u, C1u - tables for the accurate path
+*/
 
 #include <stdint.h>
+#include <fenv.h> // for feraiseexcept and FE_INVALID
 #ifdef CORE_MATH_SUPPORT_ERRNO
 #include <errno.h>
 #endif
@@ -673,7 +681,7 @@ static const u128 C2u[64] = {
   U128(0xbadfe70a1ef51116,0xffb38194a87a3097),
 };
 
-// argument reduction for accurate path
+// argument reduction for accurate path, assumes 2^-16 <= x
 // return k and r such that
 // x/(2pi) mod 1 = k/2^13 + r/2^128 + eps with |r/2^128| <= 2^-14
 // and 0 <= eps < 2^-128 + 2^-139 < 2^-127.999
@@ -682,13 +690,13 @@ static uint64_t
 reduce_large_acc (u128 *r, int *neg, double x)
 {
   b64u64_u t = {.f = x};
-  int e = (t.u >> 52) & 0x7ff; /* 1054 <= e <= 2046 */
+  int e = t.u >> 52; /* 1054 <= e <= 2046 */
   uint64_t m = (1ull << 52) | (t.u & 0xfffffffffffffull);
   // x = m * 2^(e-1075)
   /* _T[j] corresponds to _T[j]/2^(64*j) thus _T[j]*x corresponds to
      m*_T[j]*2^(e-1075-64*j). To get a non-zero fractional value,
      we need e-1075-64*j < 0, thus 64*j > e-1075 or 64*j >= e-1074. */
-  int i = -1 + (e - 947) / 64; // i = ceil((e-1074)/64), 0 <= i <= 16
+  int i = -1 + (e - 947) / 64; // i = ceil((e-1074)/64), -1 <= i <= 16
   int f = (e - 1011) & 0x3f;
   // shift the table entries
   uint64_t V0 = (i >= 0) ? _T[i] : 0, V1 = _T[i+1], V2 = _T[i+2];
@@ -762,7 +770,7 @@ exceptions (double x, double ret)
   return ret;
 }
 
-// accurate path for |x| >= 2^-16
+// accurate path for 2^-27 <= x
 static double __attribute__((cold,noinline))
 cos_large_accurate (double x)
 {
@@ -813,7 +821,7 @@ cos_large_accurate (double x)
      s1u/2^128 approximates sin(z)*sin(r), which has the sign of r. */
   if ((i1 >= 32) ^ neg) // cos(z) * r < 0
     c1u = gaol_u128_add(c1u, s1u); /* GAOL */
-  else if (gaol_u128_lt(c1u, s1u)) { /* GAOL */
+  else if (!gaol_u128_gt(c1u, s1u)) { /* GAOL */
     c1u = gaol_u128_sub(s1u, c1u); /* GAOL */
     sbit ^= 1;
   } else
@@ -825,20 +833,18 @@ cos_large_accurate (double x)
   return ret;
 }
 
-// fast path for |x| < 2^31
-// sbit is the sign bit of x (0 for x > 0, 1 for x < 0)
+// fast path for 2^-27 <= x < 2^31
 // adapted from sin.c
 // see proof of correctness in cos.pdf
 static inline double
 cr_cos_moderate (double x)
 {
   int sbit;
-  double ax = __builtin_fabs (x);
   static const double invpi = 0x1.45f306dc9c883p+12;
   // |invpi/2^14 - 1/pi| < 2^-55.496
-  double k = roundeven_finite (invpi * ax);
+  double k = roundeven_finite (invpi * x);
   // |2^14*(pih + pil) + pi| < 2^-108.041
-  double rh = __builtin_fma (k, pih, ax), rl = k * pil; // rh is exact
+  double rh = __builtin_fma (k, pih, x), rl = k * pil; // rh is exact
 
   double r = rh + rl; // |r| < 2^-13.339 (see sin.pdf)
   double r2 = r * r;
@@ -864,19 +870,92 @@ cr_cos_moderate (double x)
   double ch = r2 * (-0.5 + 0x1.55555553bfd3p-5 * r2);
   double fh = Ch, fl = Cl + Ch*ch - Sh*sh;
   static const double Sgn[] = {1.0, -1.0};
-  const double eps = 0x1.dep-64;
   fh = Sgn[sbit] * fh;
   fl = Sgn[sbit] * fl;
+  static const double eps = 0x1.dep-64;
   double lb = fh + (fl - eps), ub = fh + (fl + eps);
   if (__builtin_expect (ub == lb, 1)) return lb;
+  return cos_large_accurate (x);
+}
+
+// argument reduction for |x| >= 2^31
+// return k and r such that
+// x/(2pi) mod 1 = k/2^15 + r + s with 0 <= r < 2^-15 and 0 <= s < 2^-67.988
+static uint64_t
+reduce_large (double *r, double x)
+{
+  b64u64_u t = {.f = x};
+  int e = (t.u >> 52) & 0x7ff; /* 1054 <= e <= 2046 */
+  uint64_t m = (1ull << 52) | (t.u & 0xfffffffffffffull);
+  // x = m * 2^(e-1075)
+  /* _T[j] corresponds to _T[j]/2^(64*j) thus _T[j]*x corresponds to
+     m*_T[j]*2^(e-1075-64*j). To get a non-zero fractional value,
+     we need e-1075-64*j < 0, thus 64*j > e-1075 or 64*j >= e-1074. */
+  int i = (e - 1011) / 64; // i = ceil((e-1074)/64), 0 <= i <= 16
+  int f = (e - 1011) & 0x3f;
+  /* the number of fractional bits from m*_T[i] is 64-f, thus we have to
+     shift _T[i] by f bits to get 64 fractional bits */
+  uint64_t V0, V1;
+  if (f == 0) {
+    V0 = _T[i];
+    V1 = _T[i+1];
+  } else {
+    V0 = (_T[i] << f) | (_T[i+1] >> (64-f));
+    V1 = (_T[i+1] << f) | (_T[i+2] >> (64-f));
+  }
+  /* Remark: computing directly u with 128-bit arithmetic from _T[i],
+     _T[i+1] and _T[i+2] is slower (surely because 128-bit arithmetic is
+     emulated.) */
+  u128 u = gaol_u128_make(V0, V1); /* GAOL */
+  u = gaol_u128_mul(gaol_u128_of(m), u); /* GAOL */
+  // round r to nearest, where 0x810000000000000 = 2^59 + 2^52
+  /* GAOL: ((u128) 1 << 112) + ((u128) 129 << 52), 0x810000000000000 being 129 << 52 */
+  static const u128 magic = U128(0x810000000000000ull, 0x1000000000000ull); /* GAOL */
+  u = gaol_u128_add(u, magic); /* GAOL */
+  /* GAOL: the 53 bits are converted from the low half, exactly as from u128 */
+  t.f = gaol_u128_lo(gaol_u128_shr(gaol_u128_shl(u, 15), 75)); /* GAOL */ // next 53 bits of u after the first 15
+  *r = t.f * 0x1p-68 - 0x1p-16;
+  return gaol_u128_lo(gaol_u128_shr(u, 113)); /* GAOL */
+  // since we return 15 bits in i and 53 in h, the accuracy is at most 2^-68
+}
+
+// fast path for x >= 2^31
+static double __attribute__((noinline))
+cr_cos_large (double x)
+{
+  double r;
+  uint64_t j = reduce_large (&r, x);
+  // now x/(2pi) ~ k + j/2^15 + r with 0 <= r < 2^-15
+
+  double r2 = r * r;
+  int sbit = j >> 14; // reduction by an odd multiple of pi?
+  int i1 = (j >> 7) & 0x7f, i2 = j & 0x7f;
+  double c1h, c1l, c2h, c2l;
+  c1h = muldd (U1[i1][2], U1[i1][3], U2[i2][2], U2[i2][3], &c1l);
+  c2h = muldd (U2[i2][0], U2[i2][1], U1[i1][0], U1[i1][1], &c2l);
+  double Ch, Cl;
+  Ch = fastsum (c1h, c1l, -c2h, -c2l, &Cl);
+  double Sh = U1[i1][0] * U2[i2][2] + U1[i1][2] * U2[i2][0];
+
+  double sh = r * (0x1.921fb54442d18p2 - 0x1.4abbcdb6b26d1p5 * r2);
+  double ch = r2 * (-0x1.3bd3cc9be45dep4 + 0x1.03c1eee483083p6 * r2);
+  double fh = Ch, fl = Cl + Ch*ch - Sh*sh;
+  static const double Sgn[] = {1.0, -1.0};
+  fh = Sgn[sbit] * fh;
+  fl = Sgn[sbit] * fl;
+  // fails with eps=0x1.7fp-64 and x=0x1.64dd7934d0fdfp+953 (rndz, no FMA)
+  static const double eps = 0x1.01p-63;
+  double lb = fh + (fl - eps), ub = fh + (fl + eps);
+  if (__builtin_expect (lb == ub, 1)) return lb;
   return cos_large_accurate (x);
 }
 
 double
 cr_cos (double x)
 {
-  b64u64_u t = {.f = x};
-  int e = (t.u >> 52) & 0x7ff;
+  double z = __builtin_fabs (x);
+  b64u64_u t = {.f = z};
+  int e = t.u >> 52;
 
   // deal with tiny x to avoid underflow
   if (__builtin_expect (e < 0x3ff-27, 0)) // |x| < 2^-27
@@ -884,18 +963,20 @@ cr_cos (double x)
     return __builtin_fma (x, -x, 1.0);
 
   if (__builtin_expect (e < 0x3ff+31, 1))
-    return cr_cos_moderate (x); // |x| < 2^31
+    return cr_cos_moderate (z); // |x| < 2^31
 
   if (__builtin_expect (e == 0x7ff, 0)) /* NaN, +Inf and -Inf. */
     {
 #ifdef CORE_MATH_SUPPORT_ERRNO
-      if ((t.u << 1) == 0x7ffull<<53) // Inf
+      if (t.u == 0x7ffull<<52) // +/-Inf
         errno = EDOM;
 #endif
-      if ((t.u << 1) == 0x7ffull<<53) // Inf
-        return 0.0 / 0.0; // raise invalid flag
-      return x + x; // return qNaN
+      if (t.u < 0x7ff8ull<<48) feraiseexcept (FE_INVALID); // Inf or sNaN
+      t.f = x;
+      t.u |= (u64)1<<51; // propagate qnan, inf -> qnan, snan -> qnan
+      return t.f;
     }
 
-  return cos_large_accurate (x);
+  // now z >= 2^31
+  return cr_cos_large (z);
 }
