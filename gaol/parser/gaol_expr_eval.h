@@ -142,7 +142,7 @@ namespace gaol_core {
       if (operands(node, node->get_subexpr())) {
         return;
       }
-      stack.push(gaol_core::gaol_pown(pop_value(),node->get_exponent()));
+      stack.push(gaol_core::gaol_pown_ll(pop_value(),node->get_exponent()));
     }
     void visit(pow_itv_node* node) {
       if (operands(node, node->get_left(), node->get_right())) {

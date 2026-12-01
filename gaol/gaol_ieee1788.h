@@ -173,11 +173,11 @@ namespace gaol_ieee1788 {
   using ::gaol_core::gaol_fma;
   
   /*!
-  pown(x, p): gaol_pown(x, p), x^p for an int p, defined for x < 0 too. The
+  pown(x, p): gaol_pown_ll(x, p), x^p for an int p, defined for x < 0 too. The
   standard's power with an integer exponent: its p is an integer, not an
   interval (Table 9.1, footnote b), and pow has no such exponent.
   */
-  GAOL_NODISCARD inline interval pown(const interval& x, int p) { return ::gaol_core::gaol_pown(x, p); }
+  GAOL_NODISCARD inline interval pown(const interval& x, int p) { return ::gaol_core::gaol_pown_ll(x, p); }
   /*!
   pown(x, p) for an integer p of another type (GAOL v5), as gaol::pow(x, p):
   an unsigned p beyond the ints was converted to a negative int, a long one

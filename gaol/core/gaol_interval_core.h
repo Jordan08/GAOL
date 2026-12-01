@@ -1440,32 +1440,17 @@ namespace gaol_core {
   GAOL_NODISCARD extern GAOL_PUBLIC   interval sqr(const interval& I);
 #endif
   /*
-    I^e for an integer e, gaol::pow(I, e), the pown of IEEE 1788-2015: [1]
-    for e = 0, the empty set for an empty I, and for [0] and e < 0. Its bounds
-    are the tightest, or one double beyond where x^e is within twice the
-    bound of the error of the products of a double (2^-98 relatively at
-    e = 3, at most 2^-65 for e > 0 and about 1.25 2^-62 for e < 0, never
-    for e = 2), and exact where x^e is a double
-    (GAOL v5): from exact products within the ints, from CORE-MATH's pow
-    beyond them, the tightest where e is a double, and within three doubles
-    of them for an e of more than 53 bits that is no double (gaol_pown_ll()).
-  */
-  GAOL_NODISCARD extern GAOL_PUBLIC   interval gaol_pown(const interval& I, int e);
-  /*
-    I^e for an unsigned e, gaol::pow(I, e): gaol_pown() within the ints, and
-    the pown of CORE-MATH's pow beyond them (GAOL v5). Declared here too, and
-    defined out of line, where it was GAOL_INLINE with the SSE2 intervals
-    (GAOL v5): named uipow() then, it was not found and did not link.
-    uipow_upup() and uipow_dnup(), which only computed parts of it on the
-    stored bounds, are no longer declared.
-  */
-  GAOL_NODISCARD extern GAOL_PUBLIC   interval gaol_uipow(const interval& I, unsigned int e);
-  /*
-    I^e for an e of type long long, gaol::pow(I, e) for an integer type of
-    more than 32 bits (GAOL v5): gaol_pown() within the ints, and beyond them
-    the bounds of CORE-MATH's pow at the corners of I, the tightest where e is
-    a double, |e| <= 2^53 included, and within three doubles of them otherwise,
-    from the powers x^h and x^l, e = h + l, h a double and |l| < 2^11.
+    I^e for an integer e of any type, gaol::pow(I, e) and
+    gaol_ieee1788::pown(x, e), the pown of IEEE 1788-2015: [1] for e = 0, the
+    empty set for an empty I, and for [0] and e < 0. Its bounds are the
+    tightest, or one double beyond where x^e is within twice the bound of the
+    error of the products of a double (2^-98 relatively at e = 3, at most
+    2^-65 for e > 0 and about 1.25 2^-62 for e < 0, never for e = 2), and
+    exact where x^e is a double (GAOL v5): from exact products within the
+    ints, from CORE-MATH's pow beyond them, the tightest where e is a double,
+    and within three doubles of them for an e of more than 53 bits that is no
+    double. The inline wrappers of gaol::pow and gaol_ieee1788::pown convert
+    their exponent to a long long and call this one function.
   */
   GAOL_NODISCARD extern GAOL_PUBLIC   interval gaol_pown_ll(const interval& I, long long e);
 
@@ -1479,7 +1464,7 @@ namespace gaol_core {
     pow of IEEE 1788 is defined for x > 0, and for x = 0 where y > 0 (0^y is 0
     there). h differs from that pow in two places only, the negative bases with
     an integer exponent and 0^0 = 1. A degenerate integer exponent J = [n]
-    takes the integer power gaol_pown(), beyond the ints too (GAOL v5: [-oo,+oo]
+    takes the integer power gaol_pown_ll(), beyond the ints too (GAOL v5: [-oo,+oo]
     there). Any other exponent takes the union of the pow of IEEE 1788 on the
     part of I in [0,+oo], its tightest bounds (CORE-MATH's pow at the corners
     of the box, and the limits of x^y, 0 or +oo, where the base is 0 or +oo or
@@ -1522,7 +1507,7 @@ namespace gaol_core {
 
 namespace gaol_detail {
   // n as a long long, for gaol_pown_ll(): beyond the long longs, as
-  // integer_power() below says
+  // integer_power() says
   template <class T>
   GAOL_INLINE long long integer_as_long_long(T n)
   {
@@ -1537,10 +1522,7 @@ namespace gaol_detail {
     I^n for an integer n of a type other than int and unsigned int,
     gaol::pow(I, n) and gaol_ieee1788::pown(x, n) (GAOL v5): pow(x, 5L) and
     pow(x, 5LL) were ambiguous, a long being as far from an int as from an
-    unsigned int and a double. gaol_pown() for an n within the ints,
-    gaol_uipow() for one within the unsigned ints, as pow(I, int) and
-    pow(I, unsigned int), and gaol_pown_ll() within 64 bits (GAOL v5: [-oo,
-    +oo] beyond the unsigned ints). Beyond the long longs, n is taken as
+    unsigned int and a double. Beyond the long longs, n is taken as
     +-(2^63 - 1) for an odd n and +-(2^63 - 2) for an even one, the sign of n:
     x^n is the same, every power of a double other than 0, +-1 and +-oo
     being below 2^-1074 or above the largest double for |n| >= 2^63
@@ -1549,12 +1531,6 @@ namespace gaol_detail {
   template <class T>
   GAOL_INLINE gaol_core::interval integer_power(const gaol_core::interval& I, T n)
   {
-    if (integer_fits<int>(n)) {
-      return gaol_core::gaol_pown(I, static_cast<int>(n));
-    }
-    if (integer_fits<unsigned int>(n)) {
-      return gaol_core::gaol_uipow(I, static_cast<unsigned int>(n));
-    }
     return gaol_core::gaol_pown_ll(I, integer_as_long_long(n));
   }
 } // namespace gaol_detail
@@ -1568,7 +1544,7 @@ namespace gaol_core {
     Without it, pow(I,2.5) called pow(const interval&, int), converting a
     double to an int being a standard conversion and converting it to an
     interval a user-defined one: the exponent was truncated, and pow([4],0.5)
-    returned [1]. An integer p within the ints is computed by gaol_pown(),
+    returned [1]. An integer p within the ints is computed by gaol_pown_ll(),
     which is defined for negative bases too, any other p by
     gaol_pow_hybrid(), and an infinite or NaN p gives the empty set. Ported
     from the fix of Codac (commit 74086ccb, Jordan Ninin).
