@@ -28,11 +28,18 @@ by whoever changes `cos.c`, `gaol/math/gaol_u128.h` or the table.
 A copy of `cos.c` with counters in `cos_large_accurate()` (no other change,
 compiled with `-O2 -frounding-math -ffp-contract=off`) was called in the upward
 rounding on random arguments of every magnitude, from 2<sup>-16</sup> to the
-largest double, and near the multiples of π/2. All the arguments beyond
-2<sup>31</sup> take the accurate path, and about 0.6 % of those from
-2<sup>-13</sup> to 2<sup>31</sup> do, in each of the four roundings alike (11,377
-of 2 million in the upward one). The arguments kept cover the cases of the
-path:
+largest double, and near the multiples of π/2. About 0.6 % of the arguments
+from 2<sup>-13</sup> to 2<sup>31</sup> take the accurate path, in each of the
+four roundings alike (11,377 of 2 million in the upward one). Beyond
+2<sup>31</sup> all of them took it until the import of CORE-MATH of 30 November
+2026, whose `cos.c` has a fast path of its own for those arguments,
+`cr_cos_large()` (upstream commit `c7100a07`): 0.8 % take the accurate path
+now (15,752 of 2 million random arguments of exponents 31 to 1023, in the upward
+rounding). Thirteen of the 17 arguments kept beyond 2<sup>31</sup> did not
+take it any more, and were replaced by arguments of the same range of
+exponents, the same sign of the remainder, the same `i1` (below, equal to or
+above 32) and the same way of combining, found the same way. The arguments kept
+cover the cases of the path:
 
 - the reduction of the argument rounding `k` up or not (the sign `neg` of the
   remainder `r`);
@@ -77,3 +84,8 @@ the bit `neg` and of `mask + k`, which change `cos` by less than about
 four roundings it found no difference for 5 of them). The test finds a fault that moves a result by more than that;
 the only hard-to-round arguments of the table are those of `exceptions()`,
 whose `k` and `neg` are 0.
+
+The test cannot tell `c1u <= s1u` from `c1u < s1u` either, the comparison that
+upstream corrected in `cos_large_accurate()` (30 November 2026): it takes an
+argument whose two products are equal, and none is known. M04 inverts the
+comparison, which the test finds.

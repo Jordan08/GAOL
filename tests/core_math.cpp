@@ -1562,8 +1562,9 @@ namespace
     zero, which mpmath computes with 3000 bits, the powers beyond the doubles
     as the largest double or an infinity, those below as 0 or the smallest
     subnormal. The rows are inputs that upstream added to pow.wc for these
-    defects, and powers of two next to the limits where exact_pow() decides,
-    2^1024 and 2^-1075 among them, which no double reaches.
+    defects, and powers of two next to the limits where exact_pow() decides:
+    2^1024 and 2^-1075, which no double reaches, and the powers next to them.
+    tests/tools/pow/beyond_values.py recomputes the table.
   */
   void pow_beyond_the_doubles()
   {
@@ -2619,7 +2620,9 @@ namespace
      i1 of t1 = i1 pi/64 below, equal to and above 32, the three ways of
      combining cos(z) cos(r) and sin(z) sin(r) (their sum, their difference, and
      their difference changing the sign, next to an odd multiple of pi/2), every
-     range of exponents of the table of 1/(2 pi) beyond 2^31, and the four
+     range of exponents of the table of 1/(2 pi) beyond 2^31 (since the
+     fast path of its own that cos.c has for |x| >= 2^31, cr_cos_large(), 0.8 %
+     of those arguments take the accurate path: the ones kept do), and the four
      arguments whose cosine has 72 to 88 identical bits after the rounding bit,
      which exceptions() rounds apart. The values are the roundings of cos(x)
      computed apart, with mpmath at 4000 bits (tests/tools/cos/), and are also
@@ -2655,23 +2658,23 @@ namespace
       {-0x1.79eb9fbf89bf5p+30, 0x1.d2d131b7d6db4p-46, 0x1.d2d131b7d6db4p-46, 0x1.d2d131b7d6db3p-46, 0x1.d2d131b7d6db3p-46},
       {-0x1.90055582be656p+30, -0x1.90121b4bb34a9p-27, -0x1.90121b4bb34a9p-27, -0x1.90121b4bb34aap-27, -0x1.90121b4bb34a9p-27},
       // beyond 2^31, from the first to the last word of the table of 1/(2 pi)
-      {0x1.6a453bf147a38p+33, 0x1.4112042dbf61ap-5, 0x1.4112042dbf61bp-5, 0x1.4112042dbf61ap-5, 0x1.4112042dbf61ap-5},
-      {-0x1.fe987b8e0facp+52, -0x1.ffce2db7d14b8p-1, -0x1.ffce2db7d14b7p-1, -0x1.ffce2db7d14b8p-1, -0x1.ffce2db7d14b7p-1},
-      {-0x1.851567c53b227p+162, -0x1.54330d65b5e6ep-1, -0x1.54330d65b5e6dp-1, -0x1.54330d65b5e6ep-1, -0x1.54330d65b5e6dp-1},
+      {0x1.dc4d0f3aec6ccp+51, -0x1.9cc3f54d481f4p-9, -0x1.9cc3f54d481f3p-9, -0x1.9cc3f54d481f4p-9, -0x1.9cc3f54d481f3p-9},
+      {-0x1.797fbf6651752p+88, 0x1.d24a990f0b5e3p-2, 0x1.d24a990f0b5e3p-2, 0x1.d24a990f0b5e2p-2, 0x1.d24a990f0b5e2p-2},
+      {-0x1.91aa42609cbdp+177, -0x1.6613f8ffca761p-9, -0x1.6613f8ffca761p-9, -0x1.6613f8ffca762p-9, -0x1.6613f8ffca761p-9},
       {-0x1.8113b456ee14fp+225, 0x1.b4d97fdd9b47dp-13, 0x1.b4d97fdd9b47dp-13, 0x1.b4d97fdd9b47cp-13, 0x1.b4d97fdd9b47cp-13},
       {-0x1.f62d050b41ec8p+298, -0x1.fa07152afe447p-10, -0x1.fa07152afe447p-10, -0x1.fa07152afe448p-10, -0x1.fa07152afe447p-10},
-      {-0x1.4975514fd6701p+308, 0x1.8d8284ab098b5p-2, 0x1.8d8284ab098b5p-2, 0x1.8d8284ab098b4p-2, 0x1.8d8284ab098b4p-2},
-      {-0x1.484817a1d2da6p+399, -0x1.fc395df2caea9p-2, -0x1.fc395df2caea9p-2, -0x1.fc395df2caeaap-2, -0x1.fc395df2caea9p-2},
+      {-0x1.37f23ab16bd13p+368, -0x1.96365aa4d4c18p-4, -0x1.96365aa4d4c17p-4, -0x1.96365aa4d4c18p-4, -0x1.96365aa4d4c17p-4},
+      {-0x1.25f7dd646ba4p+407, 0x1.5fe4ce468a95fp-7, 0x1.5fe4ce468a95fp-7, 0x1.5fe4ce468a95ep-7, 0x1.5fe4ce468a95ep-7},
       {-0x1.963cac186460fp+436, -0x1.f523c973f2df7p-10, -0x1.f523c973f2df6p-10, -0x1.f523c973f2df7p-10, -0x1.f523c973f2df6p-10},
-      {0x1.75c02535479e3p+503, -0x1.f4126ad13ccdp-1, -0x1.f4126ad13cccfp-1, -0x1.f4126ad13ccdp-1, -0x1.f4126ad13cccfp-1},
-      {-0x1.47ceba12a481fp+564, -0x1.af147303624d2p-2, -0x1.af147303624d1p-2, -0x1.af147303624d2p-2, -0x1.af147303624d1p-2},
+      {0x1.28795cd8130e3p+548, -0x1.e521dc6d78facp-5, -0x1.e521dc6d78fabp-5, -0x1.e521dc6d78facp-5, -0x1.e521dc6d78fabp-5},
+      {-0x1.9e3639bca607dp+579, 0x1.da26779fa3e43p-3, 0x1.da26779fa3e43p-3, 0x1.da26779fa3e42p-3, 0x1.da26779fa3e42p-3},
       {0x1.4de60997b73a3p+687, -0x1.d7c8581d9a8f3p-13, -0x1.d7c8581d9a8f3p-13, -0x1.d7c8581d9a8f4p-13, -0x1.d7c8581d9a8f3p-13},
-      {-0x1.3d85363335b71p+692, -0x1.242cd7d96eecbp-5, -0x1.242cd7d96eecap-5, -0x1.242cd7d96eecbp-5, -0x1.242cd7d96eecap-5},
-      {0x1.34789508c7f7p+790, -0x1.a7e5107d4f13cp-1, -0x1.a7e5107d4f13bp-1, -0x1.a7e5107d4f13cp-1, -0x1.a7e5107d4f13bp-1},
-      {-0x1.da63c07ce1e82p+820, 0x1.f5568e9b1acefp-1, 0x1.f5568e9b1acfp-1, 0x1.f5568e9b1acefp-1, 0x1.f5568e9b1acefp-1},
-      {-0x1.c268f810ada3dp+892, 0x1.234e478e8029ap-5, 0x1.234e478e8029bp-5, 0x1.234e478e8029ap-5, 0x1.234e478e8029ap-5},
-      {0x1.81f61c074a6a7p+948, 0x1.7dd82afa1561p-1, 0x1.7dd82afa15611p-1, 0x1.7dd82afa1561p-1, 0x1.7dd82afa1561p-1},
-      {0x1.97351e56837d3p+1017, -0x1.4e14eacd7d5e6p-1, -0x1.4e14eacd7d5e5p-1, -0x1.4e14eacd7d5e6p-1, -0x1.4e14eacd7d5e5p-1},
+      {-0x1.d4d11db3cec28p+709, -0x1.83fa3f76f8217p-8, -0x1.83fa3f76f8216p-8, -0x1.83fa3f76f8217p-8, -0x1.83fa3f76f8216p-8},
+      {0x1.d2288529ac504p+756, 0x1.68cb90ec6e52ep-3, 0x1.68cb90ec6e52fp-3, 0x1.68cb90ec6e52ep-3, 0x1.68cb90ec6e52ep-3},
+      {-0x1.c98b13a1b94bfp+825, -0x1.49605971d2f07p-5, -0x1.49605971d2f06p-5, -0x1.49605971d2f07p-5, -0x1.49605971d2f06p-5},
+      {-0x1.0a70314078c6ap+946, -0x1.577ae798652e9p-6, -0x1.577ae798652e9p-6, -0x1.577ae798652eap-6, -0x1.577ae798652e9p-6},
+      {0x1.c6b0479928f3dp+989, -0x1.fd096ce7b6f4ep-5, -0x1.fd096ce7b6f4dp-5, -0x1.fd096ce7b6f4ep-5, -0x1.fd096ce7b6f4dp-5},
+      {0x1.9497d4602b3e9p+1020, -0x1.825f0c582601ep-9, -0x1.825f0c582601dp-9, -0x1.825f0c582601ep-9, -0x1.825f0c582601dp-9},
       // the four arguments exceptions() rounds apart, with their two signs (2^-23 to 2^-20: the
       // accurate path in the three directed roundings only)
       {0x1.8000000000009p-23, 0x1.fffffffffff7p-1, 0x1.fffffffffff71p-1, 0x1.fffffffffff7p-1, 0x1.fffffffffff7p-1},
