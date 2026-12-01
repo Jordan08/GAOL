@@ -355,7 +355,9 @@ reach the code using GAOL now.\newinvfive
   \code{vcmplepd}, \code{vcmpnlepd} and \code{vcmpnltpd}, made for the empty
   operands too, whose bounds are NaNs. The quiet comparisons of
   \file{gaol/gaol\_port.h} are intrinsics that Clang makes no other instruction
-  of (an asm statement of \code{fcmp} on 64-bit ARM), and its test of the bits of a bound goes through an empty asm statement.
+  of (an asm statement of \code{fcmp} on 64-bit ARM, but in the sources of
+  \file{gaol/core/}, where \option{-frounding-math} keeps the comparisons of C++
+  quiet), and its test of the bits of a bound goes through an empty asm statement.
 \end{itemize}
 
 \paragraph{Linking with \option{-Ofast}, \option{-ffast-math} or

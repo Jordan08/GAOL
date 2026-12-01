@@ -1337,9 +1337,9 @@ there (\code{GAOL\_RELATION\_BOUNDS\_FIRST} 0). With GCC and
   without \option{-frounding-math}, as all now are, makes signaling predicates
   of the quiet comparisons of \file{<cmath>} too (\code{cmplesd},
   \code{cmplepd}, and \code{fcmge} on 64-bit ARM): the comparisons of the
-  headers are the intrinsics of \code{ucomisd} on x86, an asm statement of
-  \code{fcmp} on 64-bit ARM, elsewhere one operand goes
-  through an empty asm statement, and \file{tests/rounding\_direction.cpp},
+  headers are the intrinsics of \code{ucomisd} on x86 and an asm statement of
+  \code{fcmp} on 64-bit ARM, elsewhere the bits of the two doubles are compared
+  as integers, and \file{tests/rounding\_direction.cpp},
   compiled without the flag, passes. A choice the program makes on a
   relation, \code{x.set\_contains(y) ? a : b}, and a loop of relations other
   than those of \file{tests/rounding\_direction.cpp} are not known to raise
