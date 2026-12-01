@@ -1,7 +1,9 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `75f38b16` de `dev` (la fusion de
-#447 le 30 novembre, hors des points : `gaol_pown_ll()` seule pour les puissances
+Ce qui reste à faire sur GAOL v5 au commit `7dc5789f` de `dev` (la fusion de
+#450 le 1er décembre à 11 h 42 UTC, hors des points : CORE-MATH importé à
+l'amont `4531625f`), et avant au commit `75f38b16` (la fusion de #447 le 30
+novembre, hors des points : `gaol_pown_ll()` seule pour les puissances
 entières), et avant au commit `12a82ac` (la fusion de #446
 le 30 novembre à 8 h 46 UTC, VF.14, après celles de #445 à 8 h 45, `f803ffe`,
 hors des points, et de #444 à 8 h 32, `6aae4bc`, VF.13), et avant au commit
@@ -138,10 +140,11 @@ des points, de #307 et de #306, hors des points, de #305, hors des points, de
 #302, la tâche PP, de #304 et de #303, les registres de la tâche PT, de #301, la
 tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #295, de #294, le manuel dans le style de la thèse, et de #292, de #293, #291,
-#290 et #289), il reste les tâches VF et VH à VL (« Les tâches restantes »,
+#290 et #289), il reste les tâches VF et VH à VM (« Les tâches restantes »,
 plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX, PY, PZ et VA à
 VE sont faites, PK et PM sont closes sans code, VG est close : voir
-`TODO_DONE.md`). Au 30 novembre, aucune pull request n'est ouverte ; chaque
+`TODO_DONE.md`). Au 1er décembre, #448 et #449 (VK) sont ouvertes, et #450
+(hors des points : CORE-MATH importé) est fusionnée ; chaque
 session fait les registres de ses pull requests (*décidé le 26 novembre*,
 `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
@@ -393,18 +396,23 @@ VF, VH et VI de la relecture (VA est faite par #412 et #413 : `TODO_DONE.md`
 3.65 ; VB par #408 à #411 : 3.67 ; VC par #416 à #421 : 3.68 ; VD par #423 à
 #430 : 3.70 ; VE par #431 à #433 : 3.71 ; VF.10 à VF.12 par #440, #443 et #441 :
 3.72 ; VF.13 et VF.14 par #444 et #446 : 3.73 ; VG est close : 3.66), la tâche
-VJ, et les tâches VK et VL, ajoutées le 26 novembre à la demande du mainteneur
-(deux estimations faites en lisant le code), que le mainteneur donne une à une :
-ne commence rien sans lui. La synthèse de VA, de VB et de VC est faite par #422
+VJ, les tâches VK et VL, ajoutées le 26 novembre à la demande du mainteneur
+(deux estimations faites en lisant le code), et la tâche VM, ajoutée le 1er
+décembre à sa demande, que le mainteneur donne une à une : ne commence rien sans
+lui. La synthèse de VA, de VB et de VC est faite par #422
 (*décidé le 28 novembre*, `TODO_DONE.md` 3.69), celle de VD par #437 (*décidé le
 29 novembre*, 3.70) et celle de VE, seule, par #442 (*décidé le 29 novembre*,
 3.71) ; celle de VF.10 à VF.14 se fera avec toute la tâche VF (*décidé le 29
 novembre*, 3.72) : les lignes du `ChangeLog` de #440 et de #443 à #446, rien
 dans `doc/differences.md`, et le PDF du manuel (les chapitres 2 et 14, changés
-par #440, #441 et #443). La version qui portera VA.2, un changement du texte
-écrit (5.0.x ou 5.1.0), se décide à la version (*décidé le 26 novembre*, 3.65),
-et l'intitulé « After GAOL 5.0.2 » de l'entrée du `ChangeLog` est à remplacer à
-ce moment-là.
+par #440, #441 et #443), et celle de VK avec elle (*décidé le 1er décembre* :
+les puces des descriptions de #448 et de #449), où la version qui portera VK se
+décide aussi. Celle de #450, hors des points, est à faire de même (3.74) : les
+puces de sa description pour le `ChangeLog` et, si
+`doc/differences.md` décrit ce `pow`, pour ce fichier. La version qui portera
+VA.2, un changement du texte écrit (5.0.x ou 5.1.0), se décide à la version
+(*décidé le 26 novembre*, 3.65), et l'intitulé « After GAOL 5.0.2 » de l'entrée
+du `ChangeLog` est à remplacer à ce moment-là.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
@@ -414,6 +422,7 @@ ce moment-là.
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.2 à VJ.9 | à décider |
 | VK | Aucune option pour le code qui utilise GAOL | VK.1 à VK.10 | L |
 | VL | Les suites de l'étude d'un passage au C | VL.1, VL.2 | à décider |
+| VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1 | à décider |
 
 Les tâches VA à VI viennent de la relecture complète des 19 et 20 novembre,
 faite avant l'étiquette `v5.0.0` sur la demande du mainteneur (`TODO_DONE.md`
@@ -504,9 +513,16 @@ numéros des autres ne changent pas.
     tests avec le GAOL installé. Aucun effet aujourd'hui : la CI de #444 compte
     16 exemples dans l'archive des sources, et 50 tests et exemples avec meson
     0.53.2. Compter là aussi, ou laisser.
-17. **`choco install nsis` n'a qu'un essai** (à décider ; question ouverte de
-    #445, qui donne quatre essais à celui de MinGW-w64) : `release.yml`, ligne
-    147, quand le runner n'a pas `makensis`. Réessayer de même, ou laisser.
+17. **Des téléchargements de la CI n'ont qu'un essai** (*décidé le 1er
+    décembre* : en une seule pull request, avec la tâche VF ; questions ouvertes
+    de #445, qui donne quatre essais au `choco install` de MinGW-w64, et de
+    #448) : `choco install nsis` (`release.yml`, ligne 147, quand le runner n'a
+    pas `makensis`) ; ninja (`.github/actions/linux-launcher-ninja`, ligne 39),
+    par `curl -sSL` sans `-f`, qui a pris trois fois une page d'erreur pour
+    l'archive (`unzip` échoue ; deux fois dans la CI de #448 et de #449, puis
+    sur `dev` à `7dc5789f`) ; CMake 3.14.7
+    (`.github/actions/linux-cmake-3-14`, ligne 33, de même) ; et llvm-mingw
+    (`.github/actions/windows-llvm-mingw`, ligne 59, `Invoke-WebRequest`).
 18. **Des textes sur les drapeaux oublient le chemin AVX-512 ou l'ensemble
     vide** (à décider ; question ouverte de #446, antérieur à elle) :
     `doc/using.md` (vers 1968) dit que `[1e308]*10` lève « overflow », ce qui
@@ -722,6 +738,37 @@ de la même façon. CORE-MATH est déjà en C. Deux pistes en restent :
    (un stockage et un chargement par appel, à côté des dizaines de ns de
    CORE-MATH), à mesurer avec `performance-ab.sh`. Change l'ABI : pour une
    version majeure.
+
+## VM. Les options de l'utilisateur qu'aucune macro ne montre [à décider]
+
+Ajoutée le 1er décembre à la demande du mainteneur, qui répond ainsi à une
+question ouverte de #449 (VK) : `gaol::gaol`, les deux `gaol.pc` et `gaol_dep`
+doivent-ils garder `-fno-fast-math` ? #449 le leur retire, avec les autres
+options, et le documente ; elle reste comme elle est. À prendre après sa fusion.
+
+1. **Ce que `-fno-fast-math` annulait sans le dire** : `gaol/gaol_config.h`
+   refuse par un `#error` `-ffast-math` et `-ffinite-math-only`, mais rien ne
+   montre au code `-fno-honor-nans` ou `-fno-honor-infinities` seule avec Clang,
+   ni, avec Clang et avec GCC avant 12, `-fno-signed-zeros`,
+   `-fno-trapping-math` et `-funsafe-math-optimizations`. Données par un projet,
+   elles arrivent depuis #449 aux fonctions en ligne de GAOL : avec Clang 21 et
+   `-fno-honor-nans`, `([vide] + [1, 2]).is_empty()` est faux (vu en exécutant).
+   Le remède est de donner `-fno-fast-math` après (`doc/using.md`,
+   `doc/three-builds.md` et le manuel le disent). Les choix :
+   - documenter seulement, comme #449 ;
+   - rendre `-fno-fast-math` aux trois cibles, avec GCC et Clang : la protection
+     revient, avec une option de plus que l'en-tête et la bibliothèque, et
+     `-ffast-math` d'un projet y est annulée au lieu d'être refusée ;
+   - une cible CMake à part, facultative, qui la donne (`gaol.pc` et `gaol_dep`
+     n'ont pas d'équivalent direct) ;
+   - écrire les tests en ligne de l'ensemble vide et des infinis sans
+     comparaison que ces options puissent changer, comme `valid_bounds()` et
+     `opaque_less()` de #448 le font pour d'autres raisons (hypothèse : ni
+     essayé ni mesuré).
+
+   Un test qui a des dents : un programme compilé avec chacune de ces options,
+   par Clang et par un GCC avant 12, qui contrôle l'ensemble vide, les infinis
+   et les zéros signés.
 
 ## Annexe 1. Le constat de la relecture qui reste, en entier
 

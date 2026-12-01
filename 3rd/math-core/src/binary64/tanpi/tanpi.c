@@ -164,6 +164,16 @@ static __attribute__((noinline)) double as_tanpi_database(double x, double f){
   return f;
 }
 
+// th, tl <- (nh+nl) / (mh+ml) where th is the return value
+static inline double
+divdd (double nh, double nl, double mh, double ml, double *tl)
+{
+  double imh = 1/mh;
+  double th = nh*imh;
+  *tl = __builtin_fma(nh, imh,-th) + (nl + nh * (__builtin_fma(-mh, imh, 1) - ml * imh)) * imh;
+  return th;
+}
+
 double cr_tanpi(double x){
   static const double T[][2] =
     {{0x0p+0, 0x0p+0},{0x1.ada13ceebab9dp-64, 0x1.927278a3b1162p-5},
@@ -184,7 +194,7 @@ double cr_tanpi(double x){
      {0x1.351daea79411dp-51, 0x1.44e6c595afdccp+3},{-0x1.b6e6b4de0cd24p-56, 0x1.45affed201b55p+4}};
 
   static const double c[] = {0x1.4abbce625be51p-207, 0x1.466bc6776a9b1p-345, 0x1.45fff6eb26045p-483, 0x1.4627663861052p-621};
-  const double ph = 0x1.921fb54442d18p-69, pl = 0x1.1a62633145c07p-123;
+  static const double ph = 0x1.921fb54442d18p-69, pl = 0x1.1a62633145c07p-123;
   double th, tl, res;
 
   b64u64_u ix = {.f = x};
@@ -321,15 +331,14 @@ double cr_tanpi(double x){
       ml = dm - ml;
       nh = fasttwosum(nh, th, &dn);
       nl += dn + tl;
-      double imh = 1/mh;
-      th = nh*imh;
-      tl = __builtin_fma(nh, imh,-th) + (nl + nh * (__builtin_fma(-mh, imh, 1) - ml * imh)) * imh;
+      // divide nh+nl by mh+ml
+      th = divdd (nh, nl, mh, ml, &tl);
     }
     th = fasttwosum(th,tl,&tl);
     res = th;
   } else { // |x| < 0x1p-12
     if(__builtin_expect(ax==0, 0)) return x;
-    const double pi0 = 0x1.921fb54442d18p+1, pi1 = 0x1.1a62633145c07p-53;
+    static const double pi0 = 0x1.921fb54442d18p+1, pi1 = 0x1.1a62633145c07p-53;
     if(__builtin_expect(ax<((uint64_t)0x3ca<<52), 0)) { // |x| < 0x1p-53
       if(__builtin_expect(ax<((uint64_t)0x6b<<52), 0)) { // |x| < 0x1p-916
 	int32_t e = ax>>52;
