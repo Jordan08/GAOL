@@ -431,7 +431,13 @@ namespace gaol_detail {
     an empty asm statement instead, which needs a copy of it: GAOL v5). Both
     operands, and whatever the compiler knows of them: a constant known later, or on
     one path only, is seen by no __builtin_constant_p(), and GCC replaced the
-    constant by the bound too
+    constant by the bound too.
+    On x86, the flags "above or equal" and "no parity" are written to a register by
+    the asm statement: where the output of such a statement chooses between two
+    numbers of the x87 unit, two long doubles, or two doubles of 32-bit x86, GCC (11
+    to 15) makes of these two an instruction that does not exist, fcmovnc or fcmovp,
+    and the assembler stops (tests/rounding_direction.cpp); of "above", it makes
+    fcmova, which is one (fcmovnbe)
   */
 #if GAOL_QUIET_KEYS || GAOL_QUIET_UCOMISD || GAOL_QUIET_FCMP || defined(__clang__)
   GAOL_INLINE bool opaque_less(double x, double y) { return quiet_less(x, y); }
@@ -462,8 +468,8 @@ namespace gaol_detail {
     if (GAOL_BOTH_CONSTANT(x, y)) {
       return quiet_less_equal(x, y);
     }
-    int less_equal;
-    __asm__ (GAOL_UCOMISD " {%1, %2|%2, %1}" : "=@ccae" (less_equal) : "xm" (x), "x" (y));
+    unsigned char less_equal;
+    __asm__ (GAOL_UCOMISD " {%1, %2|%2, %1}\n\tsetae %0" : "=q" (less_equal) : "xm" (x), "x" (y) : "cc");
     return less_equal != 0;
   }
 
@@ -472,9 +478,9 @@ namespace gaol_detail {
     if (GAOL_BOTH_CONSTANT(x, y)) {
       return x == y;
     }
-    int equal, ordered;
-    __asm__ (GAOL_UCOMISD " {%2, %3|%3, %2}" : "=@cce" (equal), "=@ccnp" (ordered) : "xm" (x), "x" (y));
-    return equal != 0 && ordered != 0;
+    unsigned char equal, ordered;
+    __asm__ (GAOL_UCOMISD " {%2, %3|%3, %2}\n\tsete %0\n\tsetnp %1" : "=q" (equal), "=q" (ordered) : "xm" (x), "x" (y) : "cc");
+    return (equal & ordered) != 0;
   }
 #elif defined(__GCC_ASM_FLAG_OUTPUTS__) && defined(__aarch64__)
 #  define GAOL_OPAQUE_FCMP(x, y, condition, folded) \
