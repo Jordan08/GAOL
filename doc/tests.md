@@ -394,7 +394,10 @@ which `numbers` checks there too.
   comparisons, as `doc/three-builds.md` says; with fewer instructions
   (`-mavx2` alone, or SSE2) fewer of these loops fail, so that their teeth
   depend on the processor the code is compiled for), compared with each
-  relation computed on its own. The midpoints
+  relation computed on its own, and so are loops of `!x.is_entire()` and of
+  choices made on it (GAOL v5: with GCC 15 and the FPU intervals, two of the
+  four raised the exception at `-O3`, where `is_entire()` compared the
+  bounds). The midpoints
   of five intervals with a bound of 2^1023 or more in magnitude, `[DBL_MAX]`
   among them, (`midpoint()`, `mid()`, `rad()`, `mid_rad()`, `split()`...)
   have to be right, `mid()` the tightest enclosure of the exact midpoint, and
