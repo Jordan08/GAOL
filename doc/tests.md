@@ -403,7 +403,11 @@ which `numbers` checks there too.
   counted), raise nothing either and are the right ones (GAOL v5): Clang 21 for
   64-bit ARM, without `-frounding-math`, made signaling comparisons of vectors
   (`fcmge`) of them, when an empty asm statement was all that kept the comparisons
-  of the headers scalar there. The midpoints
+  of the headers scalar there. Choices of floats, doubles and long doubles made on
+  the relations have to be compiled, and to be the right ones (GAOL v5): GCC 11 to 15
+  wrote an instruction that the assembler does not know, `fcmovnc`, to choose between
+  two numbers of the x87 unit on a flag that an asm statement gave, for long doubles
+  and, on 32-bit x86, for doubles. The midpoints
   of five intervals with a bound of 2^1023 or more in magnitude, `[DBL_MAX]`
   among them, (`midpoint()`, `mid()`, `rad()`, `mid_rad()`, `split()`...)
   have to be right, `mid()` the tightest enclosure of the exact midpoint, and

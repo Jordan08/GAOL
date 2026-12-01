@@ -3314,6 +3314,65 @@ namespace
     return bits[0] == bits[1] || u_kept == 1.0 || u_kept == -1.0;
   }
 
+  // is_empty(), computed alone, and kept as a volatile
+  bool empty_alone(const interval& x)
+  {
+    const volatile bool empty = opaque(x).is_empty();
+    return empty;
+  }
+
+  // Choices of numbers of the x87 unit, long doubles and, on 32-bit x86, doubles, made on the comparisons of bounds: they
+  // have to be compiled (GAOL v5; GCC 15 made of some of them an instruction that the assembler does not know, fcmovnc,
+  // from the flag an asm statement gave)
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_is_empty(const interval& x, Real a, Real b) { return x.is_empty() ? a : b; }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_a_point(double v, Real a, Real b)
+  {
+    interval z(v, v);
+    return z.set_contains(z) ? a : b;
+  }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_the_intersection(const interval& x, const interval& y, Real a, Real b)
+  {
+    return (x & y).is_empty() ? a : b;
+  }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_less(const interval& x, const interval& y, Real a, Real b) { return x.less(y) ? a : b; }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_disjoint(const interval& x, const interval& y, Real a, Real b) { return x.set_disjoint(y) ? a : b; }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_equal(const interval& x, const interval& y, Real a, Real b) { return x.set_eq(y) ? a : b; }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_an_integer_bound(long n, double d, Real a, Real b) { return interval(d, n).is_empty() ? a : b; }
+
+  template <class Real>
+  void check_choices_of_reals(const char *type)
+  {
+    const interval operands[] = { E(), interval(1.0, 2.0), interval(1.0), interval(1.5, 4.0), interval(3.0, 5.0) };
+    volatile Real a_kept = Real(1.25), b_kept = Real(2.5); // numbers the compiler does not know
+    const Real a = a_kept, b = b_kept;
+    for (const interval& x0 : operands) {
+      const interval x = opaque(x0);
+      bool right = choice_on_is_empty(x, a, b) == (empty_alone(x) ? a : b);
+      for (const interval& y0 : operands) {
+        const interval y = opaque(y0);
+        const volatile bool less = x.less(y), disjoint = x.set_disjoint(y), equal = x.set_eq(y);
+        right = right && choice_on_the_intersection(x, y, a, b) == (empty_alone(x & y) ? a : b)
+          && choice_on_less(x, y, a, b) == (less ? a : b) && choice_on_disjoint(x, y, a, b) == (disjoint ? a : b)
+          && choice_on_equal(x, y, a, b) == (equal ? a : b);
+      }
+      check("a choice of numbers made on a relation is the right one", right, [&] { return std::string(type) + ", x = " + hex(x); });
+    }
+    const double one = gaol_core::rnd_keep(1.0), nan = gaol_core::rnd_keep(std::numeric_limits<double>::quiet_NaN());
+    // Through a pointer, so that the compiler does not write it for these arguments
+    Real (*volatile on_a_point)(double, Real, Real) = choice_on_a_point<Real>;
+    check("a choice of numbers made on a relation is the right one",
+          on_a_point(one, a, b) == a && on_a_point(nan, a, b) == a
+          && choice_on_an_integer_bound(2L, one, a, b) == b && choice_on_an_integer_bound(0L, one, a, b) == a,
+          [&] { return std::string(type) + ", intervals built of doubles"; });
+  }
+
   /*
     Choices the program makes on is_empty(), of intervals and of several of
     them at once (GAOL v5): Clang for 64-bit ARM, in a program compiled without
@@ -3368,13 +3427,6 @@ namespace
       count += x[i].is_empty();
     }
     return interval(static_cast<double>(count));
-  }
-
-  // The same, from an is_empty() that is computed one at a time, and kept as a volatile
-  bool empty_alone(const interval& x)
-  {
-    const volatile bool empty = opaque(x).is_empty();
-    return empty;
   }
 
   struct EmptyChoice
@@ -5217,6 +5269,9 @@ int main()
           [&] { return std::string(r.name); });
     check("a loop that counts relations with empty operands gives the count", right, [&] { return std::string(r.name); });
   }
+  check_choices_of_reals<float>("float");
+  check_choices_of_reals<double>("double");
+  check_choices_of_reals<long double>("long double");
   for (const EmptyChoice& c : empty_choices) {
     for (int family = 0; family < 5; ++family) {
       std::vector<interval> x, y;
