@@ -847,8 +847,8 @@ namespace gaol_core {
     with no more instruction with GCC 9 and Clang 18 (GAOL v5), and with
     Visual C++ through gaol_detail::quiet_less_equal() (gaol_port.h), as the other
     quiet comparisons of GAOL. opaque_in_order() is that one, or with GCC an asm
-    statement of ucomisd or fcmp, at the same cost, which tells the compiler nothing
-    of the bounds (GAOL v5, gaol_port.h).
+    statement of ucomisd or fcmp, at the same cost where the result is tested, which
+    tells the compiler nothing of the bounds (GAOL v5, gaol_port.h).
   */
   GAOL_INLINE
   bool interval::is_empty(void) const

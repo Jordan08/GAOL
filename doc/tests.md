@@ -2235,7 +2235,7 @@ builds some of the same tests with an installed GAOL, and
 flags of interval arithmetic and, for four of them, without: `elementary`,
 `other_functions`, `rounding_direction` and `test_ibex_codac`, with `-O2` and, on
 x86-64 Linux and macOS, with `-O3 -march=native` (GAOL v5). Without them, with Clang 21, 190 to
-204 checks of the `rounding_direction` of then failed on x86-64 and 270 on 64-bit ARM, the
+204 checks of the `rounding_direction` of that time failed on x86-64 and 270 on 64-bit ARM, the
 comparisons of the NaN bounds of an empty interval raising the invalid-operation
 exception and those of subnormal bounds being wrong under denormals-are-zero,
 and 1 044 of `elementary` with SSE4.1, `round_ties_to_away([-1.5])` being [-1].

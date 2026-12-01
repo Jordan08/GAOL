@@ -3303,6 +3303,12 @@ namespace
     return z.is_empty() ? -1.0 : z.right();
   }
 
+  // The same for an integer and a double: 7 where the test is true
+  GAOL_TESTS_NOINLINE interval integer_after_a_test(double b)
+  {
+    return b <= -0x64p-1074 ? interval(0LL, b) : interval(7.0);
+  }
+
   // Whether its result u is 1, -1 or b, told by the bits
   bool one_of_them(double u, double b)
   {
@@ -3345,6 +3351,23 @@ namespace
   template <class Real>
   GAOL_TESTS_NOINLINE Real choice_on_an_integer_bound(long n, double d, Real a, Real b) { return interval(d, n).is_empty() ? a : b; }
 
+  // The comparisons themselves, which GCC may not inline in the relations of a file this large
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_less_equal(double x, double y, Real a, Real b)
+  {
+    return gaol_detail::opaque_less_equal(x, y) ? a : b;
+  }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_opaque_equal(double x, double y, Real a, Real b)
+  {
+    return gaol_detail::opaque_equal(x, y) ? a : b;
+  }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_opaque_less(double x, double y, Real a, Real b)
+  {
+    return gaol_detail::opaque_less(x, y) ? a : b;
+  }
+
   template <class Real>
   void check_choices_of_reals(const char *type)
   {
@@ -3370,6 +3393,18 @@ namespace
           on_a_point(one, a, b) == a && on_a_point(nan, a, b) == a
           && choice_on_an_integer_bound(2L, one, a, b) == b && choice_on_an_integer_bound(0L, one, a, b) == a,
           [&] { return std::string(type) + ", intervals built of doubles"; });
+    const double two = gaol_core::rnd_keep(2.0);
+    Real (*volatile on_less_equal)(double, double, Real, Real) = choice_on_less_equal<Real>;
+    Real (*volatile on_equal)(double, double, Real, Real) = choice_on_opaque_equal<Real>;
+    Real (*volatile on_less)(double, double, Real, Real) = choice_on_opaque_less<Real>;
+    check("a choice of numbers made on a comparison of doubles is the right one",
+          on_less_equal(one, two, a, b) == a && on_less_equal(one, one, a, b) == a && on_less_equal(two, one, a, b) == b
+          && on_less_equal(nan, one, a, b) == b && on_less_equal(one, nan, a, b) == b && on_less_equal(nan, nan, a, b) == b
+          && on_equal(one, one, a, b) == a && on_equal(one, two, a, b) == b && on_equal(nan, one, a, b) == b
+          && on_equal(one, nan, a, b) == b && on_equal(nan, nan, a, b) == b
+          && on_less(one, two, a, b) == a && on_less(one, one, a, b) == b && on_less(two, one, a, b) == b
+          && on_less(nan, one, a, b) == b && on_less(one, nan, a, b) == b && on_less(nan, nan, a, b) == b,
+          [&] { return std::string(type); });
   }
 
   /*
@@ -4888,6 +4923,11 @@ int main()
         // The same with an integer bound, compared with the double it is or that is next to it
         { "interval(|x.left()|, 0LL)", 1, false, [](const interval& x, const interval&) { return kept(interval(std::fabs(x.left()), 0LL)); } },
         { "interval(0LL, -|x.left()|)", 1, false, [](const interval& x, const interval&) { return kept(interval(0LL, -std::fabs(x.left()))); } },
+        { "b <= -100*2^-1074 ? interval(0LL, b) : [7], for b = x.right(): [0, b] for a positive b, empty or [7] elsewhere", 1, false, [](const interval& x, const interval&) {
+            const volatile double b = x.right();
+            const interval z = opaque(integer_after_a_test(b));
+            const volatile bool positive = gaol_detail::bound_less(0.0, b);
+            return kept(z.is_empty() ? !positive : one_of_them(z.right(), b) || z.right() == 7.0); } },
         { "interval(|x.left()|, 0ULL)", 1, false, [](const interval& x, const interval&) { return kept(interval(std::fabs(x.left()), 0ULL)); } },
         { "x.midpoint()", 1, true, [](const interval& x, const interval&) { return kept(x.midpoint()); } },
         { "x.split()", 1, true, [](const interval& x, const interval&) { interval l, r; x.split(l, r); return kept(l, r); } },
