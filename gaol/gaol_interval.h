@@ -207,12 +207,12 @@ namespace gaol {
   using gaol_core::trunc;
   using gaol_core::exact_string;
 
-  //! pow(I, e), pow(I, J), pow(I, p): GAOL's power, gaol_pown(I, e), gaol_pow_hybrid(I, J), gaol_pow_real(I, p)
-  GAOL_NODISCARD inline interval pow(const interval& I, int e) { return gaol_core::gaol_pown(I, e); }
+  //! pow(I, e), pow(I, J), pow(I, p): GAOL's power, gaol_pown_ll(I, e), gaol_pow_hybrid(I, J), gaol_pow_real(I, p)
+  GAOL_NODISCARD inline interval pow(const interval& I, int e) { return gaol_core::gaol_pown_ll(I, e); }
   GAOL_NODISCARD inline interval pow(const interval& I, const interval& J) { return gaol_core::gaol_pow_hybrid(I, J); }
   GAOL_NODISCARD inline interval pow(const interval& I, double p) { return gaol_core::gaol_pow_real(I, p); }
-  //! pow(I, e): gaol_uipow(I, e), I^e for an unsigned e
-  GAOL_NODISCARD inline interval pow(const interval& I, unsigned int e) { return gaol_core::gaol_uipow(I, e); }
+  //! pow(I, e): I^e for an unsigned e
+  GAOL_NODISCARD inline interval pow(const interval& I, unsigned int e) { return gaol_core::gaol_pown_ll(I, e); }
   //! pow(I, n) for an integer n of another type, long, long long, short... (GAOL v5): see gaol_detail::integer_power()
   template <class T, gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline interval pow(const interval& I, T n) { return gaol_detail::integer_power(I, n); }
