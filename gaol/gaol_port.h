@@ -438,13 +438,11 @@ namespace gaol_detail {
     14 and 15 tried) makes of these two, or of their negations, an instruction that
     does not exist, fcmovc, fcmovnc, fcmovp or fcmovnp, and the assembler stops
     (tests/rounding_direction.cpp); of "above", it makes fcmova, which is one
-    (fcmovnbe). opaque_in_order() is opaque_less_equal() for is_empty(), where that
-    byte and its test cost x <= y and x.less(y) 0.2 ns: there, the asm statement
-    jumps itself (asm goto), at the cost of the comparison of C++ where the program
-    tests the result by a jump. Where it adds or stores the result, the jump is
-    mispredicted if the empty sets come at random (a loop that counts them takes 3.4
-    ns for each interval rather than 0.4, GCC 11 and 15), and an asm goto, which is
-    volatile, is not taken out of a loop
+    (fcmovnbe). The byte and its test, in is_empty(), cost x <= y and x.less(y) 0.2 ns
+    (GCC 15 on an i7-1185G7). An asm statement that jumps itself (asm goto) spares
+    them, but a loop that counts empty sets which come at random takes 3.4 ns for each
+    interval rather than 0.4, its jump being mispredicted, and, being volatile, the
+    statement stays in the loops
   */
 #if GAOL_QUIET_KEYS || GAOL_QUIET_UCOMISD || GAOL_QUIET_FCMP || defined(__clang__)
   GAOL_INLINE bool opaque_less(double x, double y) { return quiet_less(x, y); }
@@ -478,18 +476,6 @@ namespace gaol_detail {
     unsigned char less_equal;
     __asm__ (GAOL_UCOMISD " {%1, %2|%2, %1}\n\tsetae %0" : "=q" (less_equal) : "xm" (x), "x" (y) : "cc");
     return less_equal != 0;
-  }
-
-#  define GAOL_OPAQUE_IN_ORDER 1
-  GAOL_INLINE bool opaque_in_order(double x, double y)
-  {
-    if (GAOL_BOTH_CONSTANT(x, y)) {
-      return quiet_less_equal(x, y);
-    }
-    __asm__ goto (GAOL_UCOMISD " {%0, %1|%1, %0}\n\tjb %l2" : : "xm" (x), "x" (y) : "cc" : not_in_order);
-    return true;
-  not_in_order:
-    return false;
   }
 
   GAOL_INLINE bool opaque_equal(double x, double y)
@@ -539,10 +525,6 @@ namespace gaol_detail {
     GAOL_OPAQUE_OPERANDS(x, y);
     return x == y;
   }
-#endif
-
-#if !defined(GAOL_OPAQUE_IN_ORDER)
-  GAOL_INLINE bool opaque_in_order(double x, double y) { return opaque_less_equal(x, y); }
 #endif
 
   GAOL_INLINE bool quiet_greater(double x, double y) { return quiet_less(y, x); }
