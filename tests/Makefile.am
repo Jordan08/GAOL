@@ -186,6 +186,7 @@ EXTRA_DIST = \
 	tools/ibex_codac/ibexb_cases.py \
 	tools/pow/README.md \
 	tools/pow/bench.cpp \
+	tools/pow/beyond_values.py \
 	tools/pow/build.py \
 	tools/pow/checkrows.py \
 	tools/pow/diffpow.cpp \

@@ -97,6 +97,7 @@ EXTRA_DIST = \
 	math-core/ci/rlibm_test5.sh \
 	math-core/ci/rlibm_test6.sh \
 	math-core/ci/rlibm_wrapper.c \
+	math-core/compiler_issues \
 	math-core/doc/Fortran.sh \
 	math-core/doc/bacsel.txt \
 	math-core/doc/my_j0.c \
@@ -159,6 +160,7 @@ EXTRA_DIST = \
 	math-core/src/binary64/atan2/function_under_test.h \
 	math-core/src/binary64/atan2/tint.h \
 	math-core/src/binary64/atan2/worst.c \
+	math-core/src/binary64/atan2/worst_tiny2.c \
 	math-core/src/binary64/atan2pi/Makefile \
 	math-core/src/binary64/atan2pi/atan2.sollya \
 	math-core/src/binary64/atan2pi/atan2pi.sage \

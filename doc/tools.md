@@ -121,6 +121,7 @@ In [tests/tools/](../tests/tools/), with a `README.md` in each directory.
 | [arith/diffarith.py](../tests/tools/arith/diffarith.py) | Differential test of the arithmetic: compiles `diffarith.cpp` against two builds or more and compares the outputs. |
 | [cos/accurate_values.py](../tests/tools/cos/accurate_values.py) | Computes the roundings of cos(x) with mpmath and checks the table of `cos_accurate_path()` of `tests/core_math.cpp`. |
 | [cos/mutate.py](../tests/tools/cos/mutate.py) | Mutation testing of the port of `cos.c` to `gaol_u128`: the test `core_math` has to fail. |
+| [pow/beyond_values.py](../tests/tools/pow/beyond_values.py) | Computes the roundings of x<sup>y</sup> with mpmath and checks the table of `pow_beyond_the_doubles()` of `tests/core_math.cpp`. |
 | [pow/build.py](../tests/tools/pow/build.py) | Compiles a program of `tests/tools/pow` against a build of GAOL, with the flags that build gives its own tests. |
 | [pow/diffpow.py](../tests/tools/pow/diffpow.py) | Differential test of `pow`, on the same principle as `diffarith.py`. |
 | [pow/gen_table.py](../tests/tools/pow/gen_table.py) | Reads and rewrites the table `pow_on_boxes()` of `tests/ieee1788.cpp` as lines "X \| Y \| S \| H". |

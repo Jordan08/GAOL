@@ -678,3 +678,60 @@ def check_fast_div1(K,rnd='RNDN'):
       if abs(l)>maxl:
          maxl = abs(l)
          print ("bh=", get_hex(bh), "ah=", get_hex(ah), "l=", log(maxl)/log(2.))
+
+# generate generic worst-cases for precision p and bound k
+# find_wc(53,2^8)
+# the equations e3 and e4 are computed as follows:
+# var('a,b,c,d,u'); y=u*(a+b*u); x=c+d*u; e=taylor(atan(y/x),u,0,7)
+# e3 = -3*e.coefficient(u,3)*c^3; e3
+# a^3 + 3*b*c*d - 3*a*d^2
+# e4 = e.coefficient(u,4)*c^4; e4
+# a^3*d - a*d^3 - (a^2*b - b*d^2)*c
+# e5 = e.coefficient(u,5)*c^5; e5
+# 1/5*a^5 - a*b^2*c^2 - 2*a^3*d^2 + a*d^4 + (3*a^2*b*d - b*d^3)*c
+# With Sage:
+# R = PolynomialRing(QQ, 'a,b,c,d')
+# J = R.ideal(e3,e4); J.transformed_basis()
+# [9*b^5*c^5*d - 4*b^3*c^3*d^5,
+# 3*a*b^2*c^2*d + 4*b*c*d^4 - 4*a*d^5,
+# 3*b^2*c^2*d - 5*a*b*c*d^2 + 2*a^2*d^3,
+# a^2*b*c + 2*b*c*d^2 - 2*a*d^3,
+# a^3 + 3*b*c*d - 3*a*d^2,
+# -9*b^3*c^3*d - 8*b*c*d^5 + 8*a*d^6]
+# the first equation factors as (3*b*c + 2*d^2)*(3*b*c - 2*d^2)*b^3*c^3*d
+# thus either 3*b*c + 2*d^2 = 0 or 3*b*c - 2*d^2
+# it implies that d is a multiple of 3
+# 6 24 1 6 0x1.8000000000003p-52 0x1.0000000000003p-1 151
+def find_wc(p,k):
+   u = 2^-p
+   R = RealField(p)
+   l = []
+   for kd in [1..k]+[-k..-1]:
+      d = 3*kd
+      bc = (2*d^2)//3
+      for c in divisors(bc):
+         b = sign(c*d)*bc//c
+         # we want a > 0 thus b*c*d > 0
+         # 3*a*b^2*c^2*d + 4*b*c*d^4 - 4*a*d^5 factors as (3*b*c - 2*a*d)*(b*c - a*d)*d
+         # thus a = b*c/d or a = 3/2*b*c/d
+         for a in [ZZ(t) for t in [b*c/d,3/2*b*c/d] if t in ZZ]:
+            e3 = a^3 + 3*b*c*d - 3*a*d^2
+            e4 = a^3*d - a*d^3 - (a^2*b - b*d^2)*c
+            if e3==0 and e4==0:
+               y = R(u*(a+b*u))
+               x = R(c+d*u)
+               m = identical_bits_atan2(y,x)
+               if m>2*p:
+                  # normalize such that 0.5 <= x < 1
+                  while x>=1:
+                     y,x = y/2,x/2
+                  while x<0.5:
+                     y,x = y*2,x*2
+                  # print (a,b,c,d,get_hex(y),get_hex(x),m)
+                  l.append((y,x))
+   nsols = 0
+   for y,x in Set(l):
+      m = identical_bits_atan2(y,x)
+      print (get_hex(y)+","+get_hex(x)+" # "+str(m))
+      nsols += 1
+   print ("#solutions:", nsols)

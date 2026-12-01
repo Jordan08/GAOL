@@ -25,13 +25,14 @@ library it uses: the other libraries GAOL could be built with are gone (see
 | | |
 | --- | --- |
 | Upstream | <https://gitlab.inria.fr/core-math/core-math> |
-| Commit | `0b2ae6d114d2f34051235d97f72c041b8e0ff66c` (27 October 2026) |
+| Commit | `4531625f19bbc37c122cb3a6d3084c00db98a70a` (30 November 2026) |
 | Taken | the tree without the `.wc` files, and without the directories of `math-core/src` other than `binary64` |
 | Built | `math-core/src/binary64/<f>/<f>.c` for the thirty-eight functions below, compiled into libgaol itself |
 
 The `.wc` files, which hold the hardest-to-round arguments CORE-MATH checks
-itself against, are 542 of the 555 MB of the upstream tree and are not needed
-to build: they are left out, and the commit above is what to clone to get them.
+itself against, are most of the upstream tree (542 of its 555 MB at the import
+of 27 October 2026) and are not needed to build: they are left out, and the
+commit above is what to clone to get them.
 
 The thirty-eight functions GAOL builds are `exp`, `log`, `pow`, `sin`, `cos`,
 `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`,
@@ -173,7 +174,12 @@ end or before the comment that ends it, or is part of a comment beginning with
    and the tables of 128-bit constants are written with `U128()`, which gives
    the two halves as designated initialisers where the type is the structure.
    The two files are the same code twice: a change in one is made in the
-   other.
+   other. Since the import of 30 November 2026, `cos.c` has a fast path of its
+   own for |x| ≥ 2<sup>31</sup>, `cr_cos_large()` and its `reduce_large()`
+   (upstream commit `c7100a07`, 28 October), which is the one of `sin.c` and
+   carries the same `/* GAOL */` lines; the comparison that upstream corrected
+   in `cos_large_accurate()`, `c1u <= s1u` where it was `c1u < s1u`, is
+   `!gaol_u128_gt(c1u, s1u)`.
 
    There is no way round this: C has no operator overloading, and the files
    cannot be compiled as C++ because their tables initialise anonymous unions
@@ -186,7 +192,10 @@ end or before the comment that ends it, or is part of a comment beginning with
    mask of 20 bits, in these files; `sinpi.c` and `log1p.c`, left as they were
    at first, are changed as well since 12 October 2026 (decided on 3 October).
    The fix of every one of them is
-   [proposed to CORE-MATH](#1-masks-written-with-long).
+   [proposed to CORE-MATH](#1-masks-written-with-long). Upstream has changed
+   `ul` to `ull` since in `exp2.c` and `tgamma.c` (commits `a44b8b08` and
+   `63290073`, reported by Juniper Tyree), not in these five files, whose
+   twelve lines are still GAOL's.
 
 3. **Three signed shifts made unsigned** in `cospi/cospi.c` (the test of an
    integer or half-integer argument): **no longer a change.** `m` was a signed
@@ -269,6 +278,10 @@ end or before the comment that ends it, or is part of a comment beginning with
      and newlib gives `FE_*` the values 0 to 3: as clang-cl (and presumably
      the MSYS environment of MSYS2, whose runtime is Cygwin's, not checked);
      a job of the continuous integration builds GAOL with Cygwin too (GAOL v5).
+     Upstream added a `__CYGWIN__` branch to the three files (commit
+     `70076f6a`, 8 November 2026), which the import of 30 November 2026 does
+     not take: GAOL's lines look the `FE_*` values up whatever the C library,
+     Cygwin's included, and replace the block that branch is in.
 
    GAOL's copy first made the two smallest changes, `mode = fegetround();`
    for `return fegetround();` in `cbrt.c` (mingw-w64) and `|| defined(_WIN32)`
@@ -424,6 +437,30 @@ comparison rather than by reading:
   ignore and the `+ 1` of `mask + 1`, change no result seen: the test finds a
   fault that moves one by more than about 2<sup>-70</sup> relatively, and its
   only hard-to-round arguments are those of `exceptions()`;
+- **the import of 30 November 2026** (upstream `4531625f`), which changed
+  `pow.c` and `pow.h` (the fixes reported by Olawale Titiloye), `tan.c`,
+  `cos.c` (its fast path for |x| ≥ 2<sup>31</sup>), `sin.c`, `log1p.c`,
+  `asin.c`, `atan2.c` and constants made `static const` in a dozen more, among
+  them files that carry GAOL's changes: the 19 functions whose files
+  changed (`sin`, `cos`, `tan`, `tanpi`, `sinpi`, `sinh`, `cosh`, `tanh`,
+  `asinh`, `acosh`, `atanh`, `asin`, `exp`, `exp2`, `exp10`, `log2`, `log1p`,
+  `atan2` and `pow`), compiled from this tree with the native type and with the
+  two halves forced, and from the tree before the import, give the same bits in
+  the four rounding directions over 32 million arguments or pairs each (eight
+  classes of a million: random bit patterns, [−20, 20], random exponents,
+  |x| ≥ 2<sup>31</sup>, [−10<sup>-4</sup>, 10<sup>-4</sup>], the subnormals,
+  the doubles next to the multiples of π/2 and small rationals; GCC 13.3,
+  x86-64 Linux). The arguments that differ are those the import fixes, which
+  random arguments do not reach: `tests/core_math.cpp` checks twenty of them
+  (`pow_beyond_the_doubles()`), and fails 28 of its checks with the `pow.c` and
+  `pow.h` of before. A fault put in `cr_cos_large()` makes twelve of the
+  hashes of `cos` differ. `cr_cos_large()` decides most of the arguments
+  beyond 2<sup>31</sup> (0.8 % of them take the accurate path), so that 13 of
+  the 17 arguments of `cos_accurate_path()` there did not any more, and are
+  replaced by 13 that do, of the same range of exponents of the table of
+  1/(2π), sign of the remainder, `i1` and way of combining: with them, the
+  17 errors of `tests/tools/cos/mutate.py` get the verdicts they had (15 are
+  found, and the swap of the halves of `U128` with the halves forced);
 - **against the native type.** `tests/u128.cpp` compares every operation of the
   two halves with the same operation on `unsigned __int128` and `__int128`, over
   8 million values and every shift count, and the whole of GAOL is built and
@@ -516,6 +553,21 @@ items 9 and 10 below are its patches 7 and 8. With the series applied,
 directions (116,824, 212,508 and 1,003,179 arguments), and `./check.sh
 --special pow` with `CORE_MATH_TESTS=2000000` has no failure (12 and 13
 November 2026, GCC 15.2, Clang 18 and 21, MPFR 4.2.1).
+
+Upstream has moved a third time. Its master of 30 November 2026, `4531625f`,
+is the one GAOL imports on 1 December 2026. It still has the defects of patches
+2, 5, 7, 8, 9 and 10, and these six apply to it as they are (`git apply
+--check` on `src/binary64`; the table above is that of `0b2ae6d1`). Patch 1
+does not (`cos.c`, `cosh.c`, `sinh.c`, `sinpi.c` and `sincos.c`), nor does
+patch 6 for `asinpi.c`, `cbrt.c` and `rsqrt.c`, the `__CYGWIN__` branch of
+`70076f6a` being among the lines it changes: the Cygwin part is upstream's, the
+others are to be made again on the master of the day the patches are sent
+(issue #125).
+Patches 3 and 4 are upstream's. Upstream has fixed meanwhile what the import
+brings: defects of `pow` in `exact_pow()` (a base ±2<sup>E</sup> and a huge y),
+`qint_toi()` and `qint_tod()` (commits `6ab02d67`, `75519465`, `457b0640` and
+`4531625f`, on reports of Olawale Titiloye), a shift of `set_dd()` in `tan.c`
+(`333d11d0`, Sadie Forbes) and a comparison of `cos.c`.
 
 ### CORE-MATH
 
@@ -1732,7 +1784,8 @@ results bit for bit and the same flags but overflow; master raises overflow
 4,551,008 times where 2<sup>e·y</sup> does not overflow, the patch never, and
 both raise it whenever it does. `./check.sh --worst pow` passes.
 
-**Status.** Present in master (`018fa97c`, 10 November 2026). GAOL's copy does
+**Status.** Present in master (`018fa97c`, 10 November 2026, and `4531625f`,
+30 November 2026). GAOL's copy does
 not make this change: `pow_rounded_up()` (`gaol/core/gaol_interval_internal.h`)
 takes the tiny powers of |y| ≥ 2<sup>1013</sup> apart instead, and will drop
 that shortcut if upstream fixes `is_exact()`.
