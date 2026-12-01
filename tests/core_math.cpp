@@ -1544,6 +1544,85 @@ namespace
     }
   }
 
+  /*
+    pow of an exact power of two with a huge exponent, and of powers that
+    overflow or underflow by far or that fall just above 2^-1075 (GAOL v5; the
+    sources of CORE-MATH of 30 November 2026, upstream commits 75519465,
+    6ab02d67, 457b0640 and 4531625f, on reports of Olawale Titiloye).
+    - exact_pow() of pow.c, for a base +-2^E, converted E*y to an int64_t, which
+      is undefined beyond 2^63: the vendored pow before that import returned 1
+      for 2^265 to the power 0x1.5b5e5d4dad97fp+1015, and
+      pow([2^265], [0x1.5b5e5d4dad97fp+1015]) was [0x1.fffffffffffffp-1, 1],
+      which does not enclose the power, beyond the largest double;
+    - the third path of pow shifted by a negative count in qint_toi(), where
+      x^y overflows or underflows by far, and by 64 places in
+      subnormalize_qint(), where x^y is just above 2^-1075 (the exponent
+      -1075): pow to nearest returned 0, not 2^-1074, for the six last rows.
+    The table gives x, y and x^y rounded to nearest, upward, downward and toward
+    zero, which mpmath computes with 3000 bits, the powers beyond the doubles
+    as the largest double or an infinity, those below as 0 or the smallest
+    subnormal. The rows are inputs that upstream added to pow.wc for these
+    defects, and powers of two next to the limits where exact_pow() decides,
+    2^1024 and 2^-1075 among them, which no double reaches.
+  */
+  void pow_beyond_the_doubles()
+  {
+    const int directions[] = {FE_TONEAREST, FE_UPWARD, FE_DOWNWARD, FE_TOWARDZERO};
+    const char* const names[] = {"to nearest", "upward", "downward", "toward zero"};
+    const double max_double = 0x1.fffffffffffffp+1023;
+    const double tiny = 0x1p-1074;
+    struct Case { double x, y; double value[4]; }; // nearest, upward, downward, toward zero
+    const Case cases[] = {
+      {0x1p+265, 0x1.5b5e5d4dad97fp+1015, {inf, inf, max_double, max_double}},
+      {0x1p+265, -0x1.5b5e5d4dad97fp+1015, {0.0, tiny, 0.0, 0.0}},
+      {0x1p-1060, -0x1.5b5e5d4dad97fp+1014, {inf, inf, max_double, max_double}},
+      {0x1p-1060, 0x1.5b5e5d4dad97fp+1014, {0.0, tiny, 0.0, 0.0}},
+      {-0x1p+265, 0x1.5b5e5d4dad97fp+1015, {inf, inf, max_double, max_double}},
+      {0x1p+778, 0x1.dbe6a5e409b2ep+1014, {inf, inf, max_double, max_double}},
+      {0x1p-1011, -0x1.1127428849747p+1014, {inf, inf, max_double, max_double}},
+      {0x1p+256, 0x1p+2, {inf, inf, max_double, max_double}},
+      {0x1p+255, 0x1p+2, {0x1p+1020, 0x1p+1020, 0x1p+1020, 0x1p+1020}},
+      {0x1p-269, 0x1p+2, {0.0, tiny, 0.0, 0.0}},
+      {0x1p-215, 0x1.4p+2, {0.0, tiny, 0.0, 0.0}},
+      {-0x1p-269, 0x1.4p+2, {-0.0, -0.0, -tiny, -0.0}},
+      {-0x1p+256, 0x1.4p+2, {-inf, -max_double, -inf, -max_double}},
+      {0x1.fb1d1af0700c8p+0, 0x1.644633534dacbp+1023, {inf, inf, max_double, max_double}},
+      {0x1.0658d24e574cep-55, 0x1.38eda50658a72p+4, {tiny, tiny, 0.0, 0.0}},
+      {0x1.24ca38b2adf03p+63, -0x1.102dceb381305p+4, {tiny, tiny, 0.0, 0.0}},
+      {0x1.34d3b1bd97a75p-2, 0x1.36cfafb6a7d83p+9, {tiny, tiny, 0.0, 0.0}},
+      {0x1.ce211011f3268p-64, 0x1.10606cf3218bbp+4, {tiny, tiny, 0.0, 0.0}},
+      {0x1.164b8cff77d8cp+2, -0x1.faf6701d08b6cp+8, {tiny, tiny, 0.0, 0.0}},
+      {0x1.3f5a74a06b22cp+9, -0x1.cd6c2389b113cp+6, {tiny, tiny, 0.0, 0.0}},
+    };
+    for (const Case& c : cases) {
+      for (int d = 0; d < 4; ++d) {
+        if (!direction_is_usable(directions[d])) {
+          continue;
+        }
+        volatile double x = c.x, y = c.y;
+        std::fesetround(directions[d]);
+        const double r = gaol_core::rnd_keep(gaol_cr_pow(x, y));
+        std::fesetround(FE_UPWARD);
+        check("pow of an exact power of two with a huge exponent, and beyond the doubles: the four roundings",
+              r == c.value[d] && std::signbit(r) == std::signbit(c.value[d]),
+              [&] {
+                return "pow(" + show(c.x) + ", " + show(c.y) + ") rounding " + names[d] + " = " + show(r) + ", not "
+                     + show(c.value[d]);
+              });
+      }
+    }
+    // The enclosures: beyond the largest double, and below the smallest subnormal
+    const interval over = pow(interval(0x1p+265), interval(0x1.5b5e5d4dad97fp+1015));
+    check("pow([2^265], [0x1.5b5e5d4dad97fp+1015]) is [the largest double, +oo]",
+          over.left() == max_double && over.right() == inf, [&] { return hex(over); });
+    const interval under = pow(interval(0x1p+265), interval(-0x1.5b5e5d4dad97fp+1015));
+    check("pow([2^265], [-0x1.5b5e5d4dad97fp+1015]) is [0, the smallest subnormal]",
+          under.left() == 0.0 && under.right() == tiny, [&] { return hex(under); });
+    const interval small = pow(interval(0x1p-1060), interval(-0x1.5b5e5d4dad97fp+1014));
+    check("pow([2^-1060], [-0x1.5b5e5d4dad97fp+1014]) is [the largest double, +oo]",
+          small.left() == max_double && small.right() == inf, [&] { return hex(small); });
+  }
+
   void elementary_functions()
   {
     const std::vector<double> v = arguments();
@@ -3210,6 +3289,7 @@ int main()
   pow_limits_raise_no_flag();
   pow_near_overflow_raises_no_flag();
 #endif
+  pow_beyond_the_doubles();
   elementary_functions();
   exact_values();
   two_arguments();
