@@ -497,9 +497,9 @@ holding 0, a zero bound of the other sign (see
 the rounding direction as the program had it, and the modes that flush the
 subnormal numbers to zero as it had them too (GAOL v5); so do the real and
 interval forms of `pow` for any exponent, an empty exponent included, and the
-`long long` form beyond the unsigned ints. The powers whose exponent, of an
-integer type, is within the ints or the unsigned ints, other than 2, check the
-direction and the modes first, as the operations that set the direction do, and
+integer powers whose exponent is beyond the ints, as an `unsigned` or a
+`long long` may be. Those whose exponent is within the ints, other than 2, check
+the direction and the modes first, as the operations that set the direction do, and
 leave the direction upward and the modes cleared, or both as the program had
 them with `GAOL_PRESERVE_ROUNDING`: a program does not count on the direction
 after an operation that computes no bound (see
@@ -981,11 +981,10 @@ the same code. `interval(n)` is explicit, as its constructor from a double.
 `pow(x, n)` of `gaol` and `pown(x, n)` of `gaol_ieee1788` take an exponent of
 any integer type: `pow(x, 5L)` did not compile, a `long` being as far from an
 `int` as from an `unsigned` and a `double`, and `pown(x, 3000000000u)`
-converted the exponent to a negative `int`. An exponent within the ints is
-taken as an `int`, one within the unsigned ints as an `unsigned`, and one
-beyond them as a `long long` (`gaol_pown_ll()`), whose power comes from the
-`pow` of CORE-MATH at the bounds of x, as for `gaol::pow(x, [n])` (GAOL v5:
-[−∞, +∞] for a nonempty x): `pow(interval(1 + 0x1p-30), 1LL << 33)`, about
+converted the exponent to a negative `int`. The exponent is taken as a
+`long long` (`gaol_pown_ll()`); beyond the ints, the power comes from the `pow`
+of CORE-MATH at the bounds of x, as for `gaol::pow(x, [n])` (GAOL v5:
+[−∞, +∞] for a nonempty x, beyond the unsigned ints): `pow(interval(1 + 0x1p-30), 1LL << 33)`, about
 e^8, is [`0x1.749ea7bd26dc6p+11`, `0x1.749ea7bd26dc7p+11`], which
 `interval::precision(17)` writes [2980.9579759367943, 2980.9579759367949].
 Beyond 64 bits (an

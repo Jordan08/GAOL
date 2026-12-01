@@ -313,16 +313,16 @@ which `numbers` checks there too.
   program (GAOL v5).
   The square of an empty interval and the forms of `pow` that return as `sqr`
   does for it (`pow(x, 2)` with an `int`, an `unsigned`, a `long long`, a
-  `double` and an interval `[2]`, `pow(x, 2.5)`, `pow(x, 5000000000LL)`,
-  `pow(x, y)` with an empty operand, `gaol_ieee1788::pown(x, 2)` and
-  `gaol_ieee1788::pow(x, y)`) have to leave the rounding direction as the
-  program had it, in each direction the test sets (15 forms; four, or six with
+  `double` and an interval `[2]`, `pow(x, 2.5)`, `pow(x, 3000000001u)`,
+  `pow(x, 5000000000LL)`, `pow(x, y)` with an empty operand,
+  `gaol_ieee1788::pown(x, 2)` and `gaol_ieee1788::pow(x, y)`) have to leave the rounding direction as the
+  program had it, in each direction the test sets (16 forms; four, or six with
   the SSE instructions): those of `pow` that checked the direction before
   returning the empty set left it upward (GAOL v5). The powers whose exponent,
-  of an integer type, is within the ints or the unsigned ints, other than 2 (11
-  forms), check it first, and have to leave it as they found it or upward, as
-  they found it only with `GAOL_PRESERVE_ROUNDING`, and the modes that flush
-  the subnormals to zero cleared, or as they found them with it (GAOL v5).
+  of an integer type, is within the ints, other than 2 (10 forms), check it
+  first, and have to leave it as they found it or upward, as they found it only
+  with `GAOL_PRESERVE_ROUNDING`, and the modes that flush the subnormals to zero
+  cleared, or as they found them with it (GAOL v5).
   `is_empty()` has to be true for six empty sets (`interval::emptyset()`,
   `[3, 2]`, `sqrt([-2, -1])`, `log([-2, -1])` and the two orders of
   `[1, 2] & [3, 4]`) and false for three nonempty intervals, and to raise no
