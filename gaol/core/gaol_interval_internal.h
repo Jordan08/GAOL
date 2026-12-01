@@ -887,10 +887,10 @@ namespace gaol_core {
 namespace gaol_core {
 
   /*
-    I^n for an int n, the rounding direction being upward already: the body
-    of gaol_pown_ll(), which pow_standard(), gaol_pow_hybrid()
-    and gaol_pow_real() call after their own check (GAOL v5: they called
-    gaol_pown_ll(), which checked the direction a second time). The empty set
+    I^n for an int n, the rounding direction being upward already, as
+    gaol_pown_ll() gives it: pow_standard(), gaol_pow_hybrid() and
+    gaol_pow_real() call it after their own check (GAOL v5: they called the
+    integer power, which checked the direction a second time). The empty set
     is given back as it is; x^0 is 1, x^1 x, and x^-1 the inverse, correctly
     rounded, which takes x^-1 at 0 as IEEE 1788-2015 does (recip, Table 9.1)
     and as x^n for n < 0 does: [1/b, +oo] for [0, b], [-oo, +oo] for an x

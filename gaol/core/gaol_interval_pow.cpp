@@ -249,6 +249,26 @@ namespace gaol_core {
   }
 
   /*
+    The functions of the int and the unsigned exponents that the headers of
+    GAOL 5.0.0 to 5.0.2 declared, and that their inline pow() and pown() call:
+    no header declares them any longer, and the shared library, whose soname is
+    the same, keeps them for the programs compiled with those headers
+    (tests/arithmetic.cpp calls them; GAOL v5).
+  */
+  GAOL_NODISCARD extern GAOL_PUBLIC   interval gaol_pown(const interval& I, int n);
+  GAOL_NODISCARD extern GAOL_PUBLIC   interval gaol_uipow(const interval& I, unsigned int e);
+
+  interval gaol_pown(const interval& I, int n)
+  {
+    return gaol_pown_ll(I, n);
+  }
+
+  interval gaol_uipow(const interval& I, unsigned int e)
+  {
+    return gaol_pown_ll(I, e);
+  }
+
+  /*
     The pow of IEEE 1788-2015 (Table 9.1) for an interval exponent, the
     rounding direction being upward (GAOL v5): x^y for the x of x in [0, +oo]
     and the y of y, 0^y being defined for y > 0 only. The base is cut to

@@ -120,7 +120,7 @@ which `numbers` checks there too.
   x^2 has to be `sqr(x)`, the tightest, over 400 intervals near 1, 3, 0.75
   and 2^-500, a square having no error bound, and bit for bit, the sign of a
   zero bound included, in each form of the integer power with the exponent 2
-  (`pow(x, 2)`, `2u`, `2.0` and `[2]`, `gaol_pown(x, 2)`,
+  (`pow(x, 2)`, `2u`, `2.0` and `[2]`,
   `gaol_pown_ll(x, 2)`, `gaol_ieee1788::pown(x, 2)` and `pown(x, 2LL)`, and
   `gaol_ieee1788::pow(x, [2])`, which is `sqr(x & [0, +oo])`, and [0] for the
   part [0]): the 15 special bounds of the grid taken two by two, the empty set
@@ -130,9 +130,9 @@ which `numbers` checks there too.
   special bounds and the first 3 000 of each kind, with each mode that flushes
   the subnormals to zero. The test asks for no sign, which the build chooses
   (SSE2, NEON or FPU intervals): the two sides are the same code (GAOL v5; the
-  integer power gave a zero bound of the other sign, and 4 forms of the 9
-  compared fail without the call of `sqr()` in `pown_upward()`, 5 without the
-  one in `gaol_pown()`), and (-c)^n has to be c^n or
+  integer power gave a zero bound of the other sign, and 3 forms of the 8
+  compared fail without the call of `sqr()` in `pown_upward()`, the 5 others
+  without the one in `gaol_pown_ll()`), and (-c)^n has to be c^n or
   -c^n, and the bound of a corner the same whether the other corner is
   computed with it or alone, at 1 088 points near 1, 1.5 and 3 and 12 736 more
   (c within 16 doubles of 1, n from 2 to 200 in magnitude), where the power is
@@ -140,7 +140,11 @@ which `numbers` checks there too.
   and -c rounded upward not being opposite (5 of these checks fail with lanes
   that take c).
   `gaol::pow(x, n)` for an unsigned n has to give what it gives
-  for an int n, `[1]` for n = 0 and the empty set for an empty x. Integer
+  for an int n, `[1]` for n = 0 and the empty set for an empty x.
+  `gaol_core::gaol_pown()` and `gaol_core::gaol_uipow()`, which only the headers
+  of GAOL 5.0.0 to 5.0.2 declare, have to be in the library, for the programs
+  compiled with them, and to give what `gaol::pow(x, n)` gives, bit for bit
+  (GAOL v5; the test does not link without them). Integer
   powers for n from 2^24 + 1 to 2^32 − 1 have to be the tightest enclosures,
   against bounds computed with mpmath: the lower bound left out the square of
   the rest it carries, and was 1962 doubles below the tightest for
@@ -2081,7 +2085,7 @@ which `numbers` checks there too.
   `parse_interval()` and `parsing_names` are not found through
   `using namespace gaol`, nor what
   GAOL uses for itself: the
-  functions (`get_rounding()`, `get_flush_modes()`, `gaol_pown()`...), their
+  functions (`get_rounding()`, `get_flush_modes()`, `gaol_pown_ll()`...), their
   name between parentheses so that argument-dependent lookup does not find
   them in `gaol_core`, lose to fallbacks that any function of GAOL
   beats, and the types and the variables (`rounding_state`, `uintdouble`,
