@@ -293,7 +293,7 @@ namespace gaol_detail {
       above, which are no comparison to them, nor any other instruction;
     - on 64-bit ARM with Clang, it is fcmp, which is quiet, in an asm statement
       whose result is a flag of the processor, or a register before Clang 17 (but in
-      the sources of the library, which have -frounding-math: above). An
+      the sources of gaol/core/, which have -frounding-math: above). An
       empty asm statement on one operand, before a comparison of C++, was not
       enough: LLVM made fcmge of the two lanes of it in x.is_empty() ? y : x,
       whose two results are the two lanes of a register, and in four tests or-ed
@@ -302,7 +302,8 @@ namespace gaol_detail {
       (opaque_less()...) are the same asm statements, of ucomisd on x86 with SSE2 and
       of fcmp on 64-bit ARM, and elsewhere their operands go through an empty asm
       statement, so that what they tell is told of copies of them;
-    - elsewhere the bits of the two doubles are compared as integers.
+    - elsewhere the bits of the two doubles are compared as integers (with Clang,
+      but in the sources of gaol/core/ again).
     Two constants are compared as the compiler folds them, by the quiet comparisons
     of <cmath>: with -frounding-math, Clang 14 does not fold NaN <= NaN, and computes
     it when the program runs, where it raised the invalid-operation exception in

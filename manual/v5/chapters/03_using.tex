@@ -557,9 +557,12 @@ for instance.
 The \code{pow} of \code{gaol} takes the integer power for an integer exponent,
 a negative base included, and the \code{pow} of IEEE 1788-2015 for any other
 exponent (\pxref{sec:powers}). In \code{gaol\_core}, its versions are named
-apart: \code{gaol\_pown()}, \code{gaol\_uipow()}, \code{gaol\_pown\_ll()},
+apart: \code{gaol\_pown\_ll()} for every integer exponent,
 \code{gaol\_pow\_real()} and \code{gaol\_pow\_hybrid()}, which are not in
-\code{gaol}.
+\code{gaol}. The headers of GAOL 5.0.0 to 5.0.2 declared \code{gaol\_pown()}
+and \code{gaol\_uipow()} too, for the \code{int} and the \code{unsigned}
+exponents: the shared library keeps them for the programs compiled with those
+headers.\newinvfive
 
 \section{The powers in the two namespaces}\label{sec:pow-namespaces}
 %%----------------------------------------
@@ -655,9 +658,9 @@ too. For the empty set, \code{pow(x, 2)}, \code{pow(x, 2u)},
 return as \code{sqr} does, before any check, and leave the rounding direction
 as the program had it, and the modes that flush the subnormal numbers to zero
 as it had them too; so do the real and interval forms of \code{pow} for any
-exponent, an empty exponent included, and the \code{long long} form beyond
-the unsigned ints.\newinvfive{} The powers whose exponent, of an integer type,
-is within the ints or the unsigned ints, other than 2, check the direction and
+exponent, an empty exponent included, and the integer powers whose exponent is
+beyond the ints, an \code{unsigned} or a \code{long long}.\newinvfive{} Those
+whose exponent is within the ints, other than 2, check the direction and
 the modes first, as the operations that set the direction do, and leave the
 direction upward and the modes cleared, or both as the program had them with
 \option{GAOL\_PRESERVE\_ROUNDING}: a program does not count on the direction
@@ -739,11 +742,11 @@ bits or less (\code{int}, \code{short}, \code{char}\ldots) the same code.
 take an exponent of any integer type. In the earlier versions of GAOL v5, \code{pow(x, 5L)} did not compile, a
 \code{long} being as far from an \code{int} as from an \code{unsigned} and a
 \code{double}, and \code{pown(x, 3000000000u)} converted the exponent to a
-negative \code{int}. An exponent within the ints is taken as an \code{int},
-one within the unsigned ints as an \code{unsigned}, and one beyond them as a
-\code{long long} (\code{gaol\_pown\_ll()}), whose power comes from the
+negative \code{int}. The exponent is taken as a \code{long long}
+(\code{gaol\_pown\_ll()}); beyond the ints, the power comes from the
 \code{pow} of CORE-MATH at the bounds of $x$, as for \code{gaol::pow(x, [n])}
-(\itv{-\infty}{+\infty} for a nonempty $x$ in the earlier versions of GAOL v5):
+(\itv{-\infty}{+\infty} for a nonempty $x$, beyond the unsigned ints, in the
+earlier versions of GAOL v5):
 \code{pow(interval(1 + std::ldexp(1.0, -30)), 1LL << 33)}, about $e^8$, is
 \itv{\code{0x1.749ea7bd26dc6p+11}}{\code{0x1.749ea7bd26dc7p+11}}, which
 \code{interval::precision(17)} writes \itv{2980.9579759367943}{2980.9579759367949}.

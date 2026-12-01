@@ -355,11 +355,11 @@ outward and the SSE2 and the FPU intervals gave other bounds for half of
 them; 8\,679 powers that are doubles have to be exact, both bounds (an error
 bound computed beforehand made \code{pow([2, 3], 3)}
 $\itv{8-2^{-50}}{27+2^{-48}}$). $x^2$ has to be \code{sqr(x)}, bit for bit,
-the sign of a zero bound included, in each of nine forms of the integer power
+the sign of a zero bound included, in each of eight forms of the integer power
 with the exponent 2, over the grid of special bounds and 90\,000 random
 intervals, each with the calling code in the four rounding directions and,
-for the first 3\,000 of each kind, with each flush mode: 4 of the 9 forms
-fail without one call of \code{sqr()}, 5 without another. $(-c)^n$ has to be
+for the first 3\,000 of each kind, with each flush mode: 3 of the 8 forms
+fail without one call of \code{sqr()}, the 5 others without another. $(-c)^n$ has to be
 $c^n$ or $-c^n$ at 1\,088 points near 1, 1.5 and 3 and 12\,736 more. The
 powers for $n$ from $2^{24}+1$ to $2^{32}-1$ have to be the tightest against
 mpmath: the lower bound was 1962 doubles below the tightest for
@@ -1026,7 +1026,7 @@ end of (\pxref{sec:lexicographic-less}).\newinvfive{} \code{misc} checks the
 names of \code{gaol}, which names those of \code{gaol\_core} one by one,
 with \code{static\_assert}: the names of GAOL~4 that Codac and IBEX use
 compile, and what GAOL uses for itself (\code{get\_rounding()},
-\code{gaol\_pown()}, \code{rounding\_state}, \code{the\_null\_expr}) is not
+\code{gaol\_pown\_ll()}, \code{rounding\_state}, \code{the\_null\_expr}) is not
 found through \code{using namespace gaol} (\pxref{sec:namespaces}); it
 checks that the kernels the operators call are in \code{gaol\_detail} and
 not in \code{gaol\_core}, where they made a program ambiguous

@@ -5591,15 +5591,14 @@ int main()
   /*
     The square of an empty interval and the powers that return as it does,
     those of the exponent 2, of a real or an interval exponent, of an empty
-    exponent, and of an integer beyond the unsigned ints, return before the
-    check of the rounding direction (GAOL v5: the forms of pow that checked the
+    exponent, and of an integer beyond the ints, return before the check of the rounding direction (GAOL v5: the forms of pow that checked the
     direction first left it upward for the empty set, where sqr() leaves the
     direction of the program, whichever it is, and its flush-to-zero modes).
     The powers of an int other than 2 check it first (below). With
     GAOL_PRESERVE_ROUNDING, every operation gives the direction back, and this
     passes whether they check it first or not. pow(x, 2LL), pow(x, 2u) and
     pown(x, 2LL) go to sqr() through gaol_pown_ll(), and only
-    pow(x, 5000000000LL) beyond the ints.
+    pow(x, 5000000000LL) and pow(x, 3000000001u) are beyond the ints.
   */
   {
     struct EmptyForm
@@ -5642,8 +5641,8 @@ int main()
     set(directions[0]);
 
     /*
-      The powers whose exponent, of an integer type, is within the ints or the
-      unsigned ints, other than 2, check the direction and the modes that flush
+      The powers whose exponent, of an integer type, is within the ints, other
+      than 2, check the direction and the modes that flush
       the subnormals to zero first for an empty operand too, as the operations
       that set the direction do: they leave the direction as they found it, or
       upward, and as they found it only with GAOL_PRESERVE_ROUNDING, and the
