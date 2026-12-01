@@ -405,8 +405,10 @@ lui. La synthèse de VA, de VB et de VC est faite par #422
 3.71) ; celle de VF.10 à VF.14 se fera avec toute la tâche VF (*décidé le 29
 novembre*, 3.72) : les lignes du `ChangeLog` de #440 et de #443 à #446, rien
 dans `doc/differences.md`, et le PDF du manuel (les chapitres 2 et 14, changés
-par #440, #441 et #443). Celle de #450, hors des points, est à faire de même
-(3.74) : les puces de sa description pour le `ChangeLog` et, si
+par #440, #441 et #443), et celle de VK avec elle (*décidé le 1er décembre* :
+les puces des descriptions de #448 et de #449), où la version qui portera VK se
+décide aussi. Celle de #450, hors des points, est à faire de même (3.74) : les
+puces de sa description pour le `ChangeLog` et, si
 `doc/differences.md` décrit ce `pow`, pour ce fichier. La version qui portera
 VA.2, un changement du texte écrit (5.0.x ou 5.1.0), se décide à la version
 (*décidé le 26 novembre*, 3.65), et l'intitulé « After GAOL 5.0.2 » de l'entrée
@@ -511,9 +513,16 @@ numéros des autres ne changent pas.
     tests avec le GAOL installé. Aucun effet aujourd'hui : la CI de #444 compte
     16 exemples dans l'archive des sources, et 50 tests et exemples avec meson
     0.53.2. Compter là aussi, ou laisser.
-17. **`choco install nsis` n'a qu'un essai** (à décider ; question ouverte de
-    #445, qui donne quatre essais à celui de MinGW-w64) : `release.yml`, ligne
-    147, quand le runner n'a pas `makensis`. Réessayer de même, ou laisser.
+17. **Des téléchargements de la CI n'ont qu'un essai** (*décidé le 1er
+    décembre* : en une seule pull request, avec la tâche VF ; questions ouvertes
+    de #445, qui donne quatre essais au `choco install` de MinGW-w64, et de
+    #448) : `choco install nsis` (`release.yml`, ligne 147, quand le runner n'a
+    pas `makensis`) ; ninja (`.github/actions/linux-launcher-ninja`, ligne 39),
+    par `curl -sSL` sans `-f`, qui a pris trois fois une page d'erreur pour
+    l'archive (`unzip` échoue ; deux fois dans la CI de #448 et de #449, puis
+    sur `dev` à `7dc5789f`) ; CMake 3.14.7
+    (`.github/actions/linux-cmake-3-14`, ligne 33, de même) ; et llvm-mingw
+    (`.github/actions/windows-llvm-mingw`, ligne 59, `Invoke-WebRequest`).
 18. **Des textes sur les drapeaux oublient le chemin AVX-512 ou l'ensemble
     vide** (à décider ; question ouverte de #446, antérieur à elle) :
     `doc/using.md` (vers 1968) dit que `[1e308]*10` lève « overflow », ce qui
