@@ -434,8 +434,8 @@ namespace gaol_detail {
     constant by the bound too.
     On x86, the flags "above or equal" and "no parity" are written to a register by
     the asm statement: where the output of such a statement chooses between two
-    numbers of the x87 unit, two long doubles, or two doubles of 32-bit x86, GCC (11
-    to 15) makes of these two an instruction that does not exist, fcmovnc or fcmovp,
+    numbers of the x87 unit, two long doubles, or two doubles of 32-bit x86, GCC (11,
+    14 and 15 tried) makes of these two an instruction that does not exist, fcmovnc or fcmovp,
     and the assembler stops (tests/rounding_direction.cpp); of "above", it makes
     fcmova, which is one (fcmovnbe)
   */
