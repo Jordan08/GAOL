@@ -532,7 +532,11 @@ which `numbers` checks there too.
   knows, which it read in the place of a bound the processor finds equal to them
   (GAOL v5; 440 of these checks fail with GCC 15, 78 with Clang 18 without
   `-frounding-math`, and 121 with Visual C++ for 64-bit ARM, when that bound and the
-  constant are compared by comparisons that the compiler knows). The check of
+  constant are compared by comparisons that the compiler knows), or read the bound of
+  an interval after a test of the program (GAOL v5; 36 fail with GCC 14 for 64-bit
+  ARM at `-O3` where the constructor of the NEON intervals compares the bounds so,
+  and 6 with GCC 15 for x86-64 where `is_empty()` does), or build an interval from a
+  double and an integer (GAOL v5; 52 fail with GCC 15). The check of
   `<a, b>` by the parser, which compares the two numbers by their bits, is in
   `numbers`. A mode the processor keeps without honouring it, as an emulator
   may, is named and skipped: one that flushes neither the exact subnormal sum
@@ -2227,7 +2231,7 @@ builds some of the same tests with an installed GAOL, and
 flags of interval arithmetic and, for four of them, without: `elementary`,
 `other_functions`, `rounding_direction` and `test_ibex_codac`, with `-O2` and, on
 x86-64 Linux and macOS, with `-O3 -march=native` (GAOL v5). Without them, with Clang 21, 190 to
-204 checks of `rounding_direction` failed on x86-64 and 270 on 64-bit ARM, the
+204 checks of the `rounding_direction` of then failed on x86-64 and 270 on 64-bit ARM, the
 comparisons of the NaN bounds of an empty interval raising the invalid-operation
 exception and those of subnormal bounds being wrong under denormals-are-zero,
 and 1 044 of `elementary` with SSE4.1, `round_ties_to_away([-1.5])` being [-1].

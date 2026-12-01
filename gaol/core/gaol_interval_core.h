@@ -846,7 +846,9 @@ namespace gaol_core {
     false for a NaN, that raises nothing: ucomisd rather than comisd on x86,
     with no more instruction with GCC 9 and Clang 18 (GAOL v5), and with
     Visual C++ through gaol_detail::quiet_less_equal() (gaol_port.h), as the other
-    quiet comparisons of GAOL.
+    quiet comparisons of GAOL. opaque_less_equal() is that one, or with GCC an asm
+    statement of ucomisd or fcmp, at the same cost, which tells the compiler nothing
+    of the bounds (GAOL v5, gaol_port.h).
   */
   GAOL_INLINE
   bool interval::is_empty(void) const
@@ -881,7 +883,7 @@ namespace gaol_core {
     double l = left(), r = right();
     GAOL_FPU_SCALAR(l);
     GAOL_FPU_SCALAR(r);
-    return !gaol_detail::quiet_less_equal(l, r); // Negation to handle NaNs
+    return !gaol_detail::opaque_less_equal(l, r); // Negation to handle NaNs
 #endif
   }
 
@@ -940,8 +942,8 @@ namespace gaol_core {
     if (is_empty() || I.is_empty()) {
       return is_empty() && I.is_empty();
     }
-    const bool lower = gaol_detail::bound_less(left(), I.left()) || (left() == I.left() && left() == -GAOL_INFINITY);
-    const bool upper = gaol_detail::bound_less(right(), I.right()) || (right() == I.right() && right() == GAOL_INFINITY);
+    const bool lower = gaol_detail::bound_less(left(), I.left()) || (I.left() == -GAOL_INFINITY && left() == -GAOL_INFINITY);
+    const bool upper = gaol_detail::bound_less(right(), I.right()) || (I.right() == GAOL_INFINITY && right() == GAOL_INFINITY);
     return lower && upper;
   }
 

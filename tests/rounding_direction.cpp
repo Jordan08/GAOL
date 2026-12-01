@@ -3265,6 +3265,54 @@ namespace
     return right;
   }
 
+  // check_integer_zero() (above) in a loop, which the compiler vectorizes: with another conversion, then, and another
+  // sign for the 0
+  template <class T>
+  GAOL_TESTS_NOINLINE void intervals_of_integers(const T *n, interval *x, std::size_t count)
+  {
+    for (std::size_t i = 0; i < count; ++i) {
+      x[i] = interval(n[i]);
+    }
+  }
+
+  template <class T>
+  void check_integer_zeros(const Direction& dir, const char *type)
+  {
+    const std::vector<T> zeros(37, T(0));
+    std::vector<interval> x(zeros.size());
+    set(dir);
+    intervals_of_integers(zeros.data(), x.data(), x.size());
+    const interval b = opaque(interval(gaol_core::rnd_keep(0.0)));
+    bool same = true;
+    for (const interval& a : x) {
+      same = same && same_bits(a, b);
+    }
+    check("interval(n) of the integer 0 has the bits of interval(0.0), in a loop", same,
+          [&] { return std::string(type) + ", " + dir.name; });
+  }
+
+  // A test of the program that denormals-are-zero makes false for a b above the constant: is_empty() is not to tell the
+  // compiler that the constant is at most b too, and that b is the constant (GCC 15 gave 100*2^-1074 for the upper
+  // bound of [100, 1000]*2^-1074, GAOL v5). 1 where the test is true, -1 for the empty set
+  GAOL_TESTS_NOINLINE double upper_after_a_test(double b)
+  {
+    if (b > 0x64p-1074) {
+      return 1.0;
+    }
+    const interval z(0x64p-1074, b);
+    return z.is_empty() ? -1.0 : z.right();
+  }
+
+  // Whether its result u is 1, -1 or b, told by the bits
+  bool one_of_them(double u, double b)
+  {
+    const volatile double u_kept = u, b_kept = b;
+    const double values[2] = { u_kept, b_kept };
+    std::uint64_t bits[2];
+    std::memcpy(bits, values, sizeof bits);
+    return bits[0] == bits[1] || u_kept == 1.0 || u_kept == -1.0;
+  }
+
   /*
     Choices the program makes on is_empty(), of intervals and of several of
     them at once (GAOL v5): Clang for 64-bit ARM, in a program compiled without
@@ -4770,6 +4818,25 @@ int main()
             return kept(interval(0.0, 1.0).set_strictly_contains(std::fabs(x.left()))); } },
         { "interval(|x.left()|, 0)", 1, false, [](const interval& x, const interval&) { return kept(interval(std::fabs(x.left()), 0.0)); } },
         { "interval(|x.left()|) <= 0", 1, false, [](const interval& x, const interval&) { return kept(interval(std::fabs(x.left())) <= 0.0); } },
+        // A bound of an interval read after a test of the program that is true, whatever the modes: the compiler is not
+        // to have learnt from the constructor, or from is_empty(), that the bounds are equal (GCC 14 for 64-bit ARM
+        // gave 100*2^-1074 for the upper bound)
+        { "z = interval(100*2^-1074, x.right()), z.left() <= z.right() ? z.right() : -1", 1, false, [](const interval& x, const interval&) {
+            const interval z(0x64p-1074, x.right());
+            return kept(z.left() <= z.right() ? z.right() : -1.0); } },
+        { "z = interval(x.left(), 100*2^-1074), z.right() >= z.left() ? z.left() : 1", 1, false, [](const interval& x, const interval&) {
+            const interval z(x.left(), 0x64p-1074);
+            return kept(z.right() >= z.left() ? z.left() : 1.0); } },
+        { "z = interval(100*2^-1074, x.right()), z.is_empty() ? -1 : z.right()", 1, false, [](const interval& x, const interval&) {
+            const interval z(0x64p-1074, x.right());
+            return kept(z.is_empty() ? -1.0 : z.right()); } },
+        { "b > 100*2^-1074 ? 1 : interval(100*2^-1074, b).right(), for b = x.right(): 1, b, or -1 for an empty one", 1, false, [](const interval& x, const interval&) {
+            const volatile double b = x.right();
+            return kept(one_of_them(upper_after_a_test(b), b)); } },
+        // The same with an integer bound, compared with the double it is or that is next to it
+        { "interval(|x.left()|, 0LL)", 1, false, [](const interval& x, const interval&) { return kept(interval(std::fabs(x.left()), 0LL)); } },
+        { "interval(0LL, -|x.left()|)", 1, false, [](const interval& x, const interval&) { return kept(interval(0LL, -std::fabs(x.left()))); } },
+        { "interval(|x.left()|, 0ULL)", 1, false, [](const interval& x, const interval&) { return kept(interval(std::fabs(x.left()), 0ULL)); } },
         { "x.midpoint()", 1, true, [](const interval& x, const interval&) { return kept(x.midpoint()); } },
         { "x.split()", 1, true, [](const interval& x, const interval&) { interval l, r; x.split(l, r); return kept(l, r); } },
         { "x.split_left()", 1, true, [](const interval& x, const interval&) { return kept(x.split_left()); } },
@@ -5579,6 +5646,12 @@ int main()
       check_integer_zero<unsigned>(dir, "unsigned");
       check_integer_zero<long long>(dir, "long long");
       check_integer_zero<unsigned long long>(dir, "unsigned long long");
+      check_integer_zeros<int>(dir, "int");
+      check_integer_zeros<unsigned>(dir, "unsigned");
+      check_integer_zeros<long>(dir, "long");
+      check_integer_zeros<unsigned long>(dir, "unsigned long");
+      check_integer_zeros<long long>(dir, "long long");
+      check_integer_zeros<unsigned long long>(dir, "unsigned long long");
     }
     set(directions[0]);
   }
@@ -5586,7 +5659,8 @@ int main()
   /*
     The square of an empty interval and the powers that return as it does,
     those of the exponent 2, of a real or an interval exponent, of an empty
-    exponent, and of an integer beyond the ints, return before the check of the rounding direction (GAOL v5: the forms of pow that checked the
+    exponent, and of an integer beyond the ints, return before the check of the
+    rounding direction (GAOL v5: the forms of pow that checked the
     direction first left it upward for the empty set, where sqr() leaves the
     direction of the program, whichever it is, and its flush-to-zero modes).
     The powers of an int other than 2 check it first (below). With
