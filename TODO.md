@@ -138,10 +138,10 @@ des points, de #307 et de #306, hors des points, de #305, hors des points, de
 #302, la tâche PP, de #304 et de #303, les registres de la tâche PT, de #301, la
 tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #295, de #294, le manuel dans le style de la thèse, et de #292, de #293, #291,
-#290 et #289), il reste les tâches VF et VH à VL (« Les tâches restantes »,
+#290 et #289), il reste les tâches VF et VH à VM (« Les tâches restantes »,
 plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX, PY, PZ et VA à
 VE sont faites, PK et PM sont closes sans code, VG est close : voir
-`TODO_DONE.md`). Au 30 novembre, aucune pull request n'est ouverte ; chaque
+`TODO_DONE.md`). Au 1er décembre, #448 et #449 (VK) sont ouvertes ; chaque
 session fait les registres de ses pull requests (*décidé le 26 novembre*,
 `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
@@ -393,9 +393,10 @@ VF, VH et VI de la relecture (VA est faite par #412 et #413 : `TODO_DONE.md`
 3.65 ; VB par #408 à #411 : 3.67 ; VC par #416 à #421 : 3.68 ; VD par #423 à
 #430 : 3.70 ; VE par #431 à #433 : 3.71 ; VF.10 à VF.12 par #440, #443 et #441 :
 3.72 ; VF.13 et VF.14 par #444 et #446 : 3.73 ; VG est close : 3.66), la tâche
-VJ, et les tâches VK et VL, ajoutées le 26 novembre à la demande du mainteneur
-(deux estimations faites en lisant le code), que le mainteneur donne une à une :
-ne commence rien sans lui. La synthèse de VA, de VB et de VC est faite par #422
+VJ, les tâches VK et VL, ajoutées le 26 novembre à la demande du mainteneur
+(deux estimations faites en lisant le code), et la tâche VM, ajoutée le 1er
+décembre à sa demande, que le mainteneur donne une à une : ne commence rien sans
+lui. La synthèse de VA, de VB et de VC est faite par #422
 (*décidé le 28 novembre*, `TODO_DONE.md` 3.69), celle de VD par #437 (*décidé le
 29 novembre*, 3.70) et celle de VE, seule, par #442 (*décidé le 29 novembre*,
 3.71) ; celle de VF.10 à VF.14 se fera avec toute la tâche VF (*décidé le 29
@@ -414,6 +415,7 @@ ce moment-là.
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.2 à VJ.9 | à décider |
 | VK | Aucune option pour le code qui utilise GAOL | VK.1 à VK.10 | L |
 | VL | Les suites de l'étude d'un passage au C | VL.1, VL.2 | à décider |
+| VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1 | à décider |
 
 Les tâches VA à VI viennent de la relecture complète des 19 et 20 novembre,
 faite avant l'étiquette `v5.0.0` sur la demande du mainteneur (`TODO_DONE.md`
@@ -722,6 +724,37 @@ de la même façon. CORE-MATH est déjà en C. Deux pistes en restent :
    (un stockage et un chargement par appel, à côté des dizaines de ns de
    CORE-MATH), à mesurer avec `performance-ab.sh`. Change l'ABI : pour une
    version majeure.
+
+## VM. Les options de l'utilisateur qu'aucune macro ne montre [à décider]
+
+Ajoutée le 1er décembre à la demande du mainteneur, qui répond ainsi à une
+question ouverte de #449 (VK) : `gaol::gaol`, les deux `gaol.pc` et `gaol_dep`
+doivent-ils garder `-fno-fast-math` ? #449 le leur retire, avec les autres
+options, et le documente ; elle reste comme elle est. À prendre après sa fusion.
+
+1. **Ce que `-fno-fast-math` annulait sans le dire** : `gaol/gaol_config.h`
+   refuse par un `#error` `-ffast-math` et `-ffinite-math-only`, mais rien ne
+   montre au code `-fno-honor-nans` ou `-fno-honor-infinities` seule avec Clang,
+   ni, avec Clang et avec GCC avant 12, `-fno-signed-zeros`,
+   `-fno-trapping-math` et `-funsafe-math-optimizations`. Données par un projet,
+   elles arrivent depuis #449 aux fonctions en ligne de GAOL : avec Clang 21 et
+   `-fno-honor-nans`, `([vide] + [1, 2]).is_empty()` est faux (vu en exécutant).
+   Le remède est de donner `-fno-fast-math` après (`doc/using.md`,
+   `doc/three-builds.md` et le manuel le disent). Les choix :
+   - documenter seulement, comme #449 ;
+   - rendre `-fno-fast-math` aux trois cibles, avec GCC et Clang : la protection
+     revient, avec une option de plus que l'en-tête et la bibliothèque, et
+     `-ffast-math` d'un projet y est annulée au lieu d'être refusée ;
+   - une cible CMake à part, facultative, qui la donne (`gaol.pc` et `gaol_dep`
+     n'ont pas d'équivalent direct) ;
+   - écrire les tests en ligne de l'ensemble vide et des infinis sans
+     comparaison que ces options puissent changer, comme `valid_bounds()` et
+     `opaque_less()` de #448 le font pour d'autres raisons (hypothèse : ni
+     essayé ni mesuré).
+
+   Un test qui a des dents : un programme compilé avec chacune de ces options,
+   par Clang et par un GCC avant 12, qui contrôle l'ensemble vide, les infinis
+   et les zéros signés.
 
 ## Annexe 1. Le constat de la relecture qui reste, en entier
 
