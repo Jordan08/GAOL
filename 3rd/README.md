@@ -615,9 +615,8 @@ and `./check.sh --worst pow` passes in the four directions on master
 `018fa97c` with the patches applied. Patch 7, written later, was checked on
 32-bit ARM and on x86-64, and the parts of patch 1 for `expm1q.c` and
 `atan2l.c` and of patch 6 for `powl.c`, added on 12 October 2026, as their
-parts say. Patch 8, written on 19
-October 2026, was checked on x86-64 as its part says, and by CORE-MATH's own
-checks on `018fa97c` (above).
+parts say. Patch 8, written on 19 October 2026, was checked on x86-64 as its
+part says, and by CORE-MATH's own checks on `018fa97c` (above).
 
 #### 1. Masks written with `long`
 
@@ -1025,8 +1024,10 @@ the diff above); not run with a 32-bit `long`.
 On `4531625f`, the parts for `tanh.c`, `log1p.c`, `lgamma.c`, `tan.c`,
 `expm1q.c` and `atan2l.c` still apply; those of `sinh.c` (lines 113, 355 and
 419), `cosh.c` (107, 115, 316 and 380) and `sinpi.c` (99 and 109) are to be
-written again, their masks being there in moved lines; and `cos.c` and
-`sincos.c`, rewritten, have no such line left.
+written again: the masks are still there, but the lines of `sinh.c` and
+`cosh.c` that compute `ml` were rewritten, and the context of line 99 of
+`sinpi.c` changed (`ffe7931e`); and `cos.c` and `sincos.c`, rewritten, have no
+such line left.
 
 #### 2. The shift of `asinpi_acc()`
 
@@ -1227,7 +1228,9 @@ of glibc reads the control word of the x87 unit only
 (`sysdeps/x86_64/fpu/fegetround.c`: "We only check the x87 FPU unit. The SSE
 unit should be the same"), and so do those of mingw-w64 before 13 (`fnstcw`
 alone, in the `libmingwex.a` of mingw-w64 11 and 12; from 13 on it returns
-the bitwise or of the rounding fields of both units) and of newlib, which
+the bitwise OR of the rounding fields of both units, right when the x87 unit
+is left to nearest, wrong when the two hold different directed roundings) and
+of newlib, which
 Cygwin uses (`newlib/libm/machine/shared_x86/fenv.c`), so a program that sets
 MXCSR without the x87 unit, with `_mm_setcsr()` as interval libraries do, gets
 its subnormal powers rounded in the direction of the x87 unit. This is how
@@ -1342,9 +1345,9 @@ comment there says), and otherwise with a `#warning` and
   `__WIN32__`, and before version 13 gives `FE_*` the values of glibc (`fenv.h`
   of mingw-w64 11; from 13 on, those of the UCRT): it takes the last branch.
   `rsqrt.c`, `asinpi.c` and `powl.c` compare the value with `FE_*` and stay
-  right as long as the two units agree, the `fegetround()` of mingw-w64 reading
-  the x87 unit only. But `cr_cbrt()` wants 0 to 3 (to nearest, downward,
-  upward, toward zero), which the switch at the end of its
+  right as long as the two units agree, the `fegetround()` of mingw-w64 before
+  13 reading the x87 unit only. But `cr_cbrt()` wants 0 to 3 (to nearest,
+  downward, upward, toward zero), which the switch at the end of its
   `get_rounding_mode()` makes of the `FE_*` value, and the `return` skips the
   switch: rounding upward, `rm` is 0x800, `off[rm]` (lines 204, 205, 215 and
   216) reads 16 KiB past its four elements, and `rm+sign == 2` (line 235)
@@ -1376,9 +1379,10 @@ the branch `FE_UPWARD == 0x0100` already does, and as the `binary128` functions
 do with `_MM_ROUND_*`. `cbrt.c` returns the field itself, which is its 0 to 3;
 `rsqrt.c`, `asinpi.c` and `powl.c` look their `FE_*` value up in that table.
 The `#warning` and the call to `fegetround()` go, so that these read MXCSR
-with mingw-w64 too, as they mean to (see patch 5). The smallest change,
-`mode = fegetround();` for `return fegetround();` in `cbrt.c`, would fix `cbrt`
-with mingw-w64 only, while the two units agree.
+with mingw-w64 before 13 too, as they mean to (see patch 5); from 13 on, they
+take the branch of `FE_UPWARD == 0x200` and read it already. The smallest
+change, `mode = fegetround();` for `return fegetround();` in `cbrt.c`, would fix
+`cbrt` with mingw-w64 only, while the two units agree.
 
 The patch, to commit as
 `[cbrt,rsqrt,asinpi,powl] read the rounding field of MXCSR whatever the values of FE_*`:
@@ -1568,7 +1572,10 @@ gives results other than those of x86-64 Linux at 2 of them downward and
 695,080 upward with master, and at none with the patched file, in the four
 directions.
 
-**Status.** Present in master. GAOL's copy makes it in `cbrt.c`, `rsqrt.c` and
+**Status.** Present in master, but for its Cygwin part, which upstream made
+itself (`70076f6a`, 8 November 2026): the patch no longer applies to
+`018fa97c` nor to `4531625f`, and is to be made again (above). GAOL's copy
+makes it in `cbrt.c`, `rsqrt.c` and
 `asinpi.c` (item 6 above) since 12 October 2026, where it made the two smallest
 changes before, `mode = fegetround();` in `cbrt.c` for mingw-w64 and
 `|| defined(_WIN32)` in the three files for clang-cl, which left Cygwin as it
@@ -1585,8 +1592,9 @@ bits, is the one rounding of the result, and has to be made in the rounding
 direction in effect. On 32-bit ARM, VFP has no instruction converting a 64-bit
 integer: the compilers call `__aeabi_l2d`, which libgcc implements with integer
 code that rounds to nearest whatever the rounding mode of FPSCR is (Clang
-compiles upstream's `pow.c` there, with its `_BitInt(128)`; GCC 13, which has
-neither `__int128` on 32-bit targets nor `_BitInt`, cannot; a probe under
+compiles upstream's `pow.c` there, with its `_BitInt(128)`, and so does GCC
+16.2; GCC before 16, which has no `__int128` on 32-bit targets and no
+`_BitInt` on ARM, cannot (14.2 and 15.3 checked); a probe under
 qemu-arm: `(double)` of 3<sup>34</sup> is 16677181699666568 in the four
 directions, while the VFP addition 16677181699666568.0 + 1.0 gives
 16677181699666570 upward). The midpoints that reach `exact_pow()`, powers below
@@ -1656,14 +1664,15 @@ with c<sup>a</sup> odd of 54 bits, s from −1075 to 969, whose roundings
 downward and upward were computed with MPFR 4.2.1 and exactly: compiled by
 the GCC 13.3 cross compiler for armhf (`-mfpu=neon-vfpv4 -mfloat-abi=hard`),
 with the 128-bit integers of GAOL's copy, which upstream's file needs and GCC
-has not there, and run under qemu-arm 8.2.2, master gives 415 wrong results
+13 has not there, and run under qemu-arm 8.2.2, master gives 415 wrong results
 downward and toward zero and 631 upward, all at midpoints, and the patched
 `pow` none; Clang 18 compiles upstream's `pow.c` of `b1a4badf` itself
 (`--target=arm-linux-gnueabi -march=armv7-a -mfloat-abi=softfp
 -mfpu=vfpv4`), and gives `cr_pow(0x1.8p-29, 34)` = `0x1.d9fe779881944p-967`
 in the four directions with master, `0x1.d9fe779881945p-967` upward with the
-patch (qemu-arm, 2 December 2026); on
-x86-64 Linux, GCC 13.3, the two give the same bits in the four directions,
+patch (qemu-arm, 2 December 2026), and GCC 16.2 (`-march=armv7-a -mfpu=vfpv4
+-mfloat-abi=hard`) gives master's result too; on x86-64 Linux, GCC 13.3, the
+two give the same bits in the four directions,
 all right. With MPFR, `./check.sh --worst` (1,003,179 arguments per direction)
 passes to nearest, toward zero and upward; downward it stopped at the spurious
 underflow exception said above, where master stopped as well (upstream has
@@ -1849,8 +1858,8 @@ index a069931d..780cb631 100644
 **How it was checked.** No warning with `-Wpedantic` after the patch, and the
 same object code.
 
-**Status.** Present in master (`018fa97c`), in GAOL's copy, and in glibc's
-`s_erfc.c` (see [glibc](#glibc)).
+**Status.** Present in master (`018fa97c`, and `4531625f`, line 396), in
+GAOL's copy, and in glibc's `s_erfc.c` (see [glibc](#glibc)).
 
 #### Already fixed upstream: the shifts of `cospi.c`
 
