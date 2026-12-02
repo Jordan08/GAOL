@@ -2113,8 +2113,8 @@ decimal comma (\code{check}), so that \code{numbers} does not pass without havin
     \code{core\_math}\\
   \file{tools/asm-order/check\_inline.py} & Reads the assembly of the inline
     functions of the installed headers (GCC for x86-64), compiled without the
-    flags of interval arithmetic, for an instruction that rounds: what rounds
-    is in the library\\
+    flags of interval arithmetic, for an instruction that rounds, apart from
+    those of asm statements: what rounds is in the library\\
   \file{tools/asm-order/check\_order.py} & Reads the assembly of the library
     (x86-64, GCC and Clang) for an instruction that rounds on the wrong side
     of a write of the control register (GCC bug 34678), and for the

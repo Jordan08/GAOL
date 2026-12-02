@@ -846,7 +846,9 @@ namespace gaol_core {
     false for a NaN, that raises nothing: ucomisd rather than comisd on x86,
     with no more instruction with GCC 9 and Clang 18 (GAOL v5), and with
     Visual C++ through gaol_detail::quiet_less_equal() (gaol_port.h), as the other
-    quiet comparisons of GAOL.
+    quiet comparisons of GAOL. opaque_less_equal() is that one, or with GCC an asm
+    statement of ucomisd or fcmp, which tells the compiler nothing of the bounds
+    (GAOL v5, gaol_port.h).
   */
   GAOL_INLINE
   bool interval::is_empty(void) const
@@ -881,7 +883,7 @@ namespace gaol_core {
     double l = left(), r = right();
     GAOL_FPU_SCALAR(l);
     GAOL_FPU_SCALAR(r);
-    return !gaol_detail::quiet_less_equal(l, r); // Negation to handle NaNs
+    return !gaol_detail::opaque_less_equal(l, r); // Negation to handle NaNs
 #endif
   }
 
@@ -940,8 +942,8 @@ namespace gaol_core {
     if (is_empty() || I.is_empty()) {
       return is_empty() && I.is_empty();
     }
-    const bool lower = gaol_detail::bound_less(left(), I.left()) || (left() == I.left() && left() == -GAOL_INFINITY);
-    const bool upper = gaol_detail::bound_less(right(), I.right()) || (right() == I.right() && right() == GAOL_INFINITY);
+    const bool lower = gaol_detail::bound_less(left(), I.left()) || (I.left() == -GAOL_INFINITY && left() == -GAOL_INFINITY);
+    const bool upper = gaol_detail::bound_less(right(), I.right()) || (I.right() == GAOL_INFINITY && right() == GAOL_INFINITY);
     return lower && upper;
   }
 
@@ -1775,21 +1777,51 @@ GAOL_NODISCARD extern GAOL_PUBLIC   interval fma(const interval& X, const interv
     rounding direction in effect, with the same value on every platform (GAOL v5)
 
     The fused multiply-add instruction where the library is compiled with it
-    (-mfma with GCC and Clang for x86, any 64-bit ARM), and else the fma() of the
-    C library where that is correctly rounded, and GAOL's own computation with
+    (-mfma or /arch:AVX2 on x86, GAOL_USING_FMA_INSTRUCTIONS of
+    gaol/gaol_configuration.h; any 64-bit ARM), and else the fma() of the C
+    library where that is correctly rounded, and GAOL's own computation with
     integers where it is not (the mingw-w64 before version 12 or linked with
     msvcrt.dll, and Cygwin). A program calls gaol_fma() without knowing
     which: the instruction may be there or not, the C library's fma() right or
-    not, the value is the correctly rounded one. A call of the library, not an
-    inline function: a compiler without -frounding-math computes the fma() of
-    three constants when it compiles, to nearest, and moves one past a change of
-    the rounding direction. It is not called fma: a program
+    not, the value is the correctly rounded one. It is not called fma: a program
     with `using namespace gaol;` and `using namespace std;` would find two
-    functions of three doubles. In gaol and in gaol_ieee1788. fma_exact() gives
-    the same value: the programs compiled with the headers of GAOL 5.0 call it.
+    functions of three doubles. In gaol and in gaol_ieee1788.
+
+    The instruction is an asm statement in the code of the program, where GCC or
+    Clang compiles it, whatever its flags: volatile, so that the compiler neither
+    computes it when it compiles nor takes one for another. __builtin_fma(),
+    which gaol_fma() was in GAOL 5.0 where the program had -mfma, is both:
+    without -frounding-math, GCC and Clang compute the fma() of three constants
+    to nearest; with it, GCC (11 and 15 tried, -O1 and above) still takes the fma() of
+    two operands rounded downward for the same fma() rounded upward after
+    fesetround() (GCC bug 34678), which tests/other_functions.cpp sees, as it
+    sees an asm statement that is not volatile. GCC's manual does not promise
+    that a volatile statement stays on its side of a call (fesetround()): GCC and
+    Clang keep it there, which the same test sees too. The statement costs what the
+    instruction does, and a call of the library 0.5 ns more for each (1.3 ns
+    through the PLT of a shared library), where the operations are independent
+    (i7-1185G7, GCC 15 and Clang 21; doc/using.md). A call of fma_exact()
+    otherwise (Visual C++, 32-bit ARM, x86 without the instruction, and
+    GAOL_FMA_FORCE_SOFTWARE, which runs the computation with integers), which
+    the programs compiled with the headers of GAOL 5.0 call too.
   */
-GAOL_NODISCARD extern GAOL_PUBLIC   double gaol_fma(double a, double b, double c);
 GAOL_NODISCARD extern GAOL_PUBLIC   double fma_exact(double a, double b, double c);
+GAOL_NODISCARD GAOL_INLINE double gaol_fma(double a, double b, double c)
+{
+#if (defined(__GNUC__) || defined(__clang__)) && !(defined(GAOL_FMA_FORCE_SOFTWARE) && GAOL_FMA_FORCE_SOFTWARE) \
+    && GAOL_USING_FMA_INSTRUCTIONS && (defined(__x86_64__) || defined(__i386__)) && defined(__SSE2__)
+  // c = a*b + c, in the syntax of AT&T or, under -masm=intel, of Intel
+  __asm__ __volatile__ ("vfmadd231sd {%2, %1, %0|%0, %1, %2}" : "+x" (c) : "x" (a), "x" (b));
+  return c;
+#elif (defined(__GNUC__) || defined(__clang__)) && !(defined(GAOL_FMA_FORCE_SOFTWARE) && GAOL_FMA_FORCE_SOFTWARE) \
+    && defined(__aarch64__)
+  double sum;
+  __asm__ __volatile__ ("fmadd %d0, %d1, %d2, %d3" : "=w" (sum) : "w" (a), "w" (b), "w" (c));
+  return sum;
+#else
+  return fma_exact(a, b, c);
+#endif
+}
   /*!
     \brief cancelMinus and cancelPlus of IEEE 1788-2015 (10.5.6, 12.12.5)
     (GAOL v5)

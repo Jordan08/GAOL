@@ -233,7 +233,7 @@ namespace {
     however it rounds, so p + e is the product exactly when
     gaol::gaol_fma(a, b, -p) gives e back. The check runs to nearest, whatever
     the direction of the pair. gaol_fma is the fused multiply-add instruction
-    where the program has it, the fma() of the C library where that is right,
+    where GAOL is compiled with it, the fma() of the C library where that is right,
     and GAOL's own computation where it is not (Cygwin, the MinGW-w64 before
     version 12 or linked with msvcrt.dll, without -mfma, where std::fma is a
     call of a wrong fma() without optimization): the program need not know.

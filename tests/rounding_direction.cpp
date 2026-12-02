@@ -3266,6 +3266,148 @@ namespace
     return right;
   }
 
+  // check_integer_zero() (above) in a loop, which the compiler vectorizes: with another conversion, then, and another
+  // sign for the 0
+  template <class T>
+  GAOL_TESTS_NOINLINE void intervals_of_integers(const T *n, interval *x, std::size_t count)
+  {
+    for (std::size_t i = 0; i < count; ++i) {
+      x[i] = interval(n[i]);
+    }
+  }
+
+  template <class T>
+  void check_integer_zeros(const Direction& dir, const char *type)
+  {
+    const std::vector<T> zeros(37, T(0));
+    std::vector<interval> x(zeros.size());
+    set(dir);
+    intervals_of_integers(zeros.data(), x.data(), x.size());
+    const interval b = opaque(interval(gaol_core::rnd_keep(0.0)));
+    bool same = true;
+    for (const interval& a : x) {
+      same = same && same_bits(a, b);
+    }
+    check("interval(n) of the integer 0 has the bits of interval(0.0), in a loop", same,
+          [&] { return std::string(type) + ", " + dir.name; });
+  }
+
+  // A test of the program that denormals-are-zero makes false for a b above the constant: is_empty() is not to tell the
+  // compiler that the constant is at most b too, and that b is the constant (GCC 15 gave 100*2^-1074 for the upper
+  // bound of [100, 1000]*2^-1074, GAOL v5). 1 where the test is true, -1 for the empty set
+  GAOL_TESTS_NOINLINE double upper_after_a_test(double b)
+  {
+    if (b > 0x64p-1074) {
+      return 1.0;
+    }
+    const interval z(0x64p-1074, b);
+    return z.is_empty() ? -1.0 : z.right();
+  }
+
+  // The same for an integer and a double: 7 where the test is true
+  GAOL_TESTS_NOINLINE interval integer_after_a_test(double b)
+  {
+    return b <= -0x64p-1074 ? interval(0LL, b) : interval(7.0);
+  }
+
+  // Whether its result u is 1, -1 or b, told by the bits
+  bool one_of_them(double u, double b)
+  {
+    const volatile double u_kept = u, b_kept = b;
+    const double values[2] = { u_kept, b_kept };
+    std::uint64_t bits[2];
+    std::memcpy(bits, values, sizeof bits);
+    return bits[0] == bits[1] || u_kept == 1.0 || u_kept == -1.0;
+  }
+
+  // is_empty(), computed alone, and kept as a volatile
+  bool empty_alone(const interval& x)
+  {
+    const volatile bool empty = opaque(x).is_empty();
+    return empty;
+  }
+
+  // Choices of numbers of the x87 unit, long doubles and, on 32-bit x86, doubles, made on the comparisons of bounds: they
+  // have to be compiled (GAOL v5; GCC 15 made of some of them an instruction that the assembler does not know, fcmovnc,
+  // from the flag an asm statement gave)
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_is_empty(const interval& x, Real a, Real b) { return x.is_empty() ? a : b; }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_a_point(double v, Real a, Real b)
+  {
+    interval z(v, v);
+    return z.set_contains(z) ? a : b;
+  }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_the_intersection(const interval& x, const interval& y, Real a, Real b)
+  {
+    return (x & y).is_empty() ? a : b;
+  }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_less(const interval& x, const interval& y, Real a, Real b) { return x.less(y) ? a : b; }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_disjoint(const interval& x, const interval& y, Real a, Real b) { return x.set_disjoint(y) ? a : b; }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_equal(const interval& x, const interval& y, Real a, Real b) { return x.set_eq(y) ? a : b; }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_an_integer_bound(long n, double d, Real a, Real b) { return interval(d, n).is_empty() ? a : b; }
+
+  // The comparisons themselves, which GCC may not inline in the relations of a file this large
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_less_equal(double x, double y, Real a, Real b)
+  {
+    return gaol_detail::opaque_less_equal(x, y) ? a : b;
+  }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_opaque_equal(double x, double y, Real a, Real b)
+  {
+    return gaol_detail::opaque_equal(x, y) ? a : b;
+  }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_opaque_less(double x, double y, Real a, Real b)
+  {
+    return gaol_detail::opaque_less(x, y) ? a : b;
+  }
+
+  template <class Real>
+  void check_choices_of_reals(const char *type)
+  {
+    const interval operands[] = { E(), interval(1.0, 2.0), interval(1.0), interval(1.5, 4.0), interval(3.0, 5.0) };
+    volatile Real a_kept = Real(1.25), b_kept = Real(2.5); // numbers the compiler does not know
+    const Real a = a_kept, b = b_kept;
+    for (const interval& x0 : operands) {
+      const interval x = opaque(x0);
+      bool right = choice_on_is_empty(x, a, b) == (empty_alone(x) ? a : b);
+      for (const interval& y0 : operands) {
+        const interval y = opaque(y0);
+        const volatile bool less = x.less(y), disjoint = x.set_disjoint(y), equal = x.set_eq(y);
+        right = right && choice_on_the_intersection(x, y, a, b) == (empty_alone(x & y) ? a : b)
+          && choice_on_less(x, y, a, b) == (less ? a : b) && choice_on_disjoint(x, y, a, b) == (disjoint ? a : b)
+          && choice_on_equal(x, y, a, b) == (equal ? a : b);
+      }
+      check("a choice of numbers made on a relation is the right one", right, [&] { return std::string(type) + ", x = " + hex(x); });
+    }
+    const double one = gaol_core::rnd_keep(1.0), nan = gaol_core::rnd_keep(std::numeric_limits<double>::quiet_NaN());
+    // Through a pointer, so that the compiler does not write it for these arguments
+    Real (*volatile on_a_point)(double, Real, Real) = choice_on_a_point<Real>;
+    check("a choice of numbers made on a relation is the right one",
+          on_a_point(one, a, b) == a && on_a_point(nan, a, b) == a
+          && choice_on_an_integer_bound(2L, one, a, b) == b && choice_on_an_integer_bound(0L, one, a, b) == a,
+          [&] { return std::string(type) + ", intervals built of doubles"; });
+    const double two = gaol_core::rnd_keep(2.0);
+    Real (*volatile on_less_equal)(double, double, Real, Real) = choice_on_less_equal<Real>;
+    Real (*volatile on_equal)(double, double, Real, Real) = choice_on_opaque_equal<Real>;
+    Real (*volatile on_less)(double, double, Real, Real) = choice_on_opaque_less<Real>;
+    check("a choice of numbers made on a comparison of doubles is the right one",
+          on_less_equal(one, two, a, b) == a && on_less_equal(one, one, a, b) == a && on_less_equal(two, one, a, b) == b
+          && on_less_equal(nan, one, a, b) == b && on_less_equal(one, nan, a, b) == b && on_less_equal(nan, nan, a, b) == b
+          && on_equal(one, one, a, b) == a && on_equal(one, two, a, b) == b && on_equal(nan, one, a, b) == b
+          && on_equal(one, nan, a, b) == b && on_equal(nan, nan, a, b) == b
+          && on_less(one, two, a, b) == a && on_less(one, one, a, b) == b && on_less(two, one, a, b) == b
+          && on_less(nan, one, a, b) == b && on_less(one, nan, a, b) == b && on_less(nan, nan, a, b) == b,
+          [&] { return std::string(type); });
+  }
+
   /*
     Choices the program makes on is_empty(), of intervals and of several of
     them at once (GAOL v5): Clang for 64-bit ARM, in a program compiled without
@@ -3320,13 +3462,6 @@ namespace
       count += x[i].is_empty();
     }
     return interval(static_cast<double>(count));
-  }
-
-  // The same, from an is_empty() that is computed one at a time, and kept as a volatile
-  bool empty_alone(const interval& x)
-  {
-    const volatile bool empty = opaque(x).is_empty();
-    return empty;
   }
 
   struct EmptyChoice
@@ -4771,6 +4906,30 @@ int main()
             return kept(interval(0.0, 1.0).set_strictly_contains(std::fabs(x.left()))); } },
         { "interval(|x.left()|, 0)", 1, false, [](const interval& x, const interval&) { return kept(interval(std::fabs(x.left()), 0.0)); } },
         { "interval(|x.left()|) <= 0", 1, false, [](const interval& x, const interval&) { return kept(interval(std::fabs(x.left())) <= 0.0); } },
+        // A bound of an interval read after a test of the program that is true, whatever the modes: the compiler is not
+        // to have learnt from the constructor, or from is_empty(), that the bounds are equal (GCC 14 for 64-bit ARM
+        // gave 100*2^-1074 for the upper bound)
+        { "z = interval(100*2^-1074, x.right()), z.left() <= z.right() ? z.right() : -1", 1, false, [](const interval& x, const interval&) {
+            const interval z(0x64p-1074, x.right());
+            return kept(z.left() <= z.right() ? z.right() : -1.0); } },
+        { "z = interval(x.left(), 100*2^-1074), z.right() >= z.left() ? z.left() : 1", 1, false, [](const interval& x, const interval&) {
+            const interval z(x.left(), 0x64p-1074);
+            return kept(z.right() >= z.left() ? z.left() : 1.0); } },
+        { "z = interval(100*2^-1074, x.right()), z.is_empty() ? -1 : z.right()", 1, false, [](const interval& x, const interval&) {
+            const interval z(0x64p-1074, x.right());
+            return kept(z.is_empty() ? -1.0 : z.right()); } },
+        { "b > 100*2^-1074 ? 1 : interval(100*2^-1074, b).right(), for b = x.right(): 1, b, or -1 for an empty one", 1, false, [](const interval& x, const interval&) {
+            const volatile double b = x.right();
+            return kept(one_of_them(upper_after_a_test(b), b)); } },
+        // The same with an integer bound, compared with the double it is or that is next to it
+        { "interval(|x.left()|, 0LL)", 1, false, [](const interval& x, const interval&) { return kept(interval(std::fabs(x.left()), 0LL)); } },
+        { "interval(0LL, -|x.left()|)", 1, false, [](const interval& x, const interval&) { return kept(interval(0LL, -std::fabs(x.left()))); } },
+        { "b <= -100*2^-1074 ? interval(0LL, b) : [7], for b = x.right(): [0, b] for a positive b, empty or [7] elsewhere", 1, false, [](const interval& x, const interval&) {
+            const volatile double b = x.right();
+            const interval z = opaque(integer_after_a_test(b));
+            const volatile bool positive = gaol_detail::bound_less(0.0, b);
+            return kept(z.is_empty() ? !positive : one_of_them(z.right(), b) || z.right() == 7.0); } },
+        { "interval(|x.left()|, 0ULL)", 1, false, [](const interval& x, const interval&) { return kept(interval(std::fabs(x.left()), 0ULL)); } },
         { "x.midpoint()", 1, true, [](const interval& x, const interval&) { return kept(x.midpoint()); } },
         { "x.split()", 1, true, [](const interval& x, const interval&) { interval l, r; x.split(l, r); return kept(l, r); } },
         { "x.split_left()", 1, true, [](const interval& x, const interval&) { return kept(x.split_left()); } },
@@ -5150,6 +5309,9 @@ int main()
           [&] { return std::string(r.name); });
     check("a loop that counts relations with empty operands gives the count", right, [&] { return std::string(r.name); });
   }
+  check_choices_of_reals<float>("float");
+  check_choices_of_reals<double>("double");
+  check_choices_of_reals<long double>("long double");
   for (const EmptyChoice& c : empty_choices) {
     for (int family = 0; family < 5; ++family) {
       std::vector<interval> x, y;
@@ -5584,6 +5746,12 @@ int main()
       check_integer_zero<unsigned>(dir, "unsigned");
       check_integer_zero<long long>(dir, "long long");
       check_integer_zero<unsigned long long>(dir, "unsigned long long");
+      check_integer_zeros<int>(dir, "int");
+      check_integer_zeros<unsigned>(dir, "unsigned");
+      check_integer_zeros<long>(dir, "long");
+      check_integer_zeros<unsigned long>(dir, "unsigned long");
+      check_integer_zeros<long long>(dir, "long long");
+      check_integer_zeros<unsigned long long>(dir, "unsigned long long");
     }
     set(directions[0]);
   }
@@ -5591,7 +5759,8 @@ int main()
   /*
     The square of an empty interval and the powers that return as it does,
     those of the exponent 2, of a real or an interval exponent, of an empty
-    exponent, and of an integer beyond the ints, return before the check of the rounding direction (GAOL v5: the forms of pow that checked the
+    exponent, and of an integer beyond the ints, return before the check of the
+    rounding direction (GAOL v5: the forms of pow that checked the
     direction first left it upward for the empty set, where sqr() leaves the
     direction of the program, whichever it is, and its flush-to-zero modes).
     The powers of an int other than 2 check it first (below). With

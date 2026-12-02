@@ -140,11 +140,7 @@ which `numbers` checks there too.
   and -c rounded upward not being opposite (5 of these checks fail with lanes
   that take c).
   `gaol::pow(x, n)` for an unsigned n has to give what it gives
-  for an int n, `[1]` for n = 0 and the empty set for an empty x.
-  `gaol_core::gaol_pown()` and `gaol_core::gaol_uipow()`, which only the headers
-  of GAOL 5.0.0 to 5.0.2 declare, have to be in the library, for the programs
-  compiled with them, and to give what `gaol::pow(x, n)` gives, bit for bit
-  (GAOL v5; the test does not link without them). Integer
+  for an int n, `[1]` for n = 0 and the empty set for an empty x. Integer
   powers for n from 2^24 + 1 to 2^32 − 1 have to be the tightest enclosures,
   against bounds computed with mpmath: the lower bound left out the square of
   the rest it carries, and was 1962 doubles below the tightest for
@@ -403,7 +399,11 @@ which `numbers` checks there too.
   counted), raise nothing either and are the right ones (GAOL v5): Clang 21 for
   64-bit ARM, without `-frounding-math`, made signaling comparisons of vectors
   (`fcmge`) of them, when an empty asm statement was all that kept the comparisons
-  of the headers scalar there. The midpoints
+  of the headers scalar there. Choices of floats, doubles and long doubles made on
+  the relations have to be compiled, and to be the right ones (GAOL v5): GCC 11, 14
+  and 15 wrote an instruction that the assembler does not know, `fcmovnc`, to choose between
+  two numbers of the x87 unit on a flag that an asm statement gave, for long doubles
+  and, on 32-bit x86, for doubles. The midpoints
   of five intervals with a bound of 2^1023 or more in magnitude, `[DBL_MAX]`
   among them, (`midpoint()`, `mid()`, `rad()`, `mid_rad()`, `split()`...)
   have to be right, `mid()` the tightest enclosure of the exact midpoint, and
@@ -532,7 +532,11 @@ which `numbers` checks there too.
   knows, which it read in the place of a bound the processor finds equal to them
   (GAOL v5; 440 of these checks fail with GCC 15, 78 with Clang 18 without
   `-frounding-math`, and 121 with Visual C++ for 64-bit ARM, when that bound and the
-  constant are compared by comparisons that the compiler knows). The check of
+  constant are compared by comparisons that the compiler knows), or read the bound of
+  an interval after a test of the program (GAOL v5; 36 fail with GCC 14 for 64-bit
+  ARM at `-O3` where the constructor of the NEON intervals compares the bounds so,
+  and 6 with GCC 15 for x86-64 where `is_empty()` does), or build an interval from a
+  double and an integer (GAOL v5; 52 fail with GCC 15). The check of
   `<a, b>` by the parser, which compares the two numbers by their bits, is in
   `numbers`. A mode the processor keeps without honouring it, as an emulator
   may, is named and skipped: one that flushes neither the exact subnormal sum
@@ -966,8 +970,13 @@ which `numbers` checks there too.
   `floor_rel`). `gaol_fma()`, `width()`, `rad()`, `floor()`, `ceil()`,
   `integer()`, `trunc()` and the two roundings to the nearest integer have to
   give, for constants the compiler knows and in the four directions, what they
-  give at run time (GAOL v5): `gaol_fma()` was inline, and GCC and Clang computed
-  it to nearest in a program compiled without `-frounding-math`.
+  give at run time (GAOL v5): `gaol_fma()` was `__builtin_fma()` where the
+  program had `-mfma`, and GCC and Clang computed it to nearest in a program
+  compiled without `-frounding-math`. And `gaol_fma()` of a value the compiler
+  does not know, rounded downward then upward, has to give the two values:
+  GCC 11 and 15 gave the first twice, with `-frounding-math` too, where it was
+  `__builtin_fma()` (GCC bug 34678), and GCC and Clang do so where it is an asm
+  statement that is not volatile.
 - **`ieee1788`:** `gaol_ieee1788` as a program uses it, under
   `using namespace gaol_ieee1788;` alone. Every name of the standard it provides
   is called unqualified, which compiles only if none of them is ambiguous with
@@ -2233,7 +2242,7 @@ builds some of the same tests with an installed GAOL, and
 flags of interval arithmetic and, for four of them, without: `elementary`,
 `other_functions`, `rounding_direction` and `test_ibex_codac`, with `-O2` and, on
 x86-64 Linux and macOS, with `-O3 -march=native` (GAOL v5). Without them, with Clang 21, 190 to
-204 checks of `rounding_direction` failed on x86-64 and 270 on 64-bit ARM, the
+204 checks of the `rounding_direction` of that time failed on x86-64 and 270 on 64-bit ARM, the
 comparisons of the NaN bounds of an empty interval raising the invalid-operation
 exception and those of subnormal bounds being wrong under denormals-are-zero,
 and 1 044 of `elementary` with SSE4.1, `round_ties_to_away([-1.5])` being [-1].
