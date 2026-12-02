@@ -935,8 +935,8 @@ EXTRA_DIST = \
 	tools/arith/diffarith.cpp \
 	tools/arith/diffarith.py \
 	tools/asm-order/README.md \
+	tools/asm-order/check_inline.py \
 	tools/asm-order/check_order.py \
-	tools/asm-order/inline.cpp \
 	tools/cos/README.md \
 	tools/cos/accurate_values.py \
 	tools/cos/mutate.py \

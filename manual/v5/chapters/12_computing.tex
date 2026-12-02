@@ -1566,7 +1566,7 @@ and the third are done, and none needs a new path.
 
 \begin{itemize}
 \item[$\bullet$] \textbf{\code{pow(x, 2)} through \code{sqr}} (done).
-\code{gaol\_pown} took 5.2 ns where \code{sqr} takes 1.3 on the M2 (NEON
+The integer power took 5.2 ns where \code{sqr} takes 1.3 on the M2 (NEON
 intervals; 5.2 and 1.8 with the FPU ones, whose \code{sqr} has no branch on
 the signs), and the integer powers are about 40\,\% of Goldstein-Price (6
 million calls). It takes \code{sqr} now, for $n = 2$ in every form of the

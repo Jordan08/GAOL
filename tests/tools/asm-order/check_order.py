@@ -19,10 +19,10 @@
 # Each FILE is the assembly of x86-64 of GCC or Clang (AT&T syntax, from -S).
 # With --build DIR, the CMake build in DIR (configured with
 # -DCMAKE_EXPORT_COMPILE_COMMANDS=ON) has the sources of gaol/ compiled again
-# with -S and the flags it compiled them with, and inline.cpp of this
-# directory, which calls the inline functions of the headers that make their
-# own check (width(), rad(), mid_rad()), with the flags of gaol_interval.cpp;
-# the assembly is written into DIR/asm-order (or into --keep). The checks, for
+# with -S and the flags it compiled them with;
+# the assembly is written into DIR/asm-order (or into --keep). No inline
+# function of the installed headers makes a check of its own nor computes with
+# the direction: check_inline.py, of this directory, reads them. The checks, for
 # each function that holds a write of the control register, on the paths of
 # its control flow graph (the jump tables of the switch statements are
 # followed; calls are taken as they are: what a callee does is read in the
@@ -643,7 +643,7 @@ def check_file(path, text, preserve, verbose, out):
 
 
 def compile_commands(build, keep, root):
-    """Compiles the sources of gaol/ of the build with -S, and inline.cpp; the paths of the assembly files"""
+    """Compiles the sources of gaol/ of the build with -S; the paths of the assembly files"""
     # The compilers run in the directory of the build (the compile commands say so), where a relative path of the
     # assembly files would name another place: --build build, as the README shows it, found no directory to write
     build = os.path.abspath(build)
@@ -651,7 +651,6 @@ def compile_commands(build, keep, root):
     out_dir = os.path.abspath(keep) if keep else os.path.join(build, 'asm-order')
     os.makedirs(out_dir, exist_ok=True)
     paths = []
-    first = None
 
     def compile(entry, source, target):
         args = shlex.split(entry['command']) if 'command' in entry else list(entry['arguments'])
@@ -673,15 +672,9 @@ def compile_commands(build, keep, root):
         rel = os.path.relpath(f, root)
         if not f.endswith(('.cpp', '.c')) or not rel.startswith('gaol' + os.sep):
             continue
-        first = first or entry
         compile(entry, f, os.path.join(out_dir, rel.replace(os.sep, '_') + '.s'))
-    if first is None:
+    if not paths:
         sys.exit('check_order.py: no source of gaol/ under %s in the compile commands of %s' % (root, build))
-    inline = os.path.join(HERE, 'inline.cpp')
-    if os.path.exists(inline):
-        # the flags of gaol_interval.cpp (or the first source of the library), for the file of this directory
-        entry = next((e for e in db if e['file'].endswith('gaol_interval.cpp')), first)
-        compile(entry, inline, os.path.join(out_dir, 'inline.cpp.s'))
     return paths
 
 

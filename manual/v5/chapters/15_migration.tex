@@ -340,8 +340,8 @@ and for 64-bit ARM linked with \file{msvcrt.dll} (\pxref{sec:refused}).
 
 A program can have that exact \code{fma()} too: \code{gaol::gaol\_fma(a, b, c)},
 which \code{gaol\_ieee1788} has too, is $a\times b + c$ rounded once in the
-direction in effect on every platform, the instruction where the program has
-it, the \code{fma()} of the C library where that is right, and GAOL's own
+direction in effect on every platform, the instruction where GAOL is compiled
+with it, the \code{fma()} of the C library where that is right, and GAOL's own
 computation where it is not.\newinvfive{} It costs what Table~\ref{tab:fma-cost}
 gives where GAOL has to compute it: GAOL~4 is the 4.2.3 of
 Fr\'ed\'eric Goualard with mathlib 2.1.1, built without \option{-mfma}, which

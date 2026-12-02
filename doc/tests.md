@@ -120,7 +120,7 @@ which `numbers` checks there too.
   x^2 has to be `sqr(x)`, the tightest, over 400 intervals near 1, 3, 0.75
   and 2^-500, a square having no error bound, and bit for bit, the sign of a
   zero bound included, in each form of the integer power with the exponent 2
-  (`pow(x, 2)`, `2u`, `2.0` and `[2]`, `gaol_pown(x, 2)`,
+  (`pow(x, 2)`, `2u`, `2.0` and `[2]`,
   `gaol_pown_ll(x, 2)`, `gaol_ieee1788::pown(x, 2)` and `pown(x, 2LL)`, and
   `gaol_ieee1788::pow(x, [2])`, which is `sqr(x & [0, +oo])`, and [0] for the
   part [0]): the 15 special bounds of the grid taken two by two, the empty set
@@ -130,9 +130,9 @@ which `numbers` checks there too.
   special bounds and the first 3 000 of each kind, with each mode that flushes
   the subnormals to zero. The test asks for no sign, which the build chooses
   (SSE2, NEON or FPU intervals): the two sides are the same code (GAOL v5; the
-  integer power gave a zero bound of the other sign, and 4 forms of the 9
-  compared fail without the call of `sqr()` in `pown_upward()`, 5 without the
-  one in `gaol_pown()`), and (-c)^n has to be c^n or
+  integer power gave a zero bound of the other sign, and 3 forms of the 8
+  compared fail without the call of `sqr()` in `pown_upward()`, the 5 others
+  without the one in `gaol_pown_ll()`), and (-c)^n has to be c^n or
   -c^n, and the bound of a corner the same whether the other corner is
   computed with it or alone, at 1 088 points near 1, 1.5 and 3 and 12 736 more
   (c within 16 doubles of 1, n from 2 to 200 in magnitude), where the power is
@@ -309,16 +309,16 @@ which `numbers` checks there too.
   program (GAOL v5).
   The square of an empty interval and the forms of `pow` that return as `sqr`
   does for it (`pow(x, 2)` with an `int`, an `unsigned`, a `long long`, a
-  `double` and an interval `[2]`, `pow(x, 2.5)`, `pow(x, 5000000000LL)`,
-  `pow(x, y)` with an empty operand, `gaol_ieee1788::pown(x, 2)` and
-  `gaol_ieee1788::pow(x, y)`) have to leave the rounding direction as the
-  program had it, in each direction the test sets (15 forms; four, or six with
+  `double` and an interval `[2]`, `pow(x, 2.5)`, `pow(x, 3000000001u)`,
+  `pow(x, 5000000000LL)`, `pow(x, y)` with an empty operand,
+  `gaol_ieee1788::pown(x, 2)` and `gaol_ieee1788::pow(x, y)`) have to leave the rounding direction as the
+  program had it, in each direction the test sets (16 forms; four, or six with
   the SSE instructions): those of `pow` that checked the direction before
   returning the empty set left it upward (GAOL v5). The powers whose exponent,
-  of an integer type, is within the ints or the unsigned ints, other than 2 (11
-  forms), check it first, and have to leave it as they found it or upward, as
-  they found it only with `GAOL_PRESERVE_ROUNDING`, and the modes that flush
-  the subnormals to zero cleared, or as they found them with it (GAOL v5).
+  of an integer type, is within the ints, other than 2 (10 forms), check it
+  first, and have to leave it as they found it or upward, as they found it only
+  with `GAOL_PRESERVE_ROUNDING`, and the modes that flush the subnormals to zero
+  cleared, or as they found them with it (GAOL v5).
   `is_empty()` has to be true for six empty sets (`interval::emptyset()`,
   `[3, 2]`, `sqrt([-2, -1])`, `log([-2, -1])` and the two orders of
   `[1, 2] & [3, 4]`) and false for three nonempty intervals, and to raise no
@@ -397,7 +397,16 @@ which `numbers` checks there too.
   relation computed on its own, and so are loops of `!x.is_entire()` and of
   choices made on it (GAOL v5: with GCC 15 and the FPU intervals, two of the
   four raised the exception at `-O3`, where `is_entire()` compared the
-  bounds). The midpoints
+  bounds). Choices made on `is_empty()`, of intervals and of
+  several of them at once (`x.is_empty() ? y : x`, four of them or-ed or
+  counted), raise nothing either and are the right ones (GAOL v5): Clang 21 for
+  64-bit ARM, without `-frounding-math`, made signaling comparisons of vectors
+  (`fcmge`) of them, when an empty asm statement was all that kept the comparisons
+  of the headers scalar there. Choices of floats, doubles and long doubles made on
+  the relations have to be compiled, and to be the right ones (GAOL v5): GCC 11, 14
+  and 15 wrote an instruction that the assembler does not know, `fcmovnc`, to choose between
+  two numbers of the x87 unit on a flag that an asm statement gave, for long doubles
+  and, on 32-bit x86, for doubles. The midpoints
   of five intervals with a bound of 2^1023 or more in magnitude, `[DBL_MAX]`
   among them, (`midpoint()`, `mid()`, `rad()`, `mid_rad()`, `split()`...)
   have to be right, `mid()` the tightest enclosure of the exact midpoint, and
@@ -522,7 +531,15 @@ which `numbers` checks there too.
   [200·2^-1074])` was the first one, `[2, 5]·2^-1074` contained 7·2^-1074,
   the midpoint of `[3, 100]·2^-1074` was 0 and `[22·2^-1074]` was written
   `[1e-322]` with 1 digit, below its upper bound: before the change, 10 900 of
-  these checks fail. The check of
+  these checks fail. Some take constants of 50 and 100 times 2^-1074 the compiler
+  knows, which it read in the place of a bound the processor finds equal to them
+  (GAOL v5; 440 of these checks fail with GCC 15, 78 with Clang 18 without
+  `-frounding-math`, and 121 with Visual C++ for 64-bit ARM, when that bound and the
+  constant are compared by comparisons that the compiler knows), or read the bound of
+  an interval after a test of the program (GAOL v5; 36 fail with GCC 14 for 64-bit
+  ARM at `-O3` where the constructor of the NEON intervals compares the bounds so,
+  and 6 with GCC 15 for x86-64 where `is_empty()` does), or build an interval from a
+  double and an integer (GAOL v5; 52 fail with GCC 15). The check of
   `<a, b>` by the parser, which compares the two numbers by their bits, is in
   `numbers`. A mode the processor keeps without honouring it, as an emulator
   may, is named and skipped: one that flushes neither the exact subnormal sum
@@ -955,7 +972,16 @@ which `numbers` checks there too.
   every magnitude, where every double of x sampled that the definition puts in
   the set has to be in the result, which has to lie within x with its finite
   bounds in the set, or at its open end (0 for `sign_rel`, floor(sup z) + 1 for
-  `floor_rel`).
+  `floor_rel`). `gaol_fma()`, `width()`, `rad()`, `floor()`, `ceil()`,
+  `integer()`, `trunc()` and the two roundings to the nearest integer have to
+  give, for constants the compiler knows and in the four directions, what they
+  give at run time (GAOL v5): `gaol_fma()` was `__builtin_fma()` where the
+  program had `-mfma`, and GCC and Clang computed it to nearest in a program
+  compiled without `-frounding-math`. And `gaol_fma()` of a value the compiler
+  does not know, rounded downward then upward, has to give the two values:
+  GCC 11 and 15 gave the first twice, with `-frounding-math` too, where it was
+  `__builtin_fma()` (GCC bug 34678), and GCC and Clang do so where it is an asm
+  statement that is not volatile.
 - **`ieee1788`:** `gaol_ieee1788` as a program uses it, under
   `using namespace gaol_ieee1788;` alone. Every name of the standard it provides
   is called unqualified, which compiles only if none of them is ambiguous with
@@ -2079,7 +2105,7 @@ which `numbers` checks there too.
   `parse_interval()` and `parsing_names` are not found through
   `using namespace gaol`, nor what
   GAOL uses for itself: the
-  functions (`get_rounding()`, `get_flush_modes()`, `gaol_pown()`...), their
+  functions (`get_rounding()`, `get_flush_modes()`, `gaol_pown_ll()`...), their
   name between parentheses so that argument-dependent lookup does not find
   them in `gaol_core`, lose to fallbacks that any function of GAOL
   beats, and the types and the variables (`rounding_state`, `uintdouble`,
@@ -2209,7 +2235,14 @@ without exceptions (configure `--disable-exceptions`, meson
 leave out the checks of an exception and of a text the reader refuses (GAOL v5).
 The continuous integration runs `make test` in every job. `tests/find_package`
 builds some of the same tests with an installed GAOL, and
-`.github/scripts/tests.sh` with a GAOL installed by configure or meson.
+`.github/scripts/tests.sh` with a GAOL installed by configure or meson, with the
+flags of interval arithmetic and, for four of them, without: `elementary`,
+`other_functions`, `rounding_direction` and `test_ibex_codac`, with `-O2` and, on
+x86-64 Linux and macOS, with `-O3 -march=native` (GAOL v5). Without them, with Clang 21, 190 to
+204 checks of the `rounding_direction` of that time failed on x86-64 and 270 on 64-bit ARM, the
+comparisons of the NaN bounds of an empty interval raising the invalid-operation
+exception and those of subnormal bounds being wrong under denormals-are-zero,
+and 1 044 of `elementary` with SSE4.1, `round_ties_to_away([-1.5])` being [-1].
 `tests/fetch_content` builds them with a GAOL brought in by FetchContent, and
 `tests/meson_subproject` with a GAOL brought in as a meson subproject (GAOL
 v5), which meson refused. Its test `flags` checks that `gaol_dep` gives their

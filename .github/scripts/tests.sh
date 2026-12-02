@@ -23,6 +23,14 @@
 # headers, which are found first), takes its place where gaol_config.h says so
 # (GAOL_SOFT_FMA).
 #
+# Four of the tests are built once more without any of these flags (GAOL v5), as
+# the code of a project that gives none, but those that a 32-bit x86 processor
+# needs: what rounds in GAOL is compiled in the library, and the headers compare
+# the bounds without raising an exception whatever the flags. With -O2, and on
+# x86-64 with -O3 and the instructions of the processor, where Clang computed
+# the std::round() of an inline function of GAOL with an addition, which the
+# rounding direction changes, and GCC and Clang the fma() of constants to nearest.
+#
 # Copyright (c) 2026 ENSTA, France
 #
 # By: Jordan NININ (created 2026-09-20)
@@ -37,9 +45,11 @@ prefix=$1
 linking=$2
 flags="${TEST_FLAGS:--std=c++17 -O2 -frounding-math -fno-fast-math -ffp-contract=off}"
 case "$(${CXX:-c++} -dumpmachine 2>/dev/null)" in
-  i?86-*mingw*|i?86-*windows*) flags="$flags -msse2 -mfpmath=sse -faligned-new=8" ;;
-  i?86-*) flags="$flags -msse2 -mfpmath=sse" ;;
+  i?86-*mingw*|i?86-*windows*) x86_32="-msse2 -mfpmath=sse -faligned-new=8" ;;
+  i?86-*) x86_32="-msse2 -mfpmath=sse" ;;
+  *) x86_32="" ;;
 esac
+flags="$flags $x86_32"
 # The flags of gaol.pc, which the code using GAOL is given (GAOL v5)
 if command -v pkg-config > /dev/null && PKG_CONFIG_PATH="$prefix/lib/pkgconfig" pkg-config --exists gaol; then
   flags="$flags $(PKG_CONFIG_PATH="$prefix/lib/pkgconfig" pkg-config --cflags gaol)"
@@ -71,6 +81,28 @@ for test in arithmetic elementary numbers other_functions reverse rounding_direc
   fi
 done
 ${CXX:-c++} $flags $psabi -I"$prefix/include" tests/performance.cpp $libs -o performance
+# The tests without the flags (see above). Not -march=native with GCC for
+# Windows, which keeps 256-bit registers on a stack it does not align (GCC bug
+# 54412)
+native=""
+case "$(${CXX:-c++} -dumpmachine 2>/dev/null)" in
+  x86_64-*linux*|x86_64-*darwin*)
+    if echo 'int main() { return 0; }' | ${CXX:-c++} -march=native -x c++ -c -o /dev/null - 2>/dev/null; then
+      native="-march=native"
+    fi ;;
+esac
+for options in "-O2" ${native:+"-O3 $native"}; do
+  for test in elementary other_functions rounding_direction test_ibex_codac; do
+    ${CXX:-c++} -std=c++17 $options $x86_32 $psabi -I"$prefix/include" -I. -Itests tests/$test.cpp $libs -o ${test}_bare
+    if ./${test}_bare > ${test}_bare.log 2>&1; then
+      echo "without the flags of interval arithmetic, $options: $test: $(tail -1 ${test}_bare.log)"
+    else
+      echo "without the flags of interval arithmetic, $options: $test failed"
+      grep -E "checks, [1-9][0-9]* failed|^FAILED" ${test}_bare.log | head -20
+      status=1
+    fi
+  done
+done
 # The same test built with the flags and libraries of gaol.pc alone, and
 # -Wno-psabi, where pkg-config exists (its Cflags carry the flags of interval
 # arithmetic)

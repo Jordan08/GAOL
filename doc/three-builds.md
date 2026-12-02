@@ -589,8 +589,8 @@ too:
   instructions, for which the builds do not take `-mfma`), `fma()` is
   `gaol_fma_upward()` (`gaol/math/gaol_fma.h`): `a*b + c` rounded once upward,
   the direction GAOL runs in, computed with integers (`GAOL_SOFT_FMA` of
-  `gaol/gaol_config.h` is then 1); `fma_exact()`, which the `gaol_fma()` of
-  GAOL's interface calls, is the `gaol_fma()` of that header, right in the four
+  `gaol/gaol_config.h` is then 1); the `gaol_fma()` of GAOL's interface then
+  calls the `gaol_fma()` of that header, right in the four
   directions. The library calls no `fma()` of the C library in either case,
   which `.github/scripts/check-no-fma-call.sh` reads in its objects. Nothing
   changes where the library's `fma()` is right: Linux, macOS, Visual C++, the
