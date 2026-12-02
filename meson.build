@@ -845,8 +845,14 @@ message('Fused multiply-add flags: ' + ' '.join(fma_args))
 # GAOL_USING_FMA_INSTRUCTIONS: the library compiled for x86 with -mfma or
 # /arch:AVX2 runs only on a processor that has the instructions, and gaol_fma()
 # of gaol/core/gaol_interval_core.h is then the instruction in an asm statement
-# of the code using GAOL (GAOL v5; see CMakeLists.txt)
-if fma_args.contains('-mfma') or fma_args.contains('/arch:AVX2')
+# of the code using GAOL (GAOL v5; see CMakeLists.txt, which checks it the same
+# way: clang-cl for 64-bit ARM takes /arch:AVX2 and ignores it)
+if (fma_args.contains('-mfma') or fma_args.contains('/arch:AVX2')) and cpp_comp.compiles('''
+    #if !(defined(__x86_64__) || defined(__i386__) || defined(_M_X64) || defined(_M_IX86)) || !(defined(__FMA__) || defined(__AVX2__))
+    #error the library is not compiled for x86 with the fused multiply-add instructions
+    #endif
+    int main() { return 0; }
+    ''', args: interval_c_args + fma_args, name: 'the library is compiled for x86 with the fused multiply-add instructions')
   conf_data.set('GAOL_USING_FMA_INSTRUCTIONS', 1)
 endif
 
