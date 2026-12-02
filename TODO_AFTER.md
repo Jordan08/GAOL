@@ -1,6 +1,6 @@
 # Reporté
 
-Tout ce qui est reporté sur GAOL v5 au 29 novembre 2026 (v5.0.0 est publiée :
+Tout ce qui est reporté sur GAOL v5 au 2 décembre 2026 (v5.0.0 est publiée :
 `TODO_DONE.md` 3.57, 3.60 et 3.61) : ce qui vient après la version v5.0.0, ce que le
 mainteneur a reporté indéfiniment, ce qu'il a écarté en laissant une porte
 ouverte, et ce qui attend du matériel. Ce fichier et l'issue #178 ont le même
@@ -619,6 +619,24 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
    `pown` de `tests/ieee1788.cpp` ni à `cancel_minus` tant que l'échec ne
    revient pas. *À reprendre si cela revient* : lire ce texte dans le journal du
    job, relancer le job échoué une fois et le noter ici.
+   Un autre contrôle a échoué trois fois de même dans la CI de #449, le 2
+   décembre, toujours sous Rosetta : `reverse`, « atan2_rel_y and atan2_rel_x:
+   whether the angle of a sampled point is in c is always decided: 1 points
+   undecided » (2 487 913 contrôles, 1 échec ; `angle_in()` de
+   `tests/reverse.cpp` demande que l'atan2 d'un point tiré soit un double ou
+   deux doubles voisins). À `10ebe7e6`, deux jobs au premier passage (macOS 15,
+   meson universel, tranche x86_64 ; macOS 26, CMake x86_64) ; à `0798617f`, un
+   au deuxième (macOS 26, meson universel, tranche x86_64, run 46908771638) ;
+   chacun a passé à la relance, avec la même image de runner (20261123.0526) et
+   le même Apple Clang 21. Les tirages ont une graine fixe : l'aléa vient de
+   l'exécution. Depuis le 28 novembre, `reverse` a tourné environ 80 fois sous
+   Rosetta pour #449 (3 échecs, tous le 2 décembre) et environ 280 fois pour
+   #448, `dev` et les autres branches (aucun) ; la session MACarm5 (Apple M2,
+   macOS 27.0.1) l'a fait tourner 40 fois à `0798617f` sous Rosetta, sans échec.
+   Le mainteneur a décidé (2 décembre) de relancer seulement. *À reprendre si
+   cela revient* : faire écrire au contrôle, sur un échec, le point non décidé
+   (sa boîte, l'atan2 qu'il a vu et l'atan2 recalculé), ce qu'un diagnostic
+   préparé ce jour-là faisait, sans être poussé.
 9. **Un délai de test juste pour un exécuteur lent** (#215) :
    `automatic_configuration` (600 s) a dépassé son délai le 28 octobre dans le
    job « macOS 26 Xcode generator, universal (arm64 and x86_64) » de #215, sur

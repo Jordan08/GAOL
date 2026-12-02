@@ -1,9 +1,13 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `6e886a0b` de `dev` (la fusion de
-#448 le 2 décembre à 21 h 17 UTC, VK.1 : les fonctions qui arrondissent dans la
-bibliothèque, et des en-têtes justes sans les options de GAOL), et avant au
-commit `7dc5789f` (la fusion de
+Ce qui reste à faire sur GAOL v5 au commit `dae160ae` de `dev` (la fusion de
+#451 le 2 décembre à 21 h 47 UTC, après celle de #452 à 21 h 46, `03b8667`, hors
+des points : deux remarques faites pendant VK), et avant au commit `d5670fdd`
+(la fusion de #449 à 21 h 42 UTC, VK.2 à VK.10 : la tâche VK est faite), après
+les registres `7264c02`, et avant au commit `6e886a0b` (la fusion de #448 à 21 h
+17 UTC, VK.1 : les fonctions qui arrondissent dans la bibliothèque, et des
+en-têtes justes sans les options de GAOL), et avant au commit `7dc5789f` (la
+fusion de
 #450 le 1er décembre à 11 h 42 UTC, hors des points : CORE-MATH importé à
 l'amont `4531625f`), et avant au commit `75f38b16` (la fusion de #447 le 30
 novembre, hors des points : `gaol_pown_ll()` seule pour les puissances
@@ -143,12 +147,14 @@ des points, de #307 et de #306, hors des points, de #305, hors des points, de
 #302, la tâche PP, de #304 et de #303, les registres de la tâche PT, de #301, la
 tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #295, de #294, le manuel dans le style de la thèse, et de #292, de #293, #291,
-#290 et #289), il reste les tâches VF et VH à VM (« Les tâches restantes »,
-plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX, PY, PZ et VA à
-VE sont faites, PK et PM sont closes sans code, VG est close : voir
-`TODO_DONE.md`). Au 2 décembre, #448 (VK.1) est fusionnée ; #449 (le reste de
-VK), #451 et #452 (deux remarques de #448, hors des points) sont ouvertes ; #450
-(hors des points : CORE-MATH importé) est fusionnée le 1er ; chaque
+#290 et #289), il reste les tâches VF, VH à VJ, VL et VM (« Les tâches
+restantes », plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX,
+PY, PZ, VA à VE et VK sont faites, PK et PM sont closes sans code, VG est
+close : voir `TODO_DONE.md`). Au 2 décembre, #448 et #449 (la tâche VK) et
+#451 et #452 (deux remarques faites pendant VK, hors des points) sont
+fusionnées, et aucune pull request n'est ouverte ; deux autres remarques
+suivent, en pull requests (`TODO_DONE.md` 3.75) ; #450 (hors des points :
+CORE-MATH importé) est fusionnée le 1er ; chaque
 session fait les registres de ses pull requests (*décidé le 26 novembre*,
 `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
@@ -400,9 +406,9 @@ VF, VH et VI de la relecture (VA est faite par #412 et #413 : `TODO_DONE.md`
 3.65 ; VB par #408 à #411 : 3.67 ; VC par #416 à #421 : 3.68 ; VD par #423 à
 #430 : 3.70 ; VE par #431 à #433 : 3.71 ; VF.10 à VF.12 par #440, #443 et #441 :
 3.72 ; VF.13 et VF.14 par #444 et #446 : 3.73 ; VG est close : 3.66), la tâche
-VJ, les tâches VK et VL, ajoutées le 26 novembre à la demande du mainteneur
-(deux estimations faites en lisant le code ; VK.1 est fait par #448 : 3.75),
-et la tâche VM, ajoutée le 1er
+VJ, la tâche VL, ajoutée le 26 novembre à la demande du mainteneur (une
+estimation faite en lisant le code ; VK, ajoutée avec elle, est faite par #448
+et #449 : 3.75), et la tâche VM, ajoutée le 1er
 décembre à sa demande, que le mainteneur donne une à une : ne commence rien sans
 lui. La synthèse de VA, de VB et de VC est faite par #422
 (*décidé le 28 novembre*, `TODO_DONE.md` 3.69), celle de VD par #437 (*décidé le
@@ -424,11 +430,10 @@ du `ChangeLog` est à remplacer à ce moment-là.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
-| VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.19 | S |
+| VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.20 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 | M |
 | VI | Ce que la relecture n'a pas lu | VI.1 à VI.3 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.2 à VJ.9 | à décider |
-| VK | Aucune option pour le code qui utilise GAOL | VK.2 à VK.10 | L |
 | VL | Les suites de l'étude d'un passage au C | VL.1, VL.2 | à décider |
 | VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1 | à décider |
 
@@ -553,6 +558,15 @@ numéros des autres ne changent pas.
     décide par un contrôle compilé avec les options de la bibliothèque (cible
     x86, et `__FMA__` ou `__AVX2__`). Mais c'est une option fausse parmi
     celles de la bibliothèque. Ne la donner que pour une cible x86, ou laisser.
+20. **Les mesures de `doc/compare` prennent les options de GAOL dans `gaol.pc`**
+    (à décider ; question ouverte de #449) : `doc/compare/code/env.sh` (ligne
+    98) donne au programme de GAOL v5 `pkg-config --cflags gaol`, qui n'a plus
+    que `-I` depuis #449. Une nouvelle mesure le compilerait sans les options
+    de l'arithmétique d'intervalles, comme un projet, et la ligne « C++ flags »
+    de `doc/compare/performance.md` (264 et 397) le dirait ; les chiffres
+    d'aujourd'hui sont mesurés avec elles, comme le dit sa ligne 23. GAOL 4.2.3
+    garde les siennes (`setup.sh`). Mesurer ainsi, ou donner les options dans
+    les scripts pour comparer à l'identique.
 
 ## VH. Les 29 constats vus et non rapportés [M]
 
@@ -623,126 +637,6 @@ la pull request a laissé, et que le mainteneur n'a pas encore tranché ou donn�
    la convention des réciproques, où `[+∞]` est vide. Le défaut est déjà dans
    `dev` avant #401 (`pow_standard_upward` n'est pas modifiée).
 
-## VK. Aucune option pour le code qui utilise GAOL [L]
-
-Ajoutée le 26 novembre à la demande du mainteneur, que gênent les options que
-`gaol::gaol`, les deux `gaol.pc` et `gaol_dep` imposent au code qui inclut
-GAOL. C'est une estimation faite le 25 novembre en lisant `dev` à `e226d87`
-(les lignes citées sont celles de ce commit), sans rien compiler ni exécuter :
-chaque point est à vérifier avant d'écrire du code. Le but : que ces cibles ne
-donnent plus que l'en-tête et la bibliothèque (`-I` et `-lgaol`), sans rien
-perdre de la sûreté des bornes ; les options de GAOL lui-même restent, PRIVATE
-et choisies par les trois builds (GCC n'a pas `#pragma STDC FENV_ACCESS`).
-
-Le principe : n'avoir en ligne, dans les en-têtes installés, que des opérations
-exactes (négation, min et max, comparaisons, mélanges des voies,
-`integer_neighbours()`), qui donnent le même résultat dans toutes les directions
-d'arrondi, même évaluées à la compilation au plus près ; toute opération
-arrondie est compilée dans libgaol, avec les options de GAOL. C'est déjà le cas
-de `+ - * /` et de `sqr` : `gaol_detail::add_bounds()` et les autres sont des
-appels dans la bibliothèque (`gaol/core/gaol_interval_sse.h`, ligne 286,
-`gaol/core/gaol_interval_neon.h`, ligne 339, et les opérateurs d'affectation de
-`gaol_interval_fpu_impl.h` pour le FPU), comme le dit
-`doc/compare/performance.md` (ligne 23). Ce que la tâche corrige en plus :
-aujourd'hui, une unité compilée sans les options peut imposer sa copie d'une
-fonction en ligne à tout le programme (l'éditeur de liens n'en garde qu'une),
-et `PUBLIC` donne `-mfma` et `-frounding-math` à tous les fichiers du projet
-utilisateur, même ceux qui n'incluent pas GAOL.
-
-Le point 1 est fait par #448, fusionnée le 2 décembre (`TODO_DONE.md` 2.3 et
-3.75) : `width()`, `mid_rad()`, `rad()`, `floor()`, `ceil()`, `integer()`,
-`trunc()`, `round_ties_to_away()` et `is_an_int()` sont dans la bibliothèque,
-et les en-têtes installés sont justes sans les options de GAOL (les
-comparaisons des bornes, `gaol_fma()` dans une asm volatile, les constantes
-sous DAZ), ce que les points 2 à 4 et 6 supposaient. #449, ouverte, retire les
-options des trois builds (les points 2 à 10) ; les numéros ne changent pas.
-
-Les remarques faites pendant la tâche, hors d'elle (*décidé le 1er décembre* :
-une pull request chacune) : #451 (`is_entire()` levait « invalid » pour un
-vide dans une boucle de GCC 12 à 15, intervalles FPU) et #452
-(`rounding_direction` à `-O0` sur i386), ouvertes le 2 décembre ; les objets
-compilés avec les en-têtes de 5.0.x et liés à la nouvelle bibliothèque
-statique sous Windows (des symboles en double, une question ouverte de #448)
-et les avertissements d'automake sur les `CXXFLAGS` des tests (une question
-ouverte de #449), deux branches locales, après la fusion de #449 ; le
-téléchargement de ninja (VF.17) et `/arch:AVX2` de clang-cl pour arm64
-(VF.19).
-
-2. **`-fno-fast-math` : le refus suffit** : `is_empty()` teste en ligne des
-   bornes NaN, et le `#error` de `-ffast-math` et de `-ffinite-math-only`
-   (`gaol/gaol_config.h`, lignes 243 et 268) reste. Les compilateurs ne les
-   donnent pas par défaut : l'option n'a plus à être passée.
-3. **`-mfma` et `/arch:AVX2`** : `gaol_fma()` (`gaol_interval_core.h`, ligne
-   1819) et `GAOL_FMA_AS_INSTRUCTION` (`gaol/gaol_fpu.h`, ligne 358) lisent le
-   `__FMA__` du compilateur de l'utilisateur. Après le point 1, plus rien de ce
-   qu'ils décident n'arrondit dans le code utilisateur, et `gaol_fma()` donne la
-   même valeur dans ses deux branches. Le processeur doit toujours avoir les
-   instructions FMA, que libgaol emploie, mais le code utilisateur n'a plus à
-   être compilé pour elles.
-4. **`-msse2 -msse3` sur x86-64** : SSE2 est la base de x86-64, et les en-têtes
-   installés n'emploient que des intrinsèques SSE2 ;
-   `GAOL_USING_SSE3_INSTRUCTIONS` ne sert qu'aux intervalles de floats,
-   réservés aux développeurs
-   (`gaol/gaol_config.h`, ligne 108). À vérifier par un programme compilé sans
-   elles.
-5. **x86 32 bits** (*décidé le 30 novembre* : garder ces options sur x86 32 bits
-   seulement, sans changer l'ABI ; dans #449) : `-msse2 -mfpmath=sse`,
-   `-faligned-new=8` et `-ffloat-store` viennent de ce que l'intervalle y garde
-   un `__m128d` (alignement 16, registres SSE) que le code en ligne manipule, et
-   des refus de `gaol/gaol_config.h` (lignes 340 et 419). Garder les deux bornes
-   en deux doubles, comme `GAOL_SSE2_UNALIGNED_STORAGE` le fait déjà pour Visual
-   C++ et clang-cl (`gaol_interval_core.h`, ligne 700), et ne passer aux noyaux
-   que des références, ôterait les trois. Cela change la disposition de
-   l'intervalle, donc l'ABI, sur 32 bits seulement : pour une version majeure,
-   ou garder ces options sur 32 bits.
-6. **`-fno-section-anchors`** (GCC 12 pour arm64) : il contourne un défaut de
-   GCC 12 qui ne se montre qu'avec `-frounding-math` (`CMakeLists.txt`, lignes
-   437 à 467) ; il part avec lui pour le code utilisateur, et reste pour GAOL.
-7. **`-mno-daz-ftz` à l'édition de liens** : `round_upward_if_needed()` remet
-   déjà à zéro FTZ et DAZ (`gaol/gaol_fpu.h`, lignes 50 à 56), et
-   `crtfastmath.o` n'est lié qu'avec `-ffast-math`, `-Ofast` ou
-   `-funsafe-math-optimizations` à l'édition de liens. L'option paraît
-   redondante : à vérifier par un programme lié avec `-Ofast`. La
-   condition de #408 (VB.1, R32) disparaît avec elle.
-8. **Les réglages des développeurs** `GAOL_U128_FORCE_EMULATION` et
-   `GAOL_FMA_FORCE_SOFTWARE`, `PUBLIC` dans le build CMake (`CMakeLists.txt`,
-   lignes 1451 et 1469) : les écrire dans le `gaol_configuration.h` installé
-   plutôt que sur la ligne de commande du code utilisateur.
-9. **Les trois builds, la documentation et les tests** : `gaol::gaol`,
-   `cmake/gaol.pc.in`, `gaol.pc.in` (configure) et `gaol_dep` (meson) ne donnent
-   plus que l'en-tête et la bibliothèque ; `doc/using.md` (sa première section :
-   sa première phrase, « GAOL's interval operations are inline », est déjà en
-   retard sur le code pour `+ - * /`), le `README.md` et le manuel ; un test
-   qui a des dents (process.md §5) : un programme compilé sans autre option que
-   `-I` et `-l`, dans les trois builds et la CI, avec un cas où le `width()` en
-   ligne d'aujourd'hui, évalué à la compilation au plus près, donne une largeur
-   trop petite.
-10. **Le code de l'utilisateur et la direction vers le haut** (*décidé le 30
-    novembre* : le documenter seulement, sans cible à part ; dans #449) :
-    avec `GAOL_PRESERVE_ROUNDING=OFF`, le défaut, GAOL laisse la direction vers
-    le haut à tout le programme, et `-frounding-math` rend aujourd'hui le code
-    de l'utilisateur cohérent avec elle. Sans lui, les constantes de ce code
-    sont évaluées au plus près à la compilation et ses opérations vers le haut
-    à l'exécution : les bornes de GAOL n'en changent pas, mais les nombres du
-    programme peuvent différer d'un ulp de ceux d'aujourd'hui. Le dire dans
-    `doc/using.md`, ou garder ces options dans une cible à part pour qui veut
-    ce code cohérent ; `GAOL_PRESERVE_ROUNDING=ON` ne laisse rien fuir, avec
-    son coût hors du chemin AVX-512 (la colonne gaol5p de
-    `doc/compare/performance.md`).
-
-Estimation : 2 à 3 semaines pour x86-64 et ARM64 (2 à 3 jours pour le point 1,
-1 à 2 pour les points 3, 4 et 8, 2 à 3 pour les builds et la documentation, 3 à
-5 pour les tests, 1 à 2 pour la CI), une de plus pour le point 5. Sur x86-64 et
-ARM64, l'ABI reste compatible : des symboles en plus, et un programme déjà
-compilé garde ses copies en ligne, compilées avec les options (une 5.1.0) ; le
-point 5 change celle de 32 bits. Depuis : le point 5 ne la change pas
-(*décidé le 30 novembre*), et l'ABI de x86-64 et d'ARM64 n'est plus compatible
-depuis #447 et #448 : `gaol_core::gaol_pown()` et `gaol_uipow()` ne sont plus
-exportées, et un programme de 5.0.x qui calcule une puissance entière ne se
-charge plus avec la nouvelle bibliothèque partagée, de même soname (*décidé le
-2 décembre* : il est à recompiler ; la version et le soname se décident à la
-synthèse).
-
 ## VL. Les suites de l'étude d'un passage au C [à décider]
 
 Le 25 novembre, le mainteneur a demandé s'il serait intéressant de passer GAOL
@@ -778,7 +672,7 @@ de la même façon. CORE-MATH est déjà en C. Deux pistes en restent :
 Ajoutée le 1er décembre à la demande du mainteneur, qui répond ainsi à une
 question ouverte de #449 (VK) : `gaol::gaol`, les deux `gaol.pc` et `gaol_dep`
 doivent-ils garder `-fno-fast-math` ? #449 le leur retire, avec les autres
-options, et le documente ; elle reste comme elle est. À prendre après sa fusion.
+options, et le documente ; elle est fusionnée le 2 décembre.
 
 1. **Ce que `-fno-fast-math` annulait sans le dire** : `gaol/gaol_config.h`
    refuse par un `#error` `-ffast-math` et `-ffinite-math-only`, mais rien ne
