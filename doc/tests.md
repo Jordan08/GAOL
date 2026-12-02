@@ -974,8 +974,13 @@ which `numbers` checks there too.
   `floor_rel`). `gaol_fma()`, `width()`, `rad()`, `floor()`, `ceil()`,
   `integer()`, `trunc()` and the two roundings to the nearest integer have to
   give, for constants the compiler knows and in the four directions, what they
-  give at run time (GAOL v5): `gaol_fma()` was inline, and GCC and Clang computed
-  it to nearest in a program compiled without `-frounding-math`.
+  give at run time (GAOL v5): `gaol_fma()` was `__builtin_fma()` where the
+  program had `-mfma`, and GCC and Clang computed it to nearest in a program
+  compiled without `-frounding-math`. And `gaol_fma()` of a value the compiler
+  does not know, rounded downward then upward, has to give the two values:
+  GCC 11 and 15 gave the first twice, with `-frounding-math` too, where it was
+  `__builtin_fma()` (GCC bug 34678), and GCC and Clang do so where it is an asm
+  statement that is not volatile.
 - **`ieee1788`:** `gaol_ieee1788` as a program uses it, under
   `using namespace gaol_ieee1788;` alone. Every name of the standard it provides
   is called unqualified, which compiles only if none of them is ambiguous with

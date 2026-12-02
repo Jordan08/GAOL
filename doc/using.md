@@ -1322,9 +1322,18 @@ error of a product with: it is `a*b + c` rounded once in the direction in effect
 every platform, the instruction where GAOL is compiled with it (`-mfma`, any
 64-bit ARM), the `fma()` of the C library where that is right, and GAOL's own
 computation with integers where it is not (those toolchains, without
-`-mfma`). It is a function of the library, whatever the flags of the program
-(GAOL v5): inline, GCC and Clang computed it to nearest at compile time for
-three constants, in a program compiled without `-frounding-math`. It is not
+`-mfma`). Where GCC or Clang compiles the program and the library has the
+instruction (`GAOL_USING_FMA_INSTRUCTIONS` of `gaol/gaol_configuration.h`, or a
+64-bit ARM), it is the instruction itself, in a volatile asm statement of the
+program, whatever its flags; a call of the library otherwise (GAOL v5). The
+compiler neither computes the statement nor takes one for another:
+`__builtin_fma()`, which it was in GAOL 5.0 where the program had `-mfma`, was
+computed to nearest for three constants in a program compiled without
+`-frounding-math`, and GCC 11 and 15, with `-frounding-math` too, took the product of
+two values rounded downward for the same product rounded upward after
+`fesetround()` (GCC bug 34678). The statement costs what the instruction does;
+a call of the library, 0.5 ns more where the products are independent, 1.3 ns
+through a shared library (i7-1185G7, GCC 15 and Clang 21). It is not
 called `fma`, which would be ambiguous with `std::fma` for a program with
 `using namespace gaol;` and `using namespace std;`.
 Compensated sums, and the

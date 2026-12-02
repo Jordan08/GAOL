@@ -51,7 +51,14 @@ may compute with the rounding direction. It has GCC emit every inline function
 that is no template (`-fkeep-inline-functions`), without the flags of interval
 arithmetic, for x86-64 and for x86-64-v3, and fails for a function of GAOL with
 an instruction that rounds, but `round_upward_if_needed()` of `gaol/gaol_fpu.h`,
-which the library calls and whose probe has to be among what it finds.
+which the library calls and whose probe has to be among what it finds. The
+instructions of an asm statement, which GCC writes between `#APP` and
+`#NO_APP` as they are and does not compute, are left out for the functions
+the script lists (`ASM_STATEMENTS`), whose statements are volatile, which the
+assembly does not show, and listed: `gaol_fma()`, a volatile statement of the
+fused multiply-add where the library is compiled with it
+(`GAOL_USING_FMA_INSTRUCTIONS`). An asm statement that rounds in another
+function fails.
 
 ```sh
 python3 tests/tools/asm-order/check_inline.py --include . --include build
@@ -60,8 +67,9 @@ python3 tests/tools/asm-order/check_inline.py --include . --include build
 Read so, the headers of GAOL 5.0.2 have 14 such functions for x86-64 (`width()`,
 `rad()`, `mid_rad()`, `floor()`, `ceil()`, `integer()`, `trunc()`,
 `is_an_int()`, the roundings of a bound and the three functions of
-`gaol_ieee1788` that call the first ones), and `gaol_fma()` for x86-64-v3; the
-ones of this version none. It runs in the configuration `asm-order-library` too.
+`gaol_ieee1788` that call the first ones), and `gaol_fma()` for x86-64-v3,
+`__builtin_fma()`; the ones of this version none. It runs in the configuration
+`asm-order-library` too.
 
 ## What it looks for
 
