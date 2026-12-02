@@ -741,7 +741,8 @@ fi
 # GAOL_USING_FMA_INSTRUCTIONS: the library compiled for x86 with -mfma runs only
 # on a processor that has the instructions, and gaol_fma() of
 # gaol/core/gaol_interval_core.h is then the instruction in an asm statement of
-# the code using GAOL (GAOL v5; see CMakeLists.txt)
+# the code using GAOL (GAOL v5; see CMakeLists.txt). -mfma is taken only where it
+# defines __FMA__, on x86 (GAOL_CHECK_FMA_FLAGS above)
 case " ${gaol_fma_flags} " in
     *" -mfma "*)
         AC_DEFINE([GAOL_USING_FMA_INSTRUCTIONS],1,
