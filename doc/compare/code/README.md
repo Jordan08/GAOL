@@ -21,7 +21,7 @@ tables of
 ## What they need
 
 - GCC or Clang (`g++` and `gcc` unless `CXX` and `CC` give others), CMake,
-  make, git, curl, `pkg-config`, xz and cpio;
+  make, m4 (for GMP), git, curl, `pkg-config`, xz and cpio;
 - Python 3 with mpmath and numpy;
 - Solaris Studio (Oracle Solaris Studio 12.4 was used) with its `bin`
   directory in `PATH`, or its `f90` given by `F90`.
@@ -40,9 +40,9 @@ that option turns on by default where the compiler and the machine have it:
 Goualard (4.2.3, the master branch of his repository) with
 [mathlib 2.1.1](https://frederic.goualard.net/software/mathlib-2.1.1.tar.gz)
 from his site, built with their configure, without the preservation of the
-rounding direction, as GAOL v5, and with the flags GAOL v5 is built with in
-Release but `-falign-functions=64` and `-fPIC`, which his configure gives to
-`g++` alone, and the headers of Boost.Interval
+rounding direction, as GAOL v5, and, as his configure gives its own flags to
+`g++` alone, with the flags GAOL v5 is built with in Release but
+`-falign-functions=64` and `-fPIC`; and the headers of Boost.Interval
 of Boost 1.92.0, with those of Config and Detail, the two modules of Boost
 they include, from the archives of the three modules at the tag of the release
 on GitHub. All of them are compiled by `CC` and `CXX` with `-O3` (GMP, MPFR
@@ -113,7 +113,7 @@ nothing else meanwhile. Their variables:
 | `CXX`, `CC`, `F90` | `g++`, `gcc`, `f90` | Compilers, the same for `setup.sh` and the other scripts |
 | `CXXFLAGS_BENCH`, `F90FLAGS_BENCH` | `-O3 -DNDEBUG`, `-O3 -xia` | Their flags |
 | `FMA_FLAGS` | `-mfma` | The flag of the fused multiply-add instructions, given to every library `setup.sh` builds and to every program; empty (`FMA_FLAGS=`) for a processor without them |
-| `WORK`, `PREFIX` | `work`, `work/prefix` | Where everything is built and installed (a relative path, here and in `FILIB_DIR` and `PROFIL_TGZ`, is taken from the directory the script is started in) |
+| `WORK`, `PREFIX` | `work`, `work/prefix` | Where everything is built and installed, by default in `doc/compare/code`; a path given relative, here and in `FILIB_DIR` and `PROFIL_TGZ`, is taken from the directory the script is started in |
 | `FILIB_DIR` | the one `setup.sh` was given, or `PREFIX` | An installed filib++ (`include/interval/interval.hpp`, `lib/libprim.a`) |
 | `PROFIL_TGZ` | | A copy of `Profil-2.0.8.tgz`, for `setup.sh` when the site of PROFIL/BIAS is down |
 | `ENCLOSURE_N` | `100000` | Arguments of each function for `run_enclosure.sh`, whose values mpmath computes with 2000 bits, about 5 minutes the first time for 100 000 |
@@ -125,13 +125,13 @@ GAOLs only: GAOL V5.0.0, GAOL V5.0.0 built with `GAOL_PRESERVE_ROUNDING=ON`
 (the NEON intervals reading and writing FPCR, where the library on x86 has the
 AVX-512 instructions) and GAOL 4.2.3, whose `configure.ac` knows macOS on ARM
 as `arm-apple-*` (its `configure`, of 2020, does not: the script generates it
-again on macOS, with autoconf, automake and libtool). The other libraries are not built there: `setup.sh` builds
-libraries and passes flags that are x86 only. It needs a C++ compiler, CMake,
-git, curl, pkg-config and Python 3 with numpy (and autoconf, automake and
-libtool on macOS), builds under `work/arm64`, and
-draws the same intervals as `run_bench.sh` (the generator is seeded). macOS has
-no `taskset`: the programs are not pinned, and the machine should be on mains
-power and do nothing else meanwhile.
+again on macOS, with autoconf, automake and libtool). The other libraries are
+not built there: `setup.sh` builds libraries and passes flags that are x86
+only. It needs a C++ compiler, CMake, make, git, curl, pkg-config and Python 3
+with numpy (and autoconf, automake and libtool on macOS), builds under
+`work/arm64`, and draws the same intervals as `run_bench.sh` (the generator is
+seeded). The programs are not pinned to a processor (macOS has no `taskset`),
+and the machine should be on mains power and do nothing else meanwhile.
 
 ```bash
 cd doc/compare/code && ./run_lines_arm64.sh   # -> the end of ../performance.md

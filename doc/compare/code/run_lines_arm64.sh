@@ -10,7 +10,8 @@
 # -msse2 -msse3 and -mfma to the compilers). Needs a C++ compiler (c++ and cc,
 # or CXX and CC), cmake, make, git, curl, pkg-config (or pkgconf), Python 3
 # with numpy for the intervals, and on macOS autoconf, automake and libtool
-# (glibtoolize), which generate the configure of GAOL 4.2.3 again. bash 3.2 (macOS) is enough.
+# (glibtoolize), which generate the configure of GAOL 4.2.3 again. bash 3.2
+# (macOS) is enough.
 #
 # N               evaluations of each line (default 1000000)
 # ROUNDS          times each program is run, in turn with the others, the best
@@ -31,7 +32,7 @@
 #                 lines + - * / do not call mathlib
 # REPORT          the report to write (default: ../performance.md)
 #
-# macOS has no taskset, so the programs are not pinned to a processor: the
+# The programs are not pinned to a processor (macOS has no taskset): the
 # machine should be on mains power and do nothing else meanwhile.
 #
 # Copyright (c) 2026 ENSTA, France
