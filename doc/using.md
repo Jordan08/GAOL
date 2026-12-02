@@ -18,15 +18,18 @@ which the three builds compile with these flags (see
 compare, negate and choose bounds, which gives the same result in every rounding
 direction, evaluated when compiling or not; they raise no exception on the empty
 set, and compare the subnormal bounds right under denormals-are-zero, with the
-flags a project usually has (the options that they do not stand are below). The
+flags a project usually has (the options that they do not stand are below).
+`gaol_fma()`, which rounds in the direction in effect, is the instruction in a
+volatile asm statement where the library has it, which no compiler evaluates
+nor takes for another, and a call of the library otherwise. The
 tests and the examples are compiled so in the three builds, but a few (see
 [Tests](tests.md)), and the continuous integration reads the code of the inline
 functions (`tests/tools/asm-order/check_inline.py`). Compiled without the flags, the
 headers of GAOL 5.0 gave `round_ties_to_away([-1.5])` = [-1] with Clang and
 SSE4.1, `gaol_fma()` of constants to nearest, and relations that raised the
 invalid-operation exception on the empty set with Clang: the functions are in
-the library, and the comparisons are written so that Clang keeps them quiet too
-(GAOL v5).
+the library, `gaol_fma()` an asm statement, and the comparisons are written so
+that Clang keeps them quiet too (GAOL v5).
 
 What is left to the project:
 
