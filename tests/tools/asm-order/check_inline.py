@@ -23,11 +23,14 @@
 # conversions, and for x86-64-v3, where std::fma() is an instruction.
 #
 # The instructions of an asm statement, between the lines #APP and #NO_APP that
-# GCC writes around them, are left out: the compiler writes them as they are, and
-# neither computes them nor moves them. gaol_fma() is the one, the fused
-# multiply-add in a volatile statement where the library has the instruction
-# (GAOL_USING_FMA_INSTRUCTIONS of gaol/gaol_configuration.h); the script says
-# how many it left out.
+# GCC writes around them, are left out for the functions of ASM_STATEMENTS only:
+# the compiler writes them as they are and does not compute them, and, volatile,
+# does not take one for another, which the assembly does not show (a statement
+# that is not volatile is merged across a change of the direction: see
+# tests/other_functions.cpp). gaol_fma() is the one, the fused multiply-add in a
+# volatile statement where the library has the instruction
+# (GAOL_USING_FMA_INSTRUCTIONS of gaol/gaol_configuration.h); an asm statement
+# that rounds in another function fails, until it is read and added there.
 #
 # Not seen: the templates, the functions of the integers of
 # gaol/core/gaol_interval_detail.h, whose conversions and one sum are exact; a call
@@ -56,6 +59,8 @@ import check_order
 OPTIONS = ['-O2', '-O2 -march=x86-64-v3']
 OURS = re.compile(r'\b(gaol|gaol_core|gaol_detail|gaol_ieee1788)::')
 EXPECTED = 'gaol_core::round_upward_if_needed()'
+# The functions whose asm statements are read and volatile (see above)
+ASM_STATEMENTS = {'gaol_core::gaol_fma(double, double, double)'}
 
 
 def asm_statement_lines(text):
@@ -116,7 +121,12 @@ def main():
                     bad += 1
                     print('%s: %s rounds: %s' % (options, name, ', '.join(sorted(found[name]))))
             for name in sorted(written):
-                print('%s: %s: %s in an asm statement, left out' % (options, name, ', '.join(sorted(written[name]))))
+                if name in ASM_STATEMENTS:
+                    print('%s: %s: %s in an asm statement, left out' % (options, name, ', '.join(sorted(written[name]))))
+                else:
+                    bad += 1
+                    print('%s: %s rounds in an asm statement not known to be volatile: %s'
+                          % (options, name, ', '.join(sorted(written[name]))))
             print('%s: %d inline function(s) of the headers that round, %s apart' % (options, len(found) - 1, EXPECTED))
     sys.exit(1 if bad else 0)
 

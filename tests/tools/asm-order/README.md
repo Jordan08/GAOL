@@ -53,9 +53,12 @@ arithmetic, for x86-64 and for x86-64-v3, and fails for a function of GAOL with
 an instruction that rounds, but `round_upward_if_needed()` of `gaol/gaol_fpu.h`,
 which the library calls and whose probe has to be among what it finds. The
 instructions of an asm statement, which GCC writes between `#APP` and
-`#NO_APP` as they are, and neither computes nor moves, are left out, and
-listed: `gaol_fma()`, a volatile statement of the fused multiply-add where the
-library is compiled with it (`GAOL_USING_FMA_INSTRUCTIONS`).
+`#NO_APP` as they are and does not compute, are left out for the functions
+the script lists (`ASM_STATEMENTS`), whose statements are volatile, which the
+assembly does not show, and listed: `gaol_fma()`, a volatile statement of the
+fused multiply-add where the library is compiled with it
+(`GAOL_USING_FMA_INSTRUCTIONS`). An asm statement that rounds in another
+function fails.
 
 ```sh
 python3 tests/tools/asm-order/check_inline.py --include . --include build

@@ -1795,7 +1795,9 @@ GAOL_NODISCARD extern GAOL_PUBLIC   interval fma(const interval& X, const interv
     to nearest; with it, GCC (11 and 15 tried, -O1 and above) still takes the fma() of
     two operands rounded downward for the same fma() rounded upward after
     fesetround() (GCC bug 34678), which tests/other_functions.cpp sees, as it
-    sees an asm statement that is not volatile. The statement costs what the
+    sees an asm statement that is not volatile. GCC's manual does not promise
+    that a volatile statement stays on its side of a call (fesetround()): GCC and
+    Clang keep it there, which the same test sees too. The statement costs what the
     instruction does, and a call of the library 0.5 ns more for each (1.3 ns
     through the PLT of a shared library), where the operations are independent
     (i7-1185G7, GCC 15 and Clang 21; doc/using.md). A call of fma_exact()
