@@ -1230,7 +1230,7 @@ namespace gaol_cm1
     Horner's scheme with the 17 constants c_j = floor(2^63 / (j+1)!), the
     products rounded down: with e_j the error of the step j, |e_j| <= 2 + |r|
     |e_(j+1)| for the two roundings, e_16 is below 1 + 2^63 / 18! (the tail of
-    the series from j = 17 on) = 1443, which |r|^16 weighs in e_0: |e_0| <= 4
+    the series from j = 17 on) < 1443, which |r|^16 weighs in e_0: |e_0| <= 4
     + 2^-16 1443 < 4.03. Then R moves G by G'(r) 2^-64 <= 0.35 u (G' <= 0.7).
     5 u holds them. exp(r) - 1 = r G(r) is computed as the product, rounded
     down, of R by G: V = 1 + r G(r) is off by 5 |r| + 1 + 0.7 <= 3.5 u for
@@ -1241,15 +1241,16 @@ namespace gaol_cm1
     = y0 + d - d^2/2 ... for d = (1 + x) exp(-y0) - 1, whose terms of d^2 on
     weigh 2^-102 |y0|^2 at most. Two ways to d, for |y0| <= 1/2 (L is within
     base = 14 u of the value relatively) and 1/2 < |y0| <= 8 (base = 20 u):
-      A. exp(-y0) - 1 = -y0 G(-y0) gives d = x - y0 (G(-y0) (1 + x) - 1), so
-         that L = x - y0 P / 2^63 for P = floor(G W / 2^63) - 2^63, G =
-         g64(R of -y0), W = floor((1 + x) 2^63) (0.6065 to 1.65 2^63). P is
-         off by 5 u 1.65 (G times W, at most when G is 0.79) or 1 u 1.3 (W
-         times G) and 1 u for the product cut: 10.1 u at most, so L, which the
-         integers compute exactly from x, y0 and P, is within 10.1 u |y0| +
-         2^-104 |y0|^2 of the value: 11 u relatively to |L|, 13 with the 64
-         high bits of L used below (1 u) and the product t = y L cut (1 u),
-         14 with a margin.
+      A. exp(-y0) - 1 = -y0 G(-y0) gives y0 + d = x - y0 (G(-y0) (1 + x)
+         - 1), so that L = x - y0 P / 2^63 for P = floor(G W / 2^63) - 2^63,
+         G = g64(R of -y0), W = floor((1 + x) 2^63) (0.6065 to 1.65 2^63). P
+         is off by 5 u (1 + x) (the error of G times W), 1 u G(-y0) (that of
+         W times G) and 1 u for the product cut, a sum that grows with y0, to
+         5 1.65 + 0.79 + 1 = 10.04 u at y0 = 1/2 (1 + x = e^(1/2), G(-1/2) =
+         0.79): 10.1 u at most, so L, which the integers compute exactly from
+         x, y0 and P, is within 10.1 u |y0| + 2^-102 |y0|^2 of the value: 11
+         u relatively to |L|, 13 with the 64 high bits of L used below (1 u)
+         and the product t = y L cut (1 u), 14 with a margin.
       B. |y0| = kk log(2) + s with |s| <= log(2) / 2 (log(2) to 2^-120, an
          error below 2^-116), exp(-y0) = 2^(-+kk) V for V = exp(r), r = -+s,
          off by 3.5 u: d = (1 + x) 2^(-+kk) V - 1, with 1 + x cut to the 64 bits
@@ -1262,13 +1263,15 @@ namespace gaol_cm1
     <= 1 + max(t, 0), which multiplies the relative error of t in that of f
     (the derivative of exp(t) - 1 is exp(t)):
       - |t| < log(2) / 2: f = t G(t) with G(t) within 5 u, 5 / 0.845 = 6 u,
-        and the product cut: 1.35 base + 7 u, with 1 more for a margin;
+        and the product cut: 1.35 base + 7 u (phi(t) <= 1 + log(2) / 2 <
+        1.35), with 1 more for a margin;
       - else k = round(t / log(2)), r = t - k log(2) and exp(t) - 1 = 2^k V -
         1 for V = exp(r) off by 3.5 u. For k >= 1, 2^k V - 1 >= 2^k 0.707 - 1
         (0.414, 1.83, ...) so the error is 2^k 3.5 / (2^k 0.707 - 1) <= 17 u
         (k = 1), then 7.6, 6...; for k <= -1 it is (3.5 u 2^k + 1 u) / (1 -
         1.414 2^k) <= 9.6 u (the shift of V cut). base (1 + |t|) + 20 holds
-        them, and 2 u for the cut of the result.
+        them with the 2 u of the cut of the result, fast_rho() taking 2^(te +
+        64) for |t| from 1 on and 1 below it.
     The enclosure is m +- (rho m / 2^63 + 2) units of the last place for the
     64-bit significand m of the result: the doubles around f are those next to
     it if none is in the enclosure (m has 11 more bits than a double).
