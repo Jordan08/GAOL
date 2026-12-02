@@ -2080,7 +2080,10 @@ bounds.
   x86 with SSE2 alone (MinGW-w64) make the quiet comparisons signaling
   predicates (`vcmpnlepd`, `cmpnlepd`...), GCC 14 for POWER8 uses `xvcmpgedp`,
   and GCC 11 to 15 for 64-bit ARM compute the second and third comparisons of
-  the constructor for an empty element too. With GCC and the FPU or the NEON
+  the constructor for an empty element too. GCC 12 to 15 make a signaling
+  predicate (`cmpnltpd`) of the negation of `x.is_entire()` too, with the FPU
+  intervals, where `left() == -oo` is compared: with GCC, `is_entire()` tests
+  the bits of the bounds (GAOL v5). With GCC and the FPU or the NEON
   intervals, on every processor, the bounds `is_empty()` compares, those of the relations
   that do not call it (`straddles_zero()`, `set_contains(d)`...) and the
   doubles given to the constructors go through an empty asm statement, which

@@ -394,7 +394,10 @@ which `numbers` checks there too.
   comparisons, as `doc/three-builds.md` says; with fewer instructions
   (`-mavx2` alone, or SSE2) fewer of these loops fail, so that their teeth
   depend on the processor the code is compiled for), compared with each
-  relation computed on its own. Choices made on `is_empty()`, of intervals and of
+  relation computed on its own, and so are loops of `!x.is_entire()` and of
+  choices made on it (GAOL v5: with GCC 15 and the FPU intervals, two of the
+  four raised the exception at `-O3`, where `is_entire()` compared the
+  bounds). Choices made on `is_empty()`, of intervals and of
   several of them at once (`x.is_empty() ? y : x`, four of them or-ed or
   counted), raise nothing either and are the right ones (GAOL v5): Clang 21 for
   64-bit ARM, without `-frounding-math`, made signaling comparisons of vectors

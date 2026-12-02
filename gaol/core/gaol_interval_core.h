@@ -887,10 +887,23 @@ namespace gaol_core {
 #endif
   }
 
+  /*
+    With GCC, the bits of the bounds, -oo and +oo, and no comparison of doubles
+    (GAOL v5): GCC 12 to 15 compile the x != -oo of a double into "unordered, or
+    x >= -DBL_MAX", which they vectorize into the signaling cmpnltpd, and a loop
+    of !x.is_entire(), or of choices made on it, raised the invalid-operation
+    exception for the NaN bounds of an empty x, with the FPU intervals. The
+    others compile == into quiet comparisons, shorter than the test of the bits.
+  */
   GAOL_INLINE
   bool interval::is_entire(void) const
   {
+#if defined(__GNUC__) && !defined(__clang__)
+    return gaol_detail::bound_bits(left()) == 0xfff0000000000000ULL
+      && gaol_detail::bound_bits(right()) == 0x7ff0000000000000ULL;
+#else
     return left() == -GAOL_INFINITY && right() == GAOL_INFINITY;
+#endif
   }
 
   /*
@@ -913,7 +926,8 @@ namespace gaol_core {
     certainly_positive() (GCC 9.4 at -O3 with -mavx2, FPU intervals; GCC for
     x86 and POWER vectorizes the quiet comparisons into signaling ones too,
     which GAOL_FPU_SCALAR() (gaol_interval_detail.h) keeps it from doing with
-    the FPU intervals). == and != are quiet comparisons already.
+    the FPU intervals). == and != are quiet comparisons already, but with an
+    infinity in a loop (is_entire()).
     The relations make no check of the rounding direction, which clears the
     modes that flush the subnormals to zero (gaol/gaol_fpu.h), and compare
     the bounds with the comparisons of gaol_port.h that these modes do not

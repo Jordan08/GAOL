@@ -3057,6 +3057,11 @@ namespace
   GAOL_TESTS_RELATION_LOOP(loop_is_a_double, x[i].is_a_double())
   GAOL_TESTS_RELATION_LOOP(loop_is_an_int, x[i].is_an_int())
   GAOL_TESTS_RELATION_LOOP(loop_is_entire, x[i].is_entire())
+  // GCC 12 to 15 make of x != -oo a signaling comparison with -DBL_MAX in a loop, where the interval is not the universe
+  GAOL_TESTS_RELATION_LOOP(loop_is_not_entire, !x[i].is_entire())
+  GAOL_TESTS_RELATION_LOOP(loop_is_entire_choice, x[i].is_entire() ? 3 : 7)
+  GAOL_TESTS_RELATION_LOOP(loop_is_not_entire_choice, !x[i].is_entire() ? 3 : 7)
+  GAOL_TESTS_RELATION_LOOP(loop_is_entire_double, (x[i].is_entire() ? 1.5 : c) > 2.0)
   GAOL_TESTS_RELATION_LOOP(loop_is_empty, x[i].is_empty())
   GAOL_TESTS_RELATION_LOOP(loop_straddles_zero, x[i].straddles_zero())
   GAOL_TESTS_RELATION_LOOP(loop_set_contains, x[i].set_contains(y[i]))
@@ -3142,6 +3147,10 @@ namespace
     { "is_a_double()", loop_is_a_double, loop_is_a_double_at },
     { "is_an_int()", loop_is_an_int, loop_is_an_int_at },
     { "is_entire()", loop_is_entire, loop_is_entire_at },
+    { "!is_entire()", loop_is_not_entire, loop_is_not_entire_at },
+    { "is_entire() ? 3 : 7", loop_is_entire_choice, loop_is_entire_choice_at },
+    { "!is_entire() ? 3 : 7", loop_is_not_entire_choice, loop_is_not_entire_choice_at },
+    { "is_entire() ? 1.5 : c", loop_is_entire_double, loop_is_entire_double_at },
     { "is_empty()", loop_is_empty, loop_is_empty_at },
     { "straddles_zero()", loop_straddles_zero, loop_straddles_zero_at },
     { "set_contains()", loop_set_contains, loop_set_contains_at },
@@ -3202,8 +3211,9 @@ namespace
   };
 
   // The operands of the loops, from operands the compiler does not know: with family 0, every third x and every fifth y
-  // is empty; with 1, every x; with 2, every y; with 3, both; with 4, none, the bounds being multiples of 1/2 from -10
-  // to 12.5, so that x is before y, after it, or has a bound equal to one of y or to the constants of the loops
+  // is empty, and x[1], x[8] and others the universe; with 1, every x is empty; with 2, every y; with 3, both; with 4,
+  // none, the bounds being multiples of 1/2 from -10 to 12.5, so that x is before y, after it, or has a bound equal to
+  // one of y or to the constants of the loops
   void loop_operands(std::vector<interval>& x, std::vector<interval>& y, int family)
   {
     x.resize(loop_size);
@@ -3212,7 +3222,7 @@ namespace
       const double d = static_cast<double>(i);
       switch (family) {
         case 0:
-          x[i] = (i % 3 == 0) ? E() : make(d - 10.0, d + 0.5);
+          x[i] = (i % 3 == 0) ? E() : (i % 7 == 1) ? make(-GAOL_INFINITY, GAOL_INFINITY) : make(d - 10.0, d + 0.5);
           y[i] = (i % 5 == 0) ? E() : make(0.5*d, d + 1.0);
           break;
         case 1:
