@@ -1220,7 +1220,7 @@ namespace gaol_cm1
     0.35 to 1, 10 % from 1 to 2, 17 % from 2 to 4 and 29 % from 4 to 8
     (measured on random pairs, 2 to 10 points less in other distributions).
     It returns false for the ones
-    out of its domain too, |log(1 + x)| > 8 (x < -0.99966 or x > 2979.9),
+    out of its domain too, |log1p(x)| >= 8 (x < -0.99966 or x > 2979.9),
     |y log(1 + x)| >= 8 and the values below 2^-1022. It takes 80 to 120
     nanoseconds, against 600 to 900 for the balls (i7-1185G7, GCC 15).
 
@@ -1231,16 +1231,17 @@ namespace gaol_cm1
     products rounded down: with e_j the error of the step j, |e_j| <= 2 + |r|
     |e_(j+1)| for the two roundings, e_16 is below 1 + 2^63 / 18! (the tail of
     the series from j = 17 on) < 1443, which |r|^16 weighs in e_0: |e_0| <= 4
-    + 2^-16 1443 < 4.03. Then R moves G by G'(r) 2^-64 <= 0.35 u (G' <= 0.7).
-    5 u holds them. exp(r) - 1 = r G(r) is computed as the product, rounded
-    down, of R by G: V = 1 + r G(r) is off by 5 |r| + 1 + 0.7 <= 3.5 u for
-    |r| <= log(2) / 2 = 0.3466.
+    + 2^-16 1443 < 4.03. Then R moves G by G'(r) 2^-64 <= 0.36 u (G' < 0.71,
+    0.7026 at r = 1/2). 5 u holds them. exp(r) - 1 = r G(r) is computed as
+    the product, rounded down, of R by G: V = 1 + r G(r) is off by 5 |r| + 1
+    + 0.71 <= 3.5 u for |r| <= log(2) / 2 = 0.3466.
 
     L = log(1 + x) is computed from y0 = log1p(x), a double within one unit in
     the last place of L (|d| <= 2^-51 |y0| for d below), as L = y0 + log(1 + d)
     = y0 + d - d^2/2 ... for d = (1 + x) exp(-y0) - 1, whose terms of d^2 on
-    weigh 2^-102 |y0|^2 at most. Two ways to d, for |y0| <= 1/2 (L is within
-    base = 14 u of the value relatively) and 1/2 < |y0| <= 8 (base = 20 u):
+    weigh 2^-102 |y0|^2 at most. Two ways to d, for |y0| <= 1/2 (t = y L is
+    then within base = 14 u of the value relatively) and 1/2 < |y0| < 8 (base
+    = 20 u):
       A. exp(-y0) - 1 = -y0 G(-y0) gives y0 + d = x - y0 (G(-y0) (1 + x)
          - 1), so that L = x - y0 P / 2^63 for P = floor(G W / 2^63) - 2^63,
          G = g64(R of -y0), W = floor((1 + x) 2^63) (0.6065 to 1.65 2^63). P
@@ -1268,13 +1269,14 @@ namespace gaol_cm1
       - else k = round(t / log(2)), r = t - k log(2) and exp(t) - 1 = 2^k V -
         1 for V = exp(r) off by 3.5 u. For k >= 1, 2^k V - 1 >= 2^k 0.707 - 1
         (0.414, 1.83, ...) so the error is 2^k 3.5 / (2^k 0.707 - 1) <= 17 u
-        (k = 1), then 7.6, 6...; for k <= -1 it is (3.5 u 2^k + 1 u) / (1 -
+        (k = 1), then 7.7, 6...; for k <= -1 it is (3.5 u 2^k + 1 u) / (1 -
         1.414 2^k) <= 9.6 u (the shift of V cut). base (1 + |t|) + 20 holds
         them with the 2 u of the cut of the result, fast_rho() taking 2^(te +
         64) for |t| from 1 on and 1 below it.
-    The enclosure is m +- (rho m / 2^63 + 2) units of the last place for the
-    64-bit significand m of the result: the doubles around f are those next to
-    it if none is in the enclosure (m has 11 more bits than a double).
+    The enclosure is m +- (floor(rho m / 2^63) + 2) units of the last place
+    for the 64-bit significand m of the result (the 2 covers the floor and rho
+    being relative to f rather than to m): the doubles around f are those next
+    to it if none is in the enclosure (m has 11 more bits than a double).
   */
   static const int fast_terms = 16;
 
@@ -1416,7 +1418,7 @@ namespace gaol_cm1
                              U128& LM, bool& Lneg, int& g)
   {
     const u64 one63 = static_cast<u64>(1) << 63;
-    // |y0| 2^120 = y0m 2^(y0e + 120), below 2^123 for |y0| <= 8
+    // |y0| 2^120 = y0m 2^(y0e + 120), below 2^123 for |y0| < 8
     if (y0e + 64 < 0 || y0e + 64 > 3) { return false; }
     int kk;
     bool sneg;

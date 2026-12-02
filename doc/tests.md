@@ -1384,7 +1384,8 @@ which `numbers` checks there too.
   Over 35 000 pairs from fourteen domains (x from −0.9996 to 2 979, y from −20
   to 30, log1p(x) below and above 1/2 and up to 12 multiples of log(2), results
   above and below 0, and next to the places where the analysis changes its
-  case: log1p(x) = ±1/2, t = ±log(2)/2 and t = 11.5 log(2)), the centre of the
+  case, log1p(x) = ±1/2 and t = ±log(2)/2, and next to the last change of the
+  multiple of log(2), t = 11.5 log(2)), the centre of the
   fast phase has to be within 3/10 of the bound of its error of the value of
   the balls (the worst error found is 0.22 of it, in 27 million pairs and a
   search for the worst), and its bounds the ones of the balls where it answers,
