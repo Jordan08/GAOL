@@ -1254,7 +1254,11 @@ What the operations raise:
   \code{exp(1e400)}), as for any other interval. Nor does reading a number
   below the least normal double (\code{1e-310}, \code{1e-400},
   \code{0x1p-1075}) raise the underflow exception, which \code{strtod()}
-  raises when it rounds such a number to a subnormal or to $0$.\newinvfive
+  raises when it rounds such a number to a subnormal or to $0$. A program for
+  32-bit x86 that enabled that exception may still die where a function that is
+  not inlined, \code{x.left()} without optimization (\option{-O0}), returns a
+  subnormal: it is in a register of the x87 unit, whose store signals every
+  subnormal, in any program.\newinvfive
 \item Almost every operation, but those of the AVX-512 path, raises the inexact
   exception: most bounds are
   rounded results, and where GAOL checks the rounding direction with an

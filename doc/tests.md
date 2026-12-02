@@ -1300,7 +1300,9 @@ which `numbers` checks there too.
   `-1e-400`, `1e-310`, `0x1p-1075`, `0x1p-1074`, `9?e-324`, and those times 0),
   with the underflow exception and the tightest bounds, 0 and the least
   subnormal for `1e-400`: `strtod()` rounds them to a subnormal or to 0 and
-  raises it (GAOL v5, decided on 2026-10-24).
+  raises it (GAOL v5, decided on 2026-10-24). These are not read with the
+  exception enabled on 32-bit x86 without inlining (`-O0`), where a function
+  returning a subnormal underflows, in the x87 unit (GAOL v5).
   `nth_root(I, q)` for
   q = `INT_MIN` and `INT_MIN + 1` has to be the inverse of the root of order
   2<sup>31</sup> and 2<sup>31</sup> − 1, `[1]` at `[1]`, empty at a negative
