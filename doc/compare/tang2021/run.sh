@@ -68,14 +68,17 @@ for v in $VARIANTS; do
   fi
 
   # The benchmark, which downloads filib's C version and CLI11 when it is
-  # configured; -frounding-math keeps the operations between the constants of
-  # its expressions from being folded (tang2021.md), which the package of the
-  # GAOL v5 after 5.0.2, that gives no flag, no longer does
+  # configured, with the flags of interval arithmetic that the package of GAOL
+  # 5.0 gave it and the GAOL v5 after 5.0.2 no longer gives: -frounding-math
+  # keeps the operations between the constants of its expressions from being
+  # folded (tang2021.md), and -ffp-contract=off draws its inputs as before (with
+  # its -march=native, the compilers would contract the a + (b - a) u of the
+  # uniform distributions into a fused multiply-add)
   build="$INTERVALS_DIR/build-$name"
   echo "== the benchmark with GAOL ($name), $N inputs of each expression"
   "$CMAKE" -S "$INTERVALS_DIR" -B "$build" -DCMAKE_BUILD_TYPE=Release \
            -DCMAKE_C_COMPILER="$CC" -DCMAKE_CXX_COMPILER="$CXX" \
-           -DCMAKE_PREFIX_PATH="$gaol;$PREFIX" -DCMAKE_CXX_FLAGS="-frounding-math -DTEST_SIZE=$N" \
+           -DCMAKE_PREFIX_PATH="$gaol;$PREFIX" -DCMAKE_CXX_FLAGS="-frounding-math -fno-fast-math -ffp-contract=off -DTEST_SIZE=$N" \
            > "$WORK/intervals-configure-$name.log" 2>&1 || die "see $WORK/intervals-configure-$name.log"
   "$CMAKE" --build "$build" -j"$JOBS" > "$WORK/intervals-build-$name.log" 2>&1 \
     || die "see $WORK/intervals-build-$name.log"
