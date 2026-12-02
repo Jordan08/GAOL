@@ -152,14 +152,20 @@ reader refuses.\newinvfive
 \file{tests/find\_package} builds some of the same tests with an installed
 GAOL, and \file{.github/scripts/tests.sh} with a GAOL installed by
 \cmd{configure} or meson, with the flags of interval arithmetic and, for four
-of them, without.\newinvfive{} \file{tests/fetch\_content} builds them with a GAOL
+of them, without. The three builds compile the tests as the code using GAOL,
+without these flags, but \code{compoundm1},
+\code{core\_math} and \code{extended\_precision}, which compute with sources of
+the library in the four rounding directions, and \code{misc}, which reads the
+macros that these flags decide.\newinvfive{} \file{tests/fetch\_content} builds them with a GAOL
 brought into a project by \code{FetchContent}, and
 \file{tests/meson\_subproject} with a GAOL brought in as a meson
 subproject,\newinvfive{} which meson refused while \file{meson.build} called \code{add\_global\_arguments()}. Its test \code{flags} checks
-that \code{gaol\_dep} gives the compilation the flags of the \code{Cflags} of
-\file{gaol.pc}, without which the tests pass all the same, and the link the
-options of its \code{Libs} (\option{-mno-daz-ftz}, where the compiler takes
-it); its test \code{release} checks that GAOL is built in release in the
+that \code{gaol\_dep} and \file{gaol.pc} give their compilation and their link
+none of the flags GAOL is compiled with, and the flags of the \code{Cflags} of
+\file{gaol.pc}, on 32-bit x86 alone,\newinvfive{} as
+\file{tests/find\_package} and \file{tests/fetch\_content} check it of
+\code{gaol::gaol} when they are configured, and
+\file{.github/scripts/tests.sh} of \file{gaol.pc}; its test \code{release} checks that GAOL is built in release in the
 default build type of meson, debug: \file{tests/release\_flags.py} checks
 that the sources of GAOL and CORE-MATH are compiled with \option{-O3} and
 \code{NDEBUG}, and that \code{GAOL\_DEBUGGING} is 0. With \loption{debug},
@@ -280,7 +286,7 @@ check applies.
     \code{refused\_aligned\_\allowbreak new\_positive} (CMake) & The SSE2 intervals on
     32-bit Windows refused without \option{-faligned-new=8}\\
   \code{fp\_strict} & (a project of its own, which the Visual Studio jobs
-    configure) Visual C++ and clang-cl refused without \option{/fp:strict}\\
+    configure) The floating-point models of Visual C++ and clang-cl\\
   \code{cpack\_stale\_configure} & (CMake) The warning of CPack when the
     committed \file{configure} was generated for another version\\
   \code{automatic\_configuration} & (CMake) The configuration GAOL decides
@@ -335,8 +341,8 @@ operations on literals the compiler sees (\code{[0.1] + [0.2]},
 \code{[1] / [3]}, \code{sqrt([2])}) have to be the tightest enclosures
 whatever the direction: an operation computing to nearest fails them, and so
 would a compiler that folded the vectors of the library at compile time,
-which none does with the \option{-frounding-math} that \code{gaol::gaol}
-gives. The sign of three zero bounds the documentation states, that of
+which none does with the \option{-frounding-math} the library is compiled
+with. The sign of three zero bounds the documentation states, that of
 \code{[-1, 0]*[-1, 0]} (SSE2 and NEON intervals only), \code{sqr([-1, 2])}
 and \code{[0, 1]/[-2, -1]}, has to be the one of the build: it tells a tie
 of the maxima of the products, which no other check did, the others
@@ -483,7 +489,8 @@ relation holds, which a compiler vectorizes or if-converts: GCC 9.4 and 13 at
 \option{-O3} with \option{-mfma}, GCC 13 to 15 for 32-bit x86, GCC 14 for
 POWER8 and GCC 11 to 15 for 64-bit ARM made some of them raise the
 exception with the FPU intervals, and Clang 18 and 20 at
-\option{-O3 -march=native} without \option{-frounding-math}, so that the
+\option{-O3 -march=native} without \option{-frounding-math}, as the program is
+now compiled, so that the
 teeth of these loops depend on the processor the code is compiled for. The
 midpoints of five intervals with a bound of $2^{1023}$ or more have to be
 right and raise no overflow flag, the sum of the bounds having overflowed;
@@ -530,9 +537,8 @@ again as many times as it is called.
 \medskip
 Three programs complete it. \code{fast\_math\_link} is linked with
 \option{-ffast-math} (its link only, with GCC and Clang), which links
-\file{crtfastmath.o} and the flush modes it sets, unless
-\option{-mno-daz-ftz} keeps it out: where the build gives the link that
-option, the modes have to be clear when \code{main()} starts; otherwise the
+\file{crtfastmath.o} and the flush modes it sets. Where they are clear when
+\code{main()} starts, the
 test sets them, as a plug-in built with \option{-Ofast} does, and products,
 a difference and \code{exp} with subnormal operands have to be the tightest
 and the modes cleared after them.\newinvfive{} \code{automatic\_cleanup}
@@ -956,7 +962,7 @@ or keeps it (3.28.3, 4.4.3); \file{.github/scripts/version-file.sh} runs the
 same cases on \cmd{configure}, meson and autoconf in the continuous
 integration.\newinvfive{} The compile tests \code{refused\_*} compile a
 program including \code{<gaol/gaol>} with \option{-ffinite-math-only} and
-with \option{-ffast-math}, put after the flags of interval arithmetic, and
+with \option{-ffast-math}, as a program that gives them, and
 the compilation has to fail with the message of \file{gaol/gaol\_config.h},
 which the test looks for in the output of the compiler; compiled with
 neither, it has to compile (\pxref{sec:refused}). With
@@ -1221,7 +1227,8 @@ A short tutorial, \file{examples/tutorial.md}, writes four of the algorithms
 of the examples in programs of a few dozen lines, the condensed forms of
 examples 03, 05, 07 and 06: the range of a function by subdivision, the
 interval Newton method, a contractor, and a branch and bound. Each program
-is compiled with the flags GAOL gives (\pxref{sec:compiling}):
+is compiled with what \file{gaol.pc} gives, the headers and the library
+(\pxref{sec:compiling}):
 \begin{cmdshell}
 % c++ -std=c++11 -O2 $(pkg-config --cflags gaol) prog.cpp -o prog \
       $(pkg-config --libs gaol)
@@ -1475,7 +1482,7 @@ instruction, with the \option{-mfma} that \option{GAOL\_FMA} gives them, and
 \option{-mfma}. For each of them a step checks that no object of the library
 calls the \code{fma()} of the C library
 (\file{.github/scripts/check-no-fma-call.sh}) and that \code{GAOL\_SOFT\_FMA} is
-what the flags of \file{gaol.pc} say. On Ubuntu x86-64, GCC with \option{-mfma}
+what the flags of the library say (\file{.github/scripts/library-flags.sh}). On Ubuntu x86-64, GCC with \option{-mfma}
 and Clang with \option{GAOL\_FMA=OFF} build with
 \option{-DGAOL\_FMA\_SOFTWARE=ON}, which has GAOL call \code{gaol\_fma\_upward()}
 where the library's \code{fma()} is right, so that \code{core\_math} compares the
@@ -1517,7 +1524,7 @@ the meson build takes; run the tests, and build them again with the GAOL
 they install, which is the only library installed, CORE-MATH being compiled
 into it; build GAOL as a part of another project brought in by
 \code{FetchContent} and as a subproject of a meson project, whose code
-compiled with \code{gaol\_dep} has to get the flags of \file{gaol.pc}, and
+compiled with \code{gaol\_dep} has to get none of the flags of GAOL, and
 check that GAOL and CORE-MATH are compiled as in Release where the project
 gives no build type, and that \option{GAOL\_DEBUG} and \code{enable-debug}
 build them for debugging;\newinvfive{} check that the three builds agree on
@@ -1783,14 +1790,17 @@ September 2026, building it past its refusal.
     instruction and \code{gaol\_round()}; MSYS2 CLANGARM64, which links the
     UCRT, is built and tested too. On x86 the same toolchains are built and
     tested, with the instruction and with \code{gaol\_fma()}.\\
-  Visual C++, and clang-cl from Clang 16, without \option{/fp:strict}
+  GAOL itself built by Visual C++, or by clang-cl from Clang 16, without
+    \option{/fp:strict}
     (\option{/fp:precise}, their default) & Bounds not certified: they then
     assume rounding to nearest, and may evaluate or rewrite floating-point
     operations accordingly, while GAOL computes rounding upward. & Refused
-    by \file{gaol/gaol\_config.h}; \code{gaol::gaol} gives
-    \option{/fp:strict} to the code linking it, and each Visual Studio job
-    checks the refusal (\file{tests/fp\_strict}), those of clang-cl
-    included.\\
+    by the headers of its sources (\file{gaol/math/gaol\_double\_op.h},
+    \file{gaol/math/gaol\_core\_math\_port.h}); the code using GAOL is compiled
+    with the model of its project, \option{/fp:fast} refused, and each Visual
+    Studio job
+    checks both (\file{tests/fp\_strict}), those of clang-cl
+    included.\newinvfive\\
   The SSE2 intervals on 32-bit Windows, compiled without aligned \code{new}
     & Crash: GCC takes the memory of \code{new} to be aligned on 16 bytes,
     which the C runtime of 32-bit Windows aligns on 8, and a
@@ -1992,6 +2002,9 @@ and the tools and the CI of CORE-MATH under \file{3rd/math-core/}.
   \hline
   \file{scripts/tests.sh} & Builds the tests with a GAOL installed by
     autotools or meson (static or shared), then runs them\\
+  \file{scripts/library-flags.sh} & Prints the flags \option{-m*} and
+    \option{-f*} that a CMake build of GAOL gives the C++ sources of the
+    library, which \file{gaol.pc} no longer holds\\
   \file{scripts/headers.sh} & Checks that each installed header compiles
     alone in C++11 with
     \option{-Wall -Wextra -Wold-style-cast -Wundef -Werror}\\
@@ -2059,7 +2072,8 @@ decimal comma (\code{check}), so that \code{numbers} does not pass without havin
     without a build type compiles it in release (\option{-O3},
     \code{NDEBUG}, \code{GAOL\_DEBUGGING} at 0)\\
   \file{meson\_subproject/check\_flags.py} & Checks that a meson project
-    which takes GAOL as a subproject gets the flags of its \file{gaol.pc}\\
+    which takes GAOL as a subproject gets the flags of its \file{gaol.pc}, none
+    but on 32-bit x86, and none of those GAOL is compiled with\\
   \file{compile\_error.cmake} & A \cmd{cmake -P} script that compiles a
     source whose compilation has to fail (\code{refused\_*},
     \code{nodiscard\_discard\_cxx*})\\

@@ -661,9 +661,8 @@ ac_subst_vars='am__EXEEXT_FALSE
 am__EXEEXT_TRUE
 LTLIBOBJS
 LIBOBJS
-GAOL_NO_DAZ_FTZ_FALSE
-GAOL_NO_DAZ_FTZ_TRUE
-GAOL_PC_LIBS
+GAOL_USER_CXXFLAGS
+GAOL_INTERVAL_CXXFLAGS
 GAOL_PC_CFLAGS
 PDF_TO_LATEX_FALSE
 PDF_TO_LATEX_TRUE
@@ -677,6 +676,8 @@ HOST_LINUX_TRUE
 PTHREAD_FLAGS
 WITH_EXAMPLES_FALSE
 WITH_EXAMPLES_TRUE
+GAOL_LIBRARY_FMA_FALSE
+GAOL_LIBRARY_FMA_TRUE
 GAOL_TESTS_CXXFLAGS
 GAOL_HAVE_TIMEOUT_FALSE
 GAOL_HAVE_TIMEOUT_TRUE
@@ -18805,8 +18806,14 @@ fi
 
 
 # GAOL_ADD_FLAG(flag): adds flag to CXXFLAGS and CFLAGS where each compiler
-# accepts it. GAOL_ADD_INTERVAL_FLAG(flag) also adds it to GAOL_PC_CFLAGS, the
-# flags of interval arithmetic gaol.pc gives the code using GAOL.
+# accepts it. GAOL_ADD_INTERVAL_FLAG(flag) is the same for the flags of interval
+# arithmetic, which CXXFLAGS and CFLAGS hold for the sources of GAOL and
+# CORE-MATH, and keeps those of the C++ compiler in GAOL_INTERVAL_CXXFLAGS, for
+# the tests and the example that compute in other rounding directions
+# themselves. The other tests and examples are compiled as the code using GAOL
+# is (GAOL v5; it was given all these flags by gaol.pc): with GAOL_USER_CXXFLAGS,
+# CXXFLAGS without them, and GAOL_PC_CFLAGS, the flags gaol.pc gives, on a 32-bit
+# x86 processor alone.
 
 # GAOL_ADD_LIBRARY_FLAG(flag): adds flag to GAOL_LIBRARY_CXXFLAGS and
 # GAOL_LIBRARY_CFLAGS where each compiler accepts it: the flags of the library
@@ -18814,7 +18821,11 @@ fi
 # the examples and the benchmarks, which are compiled as the code using GAOL.
 
 
+GAOL_INTERVAL_CXXFLAGS=""
 GAOL_PC_CFLAGS=""
+# What CXXFLAGS holds of the user, before any flag of GAOL, to which the flags
+# that are not those of interval arithmetic are added too (-O3, -g, --coverage)
+GAOL_USER_CXXFLAGS=$CXXFLAGS
 
 # The sources of CORE-MATH in C99 with the GNU extensions, which the inline
 # assembly of atan2 needs, as CMake (gnu99) and meson give it (GAOL v5: configure
@@ -19334,8 +19345,11 @@ if test "${gaol_c_takes}" = yes; then
     CFLAGS="${CFLAGS} -msse2 -mfpmath=sse"
 fi
 if test "${gaol_cxx_takes}" = yes; then
-    GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -msse2 -mfpmath=sse"
+    GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -msse2 -mfpmath=sse"
 fi
+        if test "${gaol_cxx_takes}" = yes; then
+            GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -msse2 -mfpmath=sse"
+        fi
     fi
     has_aligned_new=yes
     simulates_msvc=no
@@ -19473,9 +19487,10 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
             if test "${c_has_sse2}" = yes; then
                 CFLAGS="${CFLAGS} -msse2"
             fi
-            GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -msse2"
+            GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -msse2"
             if test "${target_win32}" = yes && test "${simulates_msvc}" != yes; then
                 CXXFLAGS="${CXXFLAGS} -faligned-new=8"
+                GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -faligned-new=8"
                 GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -faligned-new=8"
             fi
 
@@ -19521,7 +19536,7 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
             if test "${has_sse3}" = yes; then
                 CXXFLAGS="${CXXFLAGS} -msse3"
-                GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -msse3"
+                GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -msse3"
                 ac_ext=c
 ac_cpp='$CPP $CPPFLAGS'
 ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
@@ -19839,8 +19854,8 @@ fi
 # and 32-bit x86, which keeps the vectorizer to the 128-bit registers;
 # -mfpu=neon-vfpv4 -mfloat-abi=hard on 32-bit ARM, where FMA is not on
 # already.
-# Given to the C and C++ sources (GAOL, CORE-MATH), and to the code using GAOL
-# (gaol.pc), compiled for the same processor. -ffp-contract=off stays. There is
+# Given to the C and C++ sources (GAOL, CORE-MATH), and no longer to the code
+# using GAOL (GAOL v5). -ffp-contract=off stays. There is
 # no option (GAOL v5; --enable-fma was one, on by default): they are taken
 # whenever the machine building runs a program compiled with them, which a
 # program compiled and run tells; --disable-fma, a setting of the developers
@@ -20269,7 +20284,7 @@ printf "%s\n" "$as_me: fused multiply-add instructions left out: this machine do
     fi
     CXXFLAGS="${CXXFLAGS} ${gaol_fma_flags}"
     CFLAGS="${CFLAGS} ${gaol_fma_flags}"
-    GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} ${gaol_fma_flags}"
+    GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} ${gaol_fma_flags}"
 fi
 # GAOL_USING_FMA_INSTRUCTIONS: the library compiled for x86 with -mfma runs only
 # on a processor that has the instructions, and gaol_fma() of
@@ -20500,6 +20515,7 @@ printf "%s\n" "#define GAOL_DEBUGGING 1" >>confdefs.h
 
     CXXFLAGS="${CXXFLAGS} -g"
     CFLAGS="${CFLAGS} -g"
+    GAOL_USER_CXXFLAGS="${GAOL_USER_CXXFLAGS} -g"
 else
     # With any compiler, each flag where the compiler accepts it (they were
     # added when the compiler was named g++ exactly, and clang++ or g++-13
@@ -20590,6 +20606,9 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 if test "${gaol_c_takes}" = yes; then
     CFLAGS="${CFLAGS} -O3"
 fi
+    if test "${gaol_cxx_takes}" = yes; then
+        GAOL_USER_CXXFLAGS="${GAOL_USER_CXXFLAGS} -O3"
+    fi
     for gaol_flag in -funroll-loops -fomit-frame-pointer -fexpensive-optimizations; do
         ac_ext=cpp
 ac_cpp='$CXXCPP $CPPFLAGS'
@@ -20899,7 +20918,7 @@ printf "%s\n" "${float_store_needed}" >&6; }
 if test "${float_store_needed}" = no; then
     CXXFLAGS=${OLD_CXXFLAGS}
 else
-    GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -ffloat-store"
+    GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -ffloat-store"
     # And the C sources, as CMake and meson give it (GAOL v5)
     ac_ext=c
 ac_cpp='$CPP $CPPFLAGS'
@@ -21162,6 +21181,7 @@ printf "%s\n" "$as_me: WARNING: --enable-coverage without --enable-debug: the op
     fi
     CFLAGS="${CFLAGS} --coverage -fprofile-update=atomic"
     CXXFLAGS="${CXXFLAGS} --coverage -fprofile-update=atomic"
+    GAOL_USER_CXXFLAGS="${GAOL_USER_CXXFLAGS} --coverage -fprofile-update=atomic"
     LDFLAGS="${LDFLAGS} --coverage"
 fi
 
@@ -21298,6 +21318,16 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 GAOL_TESTS_CXXFLAGS=""
 if test "${gaol_cxx_wno_psabi}" = yes; then
     GAOL_TESTS_CXXFLAGS="-Wno-psabi"
+fi
+
+# tests/rounding_direction.cpp, which is compiled without the flag of the fused
+# multiply-add instructions, is told that the library has it (GAOL v5)
+ if test -n "${gaol_fma_flags}"; then
+  GAOL_LIBRARY_FMA_TRUE=
+  GAOL_LIBRARY_FMA_FALSE='#'
+else
+  GAOL_LIBRARY_FMA_TRUE='#'
+  GAOL_LIBRARY_FMA_FALSE=
 fi
 
 
@@ -21699,7 +21729,7 @@ if test "${gaol_c_takes}" = yes; then
     CFLAGS="${CFLAGS} ${gaol_flag}"
 fi
 if test "${gaol_cxx_takes}" = yes; then
-    GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} ${gaol_flag}"
+    GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} ${gaol_flag}"
 fi
 done
 # -fno-section-anchors with GCC 12 for a 64-bit ARM target (Debian 12), as
@@ -21831,74 +21861,11 @@ if test "${gaol_c_takes}" = yes; then
     CFLAGS="${CFLAGS} -fno-section-anchors"
 fi
 if test "${gaol_cxx_takes}" = yes; then
-    GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -fno-section-anchors"
+    GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -fno-section-anchors"
 fi
 fi
 
 
-# The link option -mno-daz-ftz, where the compiler takes it (GCC 13 and later on
-# x86, and from 11.4 and 12.4 in the series 11 and 12, and Clang 20 and later;
-# GCC 9.4, 12.3, GCC for ARM and Clang 18 refuse it), which gaol.pc gives the code using GAOL in Libs,
-# as CMakeLists.txt gives it to gaol::gaol, and the tests are linked with (GAOL
-# v5). GCC links crtfastmath.o into a program linked with -Ofast, -ffast-math
-# or -funsafe-math-optimizations, and its constructor sets the flush-to-zero and
-# denormals-are-zero modes of the SSE instructions, which make the bounds of
-# every operation with a subnormal operand or result wrong. The option keeps
-# that file out of the link; each operation of GAOL clears the modes when it
-# starts (gaol/gaol_fpu.h). Checked by linking, since it is a link option
-# (tests/fast_math_link.cpp), with the LDFLAGS of the user, which a cross
-# build may need to link at all.
-GAOL_PC_LIBS=""
-ac_ext=cpp
-ac_cpp='$CXXCPP $CPPFLAGS'
-ac_compile='$CXX -c $CXXFLAGS $CPPFLAGS conftest.$ac_ext >&5'
-ac_link='$CXX -o conftest$ac_exeext $CXXFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
-ac_compiler_gnu=$ac_cv_cxx_compiler_gnu
-
-gaol_save_LDFLAGS=$LDFLAGS
-LDFLAGS="$LDFLAGS -Werror -mno-daz-ftz"
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the C++ compiler links with -mno-daz-ftz" >&5
-printf %s "checking whether the C++ compiler links with -mno-daz-ftz... " >&6; }
-cat confdefs.h - <<_ACEOF >conftest.$ac_ext
-/* end confdefs.h.  */
-
-int
-main (void)
-{
-
-  ;
-  return 0;
-}
-_ACEOF
-if ac_fn_cxx_try_link "$LINENO"
-then :
-  gaol_takes_mno_daz_ftz=yes
-else case e in #(
-  e) gaol_takes_mno_daz_ftz=no ;;
-esac
-fi
-rm -f core conftest.err conftest.$ac_objext conftest.beam \
-    conftest$ac_exeext conftest.$ac_ext
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: ${gaol_takes_mno_daz_ftz}" >&5
-printf "%s\n" "${gaol_takes_mno_daz_ftz}" >&6; }
-LDFLAGS=$gaol_save_LDFLAGS
-ac_ext=c
-ac_cpp='$CPP $CPPFLAGS'
-ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
-ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
-ac_compiler_gnu=$ac_cv_c_compiler_gnu
-
-if test "${gaol_takes_mno_daz_ftz}" = yes; then
-    GAOL_PC_LIBS="-mno-daz-ftz"
-fi
-
- if test "${gaol_takes_mno_daz_ftz}" = yes; then
-  GAOL_NO_DAZ_FTZ_TRUE=
-  GAOL_NO_DAZ_FTZ_FALSE='#'
-else
-  GAOL_NO_DAZ_FTZ_TRUE='#'
-  GAOL_NO_DAZ_FTZ_FALSE=
-fi
 
 
 
@@ -22070,6 +22037,10 @@ if test -z "${GAOL_HAVE_TIMEOUT_TRUE}" && test -z "${GAOL_HAVE_TIMEOUT_FALSE}"; 
   as_fn_error $? "conditional \"GAOL_HAVE_TIMEOUT\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
+if test -z "${GAOL_LIBRARY_FMA_TRUE}" && test -z "${GAOL_LIBRARY_FMA_FALSE}"; then
+  as_fn_error $? "conditional \"GAOL_LIBRARY_FMA\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
 if test -z "${WITH_EXAMPLES_TRUE}" && test -z "${WITH_EXAMPLES_FALSE}"; then
   as_fn_error $? "conditional \"WITH_EXAMPLES\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
@@ -22084,10 +22055,6 @@ Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${PDF_TO_LATEX_TRUE}" && test -z "${PDF_TO_LATEX_FALSE}"; then
   as_fn_error $? "conditional \"PDF_TO_LATEX\" was never defined.
-Usually this means the macro was only invoked conditionally." "$LINENO" 5
-fi
-if test -z "${GAOL_NO_DAZ_FTZ_TRUE}" && test -z "${GAOL_NO_DAZ_FTZ_FALSE}"; then
-  as_fn_error $? "conditional \"GAOL_NO_DAZ_FTZ\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 

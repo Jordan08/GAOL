@@ -910,13 +910,10 @@ namespace gaol_core {
   result gives a wrong bound ([1e-300]*[1e-20] is [0, 0]): a program linked
   with -Ofast, -ffast-math or -funsafe-math-optimizations gets them from
   crtfastmath.o, whose constructor runs after GAOL initializes itself with
-  GCC, and so does one that loads a plug-in built so. -mno-daz-ftz, which
-  gaol.pc and gaol::gaol give to the link where the compiler has it (GCC 13
-  and later on x86, from 11.4 and 12.4 in the series 11 and 12, and Clang 20
-  and later), only
-  keeps crtfastmath.o out of the program: this probe is the one defence
-  against the plug-in, and against the other platforms (GAOL v5,
-  tests/rounding_direction.cpp, tests/fast_math_link.cpp).
+  GCC, and so does one that loads a plug-in built so. This probe is the
+  defence against them all: gaol.pc and gaol::gaol no longer give the link
+  -mno-daz-ftz, which kept crtfastmath.o out of the program with some of the
+  compilers (GAOL v5, tests/rounding_direction.cpp, tests/fast_math_link.cpp).
   
   On an Intel Xeon of the Cascade Lake generation (Clang 18), as on the Intel
   i7-1185G7 of the review of 2026-09-27, an addition with a subnormal operand

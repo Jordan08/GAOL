@@ -132,8 +132,9 @@ jobs:
       # defines __x86_64__ and _WIN32 but not __WIN32__, which upstream
       # CORE-MATH tests to read the rounding direction in cbrt, rsqrt and
       # asinpi (3rd/README.md, item 6): tests/core_math.cpp checks them.
-      # gaol/gaol_config.h refuses it without /fp:strict from Clang 16, as
-      # it refuses Visual C++, and tests/fp_strict checks both (GAOL v5).
+      # The sources of GAOL refuse it without /fp:strict from Clang 16, as
+      # they refuse Visual C++, and its headers do not, the code using GAOL
+      # being given no flag: tests/fp_strict checks both (GAOL v5).
       - id: c4
         name: 'Visual Studio 2022 clang-cl x64 Release'
         if: ${{ !cancelled() }}
@@ -1490,7 +1491,7 @@ jobs:
             echo "GAOL_FMA=OFF gave -mfma"
             exit 1
           fi
-          flags=$(sed -n 's/^Cflags: //p' build-no-fma/gaol.pc | tr ' ' '\n' | grep -E '^-[mf]' | tr '\n' ' ')
+          flags=$(sh .github/scripts/library-flags.sh build-no-fma)
           soft=$(printf '#include <stdlib.h>\n#include "gaol/gaol_config.h"\nGAOL_SOFT_FMA\n' | g++ $flags -I. -Ibuild-no-fma -E -P -x c++ - | tail -n 1)
           echo "GAOL_SOFT_FMA $soft"
           [ "$soft" = 1 ]

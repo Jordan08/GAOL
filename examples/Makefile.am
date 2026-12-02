@@ -21,16 +21,21 @@
 # otherwise: a prefix given there may hold an installed GAOL too, whose headers
 # were then included rather than those of the sources
 AM_CPPFLAGS = -I$(top_builddir) -I$(top_srcdir)
-AM_CXXFLAGS = -std=c++17 $(PTHREAD_FLAGS)
+AM_CXXFLAGS = -std=c++17 $(PTHREAD_FLAGS) @GAOL_PC_CFLAGS@
+# Compiled as the code using GAOL: not the CXXFLAGS of configure, which hold the
+# flags of interval arithmetic, those of the library (GAOL v5)
+CXXFLAGS = @GAOL_USER_CXXFLAGS@
 AM_LDFLAGS = $(PTHREAD_FLAGS)
 AM_DEFAULT_SOURCE_EXT = .cpp
+# 13_rounding_environment computes doubles of its own in two rounding
+# directions: the flags that keep the compiler from rewriting them are those of
+# the program, as gaol.pc gives none (GAOL v5; see CMakeLists.txt)
+13_rounding_environment_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
 
 # The library just built, by its libtool archive, rather than -lgaol with
 # -L../gaol/.libs, which came after the -L given in LDFLAGS: a prefix given
-# there may hold an installed GAOL too, which was then linked. With the link
-# option gaol.pc gives (-mno-daz-ftz, where the compiler takes it), as the
-# examples of CMake and meson get it from gaol::gaol and gaol_dep (GAOL v5)
-LDADD = $(top_builddir)/gaol/libgaol.la $(GAOL_PC_LIBS)
+# there may hold an installed GAOL too, which was then linked (GAOL v5)
+LDADD = $(top_builddir)/gaol/libgaol.la
 
 # The same list as examples/CMakeLists.txt
 GAOL_EXAMPLES = 01_first_steps 02_decimals_and_rump 03_dependency_problem \

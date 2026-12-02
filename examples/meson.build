@@ -32,8 +32,16 @@ gaol_examples = [
   '16_Goldstein_Price',
 ]
 foreach ex : gaol_examples
+  # 13_rounding_environment computes doubles of its own in two rounding
+  # directions: the flags that keep the compiler from rewriting them are those of
+  # the program, as gaol_dep gives none (GAOL v5; see CMakeLists.txt)
+  ex_args = []
+  if ex == '13_rounding_environment'
+    ex_args = msvc ? ['/fp:strict'] : cpp_comp.get_supported_arguments(['-frounding-math', '-ffp-contract=off'])
+  endif
   exe = executable(ex, ex + '.cpp',
     dependencies: [gaol_dep, threads_dep],
+    cpp_args: ex_args,
     override_options: ['cpp_std=c++17'])
   # 300 seconds, as the unit tests: the 30 s of meson are short for an example
   # in a Debug build with the sanitizers (06_global_optimization takes 12 s)

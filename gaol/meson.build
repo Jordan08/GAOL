@@ -78,7 +78,7 @@ if not msvc
   core_math_overrides += ['c_std=gnu99']
 endif
 # The flags of interval arithmetic are given to the two libraries as their own
-# arguments too (interval_c_args and pc_cflags, see meson.build), which meson
+# arguments too (interval_c_args and interval_cpp_args, see meson.build), which meson
 # puts after those of the user: a flag of the user cannot undo them (GAOL v5)
 core_math_lib = static_library(
   'gaol_core_math',
@@ -216,7 +216,7 @@ if msvc or clang_msvc
     extra_files: EXTRA_DIST,
     include_directories: [incdir, include_directories('../cmake/msvc')],
     c_args: gaol_msvc_args + interval_c_args,
-    cpp_args: gaol_msvc_args + pc_cflags + gaol_library_cpp_args + gaol_align_cpp_args,
+    cpp_args: gaol_msvc_args + interval_cpp_args + gaol_library_cpp_args + gaol_align_cpp_args,
     override_options: gaol_lib_options,
   )
   gaollib_static = gaollib
@@ -229,7 +229,7 @@ elif gaol_default_library == 'static'
     install: true,
     extra_files: EXTRA_DIST,
     include_directories: incdir,
-    cpp_args: pc_cflags + gaol_library_cpp_args + gaol_align_cpp_args,
+    cpp_args: interval_cpp_args + gaol_library_cpp_args + gaol_align_cpp_args,
     override_options: gaol_lib_options,
   )
   gaollib_static = gaollib
@@ -244,7 +244,7 @@ elif gaol_default_library == 'shared'
     include_directories: incdir,
     version: meson.project_version(),
     soversion: major_version.to_string(),
-    cpp_args: pc_cflags + gaol_library_cpp_args + gaol_align_cpp_args,
+    cpp_args: interval_cpp_args + gaol_library_cpp_args + gaol_align_cpp_args,
     override_options: gaol_lib_options,
   )
   gaollib_static = gaollib
@@ -259,22 +259,20 @@ else
     include_directories: incdir,
     version: meson.project_version(),
     soversion: major_version.to_string(),
-    cpp_args: pc_cflags + gaol_library_cpp_args + gaol_align_cpp_args,
+    cpp_args: interval_cpp_args + gaol_library_cpp_args + gaol_align_cpp_args,
     override_options: gaol_lib_options,
   )
   gaollib_static = gaollib.get_static_lib()
 endif
 
 # GAOL, for the examples of this build, and for a meson project bringing GAOL
-# in as a subproject: the flags of interval arithmetic and the link option
-# gaol.pc gives, which the code including GAOL's headers is to be compiled and
-# linked with, the arguments of this project not reaching the targets of
-# another one (GAOL v5)
+# in as a subproject: the include directory, the library, and the flags gaol.pc
+# gives, on a 32-bit x86 processor alone (GAOL v5; those of interval arithmetic,
+# and a link option)
 gaol_dep = declare_dependency(
   link_with: gaollib,
   include_directories: include_directories('..'),
   compile_args: pc_cflags,
-  link_args: gaol_link_args,
   dependencies: deps,
 )
 

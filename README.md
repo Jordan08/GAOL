@@ -85,8 +85,8 @@ find_package(gaol REQUIRED)
 target_link_libraries(my_target PRIVATE gaol::gaol)
 ```
 
-`gaol::gaol`, and `gaol.pc` for pkg-config, carry the flags of interval
-arithmetic that the code including GAOL's headers has to be compiled with. A
+`gaol::gaol`, and `gaol.pc` for pkg-config, carry the headers and the library,
+and no flag of compilation but on 32-bit x86: what rounds is in the library. A
 project can also build GAOL for itself, with FetchContent (see
 [Using GAOL](doc/using.md#from-cmake)), or as a meson subproject (see
 [Using GAOL](doc/using.md#from-pkg-config)).
@@ -179,8 +179,8 @@ gaol::interval c = gaol_ieee1788::pown(x, 2); // [1, 16]
   with other libraries.
 - [Building GAOL](doc/building.md): the CMake, autotools and meson builds, and
   their options.
-- [Using GAOL](doc/using.md): the flags of interval arithmetic, GAOL from CMake
-  and from pkg-config, the call of `gaol::cleanup()` at the end of a program,
+- [Using GAOL](doc/using.md): what the code using GAOL is compiled with, GAOL
+  from CMake and from pkg-config, the call of `gaol::cleanup()` at the end of a program,
   the rounding direction, the names of other libraries next to GAOL's, and the
   common errors.
 - [The three builds](doc/three-builds.md): what CMake, configure and meson

@@ -84,9 +84,9 @@ which `numbers` checks there too.
   be the tightest enclosures, whatever the rounding direction of the calling
   code: an operation computing in the rounding to nearest fails them, and so
   would a compiler that folded the vectors of the library at compile time, which
-  none does with the `-frounding-math` that `gaol::gaol` gives (only a program
-  and a library both compiled with `-flto` and without it, a configuration
-  GAOL does not support). Ten lines of 8 to 16
+  none does with the `-frounding-math` the library is compiled with (only a
+  program and a library both compiled with `-flto` and without it, a
+  configuration GAOL does not support). Ten lines of 8 to 16
   operations, among them lines with operands used twice and with `r -= r`,
   `r *= r` and `r %= ...`, have to have the bounds of the reference evaluating
   them one operation after the other, on random intervals and on those of the
@@ -624,10 +624,8 @@ which `numbers` checks there too.
   operations called with each mode set (GAOL v5).
 - **`fast_math_link`:** a program linked with `-ffast-math` (its link only, with
   GCC and Clang), which links `crtfastmath.o` and the modes flushing the
-  subnormals to zero it sets, unless `-mno-daz-ftz` keeps it out. Where the
-  build gives the link `-mno-daz-ftz`, the modes have to be clear when `main()`
-  starts; otherwise, and where they are clear, the test sets them, as a plug-in
-  built with `-Ofast` does. Products, a difference and `exp` with subnormal
+  subnormals to zero it sets. Where they are clear when `main()` starts, the test
+  sets them, as a plug-in built with `-Ofast` does. Products, a difference and `exp` with subnormal
   operands or results have then to be the tightest enclosures, and the modes
   cleared after them, or restored with `GAOL_PRESERVE_ROUNDING`, where the
   processor honours them (GAOL v5).
@@ -1849,7 +1847,7 @@ which `numbers` checks there too.
   **`refused_options`** (meson build): compile tests, where the compiler is GCC
   or Clang (the script skips another one). `tests/refused_options.cpp`, a
   program including `<gaol/gaol>`, is compiled with `-ffinite-math-only` and
-  with `-ffast-math`, put after the flags of interval arithmetic, and the
+  with `-ffast-math`, as a program that gives them, and the
   compilation has to fail with the message of `gaol/gaol_config.h`, which the
   test looks for in the output of the compiler; compiled with neither, it has to
   compile. The CMake build makes each compilation a target of its own, built by
@@ -1876,7 +1874,11 @@ which `numbers` checks there too.
   bounds are `volatile`. The header did not refuse `-ffinite-math-only`, nor
   `-Ofast` or `-ffast-math` followed by `-frounding-math` with Clang, which
   leave `__FAST_MATH__` undefined and `__FINITE_MATH_ONLY__` at 1 (GAOL v5).
-  `tests/fp_strict` is the check of Visual C++ without `/fp:strict`.
+  `tests/fp_strict` is the check of the floating-point models of Visual C++ and
+  clang-cl: the headers compile with `/fp:strict`, `/fp:precise` and without
+  `/fp` option, as the code using GAOL does, and are refused with `/fp:fast`; a
+  header of the sources of GAOL is refused without `/fp:strict` (GAOL v5, where
+  the headers were).
   **`refused_arm64ec`** (CMake build) and the same check in
   **`refused_options.sh`** and **`refused_options`** compile
   `tests/refused_options.cpp` with `-D_M_ARM64EC=1`, which stands for ARM64EC,
@@ -2226,7 +2228,11 @@ The three builds compile them with `WITH_TESTS` (CMake), `--with-tests`
 (configure) and `with-tests` (meson), all off by default, and run them with
 `make test` (`meson test`, or `ninja test`); `make check` (`ninja check`) runs
 the examples of `examples/` too, where they are built (see
-[Building GAOL](building.md#tests-examples-performance-and-the-parser)). Built
+[Building GAOL](building.md#tests-examples-performance-and-the-parser)). They are
+compiled as the code using GAOL, without the flags of interval arithmetic
+(GAOL v5), but `compoundm1`, `core_math` and `extended_precision`, which compute
+with sources of the library in the four rounding directions, and `misc`, which
+reads the macros that these flags decide. Built
 without exceptions (configure `--disable-exceptions`, meson
 `-Denable-exception=false`), where an error of GAOL ends the program, the tests
 leave out the checks of an exception and of a text the reader refuses (GAOL v5).
@@ -2242,10 +2248,12 @@ exception and those of subnormal bounds being wrong under denormals-are-zero,
 and 1 044 of `elementary` with SSE4.1, `round_ties_to_away([-1.5])` being [-1].
 `tests/fetch_content` builds them with a GAOL brought in by FetchContent, and
 `tests/meson_subproject` with a GAOL brought in as a meson subproject (GAOL
-v5), which meson refused. Its test `flags` checks that `gaol_dep` gives their
-compilation the flags of the `Cflags` of `gaol.pc`, without which the tests pass
-all the same, and their link the options of its `Libs` (`-mno-daz-ftz`, where
-the compiler takes it), and its test `release` that GAOL is built in release in
+v5), which meson refused. Its test `flags` checks that `gaol_dep` and `gaol.pc`
+give their compilation and their link none of the flags GAOL is compiled with,
+and the flags of the `Cflags` of `gaol.pc`, on 32-bit x86 alone (GAOL v5; it
+checked that they had them all), as `tests/find_package` and
+`tests/fetch_content` check it of `gaol::gaol` when they are configured, and
+`.github/scripts/tests.sh` of `gaol.pc`; and its test `release` that GAOL is built in release in
 the default build type of meson, debug: `tests/release_flags.py` checks that
 the sources of GAOL and CORE-MATH are compiled with `-O3` and `NDEBUG`, and
 that `GAOL_DEBUGGING` is 0. The continuous integration runs it on

@@ -2974,11 +2974,12 @@ namespace
     bounds being in every order and equal; each result is compared with the
     relation computed on its own, outside the loop.
 
-    Clang 18 and 20 do the same for the relations of the FPU intervals as soon
-    as -frounding-math is off (the flags of interval arithmetic give it, but
-    -ffast-math followed by -fno-fast-math loses it, doc/three-builds.md):
+    Clang 18 and 20 did the same for the relations of the FPU intervals, and
+    Clang 21 for those of the SSE2 and NEON ones too, as soon as -frounding-math
+    is off, as it is in the code using GAOL, until the quiet comparisons of
+    gaol/gaol_port.h kept them from it (GAOL v5):
     certainly_le(), certainly_leq(), certainly_ge(), certainly_geq() and the
-    operators, in loops, then become the signaling comparisons vcmplepd,
+    operators, in loops, then became the signaling comparisons vcmplepd,
     vcmpnlepd and vcmpnltpd, made for the empty operands too. The loops below
     of certainly_le(), certainly_leq(), certainly_ge() and certainly_geq()
     compare x or y with an interval of constants, a point, the empty set, or
@@ -5650,7 +5651,11 @@ int main()
         }
       }
     }
-#  if defined(GAOL_FMA_AS_INSTRUCTION) && GAOL_FMA_AS_INSTRUCTION
+    // Where the library has the instructions: GAOL_FMA_AS_INSTRUCTION is that of
+    // this program, which is compiled without the flags of the library, and
+    // GAOL_TESTS_LIBRARY_FMA what the three builds give it where they give the
+    // library a flag for them (GAOL v5)
+#  if (defined(GAOL_FMA_AS_INSTRUCTION) && GAOL_FMA_AS_INSTRUCTION) || defined(GAOL_TESTS_LIBRARY_FMA)
     struct PathPower
     {
       double l, r;

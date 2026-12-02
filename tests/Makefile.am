@@ -2,16 +2,18 @@
 #
 # ./configure --with-tests builds them with GAOL (make), and make check and
 # make test run them (see ../Makefile.am). They are compiled as any code using
-# GAOL, with the flags of interval arithmetic configure gives, in C++17 for the
-# hexadecimal floating literals of the tests (those of gaol_tests.h, which all
-# but u128.cpp include, of the *_values.h, and of several of the programs; see
-# CMakeLists.txt), with -Wno-psabi where the compiler takes it
+# GAOL, without the flags of interval arithmetic that configure gives the library
+# (GAOL_USER_CXXFLAGS, for CXXFLAGS, and GAOL_PC_CFLAGS, the flags of gaol.pc, on
+# 32-bit x86 alone; GAOL v5), but the four that call its sources and its headers
+# that are not installed (GAOL_INTERVAL_CXXFLAGS, see CMakeLists.txt), in C++17
+# for the hexadecimal floating literals of the tests (those of gaol_tests.h,
+# which all but u128.cpp include, of the *_values.h, and of several of the
+# programs; see CMakeLists.txt), with -Wno-psabi where the compiler takes it
 # (GAOL_TESTS_CXXFLAGS, see CMakeLists.txt), and linked with the static
 # libgaol just built (-static: a libtool library not installed, which makes it
 # take the static library where one is built; with --disable-static it links
-# the shared one), and with the link option gaol.pc gives (-mno-daz-ftz, where
-# the compiler takes it), as CMake links them. Exit status 77 is a test skipped
-# (intervalf and interval2f where the intervals of floats are not compiled).
+# the shared one). Exit status 77 is a test skipped (intervalf and interval2f
+# where the intervals of floats are not compiled).
 #
 # make perf measures GAOL v5 on the benchmark of doc/compare/performance.md
 # (doc/compare/code/run_perf.sh).
@@ -24,9 +26,11 @@
 # COPYING.LIB file for information.
 
 AM_CPPFLAGS = -I$(top_builddir) -I$(top_srcdir)
-AM_CXXFLAGS = -std=c++17 $(GAOL_TESTS_CXXFLAGS)
+AM_CXXFLAGS = -std=c++17 $(GAOL_TESTS_CXXFLAGS) @GAOL_PC_CFLAGS@
+# Not the CXXFLAGS of configure, which hold the flags of interval arithmetic
+CXXFLAGS = @GAOL_USER_CXXFLAGS@
 AM_LDFLAGS = -static
-LDADD = $(top_builddir)/gaol/libgaol.la $(GAOL_PC_LIBS)
+LDADD = $(top_builddir)/gaol/libgaol.la
 AM_DEFAULT_SOURCE_EXT = .cpp
 
 # The same list as tests/CMakeLists.txt
@@ -40,6 +44,18 @@ GAOL_TESTS = interval_ieee_basic arithmetic elementary rounding_direction number
 # includes gaol/math/gaol_u128.h and links nothing of GAOL (GAOL v5)
 u128_select_SOURCES = u128_select.c
 u128_select_LDADD =
+# The tests of the sources of the library, compiled with its flags (GAOL v5; see
+# CMakeLists.txt)
+compoundm1_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
+core_math_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
+extended_precision_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
+misc_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
+# The library has the fused multiply-add instructions, which rounding_direction,
+# compiled without their flag, cannot tell by itself (GAOL v5)
+if GAOL_LIBRARY_FMA
+GAOL_LIBRARY_FMA_CPPFLAGS = -DGAOL_TESTS_LIBRARY_FMA=1
+endif
+rounding_direction_CPPFLAGS = $(AM_CPPFLAGS) $(GAOL_LIBRARY_FMA_CPPFLAGS)
 
 # The rounding direction after the automatic cleanup of GAOL, read by a
 # function registered in a constructor of priority 101, which ELF runs before
@@ -58,14 +74,8 @@ endif
 endif
 
 # fast_math_link: -ffast-math to its link only, its source being compiled as
-# any code using GAOL, and GAOL_TESTS_NO_DAZ_FTZ where its link has
-# -mno-daz-ftz (GAOL v5)
+# any code using GAOL (GAOL v5)
 fast_math_link_LDFLAGS = $(AM_LDFLAGS) -ffast-math
-if GAOL_NO_DAZ_FTZ
-fast_math_link_CPPFLAGS = $(AM_CPPFLAGS) -DGAOL_TESTS_NO_DAZ_FTZ=1
-else
-fast_math_link_CPPFLAGS = $(AM_CPPFLAGS)
-endif
 
 # refused_options.sh: the options gaol/gaol_config.h refuses, which the
 # compile tests refused_* of tests/CMakeLists.txt check in the CMake build
@@ -97,14 +107,14 @@ check-local:
 endif
 
 gaol_performance_SOURCES = performance.cpp
-gaol_performance_CXXFLAGS = -std=c++14 $(GAOL_TESTS_CXXFLAGS)
+gaol_performance_CXXFLAGS = -std=c++14 $(GAOL_TESTS_CXXFLAGS) @GAOL_PC_CFLAGS@
 
 # The benchmark of doc/compare/performance.md, compiled as run_bench.sh
 # compiles it (C++11) and linked with the static libgaol, as setup.sh builds
 # GAOL v5 for it
 gaol_bench$(EXEEXT): $(top_srcdir)/doc/compare/code/bench_gaol.cpp $(top_builddir)/gaol/libgaol.la
 	$(LIBTOOL) --tag=CXX --mode=link $(CXX) $(DEFS) $(AM_CPPFLAGS) $(CPPFLAGS) \
-	  -I$(top_srcdir)/doc/compare/code -DGAOL_BENCH_NAME='"gaol5"' $(GAOL_CXX_STD) $(CXXFLAGS) \
+	  -I$(top_srcdir)/doc/compare/code -DGAOL_BENCH_NAME='"gaol5"' $(GAOL_CXX_STD) @GAOL_PC_CFLAGS@ $(CXXFLAGS) \
 	  $(LDFLAGS) -static $(top_srcdir)/doc/compare/code/bench_gaol.cpp $(top_builddir)/gaol/libgaol.la -o $@
 CLEANFILES = gaol_bench$(EXEEXT)
 
