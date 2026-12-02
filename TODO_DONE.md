@@ -1,7 +1,8 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 1er décembre
-2026 (le commit `7dc5789f` de `dev`, la fusion de #450, hors des points :
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 2 décembre
+2026 (le commit `6e886a0b` de `dev`, la fusion de #448 : VK.1 ; avant,
+`7dc5789f`, la fusion de #450, hors des points :
 CORE-MATH importé à l'amont `4531625f`, après `75f38b16`, la fusion de #447,
 hors des points : `gaol_pown_ll()` seule pour les puissances entières ; avant,
 `12a82ac`, la fusion de #446, après celles de #445 et
@@ -36,7 +37,7 @@ l'ancien `TODO.md` et dans `TODO_mistral.md`, avec les réponses du mainteneur
 des 22 et 23 octobre. #49 et #142 sont fermées le 24 octobre, `TODO_mistral.md`
 est supprimé. Le reste du travail est dans deux autres registres :
 
-- `TODO.md` (issue #179) : ce qu'il reste à faire (les tâches VF et VH à VL ;
+- `TODO.md` (issue #179) : ce qu'il reste à faire (les tâches VF et VH à VM ;
   PJ, la version, est faite le 18 novembre, VA le 27, VB et VC le 28, VD et VE
   le 29, et VG est close le 28) ;
 - `TODO_AFTER.md` (issue #178) : ce qui est reporté, après la version, jusqu'à
@@ -82,8 +83,13 @@ par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 1er décembre 2026
+## 1. L'état au 2 décembre 2026
 
+- **VK.1 est fait** (3.75) : #448 (les fonctions qui arrondissent dans la
+  bibliothèque, et des en-têtes installés justes sans les options de GAOL),
+  fusionnée par le mainteneur le 2 décembre à 21 h 17 UTC (`6e886a0b`). #449,
+  le reste de VK, et #451 et #452, deux remarques de #448 hors de la tâche,
+  sont ouvertes. La synthèse de VK se fera avec toute la tâche VF.
 - **#450 est fusionnée** (hors des points) : le CORE-MATH vendu passe à l'amont
   `4531625f`, avec ses corrections de `pow` (les exposants énormes d'une
   puissance de deux, juste au-dessus de 2^-1075), de `tan` et de `cos` (2.3 et
@@ -186,8 +192,10 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `c38417e`, y entre, 2 338 commits et 980 fichiers ; l'arbre de `master` est
   celui de `dev`).
 - **`dev`**, la base du développement depuis le 13 novembre (3.38), est au
-  commit `7dc5789f` (la fusion de #450 le 1er décembre à 11 h 42 UTC, hors des
-  points ; 3.74), après `75f38b16` (la fusion de #447 le 30 novembre, hors des
+  commit `6e886a0b` (la fusion de #448 le 2 décembre à 21 h 17 UTC, VK.1 ;
+  3.75), après les registres `eda276a` et `b93a76c`, `7dc5789f` (la fusion de
+  #450 le 1er décembre à 11 h 42 UTC, hors des points ; 3.74), après `75f38b16`
+  (la fusion de #447 le 30 novembre, hors des
   points) et les registres `9711dc7` et `25d967b`, `12a82ac` (la fusion de #446
   le 30 novembre à 8 h 46 UTC, VF.14), après
   celles de #445 à 8 h 45 (`f803ffe`, hors des points) et de #444 à 8 h 32
@@ -330,8 +338,10 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   novembre à 9 h 42 UTC) n'a bougé qu'à la version, le 17 novembre à 22 h 20
   UTC, par #390 (point Y : `dev` → `master`, *décidé le 12 novembre* pour
   `configure-clean`, le 17 pour `dev` : 3.50 ; `MATH-CORE` est supprimée :
-  3.32). Au 1er décembre, #450 (hors des points ; 2.3 et 3.74) est fusionnée, et
-  #448 et #449 (VK) sont ouvertes. Au 30 novembre, #444 à #446 (VF.13, VF.14 et,
+  3.32). Au 2 décembre, #448 (VK.1 ; 2.3 et 3.75) est fusionnée, et #449 (VK),
+  #451 et #452 (hors des points) sont ouvertes. Au 1er décembre, #450 (hors
+  des points ; 2.3 et 3.74) était fusionnée, et #448 et #449 ouvertes. Au 30
+  novembre, #444 à #446 (VF.13, VF.14 et,
   hors des points, #445 ; 2.3 et 3.73) et #447 étaient fusionnées, aucune
   n'étant ouverte.
   Au 29, #423 à #430 (VD, 2.3 et 3.70), #434 (hors des points),
@@ -501,15 +511,17 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   disaient : #416 à #421 (2.3, 3.68 et 4) ; VD, la CI : #423 à #430 (2.3, 3.70
   et 4) ; VE, les exemples : #431 à #433 (2.3, 3.71 et 4) ; VF.10 à VF.12 :
   #440, #443 et #441 (2.3, 3.72 et 4) ; VF.13 et VF.14 : #444 et #446 (2.3, 3.73
-  et 4) ; VG, close le 28 novembre, #414 (3.66).
+  et 4) ; VK.1, les fonctions qui arrondissent dans la bibliothèque : #448 (2.3,
+  3.75 et 4) ; VG, close le 28 novembre, #414 (3.66).
   Restent les signalements de PH (dans leurs issues et
   `TODO_AFTER.md` 2.6, 3.48 et 3.49 ; ses textes de GAOL sont faits par #382),
   le ménage de la fin (`TODO_AFTER.md` 1.6 ; 1.7, l'annonce à Frédéric Goualard,
   et 1.8, la licence des cas d'IBEX et de Codac, sont retirés par le mainteneur
-  le 29 novembre, 7.77), et les tâches VF et VH à VL
+  le 29 novembre, 7.77), et les tâches VF et VH à VM
   de `TODO.md` : VF, VH et VI, les constats de la relecture des 19 et 20
   novembre que #399 ne corrige pas (3.61), VJ, les restes de l'issue #400
-  (3.62), et VK et VL (3.65). Le 8 novembre, `TODO_fin.md` (la relecture du 4
+  (3.62), VK et VL (3.65), et VM (3.75). Le 8 novembre, `TODO_fin.md` (la
+  relecture du 4
   novembre) est réparti dans les trois registres et supprimé (3.25).
 - **Les intervalles de chaque build** (décidé le 25 octobre, #192 à #194) : NEON
   sur tout processeur ARM 64 bits avec tous les compilateurs (GCC, Clang,
@@ -5963,6 +5975,61 @@ tournait au moment des registres.
   au vert (huit workflows, 90 contrôles : 88 réussis et 2 sautés, l'étiquette et
   la Release, sans relance).
 
+- #448 (VK.1 ; `todo-vk1-rounded-code-in-library`, vers `dev`, 3.75) : les
+  en-têtes installés deviennent justes sans les options de GAOL, que #449
+  retire ensuite des trois builds. Compilés sans elles, ceux de `dev` avaient
+  d'autres défauts que les trois fonctions de l'estimation, tous reproduits :
+  `round_ties_to_away([-1.5])` valait `[-1]` (Clang avec SSE4.1) ;
+  `gaol_fma()` de trois constantes était évalué au plus près ; un opérande vide
+  levait « invalid » (Clang 18 et 21 : jusqu'à 204 contrôles de
+  `rounding_direction` sur x86-64, 270 sur arm64) ; sous DAZ, une borne
+  subnormale était vue nulle (Clang 20 et 21), et une constante subnormale du
+  programme lue à la place d'une borne (GCC 11 à 16 avec ou sans les options,
+  donc `dev` et 5.0.2 aussi) ; `interval(0ULL)` valait `[-0, -0]` vers le bas.
+  Avec GCC 11 et 15, `gaol_fma(v, v, 0)` calculé vers le bas puis vers le haut
+  donnait deux fois le premier, même avec `-frounding-math` (bogue GCC 34678 ;
+  `dev` et 5.0.2 aussi). Ce qui change : `width()`, `mid_rad()`, `rad()`,
+  `floor()`, `ceil()`, `integer()`, `trunc()`, `round_ties_to_away()` et
+  `is_an_int()` sont compilées dans la bibliothèque, et `bound_floor()` et ses
+  voisines passent dans `gaol/math/gaol_double_op.h`, non installé ;
+  `gaol_fma()` est l'instruction dans une asm volatile (`vfmadd231sd`,
+  `fmadd`) où la bibliothèque l'a (nouvelle macro `GAOL_USING_FMA_INSTRUCTIONS`
+  de la configuration, que CMake et meson décident par un contrôle compilé avec
+  les options de la bibliothèque), et un appel de `fma_exact()` ailleurs ; les
+  comparaisons des bornes (`opaque_less()`, `opaque_less_equal()`,
+  `opaque_equal()`, `valid_bounds()`, les relations, `is_empty()`) sont une asm
+  `ucomisd` avec GCC pour x86 (un drapeau, ou l'octet que `setae`, `sete` et
+  `setnp` écrivent : GCC traduit `=@ccae` et `=@ccnp` en `fcmovnc` et `fcmovp`,
+  que l'assembleur refuse), les intrinsèques de `ucomisd` avec Clang et Visual
+  C++ pour x86, une asm `fcmp` sur arm64, ou les bits ; `sqrt()` prend la part
+  de `I` dans [0, +oo] par deux comparaisons. `gaol_core::gaol_pown()` et
+  `gaol_uipow()`, que #447 retirait, rétablies le 1er décembre, sont retirées
+  de nouveau le 2 : un programme de 5.0.x qui calcule une puissance entière ne
+  se charge plus avec la nouvelle `libgaol.so.5` (3.75). Tests :
+  `tests/tools/asm-order/check_inline.py` remplace `inline.cpp` (14 fonctions
+  qui arrondissent sur les anciens en-têtes pour x86-64, aucune maintenant hors
+  de l'asm de `gaol_fma()`) ; `rounding_direction` sous FTZ, DAZ et FZ (440
+  échecs avec les comparaisons d'avant et GCC 15, 78 avec Clang 18 sans les
+  options, 121 avec Visual C++ pour arm64 dans la CI), les choix faits sur
+  `is_empty()`, les entiers 0 et les choix de `float`, `double` et `long double`
+  sur les relations ; `functions_of_constants()`, dans
+  `tests/other_functions.cpp` ; `.github/scripts/tests.sh` construit quatre
+  tests sans aucune option.
+  Performances (`performance-ab.sh`, i7-1185G7, GCC 15 / Clang 21) :
+  `interval(a, b)` −32 % avec Clang, `sqrt(x)` −11 % / −18 %, `floor(x)` −18 %
+  / −9 %, `x <= y` +24 % / +38 % (le `setae` d'`is_empty()`, *décidé le 1er
+  décembre*), `x | y` +17 % / −14 % ; Apple M2 : `floor(x)` −31 %,
+  `interval(a, b)` +6 % ; `gaol_fma()` au coût de l'instruction (0,32 ns),
+  sauf Horner avec GCC (0,26 au lieu de 0,14 ns). Relue en sept passages par
+  cinq relecteurs indépendants, dont un neuf sur toute la branche à la demande
+  du mainteneur (un point bloquant, corrigé : le constructeur NEON avec GCC 14
+  sous FZ) et un qui a comparé 74 millions d'exécutions (0 faux). Laissé :
+  `is_entire()` (#451), `rounding_direction` à `-O0` sur i386 (#452), le
+  téléchargement de ninja (`TODO.md` VF.17), `/arch:AVX2` de clang-cl pour
+  arm64 (VF.19), les symboles en double sous Windows (3.75). Fusionnée par le
+  mainteneur le 2 décembre à 21 h 17 UTC (`6e886a0b`, tête `e2291b25`), la CI
+  de sa tête au vert (82 contrôles : 80 réussis et 2 sautés).
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -10499,6 +10566,61 @@ ont été faites avant la fusion.
   `cos_accurate_path()` qui prennent encore le chemin précis
   (`tests/tools/cos/README.md`), et lancer `mutate.py`.
 
+### 3.75 Du 30 novembre au 2 décembre : la tâche VK (#448)
+
+Le mainteneur donne la tâche VK le 30 novembre. Deux pull requests : #448
+(VK.1, et des en-têtes justes sans les options) et #449 (les options retirées
+des trois builds, les tests et les textes ; ouverte). Le travail est fait dans
+des clones du scratchpad, GAOL_V8 servant aussi à d'autres sessions. #448 est
+relue en sept passages par cinq relecteurs indépendants (des sous-agents), dont
+un neuf sur toute la branche, à la demande du mainteneur, le 1er décembre ;
+chaque point bloquant est corrigé avant la fusion (2.3).
+
+- **Décidé** (ses réponses aux questions de la session) :
+  - le 30 novembre : VK.5, garder `-msse2 -mfpmath=sse` et `-faligned-new=8`
+    sur x86 32 bits seulement, sans changer l'ABI ; VK.10, le documenter
+    seulement, sans cible à part ; Clang : corriger les en-têtes, plutôt que lui
+    garder `-frounding-math` (#448) ;
+  - le 1er décembre : `-fno-fast-math` devient la tâche VM de `TODO.md` (#449
+    reste comme elle est) ; `dev` fusionnée dans les deux branches, une
+    relecture indépendante et toute la CI avant qu'il fusionne ; la synthèse de
+    VK avec toute la tâche VF, où se décide la version qui la portera ; le
+    téléchargement de ninja dans VF.17, en ne relançant que le job rouge ; les
+    quatre remarques hors de la tâche (`is_entire()`, `rounding_direction` à
+    `-O0` sur i386, les symboles en double de 5.0.x sous Windows, les
+    avertissements d'automake), une pull request chacune ; les corrections de
+    la dernière relecture dans #448, et `is_empty()` par l'octet de `setae`
+    partout, sans saut dans l'asm, avec son coût pour GCC (`x <= y` +0,2 ns,
+    `x | y` +11 à 17 %) ;
+  - le 2 décembre : `gaol_fma()` de nouveau en ligne, l'instruction dans une asm
+    volatile, dans #448 (« Fait le dans #448 » : l'appel de la bibliothèque
+    coûtait 0,84 ns avec `libgaol.a` et 1,7 ns avec `libgaol.so`, contre 0,1 à
+    0,8 en ligne) ; `gaol_core::gaol_pown()` et `gaol_uipow()` retirées de
+    nouveau, comme #447 les avait retirées (ce qui annule la décision du 1er
+    décembre de les rétablir) : un programme de 5.0.x qui calcule une puissance
+    entière est à recompiler, et la version, donc le soname, se décide à la
+    synthèse ; #451 et #452 ouvertes avant la fusion de #449 ; l'échec
+    intermittent de `reverse` sous Rosetta dans la CI de #449 : « Relancer
+    seulement ».
+- **Fait** : #448, fusionnée le 2 décembre (2.3).
+- **Non vu** : Visual C++, clang-cl, MinGW, macOS, musl et les autres
+  architectures, autrement que par la CI ; une asm volatile n'a pas de place
+  promise par le manuel de GCC par rapport à un appel de fonction (GCC et Clang
+  la gardent du même côté, et le contrôle d'une valeur dans deux directions le
+  verrait ; le commentaire de `gaol_fma()` le dit).
+- **À décider** : `/arch:AVX2` donné à clang-cl pour arm64 (`TODO.md` VF.19, la
+  question ouverte de #448). Les autres questions ouvertes de #448 sont
+  traitées : `is_entire()` (#451), `rounding_direction` à `-O0` sur i386
+  (#452), le téléchargement de ninja (VF.17) ; les symboles en double sous
+  Windows, une branche locale, après la fusion de #449.
+- **La synthèse** : avec toute la tâche VF (3.72) ; elle prend les puces de la
+  description de #448 : les fonctions passées dans la bibliothèque,
+  `gaol_fma()` et `GAOL_USING_FMA_INSTRUCTIONS`, les comparaisons des bornes
+  (ni « invalid » ni erreur sous DAZ avec Clang sans `-frounding-math`), les
+  constantes sous DAZ ou FZ, `interval(n)` de l'entier 0, les symboles retirés
+  (5.0.x à recompiler), et trois passages de `doc/differences.md` (ligne 2595 ;
+  1370, 1996 et 2069 ; 1681 à 1693).
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -10762,6 +10884,12 @@ dite ici ou dans la section 5.
   30 novembre : VF.13 (les étapes « The examples » d'autotools et de meson) par
   #444 et VF.14 (« inexact » sur le chemin AVX-512) par #446 ; voir 3.73. Ce
   qu'elles laissent au `ChangeLog` est pour la synthèse de toute la tâche VF.
+- [x] **VK.1** (les fonctions qui arrondissent dans la bibliothèque ; les
+  autres points de VK sont dans `TODO.md`) : fusionné le 2 décembre par #448,
+  qui rend aussi les en-têtes installés justes sans les options de GAOL, ce que
+  les points 2 à 4 et 6 de VK supposaient ; voir 3.75. Ce qu'elle laisse à
+  `doc/differences.md` et au `ChangeLog` est pour la synthèse de VK, avec
+  toute la tâche VF.
 
 ### Trouvé par la relecture de `configure-clean` du 14 octobre (62dad3a) : ce qui est fait
 
@@ -13592,6 +13720,19 @@ leurs registres n'étaient pas faits :
   ne change que des notes, en `paths-ignore` des workflows : il ne l'annule pas.
 - Pas fait : la pull request de synthèse, avec toute la tâche VF.
 
+### 7.87 Le 2 décembre (#448, VK.1 : les registres)
+
+- Directement sur `dev`, après la fusion de #448 (`6e886a0b`), depuis un clone
+  du scratchpad : `TODO.md` (l'en-tête, les tâches restantes, VF.19 et VK), ce
+  fichier (l'en-tête, 1, 2.3, 3.75, 4, 7.87 et 8.1), `process.md` (l'en-tête
+  et §12) et l'issue #179 ; `TODO_AFTER.md` ne change pas.
+- La CI du commit de fusion de #448 tournait au moment des registres ; ce
+  commit ne change que des notes, en `paths-ignore` des workflows : il ne
+  l'annule pas.
+- `dev` est fusionnée dans #451 (`b48b0116`), dont `doc/tests.md` avait un
+  conflit de texte avec #448 : les deux phrases sont gardées.
+- Pas fait : la pull request de synthèse, avec toute la tâche VF.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -13964,6 +14105,10 @@ leurs registres n'étaient pas faits :
   le 30 novembre.
 - [x] Celle de #450 (`ccr-4b804c08-dwd7tn`), supprimée à la fusion le 1er
   décembre ; la branche locale de la session reste, sa pointe étant dans `dev`.
+- [x] Celle de #448 (`todo-vk1-rounded-code-in-library`), supprimée à la
+  fusion le 2 décembre, et la branche locale `vk-comparisons-tests` de GAOL_V8
+  (les corrections de la dernière relecture, entrées dans #448), sa pointe
+  étant dans `dev`.
 
 ### 8.2 Les branches inachevées
 

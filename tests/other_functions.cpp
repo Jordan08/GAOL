@@ -1912,14 +1912,20 @@ namespace
     they are given, on constants the compiler knows, in the four directions:
     the same values as at run time, the upper bounds rounded upward whatever the
     direction and gaol_fma() rounded in the one in effect. They are functions of
-    the library. gaol_fma() was inline, and GCC and Clang, with the instruction
-    and without -frounding-math, computed it to nearest at compile time:
-    gaol_fma(1 + 2^-30, 1 + 2^-30, 0) rounding upward was 1 + 2^-29, below the
-    product, which the two checks of gaol_fma() see. The inline versions of the
-    others passed theirs: no compiler tried computed width() of constants to
-    nearest, its result going through an asm statement, and std::round() of a
-    constant is folded exactly (that of a value the compiler does not know was
-    wrong with Clang and SSE4.1, which tests/elementary.cpp sees).
+    the library, but gaol_fma(), an asm statement of the instruction where the
+    library has it, inline. It was __builtin_fma() where the program had -mfma,
+    and GCC and Clang, without -frounding-math, computed it to nearest at
+    compile time: gaol_fma(1 + 2^-30, 1 + 2^-30, 0) rounding upward was
+    1 + 2^-29, below the product, which the two checks of gaol_fma() of
+    constants see. The inline versions of the others passed theirs: no compiler
+    tried computed width() of constants to nearest, its result going through an
+    asm statement, and std::round() of a constant is folded exactly (that of a
+    value the compiler does not know was wrong with Clang and SSE4.1, which
+    tests/elementary.cpp sees).
+    Then the product of a value the compiler does not know, rounded downward and
+    then upward: with -frounding-math too, GCC 11 and 15 (-O1 and above) took the first
+    for the second where gaol_fma() was __builtin_fma() (GCC bug 34678), and
+    GCC and Clang do so where it is an asm statement that is not volatile.
   */
   void functions_of_constants()
   {
@@ -1969,6 +1975,14 @@ namespace
       check("the integer functions of constants", toward_zero.left() == -1.0 && toward_zero.right() == 2.0,
             [&] { return said_of("trunc([-1.5, 2.5])", toward_zero); });
     }
+    volatile double unknown = 1.0 + 0x1p-30;
+    const double v = unknown;
+    std::fesetround(FE_DOWNWARD);
+    const double down = gaol::gaol_fma(v, v, 0.0);
+    std::fesetround(FE_UPWARD);
+    const double up = gaol::gaol_fma(v, v, 0.0);
+    check("gaol_fma() of one product rounded downward, then upward", down == low && up == high,
+          [&] { return "gaol_fma(1 + 2^-30, 1 + 2^-30, 0): " + hex(down) + " downward, " + hex(up) + " upward"; });
   }
 }
 

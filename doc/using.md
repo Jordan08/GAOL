@@ -18,15 +18,18 @@ which the three builds compile with these flags (see
 compare, negate and choose bounds, which gives the same result in every rounding
 direction, evaluated when compiling or not; they raise no exception on the empty
 set, and compare the subnormal bounds right under denormals-are-zero, with the
-flags a project usually has (the options that they do not stand are below). The
+flags a project usually has (the options that they do not stand are below).
+`gaol_fma()`, which rounds in the direction in effect, is the instruction in a
+volatile asm statement where the library has it, which no compiler evaluates
+nor takes for another, and a call of the library otherwise. The
 tests and the examples are compiled so in the three builds, but a few (see
 [Tests](tests.md)), and the continuous integration reads the code of the inline
 functions (`tests/tools/asm-order/check_inline.py`). Compiled without the flags, the
 headers of GAOL 5.0 gave `round_ties_to_away([-1.5])` = [-1] with Clang and
 SSE4.1, `gaol_fma()` of constants to nearest, and relations that raised the
 invalid-operation exception on the empty set with Clang: the functions are in
-the library, and the comparisons are written so that Clang keeps them quiet too
-(GAOL v5).
+the library, `gaol_fma()` an asm statement, and the comparisons are written so
+that Clang keeps them quiet too (GAOL v5).
 
 What is left to the project:
 
@@ -422,8 +425,8 @@ hull of the two over a box (see
 `gaol_pown_ll()` for every integer exponent, `gaol_pow_real()` and
 `gaol_pow_hybrid()`, which are not in `gaol`. The headers of GAOL 5.0.0 to 5.0.2
 declared `gaol_pown()` and `gaol_uipow()` too, for the `int` and the `unsigned`
-exponents: the shared library keeps them for the programs compiled with those
-headers (GAOL v5).
+exponents, which the library no longer has: a program compiled with those
+headers is to be compiled again (GAOL v5).
 
 ## The powers in the two namespaces
 
@@ -1322,9 +1325,18 @@ error of a product with: it is `a*b + c` rounded once in the direction in effect
 every platform, the instruction where GAOL is compiled with it (`-mfma`, any
 64-bit ARM), the `fma()` of the C library where that is right, and GAOL's own
 computation with integers where it is not (those toolchains, without
-`-mfma`). It is a function of the library, whatever the flags of the program
-(GAOL v5): inline, GCC and Clang computed it to nearest at compile time for
-three constants, in a program compiled without `-frounding-math`. It is not
+`-mfma`). Where GCC or Clang compiles the program and the library has the
+instruction (`GAOL_USING_FMA_INSTRUCTIONS` of `gaol/gaol_configuration.h`, or a
+64-bit ARM), it is the instruction itself, in a volatile asm statement of the
+program, whatever its flags; a call of the library otherwise (GAOL v5). The
+compiler neither computes the statement nor takes one for another:
+`__builtin_fma()`, which it was in GAOL 5.0 where the program had `-mfma`, was
+computed to nearest for three constants in a program compiled without
+`-frounding-math`, and GCC 11 and 15, with `-frounding-math` too, took the product of
+two values rounded downward for the same product rounded upward after
+`fesetround()` (GCC bug 34678). The statement costs what the instruction does;
+a call of the library, 0.5 ns more where the products are independent, 1.3 ns
+through a shared library (i7-1185G7, GCC 15 and Clang 21). It is not
 called `fma`, which would be ambiguous with `std::fma` for a program with
 `using namespace gaol;` and `using namespace std;`.
 Compensated sums, and the
@@ -1948,8 +1960,9 @@ equal to it: `x | interval(0x32p-1074, 0x64p-1074)` was [200, 200]·2^-1074 for 
 [200]·2^-1074 under denormals-are-zero with GCC 11 to 16, with Clang 17 and 18
 without `-frounding-math`, and with Visual C++ for 64-bit ARM; it is
 [50, 200]·2^-1074 (GAOL v5). The comparisons of doubles of the program itself stay
-those of its compiler: after a test of its own `a < C`, GCC may read the constant in
-the place of its subnormal `a`.
+those of its compiler, which those of GAOL tell nothing: after a test of the program
+`a < C`, the lower bound of `interval(a, C)` was read as `C` with GCC 15, for a
+subnormal `a` below `C`, `is_empty()` telling it `a <= C` (GAOL v5).
 `midpoint()`, `split()` and `chi()`, which compute, and the writing of an
 interval (`operator<<`, `intervalToText()`) make the check, which clears the
 modes, or sets them back after them with `GAOL_PRESERVE_ROUNDING` (1.3 ns

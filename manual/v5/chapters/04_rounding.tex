@@ -284,8 +284,14 @@ $a\times b + c$ rounded once in the direction in effect, the same on every
 platform, the instruction where GAOL is compiled with it (\option{-mfma}, any
 64-bit ARM), the \code{fma()} of the C library where that is right, and GAOL's
 own computation with integers where it is not (those toolchains, without
-\option{-mfma}). It is a function of the library, whatever the flags of the
-program.\newinvfive{} It is not called \code{fma}, which would be ambiguous with
+\option{-mfma}). Where GCC or Clang compiles the program and the library has
+the instruction, it is the instruction itself, in a volatile asm statement of
+the program, whatever its flags, and a call of the library
+otherwise.\newinvfive{} The compiler neither computes the statement nor takes
+one for another: \code{\_\_builtin\_fma()}, which it was in GAOL~5.0 where the
+program had \option{-mfma}, was computed to nearest for three constants without
+\option{-frounding-math}, and GCC~11 and~15, with it too, took the product of two values
+rounded downward for the same product rounded upward (GCC bug 34678). It is not called \code{fma}, which would be ambiguous with
 \code{std::fma} for a program with \code{using namespace gaol;} and
 \code{using namespace std;}. Compensated sums, and the
 double-double arithmetic built on such algorithms, lose their accuracy the
@@ -1171,9 +1177,10 @@ that the processor finds equal to it: the hull of $[200\cdot2^{-1074}]$ and of t
 constants $\itv{50\cdot2^{-1074}}{100\cdot2^{-1074}}$ was the first one under
 denormals-are-zero with GCC 11 to 16, with Clang 17 and 18 without
 \option{-frounding-math}, and with Visual C++ for 64-bit ARM.\newinvfive{} The
-comparisons of doubles of the program itself stay those of its compiler: after a
-test of its own \code{a < C}, GCC may read the constant in the place of its
-subnormal \code{a}.
+comparisons of doubles of the program itself stay those of its compiler, which
+those of GAOL tell nothing: after a test of the program \code{a < C}, the lower
+bound of \code{interval(a, C)} was read as \code{C} with GCC~15, for a subnormal
+\code{a} below \code{C}, \code{is\_empty()} telling it \code{a <= C}.\newinvfive
 
 \medskip
 \code{midpoint()}, \code{split()} and \code{chi()}, which compute, and the

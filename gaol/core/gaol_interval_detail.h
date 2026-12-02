@@ -295,12 +295,12 @@ namespace gaol_detail {
   template <class A, class B>
   GAOL_INLINE bool bounds_in_order(A a, B b, std::true_type, std::false_type)
   {
-    return quiet_less_equal(double_above(a), static_cast<double>(b));
+    return opaque_less_equal(double_above(a), static_cast<double>(b));
   }
   template <class A, class B>
   GAOL_INLINE bool bounds_in_order(A a, B b, std::false_type, std::true_type)
   {
-    return quiet_less_equal(static_cast<double>(a), double_below(b));
+    return opaque_less_equal(static_cast<double>(a), double_below(b));
   }
   template <class A, class B>
   GAOL_INLINE bool bounds_in_order(A a, B b, std::true_type, std::true_type)

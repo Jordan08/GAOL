@@ -50,14 +50,6 @@
 #include "gaol_tests.h"
 
 #include <algorithm>
-#include <climits>
-
-// Those of the headers of GAOL 5.0.0 to 5.0.2, see powers_of_the_headers_of_5_0()
-namespace gaol_core
-{
-  interval gaol_pown(const interval& I, int n);
-  interval gaol_uipow(const interval& I, unsigned int e);
-}
 
 using namespace gaol;
 using namespace gaol_tests;
@@ -1763,43 +1755,6 @@ namespace
     }
   }
 
-  // gaol_core::gaol_pown() and gaol_core::gaol_uipow(), which the inline pow()
-  // and pown() of the headers of GAOL 5.0.0 to 5.0.2 call, and that the headers
-  // no longer declare: the library, of the same soname, has to keep them for the
-  // programs compiled with those headers, this test not linking without them
-  // (GAOL v5)
-  void powers_of_the_headers_of_5_0()
-  {
-    const double bounds[] = { -inf, -3., -1., -0.5, -0., 0., 0.5, 2., inf };
-    std::vector<interval> xs = { interval::emptyset() };
-    for (double l : bounds) {
-      for (double u : bounds) {
-        if (l <= u) {
-          xs.push_back(interval(l, u));
-        }
-      }
-    }
-    Random random;
-    for (int i = 0; i < 200; ++i) {
-      const double a = random(-30, 30), b = random(-30, 30);
-      xs.push_back(interval(std::min(a, b), std::max(a, b)));
-    }
-    const int exponents[] = { INT_MIN, -1000, -3, -2, -1, 0, 1, 2, 3, 4, 7, 1000, INT_MAX };
-    const unsigned int unsigned_exponents[] = { 0u, 1u, 2u, 3u, 4u, 7u, 1000u, 2147483647u, 2147483648u, 3000000001u, 4294967295u };
-    for (const interval& x : xs) {
-      for (int n : exponents) {
-        const interval r = gaol_core::gaol_pown(x, n), p = gaol::pow(x, n);
-        check("gaol_core::gaol_pown(x, n) is gaol::pow(x, n), the same bits", identical(r, p),
-              [&] { return hex(x) + ", n=" + std::to_string(n) + ": " + hex(r) + " and " + hex(p); });
-      }
-      for (unsigned int n : unsigned_exponents) {
-        const interval r = gaol_core::gaol_uipow(x, n), p = gaol::pow(x, n);
-        check("gaol_core::gaol_uipow(x, n) is gaol::pow(x, n) for an unsigned n, the same bits", identical(r, p),
-              [&] { return hex(x) + ", n=" + std::to_string(n) + ": " + hex(r) + " and " + hex(p); });
-      }
-    }
-  }
-
   /*
     The sign of a zero bound, for the cases that doc/accuracy.md and
     doc/using.md state (GAOL v5): every other check of this file compares the
@@ -2580,7 +2535,6 @@ int main()
   negative_powers_at_special_values();
   squares_at_special_values();
   power_two_is_sqr(random);
-  powers_of_the_headers_of_5_0();
   signs_of_zero_bounds();
   powers_at_special_values();
   powers_near_the_ends();

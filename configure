@@ -20286,6 +20286,18 @@ printf "%s\n" "$as_me: fused multiply-add instructions left out: this machine do
     CFLAGS="${CFLAGS} ${gaol_fma_flags}"
     GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} ${gaol_fma_flags}"
 fi
+# GAOL_USING_FMA_INSTRUCTIONS: the library compiled for x86 with -mfma runs only
+# on a processor that has the instructions, and gaol_fma() of
+# gaol/core/gaol_interval_core.h is then the instruction in an asm statement of
+# the code using GAOL (GAOL v5; see CMakeLists.txt). -mfma is taken only where it
+# defines __FMA__, on x86 (GAOL_CHECK_FMA_FLAGS above)
+case " ${gaol_fma_flags} " in
+    *" -mfma "*)
+
+printf "%s\n" "#define GAOL_USING_FMA_INSTRUCTIONS 1" >>confdefs.h
+
+        ;;
+esac
 
 
 
