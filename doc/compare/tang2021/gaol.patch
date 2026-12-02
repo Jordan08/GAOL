@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index c94a157..f20d666 100644
+index c94a157..41e5c13 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -45,8 +45,24 @@ target_link_libraries(intervals PUBLIC filib)
@@ -17,8 +17,8 @@ index c94a157..f20d666 100644
 +endif()
 +
 +# GAOL v5: GAOL, found through its CMake package (CMAKE_PREFIX_PATH or gaol_DIR);
-+# gaol::gaol gives the flags a program using GAOL is compiled with
-+# (-frounding-math, -ffp-contract=off...), to the whole benchmark
++# gaol::gaol gives its headers, and no flag after GAOL 5.0.2: run.sh gives
++# -frounding-math to the whole benchmark (doc/compare/tang2021.md)
 +option(INTERVALS_WITH_GAOL "Benchmark GAOL too" ON)
 +if (INTERVALS_WITH_GAOL)
 +	find_package(gaol CONFIG REQUIRED)
