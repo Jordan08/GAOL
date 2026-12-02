@@ -87,8 +87,9 @@ compiled by Clang 21.1 (see [performance](performance.md)).
   has no empty set, and an operation whose argument leaves the domain of the
   function, a division by an interval containing zero included, prints an error
   and aborts the program. Its exponential, logarithm and real power, taken
-  from the libm, are the fastest of the five (12, 13 and 37 ns), and so is
-  its square root (4.5 ns); its arithmetic is 8.0 times slower than GAOL's on
+  from the libm, are the fastest of the benchmark (12, 13 and 37 ns), and its
+  square root (4.5 ns) is second only to that of GAOL V5.0.0 with the rounding
+  direction preserved (4.4 ns); its arithmetic is 8.0 times slower than GAOL's on
   + and −, its sin and cos are the slowest after libieeep1788's (136 and
   149 ns), and its integer power, computed as exp(n log x), is 1.1e−05 wider
   than the tightest on average.
@@ -131,7 +132,7 @@ and Panozzo (PPAM 2022) on GAOL v5 under the names of the standard
 100 000 inputs of each of its 132 expressions, every interval of GAOL encloses
 the value of the expression computed, the single operations are the tightest,
 and the intervals are narrower than those of filib's C version, the paper's
-reference; the 9884 results that fail the paper's own check come from decimal
+reference, but at 1 488 inputs, where they are as wide; the 9884 results that fail the paper's own check come from decimal
 constants that are not doubles, a defect of the benchmark (GAOL v5).
 [tang2021/](tang2021/) holds the patch that adds GAOL to the benchmark, the
 scripts that fetch and run it, and the checker that replaces Mathematica.
