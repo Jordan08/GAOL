@@ -258,8 +258,14 @@ AC_MSG_RESULT([${$2}])
 CFLAGS=$gaol_save_CFLAGS
 AC_LANG_POP([C])])
 # GAOL_ADD_FLAG(flag): adds flag to CXXFLAGS and CFLAGS where each compiler
-# accepts it. GAOL_ADD_INTERVAL_FLAG(flag) also adds it to GAOL_PC_CFLAGS, the
-# flags of interval arithmetic gaol.pc gives the code using GAOL.
+# accepts it. GAOL_ADD_INTERVAL_FLAG(flag) is the same for the flags of interval
+# arithmetic, which CXXFLAGS and CFLAGS hold for the sources of GAOL and
+# CORE-MATH, and keeps those of the C++ compiler in GAOL_INTERVAL_CXXFLAGS, for
+# the tests and the example that compute in other rounding directions
+# themselves. The other tests and examples are compiled as the code using GAOL
+# is (GAOL v5; it was given all these flags by gaol.pc): with GAOL_USER_CXXFLAGS,
+# CXXFLAGS without them, and GAOL_PC_CFLAGS, the flags gaol.pc gives, on a 32-bit
+# x86 processor alone.
 AC_DEFUN([GAOL_ADD_FLAG],
 [GAOL_CHECK_CXX_FLAG([$1], [gaol_cxx_takes])
 if test "${gaol_cxx_takes}" = yes; then
@@ -285,9 +291,13 @@ fi])
 AC_DEFUN([GAOL_ADD_INTERVAL_FLAG],
 [GAOL_ADD_FLAG([$1])
 if test "${gaol_cxx_takes}" = yes; then
-    GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} $1"
+    GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} $1"
 fi])
+GAOL_INTERVAL_CXXFLAGS=""
 GAOL_PC_CFLAGS=""
+# What CXXFLAGS holds of the user, before any flag of GAOL, to which the flags
+# that are not those of interval arithmetic are added too (-O3, -g, --coverage)
+GAOL_USER_CXXFLAGS=$CXXFLAGS
 
 # The sources of CORE-MATH in C99 with the GNU extensions, which the inline
 # assembly of atan2 needs, as CMake (gnu99) and meson give it (GAOL v5: configure
@@ -421,6 +431,9 @@ AC_LANG_POP([C++])
 if test "${target_x86}" = yes; then
     if test "${target_x86_32}" = yes; then
         GAOL_ADD_INTERVAL_FLAG([-msse2 -mfpmath=sse])
+        if test "${gaol_cxx_takes}" = yes; then
+            GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -msse2 -mfpmath=sse"
+        fi
     fi
     has_aligned_new=yes
     simulates_msvc=no
@@ -446,9 +459,10 @@ if test "${target_x86}" = yes; then
             if test "${c_has_sse2}" = yes; then
                 CFLAGS="${CFLAGS} -msse2"
             fi
-            GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -msse2"
+            GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -msse2"
             if test "${target_win32}" = yes && test "${simulates_msvc}" != yes; then
                 CXXFLAGS="${CXXFLAGS} -faligned-new=8"
+                GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -faligned-new=8"
                 GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -faligned-new=8"
             fi
             AC_DEFINE([GAOL_USING_SSE2_INSTRUCTIONS],1,
@@ -456,7 +470,7 @@ if test "${target_x86}" = yes; then
             GAOL_CHECK_CXX_FLAG([-msse3], [has_sse3])
             if test "${has_sse3}" = yes; then
                 CXXFLAGS="${CXXFLAGS} -msse3"
-                GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -msse3"
+                GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -msse3"
                 GAOL_CHECK_C_FLAG([-msse3], [c_has_sse3])
                 if test "${c_has_sse3}" = yes; then
                     CFLAGS="${CFLAGS} -msse3"
@@ -621,8 +635,8 @@ fi
 # and 32-bit x86, which keeps the vectorizer to the 128-bit registers;
 # -mfpu=neon-vfpv4 -mfloat-abi=hard on 32-bit ARM, where FMA is not on
 # already.
-# Given to the C and C++ sources (GAOL, CORE-MATH), and to the code using GAOL
-# (gaol.pc), compiled for the same processor. -ffp-contract=off stays. There is
+# Given to the C and C++ sources (GAOL, CORE-MATH), and no longer to the code
+# using GAOL (GAOL v5). -ffp-contract=off stays. There is
 # no option (GAOL v5; --enable-fma was one, on by default): they are taken
 # whenever the machine building runs a program compiled with them, which a
 # program compiled and run tells; --disable-fma, a setting of the developers
@@ -722,8 +736,19 @@ return GAOL_TEST_FMA(a, b, c) == -1.0 / 1152921504606846976.0 ? 0 : 1;]])],
     fi
     CXXFLAGS="${CXXFLAGS} ${gaol_fma_flags}"
     CFLAGS="${CFLAGS} ${gaol_fma_flags}"
-    GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} ${gaol_fma_flags}"
+    GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} ${gaol_fma_flags}"
 fi
+# GAOL_USING_FMA_INSTRUCTIONS: the library compiled for x86 with -mfma runs only
+# on a processor that has the instructions, and gaol_fma() of
+# gaol/core/gaol_interval_core.h is then the instruction in an asm statement of
+# the code using GAOL (GAOL v5; see CMakeLists.txt). -mfma is taken only where it
+# defines __FMA__, on x86 (GAOL_CHECK_FMA_FLAGS above)
+case " ${gaol_fma_flags} " in
+    *" -mfma "*)
+        AC_DEFINE([GAOL_USING_FMA_INSTRUCTIONS],1,
+            [Define this to 1 where the library is compiled for x86 with the fused multiply-add instructions])
+        ;;
+esac
 
 
 
@@ -822,6 +847,7 @@ if test "$debug" = yes; then
     AC_DEFINE(GAOL_DEBUGGING,1,[Define this to 1 to have GAOL check its assertions (Debug build)])
     CXXFLAGS="${CXXFLAGS} -g"
     CFLAGS="${CFLAGS} -g"
+    GAOL_USER_CXXFLAGS="${GAOL_USER_CXXFLAGS} -g"
 else
     # With any compiler, each flag where the compiler accepts it (they were
     # added when the compiler was named g++ exactly, and clang++ or g++-13
@@ -831,6 +857,9 @@ else
     # and meson give them: the tests, the examples and the benchmarks are
     # compiled as the code using GAOL, and make perf measures what CMake does
     GAOL_ADD_FLAG([-O3])
+    if test "${gaol_cxx_takes}" = yes; then
+        GAOL_USER_CXXFLAGS="${GAOL_USER_CXXFLAGS} -O3"
+    fi
     for gaol_flag in -funroll-loops -fomit-frame-pointer -fexpensive-optimizations; do
         GAOL_ADD_LIBRARY_FLAG([${gaol_flag}])
     done
@@ -885,7 +914,7 @@ AC_MSG_RESULT(${float_store_needed})
 if test "${float_store_needed}" = no; then
     CXXFLAGS=${OLD_CXXFLAGS}
 else
-    GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -ffloat-store"
+    GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -ffloat-store"
     # And the C sources, as CMake and meson give it (GAOL v5)
     GAOL_CHECK_C_FLAG([-ffloat-store], [c_has_float_store])
     if test "${c_has_float_store}" = yes; then
@@ -934,6 +963,7 @@ if test "${coverage}" = yes; then
     fi
     CFLAGS="${CFLAGS} --coverage -fprofile-update=atomic"
     CXXFLAGS="${CXXFLAGS} --coverage -fprofile-update=atomic"
+    GAOL_USER_CXXFLAGS="${GAOL_USER_CXXFLAGS} --coverage -fprofile-update=atomic"
     LDFLAGS="${LDFLAGS} --coverage"
 fi
 AC_SUBST([GCOVR])
@@ -962,6 +992,9 @@ if test "${gaol_cxx_wno_psabi}" = yes; then
     GAOL_TESTS_CXXFLAGS="-Wno-psabi"
 fi
 AC_SUBST([GAOL_TESTS_CXXFLAGS])
+# tests/rounding_direction.cpp, which is compiled without the flag of the fused
+# multiply-add instructions, is told that the library has it (GAOL v5)
+AM_CONDITIONAL([GAOL_LIBRARY_FMA], [test -n "${gaol_fma_flags}"])
 
 # --with-examples: the examples of examples/, built by make and run by make
 # check, as WITH_EXAMPLES of CMake and with-examples of meson (GAOL v5)
@@ -1042,33 +1075,8 @@ if test "${gaol_gcc_12_aarch64}" = yes; then
     GAOL_ADD_INTERVAL_FLAG([-fno-section-anchors])
 fi
 AC_SUBST([GAOL_PC_CFLAGS])
-
-# The link option -mno-daz-ftz, where the compiler takes it (GCC 13 and later on
-# x86, and from 11.4 and 12.4 in the series 11 and 12, and Clang 20 and later;
-# GCC 9.4, 12.3, GCC for ARM and Clang 18 refuse it), which gaol.pc gives the code using GAOL in Libs,
-# as CMakeLists.txt gives it to gaol::gaol, and the tests are linked with (GAOL
-# v5). GCC links crtfastmath.o into a program linked with -Ofast, -ffast-math
-# or -funsafe-math-optimizations, and its constructor sets the flush-to-zero and
-# denormals-are-zero modes of the SSE instructions, which make the bounds of
-# every operation with a subnormal operand or result wrong. The option keeps
-# that file out of the link; each operation of GAOL clears the modes when it
-# starts (gaol/gaol_fpu.h). Checked by linking, since it is a link option
-# (tests/fast_math_link.cpp), with the LDFLAGS of the user, which a cross
-# build may need to link at all.
-GAOL_PC_LIBS=""
-AC_LANG_PUSH([C++])
-gaol_save_LDFLAGS=$LDFLAGS
-LDFLAGS="$LDFLAGS -Werror -mno-daz-ftz"
-AC_MSG_CHECKING([whether the C++ compiler links with -mno-daz-ftz])
-AC_LINK_IFELSE([AC_LANG_PROGRAM([[]], [[]])],[gaol_takes_mno_daz_ftz=yes],[gaol_takes_mno_daz_ftz=no])
-AC_MSG_RESULT([${gaol_takes_mno_daz_ftz}])
-LDFLAGS=$gaol_save_LDFLAGS
-AC_LANG_POP([C++])
-if test "${gaol_takes_mno_daz_ftz}" = yes; then
-    GAOL_PC_LIBS="-mno-daz-ftz"
-fi
-AC_SUBST([GAOL_PC_LIBS])
-AM_CONDITIONAL([GAOL_NO_DAZ_FTZ], [test "${gaol_takes_mno_daz_ftz}" = yes])
+AC_SUBST([GAOL_INTERVAL_CXXFLAGS])
+AC_SUBST([GAOL_USER_CXXFLAGS])
 
 
 AC_CONFIG_FILES([gaol.pc

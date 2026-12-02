@@ -129,8 +129,7 @@ machine, the same with the three builds, each told in the messages of `cmake`,
 `configure` and `meson setup`. They assume that the compiler, the architecture
 and the system that configure and compile GAOL are those of the code using it
 (GAOL v5): a program compiled and run by the configuration tells what the
-machine does, and the headers and `gaol.pc` carry the flags of the code using
-GAOL.
+machine does, and the headers hold the type of intervals it chose.
 
 - **The fused multiply-add instructions** (was `GAOL_FMA`, `--enable-fma`,
   `enable-fma`): GAOL and CORE-MATH are compiled with them whenever the C++ and
@@ -143,8 +142,8 @@ GAOL.
   -mfloat-abi=hard` on 32-bit ARM; 64-bit ARM, POWER, s390x and RISC-V have
   them without a flag. The library then needs a processor with them (on x86,
   Intel Haswell and AMD Piledriver, 2012-2013, and later). The code using GAOL
-  is given the flag too, in `gaol::gaol` and `gaol.pc`, and `-ffp-contract=off`
-  stays (see [The three builds](three-builds.md)). Where no program can be run,
+  is not given the flag (GAOL v5; `gaol::gaol` and `gaol.pc` gave it), and
+  `-ffp-contract=off` stays (see [The three builds](three-builds.md)). Where no program can be run,
   in a cross-compilation, they are left out, with a message. A universal build
   of macOS leaves the flag out, its arm64 part refusing `-mfma` while it has the
   instructions without a flag: the x86_64 part is then built without them, runs
@@ -195,8 +194,9 @@ GAOL.
   sanitizers...); the tests and the examples, and the code of a project bringing
   GAOL in, keep their build type.
 - **The memory and the flags of the intervals**: the aligned memory the SSE2
-  intervals need on 32-bit Windows, the flags of interval arithmetic, the link
-  option `-mno-daz-ftz`, `<fenv.h>`, the visibility, the type of the intervals
+  intervals need on 32-bit Windows, the flags of interval arithmetic, which GAOL
+  and CORE-MATH alone are compiled with (GAOL v5), `<fenv.h>`, the visibility,
+  the type of the intervals
   of a universal build. The flags of interval arithmetic (`-frounding-math`,
   `-ffp-contract=off`, `-fno-fast-math`) come after the flags of the user in
   the three builds, so that a `-ffp-contract=fast` of `CXXFLAGS` cannot undo
@@ -338,8 +338,7 @@ checks in the objects of the library) and
 `gaol-<version>-windows-x64.exe` (Windows Server 2025, Visual C++ 2026 x64,
 `/MD`), in Release, with `-DGAOL_PREFER_AVX512=OFF` on x86-64. The two
 packages for x86-64 take the fused multiply-add instructions (`-mfma` for the
-`.deb`, `/arch:AVX2` for the `.exe`, which the code using them is compiled
-with too: `gaol.pc`, the CMake package), and the job fails if the
+`.deb`, `/arch:AVX2` for the `.exe`), and the job fails if the
 configuration leaves them out. Only the processors that have them run these
 two: Intel Haswell and AMD Excavator (2013-2015) and later ones. The `.exe` is
 built with `/arch:AVX2`, which takes AVX2 as well as FMA; the `.deb` is built
@@ -374,7 +373,7 @@ where the Makefile generators ran CPack at once.
 
 The packages hold `libgaol` as the build compiled it: where the machine
 building has the fused multiply-add instructions, only the processors that have
-them run it, and the code using it is compiled with `-mfma`;
+them run it;
 `-DGAOL_FMA=OFF` makes packages for any processor of the architecture. So
 does `-DGAOL_PREFER_AVX512=OFF` where `GAOL_PRESERVE_ROUNDING` is `ON`,
 whose AVX-512 path makes a library that only the processors with the AVX-512
@@ -597,8 +596,9 @@ Each build writes `gaol/gaol_configuration.h`, which `gaol/gaol_config.h`
 includes with every compiler: CMake from `cmake/gaol_configuration.h.in`,
 configure from `gaol/gaol_configuration.h.in` (written by hand, not by
 autoheader), meson from `gaol/gaol_configuration_meson.h.in`. The three define
-the same macros, and nothing else, but for the switch of a developer that CMake
-alone writes, `GAOL_SSE2_UNALIGNED_STORAGE` (`-DGAOL_SSE2_UNALIGNED_STORAGE=ON`:
+the same macros, and nothing else, but for the two switches of a developer that
+CMake alone writes, `GAOL_FMA_FORCE_SOFTWARE` (`-DGAOL_FMA_SOFTWARE=ON`) and
+`GAOL_SSE2_UNALIGNED_STORAGE` (`-DGAOL_SSE2_UNALIGNED_STORAGE=ON`:
 the SSE2 intervals keep their two bounds as two doubles, as they do on 32-bit
 Windows with Visual C++ and clang-cl, whose target decides it by itself; a
 program must not define that macro, a mismatch with the library being a
@@ -632,7 +632,8 @@ now true of each of them.
 | `GAOL_USING_SSE2_INSTRUCTIONS` | The intervals computed with SSE2 (x86; on 32-bit Windows with GCC and Clang told to ask for aligned memory, `-faligned-new=8`, and with Visual C++ and clang-cl, whose bounds are two doubles there) | `GAOL_SIMD` (default) | `--enable-simd` (default) | `enable-simd` (default) |
 | `GAOL_USING_NEON_INSTRUCTIONS` | The intervals computed with NEON (64-bit ARM, with every compiler; not 32-bit ARM) (GAOL v5; `GAOL_ARM64`, `--enable-arm64` and `enable-arm64` were options of their own) | `GAOL_SIMD` (default) | `--enable-simd` (default) | `enable-simd` (default) |
 | `GAOL_USING_SSE3_INSTRUCTIONS` | And compiled with `-msse3` | where the compiler takes it | where the compiler takes it | where the compiler takes it |
-| `GAOL_UNIVERSAL_SSE2`, `GAOL_UNIVERSAL_NEON` | A universal build of macOS (several architectures in `CMAKE_OSX_ARCHITECTURES`, or `-arch` several times in the flags of configure and meson): the three macros above are then those of the architecture being compiled, `GAOL_USING_SSE2_INSTRUCTIONS` and `GAOL_USING_SSE3_INSTRUCTIONS` for x86_64 and `GAOL_USING_NEON_INSTRUCTIONS` for arm64, where `GAOL_SIMD` allows them; the fused multiply-add and the AVX-512 path stay off, their tests failing for one of the architectures (GAOL v5) | `CMAKE_OSX_ARCHITECTURES` | `-arch` several times | `-arch` several times |
+| `GAOL_UNIVERSAL_SSE2`, `GAOL_UNIVERSAL_NEON` | A universal build of macOS (several architectures in `CMAKE_OSX_ARCHITECTURES`, or `-arch` several times in the flags of configure and meson): the three macros above are then those of the architecture being compiled, `GAOL_USING_SSE2_INSTRUCTIONS` and `GAOL_USING_SSE3_INSTRUCTIONS` for x86_64 and `GAOL_USING_NEON_INSTRUCTIONS` for arm64, where `GAOL_SIMD` allows them; the fused multiply-add (`GAOL_USING_FMA_INSTRUCTIONS`) and the AVX-512 path stay off, their tests failing for one of the architectures (GAOL v5) | `CMAKE_OSX_ARCHITECTURES` | `-arch` several times | `-arch` several times |
+| `GAOL_USING_FMA_INSTRUCTIONS` | The library compiled for x86 with the fused multiply-add instructions (`-mfma`, `/arch:AVX2`), which then runs only on a processor that has them: `gaol_fma()` is the instruction in an asm statement of the code using GAOL that GCC or Clang compiles, a call of the library otherwise; a 64-bit ARM has it whatever this macro (GAOL v5) | where the machine building runs them (`GAOL_FMA=OFF`, a setting of the developers) | where the machine building runs them (`--disable-fma`) | where the machine building runs them (`enable-fma=false`) |
 | `GAOL_HAVE_AVX512_TARGET` | The compiler takes `__attribute__((target("avx512f")))` and `__builtin_cpu_supports("avx512f")`, which the AVX-512 path of +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 within the range of their kernel (see [The AVX-512 path](using.md#the-avx-512-path)) needs; never GCC for Windows (MinGW-w64, Cygwin), which does not align the stack for the AVX-512 registers (GCC bug 54412); Visual C++ for x64 takes the instructions in any function and tells the processor by `cpuid` and `xgetbv`, clang-cl has the attribute and does the same (GAOL v5) | checked | checked | checked |
 | `GAOL_HAVE_VISIBILITY_OPTIONS` | The library is compiled with `-fvisibility=hidden` | checked | checked | checked |
 | `GAOL_HAVE_FENV_H` | The compiler has `<fenv.h>` | checked (required) | checked | checked |

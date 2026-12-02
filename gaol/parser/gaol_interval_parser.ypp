@@ -32,6 +32,7 @@
 #include "gaol/gaol_ieee1788.h"
 #include "gaol/parser/gaol_parser.h"
 #include "gaol/gaol_port.h"
+#include "gaol/math/gaol_double_op.h"
 
 /*
   The depth of the stack of the parser: the 10000 entries that bison gives it
@@ -576,7 +577,7 @@ static interval gaol_cbrt(const interval& x)
    and 10.5 of IEEE 1788-2015 under GAOL's names, cbrt, integer and inverse,
    and erf, erfc, cancel_minus, cancel_plus, hull(x, y) = x | y and
    intersect(x, y) = x & y (GAOL v5). pow is gaol::pow, gaol_pow_hybrid(),
-   which takes gaol_pown() for an exponent that is an integer: the parser took
+   which takes gaol_pown_ll() for an exponent that is an integer: the parser took
    1/x^|n| for n < 0, whose x^|n| overflowed, and 1 for n = 0, which is no
    value for an empty x. nth_root(x, q) takes a long long q (an int before GAOL
    v5), which may be negative: rootn(x, q) of IEEE 1788-2015 */

@@ -27,7 +27,10 @@
  * (exact_string()) in every direction and in the thread, and the directions
  * are the ones stated. It follows the sections "Initialization and cleanup"
  * and "The rounding direction" of doc/using.md and the section "The
- * rounding direction" of GAOL's manual (manual/v5). The guard is
+ * rounding direction" of GAOL's manual (manual/v5). It computes its own
+ * doubles in these directions, and is compiled, unlike the other examples, with
+ * -frounding-math and -ffp-contract=off (GCC and Clang) or /fp:strict (Visual
+ * C++). The guard is
  * the scoped rounding object of Boost.Interval
  * (boost/numeric/interval/rounding.hpp, save_state); IBEX switches the
  * direction for its own double code with fpu_round_up(), fpu_round_down()
@@ -126,7 +129,8 @@ namespace {
   /* x, through volatile memory: x is computed where the source code computes
      it, before the change of rounding direction that follows. GCC does not
      see that std::fesetround() changes the result of a division (GCC bug
-     34678, even with -frounding-math, which gaol.pc passes): it may compute
+     34678, even with -frounding-math, which this example is compiled with, as
+     gaol.pc gives no flag: examples/CMakeLists.txt): it may compute
      after a change of direction a value that the source code computes before
      it, and reuse after the change a value computed before it. A write to
      volatile memory is made where the source code makes it, and what it
@@ -229,7 +233,7 @@ namespace {
     however it rounds, so p + e is the product exactly when
     gaol::gaol_fma(a, b, -p) gives e back. The check runs to nearest, whatever
     the direction of the pair. gaol_fma is the fused multiply-add instruction
-    where the program has it, the fma() of the C library where that is right,
+    where GAOL is compiled with it, the fma() of the C library where that is right,
     and GAOL's own computation where it is not (Cygwin, the MinGW-w64 before
     version 12 or linked with msvcrt.dll, without -mfma, where std::fma is a
     call of a wrong fma() without optimization): the program need not know.

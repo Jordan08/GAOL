@@ -233,15 +233,17 @@
 
    The CMake, autotools and meson builds refuse these first, with messages
    naming what to use instead; checked here again for the code that includes
-   GAOL's headers, whose interval operations are inline. Each of them made
+   GAOL's headers, whose comparisons of bounds are inline. Each of them made
    GAOL compute bounds not enclosing the exact results, or worse (see the
-   README and CMakeLists.txt). /fp:strict, which the builds give to GAOL and
-   gaol::gaol to the code linking it, is required rather than refused when
-   missing: without it, Visual C++ assumes rounding to nearest.
+   README and CMakeLists.txt). /fp:strict, which the builds give to GAOL, is
+   required of its sources alone, by gaol/math/gaol_double_op.h and
+   gaol/math/gaol_core_math_port.h (GAOL v5; it was required here of the code
+   using GAOL too, which gaol::gaol gave it to): no inline function of the
+   headers computes with the rounding direction.
    --------------------------------------------------------------------------- */
 
 #if defined(__FAST_MATH__)
-#  error "GAOL cannot be compiled with -ffast-math (nor -Ofast): the bounds it computes would not enclose the exact results (remove the option, or put the flags of gaol.pc and gaol::gaol after it)"
+#  error "GAOL cannot be compiled with -ffast-math (nor -Ofast): the bounds it computes would not enclose the exact results (remove the option, or put -fno-fast-math after it)"
 #endif
 /* -ffinite-math-only, which -ffast-math and -Ofast turn on, has the compiler
    take NaN and infinities never to occur, in the inline functions of GAOL's
@@ -256,17 +258,18 @@
    of the kind (its /fp:fast is refused below). This also refuses what
    __FAST_MATH__ does not show: with Clang, -Ofast or -ffast-math followed by
    -frounding-math leave it undefined, and __FINITE_MATH_ONLY__ at 1.
-   -fno-fast-math, one of the flags of gaol.pc and gaol::gaol, turns the option
-   off when the option comes before it on the command line, and does nothing
-   when the option comes after it, where the compilation stops here. With
+   -fno-fast-math turns the option off when the option comes before it on the
+   command line, and does nothing when the option comes after it, where the
+   compilation stops here. gaol.pc and gaol::gaol gave it to the code using GAOL,
+   which is given no flag any longer: a project that has -ffast-math in its flags
+   puts -fno-fast-math after it for its sources that include GAOL (GAOL v5). With
    Clang, -ffast-math and -Ofast turn -frounding-math off too, which
-   -fno-fast-math does not turn on again: the remedy the two messages give is
-   all the flags of gaol.pc and gaol::gaol after the option, not -fno-fast-math
-   alone, with which Clang 18 compiled GAOL's operations as if rounding to
-   nearest (54 checks of tests/rounding_direction.cpp failed after -ffast-math
-   -fno-fast-math, 126 after -Ofast -fno-fast-math, none with the flags). */
+   -fno-fast-math does not turn on again: the builds of GAOL put all its flags
+   after those of the user, with -frounding-math alone, without which Clang 18
+   compiled GAOL's operations as if rounding to nearest (the code using GAOL has
+   none that the rounding direction changes). */
 #if defined(__FINITE_MATH_ONLY__) && __FINITE_MATH_ONLY__
-#  error "GAOL cannot be compiled with -ffinite-math-only (which -ffast-math and -Ofast turn on): its empty interval has NaN bounds and its unbounded ones infinite bounds, which the compiler then takes never to occur (remove the option that turns it on, or put the flags of gaol.pc and gaol::gaol after that option)"
+#  error "GAOL cannot be compiled with -ffinite-math-only (which -ffast-math and -Ofast turn on): its empty interval has NaN bounds and its unbounded ones infinite bounds, which the compiler then takes never to occur (remove the option that turns it on, or put -fno-fast-math after that option)"
 #endif
 /* -fno-signed-zeros, -fno-trapping-math, -fassociative-math and
    -freciprocal-math, which -funsafe-math-optimizations turns on, as do
@@ -308,31 +311,21 @@
    to the empty interval what -ffinite-math-only does (the sum of the empty
    set and [1, 2] was not empty with Clang 21), and -fno-honor-infinities,
    given without -fno-honor-nans, which does it to the unbounded intervals
-   (interval::universe().is_entire() was false, and [-oo, 5] was empty); and
-   -ffast-math or -Ofast followed by -fno-fast-math with Clang, which leaves
-   -frounding-math off (above). See doc/three-builds.md. */
+   (interval::universe().is_entire() was false, and [-oo, 5] was empty); and,
+   for the sources of GAOL, -ffast-math or -Ofast followed by -fno-fast-math
+   with Clang, which leaves -frounding-math off (above). See
+   doc/three-builds.md. */
 #if defined(__NO_SIGNED_ZEROS__)
-#  error "GAOL cannot be compiled with -fno-signed-zeros (which -funsafe-math-optimizations, -ffast-math and -Ofast turn on): the compiler then drops the + 0.0 by which GAOL sees the modes flushing the subnormal numbers to zero, and some bounds would not enclose the exact results (remove the option that turns it on, or put the flags of gaol.pc and gaol::gaol after that option)"
+#  error "GAOL cannot be compiled with -fno-signed-zeros (which -funsafe-math-optimizations, -ffast-math and -Ofast turn on): the compiler then drops the + 0.0 by which GAOL sees the modes flushing the subnormal numbers to zero, and some bounds would not enclose the exact results (remove the option that turns it on, or put -fno-fast-math after that option)"
 #endif
 #if defined(__NO_TRAPPING_MATH__)
-#  error "GAOL cannot be compiled with -fno-trapping-math (which -funsafe-math-optimizations, -ffast-math and -Ofast turn on): the compiler then takes floating-point operations to raise no exception, and operations with an empty operand raise the invalid-operation exception, which GAOL keeps from them (remove the option that turns it on, or put the flags of gaol.pc and gaol::gaol after that option)"
+#  error "GAOL cannot be compiled with -fno-trapping-math (which -funsafe-math-optimizations, -ffast-math and -Ofast turn on): the compiler then takes floating-point operations to raise no exception, and operations with an empty operand raise the invalid-operation exception, which GAOL keeps from them (remove the option that turns it on, or put -fno-fast-math after that option)"
 #endif
 #if defined(__ASSOCIATIVE_MATH__) || defined(__RECIPROCAL_MATH__)
-#  error "GAOL cannot be compiled with -fassociative-math or -freciprocal-math (which -funsafe-math-optimizations, -ffast-math and -Ofast turn on): the compiler may then reorder and rewrite the operations whose rounding the bounds depend on, and the bounds would not be certified (remove the option that turns them on, or put the flags of gaol.pc and gaol::gaol after that option)"
+#  error "GAOL cannot be compiled with -fassociative-math or -freciprocal-math (which -funsafe-math-optimizations, -ffast-math and -Ofast turn on): the compiler may then reorder and rewrite the operations whose rounding the bounds depend on, and the bounds would not be certified (remove the option that turns them on, or put -fno-fast-math after that option)"
 #endif
 #if defined(_M_FP_FAST)
-#  error "GAOL cannot be compiled with /fp:fast: the bounds it computes would not enclose the exact results (it needs /fp:strict)"
-#endif
-/* Visual C++, and clang-cl from Clang 16, which defines the same macros of the
-   floating-point model: /fp:strict defines _M_FP_STRICT, on x86, x64 and
-   arm64 with Visual Studio 2022 and 2026, and nothing else does (_M_FP_PRECISE
-   by default). Without it, clang-cl compiles with -fno-rounding-math and
-   -ffp-contract=on, as Visual C++ assumes rounding to nearest, and was not
-   refused (GAOL v5). clang-cl before 16 does not tell its model, and is not
-   checked. */
-#if defined(_MSC_VER) && (!defined(__clang__) || __clang_major__ >= 16) && !defined(_M_FP_FAST) \
-    && !defined(_M_FP_STRICT)
-#  error "GAOL cannot be compiled by Visual C++ or clang-cl without /fp:strict: they then assume rounding to nearest, and may evaluate or rewrite floating-point operations accordingly, so that the bounds GAOL computes would not be certified (gaol::gaol, of the CMake package of GAOL, gives /fp:strict to the code linking it)"
+#  error "GAOL cannot be compiled with /fp:fast: the bounds it computes would not enclose the exact results (use /fp:precise, the default, or /fp:strict)"
 #endif
 #if (defined(__i386__) || defined(__x86_64__)) && defined(__GNUC__) && !defined(__SSE2_MATH__)
 #  error "GAOL needs doubles computed with SSE2 on x86 processors (-msse2 -mfpmath=sse): computed on the x87 unit, in extended precision, CORE-MATH rounds some results twice and some of its bounds are wrong (see tests/extended_precision.cpp)"

@@ -1144,9 +1144,11 @@ namespace
     that a program calls, in gaol and in gaol_ieee1788 (GAOL v5): a*b + c
     rounded once in the direction in effect, the same on every platform
     whichever fma() the C library has and whether the code has the instruction or
-    not (the instruction with -mfma, fma_exact() of the library otherwise, which
-    is the fma() of the C library where that is right and GAOL's own computation
-    where it is not): at the triples of tests/fma_values.py in the four
+    not (an asm statement of the instruction where the library has it, compiled by
+    GCC and Clang; elsewhere fma_exact() of the library, which the inline one of
+    GAOL 5.0 called without -mfma: the instruction where the library has it, the
+    fma() of the C library where that is right and GAOL's own computation where
+    it is not): at the triples of tests/fma_values.py in the four
     directions, and, against gaol_fma_directed() of gaol/math/gaol_fma.h, the
     function that is right in the four directions whatever the platform, at 40 000
     random triples, the errors of products among them, in each direction.

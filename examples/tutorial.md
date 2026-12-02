@@ -18,8 +18,8 @@ this directory (see [the examples](examples.md#12-the-programs)), which check wh
 print against values computed apart and are the next thing to read; the first
 program of the [README](../README.md#a-first-program) is the shortest one.
 
-To try a program, save it as `prog.cpp`, and compile it with the flags GAOL
-gives (see [Using GAOL](../doc/using.md#from-pkg-config)):
+To try a program, save it as `prog.cpp`, and compile it with the directories
+and the library GAOL gives (see [Using GAOL](../doc/using.md#from-pkg-config)):
 
 ```bash
 c++ -std=c++11 -O2 $(pkg-config --cflags gaol) prog.cpp -o prog $(pkg-config --libs gaol)

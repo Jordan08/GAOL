@@ -1210,9 +1210,10 @@ namespace
     direction of the calling code. What these checks catch: an operation that
     computes in the rounding to nearest, and a folding at compile time, which
     only happens in a build GAOL refuses to support, a program and a library
-    both without -frounding-math (compiled with -flto): with it, which
-    gaol::gaol gives to the code using GAOL, the compilers do not fold these
-    operations, and the checks cannot fail for this reason.
+    both without -frounding-math (compiled with -flto): the library is compiled
+    with it, and neither GCC nor Clang inlines its functions into those of a
+    program compiled without it, as the one of this test is (GAOL v5; gaol::gaol
+    gave it -frounding-math).
   */
   interval literal_sum() { return interval(0.1) + interval(0.2); }
   interval literal_difference() { return interval(1.0) - interval(0.1); }
@@ -1531,7 +1532,7 @@ namespace
     integer power with the exponent 2 takes sqr() in every form that computes
     it, gaol_pown_ll() before it checks the rounding direction (pow(x, 2),
     pow(x, 2u), gaol_ieee1788::pown(x, 2)), and pown_upward() after the check
-    of its callers (gaol_pown_ll(), pow(x, 2.0), pow(x, [2]) and
+    of its callers (pow(x, 2.0), pow(x, [2]) and
     gaol_ieee1788::pow(x, [2])). It made the square from exact products, the
     same bounds as sqr() but a zero bound of the other sign for the intervals
     holding 0. The test does not ask for a sign: the sign of a zero bound of

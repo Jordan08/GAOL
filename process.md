@@ -14,9 +14,10 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 1er décembre 2026, au commit `7dc5789f` de `dev` (la
-fusion de #450, hors des points : CORE-MATH importé à l'amont `4531625f`), après
-`75f38b16` (la fusion de #447, hors des points : `gaol_pown_ll()` seule pour les
+Dernière mise à jour : 2 décembre 2026, au commit `6e886a0b` de `dev` (la
+fusion de #448 : VK.1), après `7dc5789f` (la fusion de #450, hors des points :
+CORE-MATH importé à l'amont `4531625f`), `75f38b16` (la fusion de #447, hors
+des points : `gaol_pown_ll()` seule pour les
 puissances entières), `12a82ac` (la fusion
 de #446, après celles de #445 et de #444 : VF.13 et VF.14), après `4265451` (la
 fusion de #443, après celles de #441 et de #440 : VF.10 à VF.12), `82c3434` (la
@@ -1240,11 +1241,15 @@ git ls-remote --heads origin
   7.84) de 8 h 32 à 8 h 46 UTC (`12a82ac`), puis #447 (hors des points :
   `gaol_pown_ll()` seule pour les puissances entières ; 2.3 et 7.85,
   `75f38b16`) et, le 1er décembre, #450 (hors des points : CORE-MATH importé à
-  l'amont `4531625f` ; 2.3, 3.74 et 7.86) à 11 h 42 UTC (`7dc5789f`) ; l'audit
-  du 13 octobre a vérifié
+  l'amont `4531625f` ; 2.3, 3.74 et 7.86) à 11 h 42 UTC (`7dc5789f`), puis, le
+  2 décembre, #448 (VK.1 ; 2.3, 3.75 et 7.87) à 21 h 17 UTC (`6e886a0b`) ;
+  l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : au 1er décembre, #448 et #449 (la tâche VK) sont ouvertes.
-  #450 (hors des points : CORE-MATH importé à l'amont `4531625f`) est fusionnée
+- **En cours** : au 2 décembre, #449 (le reste de la tâche VK), #451 et #452
+  (deux remarques de #448, hors des points) sont ouvertes. #448 (VK.1) est
+  fusionnée (`6e886a0b`), les registres faits (`TODO_DONE.md` 2.3 et 3.75), sa
+  synthèse à faire avec toute la tâche VF. #450 (hors des points : CORE-MATH
+  importé à l'amont `4531625f`) est fusionnée
   (`7dc5789f`), les registres faits (`TODO_DONE.md` 2.3 et 3.74), sa synthèse
   à faire avec toute la tâche VF. #447 (hors des
   points : `gaol_pown_ll()` seule pour les puissances entières) est fusionnée
@@ -1393,8 +1398,9 @@ git ls-remote --heads origin
   L'issue #177 (`TODO_DONE.md`) n'est plus mise à jour (*décidé le 28 octobre*)
   : GitHub borne le corps d'une issue à 262 144 octets et le texte joint en fait
   plus de 270 000 (voir `TODO_DONE.md` 7.8).
-- **À faire** : les tâches VF (avec la synthèse de VF.10 à VF.14) et VH à VL de
-  `TODO.md`, que le mainteneur donne une à une. Les constats de la relecture du
+- **À faire** : les tâches VF (avec la synthèse de VF.10 à VF.14, de #450 et de
+  VK) et VH à VM de `TODO.md`, que le mainteneur donne une à une. Les constats
+  de la relecture du
   13 novembre sont faits (PU à PZ), PH est
   faite par #382 (les textes de GAOL que les signalements rendent faux ; les
   signalements eux-mêmes sont dans leurs issues et `TODO_AFTER.md` 2.6, avec

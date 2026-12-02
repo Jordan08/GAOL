@@ -77,8 +77,9 @@ the sign of a zero bound differs between the kernels.
 The statements of this chapter hold for GAOL as the three builds of
 Chapter~\ref{chap:installation} make it: with the CORE-MATH of
 \file{3rd/math-core}, compiled as the builds compile it, and with the code
-that includes the headers of GAOL compiled with the flags of interval
-arithmetic (\pxref{sec:compiling}). They hold for the SSE2 intervals, the
+that includes the headers of GAOL compiled with the flags of its project,
+but for the options that GAOL refuses and those it cannot see
+(\pxref{sec:compiling}).\newinvfive{} They hold for the SSE2 intervals, the
 NEON intervals\newinvfive{} and the FPU intervals alike
 (\pxref{sec:kernels}), and for the AVX-512 path (\pxref{sec:avx512}), whose
 bounds are those of the SSE2 path, but for the sign of a zero bound of
@@ -339,8 +340,7 @@ of its box.
 \paragraph{The integer power.}\findex{pow}%
 \code{pow(x, n)} for an integer $n$ of any type, and \code{pow(x, y)} and
 \code{pow(x, d)} for a degenerate integer $y$ or an integer double $d$,
-compute \ieee{pown} (\code{gaol\_pown()}, \code{gaol\_uipow()},
-\code{gaol\_pown\_ll()}), as does \code{gaol\_ieee1788::pown(x, n)}
+compute \ieee{pown} (\code{gaol\_pown\_ll()}), as does \code{gaol\_ieee1788::pown(x, n)}
 (\pxref{sec:powers}). Within the \code{int}s, $n=2$ is \code{sqr(x)}, the
 squares of the bounds rounded outward.\newinvfive{} For any other $n$, the
 powers of the two corners of $x$ where $x^n$ is the least and the greatest

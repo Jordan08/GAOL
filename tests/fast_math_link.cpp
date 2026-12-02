@@ -12,13 +12,11 @@
  * compiled as any code using GAOL: the three builds add -ffast-math to its link
  * only.
  *
- * Where the build gives the link of the code using GAOL -mno-daz-ftz, which
- * keeps crtfastmath.o out of it (GCC 13 and later, 11.4 and 12.4, on x86, and
- * Clang 20 and later),
- * the build defines GAOL_TESTS_NO_DAZ_FTZ, and the modes have to be clear when
- * main() starts. Otherwise they may be set: the first operation of GAOL has
- * to clear them. Where they are clear, the test sets them, as loading a
- * plug-in built with -Ofast does. The bounds of operations with subnormal
+ * The modes may therefore be set when main() starts: the first operation of GAOL
+ * has to clear them (gaol::gaol and gaol.pc gave -mno-daz-ftz, which keeps
+ * crtfastmath.o out of the link, to the code using GAOL where the compiler of
+ * GAOL takes it, and the modes had to be clear there). Where they are clear, the
+ * test sets them, as loading a plug-in built with -Ofast does. The bounds of operations with subnormal
  * results and operands have then to be the tightest ones, computed apart with
  * exact rational arithmetic, or with mpmath for the exponential, and the
  * modes have to be cleared after them, or restored with
@@ -63,10 +61,6 @@ int main()
   set_flush_bits(0u);
   std::printf("The modes that flush the subnormals to zero were %s when main() started (%#x)\n",
               at_start == 0u ? "clear" : "set", at_start);
-#  if GAOL_TESTS_NO_DAZ_FTZ
-  check("-mno-daz-ftz: the modes that flush the subnormals to zero clear when main() starts", at_start == 0u,
-        [&] { return "bits " + std::to_string(at_start); });
-#  endif
   // Those of the link, or all of them, as a plug-in sets them; their clearing
   // is not checked where the processor keeps them without honouring them
   const unsigned int modes = (at_start != 0u) ? at_start : all_flush_bits;

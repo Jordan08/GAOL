@@ -8,8 +8,8 @@
 # - a CMake build directory (--build DIR), configured with
 #   -DCMAKE_EXPORT_COMPILE_COMMANDS=ON: the program is compiled with the
 #   command compile_commands.json gives for tests/ieee1788.cpp (compiler,
-#   include directories, definitions, C++ standard and the flags of interval
-#   arithmetic), and linked with the line of
+#   include directories, definitions, C++ standard and the flags of the build
+#   type), and linked with the line of
 #   tests/CMakeFiles/gaol_test_ieee1788.dir/link.txt, the library of that
 #   build in place of the test (the Unix Makefiles generator writes it). With
 #   another generator, which writes no link.txt, the program is linked with

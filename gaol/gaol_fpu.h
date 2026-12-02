@@ -247,6 +247,17 @@ GAOL computes its bounds with the rounding direction upward. Its operations
 start with GAOL_RND_ENTER(), or GAOL_RND_ENTER_SSE() for the ones computed
 with SSE instructions only.
 
+All of them are in the library, compiled with the flags of interval arithmetic
+(-frounding-math...; GAOL v5): no inline function of the interface computes a
+bound, nor starts with these macros, so that the code using GAOL, compiled with
+the flags of its project, has no operation of GAOL that the direction changes
+(tests/tools/asm-order/check_inline.py reads the headers for that). width(),
+rad() and mid_rad(), round_ties_to_away(), floor(), ceil(), trunc(), integer()
+and is_an_int() were inline. gaol_fma() rounds in the direction in effect:
+it is the instruction in a volatile asm statement, which no compiler computes
+when it compiles nor takes for another, where the library has it, and a call
+of the library otherwise (gaol/core/gaol_interval_core.h).
+
 By default (GAOL_PRESERVE_ROUNDING 0), GAOL_RND_ENTER() sets the
 rounding direction upward when it is not, and the operations leave it
 upward: their bounds are right whatever direction the code using GAOL set,
@@ -899,13 +910,10 @@ namespace gaol_core {
   result gives a wrong bound ([1e-300]*[1e-20] is [0, 0]): a program linked
   with -Ofast, -ffast-math or -funsafe-math-optimizations gets them from
   crtfastmath.o, whose constructor runs after GAOL initializes itself with
-  GCC, and so does one that loads a plug-in built so. -mno-daz-ftz, which
-  gaol.pc and gaol::gaol give to the link where the compiler has it (GCC 13
-  and later on x86, from 11.4 and 12.4 in the series 11 and 12, and Clang 20
-  and later), only
-  keeps crtfastmath.o out of the program: this probe is the one defence
-  against the plug-in, and against the other platforms (GAOL v5,
-  tests/rounding_direction.cpp, tests/fast_math_link.cpp).
+  GCC, and so does one that loads a plug-in built so. This probe is the
+  defence against them all: gaol.pc and gaol::gaol no longer give the link
+  -mno-daz-ftz, which kept crtfastmath.o out of the program with some of the
+  compilers (GAOL v5, tests/rounding_direction.cpp, tests/fast_math_link.cpp).
   
   On an Intel Xeon of the Cascade Lake generation (Clang 18), as on the Intel
   i7-1185G7 of the review of 2026-09-27, an addition with a subnormal operand

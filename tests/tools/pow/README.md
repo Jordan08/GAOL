@@ -89,8 +89,8 @@ build the code before it the same way from a second tree, for instance
 
 `build.py` compiles a program with the command `compile_commands.json` gives
 for `tests/ieee1788.cpp` (the compiler, the include directories, C++17 and the
-flags of interval arithmetic, `-frounding-math -fno-fast-math
--ffp-contract=off`, and `-msse2 -mfma`...) and links it with the line of
+flags of the build type: GAOL v5, the flags of interval arithmetic were among
+them) and links it with the line of
 `tests/CMakeFiles/gaol_test_ieee1788.dir/link.txt`:
 
 ```bash
@@ -218,7 +218,7 @@ exact products itself has no mutant: with K = 0, the bounds are those of
 h + l rounded, tighter where c<sup>n</sup> is within K of a double, and no
 test finds them wrong; `pown_bound.py` checks its proof instead. Its value 0
 for the squares, whose h + l is exact, has no mutant any longer: x<sup>2</sup>
-is `sqr()`, which `gaol_pown()` and `pown_upward()` take before
+is `sqr()`, which `gaol_pown_ll()` and `pown_upward()` take before
 `pown_products()`, and `pown_bound()` has no branch for it any longer. In
 the FPU build,
 `std-infinite-exponent-unchecked` survives, `diffpow` finding the same

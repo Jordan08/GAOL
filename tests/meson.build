@@ -10,7 +10,9 @@
 #
 # Built where with-tests is true; each is a test of the suite unit, which meson
 # test (make test) and meson test --setup check (make check) run. They are
-# compiled as any code using GAOL, in C++17 for the hexadecimal floating
+# compiled as any code using GAOL, without the flags of interval arithmetic, but
+# the four that call the sources of the library and its headers that are not
+# installed (GAOL v5; see CMakeLists.txt), in C++17 for the hexadecimal floating
 # literals of the tests (those of gaol_tests.h, which all but u128.cpp include,
 # of the *_values.h, and of several of the programs; see CMakeLists.txt), and
 # linked with the static libgaol, as CMake links them. Exit status 77 is a test
@@ -52,23 +54,27 @@ endif
 if cpp_comp.has_argument('-Wno-psabi')
   tests_args += ['-Wno-psabi']
 endif
-# Linked with the link option of gaol_dep and gaol.pc (-mno-daz-ftz, where the
-# compiler takes it), as CMake links them, and compiled with the flags of
-# interval arithmetic, which a dependency gives after cpp_args and CXXFLAGS:
-# a flag of the user cannot undo them, as with CMake and configure (GAOL v5)
+# Compiled with the flags gaol.pc gives, on 32-bit x86 alone, which a dependency
+# gives after cpp_args and CXXFLAGS: a flag of the user cannot undo them, as with
+# CMake and configure (GAOL v5)
 tests_dep = declare_dependency(
   link_with: gaollib_static,
   include_directories: include_directories('..'),
   compile_args: pc_cflags + tests_args,
-  link_args: gaol_link_args,
   dependencies: deps,
 )
+tests_of_the_sources = ['compoundm1', 'core_math', 'extended_precision', 'misc']
 foreach t : gaol_tests
   # fast_math_link: -ffast-math to its link only, its source being compiled as
-  # any code using GAOL, and GAOL_TESTS_NO_DAZ_FTZ where its link has
-  # -mno-daz-ftz (GAOL v5)
-  test_cpp_args = []
+  # any code using GAOL (GAOL v5)
+  test_cpp_args = tests_of_the_sources.contains(t) ? interval_cpp_args : []
   test_link_args = []
+  # The library has the fused multiply-add instructions, which
+  # rounding_direction, compiled without their flag, cannot tell by itself
+  # (GAOL v5)
+  if t == 'rounding_direction' and fma_args.length() > 0
+    test_cpp_args += ['-DGAOL_TESTS_LIBRARY_FMA=1']
+  endif
   # bad_snprintf: snprintf() and __snprintf_chk(), which the fortified calls of
   # the C library of GNU reach, go to the functions of the test (see
   # bad_snprintf.cpp)
@@ -78,9 +84,6 @@ foreach t : gaol_tests
   if t == 'fast_math_link'
     if not msvc
       test_link_args += ['-ffast-math']
-    endif
-    if gaol_link_args.length() > 0
-      test_cpp_args += ['-DGAOL_TESTS_NO_DAZ_FTZ=1']
     endif
   endif
   exe = executable('gaol_test_' + t, t + '.cpp',

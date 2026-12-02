@@ -306,18 +306,18 @@ the T-Head C910 the draft 0.7.1.
 Candidates seen in the sources and the profiles; none is decided but the first,
 which is done, and none needs a new path.
 
-- **`pow(x, 2)` through `sqr`** (done, GAOL v5): `gaol_pown` took 5.2 ns where
-  `sqr` takes 1.3 on the M2 (NEON intervals; 5.2 and 1.8 with the FPU ones,
-  whose `sqr` has no branch on the signs), and the integer powers are about
+- **`pow(x, 2)` through `sqr`** (done, GAOL v5): the integer power took 5.2 ns
+  where `sqr` takes 1.3 on the M2 (NEON intervals; 5.2 and 1.8 with the FPU
+  ones, whose `sqr` has no branch on the signs), and the integer powers are about
   40 % of Goldstein-Price (6 million calls). It takes `sqr` now, for n = 2 in
-  every form of the integer power (`gaol_pown()` before its check of the
+  every form of the integer power (`gaol_pown_ll()` before its check of the
   rounding direction, `pown_upward()` after the check of its callers): 1.6 ns
   with the NEON intervals and 1.9 with the FPU ones, the call into the library
   accounting for the 0.3 ns of NEON above `sqr` (0.1 with the FPU ones) (the
   medians of 7 passes alternated with the library before the change,
   `tests/performance.cpp`, an Apple M2, AppleClang 21). The other powers cost
   0.3 to 0.5 ns more with the FPU intervals for n = 3, 4, 5 and 10 (+5 %),
-  `gaol_pown()` now jumping to `pown_checked()`, and less with the NEON ones
+  the function now jumping to `pown_checked()`, and less with the NEON ones
   (15 alternations of a program of its own). On 14 million cases (3 million
   intervals, the special bounds, the empty set and the universe, in the four
   directions of the calling code and with flush-to-zero set) the bounds of
