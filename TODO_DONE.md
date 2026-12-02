@@ -41,9 +41,10 @@ l'ancien `TODO.md` et dans `TODO_mistral.md`, avec les réponses du mainteneur
 des 22 et 23 octobre. #49 et #142 sont fermées le 24 octobre, `TODO_mistral.md`
 est supprimé. Le reste du travail est dans deux autres registres :
 
-- `TODO.md` (issue #179) : ce qu'il reste à faire (les tâches VF, VH à VJ, VL
-  et VM ; PJ, la version, est faite le 18 novembre, VA le 27, VB et VC le 28,
-  VD et VE le 29, VK le 2 décembre, et VG est close le 28) ;
+- `TODO.md` (issue #179) : ce qu'il reste à faire (les tâches VF, VH à VJ et
+  VM ; PJ, la version, est faite le 18 novembre, VA le 27, VB et VC le 28, VD
+  et VE le 29, VK le 2 décembre, VG est close le 28 et VL retirée le 2
+  décembre) ;
 - `TODO_AFTER.md` (issue #178) : ce qui est reporté, après la version, jusqu'à
   une décision ou jusqu'à du matériel.
 
@@ -89,6 +90,8 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 2 décembre 2026
 
+- **La tâche VL est retirée** (3.76) : le mainteneur, le 2 décembre, après la
+  tâche VK : « supprime VL. On ne le fera pas. »
 - **La tâche VK est faite** (3.75) : #448 (VK.1 : les fonctions qui
   arrondissent dans la bibliothèque, et des en-têtes installés justes sans les
   options de GAOL) et #449 (VK.2 à VK.10 : `gaol::gaol`, les deux `gaol.pc` et
@@ -531,12 +534,12 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `TODO_AFTER.md` 2.6, 3.48 et 3.49 ; ses textes de GAOL sont faits par #382),
   le ménage de la fin (`TODO_AFTER.md` 1.6 ; 1.7, l'annonce à Frédéric Goualard,
   et 1.8, la licence des cas d'IBEX et de Codac, sont retirés par le mainteneur
-  le 29 novembre, 7.77), et les tâches VF, VH à VJ, VL et VM
+  le 29 novembre, 7.77), et les tâches VF, VH à VJ et VM
   de `TODO.md` : VF, VH et VI, les constats de la relecture des 19 et 20
   novembre que #399 ne corrige pas (3.61), VJ, les restes de l'issue #400
-  (3.62), VL (3.65) et VM (3.75). Le 8 novembre, `TODO_fin.md` (la
-  relecture du 4
-  novembre) est réparti dans les trois registres et supprimé (3.25).
+  (3.62), et VM (3.75) ; VL (3.65) est retirée le 2 décembre (3.76). Le 8
+  novembre, `TODO_fin.md` (la relecture du 4 novembre) est réparti dans les
+  trois registres et supprimé (3.25).
 - **Les intervalles de chaque build** (décidé le 25 octobre, #192 à #194) : NEON
   sur tout processeur ARM 64 bits avec tous les compilateurs (GCC, Clang,
   AppleClang, clang-cl, Visual C++, MinGW-w64, MSYS2), SSE2 sur tout processeur
@@ -10729,6 +10732,19 @@ neuf sur toute la branche, à la demande du mainteneur, le 1er décembre, et
   #451 : `x.is_entire()` ne lève plus « invalid » pour un `x` vide dans une
   boucle compilée par GCC 12 à 15 avec les intervalles FPU (rien pour #452).
 
+### 3.76 Le 2 décembre : la tâche VL retirée
+
+- **Décidé** (le mainteneur, après la tâche VK) : « supprime VL. On ne le fera
+  pas. » La tâche VL, les suites de l'étude d'un passage au C (3.65), sort de
+  `TODO.md` et de l'issue #179, et ne va pas dans `TODO_AFTER.md`. Elle gardait
+  deux pistes de l'étude du 25 novembre, qui concluait qu'un passage au C ne
+  valait pas son coût (3,5 à 7 mois, sans gain de vitesse attendu) : une API C
+  mince (`gaol_c.h`, `extern "C"`, 1 000 à 2 000 lignes et leurs tests), et un
+  constructeur de copie trivial pour `interval` (`= default`, un résultat rendu
+  dans un registre plutôt que par un pointeur caché sous l'ABI Itanium : un
+  changement d'ABI). Son texte reste dans l'historique (`git show
+  c329cf86:TODO.md`).
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -13854,6 +13870,13 @@ leurs registres n'étaient pas faits :
 - Les CI des commits de fusion de #449, #452 et #451 tournaient au moment des
   registres ; ce commit ne change que des notes : il n'annule pas la dernière.
 - Pas fait : la pull request de synthèse, avec toute la tâche VF.
+
+### 7.89 Le 2 décembre (la tâche VL retirée : les registres)
+
+- Directement sur `dev`, après les registres de #449, #451 et #452
+  (`c329cf86`), depuis un clone du scratchpad : `TODO.md` (l'en-tête, les
+  tâches restantes, VL retirée), ce fichier (l'en-tête, 1, 3.76 et 7.89),
+  `process.md` (§12) et l'issue #179 ; `TODO_AFTER.md` ne change pas.
 
 ## 8. Le ménage fait
 

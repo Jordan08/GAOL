@@ -147,14 +147,14 @@ des points, de #307 et de #306, hors des points, de #305, hors des points, de
 #302, la tâche PP, de #304 et de #303, les registres de la tâche PT, de #301, la
 tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #295, de #294, le manuel dans le style de la thèse, et de #292, de #293, #291,
-#290 et #289), il reste les tâches VF, VH à VJ, VL et VM (« Les tâches
+#290 et #289), il reste les tâches VF, VH à VJ et VM (« Les tâches
 restantes », plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX,
 PY, PZ, VA à VE et VK sont faites, PK et PM sont closes sans code, VG est
-close : voir `TODO_DONE.md`). Au 2 décembre, #448 et #449 (la tâche VK) et
-#451 et #452 (deux remarques faites pendant VK, hors des points) sont
-fusionnées, et aucune pull request n'est ouverte ; deux autres remarques
-suivent, en pull requests (`TODO_DONE.md` 3.75) ; #450 (hors des points :
-CORE-MATH importé) est fusionnée le 1er ; chaque
+close, VL est retirée : voir `TODO_DONE.md`). Au 2 décembre, #448 et #449
+(la tâche VK) et #451 et #452 (deux remarques faites pendant VK, hors des
+points) sont fusionnées, et aucune pull request n'est ouverte ; deux autres
+remarques suivent, en pull requests (`TODO_DONE.md` 3.75) ; #450 (hors des
+points : CORE-MATH importé) est fusionnée le 1er ; chaque
 session fait les registres de ses pull requests (*décidé le 26 novembre*,
 `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
@@ -406,11 +406,10 @@ VF, VH et VI de la relecture (VA est faite par #412 et #413 : `TODO_DONE.md`
 3.65 ; VB par #408 à #411 : 3.67 ; VC par #416 à #421 : 3.68 ; VD par #423 à
 #430 : 3.70 ; VE par #431 à #433 : 3.71 ; VF.10 à VF.12 par #440, #443 et #441 :
 3.72 ; VF.13 et VF.14 par #444 et #446 : 3.73 ; VG est close : 3.66), la tâche
-VJ, la tâche VL, ajoutée le 26 novembre à la demande du mainteneur (une
-estimation faite en lisant le code ; VK, ajoutée avec elle, est faite par #448
-et #449 : 3.75), et la tâche VM, ajoutée le 1er
-décembre à sa demande, que le mainteneur donne une à une : ne commence rien sans
-lui. La synthèse de VA, de VB et de VC est faite par #422
+VJ et la tâche VM, ajoutée le 1er décembre à la demande du mainteneur (VK,
+ajoutée le 26 novembre, est faite par #448 et #449 : 3.75 ; VL, ajoutée avec
+elle, est retirée le 2 décembre : 3.76), que le mainteneur donne une à une : ne
+commence rien sans lui. La synthèse de VA, de VB et de VC est faite par #422
 (*décidé le 28 novembre*, `TODO_DONE.md` 3.69), celle de VD par #437 (*décidé le
 29 novembre*, 3.70) et celle de VE, seule, par #442 (*décidé le 29 novembre*,
 3.71) ; celle de VF.10 à VF.14 se fera avec toute la tâche VF (*décidé le 29
@@ -434,7 +433,6 @@ du `ChangeLog` est à remplacer à ce moment-là.
 | VH | Les 29 constats vus et non rapportés | VH.1 | M |
 | VI | Ce que la relecture n'a pas lu | VI.1 à VI.3 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.2 à VJ.9 | à décider |
-| VL | Les suites de l'étude d'un passage au C | VL.1, VL.2 | à décider |
 | VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1 | à décider |
 
 Les tâches VA à VI viennent de la relecture complète des 19 et 20 novembre,
@@ -636,36 +634,6 @@ la pull request a laissé, et que le mainteneur n'a pas encore tranché ou donn�
 9. **`gaol::pow([+∞] de registre, [-3, -0.5])` rend [0, 0]**, ce qui contredit
    la convention des réciproques, où `[+∞]` est vide. Le défaut est déjà dans
    `dev` avant #401 (`pow_standard_upward` n'est pas modifiée).
-
-## VL. Les suites de l'étude d'un passage au C [à décider]
-
-Le 25 novembre, le mainteneur a demandé s'il serait intéressant de passer GAOL
-en C ; estimation faite en lisant le code, sans rien compiler, ajoutée ici le
-26 novembre à sa demande. Conclusion : non. 3,5 à 7 mois de travail pour une
-personne (le cœur, environ 31 000 lignes de C++ écrites à la main, les 33 000
-lignes des tests, les exemples, la documentation et le manuel), pour perdre les
-opérateurs, les surcharges (les entiers au-delà de 2^53, les deux `pow` de
-`gaol` et de `gaol_ieee1788`), les exceptions, l'initialisation automatique et
-les flux à locale propre, sans gain de vitesse attendu : les noyaux sont déjà
-des intrinsèques, qui sont une API C, et GCC et Clang optimisent le C et le C++
-de la même façon. CORE-MATH est déjà en C. Deux pistes en restent :
-
-1. **Une API C mince** (`gaol_c.h`, `extern "C"`), si l'interopérabilité est
-   voulue (Python, Julia, Fortran, Rust) : une structure de deux doubles à la
-   frontière, les exceptions attrapées et rendues en codes d'erreur, sans
-   toucher au cœur ; 1 000 à 2 000 lignes et leurs tests, 1 à 3 semaines. Un
-   programme C reste lié au runtime C++ (automatique avec `libgaol.so`,
-   `-lstdc++` à ajouter en statique).
-2. **Un constructeur de copie trivial** : `interval(const interval&)` est écrit
-   à la main (`gaol/core/gaol_interval_sse.h`, ligne 120,
-   `gaol_interval_neon.h`, ligne 251, `gaol_interval_fpu.h`, ligne 154) et ne
-   fait que ce que ferait celui du compilateur. Sous l'ABI Itanium (Linux,
-   macOS), une classe dont le constructeur de copie n'est pas trivial est rendue
-   par un pointeur caché : `sin(x)`, hors ligne, écrit son résultat en mémoire
-   au lieu de `xmm0`. `= default` le rendrait trivial ; gain sans doute faible
-   (un stockage et un chargement par appel, à côté des dizaines de ns de
-   CORE-MATH), à mesurer avec `performance-ab.sh`. Change l'ABI : pour une
-   version majeure.
 
 ## VM. Les options de l'utilisateur qu'aucune macro ne montre [à décider]
 

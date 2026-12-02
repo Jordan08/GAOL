@@ -1034,13 +1034,15 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
   est passé sur `master` le 17 novembre), fais les registres dans un clone du
   scratchpad, dont tu pousses `origin` vers GitHub par SSH, sans le toucher.
 
-## 12. Où en est le travail (1er décembre 2026)
+## 12. Où en est le travail (2 décembre 2026)
 
 Les tâches de `TODO.md` (l'issue #179) sont, depuis la version, celles de la
 relecture des 19 et 20 novembre (VF, VH et VI ; VA à VE sont faites, VG
-close), les restes de l'issue #400 (VJ) et les tâches VK et VL, ajoutées le 26
-novembre ; ce qui est fait et décidé (pull requests fusionnées, décisions,
-mesures) est dans `TODO_DONE.md` (l'issue #177 n'est plus mise à jour) ; ce qui
+close), les restes de l'issue #400 (VJ), la tâche VK, ajoutée le 26 novembre
+et faite le 2 décembre, et la tâche VM, ajoutée le 1er décembre (VL, ajoutée
+avec VK, est retirée le 2 décembre) ; ce qui est fait et décidé (pull requests
+fusionnées, décisions, mesures) est dans `TODO_DONE.md` (l'issue #177 n'est
+plus mise à jour) ; ce qui
 est reporté est dans `TODO_AFTER.md` et l'issue #178. L'état qui suit est daté :
 les commandes ci-dessous, les trois fichiers et les issues font foi. Avant de
 commencer un point, regarde les pull requests ouvertes et les branches
@@ -1406,7 +1408,7 @@ git ls-remote --heads origin
   : GitHub borne le corps d'une issue à 262 144 octets et le texte joint en fait
   plus de 270 000 (voir `TODO_DONE.md` 7.8).
 - **À faire** : les tâches VF (avec la synthèse de VF.10 à VF.14, de #450 et de
-  VK), VH à VJ, VL et VM de `TODO.md`, que le mainteneur donne une à une. Les
+  VK), VH à VJ et VM de `TODO.md`, que le mainteneur donne une à une. Les
   constats
   de la relecture du
   13 novembre sont faits (PU à PZ), PH est
