@@ -185,7 +185,8 @@ fi
 ## continues, with mathlib,
 ## both built with their configure, as his README has it for Linux, and static,
 ## as GAOL v5's library. Its configure gives -O3 and the SSE flags to g++
-## alone: the flags GAOL v5 is built with in Release are given instead. The
+## alone: the flags GAOL v5 is built with in Release are given instead, but
+## -falign-functions=64 and -fPIC (the static library of GAOL v5 is PIC). The
 ## rounding direction is not preserved, as in GAOL v5 (his configure preserves
 ## it by default). Its verbose mode, on by default, is turned off: its
 ## constructor gaol_init() then prints to std::cerr before main(), which only

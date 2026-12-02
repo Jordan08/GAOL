@@ -53,7 +53,7 @@ OPERATIONS = [
     ("log", "log(p)"),
     ("sin", "sin(a)"),
     ("cos", "cos(a)"),
-    ("pow_int", "a³ (`pow(x, int)` in GAOL and Boost.Interval, `pown`, `power(x, int)` in filib++, `x**3`)"),
+    ("pow_int", "a³ (`pown` in GAOL v5 and libieeep1788, `pow(x, int)` in GAOL 4.2.3 and Boost.Interval, `power(x, int)` in filib++, `Power(x, n)` in PROFIL/BIAS, `x**3`)"),
     ("pow_real", "p^e (`pow(x, y)`, `x**y`; exp(e log p) with Boost.Interval, which has no real power)"),
     ("line_arith", "(a + b)(a − b) / p"),
     ("line_trig", "sin(a) cos(b) + a²"),

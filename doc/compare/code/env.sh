@@ -24,12 +24,16 @@
 # shellcheck disable=SC2034
 CODE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$CODE_DIR/../../.." && pwd)"
-WORK="${WORK:-$CODE_DIR/work}"
-PREFIX="${PREFIX:-$WORK/prefix}"
+# A path given relative is taken from the directory the script is started in,
+# which the scripts leave (cd "$WORK/src")
+absolute() { case $1 in /* | '') printf '%s\n' "$1" ;; *) printf '%s\n' "$PWD/$1" ;; esac; }
+WORK="$(absolute "${WORK:-$CODE_DIR/work}")"
+PREFIX="$(absolute "${PREFIX:-$WORK/prefix}")"
 CXX="${CXX:-g++}"
 CC="${CC:-gcc}"
 F90="${F90:-f90}"
 JOBS="${JOBS:-$(nproc 2>/dev/null || echo 4)}"
+FILIB_DIR="$(absolute "${FILIB_DIR:-}")"
 FILIB_DIR_GIVEN="${FILIB_DIR:-}"
 FILIB_DIR="${FILIB_DIR:-$(cat "$WORK/filib-dir" 2>/dev/null || echo "$PREFIX")}"
 
@@ -48,7 +52,7 @@ FILIB_SHA256=799d89cd0166c61d46bdd4e11db28f5650b5302f1190479765f8bcf01eb3db41
 PROFIL_VERSION=2.0.8
 PROFIL_URL=https://www.tuhh.de/ti3/keil/profil/Profil-$PROFIL_VERSION.tgz
 PROFIL_SHA256=1706e684166360d60f33b4c9301cfe48a6153fc0c624f2087efa9bc94aa07c20
-PROFIL_TGZ="${PROFIL_TGZ:-}"
+PROFIL_TGZ="$(absolute "${PROFIL_TGZ:-}")"
 PROFIL_DIR="$PREFIX/profil"
 # The last GAOL of Frédéric Goualard, which came after the 4.2.2 that GAOL v5
 # continues: the master

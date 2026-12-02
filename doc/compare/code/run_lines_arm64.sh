@@ -8,8 +8,9 @@
 # It builds the three GAOLs itself: setup.sh builds libraries that are x86
 # only (libieeep1788 and the others are not measured here, and it passes
 # -msse2 -msse3 and -mfma to the compilers). Needs a C++ compiler (c++ and cc,
-# or CXX and CC), cmake, make, git, curl, pkg-config (or pkgconf), and Python 3
-# with numpy for the intervals. bash 3.2 (macOS) is enough.
+# or CXX and CC), cmake, make, git, curl, pkg-config (or pkgconf), Python 3
+# with numpy for the intervals, and on macOS autoconf, automake and libtool
+# (glibtoolize), which generate the configure of GAOL 4.2.3 again. bash 3.2 (macOS) is enough.
 #
 # N               evaluations of each line (default 1000000)
 # ROUNDS          times each program is run, in turn with the others, the best
@@ -158,12 +159,16 @@ fi
 echo "== compiling"
 # The flags and the library of a GAOL of this repository, from the gaol.pc it installed
 pc() { PKG_CONFIG_PATH="$1/lib/pkgconfig" pkg-config "$2" gaol; }
-$CXX -std=c++11 $CXXFLAGS_BENCH $(pc "$PREFIX" --cflags) -DGAOL_BENCH_NAME='"gaol5"' -I"$CODE_DIR" \
-     "$CODE_DIR/bench_gaol.cpp" -o "$OUT/bench_gaol5" $(pc "$PREFIX" --libs)
-$CXX -std=c++11 $CXXFLAGS_BENCH $(pc "$GAOL_PRESERVE_PREFIX" --cflags) -DGAOL_BENCH_NAME='"gaol5p"' -I"$CODE_DIR" \
-     "$CODE_DIR/bench_gaol.cpp" -o "$OUT/bench_gaol5p" $(pc "$GAOL_PRESERVE_PREFIX" --libs)
-$CXX -std=c++11 $CXXFLAGS_BENCH $(gaol_goualard_cflags) -I"$CODE_DIR" "$CODE_DIR/bench_gaol.cpp" \
-     -o "$OUT/bench_gaol" $(gaol_goualard_libs)
+# The flags and the libraries are lists of words, which the shell has to split
+# shellcheck disable=SC2086,SC2046
+{
+  $CXX -std=c++11 $CXXFLAGS_BENCH $(pc "$PREFIX" --cflags) -DGAOL_BENCH_NAME='"gaol5"' -I"$CODE_DIR" \
+       "$CODE_DIR/bench_gaol.cpp" -o "$OUT/bench_gaol5" $(pc "$PREFIX" --libs)
+  $CXX -std=c++11 $CXXFLAGS_BENCH $(pc "$GAOL_PRESERVE_PREFIX" --cflags) -DGAOL_BENCH_NAME='"gaol5p"' -I"$CODE_DIR" \
+       "$CODE_DIR/bench_gaol.cpp" -o "$OUT/bench_gaol5p" $(pc "$GAOL_PRESERVE_PREFIX" --libs)
+  $CXX -std=c++11 $CXXFLAGS_BENCH $(gaol_goualard_cflags) -I"$CODE_DIR" "$CODE_DIR/bench_gaol.cpp" \
+       -o "$OUT/bench_gaol" $(gaol_goualard_libs)
+}
 
 RESULTS="$OUT/results.csv"
 : > "$RESULTS"
@@ -190,7 +195,7 @@ power() {
 gaol_commit="${GAOL_COMMIT:-$(git -C "$ROOT_DIR" describe --always 2>/dev/null || echo "?")}"
 {
   echo "Date:            $(date '+%Y-%m-%d')"
-  echo "Processor:       $(processor) (not pinned to a processor: no taskset on macOS), power: $(power)"
+  echo "Processor:       $(processor) (not pinned to a processor), power: $(power)"
   echo "System:          $(system)"
   echo "C++ compiler:    $($CXX --version | head -1)"
   echo "C++ flags:       -std=c++11 $CXXFLAGS_BENCH (GAOL: $(pc "$PREFIX" --cflags | sed -e "s# *-I[^ ]*##g" -e "s#^ *##"); GAOL 4.2.3: $IA_CXXFLAGS)"
