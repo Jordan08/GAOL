@@ -275,8 +275,14 @@ $a\times b + c$ rounded once in the direction in effect, the same on every
 platform, the instruction where GAOL is compiled with it (\option{-mfma}, any
 64-bit ARM), the \code{fma()} of the C library where that is right, and GAOL's
 own computation with integers where it is not (those toolchains, without
-\option{-mfma}). It is a function of the library, whatever the flags of the
-program.\newinvfive{} It is not called \code{fma}, which would be ambiguous with
+\option{-mfma}). Where GCC or Clang compiles the program and the library has
+the instruction, it is the instruction itself, in a volatile asm statement of
+the program, whatever its flags, and a call of the library
+otherwise.\newinvfive{} The compiler neither computes the statement nor takes
+one for another: \code{\_\_builtin\_fma()}, which it was in GAOL~5.0 where the
+program had \option{-mfma}, was computed to nearest for three constants without
+\option{-frounding-math}, and GCC~11 and~15, with it too, took the product of two values
+rounded downward for the same product rounded upward (GCC bug 34678). It is not called \code{fma}, which would be ambiguous with
 \code{std::fma} for a program with \code{using namespace gaol;} and
 \code{using namespace std;}. Compensated sums, and the
 double-double arithmetic built on such algorithms, lose their accuracy the

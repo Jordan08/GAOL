@@ -252,8 +252,11 @@ All of them are in the library, compiled with the flags of interval arithmetic
 bound, nor starts with these macros, so that the code using GAOL, compiled with
 the flags of its project, has no operation of GAOL that the direction changes
 (tests/tools/asm-order/check_inline.py reads the headers for that). width(),
-rad() and mid_rad(), gaol_fma(), round_ties_to_away(), floor(), ceil(), trunc(),
-integer() and is_an_int() were inline.
+rad() and mid_rad(), round_ties_to_away(), floor(), ceil(), trunc(), integer()
+and is_an_int() were inline. gaol_fma() rounds in the direction the program
+sets: it is the instruction in a volatile asm statement, which no compiler
+computes nor moves, where the library has it, and a call of the library
+otherwise (gaol/core/gaol_interval_core.h).
 
 By default (GAOL_PRESERVE_ROUNDING 0), GAOL_RND_ENTER() sets the
 rounding direction upward when it is not, and the operations leave it

@@ -1407,41 +1407,31 @@ namespace gaol_core {
   }
 
   /*
-    The fma() of the C library where it is right (fma_once(), the instruction
-    where this library has it), and the gaol_fma() of gaol/math/gaol_fma.h,
-    which computes with integers and is right in the four directions, where the
-    C library's is wrong and this library has no instruction (GAOL_SOFT_FMA)
-    (GAOL v5). fma_exact() was what the inline gaol_fma() of
-    gaol_interval_core.h called in a program compiled without the instruction,
-    and which a program compiled with the headers of that version still calls:
-    gaol_fma() is no longer inline, GCC and Clang computing at compile time, to
-    nearest, the __builtin_fma() of three constants in a program compiled
-    without -frounding-math.
+    What the inline gaol_fma() of gaol_interval_core.h calls where the code
+    using GAOL has no asm statement of the instruction: the fma() of the C
+    library where it is right (fma_once(), the instruction where this library
+    has it), and the gaol_fma() of gaol/math/gaol_fma.h, which computes with
+    integers and is right in the four directions, where the C library's is
+    wrong and this library has no instruction (GAOL_SOFT_FMA) (GAOL v5). It
+    calls no gaol_core::gaol_fma(): the inline one of a program compiled out of
+    line (-O0) takes the place of the one of a shared library, and calls
+    fma_exact(), which would call it back.
   */
-  namespace {
-    // Neither of the two functions below calls the other: the inline gaol_fma()
-    // of such a program, where it is compiled out of line (-O0), takes the place
-    // of that of a shared library, and would be called by the fma_exact() that
-    // it calls
-    GAOL_INLINE double fused(double a, double b, double c)
-    {
-#if GAOL_SOFT_FMA
-      return ::gaol_fma(a, b, c);
-#else
-      return fma_once(a, b, c);
-#endif
-    }
-  }
-
-  double gaol_fma(double a, double b, double c)
-  {
-    return fused(a, b, c);
-  }
-
   double fma_exact(double a, double b, double c)
   {
-    return fused(a, b, c);
+#if GAOL_SOFT_FMA
+    return ::gaol_fma(a, b, c);
+#else
+    return fma_once(a, b, c);
+#endif
   }
+
+  // GAOL_USING_FMA_INSTRUCTIONS tells the code using GAOL that the processor
+  // running this library has the instruction, which gaol_fma() then runs: it is
+  // 1 only where the library is compiled with it (GAOL v5)
+#if GAOL_USING_FMA_INSTRUCTIONS && !defined(__FMA__) && !defined(__AVX2__)
+#  error "GAOL_USING_FMA_INSTRUCTIONS of gaol/gaol_configuration.h is 1, but the library is compiled without the fused multiply-add instructions"
+#endif
 
 
   double interval::smig(void) const

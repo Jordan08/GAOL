@@ -778,6 +778,16 @@ if(_gaol_fma_wanted AND NOT _gaol_fma_left_out)
 else()
   set(GAOL_FMA OFF)
 endif()
+# GAOL_USING_FMA_INSTRUCTIONS of gaol/gaol_configuration.h: the library compiled
+# for x86 with the instructions, -mfma or /arch:AVX2, runs only on a processor
+# that has them, and gaol_fma() of gaol/core/gaol_interval_core.h is then the
+# instruction in an asm statement of the code using GAOL (GAOL v5). Not where
+# the compiler gives them by itself, GAOL_FMA=OFF being asked: gaol_fma() is a
+# call there, which is right too
+set(GAOL_USING_FMA_INSTRUCTIONS OFF)
+if("-mfma" IN_LIST GAOL_FMA_FLAGS OR "/arch:AVX2" IN_LIST GAOL_FMA_FLAGS)
+  set(GAOL_USING_FMA_INSTRUCTIONS ON)
+endif()
 
 # The link option -mno-daz-ftz, where the compiler takes it (GCC 13 and later on
 # x86, and from 11.4 and 12.4 in the series 11 and 12, and Clang 20 and later,

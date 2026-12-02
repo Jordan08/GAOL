@@ -724,6 +724,16 @@ return GAOL_TEST_FMA(a, b, c) == -1.0 / 1152921504606846976.0 ? 0 : 1;]])],
     CFLAGS="${CFLAGS} ${gaol_fma_flags}"
     GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} ${gaol_fma_flags}"
 fi
+# GAOL_USING_FMA_INSTRUCTIONS: the library compiled for x86 with -mfma runs only
+# on a processor that has the instructions, and gaol_fma() of
+# gaol/core/gaol_interval_core.h is then the instruction in an asm statement of
+# the code using GAOL (GAOL v5; see CMakeLists.txt)
+case " ${gaol_fma_flags} " in
+    *" -mfma "*)
+        AC_DEFINE([GAOL_USING_FMA_INSTRUCTIONS],1,
+            [Define this to 1 where the library is compiled for x86 with the fused multiply-add instructions])
+        ;;
+esac
 
 
 
