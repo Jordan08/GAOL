@@ -778,6 +778,29 @@ if(_gaol_fma_wanted AND NOT _gaol_fma_left_out)
 else()
   set(GAOL_FMA OFF)
 endif()
+# GAOL_USING_FMA_INSTRUCTIONS of gaol/gaol_configuration.h: the library compiled
+# for x86 with the instructions, -mfma or /arch:AVX2, runs only on a processor
+# that has them, and gaol_fma() of gaol/core/gaol_interval_core.h is then the
+# instruction in an asm statement of the code using GAOL (GAOL v5). Not where
+# the compiler gives them by itself, GAOL_FMA=OFF being asked: gaol_fma() is a
+# call there, which is right too. Checked with the flags of the library, as
+# gaol/core/gaol_interval_core.cpp checks it: clang-cl for 64-bit ARM takes
+# /arch:AVX2 and ignores it
+set(GAOL_USING_FMA_INSTRUCTIONS OFF)
+if("-mfma" IN_LIST GAOL_FMA_FLAGS OR "/arch:AVX2" IN_LIST GAOL_FMA_FLAGS)
+  string(MAKE_C_IDENTIFIER "GAOL_LIBRARY_HAS_X86_FMA ${GAOL_FMA_FLAGS_STRING}" _gaol_x86_fma_variable)
+  set(CMAKE_REQUIRED_FLAGS "${GAOL_INTERVAL_FLAGS_STRING} ${GAOL_FMA_FLAGS_STRING}")
+  check_cxx_source_compiles("
+    #if !(defined(__x86_64__) || defined(__i386__) || defined(_M_X64) || defined(_M_IX86)) || !(defined(__FMA__) || defined(__AVX2__))
+    #error the library is not compiled for x86 with the fused multiply-add instructions
+    #endif
+    int main() { return 0; }"
+    ${_gaol_x86_fma_variable})
+  unset(CMAKE_REQUIRED_FLAGS)
+  if(${_gaol_x86_fma_variable})
+    set(GAOL_USING_FMA_INSTRUCTIONS ON)
+  endif()
+endif()
 
 # The link option -mno-daz-ftz, where the compiler takes it (GCC 13 and later on
 # x86, and from 11.4 and 12.4 in the series 11 and 12, and Clang 20 and later,

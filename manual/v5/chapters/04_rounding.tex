@@ -272,10 +272,17 @@ Cygwin and the older MinGW-w64; \code{\_\_builtin\_fma}, which GAOL calls
 itself, is the instruction with \option{-mfma}). \code{gaol::gaol\_fma(a, b, c)},
 which \code{gaol\_ieee1788} has too, spares a program that trouble: it is
 $a\times b + c$ rounded once in the direction in effect, the same on every
-platform, the instruction where the program has it (\option{-mfma}, any 64-bit
-ARM), the \code{fma()} of the C library where that is right, and GAOL's own
-computation with integers where it is not (those toolchains, without
-\option{-mfma}). It is not called \code{fma}, which would be ambiguous with
+platform, the instruction where GAOL is compiled with it (\option{-mfma}, any
+64-bit ARM), the \code{fma()} of the C library where that is right, and GAOL's
+own computation with integers where it is not (those toolchains, without
+\option{-mfma}). Where GCC or Clang compiles the program and the library has
+the instruction, it is the instruction itself, in a volatile asm statement of
+the program, whatever its flags, and a call of the library
+otherwise.\newinvfive{} The compiler neither computes the statement nor takes
+one for another: \code{\_\_builtin\_fma()}, which it was in GAOL~5.0 where the
+program had \option{-mfma}, was computed to nearest for three constants without
+\option{-frounding-math}, and GCC~11 and~15, with it too, took the product of two values
+rounded downward for the same product rounded upward (GCC bug 34678). It is not called \code{fma}, which would be ambiguous with
 \code{std::fma} for a program with \code{using namespace gaol;} and
 \code{using namespace std;}. Compensated sums, and the
 double-double arithmetic built on such algorithms, lose their accuracy the
@@ -1155,14 +1162,24 @@ nothing to the control register, with \option{GAOL\_PRESERVE\_ROUNDING} or
 without. On the Intel i7-1185G7, with Clang~18 (\cmd{gaol\_performance},
 medians of 9 interleaved runs), this left the constructor as fast as before,
 and made \code{x <= y}, \code{x.set\_contains(y)}, \code{x \&= y} and
-\code{x | y} 0.5 to 0.8~ns slower, and \code{floor()} 1.7~ns. Before, under
-denormals-are-zero, \code{max()} of
+\code{x | y} 0.5 to 0.8~ns slower, and \code{floor()} 1.7~ns (inline then; a
+function of the library since, as the other functions to the
+integers).\newinvfive{} Before, under denormals-are-zero, \code{max()} of
 $\itv{3\cdot2^{-1074}}{100\cdot2^{-1074}}$ and $[200\cdot2^{-1074}]$ was the
 first one, \code{abs(interval(-1e-309, -1e-310))} stayed negative,
 \code{interval(}$2^{-1073}$\code{, }$2^{-1074}$\code{)} kept its bounds in
 the wrong order, and the hull \code{|} of the same two intervals, inline in
 the headers of GAOL, depended on how the compiler of the program arranged its
-comparisons.
+comparisons. With a constant bound in the program, a subnormal one or 0, some
+were still wrong, the compiler reading the constant in the place of the bound
+that the processor finds equal to it: the hull of $[200\cdot2^{-1074}]$ and of the
+constants $\itv{50\cdot2^{-1074}}{100\cdot2^{-1074}}$ was the first one under
+denormals-are-zero with GCC 11 to 16, with Clang 17 and 18 without
+\option{-frounding-math}, and with Visual C++ for 64-bit ARM.\newinvfive{} The
+comparisons of doubles of the program itself stay those of its compiler, which
+those of GAOL tell nothing: after a test of the program \code{a < C}, the lower
+bound of \code{interval(a, C)} was read as \code{C} with GCC~15, for a subnormal
+\code{a} below \code{C}, \code{is\_empty()} telling it \code{a <= C}.\newinvfive
 
 \medskip
 \code{midpoint()}, \code{split()} and \code{chi()}, which compute, and the

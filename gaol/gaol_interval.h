@@ -55,9 +55,8 @@
     and gaol_set_rounding_x86(), which GAOL v5 declared in gaol in its 4.3
     releases and GAOL 4 did not,
     get_flush_modes()...), the functions computing GAOL's powers, which gaol
-    names pow (gaol_pown(), gaol_uipow(), gaol_pown_ll(), gaol_pow_real() and
-    gaol_pow_hybrid()), and the other
-    internals, those GAOL 4 declared in gaol too (gaol_signbit(), uintdouble,
+    names pow (gaol_pown_ll(), gaol_pow_real() and gaol_pow_hybrid()), and the
+    other internals, those GAOL 4 declared in gaol too (gaol_signbit(), uintdouble,
     ullidouble, Interval_struct, modulo_k_pi(),
     round_downward_sse(), round_to_nearest_sse() and round_upward_sse(), which
     its manual did not document) and rnd_reread(), gaol_sign_of(),

@@ -1531,7 +1531,7 @@ namespace
     integer power with the exponent 2 takes sqr() in every form that computes
     it, gaol_pown_ll() before it checks the rounding direction (pow(x, 2),
     pow(x, 2u), gaol_ieee1788::pown(x, 2)), and pown_upward() after the check
-    of its callers (gaol_pown_ll(), pow(x, 2.0), pow(x, [2]) and
+    of its callers (pow(x, 2.0), pow(x, [2]) and
     gaol_ieee1788::pow(x, [2])). It made the square from exact products, the
     same bounds as sqr() but a zero bound of the other sign for the intervals
     holding 0. The test does not ask for a sign: the sign of a zero bound of

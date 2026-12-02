@@ -181,8 +181,8 @@ namespace gaol_ieee1788 {
   /*!
   pown(x, p) for an integer p of another type (GAOL v5), as gaol::pow(x, p):
   an unsigned p beyond the ints was converted to a negative int, a long one
-  cut to an int; gaol_pown_ll() beyond the unsigned ints, where it was
-  [-oo, +oo] for a nonempty x
+  cut to an int, and the power of one beyond the unsigned ints was [-oo, +oo]
+  for a nonempty x
   */
   template <class T, ::gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline interval pown(const interval& x, T p) { return ::gaol_detail::integer_power(x, p); }

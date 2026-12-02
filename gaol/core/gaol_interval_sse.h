@@ -79,7 +79,7 @@ GAOL_INLINE interval::interval(double v)
 {
   // The bounds are set in a register: written to a pair in memory, their
   // 16-byte load stalls on the two 8-byte stores, which costs several ns
-  if (gaol_detail::quiet_less(-GAOL_INFINITY, v) && v < GAOL_INFINITY) { // false for a NaN
+  if (gaol_detail::quiet_less(-GAOL_INFINITY, v) && gaol_detail::below_infinity(v)) { // false for a NaN
     xmmbounds = _mm_set_pd(v, -v);
   } else {
     xmmbounds = _mm_set1_pd(std::numeric_limits<double>::quiet_NaN());
@@ -92,19 +92,14 @@ GAOL_INLINE interval::interval(double v)
 // cost: a NaN bound, which <= compared, raised the invalid-operation
 // exception, and so did interval(NAN), x += NAN and the functions giving
 // the constructor the NaN bounds of an empty operand (floor(), max()...),
-// which had to tell the empty set first (GAOL v5). The other two compare
-// bounds that are no NaN once it is true:
-// made quiet too, they cost GCC a conditional move through the integer
-// registers where it if-converts them, and 30% more in a loop of
-// constructions (GCC 9.4, FPU intervals). The first one is also right with
-// the modes that flush the subnormals to zero
-// (gaol_detail::bound_less_equal(), gaol_port.h): under denormals-are-zero,
-// interval(2^-1073, 2^-1074) kept its bounds in the wrong order (GAOL v5); the
-// other two compare with an infinity, which these
-// modes do not change
+// which had to tell the empty set first (GAOL v5). It is right with the modes
+// that flush the subnormals to zero too (gaol_detail::valid_bounds(),
+// gaol_port.h): under denormals-are-zero, interval(2^-1073, 2^-1074) kept its
+// bounds in the wrong order (GAOL v5). The infinities are told for equal bounds
+// alone: l < r tells that neither bound is an infinity of the wrong side
 GAOL_INLINE interval::interval(double l, double r)
 {
-  if (gaol_detail::bound_less_equal(l, r) && l < GAOL_INFINITY && r > -GAOL_INFINITY) {
+  if (gaol_detail::valid_bounds(l, r)) {
     xmmbounds = _mm_set_pd(r, -l);
   } else {
     xmmbounds = _mm_set1_pd(std::numeric_limits<double>::quiet_NaN());

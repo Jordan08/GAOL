@@ -24,6 +24,10 @@
 #ifndef GAOL_INTERVAL_INTERNAL_H
 #define GAOL_INTERVAL_INTERNAL_H
 
+// The sources that include this header, the first of GAOL's they include, are
+// compiled with the flags of interval arithmetic: see gaol/gaol_port.h (GAOL v5)
+#define GAOL_FLAGS_OF_THE_LIBRARY 1
+
 #include <iostream>
 #include <iomanip>
 #include <ios>
@@ -78,8 +82,8 @@
   there is inline here, and the function of the library is a call of it, so
   that the other sources take it inline too (GAOL v5). Two are called:
   pown_large_upward(), whose kernel is the long switch of pown_large_inline(),
-  and midpoint(), which the output alone calls (through mid_rad(), inline in
-  gaol_interval_core.h), where the writing of the digits costs far more.
+  and mid_rad(), which the output alone calls, where the writing of the digits
+  costs far more.
 */
 // Whether pow_up_without_overflow_exception() writes the control register of
 // the SSE instructions, MXCSR, which compute the doubles on x86 (not with
@@ -883,10 +887,10 @@ namespace gaol_core {
 namespace gaol_core {
 
   /*
-    I^n for an int n, the rounding direction being upward already: the body
-    of gaol_pown_ll(), which pow_standard(), gaol_pow_hybrid()
-    and gaol_pow_real() call after their own check (GAOL v5: they called
-    gaol_pown_ll(), which checked the direction a second time). The empty set
+    I^n for an int n, the rounding direction being upward already, as
+    gaol_pown_ll() gives it: pow_standard(), gaol_pow_hybrid() and
+    gaol_pow_real() call it after their own check (GAOL v5: they called the
+    integer power, which checked the direction a second time). The empty set
     is given back as it is; x^0 is 1, x^1 x, and x^-1 the inverse, correctly
     rounded, which takes x^-1 at 0 as IEEE 1788-2015 does (recip, Table 9.1)
     and as x^n for n < 0 does: [1/b, +oo] for [0, b], [-oo, +oo] for an x
@@ -983,14 +987,17 @@ namespace gaol_core {
 #endif
   static inline interval sqrt_upward(const interval& I)
   {
-    const interval Ipos = I & interval::positive();
-
-    if (Ipos.is_empty()) {
+    // The part of I in [0, +oo], none for the NaN bounds of an empty I: the quiet
+    // comparisons, as the check before this function cleared the modes that flush
+    // the subnormals to zero. Not I & interval::positive(), whose comparisons
+    // of bounds the compiler knows nothing of (gaol_port.h): sqrt() took 21% more
+    // with GCC 15 for x86-64 (GAOL v5)
+    const double left = I.left(), right = I.right();
+    if (!gaol_detail::quiet_greater_equal(right, 0.0)) {
       return interval::emptyset();
     }
-
-    const double l = (Ipos.left() == 0.0) ? 0.0 : -gaol_minus_sqrt_down(Ipos.left(), gaol_sqrt_up(Ipos.left()));
-    const double r = gaol_sqrt_up(Ipos.right());
+    const double l = gaol_detail::quiet_greater(left, 0.0) ? -gaol_minus_sqrt_down(left, gaol_sqrt_up(left)) : 0.0;
+    const double r = gaol_sqrt_up(right);
     return interval(l,r);
   }
 
@@ -1022,11 +1029,10 @@ namespace gaol_core {
       return interval(neon_detail::sqrt_bounds(I.get_neoninterval()), gaol_detail::unchecked_bounds);
     }
 #endif
-    // The part of I in [0, +oo], as nth_root() takes it: the intersection
-    // compares the bounds with quiet comparisons, and keeps an empty I as it
-    // is, where the constructor, given its NaN bounds, raised the
-    // invalid-operation exception (GAOL v5). A lower bound -0 is taken as 0
-    // below. The check before the intersection: with denormals-are-zero, a
+    // sqrt_upward() takes the part of I in [0, +oo] with quiet comparisons, and
+    // the empty set for an empty I, where the constructor, given its NaN bounds,
+    // raised the invalid-operation exception (GAOL v5). A lower bound -0 is taken
+    // as 0 there. The check before it: with denormals-are-zero, a
     // lower bound -1e-310 compared equal to 0 and stayed, and its root, once
     // the check had cleared the mode, made the result empty (GAOL v5, see
     // gaol/gaol_fpu.h)

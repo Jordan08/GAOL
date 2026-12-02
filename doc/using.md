@@ -417,8 +417,11 @@ base included, and the pow of IEEE 1788-2015 for any other exponent, and is the
 hull of the two over a box (see
 [the powers in the two namespaces](#the-powers-in-the-two-namespaces)). In
 `gaol_core`, the functions computing it are named apart from `pow`:
-`gaol_pown()`, `gaol_uipow()`, `gaol_pown_ll()`, `gaol_pow_real()` and
-`gaol_pow_hybrid()`, which are not in `gaol`.
+`gaol_pown_ll()` for every integer exponent, `gaol_pow_real()` and
+`gaol_pow_hybrid()`, which are not in `gaol`. The headers of GAOL 5.0.0 to 5.0.2
+declared `gaol_pown()` and `gaol_uipow()` too, for the `int` and the `unsigned`
+exponents, which the library no longer has: a program compiled with those
+headers is to be compiled again (GAOL v5).
 
 ## The powers in the two namespaces
 
@@ -494,9 +497,9 @@ holding 0, a zero bound of the other sign (see
 the rounding direction as the program had it, and the modes that flush the
 subnormal numbers to zero as it had them too (GAOL v5); so do the real and
 interval forms of `pow` for any exponent, an empty exponent included, and the
-`long long` form beyond the unsigned ints. The powers whose exponent, of an
-integer type, is within the ints or the unsigned ints, other than 2, check the
-direction and the modes first, as the operations that set the direction do, and
+integer powers whose exponent is beyond the ints, as an `unsigned` or a
+`long long` may be. Those whose exponent is within the ints, other than 2, check
+the direction and the modes first, as the operations that set the direction do, and
 leave the direction upward and the modes cleared, or both as the program had
 them with `GAOL_PRESERVE_ROUNDING`: a program does not count on the direction
 after an operation that computes no bound (see
@@ -978,11 +981,10 @@ the same code. `interval(n)` is explicit, as its constructor from a double.
 `pow(x, n)` of `gaol` and `pown(x, n)` of `gaol_ieee1788` take an exponent of
 any integer type: `pow(x, 5L)` did not compile, a `long` being as far from an
 `int` as from an `unsigned` and a `double`, and `pown(x, 3000000000u)`
-converted the exponent to a negative `int`. An exponent within the ints is
-taken as an `int`, one within the unsigned ints as an `unsigned`, and one
-beyond them as a `long long` (`gaol_pown_ll()`), whose power comes from the
-`pow` of CORE-MATH at the bounds of x, as for `gaol::pow(x, [n])` (GAOL v5:
-[−∞, +∞] for a nonempty x): `pow(interval(1 + 0x1p-30), 1LL << 33)`, about
+converted the exponent to a negative `int`. The exponent is taken as a
+`long long` (`gaol_pown_ll()`); beyond the ints, the power comes from the `pow`
+of CORE-MATH at the bounds of x, as for `gaol::pow(x, [n])` (GAOL v5:
+[−∞, +∞] for a nonempty x, beyond the unsigned ints): `pow(interval(1 + 0x1p-30), 1LL << 33)`, about
 e^8, is [`0x1.749ea7bd26dc6p+11`, `0x1.749ea7bd26dc7p+11`], which
 `interval::precision(17)` writes [2980.9579759367943, 2980.9579759367949].
 Beyond 64 bits (an
@@ -1305,11 +1307,23 @@ the processor has the instructions).
 `gaol::gaol_fma(a, b, c)`, which `gaol_ieee1788` has too, spares a program that
 trouble, and is what the example `13_rounding_environment.cpp` computes the
 error of a product with: it is `a*b + c` rounded once in the direction in effect, the same on
-every platform, the instruction where the program has it (`-mfma`, any 64-bit
-ARM), the `fma()` of the C library where that is right, and GAOL's own
+every platform, the instruction where GAOL is compiled with it (`-mfma`, any
+64-bit ARM), the `fma()` of the C library where that is right, and GAOL's own
 computation with integers where it is not (those toolchains, without
-`-mfma`). It is not called `fma`, which would be ambiguous with `std::fma` for a
-program with `using namespace gaol;` and `using namespace std;`.
+`-mfma`). Where GCC or Clang compiles the program and the library has the
+instruction (`GAOL_USING_FMA_INSTRUCTIONS` of `gaol/gaol_configuration.h`, or a
+64-bit ARM), it is the instruction itself, in a volatile asm statement of the
+program, whatever its flags; a call of the library otherwise (GAOL v5). The
+compiler neither computes the statement nor takes one for another:
+`__builtin_fma()`, which it was in GAOL 5.0 where the program had `-mfma`, was
+computed to nearest for three constants in a program compiled without
+`-frounding-math`, and GCC 11 and 15, with `-frounding-math` too, took the product of
+two values rounded downward for the same product rounded upward after
+`fesetround()` (GCC bug 34678). The statement costs what the instruction does;
+a call of the library, 0.5 ns more where the products are independent, 1.3 ns
+through a shared library (i7-1185G7, GCC 15 and Clang 21). It is not
+called `fma`, which would be ambiguous with `std::fma` for a program with
+`using namespace gaol;` and `using namespace std;`.
 Compensated sums, and the
 double-double arithmetic built on such algorithms, lose their accuracy the
 same way. Built with `GAOL_PRESERVE_ROUNDING`, the program computes the right-hand
@@ -1920,12 +1934,23 @@ the control register, with `GAOL_PRESERVE_ROUNDING` or without. On the Intel
 i7-1185G7, with Clang 18 (`gaol_performance`, medians of 9 interleaved runs),
 this left the constructor as fast as before, and made `x <= y`,
 `x.set_contains(y)`, `x &= y` and `x | y` 0.5 to 0.8 ns slower, and
-`floor()` 1.7 ns. Before, under
+`floor()` 1.7 ns (inline then; a function of the library since, as `ceil()`,
+`integer()`, `trunc()` and the two roundings to the nearest integer: GAOL v5).
+Before, under
 denormals-are-zero, `max()` of `interval(3*2^-1074, 100*2^-1074)` and
 `interval(200*2^-1074)` was the first one, `abs(interval(-1e-309, -1e-310))`
 stayed negative, `interval(2^-1073, 2^-1074)` kept its bounds in the wrong
 order, and the hull `|` of the same two intervals, inline in the headers of
-GAOL, depended on how the compiler of the program arranged its comparisons.
+GAOL, depended on how the compiler of the program arranged its comparisons. With
+a constant bound in the program, a subnormal one or 0, some were still wrong, the
+compiler reading the constant in the place of the bound that the processor finds
+equal to it: `x | interval(0x32p-1074, 0x64p-1074)` was [200, 200]·2^-1074 for x =
+[200]·2^-1074 under denormals-are-zero with GCC 11 to 16, with Clang 17 and 18
+without `-frounding-math`, and with Visual C++ for 64-bit ARM; it is
+[50, 200]·2^-1074 (GAOL v5). The comparisons of doubles of the program itself stay
+those of its compiler, which those of GAOL tell nothing: after a test of the program
+`a < C`, the lower bound of `interval(a, C)` was read as `C` with GCC 15, for a
+subnormal `a` below `C`, `is_empty()` telling it `a <= C` (GAOL v5).
 `midpoint()`, `split()` and `chi()`, which compute, and the writing of an
 interval (`operator<<`, `intervalToText()`) make the check, which clears the
 modes, or sets them back after them with `GAOL_PRESERVE_ROUNDING` (1.3 ns
