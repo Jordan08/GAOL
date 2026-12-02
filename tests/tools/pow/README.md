@@ -89,8 +89,8 @@ build the code before it the same way from a second tree, for instance
 
 `build.py` compiles a program with the command `compile_commands.json` gives
 for `tests/ieee1788.cpp` (the compiler, the include directories, C++17 and the
-flags of interval arithmetic, `-frounding-math -fno-fast-math
--ffp-contract=off`, and `-msse2 -mfma`...) and links it with the line of
+flags of the build type: GAOL v5, the flags of interval arithmetic were among
+them) and links it with the line of
 `tests/CMakeFiles/gaol_test_ieee1788.dir/link.txt`:
 
 ```bash

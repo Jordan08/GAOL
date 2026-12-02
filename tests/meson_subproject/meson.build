@@ -5,7 +5,8 @@
 # Builds six of the tests of the parent directory, those of tests/fetch_content,
 # as a meson project bringing GAOL in as a subproject would (GAOL v5): GAOL is
 # then targets of this project, built with it, and gaol_dep gives the code of
-# this project the flags of interval arithmetic, which the test flags checks.
+# this project none of the flags GAOL is compiled with, which the test flags
+# checks (GAOL v5; it gave it the flags of interval arithmetic).
 # In the default build type of meson, debug, which this project is to be
 # configured in, GAOL is built in release all the same, which the test release
 # checks. GAOL is to be in subprojects/gaol, a link to its sources, as the
@@ -54,10 +55,9 @@ foreach t : ['arithmetic', 'elementary', 'rounding_direction', 'numbers',
 endforeach
 
 # The arguments GAOL gives its own targets do not reach those of this project:
-# the commands that compile the tests above have to hold the flags of the
-# gaol.pc the subproject wrote, and those that link them its link option
-# (-mno-daz-ftz, where the compiler takes it), which only gaol_dep gives them.
-# Without them, the tests pass all the same (GCC 9.4, x86_64)
+# the commands that compile and link the tests above have to hold none of the
+# flags GAOL is compiled with, but the flags of the gaol.pc the subproject wrote,
+# on 32-bit x86 alone, which gaol_dep gives them (GAOL v5)
 test('flags', find_program('python3'),
   args: [files('check_flags.py'), meson.current_build_dir(),
          meson.current_source_dir()])

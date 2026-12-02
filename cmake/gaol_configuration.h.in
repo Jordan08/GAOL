@@ -71,6 +71,13 @@
    of CMake, with no other build (GAOL v5) */
 #cmakedefine GAOL_SSE2_UNALIGNED_STORAGE 1
 
+/* Defined to 1 to have fma() computed by gaol/math/gaol_fma.h, with integers,
+   wherever the build is (GAOL_SOFT_FMA of gaol/gaol_config.h): a setting of the
+   developers, -DGAOL_FMA_SOFTWARE=ON of CMake, which gave it to the code using
+   GAOL on its command line; the other two builds take it in CPPFLAGS and
+   cpp_args (doc/building.md) (GAOL v5) */
+#cmakedefine GAOL_FMA_FORCE_SOFTWARE 1
+
 /* Defined to 1 where the intervals are computed with NEON instructions
    (64-bit ARM processors, with every compiler; not with 32-bit ARM;
    GAOL_SIMD, --enable-simd, -Denable-simd, on by default, as for the SSE2

@@ -101,7 +101,7 @@ runs:
       run: cmake --build build -j 4
     # mingw-w64 before version 12: fma() and round() are those of mingw-w64's own
     # math library (GAOL_MINGW_OWN_MATH of gaol/gaol_config.h, which the flags of
-    # gaol.pc, the ones the code using GAOL is compiled with, say), and GAOL
+    # the library say), and GAOL
     # takes the instruction, which on 64-bit ARM it does not need a flag
     # for, and its own gaol_round(): GAOL_SOFT_FMA is 0 (gaol_fma() is for x86),
     # and what the code is, not what a comment says, is read: the fma() of
@@ -110,11 +110,11 @@ runs:
     - name: fma() is the fused instruction, and round() is not called
       shell: bash
       run: |
-        flags=$(sed -n 's/^Cflags: //p' build/gaol.pc | tr ' ' '\n' | grep -E '^-[mf]' | tr '\n' ' ')
+        flags=$(sh .github/scripts/library-flags.sh build)
         probe() { printf '#include <stdlib.h>\n#include "gaol/gaol_config.h"\n%s\n' "$1" | aarch64-w64-mingw32-clang++ $flags -I. -Ibuild -E -P -x c++ - | tail -n 1; }
         own=$(probe GAOL_MINGW_OWN_MATH)
         soft=$(probe GAOL_SOFT_FMA)
-        echo "GAOL_MINGW_OWN_MATH $own, GAOL_SOFT_FMA $soft, flags of gaol.pc: $flags"
+        echo "GAOL_MINGW_OWN_MATH $own, GAOL_SOFT_FMA $soft, flags of the library: $flags"
         if [ "$own" != 1 ]; then
           echo "GAOL_MINGW_OWN_MATH is $own, and 1 was expected: this mingw-w64 has its own fma() and round()"
           exit 1

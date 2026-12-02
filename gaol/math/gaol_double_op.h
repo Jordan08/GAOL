@@ -42,6 +42,20 @@ The roundings of a bound to an integer are at its end.
 #include <cassert>
 #include <cmath>
 #include "gaol/gaol_config.h"
+
+/* /fp:strict, which the builds give to the sources of GAOL: Visual C++ and
+clang-cl from Clang 16, which defines the same macros of the floating-point
+model, define _M_FP_STRICT with it, on x86, x64 and arm64 with Visual Studio
+2022 and 2026, and with nothing else (_M_FP_PRECISE by default). Without it,
+clang-cl compiles with -fno-rounding-math and -ffp-contract=on, as Visual C++
+assumes rounding to nearest. clang-cl before 16 does not tell its model, and is
+not checked. Here, in a header of the sources that the ones that compute
+include, rather than in gaol/gaol_config.h, which the code using GAOL includes
+too (GAOL v5): that code is compiled with the model of its project, /fp:precise
+by default. gaol/math/gaol_core_math_port.h checks the sources of CORE-MATH */
+#if defined(_MSC_VER) && (!defined(__clang__) || __clang_major__ >= 16) && !defined(_M_FP_STRICT)
+#  error "GAOL cannot be compiled by Visual C++ or clang-cl without /fp:strict: they then assume rounding to nearest, and may evaluate or rewrite floating-point operations accordingly, so that the bounds GAOL computes would not be certified"
+#endif
 #include "gaol/gaol_port.h"
 #include "gaol/gaol_fpu.h"
 #include "gaol/gaol_common.h"
