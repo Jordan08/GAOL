@@ -556,9 +556,8 @@ which `numbers` checks there too.
   put within the bounds after the direction was restored, the ratio compared
   with 0 and 1 in the modes of the program, and `is_bisectable()` compared the
   next double above the lower bound with the upper one as doubles, both read
-  as 0 under the mode (GAOL v5): with the sources of
-  `configure-clean`, 2280 of these checks fail with the SSE2 intervals, and
-  4008 with `GAOL_PRESERVE_ROUNDING`.
+  as 0 under the mode (GAOL v5): with the sources before #190, 2280 of these
+  checks fail with the SSE2 intervals, and 4008 with `GAOL_PRESERVE_ROUNDING`.
   `gaol::cleanup()` has to set back the direction the first `gaol::init()`
   found, to nearest, or to leave it as it is with `GAOL_PRESERVE_ROUNDING`,
   although an interval computed in the initialization of a static object set
