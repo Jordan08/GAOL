@@ -80,13 +80,17 @@ endif
 # The flags of interval arithmetic are given to the two libraries as their own
 # arguments too (interval_c_args and interval_cpp_args, see meson.build), which meson
 # puts after those of the user: a flag of the user cannot undo them (GAOL v5)
+# The sources of CORE-MATH are position-independent code as GAOL's own are:
+# as b_staticpic says, and always for a shared libgaol, as configure (libtool)
+# and CMake compile them (GAOL v5: always, so that -Db_staticpic=false left them
+# position-independent)
 core_math_lib = static_library(
   'gaol_core_math',
   core_math_sources,
   c_args: core_math_args + interval_c_args + gaol_library_c_args + gaol_align_c_args,
   include_directories: incdir,
   override_options: core_math_overrides,
-  pic: true,
+  pic: get_option('b_staticpic') or get_option('default_library') != 'static',
   install: false,
 )
 
