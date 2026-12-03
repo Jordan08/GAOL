@@ -1,11 +1,14 @@
-2026-11-29  Jordan Ninin  <jordan.ninin@ensta.fr>
+2026-12-03  Jordan Ninin  <jordan.ninin@ensta.fr>
 
 	After GAOL 5.0.2: findings of the review of 19 and 20 November in the
 	code, the CMake build, the tests, the examples and the continuous
 	integration, the examples run by the continuous integration, what the
 	texts say of the rounding direction and of the AVX-512 path, the index
-	of the manual, and a time limit of the continuous integration (pull
-	requests #408 to #413, #415 to #421, #423 to #436, #438 and #439).
+	of the manual, a time limit of the continuous integration, and what
+	the review had only skimmed or not read: the proof of the fast phase of
+	compoundm1, the patches proposed to CORE-MATH and doc/compare (pull
+	requests #408 to #413, #415 to #421, #423 to #436, #438, #439 and #455
+	to #457).
 
 	* gaol/core/gaol_interval_relational.cpp (root_of_power_near): the
 	step of Newton's method toward c^(1/y) is left out where it would
@@ -218,6 +221,54 @@
 	* manual/v5/chapters/03_using.tex: gaol.pc and -mno-daz-ftz, which GCC
 	has for x86 alone.  The PDF of the manual is rebuilt, with the texts
 	of #408, #413, #423 to #426, #430, #432, #434 to #436 and #438.
+	* gaol/math/gaol_compoundm1.h (comments): the error analysis of the
+	fast phase is checked again.  It holds; its slips are fixed (y0 + d
+	rather than d, G'(1/2) = 0.7026, 7.7 for k = 2, the second way for
+	1/2 < |y0| < 8, the floor of the enclosure), and the header says that
+	the first way relies on the log1p() of CORE-MATH being within one unit
+	in the last place, where the second gives up for |d| >= 2^-43.
+	tests/compoundm1.cpp, doc/tests.md, manual/v5/chapters (14_tests_ci):
+	five more domains of the fast phase, next to the places where its
+	analysis changes its case or its multiple of log(2) (272,072 checks).
+	doc/accuracy.md, manual/v5/chapters (11_accuracy): the fast phase
+	takes y0 + d as the logarithm, one step of Newton's method; the balls
+	take the series to d^3 (#455).
+	* 3rd/README.md: the patches proposed to CORE-MATH are read again
+	against upstream.  Patch 5 misses the fourth fegetround() that
+	upstream's 457b0640 adds to qint_tod(), and covers 32-bit x86 with
+	SSE2 too; patch 7 also fixes the conversion of a 64-bit integer by
+	the x87 unit there; patch 6 no longer applies to powl.c either, and
+	keeps __x86_64__ alone; GCC before 16 cannot compile upstream's pow.c
+	for 32-bit ARM; mingw-w64 13 reads both units, where patches 5 and 6
+	say mingw-w64 before 13; the run of clang-cl under wine is described;
+	the index lines are computed again (#457).
+	3rd/math-core/src/binary64/pow/pow.c (i64_to_double): the comment
+	names the compilers and 32-bit x86, as patch 7 does.
+	* doc/compare/code (env.sh, run_lines_arm64.sh), CMakeLists.txt,
+	tests/Makefile.am, meson.build: the programs of GAOL v5 in the
+	benchmark, the special cases and the enclosure, the benchmark of make
+	perf included, are compiled with the flags of interval arithmetic,
+	-msse2 -msse3 and the fused multiply-add instructions again, those of
+	the published times, which gaol.pc no longer gives since #449 (those
+	of ITF1788 keep gaol.pc alone, as a project).
+	doc/compare/code/setup.sh: GAOL 4.2.3 is built with
+	-falign-functions=64 too; the texts say that the published times were
+	measured without it.  doc/compare/tang2021: the benchmark of Tang et
+	al. gets -frounding-math -fno-fast-math -ffp-contract=off (without the
+	last, its draws change), and fetch.sh replaces an older gaol.patch.
+	doc/compare/code/env.sh, doc/compare/tang2021/env.sh: a relative WORK,
+	PREFIX, FILIB_DIR or PROFIL_TGZ is made absolute; it broke setup.sh,
+	run_lines_arm64.sh and fetch.sh.  doc/compare: the label "GAOL v5"
+	rather than "GAOL V5.0.0"; the labels of pow_int and pow_real; the
+	columns of GAOL of special_cases.md run again (under the names of
+	gaol: 276 results of IEEE 1788, 5 enclosures and 7 others, rather than
+	280, 2 and 6, the 12 others from gaol::pow), with README.md, whose
+	claims on PROFIL/BIAS and on Tang et al. are corrected too, and
+	manual/v5/chapters (12_computing).  doc/three-builds.md,
+	doc/differences.md, manual/v5/chapters (02_installation) (#456).
+	* manual/Manual_GAOLv5.pdf: rebuilt, with the texts of #440, #441,
+	#443, #448, #449, #451, #452, #454 to #456, #458, #462 and #468 (the
+	changes of those of VF and VK come with their synthesis).
 
 2026-11-24  Jordan Ninin  <jordan.ninin@ensta.fr>
 
