@@ -1143,10 +1143,10 @@ namespace
   // (issue #6): f_rel(f([x]), [x - d, x + d]) has to keep x within a few
   // doubles for |x| from 1 up to 2^51, x of either sign (random(0, 50): an
   // exponent from 0 to 50, a random sign), away from the points where the
-  // inverse function magnifies the width of f([x]) (|sin x| >= 1/4 for acos_rel,
-  // |cos x| >= 1/4 for the others; below 1 that width is several doubles of x
-  // already); beyond 2^53, [x - d, x + d] is [x], and f_rel([x]) is [x] when
-  // f([x]) meets J, empty otherwise
+  // inverse function magnifies the width of f([x]) (|sin x| >= 1/4 for
+  // acos_rel, |cos x| >= 1/4 for the others; below 1 that width is several
+  // doubles of x already); beyond 2^53, [x - d, x + d] is [x], and f_rel([x])
+  // is [x] when f([x]) meets J, empty otherwise
   void periodic_relations_at_every_magnitude()
   {
     Random random;
