@@ -3061,7 +3061,9 @@ namespace
   GAOL_TESTS_RELATION_LOOP(loop_is_not_entire, !x[i].is_entire())
   GAOL_TESTS_RELATION_LOOP(loop_is_entire_choice, x[i].is_entire() ? 3 : 7)
   GAOL_TESTS_RELATION_LOOP(loop_is_not_entire_choice, !x[i].is_entire() ? 3 : 7)
+  // Clang 14 without -frounding-math made signaling comparisons with +oo (cmplesd) of the bounds in choices of doubles
   GAOL_TESTS_RELATION_LOOP(loop_is_entire_double, (x[i].is_entire() ? 1.5 : c) > 2.0)
+  GAOL_TESTS_RELATION_LOOP(loop_is_not_entire_double, (!x[i].is_entire() ? 1.5 : c) > 2.0)
   GAOL_TESTS_RELATION_LOOP(loop_is_empty, x[i].is_empty())
   GAOL_TESTS_RELATION_LOOP(loop_straddles_zero, x[i].straddles_zero())
   GAOL_TESTS_RELATION_LOOP(loop_set_contains, x[i].set_contains(y[i]))
@@ -3151,6 +3153,7 @@ namespace
     { "is_entire() ? 3 : 7", loop_is_entire_choice, loop_is_entire_choice_at },
     { "!is_entire() ? 3 : 7", loop_is_not_entire_choice, loop_is_not_entire_choice_at },
     { "is_entire() ? 1.5 : c", loop_is_entire_double, loop_is_entire_double_at },
+    { "!is_entire() ? 1.5 : c", loop_is_not_entire_double, loop_is_not_entire_double_at },
     { "is_empty()", loop_is_empty, loop_is_empty_at },
     { "straddles_zero()", loop_straddles_zero, loop_straddles_zero_at },
     { "set_contains()", loop_set_contains, loop_set_contains_at },
