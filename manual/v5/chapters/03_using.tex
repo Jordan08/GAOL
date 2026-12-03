@@ -206,7 +206,8 @@ $\pi$ and $\pi/2$ are \code{gaol\_pi\_dn}, \code{gaol\_pi\_up},
 
 The code that includes the headers of GAOL is compiled with the flags of its
 own project: \code{gaol::gaol}, \file{gaol.pc} and \code{gaol\_dep} give it the
-include directory and the library, and no flag but on 32-bit x86.\newinvfive{}
+include directory and the library, \option{-fno-fast-math} with GCC and Clang
+(below), and no other flag but on 32-bit x86.\newinvfive{}
 What rounds is in the library, which the three builds compile with the
 \dfn{flags of interval arithmetic} (\pxref{sec:three-builds}). The inline
 functions of the headers compare, negate and choose bounds, which gives the
@@ -222,9 +223,26 @@ exception on the empty set with Clang.
 
 \medskip
 \noindent
-Five things are left to the project.
+Six things are left to the project.
 
 \begin{itemize}
+\item \textbf{\option{-fno-fast-math}}, with GCC and Clang, which
+  \code{gaol::gaol}, \file{gaol.pc} and \code{gaol\_dep} give after the flags
+  of the project (GAOL~5.0 gave it with the other flags of interval
+  arithmetic, which they no longer give):\newinvfive{} it turns off the
+  fast-math options that the project may have and that the inline functions of
+  the headers do not stand, \option{-ffast-math}, \option{-Ofast} and
+  \option{-ffinite-\allowbreak math-only}, which \file{gaol/gaol\_config.h}
+  refuses where the compiler shows them, and those that no macro shows
+  (below). CMake puts it after the options of the target and
+  \code{CMAKE\_CXX\_FLAGS}; meson after \code{add\_project\_arguments()}, the
+  option \code{cpp\_args} and \code{CXXFLAGS}, but before the \code{cpp\_args}
+  of a target, which are therefore to hold none of these options; with
+  pkg-config, the project puts \cmd{pkg-config -{}-cflags gaol} after its own
+  flags. A project that does not use them, or that gives such an option after
+  them, puts \option{-fno-fast-math} after it itself for its sources that
+  include GAOL. The tests \code{project\_options\_*} check it in the three
+  builds (\pxref{sec:test-programs}).
 \item \textbf{On 32-bit x86}, \code{gaol::gaol}, \file{gaol.pc} and
   \code{gaol\_dep} still give flags: \option{-msse2 -mfpmath=sse} with GCC and
   Clang, and \option{-msse2} with clang-cl, so that doubles are computed in
@@ -260,38 +278,35 @@ Five things are left to the project.
 \item \textbf{The options that GAOL refuses}: \option{-ffast-math} and
   \option{-Ofast}, \option{-ffinite-\allowbreak math-only}, \option{/fp:fast} and the others
   of Section~\ref{sec:refused}, for which \file{gaol/gaol\_config.h} stops the
-  compilation where the compiler shows them. \code{gaol::gaol} and
-  \file{gaol.pc} gave \option{-fno-fast-math}, which turned
-  \option{-ffast-math} off when it came after it; a project that has
-  \option{-ffast-math} among its flags is now refused, and puts
-  \option{-fno-fast-math} after it for its sources that include
-  GAOL.\newinvfive{} That is enough with Clang too, where
-  \option{-ffast-math} also turns \option{-frounding-math} off. \option{-Ofast},
-  which turns \option{-ffast-math} on, is refused with it, except with GCC when
+  compilation where the compiler shows them, unless \option{-fno-fast-math}
+  comes after them: a project that has \option{-ffast-math} among its flags
+  compiles its sources that include GAOL with the \option{-fno-fast-math} of
+  \code{gaol::gaol}, \file{gaol.pc} or \code{gaol\_dep} after it. That is
+  enough with Clang too, where \option{-ffast-math} also turns
+  \option{-frounding-math} off. \option{-Ofast}, which turns
+  \option{-ffast-math} on, is refused with it, except with GCC when
   \option{-fno-fast-math} is anywhere on the command line; it is to be replaced
-  by \option{-O3}, since with Clang~18 \option{-fno-fast-math} leaves the compiler
-  free to flush the subnormal constants of the program. With GCC~12 and later,
-  \option{-fno-signed-zeros}, \option{-fno-trapping-math},
+  by \option{-O3}, since with Clang~18 \option{-fno-fast-math} leaves the
+  compiler free to flush the subnormal constants of the program. With GCC~12
+  and later, \option{-fno-signed-zeros}, \option{-fno-trapping-math},
   \option{-freciprocal-math} and \option{-funsafe-math-\allowbreak optimizations}
   are refused, and turned off, in the same way.
 \item \textbf{The options that GAOL cannot see}, which no macro of the compiler
   shows and nothing refuses (\pxref{sec:refused}). \option{-fno-honor-nans} and
-  \option{-fno-honor-infinities} alone with Clang are never to be given to the
-  sources that include GAOL without \option{-fno-fast-math} after them: they
-  break the inline functions of GAOL. With Clang~21 at \option{-O2},
-  \option{-fno-honor-nans} makes the sum of the empty set and \itv{1}{2} not
-  empty, and \option{-fno-honor-infinities} makes \code{interval(x)}, the
-  interval of one double, empty for every~$x$: \code{interval(0.0)} and
-  \code{1.0 / I} are empty, which loses all their solutions.\newinvfive{} With
-  Clang~20 and \option{-fno-honor-infinities}, programs crashed. Clang~18 and
-  later warn about the NaNs and the infinities of the headers of GAOL
-  (\option{-Wnan-infinity-disabled}); Clang~17 does not. The other options
-  that no macro shows changed none of the results of the inline functions
-  measured. The \code{gaol::gaol} and the \file{gaol.pc} of GAOL~5.0 turned
-  them all off, with \option{-fno-fast-math} after the flags of the project;
-  they now reach the inline functions of GAOL, and a project that has one of
-  them puts \option{-fno-fast-math} after it for its sources that include
-  GAOL.\newinvfive
+  \option{-fno-honor-infinities} alone with Clang break the inline functions of
+  GAOL: with Clang~21 at \option{-O2}, \option{-fno-honor-nans} makes the sum
+  of the empty set and \itv{1}{2} not empty, and
+  \option{-fno-honor-infinities} makes \code{interval(x)}, the interval of one
+  double, empty for every~$x$: \code{interval(0.0)} and \code{1.0 / I} are
+  empty, which loses all their solutions; with Clang~20 and
+  \option{-fno-honor-infinities}, programs crashed. The \option{-fno-fast-math}
+  of \code{gaol::gaol}, \file{gaol.pc} and \code{gaol\_dep} turns them off when
+  it comes after them, and every result is then right.\newinvfive{} Where it
+  does not come after them, Clang~18 and later warn about the NaNs and the
+  infinities of the headers of GAOL (\option{-Wnan-infinity-disabled});
+  Clang~17 does not. The other options that no macro shows changed none of the
+  results of the inline functions measured, and are turned off in the same
+  way.
 \item \textbf{The processor.} Where GAOL is compiled with the fused
   multiply-add instructions (\option{GAOL\_FMA}, \pxref{sec:install-decides}),
   a program that links it runs only on a processor with them, but it need not
@@ -352,9 +367,10 @@ target_link_libraries(my_target PRIVATE gaol::gaol)
 \noindent
 A GAOL installed in a \var{prefix} of its own is found by giving
 \option{-DCMAKE\_PREFIX\_PATH=\var{prefix}} to the first \cmd{cmake} of the
-project. \code{gaol::gaol} carries the include directory and the library, the
-flags of 32-bit x86 above there, and nothing else: neither the flags of interval
-arithmetic nor the link option \option{-mno-daz-ftz} of GAOL 5.0, nor, for
+project. \code{gaol::gaol} carries the include directory and the library,
+\option{-fno-fast-math} with GCC and Clang, the flags of 32-bit x86 above
+there, and nothing else: neither the other flags of interval arithmetic nor the
+link option \option{-mno-daz-ftz} of GAOL 5.0, nor, for
 Visual C++, the definition
 \code{\_\_GAOL\_PUBLIC\_\_=} of the earlier versions of GAOL v5: GAOL being a static library there, its
 declarations carry no \code{\_\_declspec(dllimport)}, and a definition left in
