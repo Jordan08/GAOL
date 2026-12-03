@@ -162,8 +162,8 @@ compilateurs : la CI de `dev` était rouge depuis la fusion de #451, avec Clang
 requests sont ouvertes : #453 et #454 (les deux autres remarques faites pendant
 VK : `TODO_DONE.md` 3.75), #455 à #457 (la tâche VI : VI.1, VI.3 et VI.2)
 et #459 à #462 (la tâche VH). VJ et VM sont revues le 2 décembre, au code
-de `c329cf86`, après la tâche VK : l'état de chaque point et les mesures sont
-dans leurs tâches, les choix au mainteneur. Chaque
+de `c329cf86`, après la tâche VK ; le 3, le mainteneur clôt VJ.2, VJ.5 et VJ.7
+sans code et décide de seulement documenter VM (`TODO_DONE.md` 3.78). Chaque
 session fait les registres de ses pull requests (*décidé le 26 novembre*,
 `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
@@ -441,8 +441,8 @@ du `ChangeLog` est à remplacer à ce moment-là.
 | VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.21 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 à VH.23 | M |
 | VI | Ce que la relecture n'a pas lu | VI.1 à VI.3 | M |
-| VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.2 à VJ.9 | à décider |
-| VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1 | à décider |
+| VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.3, VJ.4, VJ.6, VJ.8, VJ.9 | à décider |
+| VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1 | S |
 
 Les tâches VA à VI viennent de la relecture complète des 19 et 20 novembre,
 faite avant l'étiquette `v5.0.0` sur la demande du mainteneur (`TODO_DONE.md`
@@ -721,17 +721,14 @@ la pull request a laissé, et que le mainteneur n'a pas encore tranché ou donn�
 
 Chaque point est revu le 2 décembre au code de `c329cf86`, après la tâche VK,
 sur une question du mainteneur (« est-ce que la tâche VJ est encore
-d'actualité ? ») : tous restent ouverts. La session propose, à décider : clore
-VJ.2, VJ.5 et VJ.7 sans code ; une branche pour VJ.3, VJ.8 et VJ.9 ; VJ.4 et
-VJ.6 avec la synthèse de VK et de VF, où la couverture et les temps se refont.
+d'actualité ? ») : tous restaient ouverts. Le 3 décembre, le mainteneur clôt
+sans code VJ.2 (les noms `pow_standard_rel` et `pow_standard_exponent_rel`
+sont gardés), VJ.5 (le commentaire du cas 323 de `codac_cases.py` suffit) et
+VJ.7 (la marge de 2^-51 du test est gardée) : *décidé le 3 décembre*,
+`TODO_DONE.md` 3.78. Les autres points attendent un autre mot de lui (la
+session proposait une branche pour VJ.3, VJ.8 et VJ.9, et VJ.4 et VJ.6 avec la
+synthèse de VK et de VF).
 
-2. **Les noms** `pow_standard_rel` et `pow_standard_exponent_rel` (dans
-   `gaol_core`, exportés comme `pow_standard`, absents de `gaol`) sont ceux que
-   l'issue propose « par exemple », sur le modèle de `pow_standard()`. À
-   confirmer ; les changer touche `gaol_interval_core.h`, `gaol_ieee1788.h`,
-   `gaol_interval_relational.cpp`, `tests/reverse.cpp`, la documentation et le
-   manuel. Ils sont dans les en-têtes installés de 5.0.1 et de 5.0.2 : les
-   changer casse aussi le code qui les appelle.
 3. **`doc/compare/special_cases.md`** n'est pas régénéré : il est écrit par
    `doc/compare/code/run_cases.sh` avec les autres bibliothèques. Sa colonne
    « GAOL, `gaol` » est périmée pour `pow([-2, 3], [1, 2])` ([0, 9] devient
@@ -747,23 +744,11 @@ VJ.6 avec la synthèse de VK et de VF, où la couverture et les temps se refont.
    le PDF refait pour 5.0.2 par #405 (`a6f399b`). Au 2 décembre, la dernière
    couverture reste celle du 19 novembre : #447, #450 et la tâche VK ont depuis
    changé le code aussi.
-5. **Codac** : `Interval_operations:323` attend `pow([-2, 3], [1, 2])` = [0, 9]
-   (la base coupée à [0, +∞]) ; `gaol::pow` donne [-2, 9]. C'est le seul
-   désaccord de `tests/tools/ibex_codac/codac_cases.py` avec les 580 attendus de
-   Codac. Les effets sur IBEX et sur Codac ne sont pas vérifiés (`process.md`
-   §4.11). Le désaccord est déjà expliqué par un commentaire du cas 323 de
-   `codac_cases.py` : rien d'autre n'est à écrire.
 6. **Le coût** des bases avec une partie négative augmente : mesure ad hoc,
    non `performance-ab.sh` (GCC 13.3, `-O2`, le meilleur de 7 passages) :
    `pow_rel` de 327 à 1 377 ns, `pow_exponent_rel` de 94 à 982 ns pour un
    exposant qui contient deux entiers ; celui des bases positives ne change pas.
    À mesurer avec `performance-ab.sh` (pas fait au 2 décembre).
-7. **La monotonie** de `gaol::pow` est testée avec une marge de 2^-51 en
-   relatif, par prudence : `pown` (produits exacts) et la `pow` de CORE-MATH aux
-   coins ne s'arrondissent pas pareil, et rien ne prouve qu'un `[n]` est
-   toujours dans le résultat de l'exposant qui l'entoure à la dernière décimale.
-   Sur les 119 160 boîtes du test, aucune ne sort sans la marge. La marge est
-   toujours dans `tests/reverse.cpp` (lignes 569 et 732, le 2 décembre).
 8. **Le second déplacement de 2** (`k < 2`) de `extreme_integers()` n'est vu par
    aucun test : le mutant `k < 1` survit, un seul pas suffisant tant que
    l'intervalle des exposants n'est élargi que d'un double. C'est une marge de
@@ -776,12 +761,14 @@ VJ.6 avec la synthèse de VK et de VF, où la couverture et les temps se refont.
    le même `[+∞]` donne aussi [0, 0] avec [-2] et [-1.5, -0.5], et [+∞, +∞] avec
    [2] ; avec [0.5, 3], il donne bien le vide (vu en exécutant).
 
-## VM. Les options de l'utilisateur qu'aucune macro ne montre [à décider]
+## VM. Les options de l'utilisateur qu'aucune macro ne montre [S]
 
 Ajoutée le 1er décembre à la demande du mainteneur, qui répond ainsi à une
 question ouverte de #449 (VK) : `gaol::gaol`, les deux `gaol.pc` et `gaol_dep`
 doivent-ils garder `-fno-fast-math` ? #449 le leur retire, avec les autres
-options, et le documente ; elle est fusionnée le 2 décembre.
+options, et le documente ; elle est fusionnée le 2 décembre. *Décidé le 3
+décembre* (`TODO_DONE.md` 3.78) : documenter seulement ; les trois cibles ne
+redonnent pas `-fno-fast-math`.
 
 1. **Ce que `-fno-fast-math` annulait sans le dire** : `gaol/gaol_config.h`
    refuse par un `#error` `-ffast-math` et `-ffinite-math-only`, mais rien ne
@@ -824,28 +811,29 @@ options, et le documente ; elle est fusionnée le 2 décembre.
    - `#pragma float_control(precise, on, push)` autour de `#include
      <gaol/gaol>` : les mêmes 294 et 521 résultats changent.
 
-   VM ne tient donc plus qu'à ces deux options de Clang. Les choix :
-   - documenter seulement, comme #449 : la documentation devrait alors nommer
-     `-fno-honor-nans` et `-fno-honor-infinities` de Clang parmi les options
-     interdites ;
-   - rendre `-fno-fast-math` aux trois cibles, avec GCC et Clang : la protection
-     revient, avec une option de plus que l'en-tête et la bibliothèque, et
-     `-ffast-math` d'un projet y est annulée au lieu d'être refusée ; elle
-     répare tout ce qui est mesuré si elle passe après les options du projet
-     (l'ordre réel n'est vérifié ni avec CMake ni avec `pkg-config`) ; la
-     session le conseille le 2 décembre ;
-   - une cible CMake à part, facultative, qui la donne (`gaol.pc` et `gaol_dep`
-     n'ont pas d'équivalent direct) : elle ne protège que les projets qui la
-     choisissent ;
-   - écrire les tests en ligne de l'ensemble vide et des infinis sans
-     comparaison que ces options puissent changer, comme `valid_bounds()` et
-     `opaque_less()` de #448 le font pour d'autres raisons : ne suffit pas, car
-     avec `-fno-honor-nans` la somme elle-même est fausse, pas seulement le
-     test du vide.
+   VM ne tient donc plus qu'à ces deux options de Clang. Les choix étaient de
+   documenter seulement, comme #449, de rendre `-fno-fast-math` à `gaol::gaol`,
+   aux deux `gaol.pc` et à `gaol_dep` (que la session conseillait), une cible
+   CMake facultative qui la donne, ou une issue ; le mainteneur a choisi le
+   premier. Reste à écrire, en une pull request, dans `doc/using.md`,
+   `doc/three-builds.md`, les chapitres 2 et 3 du manuel et le commentaire de
+   `gaol/gaol_config.h` :
+   - `-fno-honor-nans` et `-fno-honor-infinities` de Clang parmi les options à
+     ne jamais donner au code qui inclut GAOL, ou à faire suivre de
+     `-fno-fast-math`, avec ce qu'elles font : l'ensemble vide qui n'est plus
+     vide, et une solution perdue (`1/[0, 1]` rend le vide), que les textes ne
+     disent pas ;
+   - `doc/using.md` (ligne 88) et le chapitre 3 (ligne 286) disent encore
+     « [-oo, 5] is empty » sans la précision « with the FPU intervals » que
+     #458 a mise dans les autres textes : avec les intervalles SSE2, [-∞, 5]
+     n'était pas vide le 2 décembre ;
+   - les autres options sans macro (GCC avant 12, Clang) ne changent aucun des
+     2 634 résultats mesurés, alors que les textes les mettent au même rang
+     que ces deux-là ; le conseil de donner `-fno-fast-math` après elles reste.
 
-   Un test qui a des dents : un programme compilé avec chacune de ces options,
-   par Clang et par un GCC avant 12, qui contrôle l'ensemble vide, les infinis
-   et les zéros signés.
+   Pas de test : rien ne change dans le code. Les programmes de mesure sont
+   gardés hors du dépôt, dans `.git/claude-vj-vm-2026-12-02/` de l'arbre
+   `GAOL_V8` (`probe.cpp`, `one.sh` et un `README.txt` pour les refaire).
 
 ## Annexe 1. Le constat de la relecture qui reste, en entier
 

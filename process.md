@@ -1420,9 +1420,10 @@ git ls-remote --heads origin
   plus de 270 000 (voir `TODO_DONE.md` 7.8).
 - **À faire** : les tâches VF (avec la synthèse de VF.10 à VF.14, de #450 et de
   VK), VH à VJ et VM de `TODO.md`, que le mainteneur donne une à une. VJ et VM
-  sont revues le 2 décembre, après VK (`TODO_DONE.md` 7.90) : l'état de chaque
-  point, les mesures et la proposition de la session sont dans leurs tâches,
-  les choix au mainteneur. Les
+  sont revues le 2 décembre, après VK (`TODO_DONE.md` 7.90) ; le 3, le
+  mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement
+  documenter VM (3.78) : VM.1 est une pull request de texte, les autres points
+  de VJ attendent son mot. Les
   constats
   de la relecture du
   13 novembre sont faits (PU à PZ), PH est

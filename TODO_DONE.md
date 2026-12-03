@@ -109,9 +109,10 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `-fno-honor-infinities` de Clang, les seules options mesurées qui changent
   encore des résultats des fonctions en ligne (1/[0, 1] rend le vide avec
   Clang 21 et la seconde). L'état, les mesures et les choix sont dans
-  `TODO.md` ; rien n'est décidé. Au 3 décembre, #453 à #457 et #459 à #462
-  sont ouvertes ; #458, pour la CI de `dev`, rouge avec Clang 14 depuis la
-  fusion de #451, est fusionnée à 16 h 36 UTC.
+  `TODO.md`. Le 3 décembre, le mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et
+  décide de seulement documenter VM (3.78). Au 3 décembre, #453 à #457 et
+  #459 à #462 sont ouvertes ; #458, pour la CI de `dev`, rouge avec Clang 14
+  depuis la fusion de #451, est fusionnée à 16 h 36 UTC.
 - **La tâche VL est retirée** (3.76) : le mainteneur, le 2 décembre, après la
   tâche VK : « supprime VL. On ne le fera pas. »
 - **La tâche VK est faite** (3.75) : #448 (VK.1 : les fonctions qui
@@ -10851,6 +10852,27 @@ en avait vu deux de plus en passant.
   le disent encore, avec le manuel (`02_installation.tex`, lignes 1034 et
   1173).
 
+### 3.78 Le 3 décembre : VJ.2, VJ.5 et VJ.7 clos, VM documentée seulement
+
+- **Décidé** (ses réponses aux deux questions de la session, le 3 décembre,
+  après la revue de VJ et de VM du 2 : 7.90 et `TODO.md`) :
+  - VM : « Documenter seulement » : `gaol::gaol`, les deux `gaol.pc` et
+    `gaol_dep` ne redonnent pas `-fno-fast-math`, et la documentation nomme
+    `-fno-honor-nans` et `-fno-honor-infinities` de Clang, seules ou sans
+    `-fno-fast-math` après elles, parmi les options interdites, avec leurs
+    effets mesurés. Les autres choix étaient de rendre `-fno-fast-math` aux
+    trois cibles (conseillé par la session : elle répare tout ce qui est
+    mesuré), une cible CMake facultative qui la donne, ou une issue ;
+  - VJ : « Clore seulement » : VJ.2 (les noms `pow_standard_rel` et
+    `pow_standard_exponent_rel`, dans les en-têtes installés de 5.0.1 et de
+    5.0.2, sont gardés), VJ.5 (le désaccord avec le cas 323 de Codac, déjà
+    expliqué par un commentaire de `codac_cases.py`) et VJ.7 (la marge de
+    2^-51 du test de monotonie de `gaol::pow`, gardée) sont clos sans code ;
+    VJ.3, VJ.4, VJ.6, VJ.8 et VJ.9 attendent un autre mot de lui. Les autres
+    choix étaient la proposition de la session (une branche pour VJ.3, VJ.8 et
+    VJ.9, VJ.4 et VJ.6 avec la synthèse de VK et de VF), une branche pour tout,
+    ou une issue.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -14015,6 +14037,15 @@ leurs registres n'étaient pas faits :
   que des notes : il ne lance aucun workflow.
 - `dev` est fusionnée dans #453 et #454, rouges avec Clang 14 pour la même
   cause, pour que leur CI repasse.
+
+### 7.93 Le 3 décembre (VJ.2, VJ.5 et VJ.7 clos, VM documentée : les registres)
+
+- Directement sur `dev`, après les registres de #458 (`a9a3e711`), depuis un
+  clone du scratchpad : `TODO.md` (l'en-tête, le tableau des tâches, VJ sans
+  VJ.2, VJ.5 et VJ.7, VM décidée et ce qu'il reste à y écrire), ce fichier (1,
+  3.78 et 7.93), `process.md` (§12) et l'issue #179 ; `TODO_AFTER.md` ne change
+  pas.
+- Ce commit ne change que des notes : il ne lance aucun workflow.
 
 ## 8. Le ménage fait
 
