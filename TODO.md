@@ -174,7 +174,8 @@ VI.1, VI.3 et VI.2) et #459 à #461 (la tâche VH) ; #464 (VM.1) est ouverte
 ensuite. #455 à #457 sont fusionnées à 18 h 04, 18 h 07 et 18 h 08 UTC : la
 tâche VI est faite, avec VF.20 et VJ.3 (#456 ; `TODO_DONE.md` 3.80). VF.21
 est fait par #468, fusionnée à 19 h 34 UTC (`TODO_DONE.md` 3.81). Sont
-ouvertes au soir du 3 décembre : #459 à #461, #463 et #467 (la tâche VH), #464
+ouvertes au soir du 3 décembre : #459 à #461, #463, #467 et #471 (la tâche VH ;
+#462 est fusionnée à 16 h 45 UTC), #464
 (VM.1), #465 (hors des points, sur la réponse du mainteneur : le contrôle
 d'`atan2_rel` de `tests/reverse.cpp` écrit ses points non décidés,
 `TODO_AFTER.md` 4.8) et #466 (hors des points : la borne du multiple de
@@ -473,7 +474,7 @@ du `ChangeLog` est à remplacer à ce moment-là.
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
 | VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.19, VF.22 | S |
-| VH | Les 29 constats vus et non rapportés | VH.1 à VH.23 | M |
+| VH | Les 29 constats vus et non rapportés | VH.1 à VH.21 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.4, VJ.6, VJ.8, VJ.9 | S |
 | VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1 | S |
 
@@ -713,15 +714,13 @@ Les textes de `doc/`, du README et de meson (une pull request) :
     560 (« with the sources of `configure-clean` »), et
     `doc/compare/performance.md`, ligne 54 (« `2b5e4f9` of `configure-clean` »).
 
-Le manuel et `doc/differences.md` (une pull request `manual*`) :
-
-22. **`pow(x, 2)` avant `sqr`** : 5,2 ns avec les intervalles NEON au chapitre
-    12 (ligne 1569) et dans `doc/simd.md` (ligne 309), 5,3 ns au chapitre 15
-    (ligne 1163) et dans `doc/differences.md` (ligne 1356), le chiffre de #162
-    (`TODO_DONE.md` 2.3 : 5,3 avec NEON, 5,2 avec la FPU).
-23. **« it still is for x × y, x / y, ... »** (le chapitre 15, ligne 398, et
-    `doc/differences.md`, ligne 2641) omet x + y, plus rapide que GAOL 4 sans
-    les instructions FMA aussi (0,76 fois dans le tableau qui précède).
+VH.22 et VH.23 (le manuel et `doc/differences.md`) sont faits par #462,
+fusionnée le 3 décembre à 16 h 45 UTC (`TODO_DONE.md` 2.3) ; #471 reprend deux
+commits poussés sur sa branche après la fusion. Les pull requests des autres
+points sont ouvertes : #459 (VH.1 à VH.9), #460 (VH.10 à VH.14), #463 (VH.15
+et VH.16), #461 (VH.17 à VH.21) et #467 (les renvois de `tests/tools/`), avec
+les réponses du mainteneur du 3 décembre au soir (`TODO_DONE.md` 3.85) ; la
+synthèse de VH se fera seule, après leurs fusions.
 
 ## VJ. Les restes de l'issue #400 [S]
 

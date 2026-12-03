@@ -97,6 +97,12 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 3 décembre 2026
 
+- **La tâche VH** (2.3, 3.77 et 3.85) : #462 (VH.22 et VH.23, le manuel et
+  `doc/differences.md`) est fusionnée le 3 décembre à 16 h 45 UTC
+  (`24063575`) ; #459 (les builds), #460 (la CI), #461 (les textes), #463
+  (les tests), #467 (`tests/tools/`) et #471 (la suite de #462) sont ouvertes,
+  avec les réponses du mainteneur du 3 décembre au soir (3.85) ; la synthèse de
+  VH se fera seule, après leurs fusions.
 - **VF.21 est fait** (2.3 et 3.81) : #468 ajoute à `rounding_direction` des
   boucles de choix de doubles faits sur `strictly_less()` et
   `set_strictly_contains()`, et sur leurs négations, sans changer ces deux
@@ -6354,6 +6360,20 @@ tournait au moment des registres.
   toutes les quatre avec GCC 15. Relue par un relecteur indépendant : rien de
   bloquant. Fusionnée par le mainteneur le 3 décembre à 19 h 34 UTC
   (`ae87a599`, tête `b0a549e3`) ; la CI de sa tête tournait encore.
+- #462 (VH.22 et VH.23 ; `manual-vh-texts`, vers `dev`, 3.77 et 3.85) : le
+  manuel et `doc/differences.md`. `pow(x, 2)` avant `sqr` prenait 5,2 ns avec
+  les intervalles NEON, comme la FPU, à la mesure refaite le 23 octobre
+  (`3ad42ffd`), dont les temps d'après (1,6 et 1,9) étaient déjà cités, et non
+  5,3, la mesure de #162 (le chapitre 15 et `doc/differences.md`) ; `x + y`
+  est aussi plus rapide que GAOL 4 avec le `fma()` calculé par GAOL (0,76) ;
+  et les copies dans le manuel des textes de VH.15, VH.18 et VH.19 (|x| de 1 à
+  2^51, de l'un ou l'autre signe ; le `fma` d'intervalles par `fma_once()`,
+  `std::fma` avec Visual C++ et clang-cl ; `--config Release` à la cible
+  `package`). Le PDF n'est pas refait (la synthèse de VH). Relue par un
+  relecteur indépendant avec #461. Fusionnée par le mainteneur le 3 décembre à
+  16 h 45 UTC (`24063575`, tête `d91c8ca4`), avant deux commits poussés
+  ensuite sur sa branche (les chiffres des relations périodiques au chapitre 11
+  et dans `doc/differences.md`), que #471 reprend.
 
 ### 2.4 Fermées sans fusion
 
@@ -11203,6 +11223,35 @@ même jour à 19 h 34 UTC (2.3).
     pull request fermée garde son diff). Les autres choix étaient de la garder,
     de la supprimer après #464, ou une issue.
 
+### 3.85 Le 3 décembre au soir : les réponses sur la tâche VH
+
+Le mainteneur répond aux questions ouvertes des pull requests de VH
+(« as tu des questions? », deux fois) :
+
+- **Le premier tour** : configure prend `-no-undefined` et fait la DLL
+  `libgaol-5.dll` avec MinGW-w64, avec une configuration de la CI qui la
+  construit sous MSYS2 (#459) ; configure refuse `--enable-shared` avec
+  `--disable-pic`, avec un message (#459) ; une configuration Linux avec Clang
+  et libc++, où les vérifications de `__int128` de `tests/ieee1788.cpp`
+  tournent (#463) ; les chiffres « 4, 5 and 3 found » des relations des
+  fonctions périodiques deviennent ceux que le test affiche, 2, 3 et 1 doubles
+  pour `acos_rel`, `asin_rel` et `atan_rel` (#463 et #471) ; les renvois de
+  `tests/tools/` aux points B.1 et B.2 et à `configure-clean` récrits, dans une
+  pull request à part (#467).
+- **Le second tour** : la synthèse de VH se fait seule, après les fusions de
+  ses pull requests (le `ChangeLog`, `doc/differences.md`, le PDF du manuel) ;
+  pas de configuration de plus pour les DLL de meson et de CMake, celle
+  d'autotools suffit ; `doc/differences.md`, dans l'entrée de l'issue #6, dit
+  aussi 2, 3 et 1 (#471).
+- **Trouvé par la CI** : CMake 3.14 et 3.18 appliquent
+  `CMAKE_POSITION_INDEPENDENT_CODE=OFF` à une bibliothèque partagée, CMake 4.2
+  non : `gaol` partagée a `POSITION_INDEPENDENT_CODE ON` (#459) ; la
+  configuration partagée de MSYS2 garde la bibliothèque statique, que lient les
+  tests de `make test` (`-static` de `tests/Makefile.am`), `tests.sh` liant la
+  DLL installée (#459).
+- **#462** est fusionnée à 16 h 45 UTC avant deux commits poussés ensuite sur
+  sa branche, que #471 reprend (2.3).
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -14474,6 +14523,12 @@ leurs registres n'étaient pas faits :
   VJ.6 ; VJ ; VM), ce fichier (3.84 et 7.101), `process.md` (§12) et l'issue
   #179 ; `TODO_AFTER.md` ne change pas.
 - Ce commit ne change que des notes : il ne lance aucun workflow.
+
+### 7.102 Le 3 décembre au soir (#462, les réponses sur VH : les registres)
+
+- Directement sur `dev` : `TODO.md` (VH.22 et VH.23 faits par #462, les
+  pull requests de VH ouvertes), ce fichier (1, 2.3, 3.85 et 7.102)
+  et l'issue #179 ; `TODO_AFTER.md` ne change pas.
 
 ## 8. Le ménage fait
 
