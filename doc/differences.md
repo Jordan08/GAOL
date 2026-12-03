@@ -1353,8 +1353,8 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     `pow(x, [2])`, `gaol_ieee1788::pown(x, 2)` and, on the part of x in
     [0, +oo], `gaol_ieee1788::pow(x, [2])` call `sqr(x)`, the squares of the
     bounds rounded outward, and not the exact products of the integer power,
-    which a square does not need: with them `pow(x, 2)` took 5.3 ns with the
-    NEON intervals and 5.2 with the FPU intervals, and it takes 1.6 and 1.9
+    which a square does not need: with them `pow(x, 2)` took 5.2 ns with the
+    NEON intervals and with the FPU intervals, and it takes 1.6 and 1.9
     now (Apple M2, AppleClang 21); the 6 million calls of `pow(x, 2)` of
     `examples/16_Goldstein_Price.cpp` take 50 ms rather than 77 with the NEON
     intervals. The sign of a zero bound is that of `sqr(x)` in each build:
