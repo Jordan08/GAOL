@@ -303,9 +303,11 @@ the options by these macros.
 
 \medskip
 No macro of the compiler shows the following options, which
-\file{gaol/gaol\_config.h} cannot refuse and which give wrong results all the
-same: with GCC before 12, and with Clang, which defines none of the macros
-above. The code using GAOL is not to be compiled with them, or with
+\file{gaol/gaol\_config.h} cannot refuse: with GCC before 12, and with Clang,
+which defines none of the macros above. They gave wrong results in the sources
+of GAOL, and two of them still do in the code using GAOL
+(\option{-fno-honor-nans} and \option{-fno-honor-infinities} alone, with
+Clang, below). The code using GAOL is not to be compiled with them, or with
 \option{-fno-fast-math} after them. \code{gaol::gaol} and \file{gaol.pc} gave it,
 after the flags of the project, and turned them off but for the last one; they
 reach the code using GAOL now.\newinvfive
@@ -334,28 +336,30 @@ reach the code using GAOL now.\newinvfive
   flush-to-zero mode (\pxref{sec:ftz}).\newinvfive
 \item[$\bullet$] \textbf{\option{-fno-honor-nans} alone, with Clang}, which
   does to the empty interval what \option{-ffinite-math-only} does, and
-  \option{-fno-honor-infinities} alone, which does it to the unbounded
-  intervals: \code{\_\_FINITE\_MATH\_ONLY\_\_} is 1 only with both. They are
-  the options of this list that break the inline functions of GAOL in the code
-  using it.\newinvfive{} A program linked with GAOL as a project links it
-  computes 2634 results of 43 functions and operators of \code{interval} on 12
-  intervals: at \option{-O2} and \option{-O3}, \option{-fno-honor-nans}
-  changes 294 of them with Clang~21 and 23 with Clang~17 and~18, and
-  \option{-fno-honor-infinities} 519 with Clang~21 and 5 with Clang~18 with
-  the SSE2 intervals, 784 and 311 with the FPU intervals; at \option{-O0},
-  none. With
-  \option{-fno-honor-nans}, \code{interval::emptyset().is\_empty()} is false
-  and the sum of the empty set and \itv{1}{2} is \itv{1}{2} (Clang~21). With
-  \option{-fno-honor-infinities}, $\itv{-\infty}{5} + \itv{0}{0}$ and
-  $1/\itv{0}{1}$ are empty, which loses all their solutions (Clang~21, both
-  kinds of intervals); with the FPU intervals,
-  \code{interval::universe().is\_entire()} is false too, and
-  \itv{-\infty}{5} is empty. Clang~18 and later warn about the NaNs and the
+  \option{-fno-honor-infinities} alone, which does it to the infinite bounds:
+  \code{\_\_FINITE\_MATH\_ONLY\_\_} is 1 only with both. They are the options
+  of this list that break the inline functions of GAOL in the code using
+  it.\newinvfive{} A program that links GAOL as a project does computes 2634
+  results of 43 functions and operators of \code{interval} on 12 intervals. At
+  \option{-O2} and \option{-O3}, \option{-fno-honor-nans} changes 294 of them
+  with Clang~21, and 23 with Clang~17 and~18, with both kinds of intervals;
+  \option{-fno-honor-infinities} changes 519 with Clang~21, 5 with Clang~18
+  and 4 with Clang~17 with the SSE2 intervals, and 784, 311 and 4 with the FPU
+  intervals. At \option{-O0}, none changes. With Clang~20 and
+  \option{-fno-honor-infinities}, programs crashed. With
+  \option{-fno-honor-nans}, \code{interval::emptyset().is\_empty()} is false,
+  and the sum of the empty set and \itv{1}{2} is not empty (Clang~21). With
+  \option{-fno-honor-infinities}, Clang~21 folds the comparisons with the
+  infinities by which \code{interval(x)}, the constructor of one double, tells
+  a finite~$x$: it gives the empty set, for $x = 0$ or~1 too, and \code{1.0 /
+  I} is empty for every interval~$I$, which loses all its solutions, with both
+  kinds of intervals; with the FPU intervals, \code{interval::universe()} is
+  empty too (Clang~18 and~21). Clang~18 and later warn about the NaNs and the
   infinities of the headers of GAOL (\option{-Wnan-infinity-disabled}, on by
-  default); Clang~17 does not. \option{-fno-fast-math} after them gives every
-  result back; \code{\#pragma float\_control(precise, on, push)} around the
-  \code{\#include} of GAOL does not. The other options of this list changed
-  none of these results.
+  default); Clang~17 does not. \option{-fno-fast-math} after these options
+  gives every result back; \code{\#pragma float\_control(precise, on, push)}
+  around the \code{\#include} of GAOL does not. The other options of this list
+  changed none of these results.
 \item[$\bullet$] \textbf{\option{-ffast-math} or \option{-Ofast} followed by
   \option{-fno-fast-math}, with Clang, for the sources of GAOL.} The macros show
   nothing, but \option{-frounding-math} stays off, and the compiler takes the

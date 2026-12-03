@@ -80,15 +80,17 @@ What is left to the project:
 - **The options GAOL cannot see**, which no macro of the compiler shows and
   nothing refuses. `-fno-honor-nans` and `-fno-honor-infinities` alone with
   Clang are never to be given to the sources that include GAOL without
-  `-fno-fast-math` after them: they break the inline functions of GAOL. With
-  Clang 21 at `-O2`, `-fno-honor-nans` makes `interval::emptyset().is_empty()`
-  false and the sum of the empty set and [1, 2] equal to [1, 2], and
-  `-fno-honor-infinities` makes `[-oo, 5] + [0]` and `1 / [0, 1]` empty, which
-  loses all their solutions (GAOL v5). Clang 18 and later warn about them in
-  the headers of GAOL (`-Wnan-infinity-disabled`); Clang 17 does not. The
-  others, `-fno-signed-zeros`, `-fno-trapping-math` and
-  `-funsafe-math-optimizations` with Clang and with GCC before 12, changed
-  none of the results of the inline functions measured in
+  `-fno-fast-math` after them: they break the inline functions of GAOL (GAOL
+  v5). With Clang 21 at `-O2`, `-fno-honor-nans` makes the sum of the empty
+  set and [1, 2] not empty, and `-fno-honor-infinities` makes `interval(x)`,
+  the interval of one double, empty for every x: `interval(0.0)`,
+  `[1, 2] + interval(0.0)` and `1.0 / [0, 1]` are empty, which loses all their
+  solutions; with Clang 20 and `-fno-honor-infinities`, programs crashed.
+  Clang 18 and later warn about the NaNs and the infinities of GAOL's headers
+  (`-Wnan-infinity-disabled`); Clang 17 does not. The other options that no
+  macro shows (`-fno-signed-zeros`, `-fno-trapping-math`,
+  `-funsafe-math-optimizations` and those it turns on, with Clang and with GCC
+  before 12) changed none of the results of the inline functions measured in
   [Compilers and options refused](three-builds.md#compilers-and-options-refused),
   which gives their effects on the sources of GAOL. `gaol::gaol` and `gaol.pc`
   turned them all off, with `-fno-fast-math` after the flags of the project;
