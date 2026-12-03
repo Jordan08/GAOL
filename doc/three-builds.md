@@ -527,12 +527,13 @@ The CMake tests `refused_no_signed_zeros`, `refused_no_trapping_math`,
 options by these macros, which the configuration and the script look for.
 
 No macro of the compiler shows the following, which `gaol/gaol_config.h`
-cannot refuse. They gave wrong results in the sources of GAOL, and two of them
-still do in the code using GAOL (`-fno-honor-nans` and `-fno-honor-infinities`
-alone, with Clang, below): the code using GAOL is not to be compiled with
-them, or with `-fno-fast-math` after them. `gaol::gaol` and `gaol.pc` gave it,
-after the flags of the project, and turned them off but for the last one; they
-reach the code using GAOL now (GAOL v5).
+cannot refuse by their macros. They gave wrong results in the sources of GAOL,
+and two of them still do in the code using GAOL (`-fno-honor-nans` and
+`-fno-honor-infinities` alone, with Clang, below), which GAOL refuses another
+way where Clang warns about them, from Clang 18 on: the code using GAOL is not
+to be compiled with them, or with `-fno-fast-math` after them. `gaol::gaol`
+and `gaol.pc` gave it, after the flags of the project, and turned them off but
+for the last one; they reach the code using GAOL now (GAOL v5).
 
 - These options with GCC before 12.
 - With Clang, which defines none of the macros above: `-fno-signed-zeros`,
@@ -570,11 +571,36 @@ reach the code using GAOL now (GAOL v5).
     21). With Clang 17, and with Clang 18 and the SSE2 intervals, only
     `strictly_less()` of unbounded intervals changes.
 
-  Clang 18 and later warn about the NaNs and the infinities of the headers of
-  GAOL (`-Wnan-infinity-disabled`, on by default); Clang 17 does not.
   `-fno-fast-math` after these options, or `-fhonor-nans` and
   `-fhonor-infinities`, gives every result back; `#pragma
   float_control(precise, on, push)` around `#include <gaol/gaol>` does not.
+  Clang 18 and later warn about a NaN or an infinity written under these
+  options (`-Wnan-infinity-disabled`, on by default; an Apple Clang where it
+  has the warning, which `__has_warning` tells), and GAOL refuses them so
+  (GAOL v5). `gaol/gaol_honor_check.h`, which `gaol/gaol_config.h` includes,
+  writes a NaN and an infinity in two `static_assert`, between a
+  `#pragma clang diagnostic push` and a `pop` that make the warning an error
+  for them alone. Clang drops the warnings of a system header, and the headers
+  of GAOL are system ones where they are found through `-isystem`, as CMake
+  gives the include directories of `gaol::gaol` from `find_package(gaol)`, or
+  in `/usr` and `/usr/local`: a GNU line marker, `# <line>
+  "gaol/gaol_honor_check.h"`, makes the lines of that check those of a user
+  header, and the other headers of GAOL stay what they are. The compilation
+  stops on the line of the option given, which Clang shows under the error
+  and which says "GAOL cannot be compiled with -fno-honor-nans (remove it, or
+  put -fno-fast-math after it)" (or `-fno-honor-infinities`; a terminal may
+  cut the line to its width). `-fno-fast-math` after the option turns it off,
+  and the error with it; `-w` silences it, as it does every warning. Clang 17,
+  which has no such warning, is not stopped. Where the compiler has the
+  warning, the CMake tests `refused_no_honor_nans` and
+  `refused_no_honor_infinities` compile `tests/refused_options.cpp` with each
+  option, and `refused_no_honor_nans_system` and
+  `refused_no_honor_infinities_system` with the headers found through
+  `-isystem`, and check that the compilation fails with an error followed by
+  that message (the message is in the source line Clang shows under a plain
+  warning too); `refused_no_honor_nans_turned_off` checks that it compiles
+  with `-fno-honor-nans -fno-fast-math`. `tests/refused_options.sh` does the
+  same in the autotools and meson builds.
   The other options of this list changed none of these results (GCC 11 and
   Clang 17 to 21, at `-O2` and `-O3`).
 - `-ffast-math` or `-Ofast` followed by `-fno-fast-math`, after the flags of

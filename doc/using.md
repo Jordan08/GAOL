@@ -77,18 +77,21 @@ What is left to the project:
   of the program. With GCC 12 and later, `-fno-signed-zeros`, `-fno-trapping-math`,
   `-freciprocal-math` and `-funsafe-math-optimizations` are refused, and turned
   off, in the same way.
-- **The options GAOL cannot see**, which no macro of the compiler shows and
-  nothing refuses. `-fno-honor-nans` and `-fno-honor-infinities` alone with
-  Clang are never to be given to the sources that include GAOL without
-  `-fno-fast-math` after them: they break the inline functions of GAOL (GAOL
-  v5). With Clang 21 at `-O2`, `-fno-honor-nans` makes the sum of the empty
-  set and [1, 2] not empty, and `-fno-honor-infinities` makes `interval(x)`,
-  the interval of one double, empty for every x: `interval(0.0)`,
-  `[1, 2] + interval(0.0)` and `1.0 / [0, 1]` are empty, which loses all their
-  solutions; with Clang 20 and `-fno-honor-infinities`, programs crashed.
-  Clang 18 and later warn about the NaNs and the infinities of GAOL's headers
-  (`-Wnan-infinity-disabled`); Clang 17 does not. The other options that no
-  macro shows (`-fno-signed-zeros`, `-fno-trapping-math`,
+- **The options GAOL cannot see**, which no macro of the compiler shows. Two
+  of them break the inline functions of GAOL: `-fno-honor-nans` and
+  `-fno-honor-infinities` alone with Clang. With Clang 21 at `-O2`,
+  `-fno-honor-nans` makes the sum of the empty set and [1, 2] not empty, and
+  `-fno-honor-infinities` makes `interval(x)`, the interval of one double,
+  empty for every x: `interval(0.0)`, `[1, 2] + interval(0.0)` and
+  `1.0 / [0, 1]` are empty, which loses all their solutions; with Clang 20
+  and `-fno-honor-infinities`, programs crashed. GAOL refuses them where Clang
+  warns about them, from Clang 18 on (GAOL v5): `gaol/gaol_honor_check.h`
+  makes the warning `-Wnan-infinity-disabled` an error for a NaN and an
+  infinity of its own, with the headers of GAOL found through `-I` or
+  `-isystem` alike. Clang 17, which has no such warning, compiles the code all
+  the same, and `-w` silences the refusal: they are never to be given to the
+  sources that include GAOL without `-fno-fast-math` after them. The other
+  options that no macro shows (`-fno-signed-zeros`, `-fno-trapping-math`,
   `-funsafe-math-optimizations` and those it turns on, with Clang and with GCC
   before 12) changed none of the results of the inline functions measured in
   [Compilers and options refused](three-builds.md#compilers-and-options-refused),

@@ -1873,6 +1873,16 @@ which `numbers` checks there too.
   configuration and the script look for: GCC from 12 on, not GCC 9.4 nor 11.4,
   nor Clang (GAOL v5; see
   [Compilers and options refused](three-builds.md#compilers-and-options-refused)).
+  **`refused_no_honor_nans`** and **`refused_no_honor_infinities`**, their
+  forms **`refused_no_honor_nans_system`** and
+  **`refused_no_honor_infinities_system`**, which find the headers through
+  `-isystem`, and the same compilations in `tests/refused_options.sh`, check
+  that `-fno-honor-nans` and `-fno-honor-infinities` are refused where Clang
+  has the warning `-Wnan-infinity-disabled` (Clang 18 and later), which
+  `gaol/gaol_honor_check.h` makes an error for a NaN and an infinity of its
+  own: the compilation has to fail with an error followed by the message,
+  which a plain warning would show too. **`refused_no_honor_nans_turned_off`**
+  checks that `-fno-honor-nans -fno-fast-math` compiles (GAOL v5).
   With `-ffinite-math-only` the compiler
   takes NaN and infinities never to occur, in the inline functions of the
   headers too, and the empty interval, whose bounds are NaN, is no longer told
