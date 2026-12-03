@@ -94,6 +94,12 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 3 décembre 2026
 
+- **Décidé le 3 décembre** (3.75), sur deux questions de la session : la
+  synthèse de VK et de VF portera la version 5.1.0, le soname `libgaol.so.5`
+  gardé malgré la rupture d'ABI (un programme de 5.0.x qui calcule une
+  puissance entière meurt au chargement sur un symbole indéfini, ce que #454
+  documente) ; VF.21 se fera par des boucles de test seulement, sans changer
+  `strictly_less()` ni `set_strictly_contains()`.
 - **#453 et #454 sont fusionnées** (hors des points ; 2.3 et 3.75), les deux
   dernières remarques faites pendant la tâche VK : plus d'avertissement
   d'automake sur les `CXXFLAGS` des tests et des exemples (#453), et
@@ -10813,7 +10819,16 @@ neuf sur toute la branche, à la demande du mainteneur, le 1er décembre, et
     entière est à recompiler, et la version, donc le soname, se décide à la
     synthèse ; #451 et #452 ouvertes avant la fusion de #449 ; l'échec
     intermittent de `reverse` sous Rosetta dans la CI de #449 : « Relancer
-    seulement » (aucun diagnostic poussé ; `TODO_AFTER.md` 4.8).
+    seulement » (aucun diagnostic poussé ; `TODO_AFTER.md` 4.8) ;
+  - le 3 décembre : la version de la synthèse de VK et de VF est 5.1.0, le
+    soname `libgaol.so.5` gardé malgré la rupture d'ABI (la session conseillait
+    6.0.0 et `libgaol.so.6`, les trois builds tirant le soname du numéro
+    majeur) : un programme de 5.0.x qui calcule une puissance entière meurt au
+    chargement sur `gaol_core::gaol_pown()` ou `gaol_uipow()` indéfinie, ce
+    que dit le paragraphe de #454 ; VF.21, la question ouverte de #458 : des
+    boucles de choix de doubles faits sur `strictly_less()` et
+    `set_strictly_contains()` dans `rounding_direction`, sans changer ces deux
+    fonctions ; l'image Docker `gaol-vk-a64` de la session supprimée.
 - **Fait** : #448 et #449, fusionnées le 2 décembre à 21 h 17 et 21 h 42 UTC,
   puis #452 et #451, deux des quatre remarques, à 21 h 46 et 21 h 47 UTC (2.3).
   Entre les deux, le mainteneur a fusionné `dev` dans #451 par GitHub
@@ -10837,16 +10852,18 @@ neuf sur toute la branche, à la demande du mainteneur, le 1er décembre, et
   verrait ; le commentaire de `gaol_fma()` le dit).
 - **À décider** : `/arch:AVX2` donné à clang-cl pour arm64 (`TODO.md` VF.19, la
   question ouverte de #448) ; les mesures de `doc/compare`, dont les scripts
-  prennent les options de GAOL dans `gaol.pc`, qui n'en a plus (VF.20, celle de
-  #449) ; les bornes comparées à ±∞ par `==` dans `strictly_less()` et
-  `set_strictly_contains()` (VF.21, celle de #458). Les autres questions
+  prennent les options de GAOL dans `gaol.pc`, qui n'en a plus (VF.20, celle
+  de #449). Les autres questions
   ouvertes sont traitées : `is_entire()` (#451),
   `rounding_direction` à `-O0` sur i386 (#452), toutes deux fusionnées, le
   téléchargement de ninja
-  (VF.17), `-fno-fast-math` (la tâche VM), la version (à la synthèse, où le
-  soname que nomme le paragraphe de #454, `libgaol.so.5`, est à revoir : sa
-  question ouverte) ; les symboles en double sous Windows et les
-  avertissements d'automake : #454 et #453, fusionnées le 3 décembre ; l'échec
+  (VF.17), `-fno-fast-math` (la tâche VM), la version (5.1.0, le soname
+  gardé : *décidé le 3 décembre*, ce qui laisse juste le paragraphe de #454 et
+  répond à sa question ouverte), les bornes comparées à ±∞ par `==` dans
+  `strictly_less()` et `set_strictly_contains()` (VF.21, celle de #458 : des
+  boucles de test seulement, *décidé le 3 décembre*) ; les symboles en double
+  sous Windows et les avertissements d'automake : #454 et #453, fusionnées le 3
+  décembre ; l'échec
   intermittent de `reverse` sous Rosetta, cause non trouvée (`TODO_AFTER.md`
   4.8).
 - **La synthèse** : avec toute la tâche VF (3.72) ; elle prend les puces de la
@@ -14156,6 +14173,14 @@ leurs registres n'étaient pas faits :
   `TODO_AFTER.md` ne change pas.
 - Ce commit ne change que des notes : il ne lance aucun workflow.
 
+### 7.96 Le 3 décembre (la version, VF.21 : les décisions)
+
+- Directement sur `dev`, après les registres de VM.2 (`957e1d50`), depuis un
+  clone du scratchpad : `TODO.md` (VF.21 décidé ; la version qui portera VK),
+  ce fichier (1, 3.75, 7.96 et 8.1) et l'issue #179 ; `TODO_AFTER.md` et
+  `process.md` ne changent pas.
+- Ce commit ne change que des notes : il ne lance aucun workflow.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -14543,7 +14568,8 @@ leurs registres n'étaient pas faits :
   étant dans `dev`.
 - [x] Celles de #453 (`automake-cxxflags-warnings`) et de #454
   (`doc-objects-of-5.0`), sur GitHub (supprimées à la fusion le 3 décembre) et
-  dans GAOL_V8, leurs pointes étant dans `dev`.
+  dans GAOL_V8, leurs pointes étant dans `dev`. L'image Docker des essais de
+  la tâche VK (`gaol-vk-a64`, arm64) est supprimée le 3 décembre (*décidé*).
 
 ### 8.2 Les branches inachevées
 

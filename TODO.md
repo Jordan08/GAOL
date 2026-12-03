@@ -434,8 +434,9 @@ les puces des descriptions de #448 et de #449), où la version qui portera VK se
 décide aussi : #448 retire de la bibliothèque `gaol_core::gaol_pown()` et
 `gaol_uipow()`, comme #447, et un programme de 5.0.x qui calcule une puissance
 entière est à recompiler ; le soname se décide là (*décidé le 2 décembre*,
-3.75). Celle de #450, hors des points, est à faire de même (3.74) : les
-puces de sa description pour le `ChangeLog` et, si
+3.75) : la version 5.1.0, le soname `libgaol.so.5` gardé malgré cette rupture
+(*décidé le 3 décembre*, 3.75). Celle de #450, hors des points, est à faire de
+même (3.74) : les puces de sa description pour le `ChangeLog` et, si
 `doc/differences.md` décrit ce `pow`, pour ce fichier. La version qui portera
 VA.2, un changement du texte écrit (5.0.x ou 5.1.0), se décide à la version
 (*décidé le 26 novembre*, 3.65), et l'intitulé « After GAOL 5.0.2 » de l'entrée
@@ -580,16 +581,18 @@ numéros des autres ne changent pas.
     garde les siennes (`setup.sh`). Mesurer ainsi, ou donner les options dans
     les scripts pour comparer à l'identique.
 21. **`strictly_less()` et `set_strictly_contains()` comparent encore des
-    bornes à ±∞ par `==`** (à décider ; question ouverte de #458) :
+    bornes à ±∞ par `==`** (question ouverte de #458 ; *décidé le 3
+    décembre* : des boucles de test seulement) :
     `gaol/core/gaol_interval_core.h` (vers les lignes 960 et 1247), du code en
     ligne que les programmes compilent sans `-frounding-math` depuis #449,
     comme `is_entire()` avant #458, dont Clang 14 faisait des comparaisons
     signalantes. Une sonde du 3 décembre, non gardée (un choix de doubles fait
     sur chacune des 59 relations de `rounding_direction`), n'a vu « invalid »
-    levé que par `is_entire()`, avec Clang 14, 17 et 21 et GCC 15. Leur donner
-    aussi les bits des bornes, par précaution, ou ajouter à
-    `rounding_direction` leurs boucles de choix de doubles (qui n'échoueraient
-    aujourd'hui avec aucun compilateur), ou laisser.
+    levé que par `is_entire()`, avec Clang 14, 17 et 21 et GCC 15. Le
+    mainteneur choisit le 3 décembre d'ajouter seulement à `rounding_direction`
+    des boucles de choix de doubles faits sur ces deux fonctions, sans les
+    changer : une garde contre un compilateur qui en ferait des comparaisons
+    signalantes, qui n'échoue aujourd'hui avec aucun.
 
 ## VH. Les 29 constats vus et non rapportés [M]
 
