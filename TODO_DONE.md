@@ -147,7 +147,9 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   décide de seulement documenter VM (3.78) : c'est #464, ouverte. Après sa
   relecture, il décide de refuser aussi les deux options avec Clang 18 et
   plus, dans une pull request à part (VM.2 : 3.79), par un en-tête à part
-  (3.82) : c'est #469, ouverte. Au 3 décembre à 19 h 34 UTC,
+  (3.82) : c'est #469. Le soir, il change de décision (3.83) : `gaol::gaol`,
+  les deux `gaol.pc` et `gaol_dep` redonnent `-fno-fast-math` ; #464 est
+  refaite pour cela, #469 fermée sans fusion. Au 3 décembre à 19 h 34 UTC,
   #459 à #461 et #463 à #467 sont ouvertes ; #458, pour la CI de `dev`, rouge
   avec Clang 14 depuis la fusion de #451, est fusionnée à 16 h 36 UTC, puis
   #453 et #454.
@@ -11157,6 +11159,27 @@ même jour à 19 h 34 UTC (2.3).
   choix étaient de garder le pragma dans `gaol_config.h` en disant ses limites,
   d'abandonner VM.2, ou une issue. Fait par #469.
 
+### 3.83 Le 3 décembre au soir : `-fno-fast-math` rendu, VM.2 abandonné
+
+- **Décidé** (le mainteneur, après l'ouverture de #469) : « changement de
+  décision, refait les PR pour que finalement l'option -fno-fast-math soit
+  bien transmise [à ceux] qui en ont besoin pour utiliser GAOL sans générer
+  des erreurs ». Puis, à la question de la session sur les deux pull requests
+  ouvertes : « #464 refaite, #469 fermée ». Les autres choix étaient de garder
+  le refus de #469 à côté de `-fno-fast-math`, de tout réunir dans #464, ou une
+  issue.
+- **Ce qui en suit** : `gaol::gaol`, les deux `gaol.pc` et `gaol_dep`
+  redonnent `-fno-fast-math`, avec GCC et Clang, après les options du projet ;
+  cela remplace 3.78 (documenter seulement), 3.79 et 3.82 (le refus par
+  `gaol/gaol_honor_check.h`). #469 est fermée sans fusion, le 3 décembre, avec
+  un commentaire ; sa branche, `todo-vm2-refuse-clang-honor-options`, est
+  gardée sur GitHub. Ce qu'elle avait établi reste vrai et n'est pas fait :
+  Clang 18 et plus avertissent (`-Wnan-infinity-disabled`) dans les en-têtes
+  de GAOL sous ces options, un pragma peut en faire une erreur, mais Clang
+  abandonne cet avertissement dans un en-tête système (`-isystem`, et donc
+  `find_package(gaol)`, `/usr`, `/usr/local`) sauf si un marqueur de ligne GNU
+  en fait un en-tête utilisateur ; `-w` le fait taire, et Clang 17 ne l'a pas.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -14410,6 +14433,14 @@ leurs registres n'étaient pas faits :
   clone du scratchpad : `TODO.md` (l'en-tête : #469 ouverte et l'en-tête à
   part ; VM.2 fait par #469, ce que sa relecture a trouvé, la décision), ce
   fichier (1, 3.82 et 7.99), `process.md` (§12) et l'issue #179 ;
+  `TODO_AFTER.md` ne change pas.
+- Ce commit ne change que des notes : il ne lance aucun workflow.
+
+### 7.100 Le 3 décembre au soir (`-fno-fast-math` rendu, #469 fermée : les registres)
+
+- Directement sur `dev`, depuis un clone du scratchpad : `TODO.md` (l'en-tête,
+  le tableau des tâches, VM : la décision, VM.1 refaite par #464, VM.2 retiré),
+  ce fichier (1, 3.83 et 7.100), `process.md` (§12) et l'issue #179 ;
   `TODO_AFTER.md` ne change pas.
 - Ce commit ne change que des notes : il ne lance aucun workflow.
 

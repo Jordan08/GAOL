@@ -178,12 +178,15 @@ ouvertes au soir du 3 décembre : #459 à #461, #463 et #467 (la tâche VH), #46
 (VM.1), #465 (hors des points, sur la réponse du mainteneur : le contrôle
 d'`atan2_rel` de `tests/reverse.cpp` écrit ses points non décidés,
 `TODO_AFTER.md` 4.8) et #466 (hors des points : la borne du multiple de
-log(2) des boules de `compoundm1`, mesurée, une question de #455), puis #469
-(VM.2). VJ et VM sont revues le 2 décembre, au code de `c329cf86`, après la
-tâche VK ; le 3, le mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et décide de
-seulement documenter VM (`TODO_DONE.md` 3.78), puis, après la relecture de
-#464, de refuser aussi les deux options de Clang en cause (VM.2 : 3.79), par
-un en-tête à part (3.82). Chaque
+log(2) des boules de `compoundm1`, mesurée, une question de #455) ; #469
+(VM.2), ouverte ensuite, est fermée sans fusion le soir. VJ et VM sont revues
+le 2 décembre, au code de `c329cf86`, après la tâche VK ; le 3, le mainteneur
+clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement documenter VM
+(`TODO_DONE.md` 3.78), puis, après la relecture de #464, de refuser aussi les
+deux options de Clang en cause (VM.2 : 3.79), par un en-tête à part (3.82) ;
+le soir, il change de décision : `gaol::gaol`, les deux `gaol.pc` et
+`gaol_dep` redonnent `-fno-fast-math`, #464 est refaite pour cela et VM.2 est
+abandonné (3.83). Chaque
 session fait les registres de ses pull requests (*décidé le 26 novembre*,
 `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
@@ -468,7 +471,7 @@ du `ChangeLog` est à remplacer à ce moment-là.
 | VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.19, VF.22 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 à VH.23 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.4, VJ.6, VJ.8, VJ.9 | à décider |
-| VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1, VM.2 | S |
+| VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1 | S |
 
 Les tâches VA à VI viennent de la relecture complète des 19 et 20 novembre,
 faite avant l'étiquette `v5.0.0` sur la demande du mainteneur (`TODO_DONE.md`
@@ -765,8 +768,12 @@ Ajoutée le 1er décembre à la demande du mainteneur, qui répond ainsi à une
 question ouverte de #449 (VK) : `gaol::gaol`, les deux `gaol.pc` et `gaol_dep`
 doivent-ils garder `-fno-fast-math` ? #449 le leur retire, avec les autres
 options, et le documente ; elle est fusionnée le 2 décembre. *Décidé le 3
-décembre* (`TODO_DONE.md` 3.78) : documenter seulement ; les trois cibles ne
-redonnent pas `-fno-fast-math`.
+décembre* (`TODO_DONE.md` 3.78) : documenter seulement ; puis, le soir,
+*décidé le 3 décembre* (3.83), au contraire : `gaol::gaol`, les deux
+`gaol.pc` et `gaol_dep` redonnent `-fno-fast-math`, avec GCC et Clang, après
+les options du projet, pour que le code qui utilise GAOL n'ait ni erreur ni
+résultat faux ; #464 est refaite pour cela, et VM.2, le refus des deux options
+de Clang par un en-tête à part (#469), est abandonné.
 
 1. **Ce que `-fno-fast-math` annulait sans le dire** : `gaol/gaol_config.h`
    refuse par un `#error` `-ffast-math` et `-ffinite-math-only`, mais rien ne
@@ -813,9 +820,9 @@ redonnent pas `-fno-fast-math`.
    documenter seulement, comme #449, de rendre `-fno-fast-math` à `gaol::gaol`,
    aux deux `gaol.pc` et à `gaol_dep` (que la session conseillait), une cible
    CMake facultative qui la donne, ou une issue ; le mainteneur a choisi le
-   premier. Reste à écrire, en une pull request, dans `doc/using.md`,
-   `doc/three-builds.md`, les chapitres 2 et 3 du manuel et le commentaire de
-   `gaol/gaol_config.h` :
+   premier (3.78), puis le deuxième (3.83). La première forme de #464 devait
+   écrire, dans `doc/using.md`, `doc/three-builds.md`, les chapitres 2 et 3 du
+   manuel et le commentaire de `gaol/gaol_config.h` (gardé par la seconde) :
    - `-fno-honor-nans` et `-fno-honor-infinities` de Clang parmi les options à
      ne jamais donner au code qui inclut GAOL, ou à faire suivre de
      `-fno-fast-math`, avec ce qu'elles font : l'ensemble vide qui n'est plus
@@ -829,34 +836,28 @@ redonnent pas `-fno-fast-math`.
      2 634 résultats mesurés, alors que les textes les mettent au même rang
      que ces deux-là ; le conseil de donner `-fno-fast-math` après elles reste.
 
-   Pas de test : rien ne change dans le code. Les programmes de mesure sont
-   gardés hors du dépôt, dans `.git/claude-vj-vm-2026-12-02/` de l'arbre
-   `GAOL_V8` (`probe.cpp`, `one.sh` et un `README.txt` pour les refaire).
-   Fait par #464 (ouverte le 3 décembre). Sa relecture indépendante a trouvé
-   pire que ce qui précède : avec Clang 21 et `-fno-honor-infinities`,
+   Les programmes de mesure sont gardés hors du dépôt, dans
+   `.git/claude-vj-vm-2026-12-02/` de l'arbre `GAOL_V8` (`probe.cpp`, `one.sh`
+   et un `README.txt` pour les refaire). La relecture indépendante de #464 a
+   trouvé pire que ce qui précède : avec Clang 21 et `-fno-honor-infinities`,
    `interval(x)`, le constructeur d'un double, rend le vide pour tout x (son
    test d'un x infini est replié), et donc `1.0 / I` pour tout I ; avec Clang
    20, les programmes plantent (un « double free », une faute de segmentation).
-2. **Refuser `-fno-honor-nans` et `-fno-honor-infinities` avec Clang 18 et
-   plus** (*décidé le 3 décembre*, `TODO_DONE.md` 3.79 : en une pull request à
-   part, après #464, qui reste telle quelle). Aucune macro ne les montre, mais
-   Clang 18, 20 et 21 avertissent dans les en-têtes de GAOL
-   (`-Wnan-infinity-disabled`, actif sans option) : un `#pragma clang
-   diagnostic error "-Wnan-infinity-disabled"` en fait une erreur (essayé
-   autour de `#include <gaol/gaol>` : 2 et 20 erreurs, aucune sans elles ni
-   avec `-fno-fast-math` après). Dans `gaol/gaol_config.h`, sous
-   `__has_warning`, entre `push` et `pop`, pour ne pas toucher au code du
-   projet ; des tests `refused_*` dans les trois builds, comme ceux des autres
-   options refusées ; les textes de #464 à mettre à jour. Clang 17 n'a pas cet
-   avertissement : il reste sans protection, et documenté. Fait par #469
-   (ouverte le 3 décembre, après #464, dont elle part). Sa relecture
-   indépendante a trouvé que Clang abandonne l'avertissement dans un en-tête
-   système, même changé en erreur : le refus ne servait à rien avec
-   `find_package(gaol)` (`-isystem`) ni avec un GAOL installé dans `/usr` ou
-   `/usr/local`. *Décidé le 3 décembre* (`TODO_DONE.md` 3.82) : un en-tête à
-   part, `gaol/gaol_honor_check.h`, installé, que `gaol_config.h` inclut, dont
-   un marqueur de ligne GNU fait un en-tête utilisateur ; des tests sous
-   `-isystem` aussi.
+
+   Fait par #464, refaite le 3 décembre au soir (3.83) : `-fno-fast-math` dans
+   `GAOL_USER_FLAGS` (CMake : `gaol::gaol` et son `gaol.pc`),
+   `GAOL_PC_CFLAGS` (configure) et `pc_cflags` (meson : `gaol_dep` et
+   `gaol.pc`), là où le compilateur le prend ; `tests/project_options.cpp`,
+   compilé dans les trois builds avec `-ffast-math`, `-ffinite-math-only`,
+   `-fno-honor-nans` ou `-fno-honor-infinities` avant les drapeaux de GAOL (il
+   ne compile pas ou calcule faux sans `-fno-fast-math` : vu dans les trois) ;
+   les contrôles de `tests/find_package`, `tests/fetch_content`,
+   `tests/meson_subproject` et `.github/scripts/tests.sh`, qui exigeaient
+   qu'aucun drapeau ne soit donné ; les textes. CMake met `-fno-fast-math`
+   après les options de la cible et `CMAKE_CXX_FLAGS` ; meson après
+   `add_project_arguments()`, l'option `cpp_args` et `CXXFLAGS`, mais avant
+   les `cpp_args` d'une cible (vérifié : une option donnée là n'est pas
+   annulée, les textes le disent).
 
 ## Annexe 1. Le constat de la relecture qui reste, en entier
 
