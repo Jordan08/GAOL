@@ -104,10 +104,10 @@ for options in "-O2" ${native:+"-O3 $native"}; do
 done
 # The same test built with the flags and libraries of gaol.pc alone, and
 # -Wno-psabi, where pkg-config exists; where it does not, and gaol.pc was
-# installed, the script fails (below). Its Cflags carry the include directory and,
-# on 32-bit x86 alone, the flags that the headers need, and its Libs the library
-# (GAOL v5: Cflags carried the flags of interval arithmetic, and Libs
-# -mno-daz-ftz): another flag there fails the script
+# installed, the script fails (below). The Cflags of gaol.pc carry the include
+# directory and, on 32-bit x86 alone, the flags that the headers need, and its
+# Libs the library (GAOL v5: Cflags carried the flags of interval arithmetic,
+# and Libs -mno-daz-ftz): another flag there fails the script
 if command -v pkg-config > /dev/null; then
   export PKG_CONFIG_PATH="$prefix/lib/pkgconfig"
   # -lgaol takes the shared library where there is one: on Windows, its DLL

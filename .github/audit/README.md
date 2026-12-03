@@ -31,5 +31,6 @@ is in [doc/three-builds.md](../../doc/three-builds.md)).
 `<label>.json` is the default options and `<label>-<variant>.json` each set of
 options (`GAOL_AUDIT_VARIANTS` lists the sets to audit, none for the default
 options alone). A build that did not configure, a probe of the C or C++ sources
-that failed, or builds that differ, fail `compare.py --check`;
+that failed, a `gaol_configuration.h` not found, or builds that differ, fail
+`compare.py --check`;
 `python3 .github/audit/test_compare.py` checks that on made-up results.

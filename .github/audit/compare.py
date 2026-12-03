@@ -2,9 +2,10 @@
 
 For each machine and compiler audited (audit.sh, probe_build.py), prints the
 flags of each build and the configuration that differs between the builds.
-With --check, exits with 1 when a build did not configure, or when the builds
-differ on a macro of the configuration or on a flag that bears on the results
-or the speed (see MACROS and FLAGS).
+With --check, exits with 1 when a build did not configure, or wrote no
+gaol_configuration.h that probe_build.py found, or when the builds differ on a
+macro of the configuration or on a flag that bears on the results or the speed
+(see MACROS and FLAGS).
 """
 
 # Copyright (c) 2026 ENSTA, France
@@ -121,9 +122,9 @@ def main():
             if len(set(vals)) > 1:
                 rows.append((f, vals))
         # The macros each build wrote into gaol/gaol_configuration.h, and their
-        # values: the same with the three builds (GAOL v5). A build that
-        # configured has written one: one that probe_build.py did not find
-        # fails the comparison, which it skipped without a word (GAOL v5)
+        # values: the same with the three builds. A build that configured has
+        # written one: one that probe_build.py did not find fails the
+        # comparison (GAOL v5: it was skipped without a word)
         headers = [r[b].get('configuration') for b in ok]
         for b, h in zip(ok, headers):
             if h is None:

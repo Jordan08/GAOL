@@ -65,7 +65,7 @@ runs:
         foreach ($lang in 'C', 'CXX') {
           $line = Select-String -Path build/CMakeCache.txt -Pattern "^CMAKE_${lang}_FLAGS:"
           Write-Output "$line"
-          if (-not $line -or $line.Line -notmatch '(=| )/W4( |$)' -or $line.Line -match '(=| )/W3( |$)') {
+          if (-not $line -or $line.Line -cnotmatch '(=| )/W4( |$)' -or $line.Line -cmatch '(=| )/W3( |$)') {
             Write-Output "::error::CMAKE_${lang}_FLAGS has not /W4 alone: the configuration checks no warning of level 4"
             exit 1
           }

@@ -1,5 +1,6 @@
 """test_compare.py: compare.py --check on made-up results of the audit: it has to pass for three builds that agree,
-and fail for a build whose probe of the C sources failed (probe_build.py), and for builds that differ."""
+and fail for a build whose probe of the C sources failed (probe_build.py), for a build without gaol_configuration.h,
+and for builds that differ."""
 
 # Copyright (c) 2026 ENSTA, France
 #
