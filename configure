@@ -664,6 +664,10 @@ LIBOBJS
 GAOL_USER_CXXFLAGS
 GAOL_INTERVAL_CXXFLAGS
 GAOL_PC_CFLAGS
+GAOL_TAKES_NO_HONOR_OPTIONS_FALSE
+GAOL_TAKES_NO_HONOR_OPTIONS_TRUE
+GAOL_TAKES_FAST_MATH_OPTIONS_FALSE
+GAOL_TAKES_FAST_MATH_OPTIONS_TRUE
 PDF_TO_LATEX_FALSE
 PDF_TO_LATEX_TRUE
 MAKEINDEX
@@ -21733,6 +21737,149 @@ if test "${gaol_cxx_takes}" = yes; then
     GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} ${gaol_flag}"
 fi
 done
+# -fno-fast-math for the code using GAOL too (GAOL_PC_CFLAGS: gaol.pc, and the
+# tests and the examples compiled as that code), as CMakeLists.txt gives it to
+# gaol::gaol (GAOL v5: given again after VK, which had taken it out with the
+# other flags): after the flags of the project, it turns off -ffast-math,
+# -ffinite-math-only, and -fno-honor-nans and -fno-honor-infinities of Clang,
+# which no macro shows and which break the inline functions of GAOL
+ac_ext=cpp
+ac_cpp='$CXXCPP $CPPFLAGS'
+ac_compile='$CXX -c $CXXFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CXX -o conftest$ac_exeext $CXXFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_cxx_compiler_gnu
+
+gaol_save_CXXFLAGS=$CXXFLAGS
+CXXFLAGS="-Werror -fno-fast-math"
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the C++ compiler accepts -fno-fast-math" >&5
+printf %s "checking whether the C++ compiler accepts -fno-fast-math... " >&6; }
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+int
+main (void)
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_cxx_try_compile "$LINENO"
+then :
+  gaol_cxx_takes_no_fast_math=yes
+else case e in #(
+  e) gaol_cxx_takes_no_fast_math=no ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: ${gaol_cxx_takes_no_fast_math}" >&5
+printf "%s\n" "${gaol_cxx_takes_no_fast_math}" >&6; }
+CXXFLAGS=$gaol_save_CXXFLAGS
+ac_ext=c
+ac_cpp='$CPP $CPPFLAGS'
+ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_c_compiler_gnu
+
+if test "${gaol_cxx_takes_no_fast_math}" = yes; then
+    GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -fno-fast-math"
+fi
+# The tests project_options_* (tests/Makefile.am), one for each option of a
+# project that the -fno-fast-math of gaol.pc turns off, where the C++ compiler
+# takes the options: -ffast-math and -ffinite-math-only, and -fno-honor-nans and
+# -fno-honor-infinities, which are options of Clang alone (GAOL v5)
+ac_ext=cpp
+ac_cpp='$CXXCPP $CPPFLAGS'
+ac_compile='$CXX -c $CXXFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CXX -o conftest$ac_exeext $CXXFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_cxx_compiler_gnu
+
+gaol_save_CXXFLAGS=$CXXFLAGS
+CXXFLAGS="-Werror -ffast-math -ffinite-math-only"
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the C++ compiler accepts -ffast-math -ffinite-math-only" >&5
+printf %s "checking whether the C++ compiler accepts -ffast-math -ffinite-math-only... " >&6; }
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+int
+main (void)
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_cxx_try_compile "$LINENO"
+then :
+  gaol_cxx_takes_fast_math_options=yes
+else case e in #(
+  e) gaol_cxx_takes_fast_math_options=no ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: ${gaol_cxx_takes_fast_math_options}" >&5
+printf "%s\n" "${gaol_cxx_takes_fast_math_options}" >&6; }
+CXXFLAGS=$gaol_save_CXXFLAGS
+ac_ext=c
+ac_cpp='$CPP $CPPFLAGS'
+ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_c_compiler_gnu
+
+ac_ext=cpp
+ac_cpp='$CXXCPP $CPPFLAGS'
+ac_compile='$CXX -c $CXXFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CXX -o conftest$ac_exeext $CXXFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_cxx_compiler_gnu
+
+gaol_save_CXXFLAGS=$CXXFLAGS
+CXXFLAGS="-Werror -fno-honor-nans -fno-honor-infinities"
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the C++ compiler accepts -fno-honor-nans -fno-honor-infinities" >&5
+printf %s "checking whether the C++ compiler accepts -fno-honor-nans -fno-honor-infinities... " >&6; }
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+int
+main (void)
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_cxx_try_compile "$LINENO"
+then :
+  gaol_cxx_takes_no_honor_options=yes
+else case e in #(
+  e) gaol_cxx_takes_no_honor_options=no ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: ${gaol_cxx_takes_no_honor_options}" >&5
+printf "%s\n" "${gaol_cxx_takes_no_honor_options}" >&6; }
+CXXFLAGS=$gaol_save_CXXFLAGS
+ac_ext=c
+ac_cpp='$CPP $CPPFLAGS'
+ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_c_compiler_gnu
+
+ if test "${gaol_cxx_takes_fast_math_options}" = yes; then
+  GAOL_TAKES_FAST_MATH_OPTIONS_TRUE=
+  GAOL_TAKES_FAST_MATH_OPTIONS_FALSE='#'
+else
+  GAOL_TAKES_FAST_MATH_OPTIONS_TRUE='#'
+  GAOL_TAKES_FAST_MATH_OPTIONS_FALSE=
+fi
+
+ if test "${gaol_cxx_takes_no_honor_options}" = yes; then
+  GAOL_TAKES_NO_HONOR_OPTIONS_TRUE=
+  GAOL_TAKES_NO_HONOR_OPTIONS_FALSE='#'
+else
+  GAOL_TAKES_NO_HONOR_OPTIONS_TRUE='#'
+  GAOL_TAKES_NO_HONOR_OPTIONS_FALSE=
+fi
+
 # -fno-section-anchors with GCC 12 for a 64-bit ARM target (Debian 12), as
 # CMakeLists.txt gives it, where the reason is: with -frounding-math, GCC
 # writes std::numeric_limits<double>::denorm_min() in a constant initializer
@@ -22056,6 +22203,14 @@ Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${PDF_TO_LATEX_TRUE}" && test -z "${PDF_TO_LATEX_FALSE}"; then
   as_fn_error $? "conditional \"PDF_TO_LATEX\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${GAOL_TAKES_FAST_MATH_OPTIONS_TRUE}" && test -z "${GAOL_TAKES_FAST_MATH_OPTIONS_FALSE}"; then
+  as_fn_error $? "conditional \"GAOL_TAKES_FAST_MATH_OPTIONS\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${GAOL_TAKES_NO_HONOR_OPTIONS_TRUE}" && test -z "${GAOL_TAKES_NO_HONOR_OPTIONS_FALSE}"; then
+  as_fn_error $? "conditional \"GAOL_TAKES_NO_HONOR_OPTIONS\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 

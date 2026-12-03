@@ -104,9 +104,30 @@ else
 SH_LOG_COMPILER = $(SHELL)
 endif
 
+# project_options_*: project_options.cpp compiled as the code of a project that
+# gives -ffast-math, -ffinite-math-only, -fno-honor-nans or
+# -fno-honor-infinities, before the flags of gaol.pc, whose -fno-fast-math
+# turns it off (GAOL v5; see CMakeLists.txt): those the C++ compiler takes,
+# which configure tells (GAOL_TAKES_FAST_MATH_OPTIONS, GAOL_TAKES_NO_HONOR_OPTIONS)
+GAOL_PROJECT_OPTIONS_TESTS =
+if GAOL_TAKES_FAST_MATH_OPTIONS
+GAOL_PROJECT_OPTIONS_TESTS += project_options_fast_math project_options_finite_math_only
+endif
+if GAOL_TAKES_NO_HONOR_OPTIONS
+GAOL_PROJECT_OPTIONS_TESTS += project_options_no_honor_nans project_options_no_honor_infinities
+endif
+project_options_fast_math_SOURCES = project_options.cpp
+project_options_fast_math_CXXFLAGS = -ffast-math $(AM_CXXFLAGS)
+project_options_finite_math_only_SOURCES = project_options.cpp
+project_options_finite_math_only_CXXFLAGS = -ffinite-math-only $(AM_CXXFLAGS)
+project_options_no_honor_nans_SOURCES = project_options.cpp
+project_options_no_honor_nans_CXXFLAGS = -fno-honor-nans $(AM_CXXFLAGS)
+project_options_no_honor_infinities_SOURCES = project_options.cpp
+project_options_no_honor_infinities_CXXFLAGS = -fno-honor-infinities $(AM_CXXFLAGS)
+
 if WITH_TESTS
-noinst_PROGRAMS = $(GAOL_TESTS) gaol_performance
-TESTS = $(GAOL_TESTS) refused_options.sh
+noinst_PROGRAMS = $(GAOL_TESTS) gaol_performance $(GAOL_PROJECT_OPTIONS_TESTS)
+TESTS = $(GAOL_TESTS) $(GAOL_PROJECT_OPTIONS_TESTS) refused_options.sh
 else
 check-local:
 	@echo "No unit tests: configure with --with-tests"

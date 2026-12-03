@@ -128,9 +128,12 @@ host_triplet = @host@
 # a shared one initializes itself before that constructor runs, and is out of
 # the reach of --wrap, so that configure --disable-static leaves them out
 @GAOL_STATIC_LIBRARY_TRUE@@HOST_LINUX_TRUE@am__append_1 = automatic_cleanup bad_snprintf
+@GAOL_TAKES_FAST_MATH_OPTIONS_TRUE@am__append_2 = project_options_fast_math project_options_finite_math_only
+@GAOL_TAKES_NO_HONOR_OPTIONS_TRUE@am__append_3 = project_options_no_honor_nans project_options_no_honor_infinities
 @WITH_TESTS_TRUE@noinst_PROGRAMS = $(am__EXEEXT_2) \
-@WITH_TESTS_TRUE@	gaol_performance$(EXEEXT)
-@WITH_TESTS_TRUE@TESTS = $(am__EXEEXT_2) refused_options.sh
+@WITH_TESTS_TRUE@	gaol_performance$(EXEEXT) $(am__EXEEXT_5)
+@WITH_TESTS_TRUE@TESTS = $(am__EXEEXT_2) $(am__EXEEXT_5) \
+@WITH_TESTS_TRUE@	refused_options.sh
 subdir = tests
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/m4/libtool.m4 \
@@ -161,6 +164,11 @@ am__EXEEXT_2 = interval_ieee_basic$(EXEEXT) arithmetic$(EXEEXT) \
 	misc$(EXEEXT) non_arithmetic$(EXEEXT) relations$(EXEEXT) \
 	reverse_mappings$(EXEEXT) trigonometric$(EXEEXT) \
 	intervalf$(EXEEXT) interval2f$(EXEEXT) $(am__EXEEXT_1)
+@GAOL_TAKES_FAST_MATH_OPTIONS_TRUE@am__EXEEXT_3 = project_options_fast_math$(EXEEXT) \
+@GAOL_TAKES_FAST_MATH_OPTIONS_TRUE@	project_options_finite_math_only$(EXEEXT)
+@GAOL_TAKES_NO_HONOR_OPTIONS_TRUE@am__EXEEXT_4 = project_options_no_honor_nans$(EXEEXT) \
+@GAOL_TAKES_NO_HONOR_OPTIONS_TRUE@	project_options_no_honor_infinities$(EXEEXT)
+am__EXEEXT_5 = $(am__EXEEXT_3) $(am__EXEEXT_4)
 PROGRAMS = $(noinst_PROGRAMS)
 arithmetic_SOURCES = arithmetic.cpp
 arithmetic_OBJECTS = arithmetic.$(OBJEXT)
@@ -299,6 +307,50 @@ other_functions_SOURCES = other_functions.cpp
 other_functions_OBJECTS = other_functions.$(OBJEXT)
 other_functions_LDADD = $(LDADD)
 other_functions_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
+am_project_options_fast_math_OBJECTS =  \
+	project_options_fast_math-project_options.$(OBJEXT)
+project_options_fast_math_OBJECTS =  \
+	$(am_project_options_fast_math_OBJECTS)
+project_options_fast_math_LDADD = $(LDADD)
+project_options_fast_math_DEPENDENCIES =  \
+	$(top_builddir)/gaol/libgaol.la
+project_options_fast_math_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CXX \
+	$(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=link $(CXXLD) \
+	$(project_options_fast_math_CXXFLAGS) $(CXXFLAGS) \
+	$(AM_LDFLAGS) $(LDFLAGS) -o $@
+am_project_options_finite_math_only_OBJECTS =  \
+	project_options_finite_math_only-project_options.$(OBJEXT)
+project_options_finite_math_only_OBJECTS =  \
+	$(am_project_options_finite_math_only_OBJECTS)
+project_options_finite_math_only_LDADD = $(LDADD)
+project_options_finite_math_only_DEPENDENCIES =  \
+	$(top_builddir)/gaol/libgaol.la
+project_options_finite_math_only_LINK = $(LIBTOOL) $(AM_V_lt) \
+	--tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=link \
+	$(CXXLD) $(project_options_finite_math_only_CXXFLAGS) \
+	$(CXXFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@
+am_project_options_no_honor_infinities_OBJECTS =  \
+	project_options_no_honor_infinities-project_options.$(OBJEXT)
+project_options_no_honor_infinities_OBJECTS =  \
+	$(am_project_options_no_honor_infinities_OBJECTS)
+project_options_no_honor_infinities_LDADD = $(LDADD)
+project_options_no_honor_infinities_DEPENDENCIES =  \
+	$(top_builddir)/gaol/libgaol.la
+project_options_no_honor_infinities_LINK = $(LIBTOOL) $(AM_V_lt) \
+	--tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=link \
+	$(CXXLD) $(project_options_no_honor_infinities_CXXFLAGS) \
+	$(CXXFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@
+am_project_options_no_honor_nans_OBJECTS =  \
+	project_options_no_honor_nans-project_options.$(OBJEXT)
+project_options_no_honor_nans_OBJECTS =  \
+	$(am_project_options_no_honor_nans_OBJECTS)
+project_options_no_honor_nans_LDADD = $(LDADD)
+project_options_no_honor_nans_DEPENDENCIES =  \
+	$(top_builddir)/gaol/libgaol.la
+project_options_no_honor_nans_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CXX \
+	$(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=link $(CXXLD) \
+	$(project_options_no_honor_nans_CXXFLAGS) $(CXXFLAGS) \
+	$(AM_LDFLAGS) $(LDFLAGS) -o $@
 relations_SOURCES = relations.cpp
 relations_OBJECTS = relations.$(OBJEXT)
 relations_LDADD = $(LDADD)
@@ -366,6 +418,10 @@ am__depfiles_remade = ./$(DEPDIR)/arithmetic.Po \
 	./$(DEPDIR)/interval_ieee_basic.Po ./$(DEPDIR)/intervalf.Po \
 	./$(DEPDIR)/misc-misc.Po ./$(DEPDIR)/non_arithmetic.Po \
 	./$(DEPDIR)/numbers.Po ./$(DEPDIR)/other_functions.Po \
+	./$(DEPDIR)/project_options_fast_math-project_options.Po \
+	./$(DEPDIR)/project_options_finite_math_only-project_options.Po \
+	./$(DEPDIR)/project_options_no_honor_infinities-project_options.Po \
+	./$(DEPDIR)/project_options_no_honor_nans-project_options.Po \
 	./$(DEPDIR)/relations.Po ./$(DEPDIR)/reverse.Po \
 	./$(DEPDIR)/reverse_mappings.Po \
 	./$(DEPDIR)/rounding_direction-rounding_direction.Po \
@@ -418,10 +474,13 @@ SOURCES = arithmetic.cpp arithmetic_operators.cpp assignment.cpp \
 	input_output.cpp interval2f.cpp interval_functions.cpp \
 	interval_ieee_basic.cpp intervalf.cpp misc.cpp \
 	non_arithmetic.cpp numbers.cpp other_functions.cpp \
-	relations.cpp reverse.cpp reverse_mappings.cpp \
-	rounding_direction.cpp static_initialization.cpp \
-	test_ibex_codac.cpp trigonometric.cpp u128.cpp \
-	$(u128_select_SOURCES)
+	$(project_options_fast_math_SOURCES) \
+	$(project_options_finite_math_only_SOURCES) \
+	$(project_options_no_honor_infinities_SOURCES) \
+	$(project_options_no_honor_nans_SOURCES) relations.cpp \
+	reverse.cpp reverse_mappings.cpp rounding_direction.cpp \
+	static_initialization.cpp test_ibex_codac.cpp \
+	trigonometric.cpp u128.cpp $(u128_select_SOURCES)
 DIST_SOURCES = arithmetic.cpp arithmetic_operators.cpp assignment.cpp \
 	automatic_cleanup.cpp bad_snprintf.cpp compoundm1.cpp \
 	constants.cpp constructor.cpp core_math.cpp debugging.cpp \
@@ -431,10 +490,13 @@ DIST_SOURCES = arithmetic.cpp arithmetic_operators.cpp assignment.cpp \
 	input_output.cpp interval2f.cpp interval_functions.cpp \
 	interval_ieee_basic.cpp intervalf.cpp misc.cpp \
 	non_arithmetic.cpp numbers.cpp other_functions.cpp \
-	relations.cpp reverse.cpp reverse_mappings.cpp \
-	rounding_direction.cpp static_initialization.cpp \
-	test_ibex_codac.cpp trigonometric.cpp u128.cpp \
-	$(u128_select_SOURCES)
+	$(project_options_fast_math_SOURCES) \
+	$(project_options_finite_math_only_SOURCES) \
+	$(project_options_no_honor_infinities_SOURCES) \
+	$(project_options_no_honor_nans_SOURCES) relations.cpp \
+	reverse.cpp reverse_mappings.cpp rounding_direction.cpp \
+	static_initialization.cpp test_ibex_codac.cpp \
+	trigonometric.cpp u128.cpp $(u128_select_SOURCES)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -882,6 +944,21 @@ GAOL_TEST_TIMEOUT = 300
 @GAOL_HAVE_TIMEOUT_TRUE@LOG_COMPILER = $(GAOL_TIMEOUT) $(GAOL_TEST_TIMEOUT)
 @GAOL_HAVE_TIMEOUT_FALSE@SH_LOG_COMPILER = $(SHELL)
 @GAOL_HAVE_TIMEOUT_TRUE@SH_LOG_COMPILER = $(GAOL_TIMEOUT) $(GAOL_TEST_TIMEOUT) $(SHELL)
+
+# project_options_*: project_options.cpp compiled as the code of a project that
+# gives -ffast-math, -ffinite-math-only, -fno-honor-nans or
+# -fno-honor-infinities, before the flags of gaol.pc, whose -fno-fast-math
+# turns it off (GAOL v5; see CMakeLists.txt): those the C++ compiler takes,
+# which configure tells (GAOL_TAKES_FAST_MATH_OPTIONS, GAOL_TAKES_NO_HONOR_OPTIONS)
+GAOL_PROJECT_OPTIONS_TESTS = $(am__append_2) $(am__append_3)
+project_options_fast_math_SOURCES = project_options.cpp
+project_options_fast_math_CXXFLAGS = -ffast-math $(AM_CXXFLAGS)
+project_options_finite_math_only_SOURCES = project_options.cpp
+project_options_finite_math_only_CXXFLAGS = -ffinite-math-only $(AM_CXXFLAGS)
+project_options_no_honor_nans_SOURCES = project_options.cpp
+project_options_no_honor_nans_CXXFLAGS = -fno-honor-nans $(AM_CXXFLAGS)
+project_options_no_honor_infinities_SOURCES = project_options.cpp
+project_options_no_honor_infinities_CXXFLAGS = -fno-honor-infinities $(AM_CXXFLAGS)
 gaol_performance_SOURCES = performance.cpp
 gaol_performance_CXXFLAGS = -std=c++14 $(GAOL_TESTS_CXXFLAGS) @GAOL_PC_CFLAGS@
 CLEANFILES = gaol_bench$(EXEEXT)
@@ -1108,6 +1185,22 @@ other_functions$(EXEEXT): $(other_functions_OBJECTS) $(other_functions_DEPENDENC
 	@rm -f other_functions$(EXEEXT)
 	$(AM_V_CXXLD)$(CXXLINK) $(other_functions_OBJECTS) $(other_functions_LDADD) $(LIBS)
 
+project_options_fast_math$(EXEEXT): $(project_options_fast_math_OBJECTS) $(project_options_fast_math_DEPENDENCIES) $(EXTRA_project_options_fast_math_DEPENDENCIES) 
+	@rm -f project_options_fast_math$(EXEEXT)
+	$(AM_V_CXXLD)$(project_options_fast_math_LINK) $(project_options_fast_math_OBJECTS) $(project_options_fast_math_LDADD) $(LIBS)
+
+project_options_finite_math_only$(EXEEXT): $(project_options_finite_math_only_OBJECTS) $(project_options_finite_math_only_DEPENDENCIES) $(EXTRA_project_options_finite_math_only_DEPENDENCIES) 
+	@rm -f project_options_finite_math_only$(EXEEXT)
+	$(AM_V_CXXLD)$(project_options_finite_math_only_LINK) $(project_options_finite_math_only_OBJECTS) $(project_options_finite_math_only_LDADD) $(LIBS)
+
+project_options_no_honor_infinities$(EXEEXT): $(project_options_no_honor_infinities_OBJECTS) $(project_options_no_honor_infinities_DEPENDENCIES) $(EXTRA_project_options_no_honor_infinities_DEPENDENCIES) 
+	@rm -f project_options_no_honor_infinities$(EXEEXT)
+	$(AM_V_CXXLD)$(project_options_no_honor_infinities_LINK) $(project_options_no_honor_infinities_OBJECTS) $(project_options_no_honor_infinities_LDADD) $(LIBS)
+
+project_options_no_honor_nans$(EXEEXT): $(project_options_no_honor_nans_OBJECTS) $(project_options_no_honor_nans_DEPENDENCIES) $(EXTRA_project_options_no_honor_nans_DEPENDENCIES) 
+	@rm -f project_options_no_honor_nans$(EXEEXT)
+	$(AM_V_CXXLD)$(project_options_no_honor_nans_LINK) $(project_options_no_honor_nans_OBJECTS) $(project_options_no_honor_nans_LDADD) $(LIBS)
+
 relations$(EXEEXT): $(relations_OBJECTS) $(relations_DEPENDENCIES) $(EXTRA_relations_DEPENDENCIES) 
 	@rm -f relations$(EXEEXT)
 	$(AM_V_CXXLD)$(CXXLINK) $(relations_OBJECTS) $(relations_LDADD) $(LIBS)
@@ -1177,6 +1270,10 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/non_arithmetic.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/numbers.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/other_functions.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/project_options_fast_math-project_options.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/project_options_finite_math_only-project_options.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/project_options_no_honor_infinities-project_options.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/project_options_no_honor_nans-project_options.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/relations.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/reverse.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/reverse_mappings.Po@am__quote@ # am--include-marker
@@ -1310,6 +1407,62 @@ misc-misc.obj: misc.cpp
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='misc.cpp' object='misc-misc.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(misc_CXXFLAGS) $(CXXFLAGS) -c -o misc-misc.obj `if test -f 'misc.cpp'; then $(CYGPATH_W) 'misc.cpp'; else $(CYGPATH_W) '$(srcdir)/misc.cpp'; fi`
+
+project_options_fast_math-project_options.o: project_options.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(project_options_fast_math_CXXFLAGS) $(CXXFLAGS) -MT project_options_fast_math-project_options.o -MD -MP -MF $(DEPDIR)/project_options_fast_math-project_options.Tpo -c -o project_options_fast_math-project_options.o `test -f 'project_options.cpp' || echo '$(srcdir)/'`project_options.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/project_options_fast_math-project_options.Tpo $(DEPDIR)/project_options_fast_math-project_options.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='project_options.cpp' object='project_options_fast_math-project_options.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(project_options_fast_math_CXXFLAGS) $(CXXFLAGS) -c -o project_options_fast_math-project_options.o `test -f 'project_options.cpp' || echo '$(srcdir)/'`project_options.cpp
+
+project_options_fast_math-project_options.obj: project_options.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(project_options_fast_math_CXXFLAGS) $(CXXFLAGS) -MT project_options_fast_math-project_options.obj -MD -MP -MF $(DEPDIR)/project_options_fast_math-project_options.Tpo -c -o project_options_fast_math-project_options.obj `if test -f 'project_options.cpp'; then $(CYGPATH_W) 'project_options.cpp'; else $(CYGPATH_W) '$(srcdir)/project_options.cpp'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/project_options_fast_math-project_options.Tpo $(DEPDIR)/project_options_fast_math-project_options.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='project_options.cpp' object='project_options_fast_math-project_options.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(project_options_fast_math_CXXFLAGS) $(CXXFLAGS) -c -o project_options_fast_math-project_options.obj `if test -f 'project_options.cpp'; then $(CYGPATH_W) 'project_options.cpp'; else $(CYGPATH_W) '$(srcdir)/project_options.cpp'; fi`
+
+project_options_finite_math_only-project_options.o: project_options.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(project_options_finite_math_only_CXXFLAGS) $(CXXFLAGS) -MT project_options_finite_math_only-project_options.o -MD -MP -MF $(DEPDIR)/project_options_finite_math_only-project_options.Tpo -c -o project_options_finite_math_only-project_options.o `test -f 'project_options.cpp' || echo '$(srcdir)/'`project_options.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/project_options_finite_math_only-project_options.Tpo $(DEPDIR)/project_options_finite_math_only-project_options.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='project_options.cpp' object='project_options_finite_math_only-project_options.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(project_options_finite_math_only_CXXFLAGS) $(CXXFLAGS) -c -o project_options_finite_math_only-project_options.o `test -f 'project_options.cpp' || echo '$(srcdir)/'`project_options.cpp
+
+project_options_finite_math_only-project_options.obj: project_options.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(project_options_finite_math_only_CXXFLAGS) $(CXXFLAGS) -MT project_options_finite_math_only-project_options.obj -MD -MP -MF $(DEPDIR)/project_options_finite_math_only-project_options.Tpo -c -o project_options_finite_math_only-project_options.obj `if test -f 'project_options.cpp'; then $(CYGPATH_W) 'project_options.cpp'; else $(CYGPATH_W) '$(srcdir)/project_options.cpp'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/project_options_finite_math_only-project_options.Tpo $(DEPDIR)/project_options_finite_math_only-project_options.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='project_options.cpp' object='project_options_finite_math_only-project_options.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(project_options_finite_math_only_CXXFLAGS) $(CXXFLAGS) -c -o project_options_finite_math_only-project_options.obj `if test -f 'project_options.cpp'; then $(CYGPATH_W) 'project_options.cpp'; else $(CYGPATH_W) '$(srcdir)/project_options.cpp'; fi`
+
+project_options_no_honor_infinities-project_options.o: project_options.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(project_options_no_honor_infinities_CXXFLAGS) $(CXXFLAGS) -MT project_options_no_honor_infinities-project_options.o -MD -MP -MF $(DEPDIR)/project_options_no_honor_infinities-project_options.Tpo -c -o project_options_no_honor_infinities-project_options.o `test -f 'project_options.cpp' || echo '$(srcdir)/'`project_options.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/project_options_no_honor_infinities-project_options.Tpo $(DEPDIR)/project_options_no_honor_infinities-project_options.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='project_options.cpp' object='project_options_no_honor_infinities-project_options.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(project_options_no_honor_infinities_CXXFLAGS) $(CXXFLAGS) -c -o project_options_no_honor_infinities-project_options.o `test -f 'project_options.cpp' || echo '$(srcdir)/'`project_options.cpp
+
+project_options_no_honor_infinities-project_options.obj: project_options.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(project_options_no_honor_infinities_CXXFLAGS) $(CXXFLAGS) -MT project_options_no_honor_infinities-project_options.obj -MD -MP -MF $(DEPDIR)/project_options_no_honor_infinities-project_options.Tpo -c -o project_options_no_honor_infinities-project_options.obj `if test -f 'project_options.cpp'; then $(CYGPATH_W) 'project_options.cpp'; else $(CYGPATH_W) '$(srcdir)/project_options.cpp'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/project_options_no_honor_infinities-project_options.Tpo $(DEPDIR)/project_options_no_honor_infinities-project_options.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='project_options.cpp' object='project_options_no_honor_infinities-project_options.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(project_options_no_honor_infinities_CXXFLAGS) $(CXXFLAGS) -c -o project_options_no_honor_infinities-project_options.obj `if test -f 'project_options.cpp'; then $(CYGPATH_W) 'project_options.cpp'; else $(CYGPATH_W) '$(srcdir)/project_options.cpp'; fi`
+
+project_options_no_honor_nans-project_options.o: project_options.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(project_options_no_honor_nans_CXXFLAGS) $(CXXFLAGS) -MT project_options_no_honor_nans-project_options.o -MD -MP -MF $(DEPDIR)/project_options_no_honor_nans-project_options.Tpo -c -o project_options_no_honor_nans-project_options.o `test -f 'project_options.cpp' || echo '$(srcdir)/'`project_options.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/project_options_no_honor_nans-project_options.Tpo $(DEPDIR)/project_options_no_honor_nans-project_options.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='project_options.cpp' object='project_options_no_honor_nans-project_options.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(project_options_no_honor_nans_CXXFLAGS) $(CXXFLAGS) -c -o project_options_no_honor_nans-project_options.o `test -f 'project_options.cpp' || echo '$(srcdir)/'`project_options.cpp
+
+project_options_no_honor_nans-project_options.obj: project_options.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(project_options_no_honor_nans_CXXFLAGS) $(CXXFLAGS) -MT project_options_no_honor_nans-project_options.obj -MD -MP -MF $(DEPDIR)/project_options_no_honor_nans-project_options.Tpo -c -o project_options_no_honor_nans-project_options.obj `if test -f 'project_options.cpp'; then $(CYGPATH_W) 'project_options.cpp'; else $(CYGPATH_W) '$(srcdir)/project_options.cpp'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/project_options_no_honor_nans-project_options.Tpo $(DEPDIR)/project_options_no_honor_nans-project_options.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='project_options.cpp' object='project_options_no_honor_nans-project_options.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(project_options_no_honor_nans_CXXFLAGS) $(CXXFLAGS) -c -o project_options_no_honor_nans-project_options.obj `if test -f 'project_options.cpp'; then $(CYGPATH_W) 'project_options.cpp'; else $(CYGPATH_W) '$(srcdir)/project_options.cpp'; fi`
 
 rounding_direction-rounding_direction.o: rounding_direction.cpp
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rounding_direction_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT rounding_direction-rounding_direction.o -MD -MP -MF $(DEPDIR)/rounding_direction-rounding_direction.Tpo -c -o rounding_direction-rounding_direction.o `test -f 'rounding_direction.cpp' || echo '$(srcdir)/'`rounding_direction.cpp
@@ -1794,6 +1947,34 @@ bad_snprintf.log: bad_snprintf$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+project_options_fast_math.log: project_options_fast_math$(EXEEXT)
+	@p='project_options_fast_math$(EXEEXT)'; \
+	b='project_options_fast_math'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
+project_options_finite_math_only.log: project_options_finite_math_only$(EXEEXT)
+	@p='project_options_finite_math_only$(EXEEXT)'; \
+	b='project_options_finite_math_only'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
+project_options_no_honor_nans.log: project_options_no_honor_nans$(EXEEXT)
+	@p='project_options_no_honor_nans$(EXEEXT)'; \
+	b='project_options_no_honor_nans'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
+project_options_no_honor_infinities.log: project_options_no_honor_infinities$(EXEEXT)
+	@p='project_options_no_honor_infinities$(EXEEXT)'; \
+	b='project_options_no_honor_infinities'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 .sh.log:
 	@p='$<'; \
 	$(am__set_b); \
@@ -1915,6 +2096,10 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/non_arithmetic.Po
 	-rm -f ./$(DEPDIR)/numbers.Po
 	-rm -f ./$(DEPDIR)/other_functions.Po
+	-rm -f ./$(DEPDIR)/project_options_fast_math-project_options.Po
+	-rm -f ./$(DEPDIR)/project_options_finite_math_only-project_options.Po
+	-rm -f ./$(DEPDIR)/project_options_no_honor_infinities-project_options.Po
+	-rm -f ./$(DEPDIR)/project_options_no_honor_nans-project_options.Po
 	-rm -f ./$(DEPDIR)/relations.Po
 	-rm -f ./$(DEPDIR)/reverse.Po
 	-rm -f ./$(DEPDIR)/reverse_mappings.Po
@@ -1996,6 +2181,10 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/non_arithmetic.Po
 	-rm -f ./$(DEPDIR)/numbers.Po
 	-rm -f ./$(DEPDIR)/other_functions.Po
+	-rm -f ./$(DEPDIR)/project_options_fast_math-project_options.Po
+	-rm -f ./$(DEPDIR)/project_options_finite_math_only-project_options.Po
+	-rm -f ./$(DEPDIR)/project_options_no_honor_infinities-project_options.Po
+	-rm -f ./$(DEPDIR)/project_options_no_honor_nans-project_options.Po
 	-rm -f ./$(DEPDIR)/relations.Po
 	-rm -f ./$(DEPDIR)/reverse.Po
 	-rm -f ./$(DEPDIR)/reverse_mappings.Po
