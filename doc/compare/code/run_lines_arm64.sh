@@ -146,7 +146,7 @@ else
                --with-mathlib-include="$GAOL_GOUALARD_PREFIX/include" \
                --with-mathlib-lib="$GAOL_GOUALARD_PREFIX/lib" \
                CC="$CC" CXX="$CXX" CFLAGS="-O3 -ffp-contract=off" \
-               CXXFLAGS="-O3 -DNDEBUG -std=c++11 $IA_CXXFLAGS -fvisibility-inlines-hidden -fvisibility=hidden -funroll-loops -fomit-frame-pointer" \
+               CXXFLAGS="-O3 -DNDEBUG -std=c++11 $IA_CXXFLAGS -fvisibility-inlines-hidden -fvisibility=hidden -funroll-loops -fomit-frame-pointer -falign-functions=64" \
                > configure.log &&
    make -j"$JOBS" > make.log && make install > install.log)
 fi
@@ -158,14 +158,18 @@ if [ ! -f "$DATA" ]; then
 fi
 
 echo "== compiling"
-# The flags and the library of a GAOL of this repository, from the gaol.pc it installed
+# The flags and the library of a GAOL of this repository, from the gaol.pc it
+# installed, and the flags of interval arithmetic, which that gaol.pc no longer
+# gives (see gaol_cflags() in env.sh)
 pc() { PKG_CONFIG_PATH="$1/lib/pkgconfig" pkg-config "$2" gaol; }
+# shellcheck disable=SC2046,SC2086
+pc_cflags() { echo $(pc "$1" --cflags) $IA_CXXFLAGS $SSE_FLAGS $FMA_FLAGS; }
 # The flags and the libraries are lists of words, which the shell has to split
 # shellcheck disable=SC2086,SC2046
 {
-  $CXX -std=c++11 $CXXFLAGS_BENCH $(pc "$PREFIX" --cflags) -DGAOL_BENCH_NAME='"gaol5"' -I"$CODE_DIR" \
+  $CXX -std=c++11 $CXXFLAGS_BENCH $(pc_cflags "$PREFIX") -DGAOL_BENCH_NAME='"gaol5"' -I"$CODE_DIR" \
        "$CODE_DIR/bench_gaol.cpp" -o "$OUT/bench_gaol5" $(pc "$PREFIX" --libs)
-  $CXX -std=c++11 $CXXFLAGS_BENCH $(pc "$GAOL_PRESERVE_PREFIX" --cflags) -DGAOL_BENCH_NAME='"gaol5p"' -I"$CODE_DIR" \
+  $CXX -std=c++11 $CXXFLAGS_BENCH $(pc_cflags "$GAOL_PRESERVE_PREFIX") -DGAOL_BENCH_NAME='"gaol5p"' -I"$CODE_DIR" \
        "$CODE_DIR/bench_gaol.cpp" -o "$OUT/bench_gaol5p" $(pc "$GAOL_PRESERVE_PREFIX" --libs)
   $CXX -std=c++11 $CXXFLAGS_BENCH $(gaol_goualard_cflags) -I"$CODE_DIR" "$CODE_DIR/bench_gaol.cpp" \
        -o "$OUT/bench_gaol" $(gaol_goualard_libs)
@@ -199,7 +203,7 @@ gaol_commit="${GAOL_COMMIT:-$(git -C "$ROOT_DIR" describe --always 2>/dev/null |
   echo "Processor:       $(processor) (not pinned to a processor), power: $(power)"
   echo "System:          $(system)"
   echo "C++ compiler:    $($CXX --version | head -1)"
-  echo "C++ flags:       -std=c++11 $CXXFLAGS_BENCH (GAOL: $(pc "$PREFIX" --cflags | sed -e "s# *-I[^ ]*##g" -e "s#^ *##"); GAOL 4.2.3: $IA_CXXFLAGS)"
+  echo "C++ flags:       -std=c++11 $CXXFLAGS_BENCH (GAOL: $(pc_cflags "$PREFIX" | sed -e "s# *-I[^ ]*##g" -e "s#^ *##"); GAOL 4.2.3: $IA_CXXFLAGS)"
   echo "GAOL v5:         the branch of this checkout ($gaol_commit), CMake Release, NEON intervals, CORE-MATH of 3rd/math-core compiled into the library, the rounding direction not preserved"
   echo "GAOL v5 preserved: the same, built with GAOL_PRESERVE_ROUNDING=ON, the rounding direction restored after each operation (the FPCR register, read and written by each operation)"
   goualard_note="its configure"

@@ -98,10 +98,17 @@ F90FLAGS_CASES="${F90FLAGS_CASES:--O3 -xia}"
 export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig:$PREFIX/lib64/pkgconfig:${PKG_CONFIG_PATH:-}"
 export LD_LIBRARY_PATH="$PREFIX/lib:${LD_LIBRARY_PATH:-}"
 
-# Compiler flags of GAOL, as installed (gaol.pc), of libieeep1788 and of filib++
-gaol_cflags() { pkg-config --cflags gaol; }
+# Compiler flags of GAOL, as installed (gaol.pc), of libieeep1788 and filib++.
+# The gaol.pc of GAOL v5 gives the include directory alone since #449 (and the
+# flags of SSE2 on a 32-bit x86 processor): its programs are given the flags of
+# interval arithmetic, SSE2 and SSE3 and the fused multiply-add instructions
+# here, which it gave before, as the other libraries are, and as the published
+# measures were made. The words are joined by echo, without empty ones
+# shellcheck disable=SC2046,SC2086
+gaol_cflags() { echo $(pkg-config --cflags gaol) $IA_CXXFLAGS $SSE_FLAGS $FMA_FLAGS; }
 gaol_libs() { pkg-config --libs gaol; }
-gaol_preserve_cflags() { PKG_CONFIG_PATH="$GAOL_PRESERVE_PREFIX/lib/pkgconfig" pkg-config --cflags gaol; }
+# shellcheck disable=SC2046,SC2086
+gaol_preserve_cflags() { echo $(PKG_CONFIG_PATH="$GAOL_PRESERVE_PREFIX/lib/pkgconfig" pkg-config --cflags gaol) $IA_CXXFLAGS $SSE_FLAGS $FMA_FLAGS; }
 gaol_preserve_libs() { PKG_CONFIG_PATH="$GAOL_PRESERVE_PREFIX/lib/pkgconfig" pkg-config --libs gaol; }
 # Goualard's GAOL installs no gaol.pc: its headers hold the SSE2 and SSE3
 # intervals its configure found, and its library calls mathlib's

@@ -41,8 +41,9 @@ Goualard (4.2.3, the master branch of his repository) with
 [mathlib 2.1.1](https://frederic.goualard.net/software/mathlib-2.1.1.tar.gz)
 from his site, built with their configure, without the preservation of the
 rounding direction, as GAOL v5, and, as his configure gives its own flags to
-`g++` alone, with the flags GAOL v5 is built with in Release but
-`-falign-functions=64` and `-fPIC`; and the headers of Boost.Interval
+`g++` alone, with the flags GAOL v5 is built with in Release but `-fPIC`
+(`-falign-functions=64` among them since 3 December 2026: the published
+measures were made without it); and the headers of Boost.Interval
 of Boost 1.92.0, with those of Config and Detail, the two modules of Boost
 they include, from the archives of the three modules at the tag of the release
 on GitHub. All of them are compiled by `CC` and `CXX` with `-O3` (GMP, MPFR
@@ -55,8 +56,11 @@ compile C++17 by default, where their dynamic exception specifications and
 with `-mfma`, Clang contracted its outward roundings into fused multiply-adds
 whose subnormal addend made `sqrt`, `exp` and `log` six to fifteen times slower
 (see `setup.sh`). The benchmark and the special cases compile their
-programs with `-mfma` too. Solaris Studio's intervals are computed by
-`libsunimath`, compiled already, which no flag reaches.
+programs with `-mfma` too, and those of GAOL v5 with the flags of interval
+arithmetic, `-msse2` and `-msse3` as well (`gaol_cflags()` of `env.sh`), which
+its `gaol.pc` gave until it left them to the library (#449). Solaris Studio's
+intervals are computed by `libsunimath`, compiled already, which no flag
+reaches.
 
 ## Running
 
