@@ -926,8 +926,8 @@ which `numbers` checks there too.
   (`precedes`, `interior`, `subset`, `equal`, `disjoint`, from Tables 10.3 and
   10.4, on intervals of zero, infinite and small bounds and the empty set), and
   the relational functions (`sqrt_rel`, `div_rel`...): `acos_rel`, `asin_rel`
-  and `atan_rel` have to keep their value within 6 doubles from 1 to 2^50,
-  and decide an interval of a single double beyond 2^53;
+  and `atan_rel` have to keep their value within 6 doubles for |x| from 1 to
+  2^51, of either sign, and decide an interval of a single double beyond 2^53;
   `div_rel(K, J, I)` for a negative K and a J with 0 inside (GAOL v5, the case
   of the SSE2 intervals that was written with scalar operations; every kind of
   intervals is checked) has to be the hull of `I & [-oo, U]` and

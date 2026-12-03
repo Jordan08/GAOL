@@ -1141,8 +1141,9 @@ namespace
 
   // The relational functions of the periodic functions at every magnitude
   // (issue #6): f_rel(f([x]), [x - d, x + d]) has to keep x within a few
-  // doubles from 1 up to 2^50, away from the points where the inverse
-  // function magnifies the width of f([x]) (|sin x| >= 1/4 for acos_rel,
+  // doubles for |x| from 1 up to 2^51, x of either sign (random(0, 50): an
+  // exponent from 0 to 50, a random sign), away from the points where the
+  // inverse function magnifies the width of f([x]) (|sin x| >= 1/4 for acos_rel,
   // |cos x| >= 1/4 for the others; below 1 that width is several doubles of x
   // already); beyond 2^53, [x - d, x + d] is [x], and f_rel([x]) is [x] when
   // f([x]) meets J, empty otherwise
@@ -1156,11 +1157,11 @@ namespace
       RoundingToNearest nearest;
       const double s = std::sin(x), c = std::cos(x);
       if (std::fabs(s) >= 0.25) {
-        expect_kept("acos_rel(cos([x]), [x-1/4,x+1/4]) from 1 to 2^50", acos_rel(cos(X), around), x, xs, periodic_limit);
+        expect_kept("acos_rel(cos([x]), [x-1/4,x+1/4]) for |x| from 1 to 2^51", acos_rel(cos(X), around), x, xs, periodic_limit);
       }
       if (std::fabs(c) >= 0.25) {
-        expect_kept("asin_rel(sin([x]), [x-1/4,x+1/4]) from 1 to 2^50", asin_rel(sin(X), around), x, xs, periodic_limit);
-        expect_kept("atan_rel(tan([x]), [x-1,x+1]) from 1 to 2^50", atan_rel(tan(X), wide), x, xs, periodic_limit);
+        expect_kept("asin_rel(sin([x]), [x-1/4,x+1/4]) for |x| from 1 to 2^51", asin_rel(sin(X), around), x, xs, periodic_limit);
+        expect_kept("atan_rel(tan([x]), [x-1,x+1]) for |x| from 1 to 2^51", atan_rel(tan(X), wide), x, xs, periodic_limit);
       }
     }
     for (int i = 0; i < 1000; ++i) {
