@@ -622,7 +622,12 @@ if use_sse2 and host_machine.cpu_family() == 'x86_64'
     avx512_target_source = avx512_msvc_probe + '''
     int main() { return cpu_runs_avx512f() ? 0 : 1; }'''
   else
+    # Not x32 (__ILP32__, 32-bit pointers), which cpu_family() calls x86_64 too,
+    # as CMake (CMAKE_SIZEOF_VOID_P) and configure (GAOL v5: x32 took the path)
     avx512_target_source = '''
+    #if defined(__ILP32__)
+    #error not the 64-bit ABI of x86-64
+    #endif
     #if (defined(_WIN32) || defined(__CYGWIN__)) && defined(__GNUC__) && !defined(__clang__)
     #error GCC for Windows does not align the stack for AVX-512
     #endif
