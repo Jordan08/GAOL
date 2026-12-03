@@ -1697,8 +1697,10 @@ macros. What no macro shows is not refused, and the code using GAOL is not to
 be compiled with it: those options with GCC before 12 and with Clang, which
 rewrote, in the sources of GAOL, the addition by which GAOL tells the rounding
 direction and the modes, and \option{-fno-honor-nans} and
-\option{-fno-honor-infinities} alone with Clang, which break the inline
-functions of GAOL in the code using it (\pxref{sec:refused}). The compilers
+\option{-fno-honor-infinities} alone with Clang~17, which break the inline
+functions of GAOL in the code using it; with Clang~18 and later, these two are
+refused, through their warning \option{-Wnan-infinity-disabled}
+(\pxref{sec:refused}). The compilers
 that do not honour the rounding direction are refused, the C compiler as well
 as the C++ compiler: Clang for 32-bit ARM processors,
 and any compiler that says of \option{-frounding-math} that the rounding

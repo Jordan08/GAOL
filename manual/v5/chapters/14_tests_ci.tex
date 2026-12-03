@@ -272,6 +272,15 @@ check applies.
     refused with \option{-fno-signed-zeros}, \option{-fno-trapping-math},
     \option{-funsafe-math-optimizations} and \option{-freciprocal-math},
     where the compiler shows them by a macro (GCC~12 and later)\\
+  \code{refused\_no\_\allowbreak honor\_nans},\newline
+    \code{refused\_no\_\allowbreak honor\_infinities},\newline
+    the same with \code{\_system},\newline
+    \code{refused\_no\_\allowbreak honor\_nans\_\allowbreak turned\_off}
+    (CMake) & The compilation refused with \option{-fno-honor-nans} and
+    \option{-fno-honor-infinities}, the headers found through \option{-I} and
+    through \option{-isystem}, accepted with \option{-fno-honor-nans
+    -fno-fast-math}, where Clang has the warning
+    \option{-Wnan-infinity-disabled} (Clang~18 and later)\\
   \code{refused\_arm64ec} (CMake) & The compilation refused for ARM64EC,
     \code{\_M\_ARM64EC} defined by hand\\
   \code{refused\_mingw\_arm32},\newline
@@ -2067,9 +2076,11 @@ decimal comma (\code{check}), so that \code{numbers} does not pass without havin
     IEEE 1788-2015, of \ieee{atan2Rev1} and \ieee{atan2Rev2}, and of
     \ieee{powRev1} and \ieee{powRev2}, for \code{reverse}\\
   \file{refused\_options.sh} & Checks that autotools and meson refuse
-    \option{-ffast-math} and \option{-ffinite-math-only}, and the SSE2
-    intervals of 32-bit Windows without \option{-faligned-new=8}, as the tests
-    \code{refused\_*} and \code{refused\_aligned\_new*} of CMake do\\
+    \option{-ffast-math} and \option{-ffinite-math-only}, with Clang~18 and
+    later \option{-fno-honor-nans} and \option{-fno-honor-infinities}, and
+    the SSE2 intervals of 32-bit Windows without \option{-faligned-new=8}, as
+    the tests \code{refused\_*} and \code{refused\_aligned\_new*} of CMake
+    do\\
   \file{release\_flags.py} & Checks that a project which brings GAOL in
     without a build type compiles it in release (\option{-O3},
     \code{NDEBUG}, \code{GAOL\_DEBUGGING} at 0)\\

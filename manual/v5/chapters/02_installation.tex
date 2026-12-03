@@ -302,15 +302,17 @@ tests \code{refused\_no\_signed\_zeros}, \code{refused\_no\_trapping\_math},
 the options by these macros.
 
 \medskip
-No macro of the compiler shows the following options, which
-\file{gaol/gaol\_config.h} cannot refuse: with GCC before 12, and with Clang,
-which defines none of the macros above. They gave wrong results in the sources
-of GAOL, and two of them still do in the code using GAOL
-(\option{-fno-honor-nans} and \option{-fno-honor-infinities} alone, with
-Clang, below). The code using GAOL is not to be compiled with them, or with
-\option{-fno-fast-math} after them. \code{gaol::gaol} and \file{gaol.pc} gave it,
-after the flags of the project, and turned them off but for the last one; they
-reach the code using GAOL now.\newinvfive
+No macro of the compiler shows the following options with GCC before 12 and
+with Clang, which defines none of the macros above, and
+\file{gaol/gaol\_config.h} cannot refuse them by their macros. They gave wrong
+results in the sources of GAOL, and two of them still do in the code using
+GAOL (\option{-fno-honor-nans} and \option{-fno-honor-infinities} alone, with
+Clang, below), which GAOL refuses another way where Clang warns about them,
+from Clang~18 on. The code using GAOL is not to be compiled with them, or with
+\option{-fno-fast-math} after them.
+\code{gaol::gaol} and \file{gaol.pc} gave it, after the flags of the project,
+and turned them off but for the last one; they reach the code using GAOL
+now.\newinvfive
 
 \begin{itemize}
 \item[$\bullet$] \textbf{\option{-funsafe-math-\allowbreak optimizations}, and
@@ -354,12 +356,28 @@ reach the code using GAOL now.\newinvfive
   a finite~$x$: it gives the empty set, for $x = 0$ or~1 too, and \code{1.0 /
   I} is empty for every interval~$I$, which loses all its solutions, with both
   kinds of intervals; with the FPU intervals, \code{interval::universe()} is
-  empty too (Clang~18 and~21). Clang~18 and later warn about the NaNs and the
-  infinities of the headers of GAOL (\option{-Wnan-infinity-disabled}, on by
-  default); Clang~17 does not. \option{-fno-fast-math} after these options
+  empty too (Clang~18 and~21). \option{-fno-fast-math} after these options
   gives every result back; \code{\#pragma float\_control(precise, on, push)}
   around the \code{\#include} of GAOL does not. The other options of this list
-  changed none of these results.
+  changed none of these results. Clang~18 and later warn about a NaN or an
+  infinity written under these options (\option{-Wnan-infinity-disabled}, on
+  by default), and GAOL refuses them so.\newinvfive{}
+  \file{gaol/gaol\_honor\_check.h}, which \file{gaol/gaol\_config.h} includes,
+  writes a NaN and an infinity in two \code{static\_assert}, between a
+  \code{\#pragma clang diagnostic push} and a \code{pop} that make the warning
+  an error for them alone. Clang drops the warnings of a system header, and
+  the headers of GAOL are system ones where they are found through
+  \option{-isystem}, as with \code{gaol::gaol} from \code{find\_package}, or
+  in \file{/usr} and \file{/usr/local}: a GNU line marker makes the lines of
+  that check those of a user header. The compilation stops on the line of the
+  option given, which says that GAOL cannot be compiled with it, and how to
+  remedy (a terminal may cut it to its width). \option{-fno-fast-math} after
+  the option turns it off, and the error with it; \option{-w} silences it, as
+  it does every warning. Clang~17, which has no such warning, is not stopped.
+  The CMake tests whose names begin with \code{refused\_no\_honor}, with the
+  headers found through \option{-I} and through \option{-isystem}, and
+  \file{tests/refused\_options.sh}, check it where the compiler has the
+  warning.
 \item[$\bullet$] \textbf{\option{-ffast-math} or \option{-Ofast} followed by
   \option{-fno-fast-math}, with Clang, for the sources of GAOL.} The macros show
   nothing, but \option{-frounding-math} stays off, and the compiler takes the
