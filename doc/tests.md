@@ -375,7 +375,7 @@ which `numbers` checks there too.
   in `gaol_ieee1788`), which have to be the tightest enclosures, and the
   `pow_rel` and `pow_exponent_rel` that have to contain the base and the
   exponent they were made from: CORE-MATH's `pow` computed ∞ − ∞ there
-  (GAOL v5); and 65 loops of 64 relations (`overlap()` among them, GAOL v5),
+  (GAOL v5); and 70 loops of 64 relations (`overlap()` among them, GAOL v5),
   constructions, intersections or `floor()`, each run on five sets of operands
   (every third x and every fifth y empty, then every x, every y, both, and
   none, with the bounds in every order and equal), and 4 loops that count the
@@ -395,9 +395,11 @@ which `numbers` checks there too.
   (`-mavx2` alone, or SSE2) fewer of these loops fail, so that their teeth
   depend on the processor the code is compiled for), compared with each
   relation computed on its own, and so are loops of `!x.is_entire()` and of
-  choices made on it (GAOL v5: with GCC 15 and the FPU intervals, two of the
-  four raised the exception at `-O3`, where `is_entire()` compared the
-  bounds). Choices made on `is_empty()`, of intervals and of
+  choices made on it (GAOL v5: with GCC 15 and the FPU intervals,
+  `!x.is_entire()` and `!x.is_entire() ? 3 : 7` raised the exception at
+  `-O3`, where `is_entire()` compared the bounds, and with Clang 14 and the
+  SSE2 intervals, `x.is_entire() ? 1.5 : c` and `!x.is_entire() ? 1.5 : c`).
+  Choices made on `is_empty()`, of intervals and of
   several of them at once (`x.is_empty() ? y : x`, four of them or-ed or
   counted), raise nothing either and are the right ones (GAOL v5): Clang 21 for
   64-bit ARM, without `-frounding-math`, made signaling comparisons of vectors

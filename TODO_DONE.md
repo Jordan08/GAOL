@@ -1,6 +1,6 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 2 décembre 2026
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 3 décembre 2026
 (le commit `dae160ae` de `dev`, la fusion de #451, après celle de #452, hors des
 points : deux remarques faites pendant VK ; avant, `d5670fdd`, la fusion de
 #449 : VK.2 à VK.10, la tâche VK est faite ; avant, `6e886a0b`, la fusion de
@@ -83,13 +83,26 @@ est supprimé. Le reste du travail est dans deux autres registres :
   `todo-notes/2026-09-30/`) ; la procédure suivie pour chaque point est dans
   `process.md`.
 
-Sommaire : 1. L'état au 1er décembre ; 2. Les pull requests ; 3. Les décisions,
+Sommaire : 1. L'état au 3 décembre ; 2. Les pull requests ; 3. Les décisions,
 par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 2 décembre 2026
+## 1. L'état au 3 décembre 2026
 
+- **La tâche VH est en cours** (3.77) : ses 29 constats sont décrits dans
+  l'annexe 2 de `TODO.md`, que VH croyait muette ; revérifiés le 3 décembre,
+  25 tiennent encore, aucun ne touche une borne. Avec deux vus en passant, ils
+  deviennent VH.1 à VH.23, en cinq pull requests vers `dev`, et quatre
+  corrections des registres, faites par le commit de ces registres.
+- **VJ et VM sont revues** (7.90), le 2 décembre au code de `c329cf86`, sur
+  deux questions du mainteneur après la tâche VK : tous les points de VJ
+  restent ouverts ; VM ne tient plus qu'à `-fno-honor-nans` et
+  `-fno-honor-infinities` de Clang, les seules options mesurées qui changent
+  encore des résultats des fonctions en ligne (1/[0, 1] rend le vide avec
+  Clang 21 et la seconde). L'état, les mesures et les choix sont dans
+  `TODO.md` ; rien n'est décidé. Au 3 décembre, #453 à #458 sont ouvertes,
+  dont #458 pour la CI de `dev`, rouge avec Clang 14 depuis la fusion de #451.
 - **La tâche VL est retirée** (3.76) : le mainteneur, le 2 décembre, après la
   tâche VK : « supprime VL. On ne le fera pas. »
 - **La tâche VK est faite** (3.75) : #448 (VK.1 : les fonctions qui
@@ -4874,6 +4887,15 @@ tournait au moment des registres.
   36 lignes de `gaol_performance` et les 10 longues lignes dans la dispersion
   (0,96 à 1,06), les tableaux de l'x86 tiennent (3.49).
 
+- - #384 (`.claude/CLAUDE.md` retiré de `master`, les consignes passant hors du
+  dépôt ; `remove-claude-instructions`, un commit, `18ae3fe`, un fichier, 20
+  lignes retirées) : vers `master`, fusionnée le 17 novembre à 9 h 42 UTC par
+  le mainteneur (`d35b45c`) ; le commit de registres qui suit retire le même
+  fichier de `dev`, sans quoi la fusion de `dev` l'aurait remis dans `master`
+  (3.50). Sa CI : Linux, Linux containers et Autotools and meson au
+  vert, Windows rouge sur Visual Studio 2022 arm64, que le runner
+  `windows-11-arm` n'avait plus (3.50). Ajoutée le 3 décembre (VH, 3.77).
+
 - - #385 (hors des points : la classe `expr_visitor` et son en-tête
   `gaol/parser/gaol_expr_visitor.h` supprimés ; `remove-expr-visitor`, trois
   commits) : fusionnée le 17 novembre à 10 h 00 UTC par le mainteneur
@@ -4984,8 +5006,8 @@ tournait au moment des registres.
   `doc/differences.md`, `check_branch` qui lit `.gitattributes`) n'ont pas eu de
   relecteur.
 
-- #388 (PJ.3 ; `manual-pj3-coverage`, deux commits, 3 fichiers, 10 lignes
-  ajoutées et 8 retirées, plus le PDF) : fusionnée le 17 novembre à 21 h 21 UTC
+- #388 (PJ.3 ; `manual-pj3-coverage`, deux commits, 3 fichiers dont le PDF,
+  10 lignes ajoutées et 8 retirées) : fusionnée le 17 novembre à 21 h 21 UTC
   par le mainteneur (`fc8b9ac`, tête `ef37e8e`), avant la fin de sa CI : au
   moment des registres, Manual, Linux, Linux containers et Windows au vert,
   Autotools and meson en cours et macOS en attente d'un runner (Performance ne
@@ -10142,7 +10164,9 @@ Les décisions du mainteneur :
   runner, le `.deb` change sans que rien le dise. Le manuel et `doc/building.md`
   disent que `-DGAOL_FMA=OFF` fait un paquet pour tout processeur : faux avec un
   compilateur qui vise plus haut par défaut, reporté (`TODO_AFTER.md` 5.21, le PDF
-  est à refaire alors).
+  est à refaire alors). #398 ajoute le `-march=x86-64` à la section des paquets
+  de `doc/building.md` ; d'autres phrases de ce fichier et du manuel le disent
+  encore (5.21, revu le 3 décembre : 3.77).
 - **La fusion de #397 et la correction (#398)** : le mainteneur fusionne #397 le
   19 novembre à 20 h 22 UTC (`f4b691d`, tête `54dc207`), pendant que la session
   mesure le `libgaol.a` du `.deb` ; le commit de correction des textes, poussé
@@ -10744,6 +10768,41 @@ neuf sur toute la branche, à la demande du mainteneur, le 1er décembre, et
   dans un registre plutôt que par un pointeur caché sous l'ABI Itanium : un
   changement d'ABI). Son texte reste dans l'historique (`git show
   c329cf86:TODO.md`).
+
+### 3.77 Le 3 décembre : la tâche VH, ses constats en points
+
+Le mainteneur donne la tâche VH (« traite la tâche VH ») : relancer, sans
+plafond, les dix dimensions de la relecture des 19 et 20 novembre qui avaient vu
+29 constats sans les rapporter, et en faire des points. La session trouve sa
+prémisse fausse : ces 29 constats sont décrits, en une ligne chacun, dans
+l'annexe 2 de `TODO.md`. Elle les revérifie sur `dev` (`ab6ff7ba`), en lisant
+le code et les fichiers, sans rien construire : 4 ne tiennent plus, 25 restent
+vrais, aucun ne touche une borne ; le relecteur des textes pour l'utilisateur
+en avait vu deux de plus en passant.
+
+- **Ne tiennent plus** : le « not tested » du refus ARM, que `configure.ac` et
+  `meson.build` n'écrivent plus ; `doc/using.md`, qui dit maintenant que le
+  build CMake avec Visual C++ n'installe pas `gaol.pc` ; la liste des fusions
+  par le mainteneur de la section 1 de ce fichier, réécrite depuis ;
+  l'étiquette `v5.0.0` que `TODO.md` disait posée avant qu'elle le soit.
+- **Décidé** (ses réponses aux quatre questions de la session) : pas de
+  nouvelle relecture ; les 25 constats et les deux vus en passant deviennent
+  des points (`TODO.md`, VH.1 à VH.23, et les quatre des registres, corrigés
+  ci-dessous), corrigés dans la même session ; cinq pull requests vers `dev`,
+  une par thème (les builds, la CI, les tests, les textes de `doc/` et du
+  README, le manuel avec `doc/differences.md`) ; `manual/v4/meson.build`, mort,
+  est supprimé (une exception à la règle qui ne touche pas `manual/v4` : le
+  fichier a été écrit pour GAOL v5, le 22 septembre) ; avec MinGW-w64, CMake
+  donne `libgaol-5.dll`, comme libtool et meson (il donnait `libgaol.dll`).
+- **Les quatre constats des registres, corrigés par le commit de ces
+  registres** (7.91) : #384 n'avait pas d'entrée en 2.3 (ajoutée) ; celle de
+  #388 disait « 3 fichiers ... plus le PDF », le PDF étant l'un des trois ;
+  `TODO_AFTER.md` 5.17 attendait « la remesure de PJ.2 », faite par #316 ; 3.60
+  et `TODO_AFTER.md` 5.21 disaient sans nuance que `doc/building.md` présente
+  `-DGAOL_FMA=OFF` comme un paquet pour tout processeur, alors que #398 y a
+  ajouté le `-march=x86-64` (lignes 349 et 350) : seules les lignes 224 et 377
+  le disent encore, avec le manuel (`02_installation.tex`, lignes 1034 et
+  1173).
 
 ## 4. Les points faits, par lettre
 
@@ -13877,6 +13936,27 @@ leurs registres n'étaient pas faits :
   (`c329cf86`), depuis un clone du scratchpad : `TODO.md` (l'en-tête, les
   tâches restantes, VL retirée), ce fichier (l'en-tête, 1, 3.76 et 7.89),
   `process.md` (§12) et l'issue #179 ; `TODO_AFTER.md` ne change pas.
+
+### 7.90 Le 3 décembre (VJ et VM revues : les registres)
+
+- Directement sur `dev`, après les registres de la tâche VL (`ab6ff7ba`),
+  depuis un clone du scratchpad, sur la demande du mainteneur (« met à jour
+  les registres »), après la revue de VJ et de VM du 2 décembre : `TODO.md`
+  (l'en-tête : les pull requests ouvertes ; VJ : l'état de chaque point et la
+  proposition de la session ; VM : les mesures et les choix revus), ce fichier
+  (l'en-tête, 1 et 7.90), `process.md` (l'en-tête et §12) et l'issue #179 ;
+  `TODO_AFTER.md` ne change pas.
+- Aucune décision du mainteneur : VJ et VM restent à décider. Les programmes
+  de mesure étaient dans le scratchpad de la session, hors du dépôt : ce que
+  `TODO.md` en dit suffit à les refaire.
+
+### 7.91 Le 3 décembre (la tâche VH en points : les registres)
+
+- Directement sur `dev`, après les registres de VJ et de VM (`75abaac8`) :
+  `TODO.md` (VH.1 à VH.23, le tableau des tâches, l'annexe 2), `TODO_AFTER.md`
+  (l'en-tête, 5.17 et 5.21), ce fichier (l'en-tête, 1, 2.3, 3.60, 3.77 et 7.91),
+  `process.md` (§12) et les issues #179 et #178.
+- Ce commit ne change que des notes : il ne lance aucun workflow.
 
 ## 8. Le ménage fait
 
