@@ -1,6 +1,7 @@
 #!/bin/sh
 # The options gaol/gaol_config.h refuses where GCC and Clang define a macro for
-# them, in the autotools and meson builds (GAOL v5), as the tests
+# them, or where Clang warns about them, in the autotools and meson builds
+# (GAOL v5), as the tests
 # refused_finite_math_only, refused_fast_math and refused_positive of
 # tests/CMakeLists.txt check them in the CMake build: refused_options.cpp, a
 # program using GAOL, is compiled with the compiler and the flags the build
@@ -8,12 +9,16 @@
 # -ffinite-math-only, then by -ffast-math, and the compilation has to fail with
 # the message of the refusal; with neither, it has to succeed. The same for
 # -fno-signed-zeros, -fno-trapping-math, -funsafe-math-optimizations and
-# -freciprocal-math, where the compiler shows them by a macro (below). The option comes
-# after the flags, as in a program that gives it. A compilation
-# fails for many reasons, so its exit status only counts for the one that has
-# to succeed. Only the preprocessor and the parser run (-fsyntax-only): the
-# refusal is an #error. Not with Visual C++, which has neither option nor
-# macro: neither build runs it there. As CMake runs its tests with GCC and Clang
+# -freciprocal-math, where the compiler shows them by a macro (below), and for
+# -fno-honor-nans and -fno-honor-infinities, where Clang has the warning by
+# which gaol/gaol_honor_check.h, included by gaol/gaol_config.h, refuses them
+# (below). The option comes after the flags, as in a program that gives it. A
+# compilation fails for many reasons, so its exit status only counts for the
+# ones that have to succeed, and for the refusals of -fno-honor-nans and
+# -fno-honor-infinities, whose message a warning shows too. Only the
+# preprocessor, the parser and the semantic analysis run (-fsyntax-only): the
+# refusal is an #error, or an error of the analysis. Not with Visual C++,
+# which has neither option nor macro: neither build runs it there. As CMake runs its tests with GCC and Clang
 # only, a compiler that does not define __GNUC__ skips it (exit status 77).
 #
 # Copyright (c) 2026 ENSTA, France
@@ -81,6 +86,64 @@ for case in "-fno-signed-zeros:__NO_SIGNED_ZEROS__:-fno-signed-zeros" \
       status=1 ;;
   esac
 done
+
+# -fno-honor-nans and -fno-honor-infinities of Clang (GAOL v5), which no macro
+# shows and gaol/gaol_honor_check.h, included by gaol/gaol_config.h, refuses
+# through the warning -Wnan-infinity-disabled of Clang 18 and later, as the
+# tests refused_no_honor_nans, refused_no_honor_infinities, their _system
+# forms and refused_no_honor_nans_turned_off of tests/CMakeLists.txt check
+# them: where the compiler has the warning, the compilation has to fail, with
+# the message of the refusal, with the headers found through -I and through
+# -isystem (the include directories of the flags given as system ones, as
+# CMake gives those of gaol::gaol from find_package), and it has to succeed
+# with -fno-fast-math after the option. The message is in the output for a
+# plain warning too, in the source line Clang shows under it: the exit status
+# tells the error.
+if printf '#if !defined(__has_warning)\n#error no __has_warning\n#elif !__has_warning("-Wnan-infinity-disabled")\n#error no -Wnan-infinity-disabled\n#endif\n' \
+     | $GAOL_CXX $GAOL_CXXFLAGS -x c++ -fsyntax-only - > /dev/null 2>&1; then
+  system_flags=
+  next_is_directory=
+  for flag in $GAOL_CXXFLAGS; do
+    if [ -n "$next_is_directory" ]; then
+      system_flags="$system_flags -isystem $flag"
+      next_is_directory=
+      continue
+    fi
+    case $flag in
+      -I) next_is_directory=1 ;;
+      -I*) system_flags="$system_flags -isystem ${flag#-I}" ;;
+      *) system_flags="$system_flags $flag" ;;
+    esac
+  done
+  for option in -fno-honor-nans -fno-honor-infinities; do
+    for form in user system; do
+      if [ $form = user ]; then flags=$GAOL_CXXFLAGS; else flags=$system_flags; fi
+      if output=$($GAOL_CXX $flags $option -fsyntax-only "$source" 2>&1); then
+        printf '%s\n' "$output"
+        echo "FAIL: $option not refused, the headers of GAOL $form headers"
+        status=1
+      else
+        case $output in
+          *"GAOL cannot be compiled with $option"*)
+            echo "PASS: $option refused, the headers of GAOL $form headers" ;;
+          *)
+            printf '%s\n' "$output"
+            echo "FAIL: $option not refused with its message, the headers of GAOL $form headers"
+            status=1 ;;
+        esac
+      fi
+    done
+  done
+  if output=$($GAOL_CXX $GAOL_CXXFLAGS -fno-honor-nans -fno-fast-math -fsyntax-only "$source" 2>&1); then
+    echo "PASS: -fno-honor-nans accepted with -fno-fast-math after it"
+  else
+    printf '%s\n' "$output"
+    echo "FAIL: -fno-honor-nans refused with -fno-fast-math after it"
+    status=1
+  fi
+else
+  echo "SKIP: -fno-honor-nans and -fno-honor-infinities, without -Wnan-infinity-disabled"
+fi
 
 # The SSE2 intervals on 32-bit Windows (GAOL v5), which gaol/gaol_config.h
 # refuses where the compiler is not told to ask for aligned memory, as the

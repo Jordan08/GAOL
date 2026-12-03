@@ -19,7 +19,14 @@
  * refused_no_trapping_math, refused_unsafe_math and refused_reciprocal_math,
  * where the compiler shows these options by macros (GCC from 12 on), compile it
  * with -fno-signed-zeros, -fno-trapping-math, -funsafe-math-optimizations and
- * -freciprocal-math, which gaol/gaol_config.h refuses too (GAOL v5).
+ * -freciprocal-math, which gaol/gaol_config.h refuses too (GAOL v5). The tests
+ * refused_no_honor_nans and refused_no_honor_infinities, where Clang has the
+ * warning -Wnan-infinity-disabled (Clang 18 and later), compile it with
+ * -fno-honor-nans and with -fno-honor-infinities, which
+ * gaol/gaol_honor_check.h refuses through that warning, their _system forms
+ * with the headers found through -isystem, and
+ * refused_no_honor_nans_turned_off with -fno-honor-nans followed by
+ * -fno-fast-math, which has to compile (GAOL v5).
  *--------------------------------------------------------------------------
  * Copyright (c) 2026 ENSTA, France
  *

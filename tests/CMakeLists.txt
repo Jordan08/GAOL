@@ -204,7 +204,9 @@ set_tests_properties(version_file PROPERTIES LABELS unit)
 # definitions and the include directories gaol::gaol carries are written out
 # (those of the project GAOL, should another include it): gaol::gaol is not
 # linked, so that the test does not wait for the library, which it would build
-# first; the caller adds the flags.
+# first; the caller adds the flags. With SYSTEM after the message, the include
+# directories are given as system ones (-isystem), as CMake gives those of
+# gaol::gaol from find_package(gaol) (GAOL v5).
 function(gaol_compile_test name source message)
   if(message)
     configure_file(${source} ${name}.cpp COPYONLY)
@@ -221,7 +223,11 @@ function(gaol_compile_test name source message)
       COMMAND "${CMAKE_COMMAND}" --build "${CMAKE_BINARY_DIR}" --config $<CONFIG> --target gaol_${name})
   endif()
   set_target_properties(gaol_${name} PROPERTIES EXCLUDE_FROM_ALL TRUE)
-  target_include_directories(gaol_${name} PRIVATE "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}")
+  if("${ARGV3}" STREQUAL "SYSTEM")
+    target_include_directories(gaol_${name} SYSTEM PRIVATE "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}")
+  else()
+    target_include_directories(gaol_${name} PRIVATE "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}")
+  endif()
   target_compile_definitions(gaol_${name} PRIVATE $<TARGET_PROPERTY:gaol,INTERFACE_COMPILE_DEFINITIONS>)
   # One build at a time in the build directory, whatever ctest -j says: the
   # lock of every compile test
@@ -241,7 +247,7 @@ endfunction()
 # macro (see doc/three-builds.md). The autotools and meson builds run the same
 # checks with tests/refused_options.sh.
 function(gaol_refused_test name flag text)
-  gaol_compile_test(${name} refused_options.cpp "${text}")
+  gaol_compile_test(${name} refused_options.cpp "${text}" ${ARGN})
   target_compile_options(gaol_${name} PRIVATE ${GAOL_USER_FLAGS} ${GAOL_ALIGNED_NEW_FLAGS} ${flag})
 endfunction()
 if(NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -277,6 +283,43 @@ if(NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
                           "GAOL cannot be compiled with -fassociative-math or -freciprocal-math")
   gaol_refused_shown_test(reciprocal_math -freciprocal-math __RECIPROCAL_MATH__
                           "GAOL cannot be compiled with -fassociative-math or -freciprocal-math")
+endif()
+# -fno-honor-nans and -fno-honor-infinities of Clang, which no macro shows, and
+# which gaol/gaol_honor_check.h, included by gaol/gaol_config.h, refuses
+# through the warning -Wnan-infinity-disabled of Clang 18 and later, made an
+# error for two assertions (GAOL v5): the tests refused_no_honor_nans and
+# refused_no_honor_infinities compile refused_options.cpp with each option,
+# and refused_no_honor_nans_system and refused_no_honor_infinities_system with
+# the headers found through -isystem, where Clang drops the warnings of a
+# header that the line marker of gaol_honor_check.h does not make a user one.
+# The compilation has to fail with an error whose next line, the source line
+# Clang shows under it, holds the message of the refusal: the message is in
+# that line for a plain warning too. refused_no_honor_nans_turned_off compiles
+# it with -fno-honor-nans followed by -fno-fast-math, and the compilation has
+# to succeed. Where the compiler has the warning, which the configuration
+# tells by compiling a source that needs it: not Clang 17, which compiles the
+# code using GAOL with these options all the same, and not GCC, which has no
+# -fno-honor-nans
+if(NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  set(CMAKE_REQUIRED_QUIET ON)
+  check_cxx_source_compiles("#if !defined(__has_warning)
+#error no __has_warning
+#elif !__has_warning(\"-Wnan-infinity-disabled\")
+#error no -Wnan-infinity-disabled
+#endif
+int main() { return 0; }" GAOL_COMPILER_WARNS_NAN_INFINITY_DISABLED)
+  unset(CMAKE_REQUIRED_QUIET)
+  if(GAOL_COMPILER_WARNS_NAN_INFINITY_DISABLED)
+    foreach(option nans infinities)
+      set(refusal
+          "error: [^\n]*\n[^\n]*GAOL cannot be compiled with -fno-honor-${option}")
+      gaol_refused_test(refused_no_honor_${option} -fno-honor-${option}
+                        "${refusal}")
+      gaol_refused_test(refused_no_honor_${option}_system -fno-honor-${option}
+                        "${refusal}" SYSTEM)
+    endforeach()
+    gaol_refused_test(refused_no_honor_nans_turned_off "-fno-honor-nans;-fno-fast-math" "")
+  endif()
 endif()
 
 # The SSE2 intervals on 32-bit Windows, which gaol/gaol_config.h refuses where
