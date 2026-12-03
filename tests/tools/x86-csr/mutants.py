@@ -22,7 +22,7 @@
 # Copyright (c) 2026 ENSTA, France
 #
 # By: Jordan NININ (created 2026-10-27; from the 46 mutants of the work of
-#     #156, whose file was lost, rewritten for the code of configure-clean;
+#     #156, whose file was lost, rewritten for the code of 2026-10-27;
 #     the 17 of sse_enter_upward() and sse_leave() added since,
 #     GAOL v5)
 #
