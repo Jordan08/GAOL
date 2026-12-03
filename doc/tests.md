@@ -999,9 +999,12 @@ which `numbers` checks there too.
   ±(2^63 - 1) or ±(2^63 - 2), and beyond 64 bits for an `__int128` where it
   is an integer type (the GNU modes of GCC and Clang); `rootn()`, `gaol::nth_root()` and
   `pownRev()` with a `long`, `long long`, `unsigned long` or `unsigned long long`
-  order, and beyond
+  order (an `unsigned long long` within the unsigned ints included, as the
+  `unsigned int`), and beyond
   the unsigned ints the tightest enclosures of the roots, compared with
-  doubles computed by mpmath, `rootn(x, 3000000000u)`, which was wrong, and
+  doubles computed by mpmath, and beyond 64 bits for an `__int128` where it
+  is an integer type, the roots of [2, 8] being within 2^-90 of 1 (the bounds
+  1 − 2^-53, 1 and 1 + 2^-52), `rootn(x, 3000000000u)`, which was wrong, and
   `pownRev(c, x, p)` for p = 0 and for a negative p (GAOL v5, where it threw
   `std::domain_error`): x where 1 is in c for p = 0, and for p < 0 the exact
   roots of the reciprocals of c where they are doubles (`pownRev([1, 8], -3)`
