@@ -120,9 +120,12 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   encore des résultats des fonctions en ligne (1/[0, 1] rend le vide avec
   Clang 21 et la seconde). L'état, les mesures et les choix sont dans
   `TODO.md`. Le 3 décembre, le mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et
-  décide de seulement documenter VM (3.78). Au 3 décembre, #455 à #457 et
-  #459 à #461 sont ouvertes ; #458, pour la CI de `dev`, rouge avec Clang 14
-  depuis la fusion de #451, est fusionnée à 16 h 36 UTC, puis #453 et #454.
+  décide de seulement documenter VM (3.78) : c'est #464, ouverte. Après sa
+  relecture, il décide de refuser aussi les deux options avec Clang 18 et
+  plus, dans une pull request à part (VM.2 : 3.79). Au 3 décembre, #455 à
+  #457, #459 à #461 et #464 sont ouvertes ; #458, pour la CI de `dev`, rouge
+  avec Clang 14 depuis la fusion de #451, est fusionnée à 16 h 36 UTC, puis
+  #453 et #454.
 - **La tâche VL est retirée** (3.76) : le mainteneur, le 2 décembre, après la
   tâche VK : « supprime VL. On ne le fera pas. »
 - **La tâche VK est faite** (3.75) : #448 (VK.1 : les fonctions qui
@@ -10937,6 +10940,18 @@ en avait vu deux de plus en passant.
     VJ.9, VJ.4 et VJ.6 avec la synthèse de VK et de VF), une branche pour tout,
     ou une issue.
 
+### 3.79 Le 3 décembre : VM.2, refuser les deux options de Clang
+
+- **Décidé** (sa réponse à la question de la session, après la relecture de
+  #464, VM.1) : « Oui, PR à part ». GAOL refuse `-fno-honor-nans` et
+  `-fno-honor-infinities` avec Clang 18 et plus, par un
+  `#pragma clang diagnostic error "-Wnan-infinity-disabled"` autour de ses
+  en-têtes, dans une pull request à part, après #464, qui reste telle quelle.
+  La question rappelait ce que la relecture avait trouvé : avec Clang 21 et
+  `-fno-honor-infinities`, `interval(x)` d'un double est vide pour tout x, et
+  avec Clang 20 les programmes plantent. Les autres choix étaient d'ajouter le
+  refus à #464, de documenter seulement (la décision de 3.78), ou une issue.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -14131,6 +14146,15 @@ leurs registres n'étaient pas faits :
 - La CI de `e25e55b0` est annulée par la fusion de #462 (`24063575`), dont la
   CI tournait au moment des registres ; ce commit ne change que des notes : il
   ne lance aucun workflow.
+
+### 7.95 Le 3 décembre (VM.2 décidé : les registres)
+
+- Directement sur `dev`, après les registres de #453 et de #454 (`39838574`),
+  depuis un clone du scratchpad : `TODO.md` (l'en-tête : #464 ouverte et VM.2 ;
+  le tableau des tâches ; VM.1 faite par #464, ce que sa relecture a trouvé,
+  et VM.2), ce fichier (1, 3.79 et 7.95), `process.md` (§12) et l'issue #179 ;
+  `TODO_AFTER.md` ne change pas.
+- Ce commit ne change que des notes : il ne lance aucun workflow.
 
 ## 8. Le ménage fait
 

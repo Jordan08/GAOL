@@ -164,10 +164,11 @@ compilateurs : la CI de `dev` était rouge depuis la fusion de #451, avec Clang
 14, par #449 et #451 ensemble) est fusionnée à 16 h 36 UTC, puis #453 et #454
 (les deux autres remarques faites pendant VK : `TODO_DONE.md` 3.75) à 16 h 42
 et 16 h 43, et six pull requests sont ouvertes : #455 à #457 (la tâche VI :
-VI.1, VI.3 et VI.2) et #459 à #461 (la tâche VH). VJ et VM sont revues le 2
-décembre, au code de `c329cf86`, après la tâche VK ; le 3, le mainteneur clôt
-VJ.2, VJ.5 et VJ.7 sans code et décide de seulement documenter VM
-(`TODO_DONE.md` 3.78). Chaque
+VI.1, VI.3 et VI.2) et #459 à #461 (la tâche VH) ; #464 (VM.1) est ouverte
+ensuite. VJ et VM sont revues le 2 décembre, au code de `c329cf86`, après la
+tâche VK ; le 3, le mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et décide de
+seulement documenter VM (`TODO_DONE.md` 3.78), puis, après la relecture de
+#464, de refuser aussi les deux options de Clang en cause (VM.2 : 3.79). Chaque
 session fait les registres de ses pull requests (*décidé le 26 novembre*,
 `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
@@ -446,7 +447,7 @@ du `ChangeLog` est à remplacer à ce moment-là.
 | VH | Les 29 constats vus et non rapportés | VH.1 à VH.23 | M |
 | VI | Ce que la relecture n'a pas lu | VI.1 à VI.3 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.3, VJ.4, VJ.6, VJ.8, VJ.9 | à décider |
-| VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1 | S |
+| VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1, VM.2 | S |
 
 Les tâches VA à VI viennent de la relecture complète des 19 et 20 novembre,
 faite avant l'étiquette `v5.0.0` sur la demande du mainteneur (`TODO_DONE.md`
@@ -838,6 +839,23 @@ redonnent pas `-fno-fast-math`.
    Pas de test : rien ne change dans le code. Les programmes de mesure sont
    gardés hors du dépôt, dans `.git/claude-vj-vm-2026-12-02/` de l'arbre
    `GAOL_V8` (`probe.cpp`, `one.sh` et un `README.txt` pour les refaire).
+   Fait par #464 (ouverte le 3 décembre). Sa relecture indépendante a trouvé
+   pire que ce qui précède : avec Clang 21 et `-fno-honor-infinities`,
+   `interval(x)`, le constructeur d'un double, rend le vide pour tout x (son
+   test d'un x infini est replié), et donc `1.0 / I` pour tout I ; avec Clang
+   20, les programmes plantent (un « double free », une faute de segmentation).
+2. **Refuser `-fno-honor-nans` et `-fno-honor-infinities` avec Clang 18 et
+   plus** (*décidé le 3 décembre*, `TODO_DONE.md` 3.79 : en une pull request à
+   part, après #464, qui reste telle quelle). Aucune macro ne les montre, mais
+   Clang 18, 20 et 21 avertissent dans les en-têtes de GAOL
+   (`-Wnan-infinity-disabled`, actif sans option) : un `#pragma clang
+   diagnostic error "-Wnan-infinity-disabled"` en fait une erreur (essayé
+   autour de `#include <gaol/gaol>` : 2 et 20 erreurs, aucune sans elles ni
+   avec `-fno-fast-math` après). Dans `gaol/gaol_config.h`, sous
+   `__has_warning`, entre `push` et `pop`, pour ne pas toucher au code du
+   projet ; des tests `refused_*` dans les trois builds, comme ceux des autres
+   options refusées ; les textes de #464 à mettre à jour. Clang 17 n'a pas cet
+   avertissement : il reste sans protection, et documenté.
 
 ## Annexe 1. Le constat de la relecture qui reste, en entier
 
