@@ -1336,8 +1336,11 @@ What the operations raise:
   third comparisons of the constructor for an empty element too. GCC 12 to 15
   make a signaling predicate (\code{cmpnltpd}) of the negation of
   \code{x.is\_entire()} too, with the FPU intervals, where $-\infty$ is
-  compared: with GCC, \code{is\_entire()} tests the bits of the
-  bounds.\newinvfive{} GCC~14 for
+  compared, and Clang~14, without \option{-frounding-math}, made signaling
+  comparisons with $+\infty$ (\code{cmplesd}) of the tests of both bounds,
+  in a choice of doubles made on \code{x.is\_entire()}, with the SSE2
+  intervals: \code{is\_entire()} tests the bits of the bounds, with every
+  compiler.\newinvfive{} GCC~14 for
 RISC-V made the comparison of the relations on the NaN bounds of an empty
 operand a signaling one, which is why the relations test the empty set first
 there (\code{GAOL\_RELATION\_BOUNDS\_FIRST} 0). With GCC and
