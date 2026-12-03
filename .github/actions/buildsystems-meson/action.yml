@@ -99,13 +99,28 @@ runs:
     # enable-preserve-rounding asks for it by default: the option was a
     # boolean, whose false meson could not tell from the default, and a
     # library built so on a runner with the AVX-512 instructions needed them
-    # (GAOL v5)
+    # (GAOL v5). On x86-64 only, where the compiler of the job takes the
+    # path, which the build of this configuration then asks for: the two
+    # headers have to differ (GAOL v5: macOS arm64 ran it too, where there is
+    # no path to refuse and the step could not fail)
     - name: enable-prefer-avx512=false refuses the AVX-512 path
-      if: contains(inputs.options, '-Denable-preserve-rounding=true')
+      if: contains(inputs.options, '-Denable-preserve-rounding=true') && runner.arch == 'X64'
       shell: bash -e {0}
       run: |
+        header=build-meson/gaol/gaol_configuration.h
+        if ! grep -q "^#define GAOL_HAVE_AVX512_TARGET 1" "$header"; then
+          echo "::error::the compiler of this job takes no AVX-512 path: there is nothing to refuse, and the step proves nothing"
+          exit 1
+        fi
+        if ! grep -q "^#define GAOL_PREFER_AVX512 1" "$header"; then
+          echo "::error::-Denable-preserve-rounding=true does not ask for the AVX-512 path"
+          exit 1
+        fi
         meson setup build-no-avx512 -Denable-preserve-rounding=true -Denable-prefer-avx512=false
-        ! grep -E "^#define GAOL_(PREFER_AVX512|AVX512_ARITHMETIC) 1" build-no-avx512/gaol/gaol_configuration.h
+        if grep -E "^#define GAOL_(PREFER_AVX512|AVX512_ARITHMETIC) 1" build-no-avx512/gaol/gaol_configuration.h; then
+          echo "::error::-Denable-prefer-avx512=false does not refuse the AVX-512 path"
+          exit 1
+        fi
     # A flag of cpp_args that GCC says is for C only fails the checks of the
     # flags of interval arithmetic: meson stops and says why, rather than
     # building GAOL without them, as CMake does (tests/automatic_configuration.cmake)
