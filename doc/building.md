@@ -71,7 +71,7 @@ From `VERSION.txt` come the macros `GAOL_MAJOR_VERSION`, `GAOL_MINOR_VERSION`,
 the `Version` of `gaol.pc`, `gaolConfigVersion.cmake` (`find_package(gaol
 <version>)` takes a version of the same major number, not older than the one
 asked for), the names of the archive and of the packages of CPack, and the
-`\version` of the manuals (configure, meson). Each build refuses a
+`\version` of the manual of GAOL v5. Each build refuses a
 `VERSION.txt` that does not hold three numbers without leading zeros, which
 the macros write as C integers, and the three read it by the same rules, as
 autoconf does for `configure --version`. The blanks and empty lines around

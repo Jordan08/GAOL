@@ -84,7 +84,7 @@ ARM, GAOL v5), and `build-fpu` the FPU ones (`-DGAOL_SIMD=OFF`; GAOL v5:
 `-DGAOL_ARM64=OFF` was needed as well on 64-bit ARM).
 To compare a change with the code before it,
 build the code before it the same way from a second tree, for instance
-`git worktree add ../gaol-base configure-clean`, then
+`git worktree add ../gaol-base origin/dev`, then
 `cmake -S ../gaol-base -B ../gaol-base/build-sse ...`.
 
 `build.py` compiles a program with the command `compile_commands.json` gives

@@ -1024,7 +1024,7 @@ esac
 AM_CONDITIONAL([HOST_LINUX], [test "${gaol_host_linux}" = yes])
 AM_CONDITIONAL([GAOL_STATIC_LIBRARY], [test "${enable_static}" = yes])
 
-# The tools that compile the manuals (make -C manual pdf)
+# The tools that compile the manual of GAOL v5 (make -C manual pdf)
 AC_CHECK_PROG(PDFLATEX,pdflatex,pdflatex,no)
 AC_CHECK_PROG(BIBTEX,bibtex,bibtex,no)
 AC_CHECK_PROG(MAKEINDEX,makeindex,makeindex,no)

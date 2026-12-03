@@ -675,11 +675,12 @@ namespace gaol_core {
 
     x*y ranges over the hull of the products of the bounds of X and Y, x*y
     being bilinear, so x*y + z ranges from the least of those products plus
-    inf Z to the greatest plus sup Z. Each corner is rounded once, by std::fma,
-    upward for the upper bound and downward for the lower one as
-    -fma(-a, b, -c): the bounds are the tightest. A bound 0 times an infinite
-    one counts as 0, as in the product of intervals, where std::fma would give
-    NaN; and an infinite bound of Z gives the bound of the result it is on.
+    inf Z to the greatest plus sup Z. Each corner is rounded once, by
+    fma_once() (gaol_interval_internal.h), upward for the upper bound and
+    downward for the lower one as -fma(-a, b, -c): the bounds are the tightest.
+    A bound 0 times an infinite one counts as 0, as in the product of
+    intervals, where fma() would give NaN; and an infinite bound of Z gives the
+    bound of the result it is on.
   */
   static inline double fma_up(double a, double b, double c)
   {
@@ -687,7 +688,7 @@ namespace gaol_core {
   }
 
   /*
-    The result of std::fma goes through rnd_keep() before it is negated: GCC
+    The result of fma_once() goes through rnd_keep() before it is negated: GCC
     folds -fma(-a, b, -c) into fma(a, b, c), a single vfmadd rounded upward
     whatever -frounding-math says, which gave the lower bound rounded the wrong
     way -- a bound one double above the exact one, the interval no longer
