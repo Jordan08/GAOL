@@ -178,11 +178,12 @@ ouvertes au soir du 3 décembre : #459 à #461, #463 et #467 (la tâche VH), #46
 (VM.1), #465 (hors des points, sur la réponse du mainteneur : le contrôle
 d'`atan2_rel` de `tests/reverse.cpp` écrit ses points non décidés,
 `TODO_AFTER.md` 4.8) et #466 (hors des points : la borne du multiple de
-log(2) des boules de `compoundm1`, mesurée, une question de #455).
-VJ et VM sont revues le 2 décembre, au code de `c329cf86`, après la
+log(2) des boules de `compoundm1`, mesurée, une question de #455), puis #469
+(VM.2). VJ et VM sont revues le 2 décembre, au code de `c329cf86`, après la
 tâche VK ; le 3, le mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et décide de
 seulement documenter VM (`TODO_DONE.md` 3.78), puis, après la relecture de
-#464, de refuser aussi les deux options de Clang en cause (VM.2 : 3.79). Chaque
+#464, de refuser aussi les deux options de Clang en cause (VM.2 : 3.79), par
+un en-tête à part (3.82). Chaque
 session fait les registres de ses pull requests (*décidé le 26 novembre*,
 `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
@@ -847,7 +848,15 @@ redonnent pas `-fno-fast-math`.
    `__has_warning`, entre `push` et `pop`, pour ne pas toucher au code du
    projet ; des tests `refused_*` dans les trois builds, comme ceux des autres
    options refusées ; les textes de #464 à mettre à jour. Clang 17 n'a pas cet
-   avertissement : il reste sans protection, et documenté.
+   avertissement : il reste sans protection, et documenté. Fait par #469
+   (ouverte le 3 décembre, après #464, dont elle part). Sa relecture
+   indépendante a trouvé que Clang abandonne l'avertissement dans un en-tête
+   système, même changé en erreur : le refus ne servait à rien avec
+   `find_package(gaol)` (`-isystem`) ni avec un GAOL installé dans `/usr` ou
+   `/usr/local`. *Décidé le 3 décembre* (`TODO_DONE.md` 3.82) : un en-tête à
+   part, `gaol/gaol_honor_check.h`, installé, que `gaol_config.h` inclut, dont
+   un marqueur de ligne GNU fait un en-tête utilisateur ; des tests sous
+   `-isystem` aussi.
 
 ## Annexe 1. Le constat de la relecture qui reste, en entier
 

@@ -146,7 +146,8 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `TODO.md`. Le 3 décembre, le mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et
   décide de seulement documenter VM (3.78) : c'est #464, ouverte. Après sa
   relecture, il décide de refuser aussi les deux options avec Clang 18 et
-  plus, dans une pull request à part (VM.2 : 3.79). Au 3 décembre à 19 h 34 UTC,
+  plus, dans une pull request à part (VM.2 : 3.79), par un en-tête à part
+  (3.82) : c'est #469, ouverte. Au 3 décembre à 19 h 34 UTC,
   #459 à #461 et #463 à #467 sont ouvertes ; #458, pour la CI de `dev`, rouge
   avec Clang 14 depuis la fusion de #451, est fusionnée à 16 h 36 UTC, puis
   #453 et #454.
@@ -11141,6 +11142,21 @@ même jour à 19 h 34 UTC (2.3).
 - **La synthèse** : rien pour `doc/differences.md` ni pour le `ChangeLog` :
   le code de GAOL ne change pas.
 
+### 3.82 Le 3 décembre : VM.2 par un en-tête à part
+
+- **Décidé** (sa réponse à la question de la session, après la relecture
+  indépendante de la première version de VM.2) : « En-tête à part ». Clang
+  abandonne l'avertissement `-Wnan-infinity-disabled` dans un en-tête
+  système, même changé en erreur par le pragma. Or les en-têtes de GAOL sont
+  des en-têtes système avec `find_package(gaol)` et `gaol::gaol` (CMake donne
+  `-isystem`), et installés dans `/usr` ou `/usr/local` : le refus n'y arrêtait
+  rien, et `1.0 / [0, 1]` rendait le vide à l'exécution d'un tel projet. Le
+  refus est donc dans un en-tête installé de plus, `gaol/gaol_honor_check.h`,
+  que `gaol/gaol_config.h` inclut, et dont un marqueur de ligne GNU fait un
+  en-tête utilisateur. Des tests le vérifient sous `-isystem` aussi. Les autres
+  choix étaient de garder le pragma dans `gaol_config.h` en disant ses limites,
+  d'abandonner VM.2, ou une issue. Fait par #469.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -14387,6 +14403,15 @@ leurs registres n'étaient pas faits :
   7.98 et 8.1), `process.md` (l'en-tête et §12) et l'issue #179.
 - La CI de `ae87a599` attendait ses runners au moment des registres ; ce
   commit ne change que des notes : il ne lance aucun workflow.
+
+### 7.99 Le 3 décembre (VM.2, #469 ouverte : les registres)
+
+- Directement sur `dev`, après les registres de #468 (`011bf6c4`), depuis un
+  clone du scratchpad : `TODO.md` (l'en-tête : #469 ouverte et l'en-tête à
+  part ; VM.2 fait par #469, ce que sa relecture a trouvé, la décision), ce
+  fichier (1, 3.82 et 7.99), `process.md` (§12) et l'issue #179 ;
+  `TODO_AFTER.md` ne change pas.
+- Ce commit ne change que des notes : il ne lance aucun workflow.
 
 ## 8. Le ménage fait
 
