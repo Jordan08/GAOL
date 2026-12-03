@@ -1598,6 +1598,7 @@ set(GAOL_HEADERS
   gaol/gaol.h gaol/gaol_common.h
   gaol/gaol_config.h
   gaol/gaol_fpu.h gaol/gaol_fpu_fenv.h
+  gaol/gaol_honor_check.h
   gaol/gaol_ieee1788.h gaol/gaol_interval.h
   gaol/gaol_mingw_own_math.h
   gaol/gaol_port.h

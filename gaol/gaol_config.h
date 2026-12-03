@@ -307,18 +307,17 @@
    GCC does, -fno-trapping-math, -fassociative-math and -freciprocal-math, and
    -funsafe-math-optimizations, which turns them on, and -ffast-math or -Ofast
    with -fno-finite-math-only, with which Clang defines __NO_MATH_ERRNO__ alone;
-   -fno-honor-nans of Clang, given without -fno-honor-infinities, which does
-   to the empty interval what -ffinite-math-only does (with Clang 21, the sum
-   of the empty set and [1, 2] was not empty), and -fno-honor-infinities,
-   given without -fno-honor-nans, which does it to the infinite bounds (with
-   Clang 21, interval(double) gave the empty set for every double, its test
-   of an infinite argument folded, and 1.0 / [0, 1] was empty, losing all its
-   solutions; with the FPU intervals, interval::universe() was empty), the
-   two of this list that changed results of the inline functions of these
-   headers in the code using GAOL; and,
-   for the sources of GAOL, -ffast-math or -Ofast followed by -fno-fast-math
-   with Clang, which leaves -frounding-math off (above). See
-   doc/three-builds.md. */
+   -fno-honor-nans and -fno-honor-infinities with Clang 17 (below); and, for
+   the sources of GAOL, -ffast-math or -Ofast followed by -fno-fast-math with
+   Clang, which leaves -frounding-math off (above). See doc/three-builds.md. */
+
+/* -fno-honor-nans and -fno-honor-infinities of Clang, which no macro shows,
+   are the options without a macro that changed results of the inline
+   functions of these headers in the code using GAOL: with Clang 21, the sum of
+   the empty set and [1, 2] was not empty, and 1.0 / [0, 1] was empty. Clang 18
+   and later are refused them through their warning -Wnan-infinity-disabled,
+   made an error in gaol/gaol_honor_check.h, which says how (GAOL v5). */
+#include "gaol/gaol_honor_check.h"
 #if defined(__NO_SIGNED_ZEROS__)
 #  error "GAOL cannot be compiled with -fno-signed-zeros (which -funsafe-math-optimizations, -ffast-math and -Ofast turn on): the compiler then drops the + 0.0 by which GAOL sees the modes flushing the subnormal numbers to zero, and some bounds would not enclose the exact results (remove the option that turns it on, or put -fno-fast-math after that option)"
 #endif
