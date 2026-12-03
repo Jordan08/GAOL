@@ -27,8 +27,14 @@
 
 AM_CPPFLAGS = -I$(top_builddir) -I$(top_srcdir)
 AM_CXXFLAGS = -std=c++17 $(GAOL_TESTS_CXXFLAGS) @GAOL_PC_CFLAGS@
-# Not the CXXFLAGS of configure, which hold the flags of interval arithmetic
+# Not the CXXFLAGS of configure, which hold the flags of interval arithmetic:
+# they are there, and not in AM_CXXFLAGS, for the sources of GAOL (as in CFLAGS
+# for those of CORE-MATH), because automake puts CXXFLAGS last, and a flag that
+# the user gives (-ffast-math) has to come before those that cancel it. -Wno-gnu,
+# for this Makefile: automake warns of a user variable that a Makefile.am defines
+# (GAOL v5)
 CXXFLAGS = @GAOL_USER_CXXFLAGS@
+AUTOMAKE_OPTIONS = -Wno-gnu
 AM_LDFLAGS = -static
 LDADD = $(top_builddir)/gaol/libgaol.la
 AM_DEFAULT_SOURCE_EXT = .cpp
