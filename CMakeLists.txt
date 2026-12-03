@@ -111,7 +111,8 @@ endif()
 # R_X86_64_PC32 against symbol ... can not be used when making a shared object;
 # recompile with -fPIC"). On x86_64, where GCC compiles with -fPIE by default,
 # -fPIC changed the times of doc/compare by -5 to +2.4 %, the noise of the
-# measure. The variable is set for this directory and tests/ only.
+# measure. The variable is set in this directory, which tests/ and examples/
+# inherit, and not in a project that brings GAOL in.
 if(NOT DEFINED CMAKE_POSITION_INDEPENDENT_CODE)
   set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 endif()
