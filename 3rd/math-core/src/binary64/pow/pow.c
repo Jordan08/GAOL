@@ -1226,12 +1226,15 @@ static void exp_3 (qint64_t *r, qint64_t *x) {
 */
 
 /* GAOL: convert k, |k| <= 2^54, to double, rounding in the current rounding
-   mode. (double) k does not do so on every target: on 32-bit ARM, GCC
-   converts a 64-bit integer with __aeabi_l2d from libgcc, which always rounds
-   to nearest, so that a midpoint k*2^g (k odd with 54 bits) was rounded to
-   nearest in the directed rounding modes too. The conversions of the two
-   32-bit halves of k are exact, and so is the product by 2^32: the sum is the
-   only rounding. */
+   mode. (double) k does not do so on every target: on 32-bit ARM, the
+   compilers convert a 64-bit integer with __aeabi_l2d, which always rounds to
+   nearest in libgcc, and on 32-bit x86, where the doubles are computed with
+   SSE2, they may convert it with the x87 unit (fild), in the rounding mode of
+   that unit, which a program may have left to nearest (GAOL sets both units
+   there); a midpoint k*2^g (k odd with 54 bits) was then rounded in a
+   direction other than that of the other operations. The conversions of the
+   two 32-bit halves of k are exact, and so is the product by 2^32: the sum is
+   the only rounding. */
 static inline double /* GAOL */
 i64_to_double (int64_t k) /* GAOL */
 { /* GAOL */
