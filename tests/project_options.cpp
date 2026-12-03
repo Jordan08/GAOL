@@ -10,12 +10,13 @@
  * project_options_finite_math_only, and, where the compiler takes them (Clang),
  * project_options_no_honor_nans and project_options_no_honor_infinities. The
  * -fno-fast-math that GAOL gives the code using it comes after them and turns
- * them off (GAOL v5; VK had taken it out, and the options reached the inline
+ * them off (GAOL v5; #449 had taken it out, and the options reached the inline
  * functions of the headers). Without it, the first two are refused by
  * gaol/gaol_config.h, and the program does not compile; the last two, which no
  * macro shows, give wrong results: with Clang 21 and -fno-honor-nans, the sum
  * of the empty set and [1, 2] is not empty, and emptyset().is_empty() is
- * false; with -fno-honor-infinities, interval(x) of one double is empty for
+ * false, and with Clang 17, 18 and 21 their intersection is not empty; with
+ * -fno-honor-infinities, interval(x) of one double is empty for
  * every x, its test of an infinite x being folded, and so are 1.0 / [0, 1] and
  * [-oo, 5] + [0]. The doubles are read from volatile variables, so that the
  * compiler computes nothing at compile time.
@@ -50,6 +51,8 @@ int main()
         [&] { return hex(q); });
   const interval e = interval::emptyset() + interval(one, two);
   check("the sum of the empty set and [1, 2] is empty", e.is_empty(), [&] { return hex(e); });
+  const interval n = interval::emptyset() & interval(one, two);
+  check("the intersection of the empty set and [1, 2] is empty", n.is_empty(), [&] { return hex(n); });
   check("emptyset() is empty", interval::emptyset().is_empty());
   check("universe() is entire and not empty",
         interval::universe().is_entire() && !interval::universe().is_empty());

@@ -54,9 +54,9 @@ endif
 if cpp_comp.has_argument('-Wno-psabi')
   tests_args += ['-Wno-psabi']
 endif
-# Compiled with the flags gaol.pc gives, on 32-bit x86 alone, which a dependency
-# gives after cpp_args and CXXFLAGS: a flag of the user cannot undo them, as with
-# CMake and configure (GAOL v5)
+# Compiled with the flags gaol.pc gives, -fno-fast-math and those of 32-bit x86,
+# which a dependency gives after cpp_args and CXXFLAGS: a flag of the user
+# cannot undo them, as with CMake and configure (GAOL v5)
 tests_dep = declare_dependency(
   link_with: gaollib_static,
   include_directories: include_directories('..'),

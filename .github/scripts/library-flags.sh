@@ -2,8 +2,8 @@
 # Prints, on one line, the flags of compilation that a CMake build of GAOL gives
 # the C++ sources of the library and that start with -m or -f (-mfma,
 # -frounding-math...), which gaol.pc and gaol::gaol no longer give the code using
-# GAOL (GAOL v5): those of the target gaol, from the files that the generator
-# wrote, flags.make of the Makefiles or build.ninja of Ninja.
+# GAOL, but -fno-fast-math (GAOL v5): those of the target gaol, from the files
+# that the generator wrote, flags.make of the Makefiles or build.ninja of Ninja.
 #
 #   sh .github/scripts/library-flags.sh <build>
 #

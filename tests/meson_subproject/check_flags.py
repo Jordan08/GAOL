@@ -13,8 +13,8 @@ include directory and the library, and the flags of gaol.pc, which the commands
 of the project have to hold: -fno-fast-math with GCC and Clang (GAOL v5: it
 turns off the fast-math options of the project, which come before it), and
 those of a 32-bit x86 processor (see doc/using.md). With GCC and Clang, also
-fails if gaol.pc does not give -fno-fast-math. Also fails if no source of GAOL is compiled with
--frounding-math or /fp:strict, the check then reading nothing.
+fails if gaol.pc does not give -fno-fast-math. Also fails if no source of GAOL
+is compiled with -frounding-math or /fp:strict, the check then reading nothing.
 
 Copyright (c) 2026 ENSTA, France
 

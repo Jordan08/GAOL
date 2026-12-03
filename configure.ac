@@ -265,8 +265,8 @@ AC_LANG_POP([C])])
 # themselves, and for the benchmark of make perf (tests/Makefile.am).
 # The other tests and examples are compiled as the code using GAOL
 # is (GAOL v5; it was given all these flags by gaol.pc): with GAOL_USER_CXXFLAGS,
-# CXXFLAGS without them, and GAOL_PC_CFLAGS, the flags gaol.pc gives, on a 32-bit
-# x86 processor alone.
+# CXXFLAGS without them, and GAOL_PC_CFLAGS, the flags gaol.pc gives,
+# -fno-fast-math and those of a 32-bit x86 processor.
 AC_DEFUN([GAOL_ADD_FLAG],
 [GAOL_CHECK_CXX_FLAG([$1], [gaol_cxx_takes])
 if test "${gaol_cxx_takes}" = yes; then
@@ -1059,7 +1059,7 @@ for gaol_flag in -frounding-math -ffp-contract=off -fno-fast-math; do
 done
 # -fno-fast-math for the code using GAOL too (GAOL_PC_CFLAGS: gaol.pc, and the
 # tests and the examples compiled as that code), as CMakeLists.txt gives it to
-# gaol::gaol (GAOL v5: given again after VK, which had taken it out with the
+# gaol::gaol (GAOL v5: given again after #449, which had taken it out with the
 # other flags): after the flags of the project, it turns off -ffast-math,
 # -ffinite-math-only, and -fno-honor-nans and -fno-honor-infinities of Clang,
 # which no macro shows and which break the inline functions of GAOL

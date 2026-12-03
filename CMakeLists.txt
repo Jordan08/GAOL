@@ -369,12 +369,12 @@ endif()
 # of the tests that compute in other rounding directions themselves
 # (tests/CMakeLists.txt) and of gaol_bench, the benchmark of make perf, compiled
 # as doc/compare/code/env.sh compiles it (below): the code using GAOL is given
-# none of them (GAOL v5;
+# none of them but -fno-fast-math (GAOL v5;
 # gaol::gaol and gaol.pc gave them all), as no inline function of the installed
 # headers computes with the rounding direction (tests/tools/asm-order/
 # check_inline.py) nor needs them. GAOL_USER_FLAGS are the flags that the code
 # using GAOL does need: -fno-fast-math with GCC and Clang, after the flags of
-# the project (GAOL v5: given again after VK, which had taken it out with the
+# the project (GAOL v5: given again after #449, which had taken it out with the
 # others), which turns off -ffast-math, -ffinite-math-only, and the options no
 # macro shows, -fno-honor-nans and -fno-honor-infinities alone with Clang,
 # whose results of the inline functions of the headers are wrong (with Clang 21

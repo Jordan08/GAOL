@@ -7,8 +7,9 @@
 # check/ and ran with CppUnit, check the results of the operations on chosen
 # intervals (see unit_tests.h); test_ibex_codac runs the cases of the unit tests
 # of IBEX and of Codac on their intervals, against the exact results. They are
-# compiled as any code using GAOL, which gaol::gaol gives no flag but on 32-bit
-# x86 (GAOL v5: with the flags of interval arithmetic, which it carried), and in
+# compiled as any code using GAOL, which gaol::gaol gives no flag but
+# -fno-fast-math and those of 32-bit x86 (GAOL v5: with the flags of interval
+# arithmetic, which it carried), and in
 # C++17 for the hexadecimal floating literals of the tests, such as 0x1p-1060:
 # those of gaol_tests.h, which all but u128.cpp and interval_ieee_basic.cpp
 # include, of the *_values.h, and of several of the programs. Four of them,
@@ -261,8 +262,8 @@ endfunction()
 # to succeed. Each is a compile test (gaol_compile_test() above).
 #
 # Compiled with what the code using GAOL is given, GAOL_USER_FLAGS, and the
-# option (GAOL v5: after all the flags of interval arithmetic, whose
-# -fno-fast-math, which that code is no longer given, turned it off before it).
+# option after them, whose -fno-fast-math would otherwise turn it off (GAOL v5:
+# after all the flags of interval arithmetic).
 # Not with Visual C++, which has neither option nor
 # macro (see doc/three-builds.md). The autotools and meson builds run the same
 # checks with tests/refused_options.sh.

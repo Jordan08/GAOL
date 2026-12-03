@@ -21,11 +21,11 @@
 # the installed headers, which are found first), takes its place in the tests,
 # where gaol_config.h says so (GAOL_SOFT_FMA, without -mfma) (GAOL v5).
 #
-# Four of the tests are built once more without any of these flags (GAOL v5), as
-# the code of a project that takes GAOL from gaol.pc or gaol::gaol, but those that
-# a 32-bit x86 processor
-# needs: what rounds in GAOL is compiled in the library, and the headers compare
-# the bounds without raising an exception whatever the flags. With -O2, and on
+# Four of the tests are built once more without any of these flags (GAOL v5),
+# nor the -fno-fast-math that gaol.pc and gaol::gaol give the code of a project,
+# but those that a 32-bit x86 processor needs: what rounds in GAOL is compiled
+# in the library, and the headers compare the bounds without raising an
+# exception whatever the flags. With -O2, and on
 # x86-64 with -O3 and the instructions of the processor, where Clang computed
 # the std::round() of an inline function of GAOL with an addition, which the
 # rounding direction changes, and GCC and Clang the fma() of constants to nearest.

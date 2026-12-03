@@ -314,7 +314,7 @@ endforeach
 # which no macro shows and which break the inline functions of GAOL, and the
 # flags of a 32-bit x86 processor below (GAOL v5; it was all these flags, which
 # the project's arguments gave the tests and the examples too, then none but
-# those of 32-bit x86 after VK): they are compiled without the first two, but
+# those of 32-bit x86 after #449): they are compiled without the first two, but
 # the tests of the sources (tests/meson.build) and gaol_bench, the benchmark of
 # make perf.
 pc_cflags = []
@@ -963,7 +963,7 @@ endif
 # program, gaol_bench, is a target of its own, not built by default, on every
 # system, as with CMake and configure, where .github/scripts/performance-ab.sh
 # builds it, with the flags of interval arithmetic and the fused multiply-add
-# instructions, which gaol_dep no longer gives (GAOL v5), as
+# instructions, which gaol_dep no longer gives but -fno-fast-math (GAOL v5), as
 # doc/compare/code/env.sh gives them to the programs of the benchmark.
 bash = find_program('bash', required: false)
 if not get_option('enable-debug')
@@ -1000,8 +1000,8 @@ install_data('3rd/math-core/LICENSE', install_dir: get_option('datadir') / 'doc'
   rename: ['LICENSE.CORE-MATH'])
 
 ## The pkg-config file (pkg-config --cflags --libs gaol): the include directory and
-## the library, and on 32-bit x86 the flags that the headers need (GAOL v5; it gave
-## the flags of interval arithmetic).
+## the library, -fno-fast-math with GCC and Clang, and on 32-bit x86 the flags
+## that the headers need (GAOL v5; it gave the flags of interval arithmetic).
 ## In a meson project: gaol_dep = dependency('gaol')
 pkg = import('pkgconfig')
 pkg.generate(

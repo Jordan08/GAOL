@@ -19,8 +19,9 @@
 # ./configure --with-tests builds them with GAOL (make), and make check and
 # make test run them (see ../Makefile.am). They are compiled as any code using
 # GAOL, without the flags of interval arithmetic that configure gives the library
-# (GAOL_USER_CXXFLAGS, for CXXFLAGS, and GAOL_PC_CFLAGS, the flags of gaol.pc, on
-# 32-bit x86 alone; GAOL v5), but the four that call its sources and its headers
+# (GAOL_USER_CXXFLAGS, for CXXFLAGS, and GAOL_PC_CFLAGS, the flags of gaol.pc,
+# -fno-fast-math and those of 32-bit x86, after them; GAOL v5), but the four
+# that call its sources and its headers
 # that are not installed (GAOL_INTERVAL_CXXFLAGS, see CMakeLists.txt), in C++17
 # for the hexadecimal floating literals of the tests (those of gaol_tests.h,
 # which all but u128.cpp include, of the *_values.h, and of several of the
@@ -753,10 +754,13 @@ CXXDEPMODE = @CXXDEPMODE@
 # Not the CXXFLAGS of configure, which hold the flags of interval arithmetic:
 # they are there, and not in AM_CXXFLAGS, for the sources of GAOL (as in CFLAGS
 # for those of CORE-MATH), because automake puts CXXFLAGS last, and a flag that
-# the user gives (-ffast-math) has to come before those that cancel it. -Wno-gnu,
-# for this Makefile: automake warns of a user variable that a Makefile.am defines
-# (GAOL v5)
-CXXFLAGS = @GAOL_USER_CXXFLAGS@
+# the user gives (-ffast-math) has to come before those that cancel it. The
+# flags of gaol.pc come after those of the user too, as gaol::gaol and gaol_dep
+# put them (their -fno-fast-math turns off -ffast-math or -fno-honor-nans of
+# the user), and in AM_CXXFLAGS too, should make be given CXXFLAGS. -Wno-gnu,
+# for this Makefile: automake warns of a user variable that a Makefile.am
+# defines (GAOL v5)
+CXXFLAGS = @GAOL_USER_CXXFLAGS@ @GAOL_PC_CFLAGS@
 CYGPATH_W = @CYGPATH_W@
 DEFS = @DEFS@
 DEPDIR = @DEPDIR@
