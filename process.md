@@ -14,7 +14,7 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 2 décembre 2026, au commit `dae160ae` de `dev` (la
+Dernière mise à jour : 3 décembre 2026, au commit `dae160ae` de `dev` (la
 fusion de #451, après celle de #452, hors des points : deux remarques faites
 pendant VK), après `d5670fdd` (la fusion de #449 : VK.2 à VK.10, la tâche VK est
 faite), `6e886a0b` (la fusion de #448 : VK.1), `7dc5789f` (la fusion de #450,
@@ -1034,7 +1034,7 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
   est passé sur `master` le 17 novembre), fais les registres dans un clone du
   scratchpad, dont tu pousses `origin` vers GitHub par SSH, sans le toucher.
 
-## 12. Où en est le travail (2 décembre 2026)
+## 12. Où en est le travail (3 décembre 2026)
 
 Les tâches de `TODO.md` (l'issue #179) sont, depuis la version, celles de la
 relecture des 19 et 20 novembre (VF, VH et VI ; VA à VE sont faites, VG
@@ -1252,9 +1252,12 @@ git ls-remote --heads origin
   deux remarques faites pendant VK ; 2.3, 3.75 et 7.88) à 21 h 46 et 21 h 47 UTC
   (`dae160ae`) ; l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : au 2 décembre, aucune pull request n'est ouverte ; deux
-  remarques faites pendant VK (les avertissements d'automake, les objets de
-  5.0.x sous Windows) vont en pull requests (`TODO_DONE.md` 3.75). #448 et #449
+- **En cours** : au 3 décembre, six pull requests sont ouvertes : #453 et #454
+  (deux remarques faites pendant VK : les avertissements d'automake, les objets
+  de 5.0.x sous Windows ; `TODO_DONE.md` 3.75), #455 à #457 (la tâche VI :
+  VI.1, VI.3 et VI.2) et #458 (`is_entire()` avec tous les compilateurs : la
+  CI de `dev` est rouge avec Clang 14 depuis la fusion de #451, par #449 et
+  #451 ensemble). #448 et #449
   (la tâche VK) et #451 et #452 sont fusionnées (`6e886a0b`, `d5670fdd` et
   `dae160ae`), les registres faits (`TODO_DONE.md` 2.3 et 3.75), la synthèse de
   VK à faire avec toute la tâche VF. #450 (hors des points : CORE-MATH
@@ -1408,7 +1411,10 @@ git ls-remote --heads origin
   : GitHub borne le corps d'une issue à 262 144 octets et le texte joint en fait
   plus de 270 000 (voir `TODO_DONE.md` 7.8).
 - **À faire** : les tâches VF (avec la synthèse de VF.10 à VF.14, de #450 et de
-  VK), VH à VJ et VM de `TODO.md`, que le mainteneur donne une à une. Les
+  VK), VH à VJ et VM de `TODO.md`, que le mainteneur donne une à une. VJ et VM
+  sont revues le 2 décembre, après VK (`TODO_DONE.md` 7.90) : l'état de chaque
+  point, les mesures et la proposition de la session sont dans leurs tâches,
+  les choix au mainteneur. Les
   constats
   de la relecture du
   13 novembre sont faits (PU à PZ), PH est

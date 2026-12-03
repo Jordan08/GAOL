@@ -1,6 +1,6 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 2 décembre 2026
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 3 décembre 2026
 (le commit `dae160ae` de `dev`, la fusion de #451, après celle de #452, hors des
 points : deux remarques faites pendant VK ; avant, `d5670fdd`, la fusion de
 #449 : VK.2 à VK.10, la tâche VK est faite ; avant, `6e886a0b`, la fusion de
@@ -83,13 +83,21 @@ est supprimé. Le reste du travail est dans deux autres registres :
   `todo-notes/2026-09-30/`) ; la procédure suivie pour chaque point est dans
   `process.md`.
 
-Sommaire : 1. L'état au 1er décembre ; 2. Les pull requests ; 3. Les décisions,
+Sommaire : 1. L'état au 3 décembre ; 2. Les pull requests ; 3. Les décisions,
 par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 2 décembre 2026
+## 1. L'état au 3 décembre 2026
 
+- **VJ et VM sont revues** (7.90), le 2 décembre au code de `c329cf86`, sur
+  deux questions du mainteneur après la tâche VK : tous les points de VJ
+  restent ouverts ; VM ne tient plus qu'à `-fno-honor-nans` et
+  `-fno-honor-infinities` de Clang, les seules options mesurées qui changent
+  encore des résultats des fonctions en ligne (1/[0, 1] rend le vide avec
+  Clang 21 et la seconde). L'état, les mesures et les choix sont dans
+  `TODO.md` ; rien n'est décidé. Au 3 décembre, #453 à #458 sont ouvertes,
+  dont #458 pour la CI de `dev`, rouge avec Clang 14 depuis la fusion de #451.
 - **La tâche VL est retirée** (3.76) : le mainteneur, le 2 décembre, après la
   tâche VK : « supprime VL. On ne le fera pas. »
 - **La tâche VK est faite** (3.75) : #448 (VK.1 : les fonctions qui
@@ -13877,6 +13885,19 @@ leurs registres n'étaient pas faits :
   (`c329cf86`), depuis un clone du scratchpad : `TODO.md` (l'en-tête, les
   tâches restantes, VL retirée), ce fichier (l'en-tête, 1, 3.76 et 7.89),
   `process.md` (§12) et l'issue #179 ; `TODO_AFTER.md` ne change pas.
+
+### 7.90 Le 3 décembre (VJ et VM revues : les registres)
+
+- Directement sur `dev`, après les registres de la tâche VL (`ab6ff7ba`),
+  depuis un clone du scratchpad, sur la demande du mainteneur (« met à jour
+  les registres »), après la revue de VJ et de VM du 2 décembre : `TODO.md`
+  (l'en-tête : les pull requests ouvertes ; VJ : l'état de chaque point et la
+  proposition de la session ; VM : les mesures et les choix revus), ce fichier
+  (l'en-tête, 1 et 7.90), `process.md` (l'en-tête et §12) et l'issue #179 ;
+  `TODO_AFTER.md` ne change pas.
+- Aucune décision du mainteneur : VJ et VM restent à décider. Les programmes
+  de mesure étaient dans le scratchpad de la session, hors du dépôt : ce que
+  `TODO.md` en dit suffit à les refaire.
 
 ## 8. Le ménage fait
 
