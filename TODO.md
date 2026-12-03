@@ -1,7 +1,10 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `f2058399` de `dev` (la fusion de
-#457 le 3 décembre à 18 h 08 UTC, VI.2, après celles de #456 à 18 h 07,
+Ce qui reste à faire sur GAOL v5 au commit `ae87a599` de `dev` (la fusion
+de #468 le 3 décembre à 19 h 34 UTC, VF.21 : des boucles de choix de doubles
+faits sur `strictly_less()` et `set_strictly_contains()`), et avant au commit
+`f2058399` (la fusion de #457 le 3 décembre à 18 h 08 UTC, VI.2, après celles
+de #456 à 18 h 07,
 `032fd390`, VI.3 avec VF.20 et VJ.3, et de #455 à 18 h 04, `19daa45a`, VI.1 :
 la tâche VI est faite), et avant au commit `e25e55b0` (la fusion
 de #454 le 3 décembre à 16 h 43 UTC, après celle de #453 à 16 h 42,
@@ -169,8 +172,9 @@ compilateurs : la CI de `dev` était rouge depuis la fusion de #451, avec Clang
 et 16 h 43, et six pull requests sont ouvertes : #455 à #457 (la tâche VI :
 VI.1, VI.3 et VI.2) et #459 à #461 (la tâche VH) ; #464 (VM.1) est ouverte
 ensuite. #455 à #457 sont fusionnées à 18 h 04, 18 h 07 et 18 h 08 UTC : la
-tâche VI est faite, avec VF.20 et VJ.3 (#456 ; `TODO_DONE.md` 3.80). Sont
-ouvertes au soir du 3 décembre : #459 à #461 et #463 (la tâche VH), #464
+tâche VI est faite, avec VF.20 et VJ.3 (#456 ; `TODO_DONE.md` 3.80). VF.21
+est fait par #468, fusionnée à 19 h 34 UTC (`TODO_DONE.md` 3.81). Sont
+ouvertes au soir du 3 décembre : #459 à #461, #463 et #467 (la tâche VH), #464
 (VM.1), #465 (hors des points, sur la réponse du mainteneur : le contrôle
 d'`atan2_rel` de `tests/reverse.cpp` écrit ses points non décidés,
 `TODO_AFTER.md` 4.8) et #466 (hors des points : la borne du multiple de
@@ -460,7 +464,7 @@ du `ChangeLog` est à remplacer à ce moment-là.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
-| VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.19, VF.21 | S |
+| VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.19, VF.22 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 à VH.23 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.4, VJ.6, VJ.8, VJ.9 | à décider |
 | VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1, VM.2 | S |
@@ -586,19 +590,16 @@ numéros des autres ne changent pas.
     décide par un contrôle compilé avec les options de la bibliothèque (cible
     x86, et `__FMA__` ou `__AVX2__`). Mais c'est une option fausse parmi
     celles de la bibliothèque. Ne la donner que pour une cible x86, ou laisser.
-21. **`strictly_less()` et `set_strictly_contains()` comparent encore des
-    bornes à ±∞ par `==`** (question ouverte de #458 ; *décidé le 3
-    décembre* : des boucles de test seulement) :
-    `gaol/core/gaol_interval_core.h` (vers les lignes 960 et 1247), du code en
-    ligne que les programmes compilent sans `-frounding-math` depuis #449,
-    comme `is_entire()` avant #458, dont Clang 14 faisait des comparaisons
-    signalantes. Une sonde du 3 décembre, non gardée (un choix de doubles fait
-    sur chacune des 59 relations de `rounding_direction`), n'a vu « invalid »
-    levé que par `is_entire()`, avec Clang 14, 17 et 21 et GCC 15. Le
-    mainteneur choisit le 3 décembre d'ajouter seulement à `rounding_direction`
-    des boucles de choix de doubles faits sur ces deux fonctions, sans les
-    changer : une garde contre un compilateur qui en ferait des comparaisons
-    signalantes, qui n'échoue aujourd'hui avec aucun.
+22. **Une sixième famille d'opérandes, à bornes infinies, pour les boucles de
+    `rounding_direction`** (*décidé le 3 décembre*, la question ouverte de
+    #468 ; VF.21 est fait par #468 : `TODO_DONE.md` 3.81) : aucun y des cinq
+    familles de `loop_operands()` n'a de borne infinie, et x n'est l'univers
+    que dans la famille 0 ; les cas où `strictly_less()` et
+    `set_strictly_contains()` décident par `==` (`[-∞, 1] <' [-∞, 2]`,
+    `interior(Entire, Entire)`) ne sont donc jamais pris en boucle. Une
+    sixième famille ([-∞, d], [d, +∞] et l'univers, pour x et pour y), sans
+    toucher aux cinq autres, dans une pull request à part : les 74 boucles y
+    passent, et un échec nouveau avec un compilateur de la CI serait voulu.
 
 ## VH. Les 29 constats vus et non rapportés [M]
 

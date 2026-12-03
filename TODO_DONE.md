@@ -1,8 +1,9 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 3 décembre 2026
-(le commit `f2058399` de `dev`, la fusion de #457, après celles de #456 et de
-#455 : la tâche VI est faite ; avant, `e25e55b0`, la fusion de #454, après
+(le commit `ae87a599` de `dev`, la fusion de #468 : VF.21 ; avant,
+`f2058399`, la fusion de #457, après celles de #456 et de #455 : la tâche VI
+est faite ; avant, `e25e55b0`, la fusion de #454, après
 celle de #453, hors
 des points : les deux dernières remarques faites pendant VK ; avant,
 `8f991fb6`, la fusion de #458, hors des points : `is_entire()` par les bits des
@@ -96,6 +97,13 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 3 décembre 2026
 
+- **VF.21 est fait** (2.3 et 3.81) : #468 ajoute à `rounding_direction` des
+  boucles de choix de doubles faits sur `strictly_less()` et
+  `set_strictly_contains()`, et sur leurs négations, sans changer ces deux
+  fonctions, fusionnée par le mainteneur le 3 décembre à 19 h 34 UTC
+  (`ae87a599`). Sur ses réponses : une sixième famille d'opérandes, à bornes
+  infinies, dans une autre pull request (`TODO.md` VF.22) ; la CI de `dev`
+  garde l'annulation des runs en cours.
 - **La tâche VI est faite** (2.3 et 3.80), avec VF.20 et VJ.3 : #455 (VI.1,
   la preuve de la phase rapide de `compoundm1`, qui tient), #457 (VI.2, les
   correctifs proposés à CORE-MATH, relus) et #456 (VI.3, `doc/compare/` lu en
@@ -138,8 +146,8 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `TODO.md`. Le 3 décembre, le mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et
   décide de seulement documenter VM (3.78) : c'est #464, ouverte. Après sa
   relecture, il décide de refuser aussi les deux options avec Clang 18 et
-  plus, dans une pull request à part (VM.2 : 3.79). Au 3 décembre, #455 à
-  #457, #459 à #461 et #464 sont ouvertes ; #458, pour la CI de `dev`, rouge
+  plus, dans une pull request à part (VM.2 : 3.79). Au 3 décembre à 19 h 34 UTC,
+  #459 à #461 et #463 à #467 sont ouvertes ; #458, pour la CI de `dev`, rouge
   avec Clang 14 depuis la fusion de #451, est fusionnée à 16 h 36 UTC, puis
   #453 et #454.
 - **La tâche VL est retirée** (3.76) : le mainteneur, le 2 décembre, après la
@@ -258,9 +266,15 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `c38417e`, y entre, 2 338 commits et 980 fichiers ; l'arbre de `master` est
   celui de `dev`).
 - **`dev`**, la base du développement depuis le 13 novembre (3.38), est au
-  commit `e25e55b0` (la fusion de #454 le 3 décembre à 16 h 43 UTC, hors des
-  points ; 3.75), après celle de #453 à 16 h 42 (`697b63a3`, hors des points),
-  les registres `a9a3e711`, `8f991fb6` (la fusion de #458 à 16 h 36 UTC, hors
+  commit `ae87a599` (la fusion de #468 le 3 décembre à 19 h 34 UTC, VF.21 ;
+  3.81), après les registres `0aa616cf`, `f2058399` (la fusion de #457 à 18 h
+  08 UTC, VI.2), `032fd390` (la fusion de #456 à 18 h 07, VI.3), les
+  registres `b17eb04f`, `19daa45a` (la fusion de #455 à 18 h 04, VI.1 ; 3.80),
+  les registres `957e1d50` et `39838574`, `24063575` (la fusion de #462 à 16 h
+  45, VH), les registres `b0d41620`, `e25e55b0` (la fusion de #454 à 16 h 43
+  UTC, hors des points ; 3.75), après celle de #453 à 16 h 42 (`697b63a3`, hors
+  des points), les registres `a9a3e711`, `8f991fb6` (la fusion de #458 à 16 h 36
+  UTC, hors
   des points), les registres `c329cf86`, `ab6ff7ba`, `75abaac8` et
   `ab4b5639`, `dae160ae` (la fusion de #451 le 2 décembre à 21 h 47 UTC, hors
   des points), après celle de #452 à 21 h 46 (`03b8667`, hors des points),
@@ -412,8 +426,9 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   novembre à 9 h 42 UTC) n'a bougé qu'à la version, le 17 novembre à 22 h 20
   UTC, par #390 (point Y : `dev` → `master`, *décidé le 12 novembre* pour
   `configure-clean`, le 17 pour `dev` : 3.50 ; `MATH-CORE` est supprimée :
-  3.32). Au 3 décembre, #458, #453 et #454 (hors des points ; 2.3 et 3.75) sont
-  fusionnées, et #455 à #457 et #459 à #461 sont ouvertes. Au 2 décembre, #448
+  3.32). Au 3 décembre, #458, #453 et #454 (hors des points ; 2.3 et 3.75),
+  #462 (VH), #455 à #457 (VI ; 2.3 et 3.80) et #468 (VF.21 ; 2.3 et 3.81) sont
+  fusionnées, et #459 à #461 et #463 à #467 sont ouvertes. Au 2 décembre, #448
   et #449 (VK ; 2.3 et 3.75) et #451 et #452 (hors des points, 2.3 et 3.75)
   étaient
   fusionnées, aucune n'étant ouverte. Au 1er
@@ -6322,6 +6337,21 @@ tournait au moment des registres.
   UTC (`f2058399`, tête `1c5e1f2d`) ; la CI de sa tête était encore en cours au
   moment des registres (76 contrôles réussis, aucun échec, 8 en attente).
 
+- #468 (VF.21 ; `todo-vf21-strict-relation-choices`, vers `dev`, 3.81) :
+  `strictly_less()` et `set_strictly_contains()` comparent encore des bornes
+  à −∞ et à +∞ par `==`, la forme dont Clang 14 faisait, dans `is_entire()`,
+  des comparaisons signalantes (#458). `rounding_direction` gagne quatre
+  boucles, `(x[i].strictly_less(y[i]) ? 1.5 : c) > 2.0`, la même sur
+  `set_strictly_contains()`, et leurs négations (les noms en
+  `_choice_double`, `loop_set_strictly_contains_double` étant pris) : 74
+  boucles, ce que disent `doc/tests.md` et `14_tests_ci.tex`. Les deux
+  fonctions ne changent pas. Aucun compilateur ne fait échouer ces boucles
+  (GCC 15, Clang 14, 17 et 21, SSE2 et FPU) ; leurs dents par des mutations
+  (3.81) : une comparaison signalante faite à chaque appel les fait échouer
+  toutes les quatre avec GCC 15. Relue par un relecteur indépendant : rien de
+  bloquant. Fusionnée par le mainteneur le 3 décembre à 19 h 34 UTC
+  (`ae87a599`, tête `b0a549e3`) ; la CI de sa tête tournait encore.
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -11078,6 +11108,39 @@ en avait vu deux de plus en passant.
     pas dans `3rd/README.md` : « Corriger le corps » (ce sont le 9 et le 10 ;
     la copie de GAOL vient aussi de l'import de `4531625f`).
 
+### 3.81 Le 3 décembre : VF.21 (#468) et ses suites
+
+Sur la question ouverte de #458 (3.75), le mainteneur décide le 3 décembre
+des boucles de test seulement (VF.21), puis : « fais la PR de VF.21 ».
+C'est #468, relue par un relecteur indépendant (rien de bloquant), fusionnée le
+même jour à 19 h 34 UTC (2.3).
+
+- **Les dents**, aucun compilateur ne faisant échouer ces boucles, par deux
+  mutations de `gaol_interval_core.h`, hors de la branche :
+  - les `==` de ces deux fonctions changés en `<=` et `>=`, qui signalent :
+    aucun échec avec GCC 15, Clang 14, 17 et 21, SSE2 et FPU ; tous gardent le
+    branchement qui suit le test de l'ensemble vide ;
+  - une comparaison signalante d'une borne (`< 0.0`, sur une lecture
+    `volatile`) à chaque appel : avec GCC 15, SSE2 et FPU, les quatre boucles
+    échouent (le drapeau, et SIGFPE quand l'exception est activée), comme
+    celles de `strictly_less()`, de `set_strictly_contains()` et de
+    `set_le()` ; avec Clang 14 et 21, aucun échec : sans `-frounding-math`,
+    Clang compile une comparaison scalaire `<` ou `<=` en `ucomisd`, qui ne
+    signale pas, GCC en `comisd`.
+- **Un piège** : le test n'écrit que les cinq premiers échecs de chaque
+  message ; `GAOL_TESTS_FAILURES_SHOWN=100` les écrit tous.
+- **Décidé** (ses réponses aux questions de la session, le 3 décembre) :
+  - la question ouverte de #468 (aucun y des cinq familles d'opérandes n'a de
+    borne infinie, et les cas où ces deux fonctions décident par `==` ne sont
+    jamais pris en boucle) : une sixième famille, à bornes infinies, dans une
+    autre pull request, après #468 (`TODO.md` VF.22) ;
+  - la CI de `dev`, dont chaque fusion annule les runs de la précédente (de
+    `8f991fb6` à `f2058399`, tous les runs ont été annulés ainsi, sauf ceux du
+    manuel) : la garder telle quelle, la CI du dernier commit couvrant les
+    précédents (la session conseillait de ne plus annuler sur `dev`).
+- **La synthèse** : rien pour `doc/differences.md` ni pour le `ChangeLog` :
+  le code de GAOL ne change pas.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -11358,6 +11421,11 @@ dite ici ou dans la section 5.
   colonnes de GAOL des cas particuliers) ; décidé pendant le travail : voir
   3.80. Ce qu'elles laissent au `ChangeLog`, à `doc/differences.md` et au PDF
   du manuel est pour la synthèse de VI (`TODO.md`).
+- [x] **VF.21** (les bornes comparées à ±∞ par `==` dans `strictly_less()` et
+  `set_strictly_contains()`, la question ouverte de #458) : des boucles de
+  choix de doubles dans `rounding_direction`, sans changer les deux
+  fonctions (*décidé le 3 décembre*), fusionnées le 3 décembre par #468 ; voir
+  3.81. Rien pour la synthèse.
 
 ### Trouvé par la relecture de `configure-clean` du 14 octobre (62dad3a) : ce qui est fait
 
@@ -14311,6 +14379,15 @@ leurs registres n'étaient pas faits :
   d'un runner), sans échec ; ce commit ne change que des notes : il ne lance
   aucun workflow.
 
+### 7.98 Le 3 décembre (#468, VF.21 : les registres)
+
+- Directement sur `dev`, après la fusion de #468 (`ae87a599`), depuis un clone
+  du scratchpad : `TODO.md` (l'en-tête, les pull requests, le tableau des
+  tâches, VF.21 retiré, VF.22 ajouté), ce fichier (l'en-tête, 1, 2.3, 3.81, 4,
+  7.98 et 8.1), `process.md` (l'en-tête et §12) et l'issue #179.
+- La CI de `ae87a599` attendait ses runners au moment des registres ; ce
+  commit ne change que des notes : il ne lance aucun workflow.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -14706,6 +14783,9 @@ leurs registres n'étaient pas faits :
   clones du scratchpad, leurs pointes étant dans `dev`. Un push de la session,
   fait après la fusion, a recréé la première sur GitHub, avec le commit de
   #466 : supprimée aussitôt, ce commit passé sur `vi1-log2-bound`.
+- [x] Celle de #468 (`todo-vf21-strict-relation-choices`), supprimée à la
+  fusion le 3 décembre ; elle n'a été faite que dans un clone du scratchpad, sa
+  pointe étant dans `dev`.
 
 ### 8.2 Les branches inachevées
 
