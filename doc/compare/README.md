@@ -88,7 +88,7 @@ compiled by Clang 21.1 (see [performance](performance.md)).
   function, a division by an interval containing zero included, prints an error
   and aborts the program. Its exponential, logarithm and real power, taken
   from the libm, are the fastest of the libraries (12, 13 and 37 ns), and its
-  square root is as fast as that of GAOL V5.0.0 with the rounding direction
+  square root is as fast as that of GAOL v5 with the rounding direction
   preserved (4.5 and 4.4 ns); its arithmetic is 8.0 times slower than GAOL's on
   + and −, its sin and cos are the slowest after libieeep1788's (136 and
   149 ns), and its integer power, computed as exp(n log x), is 1.1e−05 wider

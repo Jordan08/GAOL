@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The long lines of + - * / on a 64-bit ARM processor (an Apple M2 under macOS,
-# or an arm64 Linux): GAOL V5.0.0, GAOL V5.0.0 with the rounding direction
+# or an arm64 Linux): GAOL v5, GAOL v5 with the rounding direction
 # preserved and GAOL 4.2.3, the last version of Frédéric Goualard, on the same
 # intervals as run_lines.sh, and the table of the results at the end of
 # doc/compare/performance.md, between its markers GENERATED ARM64.
@@ -200,8 +200,8 @@ gaol_commit="${GAOL_COMMIT:-$(git -C "$ROOT_DIR" describe --always 2>/dev/null |
   echo "System:          $(system)"
   echo "C++ compiler:    $($CXX --version | head -1)"
   echo "C++ flags:       -std=c++11 $CXXFLAGS_BENCH (GAOL: $(pc "$PREFIX" --cflags | sed -e "s# *-I[^ ]*##g" -e "s#^ *##"); GAOL 4.2.3: $IA_CXXFLAGS)"
-  echo "GAOL V5.0.0:     the branch of this checkout ($gaol_commit), CMake Release, NEON intervals, CORE-MATH of 3rd/math-core compiled into the library, the rounding direction not preserved"
-  echo "GAOL V5.0.0 preserved: the same, built with GAOL_PRESERVE_ROUNDING=ON, the rounding direction restored after each operation (the FPCR register, read and written by each operation)"
+  echo "GAOL v5:         the branch of this checkout ($gaol_commit), CMake Release, NEON intervals, CORE-MATH of 3rd/math-core compiled into the library, the rounding direction not preserved"
+  echo "GAOL v5 preserved: the same, built with GAOL_PRESERVE_ROUNDING=ON, the rounding direction restored after each operation (the FPCR register, read and written by each operation)"
   goualard_note="its configure"
   [ -n "${goualard_build:-}" ] && goualard_note="its configure generated again by autoreconf and told $goualard_build (the one it commits does not know macOS on ARM)"
   mathlib_note="mathlib $MATHLIB_VERSION"

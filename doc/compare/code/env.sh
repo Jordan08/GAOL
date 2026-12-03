@@ -63,7 +63,7 @@ GAOL_GOUALARD_COMMIT=cd0ee1a75febab97a7f6c18a03e31780a2717f2c
 GAOL_GOUALARD_VERSION=4.2.3
 GAOL_GOUALARD_PREFIX="$PREFIX/gaol-goualard"
 # GAOL of this repository again, built with GAOL_PRESERVE_ROUNDING=ON, in a
-# prefix of its own: the column "GAOL V5.0.0, rounding direction preserved" of
+# prefix of its own: the column "GAOL v5, rounding direction preserved" of
 # the benchmark (setup.sh)
 GAOL_PRESERVE_PREFIX="$PREFIX/gaol-preserve"
 MATHLIB_VERSION=2.1.1

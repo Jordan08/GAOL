@@ -121,7 +121,7 @@ nothing else meanwhile. Their variables:
 ## The long lines on a 64-bit ARM processor
 
 `run_lines_arm64.sh` runs the long lines on a 64-bit ARM processor, with three
-GAOLs only: GAOL V5.0.0, GAOL V5.0.0 built with `GAOL_PRESERVE_ROUNDING=ON`
+GAOLs only: GAOL v5, GAOL v5 built with `GAOL_PRESERVE_ROUNDING=ON`
 (the NEON intervals reading and writing FPCR, where the library on x86 has the
 AVX-512 instructions) and GAOL 4.2.3, whose `configure.ac` knows macOS on ARM
 as `arm-apple-*` (its `configure`, of 2020, does not: the script generates it
@@ -197,7 +197,7 @@ of the job (`performance.yml`, with `.github/scripts/performance-ab.sh`: see
 | `bench_common.h`, `bench_ops.h` | The benchmark in C++: reading the intervals, timing, and the operations and the long lines, written once for every C++ library |
 | `build_benchmarks.sh` | The compilation of the C++ programs and the description of the machine, which `run_bench.sh` and `run_lines.sh` share (sourced) |
 | `run_lines.sh` | Compiles and runs the long lines of + - * / of `bench_ops.h` with the C++ libraries, and writes their tables at the end of `performance.md`; after a whole run, keeps its results in `results_lines.csv` and `machine_lines.txt` |
-| `run_lines_arm64.sh` | The same long lines on a 64-bit ARM processor (an Apple M2 under macOS), with GAOL V5.0.0, GAOL V5.0.0 with the rounding direction preserved and GAOL 4.2.3 alone: builds the three itself, and writes the table at the very end of `performance.md`, keeping its results in `results_lines_arm64.csv` and `machine_lines_arm64.txt` |
+| `run_lines_arm64.sh` | The same long lines on a 64-bit ARM processor (an Apple M2 under macOS), with GAOL v5, GAOL v5 with the rounding direction preserved and GAOL 4.2.3 alone: builds the three itself, and writes the table at the very end of `performance.md`, keeping its results in `results_lines_arm64.csv` and `machine_lines_arm64.txt` |
 | `bench_gaol.cpp`, `bench_p1788.cpp`, `bench_filib.cpp`, `bench_profil.cpp`, `bench_boost.cpp`, `bench_double.cpp` | The benchmark with GAOL, libieeep1788, filib++, PROFIL/BIAS and Boost.Interval, and on doubles for reference |
 | `boost_policies.h` | The intervals of Boost.Interval that the benchmark, the special cases and the test of enclosure use, and why |
 | `bench_sun.f90` | The same operations in Fortran, for Solaris Studio |
