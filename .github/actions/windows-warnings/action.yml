@@ -58,7 +58,18 @@ runs:
       run: |
         cmake -S . -B build -G "Visual Studio 18 2026" -A ${{ inputs.arch }} -DWITH_TESTS=ON -DWITH_EXAMPLES=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON ${{ inputs.opts }}
         if ($LASTEXITCODE) { exit 1 }
-        Select-String -Path build/CMakeCache.txt -Pattern '^CMAKE_(C|CXX)_FLAGS:'
+        # /W4 has to reach the flags of both languages, which CFLAGS and
+        # CXXFLAGS give CMake once, when it first configures the directory,
+        # and /W3 not to stay beside it (GAOL v5: the flags were shown, not
+        # checked)
+        foreach ($lang in 'C', 'CXX') {
+          $line = Select-String -Path build/CMakeCache.txt -Pattern "^CMAKE_${lang}_FLAGS:"
+          Write-Output "$line"
+          if (-not $line -or $line.Line -notmatch '(=| )/W4( |$)' -or $line.Line -match '(=| )/W3( |$)') {
+            Write-Output "::error::CMAKE_${lang}_FLAGS has not /W4 alone: the configuration checks no warning of level 4"
+            exit 1
+          }
+        }
     - name: Build
       shell: pwsh
       run: |
