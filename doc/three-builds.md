@@ -41,8 +41,10 @@ build, and the CMake build follows them, apart from the errors corrected (see
   rounding nor contracts a multiplication and an addition into a fused one, and
   `-ffloat-store` where doubles are still computed on the x87 unit; with Visual
   C++ and clang-cl, `/fp:strict`. The code using GAOL is given none of them by
-  `gaol::gaol`, `gaol.pc` and `gaol_dep` (GAOL v5, which gave them all, and the
-  link option `-mno-daz-ftz`: see [Using GAOL](using.md)), and the tests are
+  `gaol::gaol`, `gaol.pc` and `gaol_dep` but `-fno-fast-math`, after the flags
+  of its project, which turns off its fast-math options (GAOL v5, which gave
+  them all, and the link option `-mno-daz-ftz`: see [Using GAOL](using.md)),
+  and the tests are
   compiled as it is, but the four that call the sources of the library
   (`compoundm1`, `core_math`, `extended_precision`, `misc`), which are compiled
   as the library;
@@ -55,7 +57,8 @@ build, and the CMake build follows them, apart from the errors corrected (see
   that they ask for aligned memory for the intervals and for what holds one, and
   `gaol::gaol` and `gaol.pc` give the flag to the code using GAOL too, as it
   allocates them, with `-msse2 -mfpmath=sse` on 32-bit x86: the only flags that
-  code is given; `gaol/gaol_config.h` refuses the SSE2 intervals compiled
+  code is given, with `-fno-fast-math`; `gaol/gaol_config.h` refuses the SSE2
+  intervals compiled
   without it. Visual C++ and clang-cl have no such flag (`/Zc:alignedNew` does
   nothing in C++14 with `cl`, and breaks the STL of clang-cl, and only C++17 turns
   the aligned `new` on): their SSE2 intervals keep their two bounds as two
@@ -473,14 +476,21 @@ computes with the NEON instructions. The test `refused_arm64ec` and
 `tests/refused_options.sh` define `_M_ARM64EC` and check the refusal.
 
 `-fno-fast-math` turns `-ffast-math` and `-ffinite-math-only` off when it comes
-after them on the command line, and not when it comes before them. `gaol.pc` and
-`gaol::gaol` gave it to the code using GAOL, with the other flags of interval
-arithmetic; they give none any longer, and a project that has `-ffast-math` among
-its flags is refused unless it puts `-fno-fast-math` after it for its sources that
-include GAOL (GAOL v5). With Clang, `-ffast-math` and `-Ofast` turn
-`-frounding-math` off too, which `-fno-fast-math` does not turn on again: in the
-builds of GAOL, all its flags come after those of the user, and the code using
-GAOL has no operation that it changes. The CMake tests `refused_finite_math_only` and
+after them on the command line, and not when it comes before them. `gaol.pc`,
+`gaol::gaol` and `gaol_dep` give it to the code using GAOL, with GCC and Clang,
+after the flags of the project (GAOL v5; they gave it with the other flags of
+interval arithmetic, which they no longer give): a project that has
+`-ffast-math` among its flags compiles its sources that include GAOL so, and
+is refused where `-fno-fast-math` does not come after it (the `cpp_args` of a
+meson target, which meson puts after the arguments of the dependencies, or a
+command line that puts `pkg-config --cflags gaol` first). The tests
+`project_options_fast_math` and `project_options_finite_math_only` compile
+`tests/project_options.cpp` with each option before the flags of GAOL, in the
+three builds, and check that it compiles and computes right. With Clang,
+`-ffast-math` and `-Ofast` turn `-frounding-math` off too, which
+`-fno-fast-math` does not turn on again: in the builds of GAOL, all its flags
+come after those of the user, and the code using GAOL has no operation that it
+changes. The CMake tests `refused_finite_math_only` and
 `refused_fast_math` compile `tests/refused_options.cpp` with each of the two
 options, and check that
 `gaol/gaol_config.h` refuses it, and `refused_positive` that it compiles
@@ -530,11 +540,11 @@ options by these macros, which the configuration and the script look for.
 
 No macro of the compiler shows the following, which `gaol/gaol_config.h`
 cannot refuse. They gave wrong results in the sources of GAOL, and two of them
-still do in the code using GAOL (`-fno-honor-nans` and `-fno-honor-infinities`
+do in the code using GAOL (`-fno-honor-nans` and `-fno-honor-infinities`
 alone, with Clang, below): the code using GAOL is not to be compiled with
-them, or with `-fno-fast-math` after them. `gaol::gaol` and `gaol.pc` gave it,
-after the flags of the project, and turned them off but for the last one; they
-reach the code using GAOL now (GAOL v5).
+them, or with `-fno-fast-math` after them. `gaol::gaol`, `gaol.pc` and
+`gaol_dep` give it, after the flags of the project, and turn them off but for
+the last one (GAOL v5).
 
 - These options with GCC before 12.
 - With Clang, which defines none of the macros above: `-fno-signed-zeros`,
@@ -549,8 +559,9 @@ reach the code using GAOL now (GAOL v5).
   `-ffinite-math-only` does, and `-fno-honor-infinities` alone, which does it
   to the infinite bounds: `__FINITE_MATH_ONLY__` is 1 only with both. They are
   the options of this list that break the inline functions of GAOL in the code
-  using it (GAOL v5). A program that links GAOL as a project does (`gaol.pc`:
-  `-I`, `-L` and `-lgaol`) computes 2634 results of 43 functions and operators
+  using it, where `-fno-fast-math` does not come after them (GAOL v5). A
+  program compiled with the include directory and the library of GAOL alone,
+  without that flag, computes 2634 results of 43 functions and operators
   of `interval` on 12 intervals, the empty set, [-oo, +oo], [-oo, 5] and
   [5, +oo] among them. At `-O2` and `-O3`, `-fno-honor-nans` changes 294 of
   them with Clang 21, and 23 with Clang 17 and 18, with both kinds of
@@ -572,11 +583,15 @@ reach the code using GAOL now (GAOL v5).
     21). With Clang 17, and with Clang 18 and the SSE2 intervals, only
     `strictly_less()` of unbounded intervals changes.
 
-  Clang 18 and later warn about the NaNs and the infinities of the headers of
-  GAOL (`-Wnan-infinity-disabled`, on by default); Clang 17 does not.
   `-fno-fast-math` after these options, or `-fhonor-nans` and
   `-fhonor-infinities`, gives every result back; `#pragma
   float_control(precise, on, push)` around `#include <gaol/gaol>` does not.
+  `gaol::gaol`, `gaol.pc` and `gaol_dep` give it after the flags of the
+  project (GAOL v5), and the tests `project_options_no_honor_nans` and
+  `project_options_no_honor_infinities` check it in the three builds. Where
+  it does not come after these options, Clang 18 and later warn about the NaNs
+  and the infinities of the headers of GAOL (`-Wnan-infinity-disabled`, on by
+  default); Clang 17 does not.
   The other options of this list changed none of these results (GCC 11 and
   Clang 17 to 21, at `-O2` and `-O3`).
 - `-ffast-math` or `-Ofast` followed by `-fno-fast-math`, after the flags of

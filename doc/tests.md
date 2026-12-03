@@ -640,6 +640,23 @@ which `numbers` checks there too.
   operands or results have then to be the tightest enclosures, and the modes
   cleared after them, or restored with `GAOL_PRESERVE_ROUNDING`, where the
   processor honours them (GAOL v5).
+- **`project_options_fast_math`**, **`project_options_finite_math_only`**,
+  **`project_options_no_honor_nans`** and
+  **`project_options_no_honor_infinities`**: `tests/project_options.cpp`
+  compiled as the code of a project that gives `-ffast-math`,
+  `-ffinite-math-only`, `-fno-honor-nans` or `-fno-honor-infinities` (the last
+  two with Clang), before the flags that `gaol::gaol`, `gaol_dep` and
+  `gaol.pc` give, whose `-fno-fast-math` turns it off (GAOL v5). The program
+  computes what these options broke: `interval(1.0)` not empty,
+  `1.0 / [0, 1]` = [1, +oo], the sum of the empty set and [1, 2] empty,
+  `[-oo, 5] + [0]` = [-oo, 5]. Without that flag, the first two are refused by
+  `gaol/gaol_config.h`, and the last two fail with Clang 21 (with Clang 21 and
+  `-fno-honor-infinities`, `interval(x)` of one double is empty for every x).
+  In the CMake build, the option is the target's own, which CMake puts before
+  those of `gaol::gaol`; in the meson build, it comes first in the
+  `compile_args` of the dependency of the test, as meson puts the arguments of
+  the project before those of the dependencies; in the autotools build, it
+  comes before the flags of `gaol.pc` in the `CXXFLAGS` of the program.
 - **`automatic_cleanup`** (Linux, with a static `libgaol`): after the end of
   `main()`, which leaves the rounding direction downward, GAOL's automatic
   cleanup has to set back the direction to nearest, as the program started, or
@@ -2264,9 +2281,10 @@ and 1 044 of `elementary` with SSE4.1, `round_ties_to_away([-1.5])` being [-1].
 `tests/fetch_content` builds them with a GAOL brought in by FetchContent, and
 `tests/meson_subproject` with a GAOL brought in as a meson subproject (GAOL
 v5), which meson refused. Its test `flags` checks that `gaol_dep` and `gaol.pc`
-give their compilation and their link none of the flags GAOL is compiled with,
-and the flags of the `Cflags` of `gaol.pc`, on 32-bit x86 alone (GAOL v5; it
-checked that they had them all), as `tests/find_package` and
+give their compilation and their link none of the flags GAOL is compiled with
+but `-fno-fast-math`, with GCC and Clang, and the flags of the `Cflags` of
+`gaol.pc`, `-fno-fast-math` and those of 32-bit x86 (GAOL v5; it checked that
+they had them all), as `tests/find_package` and
 `tests/fetch_content` check it of `gaol::gaol` when they are configured, and
 `.github/scripts/tests.sh` of `gaol.pc`; and its test `release` that GAOL is built in release in
 the default build type of meson, debug: `tests/release_flags.py` checks that

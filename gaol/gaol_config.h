@@ -315,7 +315,9 @@
    of an infinite argument folded, and 1.0 / [0, 1] was empty, losing all its
    solutions; with the FPU intervals, interval::universe() was empty), the
    two of this list that changed results of the inline functions of these
-   headers in the code using GAOL; and,
+   headers in the code using GAOL, where -fno-fast-math, which gaol::gaol,
+   gaol.pc and gaol_dep give after the flags of the project, did not come after
+   them (tests/project_options.cpp); and,
    for the sources of GAOL, -ffast-math or -Ofast followed by -fno-fast-math
    with Clang, which leaves -frounding-math off (above). See
    doc/three-builds.md. */

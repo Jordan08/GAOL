@@ -86,7 +86,9 @@ target_link_libraries(my_target PRIVATE gaol::gaol)
 ```
 
 `gaol::gaol`, and `gaol.pc` for pkg-config, carry the headers and the library,
-and no flag of compilation but on 32-bit x86: what rounds is in the library. A
+`-fno-fast-math` with GCC and Clang, which turns off the fast-math options of
+the project, and no other flag of compilation but on 32-bit x86: what rounds
+is in the library. A
 project can also build GAOL for itself, with FetchContent (see
 [Using GAOL](doc/using.md#from-cmake)), or as a meson subproject (see
 [Using GAOL](doc/using.md#from-pkg-config)).
