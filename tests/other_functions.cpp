@@ -52,8 +52,10 @@ namespace
   // twice the 26 found on the platforms tested: the relational functions bound
   // the preimage of an enclosure of the image, as tightly as it allows
   const int limit = 64;
-  // The relational functions of the periodic functions: about twice the 4
-  // found, which the width of f([x]) magnified by the inverse function gives
+  // The relational functions of the periodic functions: about twice the 3
+  // found (2, 3 and 1 for acos_rel, asin_rel and atan_rel; 4 when this limit
+  // was set), which the width of f([x]) magnified by the inverse function
+  // gives
   const int periodic_limit = 6;
 
   // The radius, rad of IEEE 1788-2015 (12.12.8): the smallest double r such
