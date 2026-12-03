@@ -1513,8 +1513,9 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   within 2. GAOL computed k·[π_dn, π_up], and `asin_rel()` as
   π/2 + `acos_rel(J, I − π/2)`, two additions of an enclosure of π/2 more:
   the values they have to keep are within 4, 5 and 3 doubles of their
-  bounds for |x| from 1 to 2^51, where they were within 4, 7 and 7. The three
-  functions share one algorithm (`periodic_rel()`), each with its pieces:
+  bounds for values of either sign from 1 to 2^51 in magnitude, where they
+  were within 4, 7 and 7. The three functions share one algorithm
+  (`periodic_rel()`), each with its pieces:
   i·π ± acos(J), i·π ± asin(J), i·π + atan(J). An I of a single double is
   decided at every magnitude by whether f(I) meets J, where a bound beyond
   2^52 was kept as it was: `acos_rel(J, [2^60])` is `[2^60]` or empty. An I
