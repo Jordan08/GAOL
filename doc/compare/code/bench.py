@@ -13,7 +13,7 @@
         markers at the end of REPORT.md
     bench.py arm64-report RESULTS.csv MACHINE.txt REPORT.md
         writes the table of the long lines measured on a 64-bit ARM processor
-        (run_lines_arm64.sh: GAOL V5.0.0, GAOL V5.0.0 with the rounding
+        (run_lines_arm64.sh: GAOL v5, GAOL v5 with the rounding
         direction preserved and GAOL 4.2.3) between its own markers at the end
         of REPORT.md
     bench.py line-names
@@ -25,7 +25,7 @@
     bench.py merge-machine OLD.txt NEW.txt OUT.txt LIBRARIES DATE
         writes OLD.txt with the line of each of the LIBRARIES (a list separated
         by blanks) that NEW.txt has, said measured (again) on DATE, in place of
-        its line, or added after the other lines of GAOL V5.0.0
+        its line, or added after the other lines of GAOL v5
 """
 
 # Copyright (c) 2026 ENSTA, France
@@ -53,8 +53,8 @@ OPERATIONS = [
     ("log", "log(p)"),
     ("sin", "sin(a)"),
     ("cos", "cos(a)"),
-    ("pow_int", "a³ (`pow(x, int)` in GAOL and Boost.Interval, `pown`, `power(x, int)` in filib++, `x**3`)"),
-    ("pow_real", "p^e (`pow(x, y)`, `x**y`; exp(e log p) with Boost.Interval, which has no real power)"),
+    ("pow_int", "a³ (`pown` in GAOL v5 and libieeep1788, `pow(x, int)` in GAOL 4.2.3 and Boost.Interval, `power(x, int)` in filib++, `Power(x, n)` in PROFIL/BIAS, `x**3`)"),
+    ("pow_real", "p^e (`pow(x, y)`, `Power(x, y)` in PROFIL/BIAS, `x**y`; exp(e log p) with Boost.Interval, which has no real power)"),
     ("line_arith", "(a + b)(a − b) / p"),
     ("line_trig", "sin(a) cos(b) + a²"),
     ("line_pow", "√p · a³ − exp(b / p)"),
@@ -90,23 +90,23 @@ def line_operations(formula):
     return sum(formula.count(f" {op} ") for op in "+−/") + formula.count(" · ") + formula.count(")(")
 
 
-# The reference of the ratios is GAOL V5.0.0, the version that bounds every
+# The reference of the ratios is GAOL v5, the version that bounds every
 # elementary function with CORE-MATH; GAOL 4.2.3 is the last version of
-# Frédéric Goualard, which came after the 4.2.2 that GAOL V5.0.0 continues,
+# Frédéric Goualard, which came after the 4.2.2 that GAOL v5 continues,
 # run on the same intervals
 REFERENCE = "gaol5"
 LIBRARIES = [("double", "double (reference)"), ("libieeep1788", "libieeep1788"),
-             ("gaol5", "GAOL V5.0.0"), ("gaol5p", "GAOL V5.0.0, rounding direction preserved"),
+             ("gaol5", "GAOL v5"), ("gaol5p", "GAOL v5, rounding direction preserved"),
              ("gaol", "GAOL 4.2.3"),
              ("filib", "filib++"), ("solaris_f90", "Solaris Studio f90"), ("profil", "PROFIL/BIAS"),
              ("boost", "Boost.Interval")]
-# GAOL V5.0.0 built with GAOL_PRESERVE_ROUNDING=ON has a column in the table of
-# the times only, where it stands next to GAOL V5.0.0: its results are the same
+# GAOL v5 built with GAOL_PRESERVE_ROUNDING=ON has a column in the table of
+# the times only, where it stands next to GAOL v5: its results are the same
 TIME_ONLY = ("gaol5p",)
 
 
 # The line of machine.txt that says how each GAOL of this repository was built
-MACHINE_LINES = {"gaol5": "GAOL V5.0.0:", "gaol5p": "GAOL V5.0.0 preserved:"}
+MACHINE_LINES = {"gaol5": "GAOL v5:", "gaol5p": "GAOL v5 preserved:"}
 
 
 def merge(old, new, out):
@@ -129,7 +129,7 @@ def merge_machine(old, new, out, libraries, today):
             lines = [line if l.startswith(label) else l for l in lines]
         else:
             line = fresh[label] + f" (measured on {today})"
-            at = max([i for i, l in enumerate(lines) if l.startswith("GAOL V5.0.0")], default=len(lines) - 1)
+            at = max([i for i, l in enumerate(lines) if l.startswith("GAOL v5")], default=len(lines) - 1)
             lines.insert(at + 1, line)
     with open(out, "w") as f:
         f.write("\n".join(lines) + "\n")
@@ -241,15 +241,15 @@ def report(results_path, machine_path, out):
         lines.append(f"| `{op}` | " + " | ".join(cells) + " |\n")
     lines.append("\n")
     if any(k[0] == "gaol5p" for k in results):
-        lines.append("GAOL V5.0.0, rounding direction preserved, is the same GAOL built with "
+        lines.append("GAOL v5, rounding direction preserved, is the same GAOL built with "
                      "`GAOL_PRESERVE_ROUNDING=ON`: each operation restores the rounding direction it found, "
-                     "where GAOL V5.0.0 leaves it upward. AVX-512 stays enabled in it: `GAOL_PREFER_AVX512`, "
+                     "where GAOL v5 leaves it upward. AVX-512 stays enabled in it: `GAOL_PREFER_AVX512`, "
                      "which that option turns on by default, is left on, so that `+`, `−`, `×`, `/`, `√`, `sqr` and the "
                      "integer powers beyond 1 and −1 within the range of their kernel (see [The AVX-512 "
                      "path](../using.md#the-avx-512-path)) take the AVX-512 instructions, the rounding direction being in the "
                      "instruction (the machine description above says whether the library took them); the "
                      "other operations read the direction, set it upward and restore it. Its column is in this table only: "
-                     "its results are those of GAOL V5.0.0.\n\n")
+                     "its results are those of GAOL v5.\n\n")
 
     lines.append("#### Total time of the " + f"{n:,}".replace(",", " ") + " operations (seconds)\n\n")
     lines.append("| Operation | " + " | ".join(name for _, name in libs) + " |\n")
@@ -351,13 +351,13 @@ def lines_report(results_path, machine_path, out):
         text.append(f"| `{name}` | " + " | ".join(cells) + " |\n")
     text.append("\n")
     if any(k[0] == "gaol5p" for k in results):
-        text.append("GAOL V5.0.0, rounding direction preserved, is the same GAOL built with "
+        text.append("GAOL v5, rounding direction preserved, is the same GAOL built with "
                     "`GAOL_PRESERVE_ROUNDING=ON`, as in the table of the operations above: each operation of the "
-                    "line restores the rounding direction it found, where GAOL V5.0.0 leaves it upward, and "
+                    "line restores the rounding direction it found, where GAOL v5 leaves it upward, and "
                     "AVX-512 stays enabled in it, so that `+`, `−`, `×` and `/` take the AVX-512 instructions, "
                     "the rounding direction being in the instruction (the machine description above says "
                     "whether the library took them). Its column is in this table only: its results are those "
-                    "of GAOL V5.0.0.\n\n")
+                    "of GAOL v5.\n\n")
 
     text.append("#### Time per operation of a line (nanoseconds)\n\n")
     text.append("The time of the line divided by its number of operations.\n\n")
@@ -416,7 +416,7 @@ ARM64_LIBRARIES = ["gaol5", "gaol5p", "gaol"]
 
 
 def arm64_report(results_path, machine_path, out):
-    """The long lines on a 64-bit ARM processor: GAOL V5.0.0, GAOL V5.0.0 with the rounding direction
+    """The long lines on a 64-bit ARM processor: GAOL v5, GAOL v5 with the rounding direction
     preserved and GAOL 4.2.3, on the same intervals"""
     results = read_results(results_path)
     with open(machine_path) as f:
@@ -457,10 +457,10 @@ def arm64_report(results_path, machine_path, out):
     # tell whether their bounds are the same
     text.append("#### Same results?\n\n")
     text.append("The sum of the midpoints of the results and their mean width, with the relative difference "
-                "of the other versions from GAOL V5.0.0:\n\n")
+                "of the other versions from GAOL v5:\n\n")
     others = [(key, name) for key, name in libs if key != reference]
-    text.append("| Line | Σ midpoints (GAOL V5.0.0) | " + " | ".join(f"Δ {name}" for _, name in others)
-                + " | mean width (GAOL V5.0.0) | " + " | ".join(f"excess {name}" for _, name in others) + " |\n")
+    text.append("| Line | Σ midpoints (GAOL v5) | " + " | ".join(f"Δ {name}" for _, name in others)
+                + " | mean width (GAOL v5) | " + " | ".join(f"excess {name}" for _, name in others) + " |\n")
     text.append("|---" * (3 + 2 * len(others)) + "|\n")
     for name, _, _, _ in lines:
         p = results.get((reference, name))

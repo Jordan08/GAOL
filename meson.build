@@ -311,7 +311,7 @@ endforeach
 # and gaol_dep give the code using GAOL, on a 32-bit x86 processor alone (GAOL
 # v5; it was all these flags, which the project's arguments gave the tests and
 # the examples too): they are compiled without the first, but the tests of the
-# sources (tests/meson.build).
+# sources (tests/meson.build) and gaol_bench, the benchmark of make perf.
 pc_cflags = []
 interval_cpp_args = []
 interval_c_args = []
@@ -954,13 +954,15 @@ endif
 # enable-debug, which would measure GAOL built for debugging (GAOL v5). The
 # program, gaol_bench, is a target of its own, not built by default, on every
 # system, as with CMake and configure, where .github/scripts/performance-ab.sh
-# builds it.
+# builds it, with the flags of interval arithmetic and the fused multiply-add
+# instructions, which gaol_dep no longer gives (GAOL v5), as
+# doc/compare/code/env.sh gives them to the programs of the benchmark.
 bash = find_program('bash', required: false)
 if not get_option('enable-debug')
   bench_dir = meson.current_source_dir() + '/doc/compare/code'
   gaol_bench = executable('gaol_bench', bench_dir + '/bench_gaol.cpp',
     include_directories: include_directories('.', 'doc/compare/code'),
-    cpp_args: pc_cflags + ['-DGAOL_BENCH_NAME="gaol5"'],
+    cpp_args: pc_cflags + interval_cpp_args + ['-DGAOL_BENCH_NAME="gaol5"'],
     link_with: gaollib_static,
     dependencies: deps,
     build_by_default: false)

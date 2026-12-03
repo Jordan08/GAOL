@@ -62,19 +62,21 @@ operators with doubles and no compound assignments.
 
 **GAOL** under the names of IEEE 1788-2015, `gaol_ieee1788`, gives the result
 of IEEE 1788 in each of the 288 cases where IEEE 1788 defines one (GAOL v5).
-Under its own names, `gaol`, it gives it in 280 cases, an interval enclosing
-it in 2, and something else in 6, all from the hybrid `pow(x, y)` of `gaol`,
-which takes the integer power `pown` for an integer exponent, where IEEE
-1788's `pow` only takes the part of x in [0, +∞] (see
+Under its own names, `gaol`, it gives it in 276 cases, an interval enclosing
+it in 5, and something else in 7, all from the hybrid `pow(x, y)` of `gaol`,
+which takes the integer power `pown` at the integers of the exponent, 0^0 = 1
+included, where IEEE 1788's `pow` only takes the part of x in [0, +∞] (see
 [the powers in the two namespaces](../using.md#the-powers-in-the-two-namespaces)):
 `pow([−2], 2.0)` is [4], `pow([0], [0])` is [1], `pow([−1], [2^31−1])` is
-[−1], `pow([−2, −1], [1e10])`, an integer beyond the ints, is [1, +∞], and
-`pow([−2, 0], [−1])` is [−∞, −0.5], where IEEE 1788 has ∅ (cases 160, 175,
-180 to 182, 185); `pow([−2, 3], 3)` is [−8, 27], wider than [0, 27] (159,
-163). The integer powers beyond the ints were [−∞, +∞] in `gaol` before
-(GAOL v5), three cases wider more (176 to 178). GAOL reads a bare number,
-`textToInterval("0.1")`, as the interval enclosing it, an extension of the
-literals IEEE 1788 allows (19).
+[−1], `pow([−2, −1], [1e10])`, an integer beyond the ints, is [1, +∞],
+`pow([−2, 0], [−1])` is [−∞, −0.5] and `pow([0], [−1, 0])` is [1], where IEEE
+1788 has ∅ (cases 160, 175, 180 to 182, 185, 195); `pow([−2, 3], 3)` is
+[−8, 27], wider than [0, 27] (159, 163), `pow([−2, 3], [1, 2])` is [−2, 9],
+wider than [0, 9] (157), and `pow([0], [0, 1])` and `pow([0], [−1, 1])` are
+[0, 1], wider than [0] (189, 190). In GAOL 4, the integer powers beyond the
+ints were [−∞, +∞], which made three more cases wider (176 to 178). GAOL reads
+a bare number, `textToInterval("0.1")`, as the interval enclosing it, an
+extension of the literals IEEE 1788 allows (19).
 
 `pow(x, y)` takes CORE-MATH's value at the corners of the box, correctly
 rounded upward, as the upper bound, and the double below it as the lower one,
@@ -282,9 +284,9 @@ being an interval), tan by 7 and 13 (93), and `cos([2^52 − 1])` is
 
 | | libieeep1788 | GAOL, `gaol` | GAOL, `gaol_ieee1788` | filib++ | Solaris Studio | PROFIL/BIAS | Boost.Interval |
 |---|---|---|---|---|---|---|---|
-| ✓ the result of IEEE 1788 | 281 | 280 | 288 | 126 | 150 | 56 | 93 |
-| ⊃ encloses it, wider | 0 | 2 | 0 | 50 | 41 | 22 | 9 |
-| ✗ differs | 0 | 6 | 0 | 69 | 70 | 145 | 66 |
+| ✓ the result of IEEE 1788 | 281 | 276 | 288 | 126 | 150 | 56 | 93 |
+| ⊃ encloses it, wider | 0 | 5 | 0 | 50 | 41 | 22 | 9 |
+| ✗ differs | 0 | 7 | 0 | 69 | 70 | 145 | 66 |
 | n/a no such operation | 8 | 0 | 0 | 44 | 28 | 65 | 121 |
 
 ### 1. Constructors and assignment
@@ -505,7 +507,7 @@ From tests/elementary.cpp (powers).
 | 154 | `pow([4], −0.5)` | [0.5] | [0.5] ✓ | [0.5] ✓ | [0.5] ✓ | [0.4999999999999993, 0.5000000000000008] ⊃ | [0.49999999999999994, 0.5000000000000001] ⊃ | [0.4999999999999996, 0.5000000000000004] ⊃ | n/a |  |
 | 155 | `pow([0, 4], 0.5)` | [0, 2] | [−0, 2] ✓ | [0, 2] ✓ | [0, 2] ✓ | [0, 2.0000000000000036] ⊃ | [−0, 2] ✓ | [0, 2.0000000000000013] ⊃ | n/a |  |
 | 156 | `pow([−4, 9], 0.5)` | [0, 3] | [−0, 3] ✓ | [0, 3] ✓ | [0, 3] ✓ | [0, 3.000000000000007] ⊃ | [−0, 3] ✓ | BIAS error, abort ✗ | n/a |  |
-| 157 | `pow([−2, 3], [1, 2])` | [0, 9] | [−0, 9] ✓ | [0, 9] ✓ | [0, 9] ✓ | [0, 9.000000000000032] ⊃ | [−0, 9] ✓ | BIAS error, abort ✗ | n/a |  |
+| 157 | `pow([−2, 3], [1, 2])` | [0, 9] | [−0, 9] ✓ | [−2, 9] ⊃ | [0, 9] ✓ | [0, 9.000000000000032] ⊃ | [−0, 9] ✓ | BIAS error, abort ✗ | n/a | `gaol`: the hull of pown at the integers of y and of the pow of IEEE 1788 (GAOL v5, #400) |
 | 158 | `pow([−10, 10], −2)` | [0.009999999999999998, +∞] | [0.009999999999999998, +∞] ✓ | [0.009999999999999998, +∞] ✓ | [0.009999999999999998, +∞] ✓ | [0.009999999999999936, +∞] ⊃ | [0.009999999999999998, +∞] ✓ | BIAS error, abort ✗ | n/a |  |
 | 159 | `pow([−2, 3], 3)` | [0, 27] | [−0, 27] ✓ | [−8, 27] ⊃ | [−0, 27] ✓ | [0, 27.000000000000124] ⊃ | [−0, 27.000000000000004] ⊃ | BIAS error, abort ✗ | n/a | `gaol`: pown for an integer exponent (GAOL's choice), the pow of IEEE 1788 in `gaol_ieee1788`: x > 0 only |
 | 160 | `pow([−2], 2)` | ∅ | ∅ ✓ | [4] ✗ | ∅ ✓ | ∅ ✓ | ∅ ✓ | BIAS error, abort ✗ | n/a | `gaol`: pown for an integer exponent (GAOL's choice), the pow of IEEE 1788 in `gaol_ieee1788`: x > 0 only |
@@ -530,20 +532,20 @@ From tests/elementary.cpp (powers).
 | 179 | `pow(∅, [1e10])` | ∅ | ∅ ✓ | ∅ ✓ | ∅ ✓ | ∅ ✓ | ∅ ✓ | n/a | n/a |  |
 | 180 | `pow([−1], [2^31−1])` | ∅ | ∅ ✓ | [−1] ✗ | ∅ ✓ | ∅ ✓ | ∅ ✓ | BIAS error, abort ✗ | n/a | `gaol`: pown for an integer exponent (GAOL's choice), the pow of IEEE 1788 in `gaol_ieee1788`: x > 0 only |
 | 181 | `pow([0], [0])` | ∅ | ∅ ✓ | [1] ✗ | ∅ ✓ | [0, +∞] ✗ | [−0, +∞] ✗ | BIAS error, abort ✗ | n/a | pow(0, y) has no value for y ≤ 0 (Table 9.1, c); `gaol`: pown(0, 0) = 1 |
-| 182 | `pow([0], 0)` | ∅ | ∅ ✓ | [1] ✗ | ∅ ✓ | [0, +∞] ✗ | [−0, +∞] ✗ | BIAS error, abort ✗ | n/a |  |
+| 182 | `pow([0], 0)` | ∅ | ∅ ✓ | [1] ✗ | ∅ ✓ | [0, +∞] ✗ | [−0, +∞] ✗ | BIAS error, abort ✗ | n/a | pow(0, y) has no value for y ≤ 0 (Table 9.1, c); `gaol`: pown(0, 0) = 1 |
 | 183 | `pow([−∞, +∞], [0])` | [1] | [1] ✓ | [1] ✓ | [1] ✓ | [0, +∞] ⊃ | [−0, +∞] ⊃ | BIAS error, abort ✗ | n/a |  |
 | 184 | `pow([0, 2], [−1])` | [0.5, +∞] | [0.5, +∞] ✓ | [0.5, +∞] ✓ | [0.5, +∞] ✓ | [0.4999999999999993, +∞] ⊃ | [0.5, +∞] ✓ | BIAS error, abort ✗ | n/a |  |
 | 185 | `pow([−2, 0], [−1])` | ∅ | ∅ ✓ | [−∞, −0.5] ✗ | ∅ ✓ | [MAX, +∞] ✗ | [+∞] ✗ | BIAS error, abort ✗ | n/a | `gaol`: pown for an integer exponent (GAOL's choice), the pow of IEEE 1788 in `gaol_ieee1788`: x > 0 only |
 | 186 | `pow([0], [0.5])` | [0] | [−0] ✓ | [0] ✓ | [0] ✓ | [0, 2.2250738585072014e−308] ⊃ | [−0] ✓ | [0] ✓ | n/a | pow(0, y) = 0 for y > 0 |
 | 187 | `pow([0], 0.5)` | [0] | [−0] ✓ | [0] ✓ | [0] ✓ | [0, 2.2250738585072014e−308] ⊃ | [−0] ✓ | [0] ✓ | n/a |  |
 | 188 | `pow([−2, 0], [2.5])` | [0] | [−0] ✓ | [0] ✓ | [0] ✓ | [0, 2.2250738585072014e−308] ⊃ | [−0] ✓ | BIAS error, abort ✗ | n/a |  |
-| 189 | `pow([0], [0, 1])` | [0] | [−0] ✓ | [0] ✓ | [0] ✓ | [0, +∞] ⊃ | [−0, +∞] ⊃ | BIAS error, abort ✗ | n/a |  |
-| 190 | `pow([0], [−1, 1])` | [0] | [−0] ✓ | [0] ✓ | [0] ✓ | [0, +∞] ⊃ | [−0, +∞] ⊃ | BIAS error, abort ✗ | n/a |  |
+| 189 | `pow([0], [0, 1])` | [0] | [−0] ✓ | [0, 1] ⊃ | [0] ✓ | [0, +∞] ⊃ | [−0, +∞] ⊃ | BIAS error, abort ✗ | n/a | `gaol`: pown(0, 0) = 1 at the integer 0 of y |
+| 190 | `pow([0], [−1, 1])` | [0] | [−0] ✓ | [0, 1] ⊃ | [0] ✓ | [0, +∞] ⊃ | [−0, +∞] ⊃ | BIAS error, abort ✗ | n/a | `gaol`: pown(0, 0) = 1 at the integer 0 of y |
 | 191 | `pow([0], [−1])` | ∅ | ∅ ✓ | ∅ ✓ | ∅ ✓ | [MAX, +∞] ✗ | [+∞] ✗ | BIAS error, abort ✗ | n/a |  |
 | 192 | `pow([0], [−0.5])` | ∅ | ∅ ✓ | ∅ ✓ | ∅ ✓ | [MAX, +∞] ✗ | [MAX, +∞] ✗ | BIAS error, abort ✗ | n/a |  |
 | 193 | `pow([0], −0.5)` | ∅ | ∅ ✓ | ∅ ✓ | ∅ ✓ | [MAX, +∞] ✗ | [MAX, +∞] ✗ | BIAS error, abort ✗ | n/a |  |
 | 194 | `pow([−2, 0], [−0.5])` | ∅ | ∅ ✓ | ∅ ✓ | ∅ ✓ | [MAX, +∞] ✗ | [MAX, +∞] ✗ | BIAS error, abort ✗ | n/a |  |
-| 195 | `pow([0], [−1, 0])` | ∅ | ∅ ✓ | ∅ ✓ | ∅ ✓ | [0, +∞] ✗ | [−0, +∞] ✗ | BIAS error, abort ✗ | n/a |  |
+| 195 | `pow([0], [−1, 0])` | ∅ | ∅ ✓ | [1] ✗ | ∅ ✓ | [0, +∞] ✗ | [−0, +∞] ✗ | BIAS error, abort ✗ | n/a | pow(0, y) has no value for y ≤ 0 (Table 9.1, c); `gaol`: pown(0, 0) = 1 at the integer 0 of y |
 | 196 | `pow([0.5], [−∞, +∞])` | [0, +∞] | [−0, +∞] ✓ | [0, +∞] ✓ | [0, +∞] ✓ | [0, +∞] ✓ | [−0, +∞] ✓ | [0, +∞] ✓ | n/a |  |
 | 197 | `pow([1], [−∞, +∞])` | [1] | [1] ✓ | [1] ✓ | [1] ✓ | [0, +∞] ⊃ | [−0, +∞] ⊃ | [0, +∞] ⊃ | n/a |  |
 | 198 | `pow([0, 1], [1, +∞])` | [0, 1] | [−0, 1] ✓ | [0, 1] ✓ | [0, 1] ✓ | [0, +∞] ⊃ | [−0, +∞] ⊃ | [0, +∞] ⊃ | n/a |  |

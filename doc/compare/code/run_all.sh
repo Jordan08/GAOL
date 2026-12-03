@@ -10,6 +10,11 @@
 # COPYING.LIB file for information.
 
 set -euo pipefail
+# The paths given relative are taken from the directory run_all.sh is started
+# in, not from the one of the scripts
+for v in WORK PREFIX FILIB_DIR PROFIL_TGZ; do
+  case "${!v:-/}" in /*) ;; *) export "$v=$PWD/${!v}" ;; esac
+done
 cd "$(dirname "$0")"
 ./setup.sh
 ./run_cases.sh

@@ -735,6 +735,14 @@ namespace
       { "x in [-0.9996, -0.92], y in [-1, 1] (log1p from -2.5 to -7.8: 4 to 11 multiples of log(2))", -0.9996, -0.92, -1.0, 1.0, 0.83 },
       { "x in [2000, 2900], y in [-1, 1] (log1p near 8: 11 multiples of log(2))", 2000.0, 2900.0, -1.0, 1.0, 0.73 },
       { "x in [2890, 2979], y in [-1, 1] (log1p up to 8: 12 multiples of log(2))", 2890.0, 2979.0, -1.0, 1.0, 0.74 },
+      // Next to the places where the analysis changes its case: log1p(x) = +-1/2 (the two ways to L), t = +-log(2) / 2
+      // (k = 0 or 1, where 2^k V - 1 is the smallest and the bound of its error the largest); and t = 11.5 log(2), the
+      // last change of k (11 or 12), next to |t| = 8
+      { "log1p(x) within 2^-45 of 1/2, y in [-15, 15]", 0x1.4c2531c3c0cb8p-1, 0x1.4c2531c3c0db8p-1, -15.0, 15.0, 0.76 },
+      { "log1p(x) within 2^-45 of -1/2, y in [-15, 15]", -0x1.92e9a0720d46cp-2, -0x1.92e9a0720d36cp-2, -15.0, 15.0, 0.75 },
+      { "x within 2^-40 of 1 and y within 2^-38 of 1/2: t next to log(2) / 2", 1.0 - 0x1p-40, 1.0 + 0x1p-40, 0.5 - 0x1p-38, 0.5 + 0x1p-38, 0.88 },
+      { "x within 2^-40 of 1 and y within 2^-38 of -1/2: t next to -log(2) / 2", 1.0 - 0x1p-40, 1.0 + 0x1p-40, -0.5 - 0x1p-38, -0.5 + 0x1p-38, 0.90 },
+      { "x within 2^-40 of 1 and y within 2^-34 of 11.5: t next to 11.5 log(2)", 1.0 - 0x1p-40, 1.0 + 0x1p-40, 11.5 - 0x1p-34, 11.5 + 0x1p-34, 0.68 },
     };
     for (const Domain& d : domains) {
       int answered = 0, total = 0;

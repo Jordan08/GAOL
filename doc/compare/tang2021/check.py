@@ -20,12 +20,12 @@ without Mathematica, and twice:
       the program computes, the literals rounded to nearest when compiling.
       This is what the library was asked to enclose. The operations between
       constants, (3.14159265359) / 180.0 in polarToCarthesian, are computed
-      when the program runs (-frounding-math, which the flags of GAOL 5.0 gave
-      the benchmark, keeps them from being folded), once, where the compiler
-      puts them (GCC does not model the rounding direction, GCC bug 34678),
-      to nearest or upward: both are tried, and the query is right if it
-      holds with either (three expressions only have such a constant, and
-      how many queries hold with one only is counted).
+      when the program runs (-frounding-math, among the flags of GAOL 5.0 and
+      then of run.sh given the benchmark, keeps them from being folded), once,
+      where the compiler puts them (GCC does not model the rounding
+      direction, GCC bug 34678), to nearest or upward: both are tried, and
+      the query is right if it holds with either (three expressions only have
+      such a constant, and how many queries hold with one only is counted).
 
 A query is right when the exact value is in [lo, hi], wrong when it is not,
 and undefined when the exact expression has no real value at the input (a

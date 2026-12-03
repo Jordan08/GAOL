@@ -20,10 +20,10 @@ benchmark again.
 
 | Library | Compiled with | Operations |
 |---|---|---|
-| GAOL V5.0.0 (this branch) | Clang 21.1, `-O3 -mfma`, the flags of interval arithmetic; GAOL built by CMake in Release with `-mfma` (`GAOL_FMA`), the sources of CORE-MATH compiled into it, the rounding direction not preserved (`GAOL_PRESERVE_ROUNDING` off, its default) | Called under the names of IEEE 1788-2015, the namespace `gaol_ieee1788` (`pown(x, n)`, `pow(x, y)`), as the other libraries of the standard (GAOL v5); SSE2 operations that are calls into the library, the bounds passed and returned in registers, each kernel checking that the rounding direction is upward and setting it when it is not; **every** elementary function CORE-MATH's, correctly rounded in that direction, so the bounds are the tightest ones and the direction is never switched |
-| GAOL V5.0.0, rounding direction preserved (this branch) | The same, but GAOL built with `GAOL_PRESERVE_ROUNDING=ON`; `GAOL_PREFER_AVX512`, a setting of the developers, left alone, so that the build takes the AVX-512 path with that option: **AVX-512 stays enabled** (the library takes the AVX-512 instructions where the compiler has them and the machine building runs them, as this one does) | The same program, in a column of the table of the times only; each operation restores the rounding direction it found instead of leaving it upward; `+`, `−`, `×`, `/`, `√`, `sqr` and the integer powers beyond 1 and −1 within the range of their kernel (see [The AVX-512 path](../using.md#the-avx-512-path)) take the AVX-512 instructions, the rounding direction being in the instruction, so that they set no direction; the other operations read the direction, set it upward and restore it |
-| GAOL 4.2.3 (the last version of Frédéric Goualard) | Clang 21.1, `-O3 -mfma`, the flags of interval arithmetic; GAOL built by its configure from [his repository](https://github.com/goualard-f/GAOL) (cd0ee1a), static, with the flags of GAOL V5.0.0, which its configure gives to `g++` alone, the rounding direction not preserved, its verbose mode off; [mathlib 2.1.1](https://frederic.goualard.net/software/mathlib-2.1.1.tar.gz) from his site, built by Clang 21.1 with `-O3 -mfma -ffp-contract=off` | Called under its own names, `gaol`; inline SSE2 operations, which take the rounding direction upward, as `gaol::init()` sets it, without checking it; elementary functions computed by mathlib, correctly rounded to nearest, then moved one double outward, the rounding direction set to nearest and back upward for each; `pow(x, y)` as exp(y·log(x)) |
-| libieeep1788 | Clang 21.1, `-O3 -mfma`; MPFR 4.2.1 and GMP 6.3.0 built by Clang 21.1 with `-O3 -mfma` | Each bound computed by MPFR, correctly rounded |
+| GAOL v5 (this branch) | Clang 21.1, `-O3 -mfma`, the flags of interval arithmetic; GAOL built by CMake in Release with `-mfma` (`GAOL_FMA`), the sources of CORE-MATH compiled into it, the rounding direction not preserved (`GAOL_PRESERVE_ROUNDING` off, its default) | Called under the names of IEEE 1788-2015, the namespace `gaol_ieee1788` (`pown(x, n)`, `pow(x, y)`), as the other libraries of the standard (GAOL v5); SSE2 operations that are calls into the library, the bounds passed and returned in registers, each kernel checking that the rounding direction is upward and setting it when it is not; **every** elementary function CORE-MATH's, correctly rounded in that direction, so the bounds are the tightest ones and the direction is never switched |
+| GAOL v5, rounding direction preserved (this branch) | The same, but GAOL built with `GAOL_PRESERVE_ROUNDING=ON`; `GAOL_PREFER_AVX512`, a setting of the developers, left alone, so that the build takes the AVX-512 path with that option: **AVX-512 stays enabled** (the library takes the AVX-512 instructions where the compiler has them and the machine building runs them, as this one does) | The same program, in a column of the table of the times only; each operation restores the rounding direction it found instead of leaving it upward; `+`, `−`, `×`, `/`, `√`, `sqr` and the integer powers beyond 1 and −1 within the range of their kernel (see [The AVX-512 path](../using.md#the-avx-512-path)) take the AVX-512 instructions, the rounding direction being in the instruction, so that they set no direction; the other operations read the direction, set it upward and restore it |
+| GAOL 4.2.3 (the last version of Frédéric Goualard) | Clang 21.1, `-O3 -mfma`, the flags of interval arithmetic; GAOL built by its configure from [his repository](https://github.com/goualard-f/GAOL) (cd0ee1a), static; its configure gives its flags to `g++` alone, and it is given those of GAOL v5 instead, but `-falign-functions=64` and `-fPIC`, the rounding direction not preserved, its verbose mode off; [mathlib 2.1.1](https://frederic.goualard.net/software/mathlib-2.1.1.tar.gz) from his site, built by Clang 21.1 with `-O3 -mfma -ffp-contract=off` | Called under its own names, `gaol`; inline SSE2 operations, which take the rounding direction upward, as `gaol::init()` sets it, without checking it; elementary functions computed by mathlib, correctly rounded to nearest, then moved one double outward, the rounding direction set to nearest and back upward for each; `pow(x, y)` as exp(y·log(x)) |
+| libieeep1788 | Clang 21.1, `-O3 -mfma`, the flags of interval arithmetic; MPFR 4.2.1 and GMP 6.3.0 built by Clang 21.1 with `-O3 -mfma` | Each bound computed by MPFR, correctly rounded |
 | filib++ | Clang 21.1, `-O3 -mfma`, the flags of interval arithmetic; filib++ 3.0.2.2, the archive IBEX distributes, built by Clang 21.1 in C++11 with `-O3 -mfma` | `interval<double, native_switched, i_mode_extended_flag>`, as in IBEX: inline operations, the rounding direction set and restored by each; elementary functions of its own |
 | PROFIL/BIAS | Clang 21.1, `-O3 -mfma`, the flags of interval arithmetic; PROFIL/BIAS 2.0.8 built with its `x86-64-Linux-compat-gcc` configuration, by Clang 21.1 in C++11 with `-O3 -mfma -ffp-contract=off` | `INTERVAL`, whose operations are calls to the BIAS library, each setting the rounding direction downward then upward and back to nearest; elementary functions from the libm, moved outward |
 | Solaris Studio | Sun Fortran 95 8.7 (Solaris Studio 12.4, 2014), `-O3 -xia` | Calls to `libsunimath` |
@@ -31,12 +31,12 @@ benchmark again.
 
 ## What the timings show
 
-The two versions of GAOL are measured side by side: **GAOL V5.0.0**, this
+The two versions of GAOL are measured side by side: **GAOL v5**, this
 branch, which bounds every elementary function with CORE-MATH, and **GAOL
 4.2.3**, the last version of Frédéric Goualard, which came after the 4.2.2 that
-GAOL V5.0.0 continues, and which bounds them with mathlib. Both are built without the preservation of
-the rounding direction, the default of GAOL V5.0.0; GAOL V5.0.0 built with it,
-AVX-512 left enabled, has a column of its own in the first table. GAOL V5.0.0
+GAOL v5 continues, and which bounds them with mathlib. Both are built without the preservation of
+the rounding direction, the default of GAOL v5; GAOL v5 built with it,
+AVX-512 left enabled, has a column of its own in the first table. GAOL v5
 is called under the names of IEEE 1788-2015, `gaol_ieee1788`, as the other libraries
 of the standard are, and GAOL 4.2.3, which has only its own, under `gaol`: of
 the operations here, only the powers have other names there, `pown(x, 3)`
@@ -51,19 +51,19 @@ this repository were built again, at the commit measured, the other libraries
 being the builds of 13 October with the same Clang 21.1, which `setup.sh` keeps,
 and every library was run again. Only Solaris Studio keeps its own, by nature.
 Every library was measured in the same run, on 12 November 2026, at the commit
-`2b5e4f9` of `configure-clean`, the machine running Ubuntu 26.04.1 (the tables
+`2b5e4f9` (the merge of #314), the machine running Ubuntu 26.04.1 (the tables
 before, of 17 October, were measured on the same processor with the same Clang
 21.1: the double reference took between 7 % less and 4 % more time in this run
-than in that one, the other libraries between 7 % and 28 % more, GAOL V5.0.0
+than in that one, the other libraries between 7 % and 28 % more, GAOL v5
 between 25 % less, for `cos`, which CORE-MATH rewrote in the import of 27
 October (`0b2ae6d1`), and 17 % more, for `sqrt`, whose cause was not searched;
 the way its operations compute and hand over the bounds has changed since too:
 see below).
 
-**What GAOL V5.0.0 changes.** The elementary functions, which mathlib used to
+**What GAOL v5 changes.** The elementary functions, which mathlib used to
 bound, are faster, and so is the integer power:
 
-| | GAOL V5.0.0 | GAOL 4.2.3 | |
+| | GAOL v5 | GAOL 4.2.3 | |
 |---|---:|---:|---|
 | `log` | 20.0 ns | 51.2 ns | 2.6 times faster |
 | `exp` | 18.7 | 40.1 | 2.1 |
@@ -80,16 +80,16 @@ two changes of rounding direction each function made, to nearest before
 mathlib and back upward after. The integer power is computed from exact
 products, both bounds at once in an SSE2 register, with an error bound proved
 beforehand. **And the bounds are tighter,
-not looser**: in the last table below, GAOL V5.0.0's results are no wider than
+not looser**: in the last table below, GAOL v5's results are no wider than
 libieeep1788's, which computes every bound with MPFR, for **every one of the
 seventeen operations** (excess 0.0e+00), where GAOL 4.2.3 is wider on the
 square root, `exp`, `log`, `sin`, `cos`, both powers and the lines that use
 them.
 
 **The arithmetic is faster than GAOL 4.2.3's**, which is what the operators
-of GAOL V5.0.0 are written for:
+of GAOL v5 are written for:
 
-| | GAOL V5.0.0 | GAOL 4.2.3 | |
+| | GAOL v5 | GAOL 4.2.3 | |
 |---|---:|---:|---|
 | `mul` | 2.26 ns | 11.0 ns | 4.9 times faster |
 | `line_arith` | 5.46 | 20.1 | 3.7 |
@@ -103,7 +103,7 @@ for is memory, the benchmark reading two arrays of 16 MB and writing a third,
 and the square root is the tightest interval whatever the rounding of the C
 library's `sqrt`, where GAOL 4.2.3's is wider (excess 1.4e-14). The products,
 the quotients and the squares were nine cases of the signs of the bounds, told
-apart by a switch in GAOL 4.2.3 and in GAOL V5.0.0 before, which the signs of
+apart by a switch in GAOL 4.2.3 and in GAOL v5 before, which the signs of
 the benchmark, centred at random on both sides of 0, took at random: a
 mispredicted branch costs more than the operation it chooses. They are now
 computed with no branch on the signs: the larger of four products for a
@@ -111,9 +111,9 @@ product, one division of the two lanes by the denominators the signs choose,
 by masks, for a quotient, two squares and a mask for a square. And an operation takes the two doubles of
 each operand in a register, and gives the two doubles of its result in one, to
 the function of the library that computes them, where GAOL 4.2.3's operators,
-and the former ones of GAOL V5.0.0, read their operand and wrote their result
+and the former ones of GAOL v5, read their operand and wrote their result
 through memory, the result going back to memory for the operation that
-followed. Each operation of GAOL V5.0.0 still checks that the rounding
+followed. Each operation of GAOL v5 still checks that the rounding
 direction is upward, with one comparison, and sets it when it is not, where
 GAOL 4.2.3 takes it upward on trust. The check is what a program needs that
 changes the rounding direction: the benchmark sums the results rounding to
@@ -124,7 +124,7 @@ the direction back after its sums (`code/bench_common.h`). The bounds are the
 tightest, as before: the zero bound of a product or of a quotient may have the
 other sign ([accuracy](../accuracy.md#the-same-bounds-on-every-machine)).
 
-**Preserving the rounding direction** (the column "GAOL V5.0.0, rounding
+**Preserving the rounding direction** (the column "GAOL v5, rounding
 direction preserved" of the first table: `GAOL_PRESERVE_ROUNDING=ON`, with
 AVX-512 left enabled, as that option has it by default) leaves the sums and the
 differences within 9 % of what they are, 2.3 ns against 2.2, and costs 1.7 times
@@ -147,45 +147,45 @@ the elementary functions 1.2 to 1.7 times longer. Shekel 5 takes 166 ns against
 84.5, and every operation of the table is faster than with GAOL 4.2.3, which does
 not preserve the direction either (Shekel 5: 202 ns). The results are the same:
 the sums of the midpoints and of the widths of the million results are those of
-GAOL V5.0.0, to 2e-16 relatively.
+GAOL v5, to 2e-16 relatively.
 
 **Arithmetic.** GAOL is the fastest on the four operations: + and − take GAOL
-V5.0.0 2.2 ns (2.6 for GAOL 4.2.3), 2.5 times as fast as filib++ (5.5 ns) and
+v5 2.2 ns (2.6 for GAOL 4.2.3), 2.5 times as fast as filib++ (5.5 ns) and
 8.0 to 9.3 times as fast as PROFIL/BIAS (17 ns) and Solaris Studio (20 ns);
-× and ÷ take GAOL V5.0.0 2.3 and 2.5 ns (11 and 8.3 for GAOL 4.2.3), against
+× and ÷ take GAOL v5 2.3 and 2.5 ns (11 and 8.3 for GAOL 4.2.3), against
 14 and 10 ns for filib++, 18 and 18 ns for PROFIL/BIAS, 25 and 23 ns for
 Solaris Studio and 24 and 21 ns for Boost.Interval. An addition of intervals
-costs GAOL V5.0.0 2.4 times an addition of doubles: one vector addition for
+costs GAOL v5 2.4 times an addition of doubles: one vector addition for
 both bounds, and the check that the rounding direction is upward, where filib++
 sets the rounding direction and restores it, and PROFIL/BIAS calls a function of
 BIAS that sets it downward, then upward, then back to nearest — which is why its
 four arithmetic operations all take about the same time. The integer power
-`pown(x, 3)` takes GAOL V5.0.0 5.8 ns and GAOL 4.2.3 9.7 ns: filib++'s
+`pown(x, 3)` takes GAOL v5 5.8 ns and GAOL 4.2.3 9.7 ns: filib++'s
 `power(x, 3)` takes 23 ns, Boost.Interval's 23 ns, PROFIL/BIAS's 38 ns and
-Solaris Studio's `x**3` 162 ns; `sqr` takes GAOL V5.0.0 1.9 ns, against 9.9
+Solaris Studio's `x**3` 162 ns; `sqr` takes GAOL v5 1.9 ns, against 9.9
 for filib++, 18 for Boost.Interval, 23 for PROFIL/BIAS and 63 for Solaris
 Studio.
 
-**Elementary functions.** PROFIL/BIAS is the fastest on exp (12 ns), log (13 ns) and the real power `pow(x, y)` (37 ns), and on the square root (4.5 ns) but for GAOL V5.0.0 with the direction preserved (4.4 ns),
+**Elementary functions.** PROFIL/BIAS is the fastest on exp (12 ns), log (13 ns) and the real power `pow(x, y)` (37 ns), and on the square root (4.5 ns) but for GAOL v5 with the direction preserved (4.4 ns),
 which it computes from the libm of the system, moved outward, without correct
 rounding: its bounds are among the widest (below), and its sin and cos,
 computed by its own argument reduction, are the slowest after libieeep1788's,
-136 and 149 ns. GAOL V5.0.0 comes next on exp and log, 19 and 20 ns — faster
+136 and 149 ns. GAOL v5 comes next on exp and log, 19 and 20 ns — faster
 than Boost.Interval (33 ns each), filib++ (37 and 33 ns) and Solaris Studio
 (42 and 43 ns) — with **correctly rounded** values, where the others are not.
-On sin and cos GAOL V5.0.0 (42 and 41 ns) and filib++ (42 and 43 ns), with its
-own polynomials, are level, GAOL V5.0.0 ahead by 5 % on cos, and Solaris Studio
+On sin and cos GAOL v5 (42 and 41 ns) and filib++ (42 and 43 ns), with its
+own polynomials, are level, GAOL v5 ahead by 5 % on cos, and Solaris Studio
 follows (46 ns each): GAOL pays there for correct rounding over the whole range,
 and for dividing the bounds by an interval enclosing π to find where the
 function is monotonic, asking CORE-MATH for the signs of the derivative where
 the division cannot tell ([issue #6](https://github.com/Jordan08/GAOL/issues/6)).
-GAOL V5.0.0's sin had become faster than its cos when CORE-MATH rewrote `sin.c`
+GAOL v5's sin had become faster than its cos when CORE-MATH rewrote `sin.c`
 (upstream 6b84457); the import of CORE-MATH of 27 October (upstream 0b2ae6d1)
 rewrote both, and the cos, 54 ns on 17 October, takes 41 ns. On `pow(x, y)`
-GAOL V5.0.0 takes 48 ns, against 78 for filib++, 83 for Boost.Interval, 98 for
+GAOL v5 takes 48 ns, against 78 for filib++, 83 for Boost.Interval, 98 for
 GAOL 4.2.3 and 143 for Solaris Studio.
 
-**Formulas.** GAOL V5.0.0 is the fastest on every formula: the arithmetic line
+**Formulas.** GAOL v5 is the fastest on every formula: the arithmetic line
 (5.5 ns, and 20 for GAOL 4.2.3, against 33 for filib++ and 68 to 70 for
 Boost.Interval, PROFIL/BIAS and Solaris Studio), the line of powers (40 and 67
 ns, against 97 for filib++, 106 for PROFIL/BIAS and 285 for Solaris Studio), the
@@ -199,13 +199,13 @@ and the five-line block (141 ns, against 232 for filib++, 273 for GAOL 4.2.3,
 line of sin and cos and on the five-line block, where its sin and cos weigh
 most.
 
-**libieeep1788** is 16 to 156 times slower than GAOL V5.0.0: every bound is an
+**libieeep1788** is 16 to 156 times slower than GAOL v5: every bound is an
 MPFR computation, about 150 ns for an addition and 5.7 to 7.5 µs for sin, cos
 and the real power. Its own README warns that its focus is correctness, not
-speed. GAOL V5.0.0 now gives **the same bounds as it does**, tightest
+speed. GAOL v5 now gives **the same bounds as it does**, tightest
 everywhere, 16 to 156 times faster.
 
-**Boost.Interval** is slower than GAOL V5.0.0 on every operation: 6.4 times
+**Boost.Interval** is slower than GAOL v5 on every operation: 6.4 times
 on + and −, 3.4 to 10.6 times on ×, ÷, the square, the square root and the
 integer power, 1.7 to 1.9 times on exp, log, sin, cos and the real power, 12.5
 times on the arithmetic line and 12 times on Shekel 5. Each of its
@@ -224,7 +224,7 @@ GAOL 4.2.3 and Boost.Interval, 1.4e-13 and 1.3e-13 apart, their sum being
 small, 373 for a million values, which makes 5e-17 per result. The arithmetic
 operations give the tightest intervals in every library, and so do the square
 roots, except those of GAOL 4.2.3, filib++ and PROFIL/BIAS. Of the elementary
-functions, **only GAOL V5.0.0's are the tightest on every operation**: on
+functions, **only GAOL v5's are the tightest on every operation**: on
 average the others are wider than libieeep1788's by up to 5.9e-14 relatively
 with GAOL 4.2.3 (the real power, computed as exp(y·log(x))), 2.1e-14 to
 2.4e-13 with filib++ (1.4e-13 for log, 2.4e-13 for the real power), 9.0e-15 to
@@ -247,7 +247,7 @@ the runs of three rounds, each program being run in turn with the others, on a
 processor of its own (`taskset -c 2`). libieeep1788's times, from
 a single run of each operation in each round, are the least steady. Solaris
 Studio's and PROFIL/BIAS's operations are calls into libraries, as GAOL
-V5.0.0's `+`, `-`, `*`, `/` and `sqr` are (the bounds in registers), where the
+v5's `+`, `-`, `*`, `/` and `sqr` are (the bounds in registers), where the
 compiler inlines GAOL 4.2.3's, filib++'s and Boost.Interval's.
 
 ## The timings
@@ -263,8 +263,8 @@ System:          Linux 7.0.0-43-generic, Ubuntu 26.04.1 LTS
 C++ compiler:    Ubuntu clang version 21.1.8 (6ubuntu1)
 C++ flags:       -std=c++11 -O3 -DNDEBUG -mfma (GAOL: -frounding-math -fno-fast-math -ffp-contract=off -msse2 -msse3 -mfma; libieeep1788, filib++, PROFIL/BIAS and Boost.Interval: -frounding-math -fno-fast-math -ffp-contract=off)
 Fortran:         f90: Sun Fortran 95 8.7 Linux_i386 2014/10/20, flags: -O3 -xia
-GAOL V5.0.0:     the branch of this checkout (v4.3.2-2005-g2b5e4f9), CMake Release, CORE-MATH of 3rd/math-core compiled into the library, the rounding direction not preserved
-GAOL V5.0.0 preserved: the same, built with GAOL_PRESERVE_ROUNDING=ON, the rounding direction restored after each operation, AVX-512 path of + - * / sqrt sqr and pown on, the AVX-512 instructions with the rounding direction in them (GAOL_PREFER_AVX512 left at its default)
+GAOL v5:         the branch of this checkout (v4.3.2-2005-g2b5e4f9), CMake Release, CORE-MATH of 3rd/math-core compiled into the library, the rounding direction not preserved
+GAOL v5 preserved: the same, built with GAOL_PRESERVE_ROUNDING=ON, the rounding direction restored after each operation, AVX-512 path of + - * / sqrt sqr and pown on, the AVX-512 instructions with the rounding direction in them (GAOL_PREFER_AVX512 left at its default)
 GAOL 4.2.3:      the last version of Frédéric Goualard (cd0ee1a of https://github.com/goualard-f/GAOL), its configure, the rounding direction not preserved, mathlib 2.1.1
 libieeep1788:    1f10b89, MPFR 4.2.1, GMP 6.3.0
 filib++:         3.0.2.2, interval<double, native_switched, i_mode_extended_flag>
@@ -272,7 +272,7 @@ PROFIL/BIAS:     2.0.8, x86-64-Linux-compat-gcc configuration, built by clang-21
 Boost.Interval:  Boost 1.92.0, interval<double> with save_state<rounded_transc_opp<double> > and checking_strict<double>, the elementary functions of the C library, glibc 2.43
 ```
 
-1 000 000 operations of each kind, on the same intervals. Each time is the best of 3 rounds, each program being run in turn with the others: 15 runs for double (reference), 3 runs for libieeep1788, 15 runs for GAOL V5.0.0, 15 runs for GAOL V5.0.0, rounding direction preserved, 15 runs for GAOL 4.2.3, 15 runs for filib++, 15 runs for Solaris Studio f90, 15 runs for PROFIL/BIAS, 15 runs for Boost.Interval in all.
+1 000 000 operations of each kind, on the same intervals. Each time is the best of 3 rounds, each program being run in turn with the others: 15 runs for double (reference), 3 runs for libieeep1788, 15 runs for GAOL v5, 15 runs for GAOL v5, rounding direction preserved, 15 runs for GAOL 4.2.3, 15 runs for filib++, 15 runs for Solaris Studio f90, 15 runs for PROFIL/BIAS, 15 runs for Boost.Interval in all.
 
 #### The operations
 
@@ -290,8 +290,8 @@ a and b are intervals centred in [−10, 10], p in [1, 10], e in [0.5, 2.5], the
 | `log` | log(p) |
 | `sin` | sin(a) |
 | `cos` | cos(a) |
-| `pow_int` | a³ (`pow(x, int)` in GAOL and Boost.Interval, `pown`, `power(x, int)` in filib++, `x**3`) |
-| `pow_real` | p^e (`pow(x, y)`, `x**y`; exp(e log p) with Boost.Interval, which has no real power) |
+| `pow_int` | a³ (`pown` in GAOL v5 and libieeep1788, `pow(x, int)` in GAOL 4.2.3 and Boost.Interval, `power(x, int)` in filib++, `Power(x, n)` in PROFIL/BIAS, `x**3`) |
+| `pow_real` | p^e (`pow(x, y)`, `Power(x, y)` in PROFIL/BIAS, `x**y`; exp(e log p) with Boost.Interval, which has no real power) |
 | `line_arith` | (a + b)(a − b) / p |
 | `line_trig` | sin(a) cos(b) + a² |
 | `line_pow` | √p · a³ − exp(b / p) |
@@ -300,7 +300,7 @@ a and b are intervals centred in [−10, 10], p in [1, 10], e in [0.5, 2.5], the
 
 #### Time per operation (nanoseconds)
 
-| Operation | double (reference) | libieeep1788 | GAOL V5.0.0 | GAOL V5.0.0, rounding direction preserved | GAOL 4.2.3 | filib++ | Solaris Studio f90 | PROFIL/BIAS | Boost.Interval | libieeep1788 / GAOL V5.0.0 | GAOL V5.0.0, rounding direction preserved / GAOL V5.0.0 | GAOL 4.2.3 / GAOL V5.0.0 | filib++ / GAOL V5.0.0 | Solaris Studio f90 / GAOL V5.0.0 | PROFIL/BIAS / GAOL V5.0.0 | Boost.Interval / GAOL V5.0.0 |
+| Operation | double (reference) | libieeep1788 | GAOL v5 | GAOL v5, rounding direction preserved | GAOL 4.2.3 | filib++ | Solaris Studio f90 | PROFIL/BIAS | Boost.Interval | libieeep1788 / GAOL v5 | GAOL v5, rounding direction preserved / GAOL v5 | GAOL 4.2.3 / GAOL v5 | filib++ / GAOL v5 | Solaris Studio f90 / GAOL v5 | PROFIL/BIAS / GAOL v5 | Boost.Interval / GAOL v5 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `add` | 0.90 | 151 | 2.17 | 2.31 | 2.55 | 5.45 | 20.2 | 17.4 | 13.8 | 69.7 | 1.1 | 1.2 | 2.5 | 9.3 | 8.0 | 6.4 |
 | `sub` | 0.87 | 155 | 2.17 | 2.35 | 2.56 | 5.50 | 20.1 | 17.4 | 14.0 | 71.6 | 1.1 | 1.2 | 2.5 | 9.3 | 8.0 | 6.5 |
@@ -320,11 +320,11 @@ a and b are intervals centred in [−10, 10], p in [1, 10], e in [0.5, 2.5], the
 | `shekel5` | 2.46 | 10 369 | 84.5 | 166 | 202 | 464 | 1 930 | 1 209 | 1 026 | 123 | 2.0 | 2.4 | 5.5 | 22.8 | 14.3 | 12.1 |
 | `block5` | 43.9 | 15 913 | 141 | 180 | 273 | 232 | 513 | 470 | 384 | 113 | 1.3 | 1.9 | 1.6 | 3.6 | 3.3 | 2.7 |
 
-GAOL V5.0.0, rounding direction preserved, is the same GAOL built with `GAOL_PRESERVE_ROUNDING=ON`: each operation restores the rounding direction it found, where GAOL V5.0.0 leaves it upward. AVX-512 stays enabled in it: `GAOL_PREFER_AVX512`, which that option turns on by default, is left on, so that `+`, `−`, `×`, `/`, `√`, `sqr` and the integer powers beyond 1 and −1 within the range of their kernel (see [The AVX-512 path](../using.md#the-avx-512-path)) take the AVX-512 instructions, the rounding direction being in the instruction (the machine description above says whether the library took them); the other operations read the direction, set it upward and restore it. Its column is in this table only: its results are those of GAOL V5.0.0.
+GAOL v5, rounding direction preserved, is the same GAOL built with `GAOL_PRESERVE_ROUNDING=ON`: each operation restores the rounding direction it found, where GAOL v5 leaves it upward. AVX-512 stays enabled in it: `GAOL_PREFER_AVX512`, which that option turns on by default, is left on, so that `+`, `−`, `×`, `/`, `√`, `sqr` and the integer powers beyond 1 and −1 within the range of their kernel (see [The AVX-512 path](../using.md#the-avx-512-path)) take the AVX-512 instructions, the rounding direction being in the instruction (the machine description above says whether the library took them); the other operations read the direction, set it upward and restore it. Its column is in this table only: its results are those of GAOL v5.
 
 #### Total time of the 1 000 000 operations (seconds)
 
-| Operation | double (reference) | libieeep1788 | GAOL V5.0.0 | GAOL 4.2.3 | filib++ | Solaris Studio f90 | PROFIL/BIAS | Boost.Interval |
+| Operation | double (reference) | libieeep1788 | GAOL v5 | GAOL 4.2.3 | filib++ | Solaris Studio f90 | PROFIL/BIAS | Boost.Interval |
 |---|---|---|---|---|---|---|---|---|
 | `add` | 0.001 | 0.151 | 0.002 | 0.003 | 0.005 | 0.020 | 0.017 | 0.014 |
 | `sub` | 0.001 | 0.155 | 0.002 | 0.003 | 0.005 | 0.020 | 0.017 | 0.014 |
@@ -348,7 +348,7 @@ GAOL V5.0.0, rounding direction preserved, is the same GAOL built with `GAOL_PRE
 
 The sum of the midpoints of the results, relative to libieeep1788's, and the mean width of the results, with the relative excess of the other libraries over libieeep1788, whose bounds are the tightest:
 
-| Operation | Σ midpoints (libieeep1788) | Δ GAOL V5.0.0 | Δ GAOL 4.2.3 | Δ filib++ | Δ Solaris Studio f90 | Δ PROFIL/BIAS | Δ Boost.Interval | mean width (libieeep1788) | excess GAOL V5.0.0 | excess GAOL 4.2.3 | excess filib++ | excess Solaris Studio f90 | excess PROFIL/BIAS | excess Boost.Interval |
+| Operation | Σ midpoints (libieeep1788) | Δ GAOL v5 | Δ GAOL 4.2.3 | Δ filib++ | Δ Solaris Studio f90 | Δ PROFIL/BIAS | Δ Boost.Interval | mean width (libieeep1788) | excess GAOL v5 | excess GAOL 4.2.3 | excess filib++ | excess Solaris Studio f90 | excess PROFIL/BIAS | excess Boost.Interval |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `add` | 6215.245078 | 0.0e+00 | 0.0e+00 | 0.0e+00 | 0.0e+00 | 1.2e-14 | 0.0e+00 | 0.144602 | 0.0e+00 | 0.0e+00 | 0.0e+00 | 0.0e+00 | 0.0e+00 | 0.0e+00 |
 | `sub` | 15708.8058 | 0.0e+00 | 0.0e+00 | 0.0e+00 | 0.0e+00 | 8.3e-15 | 0.0e+00 | 0.144602 | 0.0e+00 | 0.0e+00 | 0.0e+00 | 0.0e+00 | 0.0e+00 | 0.0e+00 |
@@ -395,8 +395,8 @@ Processor:       11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz (taskset -c 2)
 System:          Linux 7.0.0-43-generic, Ubuntu 26.04.1 LTS
 C++ compiler:    Ubuntu clang version 21.1.8 (6ubuntu1)
 C++ flags:       -std=c++11 -O3 -DNDEBUG -mfma (GAOL: -frounding-math -fno-fast-math -ffp-contract=off -msse2 -msse3 -mfma; libieeep1788, filib++, PROFIL/BIAS and Boost.Interval: -frounding-math -fno-fast-math -ffp-contract=off)
-GAOL V5.0.0:     the branch of this checkout (v4.3.2-2005-g2b5e4f9), CMake Release, CORE-MATH of 3rd/math-core compiled into the library, the rounding direction not preserved
-GAOL V5.0.0 preserved: the same, built with GAOL_PRESERVE_ROUNDING=ON, the rounding direction restored after each operation, AVX-512 path of + - * / sqrt sqr and pown on, the AVX-512 instructions with the rounding direction in them (GAOL_PREFER_AVX512 left at its default)
+GAOL v5:         the branch of this checkout (v4.3.2-2005-g2b5e4f9), CMake Release, CORE-MATH of 3rd/math-core compiled into the library, the rounding direction not preserved
+GAOL v5 preserved: the same, built with GAOL_PRESERVE_ROUNDING=ON, the rounding direction restored after each operation, AVX-512 path of + - * / sqrt sqr and pown on, the AVX-512 instructions with the rounding direction in them (GAOL_PREFER_AVX512 left at its default)
 GAOL 4.2.3:      the last version of Frédéric Goualard (cd0ee1a of https://github.com/goualard-f/GAOL), its configure, the rounding direction not preserved, mathlib 2.1.1
 libieeep1788:    1f10b89, MPFR 4.2.1, GMP 6.3.0
 filib++:         3.0.2.2, interval<double, native_switched, i_mode_extended_flag>
@@ -404,7 +404,7 @@ PROFIL/BIAS:     2.0.8, x86-64-Linux-compat-gcc configuration, built by clang-21
 Boost.Interval:  Boost 1.92.0, interval<double> with save_state<rounded_transc_opp<double> > and checking_strict<double>, the elementary functions of the C library, glibc 2.43
 ```
 
-1 000 000 evaluations of each line, on the same intervals. Each time is the best of 3 rounds, each program being run in turn with the others: 15 runs for double (reference), 3 runs for libieeep1788, 15 runs for GAOL V5.0.0, 15 runs for GAOL V5.0.0, rounding direction preserved, 15 runs for GAOL 4.2.3, 15 runs for filib++, 15 runs for PROFIL/BIAS, 15 runs for Boost.Interval in all.
+1 000 000 evaluations of each line, on the same intervals. Each time is the best of 3 rounds, each program being run in turn with the others: 15 runs for double (reference), 3 runs for libieeep1788, 15 runs for GAOL v5, 15 runs for GAOL v5, rounding direction preserved, 15 runs for GAOL 4.2.3, 15 runs for filib++, 15 runs for PROFIL/BIAS, 15 runs for Boost.Interval in all.
 
 #### The lines
 
@@ -425,7 +425,7 @@ a and b are intervals centred in [−10, 10], p in [1, 10], e in [0.5, 2.5], s1 
 
 #### Time per evaluation of a line (nanoseconds)
 
-| Line | double (reference) | libieeep1788 | GAOL V5.0.0 | GAOL V5.0.0, rounding direction preserved | GAOL 4.2.3 | filib++ | PROFIL/BIAS | Boost.Interval | libieeep1788 / GAOL V5.0.0 | GAOL V5.0.0, rounding direction preserved / GAOL V5.0.0 | GAOL 4.2.3 / GAOL V5.0.0 | filib++ / GAOL V5.0.0 | PROFIL/BIAS / GAOL V5.0.0 | Boost.Interval / GAOL V5.0.0 |
+| Line | double (reference) | libieeep1788 | GAOL v5 | GAOL v5, rounding direction preserved | GAOL 4.2.3 | filib++ | PROFIL/BIAS | Boost.Interval | libieeep1788 / GAOL v5 | GAOL v5, rounding direction preserved / GAOL v5 | GAOL 4.2.3 / GAOL v5 | filib++ / GAOL v5 | PROFIL/BIAS / GAOL v5 | Boost.Interval / GAOL v5 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `sum16` | 2.52 | 2 282 | 16.7 | 35.2 | 30.4 | 89.9 | 244 | 193 | 137 | 2.1 | 1.8 | 5.4 | 14.6 | 11.6 |
 | `diff16` | 2.55 | 2 402 | 17.3 | 35.3 | 30.7 | 88.0 | 233 | 192 | 139 | 2.0 | 1.8 | 5.1 | 13.5 | 11.1 |
@@ -438,13 +438,13 @@ a and b are intervals centred in [−10, 10], p in [1, 10], e in [0.5, 2.5], s1 
 | `pos_mul8` | 0.96 | 1 320 | 21.4 | 31.0 | 22.0 | 44.9 | 115 | 119 | 61.8 | 1.5 | 1.0 | 2.1 | 5.4 | 5.6 |
 | `pos_quot8` | 3.91 | 1 351 | 23.8 | 38.6 | 41.4 | 49.2 | 116 | 126 | 56.9 | 1.6 | 1.7 | 2.1 | 4.9 | 5.3 |
 
-GAOL V5.0.0, rounding direction preserved, is the same GAOL built with `GAOL_PRESERVE_ROUNDING=ON`, as in the table of the operations above: each operation of the line restores the rounding direction it found, where GAOL V5.0.0 leaves it upward, and AVX-512 stays enabled in it, so that `+`, `−`, `×` and `/` take the AVX-512 instructions, the rounding direction being in the instruction (the machine description above says whether the library took them). Its column is in this table only: its results are those of GAOL V5.0.0.
+GAOL v5, rounding direction preserved, is the same GAOL built with `GAOL_PRESERVE_ROUNDING=ON`, as in the table of the operations above: each operation of the line restores the rounding direction it found, where GAOL v5 leaves it upward, and AVX-512 stays enabled in it, so that `+`, `−`, `×` and `/` take the AVX-512 instructions, the rounding direction being in the instruction (the machine description above says whether the library took them). Its column is in this table only: its results are those of GAOL v5.
 
 #### Time per operation of a line (nanoseconds)
 
 The time of the line divided by its number of operations.
 
-| Line | double (reference) | libieeep1788 | GAOL V5.0.0 | GAOL 4.2.3 | filib++ | PROFIL/BIAS | Boost.Interval |
+| Line | double (reference) | libieeep1788 | GAOL v5 | GAOL 4.2.3 | filib++ | PROFIL/BIAS | Boost.Interval |
 |---|---|---|---|---|---|---|---|
 | `sum16` | 0.17 | 152 | 1.11 | 2.03 | 5.99 | 16.3 | 12.9 |
 | `diff16` | 0.17 | 160 | 1.15 | 2.05 | 5.87 | 15.5 | 12.8 |
@@ -461,7 +461,7 @@ The time of the line divided by its number of operations.
 
 The sum of the midpoints of the results, relative to libieeep1788's, and the mean width of the results, with the relative excess of the other libraries over libieeep1788, whose bounds are the tightest:
 
-| Line | Σ midpoints (libieeep1788) | Δ GAOL V5.0.0 | Δ GAOL 4.2.3 | Δ filib++ | Δ PROFIL/BIAS | Δ Boost.Interval | mean width (libieeep1788) | excess GAOL V5.0.0 | excess GAOL 4.2.3 | excess filib++ | excess PROFIL/BIAS | excess Boost.Interval |
+| Line | Σ midpoints (libieeep1788) | Δ GAOL v5 | Δ GAOL 4.2.3 | Δ filib++ | Δ PROFIL/BIAS | Δ Boost.Interval | mean width (libieeep1788) | excess GAOL v5 | excess GAOL 4.2.3 | excess filib++ | excess PROFIL/BIAS | excess Boost.Interval |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `sum16` | 54024197.3 | 0.0e+00 | 0.0e+00 | 0.0e+00 | 0.0e+00 | 0.0e+00 | 1.03024 | 1.1e-16 | 1.1e-16 | 0.0e+00 | 0.0e+00 | 0.0e+00 |
 | `diff16` | -9.729426466e-13 | 0.0e+00 | 0.0e+00 | 0.0e+00 | 1.4e+00 | 0.0e+00 | 1.03024 | 1.1e-16 | -1.1e-16 | 0.0e+00 | 0.0e+00 | 0.0e+00 |
@@ -476,7 +476,7 @@ The sum of the midpoints of the results, relative to libieeep1788's, and the mea
 
 <!-- END GENERATED LINES -->
 
-**What the lines show.** GAOL V5.0.0 is the fastest of the libraries on every
+**What the lines show.** GAOL v5 is the fastest of the libraries on every
 line, and faster than GAOL 4.2.3 on all ten, 1.03 to 2.3 times as fast: a line
 of 15 additions takes 16.7 ns, 1.1 ns an addition, against 30.4 ns (2.0 ns),
 and a line of 7 products 20.4 ns (2.9 ns a product) against 34.6 ns (4.9 ns);
@@ -488,7 +488,7 @@ nearest, 22.0 ns against 21.4 ns: with the signs the same from one evaluation
 to the next, its branches are predicted, and what it still pays is the bounds
 that go through memory between two operations; its additions and its quotients
 of intervals of one sign take 1.6 and 1.7 times as long (28.3 ns against
-17.6 ns, and 41.4 ns against 23.8 ns). An operation of a line costs GAOL V5.0.0
+17.6 ns, and 41.4 ns against 23.8 ns). An operation of a line costs GAOL v5
 less than the same operation timed alone above, 1.1 ns an addition against
 2.2: the two doubles of the result stay in a register for the next operation,
 and the benchmark of a single operation, which reads two arrays and writes a
@@ -509,9 +509,9 @@ products of intervals of one sign (`pos_mul8`: 31.0 ns against 22.0), where
 GAOL 4.2.3's branches are predicted.
 
 Against the other libraries, filib++ takes 2.1 to 5.4 times as long as GAOL
-V5.0.0 on the ten lines, Boost.Interval 5.3 to 11.6 times, PROFIL/BIAS 4.9 to
+v5 on the ten lines, Boost.Interval 5.3 to 11.6 times, PROFIL/BIAS 4.9 to
 14.6 times and libieeep1788 57 to 139 times. The bounds are the tightest:
-the mean widths of the results of GAOL V5.0.0 are those of libieeep1788, which
+the mean widths of the results of GAOL v5 are those of libieeep1788, which
 computes every bound with MPFR, to 1.1e-16 relatively on the lines of additions
 and exactly on the others, where GAOL 4.2.3's differ from them by 2.3e-16 on the
 lines of quotients; PROFIL/BIAS's sums of midpoints differ because its `Mid`
@@ -530,16 +530,16 @@ Processor:       Apple M2 (not pinned to a processor: no taskset on macOS), powe
 System:          Darwin 27.0.0, macOS 27.0.1
 C++ compiler:    Apple clang version 21.0.0 (clang-2100.4.1.1)
 C++ flags:       -std=c++11 -O3 -DNDEBUG (GAOL: -frounding-math -fno-fast-math -ffp-contract=off; GAOL 4.2.3: -frounding-math -fno-fast-math -ffp-contract=off)
-GAOL V5.0.0:     the branch of this checkout (v4.3.2-2005-g2b5e4f92), CMake Release, NEON intervals, CORE-MATH of 3rd/math-core compiled into the library, the rounding direction not preserved
-GAOL V5.0.0 preserved: the same, built with GAOL_PRESERVE_ROUNDING=ON, the rounding direction restored after each operation (the FPCR register, read and written by each operation)
+GAOL v5:         the branch of this checkout (v4.3.2-2005-g2b5e4f92), CMake Release, NEON intervals, CORE-MATH of 3rd/math-core compiled into the library, the rounding direction not preserved
+GAOL v5 preserved: the same, built with GAOL_PRESERVE_ROUNDING=ON, the rounding direction restored after each operation (the FPCR register, read and written by each operation)
 GAOL 4.2.3:      the last version of Frédéric Goualard (cd0ee1a of https://github.com/goualard-f/GAOL), its configure generated again by autoreconf and told --build=arm-apple-darwin (the one it commits does not know macOS on ARM), the rounding direction not preserved, the FPU intervals (it has no instructions of 64-bit ARM to compute them with), mathlib 2.1.1 configured with --host=aarch64-unknown-linux-gnu (its configure knows no macOS on ARM; no line here calls it)
 ```
 
-1 000 000 evaluations of each line, on the same intervals (drawn by the same program as above). Each time is the best of 3 rounds, each program being run in turn with the others: 15 runs for GAOL V5.0.0, 15 runs for GAOL V5.0.0, rounding direction preserved, 15 runs for GAOL 4.2.3 in all.
+1 000 000 evaluations of each line, on the same intervals (drawn by the same program as above). Each time is the best of 3 rounds, each program being run in turn with the others: 15 runs for GAOL v5, 15 runs for GAOL v5, rounding direction preserved, 15 runs for GAOL 4.2.3 in all.
 
 #### Time per evaluation of a line (nanoseconds)
 
-| Line | Operations | GAOL V5.0.0 | GAOL V5.0.0, rounding direction preserved | GAOL 4.2.3 | GAOL V5.0.0, rounding direction preserved / GAOL V5.0.0 | GAOL 4.2.3 / GAOL V5.0.0 |
+| Line | Operations | GAOL v5 | GAOL v5, rounding direction preserved | GAOL 4.2.3 | GAOL v5, rounding direction preserved / GAOL v5 | GAOL 4.2.3 / GAOL v5 |
 |---|---:|---|---|---|---|---|
 | `sum16` | 15 | 9.05 | 383 | 41.8 | 42.3 | 4.6 |
 | `diff16` | 15 | 9.20 | 389 | 77.4 | 42.3 | 8.4 |
@@ -554,9 +554,9 @@ GAOL 4.2.3:      the last version of Frédéric Goualard (cd0ee1a of https://git
 
 #### Same results?
 
-The sum of the midpoints of the results and their mean width, with the relative difference of the other versions from GAOL V5.0.0:
+The sum of the midpoints of the results and their mean width, with the relative difference of the other versions from GAOL v5:
 
-| Line | Σ midpoints (GAOL V5.0.0) | Δ GAOL V5.0.0, rounding direction preserved | Δ GAOL 4.2.3 | mean width (GAOL V5.0.0) | excess GAOL V5.0.0, rounding direction preserved | excess GAOL 4.2.3 |
+| Line | Σ midpoints (GAOL v5) | Δ GAOL v5, rounding direction preserved | Δ GAOL 4.2.3 | mean width (GAOL v5) | excess GAOL v5, rounding direction preserved | excess GAOL 4.2.3 |
 |---|---|---|---|---|---|---|
 | `sum16` | 54024197.3 | 0.0e+00 | 0.0e+00 | 1.03024 | -1.1e-16 | 0.0e+00 |
 | `diff16` | -4.690193546e-13 | 0.0e+00 | 0.0e+00 | 1.03024 | -1.1e-16 | 0.0e+00 |
@@ -571,7 +571,7 @@ The sum of the midpoints of the results and their mean width, with the relative 
 
 <!-- END GENERATED ARM64 -->
 
-GAOL V5.0.0 takes 9.05 to 18.5 ns for a line of 7 to 19 operations on this
+GAOL v5 takes 9.05 to 18.5 ns for a line of 7 to 19 operations on this
 processor, 0.6 to 2.6 ns an operation, where GAOL 4.2.3, which has no
 instructions of 64-bit ARM to compute its FPU intervals with, takes 1.7 to 8.4
 times as long. With the rounding direction preserved the same lines take 187 to
@@ -587,5 +587,5 @@ mode off, with a load average of 1.6 at the start and 1.7 at the end (the run
 took 121 s, the build of the three GAOLs and of the three programs included), and
 not idle: an editor and other programs ran on it, with a load average of 1.6 to
 2.2 at the readings taken every 30 s. The three rounds of a line differ by 1.0 %
-at the median and by 3.4 % at most (`mul8` of GAOL V5.0.0, whose second round is
+at the median and by 3.4 % at most (`mul8` of GAOL v5, whose second round is
 the slowest); the best of the three is kept.
