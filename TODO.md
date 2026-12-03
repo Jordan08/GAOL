@@ -459,7 +459,10 @@ décide aussi : #448 retire de la bibliothèque `gaol_core::gaol_pown()` et
 `gaol_uipow()`, comme #447, et un programme de 5.0.x qui calcule une puissance
 entière est à recompiler ; le soname se décide là (*décidé le 2 décembre*,
 3.75) : la version 5.1.0, le soname `libgaol.so.5` gardé malgré cette rupture
-(*décidé le 3 décembre*, 3.75). Celle de #450, hors des points, est à faire de
+(*décidé le 3 décembre*, 3.75). Celle de VM (#464 : les lignes du `ChangeLog` et
+de `doc/differences.md` de sa description, et le PDF du manuel) s'y fait aussi,
+VM revenant sur une partie de VK (*décidé le 3 décembre*, 3.84), comme VJ.4
+(la couverture) et VJ.6 (le coût de `gaol::pow`). Celle de #450, hors des points, est à faire de
 même (3.74) : les puces de sa description pour le `ChangeLog` et, si
 `doc/differences.md` décrit ce `pow`, pour ce fichier. La version qui portera
 VA.2, un changement du texte écrit (5.0.x ou 5.1.0), se décide à la version
@@ -470,7 +473,7 @@ du `ChangeLog` est à remplacer à ce moment-là.
 | --- | --- | --- | --- |
 | VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.19, VF.22 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 à VH.23 | M |
-| VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.4, VJ.6, VJ.8, VJ.9 | à décider |
+| VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.4, VJ.6, VJ.8, VJ.9 | S |
 | VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1 | S |
 
 Les tâches VA à VI viennent de la relecture complète des 19 et 20 novembre,
@@ -719,7 +722,7 @@ Le manuel et `doc/differences.md` (une pull request `manual*`) :
     `doc/differences.md`, ligne 2641) omet x + y, plus rapide que GAOL 4 sans
     les instructions FMA aussi (0,76 fois dans le tableau qui précède).
 
-## VJ. Les restes de l'issue #400 [à décider]
+## VJ. Les restes de l'issue #400 [S]
 
 `gaol::pow` est l'enveloppe de `pown` et de `pow`, `pow_rel` et
 `pow_exponent_rel` en sont les réciproques (#401, `TODO_DONE.md` 3.62). Ce que
@@ -735,9 +738,9 @@ sont gardés), VJ.5 (le commentaire du cas 323 de `codac_cases.py` suffit) et
 VJ.7 (la marge de 2^-51 du test est gardée) : *décidé le 3 décembre*,
 `TODO_DONE.md` 3.78. VJ.3 (les colonnes de GAOL de
 `doc/compare/special_cases.md`) est fait par #456 (VI.3, sur sa réponse du 3
-décembre : 3.80). Les autres points attendent un autre mot de lui (la
-session proposait une branche pour VJ.8 et VJ.9, et VJ.4 et VJ.6 avec la
-synthèse de VK et de VF).
+décembre : 3.80). Pour les autres (*décidé le 3 décembre*, 3.84) : une
+branche pour VJ.8 et VJ.9, et VJ.4 et VJ.6 avec la synthèse de VK et de VF, où
+la couverture et les temps se refont.
 
 4. **La couverture** (`TODO_DONE.md` 7.62) est à refaire pour le code nouveau
    de #401. Le manuel est fait : les chapitres `03_using`, `07_arithmetic`,
@@ -857,7 +860,11 @@ de Clang par un en-tête à part (#469), est abandonné.
    après les options de la cible et `CMAKE_CXX_FLAGS` ; meson après
    `add_project_arguments()`, l'option `cpp_args` et `CXXFLAGS`, mais avant
    les `cpp_args` d'une cible (vérifié : une option donnée là n'est pas
-   annulée, les textes le disent).
+   annulée, les textes le disent). `gaol::gaol` la donne aux sources de tous
+   les langages d'une cible, CUDA et Fortran compris, comme GAOL 5.0 donnait
+   ses drapeaux (*décidé le 3 décembre*, 3.84 : « Laisser comme 5.0.2 » ; les
+   textes le disent). La synthèse de VM se fera avec celle de VK et de VF
+   (3.84).
 
 ## Annexe 1. Le constat de la relecture qui reste, en entier
 

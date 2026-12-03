@@ -1438,8 +1438,9 @@ git ls-remote --heads origin
   documenter VM (3.78), puis, le soir, de rendre `-fno-fast-math` à
   `gaol::gaol`, aux deux `gaol.pc` et à `gaol_dep` (3.83) : #464 est refaite
   pour cela, et VM.2, le refus des deux options de Clang par un en-tête à part
-  (#469, 3.79 et 3.82), est abandonné, #469 fermée ; les autres points de VJ
-  attendent son mot. Les
+  (#469, 3.79 et 3.82), est abandonné, #469 fermée et sa branche supprimée ;
+  pour VJ, une branche pour VJ.8 et VJ.9, et VJ.4, VJ.6 et la synthèse de VM
+  avec celle de VK et de VF (3.84). Les
   constats
   de la relecture du
   13 novembre sont faits (PU à PZ), PH est

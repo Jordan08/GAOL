@@ -11180,6 +11180,29 @@ même jour à 19 h 34 UTC (2.3).
   `find_package(gaol)`, `/usr`, `/usr/local`) sauf si un marqueur de ligne GNU
   en fait un en-tête utilisateur ; `-w` le fait taire, et Clang 17 ne l'a pas.
 
+### 3.84 Le 3 décembre au soir : les questions après #464 refaite
+
+- **Décidé** (ses réponses aux quatre questions de la session, après la
+  relecture de #464 refaite) :
+  - les autres langages : « Laisser comme 5.0.2 ». L'option `INTERFACE`
+    `-fno-fast-math` de `gaol::gaol` n'a pas de garde de langage, et atteint
+    les sources CUDA, Fortran ou assembleur d'une cible qui lie `gaol::gaol`
+    (nvcc la refuse), comme GAOL 5.0 donnait ses drapeaux ; `doc/using.md` et le
+    chapitre 3 le disent (#464, `983bc7bb`). Les autres choix étaient une garde
+    `$<COMPILE_LANGUAGE:C,CXX>` dans #464, une pull request à part, ou une
+    issue ;
+  - VJ : « VJ.8+VJ.9 en branche ». Une branche pour VJ.8 (le mutant `k < 1`
+    d'`extreme_integers()`) et VJ.9 (`pow` d'un `[+∞]` de registre), et VJ.4
+    (la couverture) et VJ.6 (le coût) avec la synthèse de VK et de VF. Les
+    autres choix étaient tout VJ maintenant, clore sans code, ou une issue ;
+  - la synthèse de VM : « Avec VK et VF », VM revenant sur une partie de VK.
+    Les autres choix étaient une synthèse de VM seule après #464, avec celle de
+    VH, ou une issue ;
+  - la branche de #469 : « La supprimer ». `todo-vm2-refuse-clang-honor-options`
+    est supprimée sur GitHub et dans le clone de la session, le 3 décembre (la
+    pull request fermée garde son diff). Les autres choix étaient de la garder,
+    de la supprimer après #464, ou une issue.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -14442,6 +14465,14 @@ leurs registres n'étaient pas faits :
   le tableau des tâches, VM : la décision, VM.1 refaite par #464, VM.2 retiré),
   ce fichier (1, 3.83 et 7.100), `process.md` (§12) et l'issue #179 ;
   `TODO_AFTER.md` ne change pas.
+- Ce commit ne change que des notes : il ne lance aucun workflow.
+
+### 7.101 Le 3 décembre au soir (les questions après #464 : les registres)
+
+- Directement sur `dev`, après les registres de 3.83 (`7f12b53e`), depuis un
+  clone du scratchpad : `TODO.md` (la synthèse de VK et de VF avec VM, VJ.4 et
+  VJ.6 ; VJ ; VM), ce fichier (3.84 et 7.101), `process.md` (§12) et l'issue
+  #179 ; `TODO_AFTER.md` ne change pas.
 - Ce commit ne change que des notes : il ne lance aucun workflow.
 
 ## 8. Le ménage fait
