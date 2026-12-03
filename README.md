@@ -212,8 +212,13 @@ gaol::interval c = gaol_ieee1788::pown(x, 2); // [1, 16]
   1788-2015, the accuracy of the operations, how the intervals are computed,
   the tests, and what a program written for GAOL 4 has to change.
 - The manual of GAOL 4, by Frédéric Goualard: `manual/v4/Manual_GAOLv4.pdf`,
-  with its LaTeX sources in `manual/v4/`, kept as it was. It still describes the
-  mathematical libraries and the options of GAOL 4.
+  with its LaTeX sources in `manual/v4/`, kept as they were when the manual of
+  GAOL v5 was started from them, on 22 September 2026: those of GAOL 4 with the
+  changes of the first week of GAOL v5, `bibentry` rather than `marginbib` in
+  `manual.cls`, so that the LaTeX of today compiles them (issue #13), and a few
+  paragraphs of `gaol.tex` on `mid()`, `nth_root()`, `rad()`, `atan2()`, the
+  reader and the hexadecimal output. It still describes the mathematical
+  libraries and the options of GAOL 4.
 - `make -C manual pdf` after `./configure`, `cmake --build <build> --target pdf`
   after `cmake -S . -B <build> -DWITH_DOC=ON`, or `meson compile -C <build> pdf`
   after `meson setup <build> -Dwith-doc=true`, builds the manual of GAOL v5
