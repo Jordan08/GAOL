@@ -273,7 +273,11 @@ end or before the comment that ends it, or is part of a comment beginning with
      and 526,673 different `asinpi` results downward and upward, every wrong
      result checked with mpmath being on the wrong side of the exact value:
      the bound of `nth_root(x, 3)` farther from zero and the upper bounds of
-     `rsqrt` and `asinpi` did not enclose the exact values;
+     `rsqrt` and `asinpi` did not enclose the exact values (the `fenv.h` and
+     `float.h` of the UCRT were stand-ins there, with its values, and the
+     program was linked with a test driver built by mingw-w64: the notes of
+     point 47, commit `16a2f600`; the emulation of the patch gives the same
+     numbers);
    - **Cygwin**, where GCC and Clang define `__x86_64__` but not `__WIN32__`,
      and newlib gives `FE_*` the values 0 to 3: as clang-cl (and presumably
      the MSYS environment of MSYS2, whose runtime is Cygwin's, not checked);
@@ -613,10 +617,11 @@ whole of `pow.wc` in the four directions, the patched `pow` gave the results
 and the exception flags of master. Upstream has fixed it (commit `e072473e`),
 and `./check.sh --worst pow` passes in the four directions on master
 `018fa97c` with the patches applied. Patch 7, written later, was checked on
-32-bit ARM and on x86-64, and the parts of patch 1 for `expm1q.c` and
-`atan2l.c` and of patch 6 for `powl.c`, added on 12 October 2026, as their
-parts say. Patch 8, written on 19 October 2026, was checked on x86-64 as its
-part says, and by CORE-MATH's own checks on `018fa97c` (above).
+32-bit ARM, on 32-bit x86 (with patch 5) and on x86-64, and the parts of patch
+1 for `expm1q.c` and `atan2l.c` and of patch 6 for `powl.c`, added on 12
+October 2026, as their parts say. Patch 8, written on 19 October 2026, was
+checked on x86-64 as its part says, and by CORE-MATH's own checks on `018fa97c`
+(above).
 
 #### 1. Masks written with `long`
 
@@ -1223,11 +1228,14 @@ gives the other sources a `__builtin_roundeven()` where the compiler has none.
 **The defect.** `dint_tod_subnormal()` and `subnormalize_qint()` of `pow.h`
 (lines 236, 261 and 408) round a subnormal result themselves, in the direction
 `fegetround()` returns, where every other operation of `pow` rounds in the
-direction of MXCSR, x86-64 computing the doubles with SSE. The `fegetround()`
-of glibc reads the control word of the x87 unit only
+direction of MXCSR, x86-64 computing the doubles with SSE, and 32-bit x86 too
+when the compiler computes them with SSE2 (`__SSE2_MATH__`: GCC with `-msse2
+-mfpmath=sse`, Clang 21 by default for Debian i386). The `fegetround()` of
+glibc reads the control word of the x87 unit only
 (`sysdeps/x86_64/fpu/fegetround.c`: "We only check the x87 FPU unit. The SSE
-unit should be the same"), and so do those of mingw-w64 before 13 (`fnstcw`
-alone, in the `libmingwex.a` of mingw-w64 11 and 12; from 13 on it returns
+unit should be the same"; for i386 too: with MXCSR alone set upward, it returns
+`FE_TONEAREST`), and so do those of mingw-w64 before 13 (`fnstcw` alone, in
+the `libmingwex.a` of mingw-w64 11 and 12; from 13 on it returns
 the bitwise OR of the rounding fields of both units, right when the x87 unit
 is left to nearest, wrong when the two hold different directed roundings) and
 of newlib, which
@@ -1240,47 +1248,55 @@ already, with their `get_rounding_mode()`, but with mingw-w64 before 13 they
 call `fegetround()`, and with clang-cl and on Cygwin they read it wrong
 ([patch 6](#6-the-rounding-field-of-mxcsr-in-cbrtc-rsqrtc-asinpic-and-powlc)): the
 patch gives `pow.h` a `get_rounding_mode()` of the form patch 6 gives them,
-which on x86-64 reads the rounding field of MXCSR and looks its `FE_*` value up
-in a table, whatever values the C library gives them, and calls `fegetround()`
-elsewhere. `tan.c` and `sincos.c` carry the same rounding code
-(`subnormalize_dint()`), and so does `cos.c`, but their accurate phases never
-give a subnormal, and they are left alone; upstream's rewrites of `cos.c` (27
-October 2026) and of `sincos.c` (`05075c2c`, 9 November) dropped it since.
+but with a wider condition: it reads the rounding field of MXCSR on x86-64 and
+on 32-bit x86 with `__SSE2_MATH__` (where patch 6 keeps `fegetround()`, see
+its status), and looks its `FE_*` value up in a table, whatever values the C
+library gives them, and calls `fegetround()` elsewhere (`pow.h` includes
+`<xmmintrin.h>` for it, `pow.c` including `<x86intrin.h>` on x86-64 only).
+`tan.c` and `sincos.c` carry the same rounding code (`subnormalize_dint()`), and
+so does `cos.c`, but their accurate phases never give a subnormal, and they are
+left alone; upstream's rewrites of `cos.c` (27 October 2026) and of `sincos.c`
+(`05075c2c`, 9 November) dropped it since.
 
 The patch, to commit as
-`[pow] read the rounding mode from MXCSR on x86-64 for the subnormal results`:
+`[pow] read the rounding mode from MXCSR on x86 with SSE2 for the subnormal results`:
 
 ```diff
 diff --git a/src/binary64/pow/pow.h b/src/binary64/pow/pow.h
-index 84513b3e..757bbf60 100644
+index 84513b3e..d0fa843e 100644
 --- a/src/binary64/pow/pow.h
 +++ b/src/binary64/pow/pow.h
-@@ -219,6 +219,24 @@ static inline int64_t dint_toi(const dint64_t *a) {
+@@ -219,6 +219,29 @@ static inline int64_t dint_toi(const dint64_t *a) {
    return a->sgn ? -r : r;
  }
 
-+/* The doubles are rounded by the SSE unit on x86-64: read the rounding mode
-+   from MXCSR. The fegetround() of some C libraries (GNU libc, mingw-w64
-+   before 13, newlib) reads the control word of the x87 unit, which differs
-+   from MXCSR if a program changed one without the other. The rounding field
-+   of MXCSR is 0 to nearest, 1 downward, 2 upward and 3 toward zero, whatever
-+   values the C library gives FE_TONEAREST, ... (0x400 for FE_DOWNWARD with
-+   GNU libc and mingw-w64 before 13, 0x100 with the UCRT of Windows, 1 with
-+   newlib): look them up. */
++/* The doubles are rounded by the SSE unit on x86-64, and on 32-bit x86 when
++   the compiler computes them with SSE2 (__SSE2_MATH__, as GCC does with
++   -msse2 -mfpmath=sse): read the rounding mode from MXCSR. The fegetround()
++   of some C libraries (GNU libc, mingw-w64 before 13, newlib) reads the
++   control word of the x87 unit, which differs from MXCSR if a program changed
++   one without the other. The rounding field of MXCSR is 0 to nearest, 1
++   downward, 2 upward and 3 toward zero, whatever values the C library gives
++   FE_TONEAREST, ... (0x400 for FE_DOWNWARD with GNU libc and mingw-w64 before
++   13, 0x100 with the UCRT of Windows, 1 with newlib): look them up. */
++#if defined(__x86_64__) || (defined(__i386__) && defined(__SSE2_MATH__))
++#include <xmmintrin.h>
 +static inline int get_rounding_mode (void)
 +{
-+#if defined(__x86_64__)
 +  static const int lut[4] = {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO};
 +  return lut[_MM_GET_ROUNDING_MODE()>>13];
-+#else
-+  return fegetround ();
-+#endif
 +}
++#else
++static inline int get_rounding_mode (void)
++{
++  return fegetround ();
++}
++#endif
 +
  // round a, assuming a is in the subnormal range
  // exact is non-zero iff x^y is exact
  static inline double dint_tod_subnormal(dint64_t *a, int exact) {
-@@ -233,7 +251,7 @@ static inline double dint_tod_subnormal(dint64_t *a, int exact) {
+@@ -233,7 +256,7 @@ static inline double dint_tod_subnormal(dint64_t *a, int exact) {
    uint64_t rb, sb;
 
    if (ex >= 64) { // all bits disappear: |a| < 2^-1074
@@ -1289,7 +1305,7 @@ index 84513b3e..757bbf60 100644
      case FE_TONEAREST:
        rb = (a->hi >> 63);        // only used when e=64
        sb = (a->hi << 1) | a->lo; // idem
-@@ -258,7 +276,7 @@ static inline double dint_tod_subnormal(dint64_t *a, int exact) {
+@@ -258,7 +281,7 @@ static inline double dint_tod_subnormal(dint64_t *a, int exact) {
    rb = (a->hi >> (ex - 1)) & 0x1; // round bit
    sb = (a->hi << (65 - ex)) || a->lo; // sticky bit
 
@@ -1298,7 +1314,7 @@ index 84513b3e..757bbf60 100644
    case FE_TONEAREST:
      // if ex=12 there is no underflow when hi rounds to 2^52 and rb=1
      // and the next bit is 1 too
-@@ -405,7 +423,7 @@ static inline void subnormalize_qint(qint64_t *a) {
+@@ -405,7 +428,7 @@ static inline void subnormalize_qint(qint64_t *a) {
    uint64_t md = (a->hh >> (ex - 1)) & 0x1;
    uint64_t lo = (a->hh & (~0ull >> ex)) || a->hl || a->lh || a->ll;
 
@@ -1324,10 +1340,22 @@ Clang on Linux, with MinGW-w64 (GCC and Clang) under wine, and with Cygwin,
 emulated as for patch 6; the patched `pow` gives none. With clang-cl, emulated
 in the same way, the patched `pow` gives the results of Linux, where a copy of
 the `get_rounding_mode()` of `rsqrt.c` gives 193,196 wrong results upward and
-1,168 downward.
+1,168 downward. On 32-bit x86 (Debian forky for i386, GCC 16.2 with `-msse2
+-mfpmath=sse` and Clang 21, 3 December 2026), the pairs are those of `pow.wc`
+and 200,000 random ones whose power is from about 2<sup>−1086</sup> to
+2<sup>−1022</sup>, 1,203,179 in all, the x87 unit left to nearest and MXCSR set
+to each direction. With either compiler, master gives 103,075, 94,707 and
+103,110 results downward, upward and toward zero other than with both units
+set, and the patched `pow` 378, 780 and 351, all at midpoints that `(double)`
+converts with the x87 unit
+([patch 7](#7-the-exact-and-midpoint-powers-of-pow-on-32-bit-arm)); with patch
+7 too, none. Without SSE2 (GCC's default there), the patched object code is
+master's; on x86-64, it is the same as with the condition `__x86_64__` alone
+(GCC 15.2 and Clang 18).
 
 **Status.** Present in master; on `4531625f`, the patch also has to change the
-`switch (fegetround())` of `qint_tod()` (above).
+`switch (fegetround())` of `qint_tod()` (above). On 32-bit x86 with SSE2, the
+midpoints need patch 7 too.
 
 #### 6. The rounding field of MXCSR in `cbrt.c`, `rsqrt.c`, `asinpi.c` and `powl.c`
 
@@ -1552,8 +1580,11 @@ directed rounding, and the patched ones none. clang-cl, emulated with Clang 18
 on Linux (the `FE_*` values of the UCRT put over those of glibc, `__WIN32__`
 undefined as there): master gives 42 wrong `cbrt` results downward and 42
 upward, 1,338 wrong `rsqrt` results upward, and 499,838 and 526,673 wrong
-`asinpi` results downward and upward; the patched files none. Cygwin,
-emulated in the same way with GCC 13 and Clang 18 (the `FE_*` values of
+`asinpi` results downward and upward; the patched files none (clang-cl 18
+itself, with stand-ins of the `fenv.h` and `float.h` of the UCRT, the programs
+run under wine 9.0, gave the same numbers: item 6 of "What differs from
+upstream").
+Cygwin, emulated in the same way with GCC 13 and Clang 18 (the `FE_*` values of
 newlib, 0 to 3, put over those of glibc, and a `fegetround()` that reads the
 x87 unit, as newlib's does): master gives 42 wrong `cbrt` results downward and
 42 upward, 1,338 (Clang) and 1,341 (GCC) wrong `rsqrt` results upward, and
@@ -1574,7 +1605,12 @@ directions.
 
 **Status.** Present in master, but for its Cygwin part, which upstream made
 itself (`70076f6a`, 8 November 2026): the patch no longer applies to
-`018fa97c` nor to `4531625f`, and is to be made again (above). GAOL's copy
+`018fa97c` nor to `4531625f`, and is to be made again (above), on 32-bit x86
+with SSE2 too, as patch 5 is: the three files take `fegetround()` there, and
+read the x87 unit (`rsqrt` of `b1a4badf` on Debian for i386, GCC 16.2 with
+`-msse2 -mfpmath=sse` and Clang 21, the x87 unit to nearest and MXCSR alone set
+upward: 501 of the 501 successors of 4<sup>k</sup>, −250 ≤ k ≤ 250, other than
+with both units set, 3 December 2026). GAOL's copy
 makes it in `cbrt.c`, `rsqrt.c` and
 `asinpi.c` (item 6 above) since 12 October 2026, where it made the two smallest
 changes before, `mode = fegetround();` in `cbrt.c` for mingw-w64 and
@@ -1601,30 +1637,37 @@ directions, while the VFP addition 16677181699666568.0 + 1.0 gives
 about 2<sup>−950</sup>, were so rounded to nearest in the directed roundings
 too: rounding upward, `cr_pow(0x1.8p-29, 34)`, 3<sup>34</sup>·2<sup>−1020</sup>,
 is `0x1.d9fe779881944p-967` with master, below the power, rather than
-`0x1.d9fe779881945p-967`. The patch converts the integer as its two 32-bit
-halves, whose conversions and product by 2<sup>32</sup> are exact, and one
-addition, the only rounding, which every floating-point unit makes in the
-direction in effect.
+`0x1.d9fe779881945p-967`. On 32-bit x86 with the doubles computed by SSE2,
+which has no conversion of a 64-bit integer there either, GCC 16.2 converts it
+with the x87 unit (`fild`), in the direction of that unit, and so does Clang 21
+without AVX-512DQ (with it, `vcvtqq2pd`, in that of MXCSR), so that where a
+program sets MXCSR alone, as interval libraries do (patch 5), the midpoints are
+rounded in the direction of the x87 unit. The patch converts the integer as its
+two 32-bit halves, whose conversions and product by 2<sup>32</sup> are exact,
+and one addition, the only rounding, which every floating-point unit makes in
+the direction in effect.
 
 The patch, to commit as
-`[pow] round the exact and midpoint results in the rounding mode on 32-bit ARM`:
+`[pow] round the exact and midpoint results in the rounding mode on 32-bit ARM and x86`:
 
 ```diff
 diff --git a/src/binary64/pow/pow.c b/src/binary64/pow/pow.c
-index e5af998e..c29245ee 100644
+index e5af998e..5c86116c 100644
 --- a/src/binary64/pow/pow.c
 +++ b/src/binary64/pow/pow.c
-@@ -1215,6 +1215,21 @@ static void exp_3 (qint64_t *r, qint64_t *x) {
+@@ -1215,6 +1215,23 @@ static void exp_3 (qint64_t *r, qint64_t *x) {
     The only remaining one is the first one, where 2^-F divides E.
  */
 
 +/* Convert k, |k| <= 2^54, to double, rounding in the current rounding mode.
-+   (double) k does not do so on every target: on 32-bit ARM, GCC converts a
-+   64-bit integer with __aeabi_l2d from libgcc, which always rounds to
-+   nearest, so that a midpoint k*2^g (k odd with 54 bits) was rounded to
-+   nearest in the directed rounding modes too. The conversions of the two
-+   32-bit halves of k are exact, and so is the product by 2^32: the sum is the
-+   only rounding. */
++   (double) k does not do so on every target: on 32-bit ARM, the compilers
++   convert a 64-bit integer with __aeabi_l2d, which always rounds to nearest
++   in libgcc, and on 32-bit x86, where the doubles are computed with SSE2,
++   they may convert it with the x87 unit (fild), in the rounding mode of that
++   unit, which a program may have left to nearest; a midpoint k*2^g (k odd
++   with 54 bits) was then rounded in a direction other than that of the other
++   operations. The conversions of the two 32-bit halves of k are exact, and
++   so is the product by 2^32: the sum is the only rounding. */
 +static inline double
 +i64_to_double (int64_t k)
 +{
@@ -1636,7 +1679,7 @@ index e5af998e..c29245ee 100644
  /*
    Computes x^y and returns 1 if the result fits into 54 bits, i.e. computes
    exactly x^y for exact and midpoint cases.
-@@ -1303,7 +1318,7 @@ exact_pow (double *r, double x, double y, const dint64_t *z,
+@@ -1303,7 +1320,7 @@ exact_pow (double *r, double x, double y, const dint64_t *z,
         to reduce to 2^X*r with odd r. It checks whether k is an odd number
         multiplied by 2^(g-G). */
      if (((k & ~(~1ull << (g - G))) == (1ull << (g - G)))) {
@@ -1645,7 +1688,7 @@ index e5af998e..c29245ee 100644
        pow2(r, g);
        goto end;
      }
-@@ -1334,7 +1349,7 @@ exact_pow (double *r, double x, double y, const dint64_t *z,
+@@ -1334,7 +1351,7 @@ exact_pow (double *r, double x, double y, const dint64_t *z,
    if (k >> 54)
      return 0;
 
@@ -1671,14 +1714,17 @@ downward and toward zero and 631 upward, all at midpoints, and the patched
 -mfpu=vfpv4`), and gives `cr_pow(0x1.8p-29, 34)` = `0x1.d9fe779881944p-967`
 in the four directions with master, `0x1.d9fe779881945p-967` upward with the
 patch (qemu-arm, 2 December 2026), and GCC 16.2 (`-march=armv7-a -mfpu=vfpv4
--mfloat-abi=hard`) gives master's result too; on x86-64 Linux, GCC 13.3, the
-two give the same bits in the four directions,
-all right. With MPFR, `./check.sh --worst` (1,003,179 arguments per direction)
-passes to nearest, toward zero and upward; downward it stopped at the spurious
-underflow exception said above, where master stopped as well (upstream has
-fixed that since, `e072473e`: the check passes on master `018fa97c`).
-`./check.sh --special` with `CORE_MATH_TESTS=200000`, exact and midpoint values
-among its arguments, passes in the four directions.
+-mfloat-abi=hard`) gives master's result too; on 32-bit x86 (GCC 16.2 and
+Clang 21, with patch 5 and MXCSR set alone), the 1,203,179 pairs of patch 5
+give 378, 780 and 351 results downward, upward and toward zero other than with
+both units set without this patch, and none with it; on x86-64 Linux, GCC
+13.3, the two give the same bits in the four directions, all right. With MPFR,
+`./check.sh --worst` (1,003,179 arguments per direction) passes to nearest,
+toward zero and upward; downward it stopped at the spurious underflow exception
+said above, where master stopped as well (upstream has fixed that since,
+`e072473e`: the check passes on master `018fa97c`). `./check.sh --special` with
+`CORE_MATH_TESTS=200000`, exact and midpoint values among its arguments, passes
+in the four directions.
 
 **Status.** Present in master (`b1a4badf`, and `284b3b0` of 1 October 2026,
 whose `pow.c` is the same); GAOL's copy makes the same change (item 7 above).
@@ -1718,7 +1764,7 @@ The patch, to commit as
 
 ```diff
 diff --git a/src/binary64/pow/pow.c b/src/binary64/pow/pow.c
-index c29245ee..97e9b68c 100644
+index 5c86116c..c1349580 100644
 --- a/src/binary64/pow/pow.c
 +++ b/src/binary64/pow/pow.c
 @@ -959,7 +959,14 @@ exp_1 (double *eh, double *el, double rh, double rl, double s) {
@@ -1792,10 +1838,10 @@ The patch, to commit as
 
 ```diff
 diff --git a/src/binary64/pow/pow.c b/src/binary64/pow/pow.c
-index 1c8abde7..e3410729 100644
+index c791ca2f..19120bd0 100644
 --- a/src/binary64/pow/pow.c
 +++ b/src/binary64/pow/pow.c
-@@ -1414,7 +1414,10 @@ is_exact (double x, double y)
+@@ -1416,7 +1416,10 @@ is_exact (double x, double y)
      if (y == 0 || y == 1)
        return 1;
      if (m == 1)
