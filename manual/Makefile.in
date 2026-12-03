@@ -314,7 +314,6 @@ EXTRA_DIST = \
 	v4/include/lgpl.texi \
 	v4/lgpl.tex \
 	v4/manual.cls \
-	v4/meson.build \
 	v4/pdfcolor.tex \
 	v4/pdftex.cfg \
 	v4/relation-cos.pdf \
