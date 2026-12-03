@@ -21,9 +21,9 @@ tables of
 ## What they need
 
 - GCC or Clang (`g++` and `gcc` unless `CXX` and `CC` give others), CMake,
-  git, curl, `pkg-config`;
+  make, m4 (for GMP), git, curl, `pkg-config`, xz and cpio;
 - Python 3 with mpmath and numpy;
-- Solaris Studio (Oracle Developer Studio 12.4 was used) with its `bin`
+- Solaris Studio (Oracle Solaris Studio 12.4 was used) with its `bin`
   directory in `PATH`, or its `f90` given by `F90`.
 
 `setup.sh` downloads and builds the rest under `work/`, which git ignores:
@@ -40,8 +40,12 @@ that option turns on by default where the compiler and the machine have it:
 Goualard (4.2.3, the master branch of his repository) with
 [mathlib 2.1.1](https://frederic.goualard.net/software/mathlib-2.1.1.tar.gz)
 from his site, built with their configure, without the preservation of the
-rounding direction, as GAOL v5, and with the flags GAOL v5 is built with,
-which his configure gives to `g++` alone, and the headers of Boost.Interval
+rounding direction, as GAOL v5, and, as his configure gives its own flags to
+`g++` alone, with the flags GAOL v5 is built with in Release but `-fPIC`
+(`-falign-functions=64` among them since 3 December 2026: the published
+measures were made without it, and a GAOL 4.2.3 already built in
+`work/prefix/gaol-goualard` is kept, without it, until that directory is
+removed); and the headers of Boost.Interval
 of Boost 1.92.0, with those of Config and Detail, the two modules of Boost
 they include, from the archives of the three modules at the tag of the release
 on GitHub. All of them are compiled by `CC` and `CXX` with `-O3` (GMP, MPFR
@@ -53,9 +57,13 @@ compile C++17 by default, where their dynamic exception specifications and
 `register` are errors. PROFIL/BIAS is compiled with `-ffp-contract=off` too:
 with `-mfma`, Clang contracted its outward roundings into fused multiply-adds
 whose subnormal addend made `sqrt`, `exp` and `log` six to fifteen times slower
-(see `setup.sh`). The benchmark and the special cases compile their
-programs with `-mfma` too. Solaris Studio's intervals are computed by
-`libsunimath`, compiled already, which no flag reaches.
+(see `setup.sh`). The benchmark, the special cases and the enclosure compile
+their programs with `-mfma` too, and those of GAOL v5 with the flags of
+interval arithmetic, `-msse2` and `-msse3` as well (`gaol_cflags()` of
+`env.sh`, and the target `gaol_bench` of the three builds for `make perf`),
+which its `gaol.pc` gave until it left them to the library (#449). Solaris
+Studio's intervals are computed by `libsunimath`, compiled already, which no
+flag reaches.
 
 ## Running
 
@@ -112,7 +120,7 @@ nothing else meanwhile. Their variables:
 | `CXX`, `CC`, `F90` | `g++`, `gcc`, `f90` | Compilers, the same for `setup.sh` and the other scripts |
 | `CXXFLAGS_BENCH`, `F90FLAGS_BENCH` | `-O3 -DNDEBUG`, `-O3 -xia` | Their flags |
 | `FMA_FLAGS` | `-mfma` | The flag of the fused multiply-add instructions, given to every library `setup.sh` builds and to every program; empty (`FMA_FLAGS=`) for a processor without them |
-| `WORK`, `PREFIX` | `work`, `work/prefix` | Where everything is built and installed |
+| `WORK`, `PREFIX` | `work`, `work/prefix` | Where everything is built and installed, by default in `doc/compare/code`; a path given relative, here and in `FILIB_DIR` and `PROFIL_TGZ`, is taken from the directory the script is started in |
 | `FILIB_DIR` | the one `setup.sh` was given, or `PREFIX` | An installed filib++ (`include/interval/interval.hpp`, `lib/libprim.a`) |
 | `PROFIL_TGZ` | | A copy of `Profil-2.0.8.tgz`, for `setup.sh` when the site of PROFIL/BIAS is down |
 | `ENCLOSURE_N` | `100000` | Arguments of each function for `run_enclosure.sh`, whose values mpmath computes with 2000 bits, about 5 minutes the first time for 100 000 |
@@ -120,15 +128,17 @@ nothing else meanwhile. Their variables:
 ## The long lines on a 64-bit ARM processor
 
 `run_lines_arm64.sh` runs the long lines on a 64-bit ARM processor, with three
-GAOLs only: GAOL V5.0.0, GAOL V5.0.0 built with `GAOL_PRESERVE_ROUNDING=ON`
+GAOLs only: GAOL v5, GAOL v5 built with `GAOL_PRESERVE_ROUNDING=ON`
 (the NEON intervals reading and writing FPCR, where the library on x86 has the
-AVX-512 instructions) and GAOL 4.2.3, whose configure knows macOS on ARM as
-`arm-apple-*`. The other libraries are not built there: `setup.sh` builds
-libraries and passes flags that are x86 only. It needs a C++ compiler, CMake,
-git, curl, pkg-config and Python 3 with numpy, builds under `work/arm64`, and
-draws the same intervals as `run_bench.sh` (the generator is seeded). macOS has
-no `taskset`: the programs are not pinned, and the machine should be on mains
-power and do nothing else meanwhile.
+AVX-512 instructions) and GAOL 4.2.3, whose `configure.ac` knows macOS on ARM
+as `arm-apple-*` (its `configure`, of 2020, does not: the script generates it
+again on macOS, with autoconf, automake and libtool). The other libraries are
+not built there: `setup.sh` builds libraries and passes flags that are x86
+only. It needs a C++ compiler, CMake, make, git, curl, pkg-config and Python 3
+with numpy (and autoconf, automake and libtool on macOS), builds under
+`work/arm64`, and draws the same intervals as `run_bench.sh` (the generator is
+seeded). The programs are not pinned to a processor (macOS has no `taskset`),
+and the machine should be on mains power and do nothing else meanwhile.
 
 ```bash
 cd doc/compare/code && ./run_lines_arm64.sh   # -> the end of ../performance.md
@@ -189,19 +199,19 @@ of the job (`performance.yml`, with `.github/scripts/performance-ab.sh`: see
 | `env.sh` | The variables shared by the scripts: directories, versions, compiler flags |
 | `setup.sh` | Downloads and builds GMP, MPFR, libieeep1788, filib++, PROFIL/BIAS, GAOL, and Goualard's GAOL with mathlib, and downloads the headers of Boost.Interval; checks `f90 -xia` |
 | `cases.py` | The 290 special cases, each written once as an expression, taken from GAOL's tests; generates a program per library (`generate`), and compares what they print with IEEE 1788-2015, computed with mpmath (`report`) |
-| `run_cases.sh` | Generates, compiles and runs the six programs of the special cases, and writes their table |
+| `run_cases.sh` | Generates, compiles and runs the seven programs of the special cases, and writes their table |
 | `bench.py` | Draws the intervals of the benchmark (`data`), writes the tables of its results (`report`) and those of the long lines (`lines-report`), and prints the names of the lines (`line-names`) |
 | `bench_common.h`, `bench_ops.h` | The benchmark in C++: reading the intervals, timing, and the operations and the long lines, written once for every C++ library |
 | `build_benchmarks.sh` | The compilation of the C++ programs and the description of the machine, which `run_bench.sh` and `run_lines.sh` share (sourced) |
 | `run_lines.sh` | Compiles and runs the long lines of + - * / of `bench_ops.h` with the C++ libraries, and writes their tables at the end of `performance.md`; after a whole run, keeps its results in `results_lines.csv` and `machine_lines.txt` |
-| `run_lines_arm64.sh` | The same long lines on a 64-bit ARM processor (an Apple M2 under macOS), with GAOL V5.0.0, GAOL V5.0.0 with the rounding direction preserved and GAOL 4.2.3 alone: builds the three itself, and writes the table at the very end of `performance.md`, keeping its results in `results_lines_arm64.csv` and `machine_lines_arm64.txt` |
+| `run_lines_arm64.sh` | The same long lines on a 64-bit ARM processor (an Apple M2 under macOS), with GAOL v5, GAOL v5 with the rounding direction preserved and GAOL 4.2.3 alone: builds the three itself, and writes the table at the very end of `performance.md`, keeping its results in `results_lines_arm64.csv` and `machine_lines_arm64.txt` |
 | `bench_gaol.cpp`, `bench_p1788.cpp`, `bench_filib.cpp`, `bench_profil.cpp`, `bench_boost.cpp`, `bench_double.cpp` | The benchmark with GAOL, libieeep1788, filib++, PROFIL/BIAS and Boost.Interval, and on doubles for reference |
 | `boost_policies.h` | The intervals of Boost.Interval that the benchmark, the special cases and the test of enclosure use, and why |
 | `bench_sun.f90` | The same operations in Fortran, for Solaris Studio |
-| `run_bench.sh` | Draws the intervals, compiles and runs the seven programs, and writes the tables; after a whole run, keeps its results in `results.csv` and `machine.txt` |
+| `run_bench.sh` | Draws the intervals, compiles and runs the nine programs, and writes the tables; after a whole run, keeps its results in `results.csv` and `machine.txt` |
 | `enclosure.py` | Draws the arguments of the elementary functions for the test of enclosure (`data`), and checks the results of the libraries against mpmath and writes their tables (`report`) |
 | `enclosure.h`, `enclosure_gaol.cpp`, `enclosure_boost.cpp` | The test of enclosure in C++, written once for every library, with GAOL, and with Boost.Interval under its two policies and with the C library alone |
-| `run_enclosure.sh` | Draws the arguments, compiles and runs the two programs of the test of enclosure, and writes its tables |
+| `run_enclosure.sh` | Draws the arguments, compiles and runs the three programs of the test of enclosure, and writes its tables |
 | `run_perf.sh` | `make perf`: runs the benchmark of GAOL v5 alone, the long lines included, and writes the tables with its new times (see below) |
 | `results.csv`, `machine.txt`, `results_lines.csv`, `machine_lines.txt` | The results of the last whole run, of the operations and of the long lines, and what they were measured on, which `run_perf.sh` keeps for the other libraries |
 | `results_lines_arm64.csv`, `machine_lines_arm64.txt` | The results of the long lines on the 64-bit ARM processor, and what they were measured on |
