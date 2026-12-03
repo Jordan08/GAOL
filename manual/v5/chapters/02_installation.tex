@@ -1302,9 +1302,13 @@ builds (Table~\ref{tab:install-options}):
   too, whose soname is \file{libgaol.so.5}, as CMake
   (\option{BUILD\_SHARED\_LIBS}) and meson name it (it was
   \file{libgaol-5.0.so.0} in the earlier versions of GAOL v5, and it was built
-  by default before them); \loption{enable-pic} (the default, though
+  by default before them), with MinGW-w64 the DLL \file{libgaol-5.dll}, as
+  CMake and meson name it, and its import library \file{libgaol.dll.a} (no
+  DLL was built before: \file{libgaol} was linked without
+  \option{-no-undefined}); \loption{enable-pic} (the default, though
   \cmd{configure --help} says \emph{use both}) compiles the code as
-  position-independent code.\newinvfive
+  position-independent code, and \loption{disable-pic}, for the static
+  library alone, is refused with \loption{enable-shared}.\newinvfive
 \item[$\bullet$] \textbf{\loption{with-tests[=\var{yes/no}]}.} Builds the unit
   tests of \file{tests}, which \cmd{make test} and \cmd{make check} run, as
   \option{WITH\_TESTS}. This option defaults to \code{no}.

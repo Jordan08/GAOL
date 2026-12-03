@@ -522,7 +522,7 @@ jobs:
   b7:
     name: 'MSYS2 UCRT64 (4 configurations)'
     runs-on: windows-2022
-    timeout-minutes: 165
+    timeout-minutes: 225
     steps:
       - uses: actions/checkout@v7
       # One setup of MSYS2 for the group: the configurations choose their
