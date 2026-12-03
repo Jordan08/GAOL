@@ -542,8 +542,9 @@ its meson build, and the CMake build gives the same, apart from the errors corre
   with \option{-faligned-new=8}, so that they ask for aligned memory for the
   intervals and for what holds one, and \code{gaol::gaol} and \file{gaol.pc}
   give the flag to the code using GAOL too, as it allocates them, with
-  \option{-msse2 -mfpmath=sse} on 32-bit x86: the only flags that code is given;
-  \file{gaol/gaol\_config.h} refuses the SSE2 intervals compiled without it.
+  \option{-msse2 -mfpmath=sse} on 32-bit x86: the only flags that code is given,
+  with \option{-fno-fast-math}; \file{gaol/gaol\_config.h} refuses the SSE2
+  intervals compiled without \option{-faligned-new=8}.
   Visual C++ and clang-cl have no such flag (\option{/Zc:alignedNew} does
   nothing in C++14 with \cmd{cl}, and breaks the STL of clang-cl, and only
   C++17 turns the aligned \code{new} on): their SSE2 intervals keep their two

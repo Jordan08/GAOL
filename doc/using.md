@@ -39,17 +39,26 @@ What is left to the project:
   with the other flags of interval arithmetic, which they no longer give): it
   turns off the fast-math options that the project may have and that the
   inline functions of the headers do not stand, `-ffast-math`, `-Ofast` and
-  `-ffinite-math-only`,
-  which `gaol/gaol_config.h` refuses where the compiler shows them, and those
-  that no macro shows (below). CMake puts it after the options of the target
-  (`target_compile_options()`, `add_compile_options()`) and `CMAKE_CXX_FLAGS`;
-  meson after `add_project_arguments()`, the option `cpp_args` and `CXXFLAGS`,
-  but before the `cpp_args` of a target, which are therefore to hold none of
-  these options; with pkg-config, the project puts `pkg-config --cflags gaol`
-  after its own flags. A project that does not use them, or that gives such an
-  option after them, puts `-fno-fast-math` after it itself for its sources that
-  include GAOL. `tests/project_options.cpp` checks it in the three builds
-  (see [Tests](tests.md)).
+  `-ffinite-math-only`, which `gaol/gaol_config.h` refuses where the compiler
+  shows them, and those that no macro shows (below).
+  - **Where it comes.** CMake puts it after `CMAKE_CXX_FLAGS` and the options
+    of the target (`add_compile_options()`, `target_compile_options()`), but
+    before the options of a source (`COMPILE_OPTIONS` of
+    `set_source_files_properties()`) and those of the libraries linked after
+    `gaol::gaol`; and it keeps one copy of an option given twice, so that a
+    target that gives `-fno-fast-math` itself, before such an option, ends
+    with that option. meson puts it after `add_project_arguments()`, the option
+    `cpp_args` and `CXXFLAGS`, but before the `cpp_args` of a target, which are
+    therefore to hold none of these options. With pkg-config, the project puts
+    `pkg-config --cflags gaol` after its own flags. A project that does not use
+    them, or that gives such an option after them, puts `-fno-fast-math` after
+    it itself for its sources that include GAOL. `tests/project_options.cpp`
+    checks it in the three builds (see [Tests](tests.md)).
+  - **What else it turns off**: the options of the project that it covers,
+    `-fno-math-errno` with GCC (`std::sqrt()` is then a call again, which sets
+    `errno`), and, with Clang 21, `-fcx-limited-range` and
+    `-fcomplex-arithmetic=`, of which Clang warns (`-Woverriding-option`, an
+    error under `-Werror`).
 - **On 32-bit x86**, flags that `gaol::gaol`, `gaol.pc` and `gaol_dep` still
   give:
   - `-msse2 -mfpmath=sse` with GCC and Clang, and `-msse2` with clang-cl, so that
@@ -244,8 +253,9 @@ followed instead.
 Each build installs `gaol.pc` in the `pkgconfig` directory of its library
 directory (`<prefix>/lib/pkgconfig`, or `lib64` or `lib/<multiarch>` rather than
 `lib` on the systems whose libraries go there), except the CMake build with
-Visual C++. Its `Cflags` carries the include directory, with the flags of 32-bit
-x86 above there, and `Libs` GAOL itself, CORE-MATH being compiled into `libgaol`
+Visual C++. Its `Cflags` carries the include directory, `-fno-fast-math` with
+GCC and Clang, and the flags of 32-bit x86 above there, and `Libs` GAOL itself,
+CORE-MATH being compiled into `libgaol`
 (GAOL v5; they carried the flags of interval arithmetic, and `-mno-daz-ftz`,
 which another compiler could refuse). It names no math library
 (GAOL v5): GAOL still calls functions of the math library of the system (those

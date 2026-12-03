@@ -234,15 +234,21 @@ Six things are left to the project.
   the headers do not stand, \option{-ffast-math}, \option{-Ofast} and
   \option{-ffinite-\allowbreak math-only}, which \file{gaol/gaol\_config.h}
   refuses where the compiler shows them, and those that no macro shows
-  (below). CMake puts it after the options of the target and
-  \code{CMAKE\_CXX\_FLAGS}; meson after \code{add\_project\_arguments()}, the
-  option \code{cpp\_args} and \code{CXXFLAGS}, but before the \code{cpp\_args}
-  of a target, which are therefore to hold none of these options; with
-  pkg-config, the project puts \cmd{pkg-config -{}-cflags gaol} after its own
-  flags. A project that does not use them, or that gives such an option after
-  them, puts \option{-fno-fast-math} after it itself for its sources that
-  include GAOL. The tests \code{project\_options\_*} check it in the three
-  builds (\pxref{sec:test-programs}).
+  (below). CMake puts it after \code{CMAKE\_CXX\_FLAGS} and the options of the
+  target, but before the options of a source and those of the libraries linked
+  after \code{gaol::gaol}, and keeps one copy of an option given twice: a target
+  that gives \option{-fno-fast-math} itself, before such an option, ends with
+  that option. meson puts it after \code{add\_project\_arguments()}, the option
+  \code{cpp\_args} and \code{CXXFLAGS}, but before the \code{cpp\_args} of a
+  target, which are therefore to hold none of these options. With pkg-config,
+  the project puts \cmd{pkg-config -{}-cflags gaol} after its own flags. A
+  project that does not use them, or that gives such an option after them,
+  puts \option{-fno-fast-math} after it itself for its sources that include
+  GAOL. The tests \code{project\_options\_*} check it in the three builds
+  (\pxref{sec:test-programs}). It turns off other options of the project that
+  it covers too: \option{-fno-math-errno} with GCC, and, with Clang~21,
+  \option{-fcx-limited-range} and \option{-fcomplex-arithmetic=}, of which
+  Clang warns (\option{-Woverriding-option}).
 \item \textbf{On 32-bit x86}, \code{gaol::gaol}, \file{gaol.pc} and
   \code{gaol\_dep} still give flags: \option{-msse2 -mfpmath=sse} with GCC and
   Clang, and \option{-msse2} with clang-cl, so that doubles are computed in
@@ -414,8 +420,9 @@ Each build installs \file{gaol.pc} in the \file{pkgconfig} directory of its
 library directory (\file{\var{prefix}/lib/pkgconfig}, or \file{lib64} or
 \file{lib/\var{multiarch}} rather than \file{lib} on the systems whose
 libraries go there), except the CMake build with Visual C++. Its
-\code{Cflags} carries the include directory, with the flags of 32-bit x86 above
-there, and its \code{Libs} GAOL itself. The variable \env{PKG\_CONFIG\_PATH} names the
+\code{Cflags} carries the include directory, \option{-fno-fast-math} with GCC
+and Clang, and the flags of 32-bit x86 above there, and its \code{Libs} GAOL
+itself. The variable \env{PKG\_CONFIG\_PATH} names the
 directory to pkg-config:
 
 \begin{cmdshell}

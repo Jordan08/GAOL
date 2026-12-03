@@ -44,10 +44,9 @@ build, and the CMake build follows them, apart from the errors corrected (see
   `gaol::gaol`, `gaol.pc` and `gaol_dep` but `-fno-fast-math`, after the flags
   of its project, which turns off its fast-math options (GAOL v5, which gave
   them all, and the link option `-mno-daz-ftz`: see [Using GAOL](using.md)),
-  and the tests are
-  compiled as it is, but the four that call the sources of the library
-  (`compoundm1`, `core_math`, `extended_precision`, `misc`), which are compiled
-  as the library;
+  and the tests are compiled as it is, but the four that call the sources of
+  the library (`compoundm1`, `core_math`, `extended_precision`, `misc`), which
+  are compiled as the library;
 - on x86 processors, the intervals are computed with SSE2 instructions
   (`-msse2 -msse3`; no flag with Visual C++ and clang-cl for x64, where SSE2 is
   the baseline of the processor). On 32-bit Windows the C runtime aligns the
@@ -58,8 +57,8 @@ build, and the CMake build follows them, apart from the errors corrected (see
   `gaol::gaol` and `gaol.pc` give the flag to the code using GAOL too, as it
   allocates them, with `-msse2 -mfpmath=sse` on 32-bit x86: the only flags that
   code is given, with `-fno-fast-math`; `gaol/gaol_config.h` refuses the SSE2
-  intervals compiled
-  without it. Visual C++ and clang-cl have no such flag (`/Zc:alignedNew` does
+  intervals compiled without `-faligned-new=8`. Visual C++ and clang-cl have no
+  such flag (`/Zc:alignedNew` does
   nothing in C++14 with `cl`, and breaks the STL of clang-cl, and only C++17 turns
   the aligned `new` on): their SSE2 intervals keep their two bounds as two
   doubles, whose alignment is 8, and load and store them with `movupd`

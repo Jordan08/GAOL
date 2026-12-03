@@ -2284,8 +2284,8 @@ v5), which meson refused. Its test `flags` checks that `gaol_dep` and `gaol.pc`
 give their compilation and their link none of the flags GAOL is compiled with
 but `-fno-fast-math`, with GCC and Clang, and the flags of the `Cflags` of
 `gaol.pc`, `-fno-fast-math` and those of 32-bit x86 (GAOL v5; it checked that
-they had them all), as `tests/find_package` and
-`tests/fetch_content` check it of `gaol::gaol` when they are configured, and
+they had them all), as `tests/find_package` and `tests/fetch_content` check
+it of `gaol::gaol` when they are configured, and
 `.github/scripts/tests.sh` of `gaol.pc`; and its test `release` that GAOL is built in release in
 the default build type of meson, debug: `tests/release_flags.py` checks that
 the sources of GAOL and CORE-MATH are compiled with `-O3` and `NDEBUG`, and
