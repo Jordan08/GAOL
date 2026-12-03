@@ -23,8 +23,10 @@
 AM_CPPFLAGS = -I$(top_builddir) -I$(top_srcdir)
 AM_CXXFLAGS = -std=c++17 $(PTHREAD_FLAGS) @GAOL_PC_CFLAGS@
 # Compiled as the code using GAOL: not the CXXFLAGS of configure, which hold the
-# flags of interval arithmetic, those of the library (GAOL v5)
+# flags of interval arithmetic, those of the library (GAOL v5). -Wno-gnu: see
+# ../tests/Makefile.am
 CXXFLAGS = @GAOL_USER_CXXFLAGS@
+AUTOMAKE_OPTIONS = -Wno-gnu
 AM_LDFLAGS = $(PTHREAD_FLAGS)
 AM_DEFAULT_SOURCE_EXT = .cpp
 # 13_rounding_environment computes doubles of its own in two rounding
