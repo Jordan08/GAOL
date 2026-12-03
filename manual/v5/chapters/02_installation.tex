@@ -508,7 +508,9 @@ its meson build, and the CMake build gives the same, apart from the errors corre
   \option{-O3} and \code{NDEBUG} for everything the build compiles, and, for
   the library alone (not for the tests, the examples and the benchmarks, which
   are compiled as the code using GAOL is, without these nor the flags of interval
-  arithmetic below, in C++17, the benchmark in C++14),
+  arithmetic below, in C++17, the benchmark in C++14; the benchmark of
+  \cmd{make perf} has the latter, as \file{doc/compare/code/env.sh} gives them
+  to it),
   \option{-std=c++11} (\option{-std=c++14} for Clang with the target of Visual
   C++, whose standard library needs it), the optimizations \cmd{configure} adds (\option{-funroll-loops},
   \option{-fomit-frame-pointer} and \option{-fexpensive-\allowbreak optimizations},

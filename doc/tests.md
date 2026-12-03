@@ -375,7 +375,7 @@ which `numbers` checks there too.
   in `gaol_ieee1788`), which have to be the tightest enclosures, and the
   `pow_rel` and `pow_exponent_rel` that have to contain the base and the
   exponent they were made from: CORE-MATH's `pow` computed ∞ − ∞ there
-  (GAOL v5); and 70 loops of 64 relations (`overlap()` among them, GAOL v5),
+  (GAOL v5); and 74 loops of 64 relations (`overlap()` among them, GAOL v5),
   constructions, intersections or `floor()`, each run on five sets of operands
   (every third x and every fifth y empty, then every x, every y, both, and
   none, with the bounds in every order and equal), and 4 loops that count the
@@ -399,6 +399,12 @@ which `numbers` checks there too.
   `!x.is_entire()` and `!x.is_entire() ? 3 : 7` raised the exception at
   `-O3`, where `is_entire()` compared the bounds, and with Clang 14 and the
   SSE2 intervals, `x.is_entire() ? 1.5 : c` and `!x.is_entire() ? 1.5 : c`).
+  So are loops of choices of doubles made on `x.strictly_less(y)` and
+  `x.set_strictly_contains(y)`, and on their negations: these two functions
+  compare bounds with −∞ and +∞ by `==`, as `is_entire()` did, and the loops
+  would see a compiler that makes those comparisons signaling ones (GAOL v5:
+  none of them raises the exception with GCC 15, or Clang 14, 17 and 21, for
+  x86-64, with the SSE2 or the FPU intervals).
   Choices made on `is_empty()`, of intervals and of
   several of them at once (`x.is_empty() ? y : x`, four of them or-ed or
   counted), raise nothing either and are the right ones (GAOL v5): Clang 21 for
@@ -1383,13 +1389,15 @@ which `numbers` checks there too.
   the doubles around the enclosure of the result (its 14 cases: the ends that
   are doubles, the enclosure that goes over a power of two, the negative
   values, the smallest normal double and the subnormals, the largest double).
-  Over 20 000 pairs from eight domains (x from −0.9996 to 2 979, y from −20 to 30,
-  log1p(x) below and above 1/2 and up to 12 multiples of log(2), results above
-  and below 0), the centre of the
+  Over 35 000 pairs from fourteen domains (x from −0.9996 to 2 979, y from −20
+  to 30, log1p(x) below and above 1/2 and up to 12 multiples of log(2), results
+  above and below 0, and next to the places where the analysis changes its
+  case, log1p(x) = ±1/2 and t = ±log(2)/2, and next to the last change of the
+  multiple of log(2), t = 11.5 log(2)), the centre of the
   fast phase has to be within 3/10 of the bound of its error of the value of
   the balls (the worst error found is 0.22 of it, in 27 million pairs and a
   search for the worst), and its bounds the ones of the balls where it answers,
-  most of the pairs (74 to 96 % according to the domain); the bound of the
+  most of the pairs (71 to 96 % according to the domain); the bound of the
   error for ten classes (the multiple of log(2), the size of t, the size of
   log1p(x)) and for eight pairs, which pins the constants of the analysis; and 15 edges of its
   domain (|log1p(x)| = 8, |y log1p(x)| = 8 to 16, a subnormal value, the values

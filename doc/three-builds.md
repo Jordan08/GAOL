@@ -18,7 +18,9 @@ build, and the CMake build follows them, apart from the errors corrected (see
   Clang with the target of Visual C++, whose standard library needs it), and,
   for the library alone (`gaol/` and `3rd/`: the tests, the examples and the
   benchmarks are compiled as the code using GAOL, without these nor the flags of
-  interval arithmetic below), the optimizations configure adds
+  interval arithmetic below, but the benchmark of `make perf`, which has the
+  latter, as `doc/compare/code/env.sh` gives them to it), the optimizations
+  configure adds
   (`-funroll-loops -fomit-frame-pointer -fexpensive-optimizations`, each where
   the compiler takes it), `-falign-functions=64`, hidden visibility
   (`-fvisibility=hidden -fvisibility-inlines-hidden`) and `-Wall -Wconversion`,

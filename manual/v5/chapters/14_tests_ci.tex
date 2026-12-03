@@ -493,7 +493,7 @@ divisions of intervals with bounds in $\{-\infty, -2, -0, 0, 4, +\infty\}$ (the 
 by $+\infty$, or a bound by a zero one, in the half of a register they did
 not keep), 13 powers with an exponent of extreme magnitude, 10 powers next to
 the largest double, where CORE-MATH's \code{pow} computed $\infty-\infty$,
-and 70 loops of 64 relations and 4 loops that count the pairs for which a
+and 74 loops of 64 relations and 4 loops that count the pairs for which a
 relation holds, which a compiler vectorizes or if-converts: GCC 9.4 and 13 at
 \option{-O3} with \option{-mfma}, GCC 13 to 15 for 32-bit x86, GCC 14 for
 POWER8 and GCC 11 to 15 for 64-bit ARM made some of them raise the
@@ -881,9 +881,11 @@ sums and products of 20\,000 triples of doubles, whose balls have to hold
 the exact value; the balls of $\log(1+x)$ for 493 arguments and of $e^t-1$
 for 322, which have to hold the value computed to 256 bits by mpmath and be
 no wider than $2^{-118}$ relatively; the fast phase by itself, whose center
-has to be within $3/10$ of the bound of its error over 20\,000 pairs from
-eight domains (the worst error found is 0.22 of it, in 27 million pairs),
-and which answers 74 to 96\,\% of the pairs according to the domain; the
+has to be within $3/10$ of the bound of its error over 35\,000 pairs from
+fourteen domains, five of them next to the places where the analysis
+changes its case or its multiple of $\log 2$ (the worst error found is
+0.22 of it, in 27 million pairs), and which answers 71 to 96\,\% of the
+pairs according to the domain; the
 exact division of $y=-1$ at the 633 points of 719 where $1+x$ takes 127 bits
 or less. Then the bounds at 5\,854 pairs have to be the greatest double at
 most the value and the least double at least it, the values computed by

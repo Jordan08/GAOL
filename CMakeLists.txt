@@ -367,7 +367,9 @@ endif()
 
 # GAOL_INTERVAL_FLAGS are the flags of GAOL's own sources and of CORE-MATH, and
 # of the tests that compute in other rounding directions themselves
-# (tests/CMakeLists.txt): the code using GAOL is given none of them (GAOL v5;
+# (tests/CMakeLists.txt) and of gaol_bench, the benchmark of make perf, compiled
+# as doc/compare/code/env.sh compiles it (below): the code using GAOL is given
+# none of them (GAOL v5;
 # gaol::gaol and gaol.pc gave them all), as no inline function of the installed
 # headers computes with the rounding direction (tests/tools/asm-order/
 # check_inline.py) nor needs them. GAOL_USER_FLAGS are the flags that the code
@@ -2010,6 +2012,12 @@ if(GAOL_IS_TOP_LEVEL AND NOT GAOL_DEBUG)
   target_link_libraries(gaol_bench PRIVATE gaol::gaol)
   target_include_directories(gaol_bench PRIVATE "${_bench_dir}")
   target_compile_definitions(gaol_bench PRIVATE GAOL_BENCH_NAME="gaol5")
+  # The flags of interval arithmetic and the fused multiply-add instructions of
+  # this build, which gaol::gaol no longer gives (GAOL v5), as
+  # doc/compare/code/env.sh gives them to the programs of the benchmark: the
+  # line "C++ flags" of doc/compare/performance.md, which run_perf.sh keeps,
+  # says them
+  target_compile_options(gaol_bench PRIVATE ${GAOL_INTERVAL_FLAGS} ${GAOL_FMA_FLAGS})
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     find_program(GAOL_BASH bash)
     mark_as_advanced(GAOL_BASH)

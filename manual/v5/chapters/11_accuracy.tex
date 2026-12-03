@@ -697,8 +697,9 @@ from $2$ to $4$ and 71\,\% from $4$ to $8$, and none past, nor for
 $|\mathrm{log1p}(x)|$ above $8$, $x<-0.99966$ or $x>2\,980$. The other
 pairs go on to a 128-bit significand in balls, which add the error of each
 operation to a bound of the error. Both phases start from the
-$\mathrm{log1p}(x)$ of CORE-MATH, corrected by one step of Newton's method
-($d=(1+x)\exp(-y_0)-1$, then $y_0+d-d^2/2+d^3/3$), multiply it by $y$,
+$\mathrm{log1p}(x)$ of CORE-MATH, corrected by $d=(1+x)\exp(-y_0)-1$
+($y_0+d$, one step of Newton's method, in the fast phase, and
+$y_0+d-d^2/2+d^3/3$ in the balls), multiply it by $y$,
 then take $\exp-1$ by a series of 27 terms after the reduction by a
 multiple of $\log2$. The ball is no wider than $2^{-111}$ relatively for
 $|y\,\mathrm{log1p}(x)|$ below $746$ ($2^{-118}$ below $10$, $2^{-120}$

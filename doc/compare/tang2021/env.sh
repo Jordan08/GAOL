@@ -14,10 +14,16 @@
 # GAOL is a software distributed WITHOUT ANY WARRANTY. Read the associated
 # COPYING.LIB file for information.
 
+# shellcheck shell=bash
+# The variables are read by the scripts that source this one
+# shellcheck disable=SC2034
 TANG_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$TANG_DIR/../../.." && pwd)"
-WORK="${WORK:-$TANG_DIR/work}"
-PREFIX="${PREFIX:-$WORK/prefix}"
+# A path given relative is taken from the directory the script is started in,
+# which fetch.sh leaves (cd "$WORK/src")
+absolute() { case $1 in /* | '') printf '%s\n' "$1" ;; *) printf '%s\n' "$PWD/$1" ;; esac; }
+WORK="$(absolute "${WORK:-$TANG_DIR/work}")"
+PREFIX="$(absolute "${PREFIX:-$WORK/prefix}")"
 N="${N:-100000}"
 CC="${CC:-gcc}"
 CXX="${CXX:-g++}"

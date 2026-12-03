@@ -24,12 +24,16 @@
 # shellcheck disable=SC2034
 CODE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$CODE_DIR/../../.." && pwd)"
-WORK="${WORK:-$CODE_DIR/work}"
-PREFIX="${PREFIX:-$WORK/prefix}"
+# A path given relative is taken from the directory the script is started in,
+# which the scripts leave (cd "$WORK/src")
+absolute() { case $1 in /* | '') printf '%s\n' "$1" ;; *) printf '%s\n' "$PWD/$1" ;; esac; }
+WORK="$(absolute "${WORK:-$CODE_DIR/work}")"
+PREFIX="$(absolute "${PREFIX:-$WORK/prefix}")"
 CXX="${CXX:-g++}"
 CC="${CC:-gcc}"
 F90="${F90:-f90}"
 JOBS="${JOBS:-$(nproc 2>/dev/null || echo 4)}"
+FILIB_DIR="$(absolute "${FILIB_DIR:-}")"
 FILIB_DIR_GIVEN="${FILIB_DIR:-}"
 FILIB_DIR="${FILIB_DIR:-$(cat "$WORK/filib-dir" 2>/dev/null || echo "$PREFIX")}"
 
@@ -48,7 +52,7 @@ FILIB_SHA256=799d89cd0166c61d46bdd4e11db28f5650b5302f1190479765f8bcf01eb3db41
 PROFIL_VERSION=2.0.8
 PROFIL_URL=https://www.tuhh.de/ti3/keil/profil/Profil-$PROFIL_VERSION.tgz
 PROFIL_SHA256=1706e684166360d60f33b4c9301cfe48a6153fc0c624f2087efa9bc94aa07c20
-PROFIL_TGZ="${PROFIL_TGZ:-}"
+PROFIL_TGZ="$(absolute "${PROFIL_TGZ:-}")"
 PROFIL_DIR="$PREFIX/profil"
 # The last GAOL of Frédéric Goualard, which came after the 4.2.2 that GAOL v5
 # continues: the master
@@ -59,7 +63,7 @@ GAOL_GOUALARD_COMMIT=cd0ee1a75febab97a7f6c18a03e31780a2717f2c
 GAOL_GOUALARD_VERSION=4.2.3
 GAOL_GOUALARD_PREFIX="$PREFIX/gaol-goualard"
 # GAOL of this repository again, built with GAOL_PRESERVE_ROUNDING=ON, in a
-# prefix of its own: the column "GAOL V5.0.0, rounding direction preserved" of
+# prefix of its own: the column "GAOL v5, rounding direction preserved" of
 # the benchmark (setup.sh)
 GAOL_PRESERVE_PREFIX="$PREFIX/gaol-preserve"
 MATHLIB_VERSION=2.1.1
@@ -84,9 +88,10 @@ CXXFLAGS_BENCH="${CXXFLAGS_BENCH:--O3 -DNDEBUG}"
 # setup.sh builds and to every program, as GAOL takes them by default
 # (GAOL_FMA): FMA_FLAGS= (empty) for a processor without them
 FMA_FLAGS="${FMA_FLAGS--mfma}"
-# SSE2 and SSE3 for Goualard's GAOL, whose headers choose their intervals by them
-# (SSE_FLAGS= (empty) on a 64-bit ARM processor, whose compilers refuse them:
-# run_lines_arm64.sh)
+# SSE2 and SSE3 for the two GAOLs: Goualard's, whose headers choose their
+# intervals by them, and the programs of GAOL v5, as its gaol.pc gave them
+# before #449 (SSE_FLAGS= (empty) on a 64-bit ARM processor, whose compilers
+# refuse them: run_lines_arm64.sh)
 SSE_FLAGS="${SSE_FLAGS--msse2 -msse3}"
 F90FLAGS_BENCH="${F90FLAGS_BENCH:--O3 -xia}"
 F90FLAGS_CASES="${F90FLAGS_CASES:--O3 -xia}"
@@ -94,10 +99,18 @@ F90FLAGS_CASES="${F90FLAGS_CASES:--O3 -xia}"
 export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig:$PREFIX/lib64/pkgconfig:${PKG_CONFIG_PATH:-}"
 export LD_LIBRARY_PATH="$PREFIX/lib:${LD_LIBRARY_PATH:-}"
 
-# Compiler flags of GAOL, as installed (gaol.pc), of libieeep1788 and of filib++
-gaol_cflags() { pkg-config --cflags gaol; }
+# Compiler flags of GAOL, as installed (gaol.pc), of libieeep1788 and filib++.
+# The gaol.pc of GAOL v5 gives the include directory alone since #449 (and the
+# flags of SSE2 on a 32-bit x86 processor): its programs are given here the
+# flags of interval arithmetic and the fused multiply-add instructions, as the
+# programs of the other libraries are, and SSE2 and SSE3, which it all gave
+# before and with which the published measures were made. The words are joined
+# by echo, without empty ones
+# shellcheck disable=SC2046,SC2086
+gaol_cflags() { echo $(pkg-config --cflags gaol) $IA_CXXFLAGS $SSE_FLAGS $FMA_FLAGS; }
 gaol_libs() { pkg-config --libs gaol; }
-gaol_preserve_cflags() { PKG_CONFIG_PATH="$GAOL_PRESERVE_PREFIX/lib/pkgconfig" pkg-config --cflags gaol; }
+# shellcheck disable=SC2046,SC2086
+gaol_preserve_cflags() { echo $(PKG_CONFIG_PATH="$GAOL_PRESERVE_PREFIX/lib/pkgconfig" pkg-config --cflags gaol) $IA_CXXFLAGS $SSE_FLAGS $FMA_FLAGS; }
 gaol_preserve_libs() { PKG_CONFIG_PATH="$GAOL_PRESERVE_PREFIX/lib/pkgconfig" pkg-config --libs gaol; }
 # Goualard's GAOL installs no gaol.pc: its headers hold the SSE2 and SSE3
 # intervals its configure found, and its library calls mathlib's
