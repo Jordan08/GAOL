@@ -275,16 +275,21 @@ Five things are left to the project.
   \option{-freciprocal-math} and \option{-funsafe-math-\allowbreak optimizations}
   are refused, and turned off, in the same way.
 \item \textbf{The options that GAOL cannot see}, which no macro of the compiler
-  shows and nothing refuses: \option{-fno-honor-nans} or
-  \option{-fno-honor-infinities} alone with Clang, and, with Clang and with GCC
-  before 12, \option{-fno-signed-zeros}, \option{-fno-trapping-math} and
-  \option{-funsafe-math-\allowbreak optimizations} (\pxref{sec:refused}). The
-  \code{gaol::gaol} and the \file{gaol.pc} of GAOL~5.0 turned them off, with
-  \option{-fno-fast-math} after the flags of the project; they now reach the
-  inline functions of GAOL, which do not stand them: with Clang~21 and
-  \option{-fno-honor-nans}, the sum of the empty set and \itv{1}{2} is not empty,
-  and with \option{-fno-honor-infinities}, \itv{-\infty}{5} is. A project that has
-  one of them puts \option{-fno-fast-math} after it for its sources that include
+  shows and nothing refuses (\pxref{sec:refused}). \option{-fno-honor-nans} and
+  \option{-fno-honor-infinities} alone with Clang are never to be given to the
+  sources that include GAOL without \option{-fno-fast-math} after them: they
+  break the inline functions of GAOL. With Clang~21 at \option{-O2},
+  \option{-fno-honor-nans} makes the sum of the empty set and \itv{1}{2} equal
+  to \itv{1}{2}, and \option{-fno-honor-infinities} makes the sum of
+  \itv{-\infty}{5} and \itv{0}{0} empty, and $1/\itv{0}{1}$ too, which loses
+  all their solutions.\newinvfive{} Clang~18 and later warn about them in the
+  headers of GAOL (\option{-Wnan-infinity-disabled}); Clang~17 does not. The
+  other options that no macro shows changed none of the results of the inline
+  functions measured. The
+  \code{gaol::gaol} and the \file{gaol.pc} of GAOL~5.0 turned them all off,
+  with \option{-fno-fast-math} after the flags of the project; they now reach
+  the inline functions of GAOL, and a project that has one of them puts
+  \option{-fno-fast-math} after it for its sources that include
   GAOL.\newinvfive
 \item \textbf{The processor.} Where GAOL is compiled with the fused
   multiply-add instructions (\option{GAOL\_FMA}, \pxref{sec:install-decides}),
