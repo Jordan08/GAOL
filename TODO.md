@@ -152,9 +152,14 @@ restantes », plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX,
 PY, PZ, VA à VE et VK sont faites, PK et PM sont closes sans code, VG est
 close, VL est retirée : voir `TODO_DONE.md`). Au 2 décembre, #448 et #449
 (la tâche VK) et #451 et #452 (deux remarques faites pendant VK, hors des
-points) sont fusionnées, et aucune pull request n'est ouverte ; deux autres
-remarques suivent, en pull requests (`TODO_DONE.md` 3.75) ; #450 (hors des
-points : CORE-MATH importé) est fusionnée le 1er ; chaque
+points) sont fusionnées ; #450 (hors des points : CORE-MATH importé) est
+fusionnée le 1er. Au 3 décembre, six pull requests sont ouvertes : #453 et
+#454 (les deux autres remarques faites pendant VK : `TODO_DONE.md` 3.75), #455
+à #457 (la tâche VI : VI.1, VI.3 et VI.2) et #458 (`is_entire()` avec tous les
+compilateurs : la CI de `dev` est rouge depuis la fusion de #451, avec Clang
+14, par #449 et #451 ensemble). VJ et VM sont revues le 2 décembre, au code
+de `c329cf86`, après la tâche VK : l'état de chaque point et les mesures sont
+dans leurs tâches, les choix au mainteneur. Chaque
 session fait les registres de ses pull requests (*décidé le 26 novembre*,
 `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
@@ -430,7 +435,7 @@ du `ChangeLog` est à remplacer à ce moment-là.
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
 | VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.20 | S |
-| VH | Les 29 constats vus et non rapportés | VH.1 | M |
+| VH | Les 29 constats vus et non rapportés | VH.1 à VH.23 | M |
 | VI | Ce que la relecture n'a pas lu | VI.1 à VI.3 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.2 à VJ.9 | à décider |
 | VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1 | à décider |
@@ -568,14 +573,117 @@ numéros des autres ne changent pas.
 
 ## VH. Les 29 constats vus et non rapportés [M]
 
-1. Chaque relecteur rapportait 15 constats au plus. Ceux de la CI (5 omis),
-   des builds autotools et meson (5), des registres (5), du build CMake (3), de
-   ce que publie la version (3), des textes pour l'utilisateur (2), des tests
-   (2), du manuel, seconde moitié (2), de la configuration (1) et des textes
-   pour les développeurs (1) en ont vu 29 de plus, qui ne sont décrits nulle
-   part (le relecteur n'en donnait que le nombre). Relancer ces dimensions sans
-   plafond, sur l'arbre de la version, et en faire des points ; l'annexe 2 dit
-   ce que chacune a déjà lu et vérifié.
+Chaque relecteur rapportait 15 constats au plus. Ceux de la CI (5 omis), des
+builds autotools et meson (5), des registres (5), du build CMake (3), de ce que
+publie la version (3), des textes pour l'utilisateur (2), des tests (2), du
+manuel, seconde moitié (2), de la configuration (1) et des textes pour les
+développeurs (1) en ont vu 29 de plus. VH demandait de relancer ces dimensions
+pour les retrouver, les croyant décrits nulle part : ils le sont, en une ligne
+chacun, dans l'annexe 2. La session les revérifie le 3 décembre sur `dev`
+(`ab6ff7ba`) : 4 ne tiennent plus (le « not tested » du refus ARM de
+`configure.ac` et de `meson.build`, `gaol.pc` du build CMake avec Visual C++
+dans `doc/using.md`, la liste des fusions de la section 1 de `TODO_DONE.md`,
+l'étiquette `v5.0.0` dite posée avant de l'être), 25 restent vrais, aucun ne
+touche une borne ; s'y ajoutent deux constats que le relecteur des textes pour
+l'utilisateur a vus en passant (VH.20 et VH.21). *Décidé le 3 décembre*
+(`TODO_DONE.md` 3.77) : pas de nouvelle relecture ; ces constats deviennent les
+points qui suivent, corrigés dans la même session en cinq pull requests vers
+`dev`, une par thème ; les quatre des registres sont corrigés par le commit
+direct de ces registres (3.77). Les numéros de ligne sont ceux de `ab6ff7ba`.
+
+Les builds (une pull request) :
+
+1. **Le commentaire de `CMAKE_POSITION_INDEPENDENT_CODE`** (`CMakeLists.txt`,
+   ligne 114) dit la variable réglée « for this directory and tests/ only » :
+   `examples/` en hérite aussi.
+2. **`doc/using.md`, lignes 215 à 218**, dit qu'un
+   `CMAKE_POSITION_INDEPENDENT_CODE` à `OFF` du projet qui construit GAOL est
+   suivi : les sources de CORE-MATH (`gaol_core_math`) restent toujours
+   compilées en code indépendant de la position (`POSITION_INDEPENDENT_CODE
+   ON`).
+3. **La cible `coverage` ne vérifie pas Python 3** à la configuration
+   (`find_package(Python3 ... QUIET)`, ligne 2073, sans contrôle) : sans lui,
+   `${Python3_EXECUTABLE}` est vide, et la dernière commande lance
+   `coverage/coverage_summary.py`, de mode 100644, qui échoue à la fin du run.
+4. **Les DLL de MinGW-w64** : `libgaol.dll` avec CMake, `libgaol-5.dll` avec
+   libtool et meson (bibliothèque partagée). *Décidé le 3 décembre* : CMake
+   donne `libgaol-5.dll`, comme les deux autres.
+5. **Le `--help` de configure** dit « --enable-pic[=PKGS] ... [default=use
+   both] », le texte de libtool, alors que `LT_INIT([... pic-only])` met le
+   réglage à `yes` (`doc/building.md` le dit bien).
+6. **`gaol_dep` de meson donne `-faligned-new=8`** (x86 32 bits sous Windows,
+   intervalles SSE2) aussi aux sources C du projet qui l'utilise
+   (`declare_dependency()` n'a pas d'arguments par langage), quand CMake le
+   réserve au C++ (`$<COMPILE_LANGUAGE:CXX>`).
+7. **L'ABI x32 et le chemin AVX-512** : configure l'accepte (`__x86_64__`, que
+   x32 définit) et meson aussi (`cpu_family()` `x86_64`), CMake non
+   (`CMAKE_SIZEOF_VOID_P EQUAL 8`).
+8. **`automatic_cleanup` et `bad_snprintf` sur Android** : configure les
+   construit (`linux*`, qui prend `linux-android`), ni CMake
+   (`CMAKE_SYSTEM_NAME` `Android`) ni meson (`android`).
+9. **`manual/v4/meson.build` est mort** : `manual/meson.build` ne l'appelle pas,
+   et la variable `v4_version_data` qu'il lit n'est définie nulle part ; son
+   en-tête ne suit pas le modèle de #307. *Décidé le 3 décembre* : le
+   supprimer, avec son entrée d'`EXTRA_DIST` et la phrase qui le cite (une
+   exception à la règle qui ne touche pas `manual/v4` : le fichier est de GAOL
+   v5).
+
+La CI (une pull request) :
+
+10. **`windows-warnings` ne vérifie pas que `/W4` atteint les drapeaux** : il
+    affiche les lignes `CMAKE_C_FLAGS` et `CMAKE_CXX_FLAGS` de
+    `CMakeCache.txt`, sans échouer si `/W4` n'y est pas.
+11. **« enable-prefer-avx512=false refuses the AVX-512 path »**
+    (`.github/actions/buildsystems-meson`) ne peut pas échouer sur macOS arm64
+    (le job `macos-15` de `build-systems.yml`, ligne 812), où le chemin AVX-512
+    n'existe pas.
+12. **Le commentaire du job `w7` de `windows.yml`** décrit les configurations
+    de `w5` et `w6` (GCC 11 à 13, « no FMA »).
+13. **`.github/audit/compare.py` saute sans message** la comparaison des
+    `gaol_configuration.h` quand l'un des builds n'en a pas.
+14. **`.github/scripts/tests.sh` saute le contrôle de `gaol.pc`** sans échouer
+    quand `pkg-config` manque (il l'écrit seulement).
+
+Les tests (une pull request) :
+
+15. **`tests/other_functions.cpp`, ligne 1153**, tire x par `random(0, 50)`,
+    soit |x| dans [1, 2^51), de l'un ou l'autre signe, alors que les noms des
+    vérifications, leur commentaire et `doc/tests.md` (ligne 929) disent « from
+    1 to 2^50 ».
+16. **`nth_root(I, q)` sans test** pour un `unsigned long long` q <= `UINT_MAX`
+    (`gaol_interval_pow.cpp`) et pour un `__int128` au-delà de 64 bits
+    (`gaol_detail::huge_root()`, `gaol_interval_core.h`) ; `pown` avec un
+    `__int128` en a un.
+
+Les textes de `doc/`, du README et de meson (une pull request) :
+
+17. **`README.md`, ligne 215**, dit les sources LaTeX du manuel de GAOL 4
+    « kept as it was » : `c16aac10` a changé `manual.cls` (`bibentry` au lieu de
+    `marginbib`) pour qu'il compile.
+18. **`doc/accuracy.md`, ligne 89**, dit chaque coin de `fma` « rounded once by
+    `std::fma` » : le code appelle `fma_once()`, qui est `gaol_fma_upward()` où
+    `GAOL_SOFT_FMA` vaut 1, `__builtin_fma` avec GCC et Clang, `std::fma`
+    sinon ; le résultat reste juste.
+19. **L'exemple des paquets de `doc/building.md`** (ligne 319) ne donne pas
+    `--config Release` à `--target package` : avec Visual Studio, `cmake
+    --build` construit Debug sans `--config` (le commentaire de
+    `CMakeLists.txt`, ligne 94, le dit).
+20. **`meson_options.txt`** (vu en passant) : `with-doc` « Build the manuals
+    (ninja pdf) », et son commentaire, ligne 13 ; seul le manuel de GAOL v5 est
+    construit (`README.md`).
+21. **Une branche supprimée nommée** (vu en passant) : `doc/tests.md`, ligne
+    560 (« with the sources of `configure-clean` »), et
+    `doc/compare/performance.md`, ligne 54 (« `2b5e4f9` of `configure-clean` »).
+
+Le manuel et `doc/differences.md` (une pull request `manual*`) :
+
+22. **`pow(x, 2)` avant `sqr`** : 5,2 ns avec les intervalles NEON au chapitre
+    12 (ligne 1569) et dans `doc/simd.md` (ligne 309), 5,3 ns au chapitre 15
+    (ligne 1163) et dans `doc/differences.md` (ligne 1356), le chiffre de #162
+    (`TODO_DONE.md` 2.3 : 5,3 avec NEON, 5,2 avec la FPU).
+23. **« it still is for x × y, x / y, ... »** (le chapitre 15, ligne 398, et
+    `doc/differences.md`, ligne 2641) omet x + y, plus rapide que GAOL 4 sans
+    les instructions FMA aussi (0,76 fois dans le tableau qui précède).
 
 ## VI. Ce que la relecture n'a pas lu [M]
 
@@ -594,46 +702,64 @@ Ce que chaque relecteur a lu est dans l'annexe 2 ; ce qu'aucun n'a lu :
 `pow_exponent_rel` en sont les réciproques (#401, `TODO_DONE.md` 3.62). Ce que
 la pull request a laissé, et que le mainteneur n'a pas encore tranché ou donné
 (VJ.1, l'issue #400 à fermer, est fait : le mainteneur l'a fermée le 23 novembre
-à 20 h 30 UTC, avec un renvoi à #401 et à la version 5.0.1) :
+à 20 h 30 UTC, avec un renvoi à #401 et à la version 5.0.1).
+
+Chaque point est revu le 2 décembre au code de `c329cf86`, après la tâche VK,
+sur une question du mainteneur (« est-ce que la tâche VJ est encore
+d'actualité ? ») : tous restent ouverts. La session propose, à décider : clore
+VJ.2, VJ.5 et VJ.7 sans code ; une branche pour VJ.3, VJ.8 et VJ.9 ; VJ.4 et
+VJ.6 avec la synthèse de VK et de VF, où la couverture et les temps se refont.
 
 2. **Les noms** `pow_standard_rel` et `pow_standard_exponent_rel` (dans
    `gaol_core`, exportés comme `pow_standard`, absents de `gaol`) sont ceux que
    l'issue propose « par exemple », sur le modèle de `pow_standard()`. À
    confirmer ; les changer touche `gaol_interval_core.h`, `gaol_ieee1788.h`,
    `gaol_interval_relational.cpp`, `tests/reverse.cpp`, la documentation et le
-   manuel.
+   manuel. Ils sont dans les en-têtes installés de 5.0.1 et de 5.0.2 : les
+   changer casse aussi le code qui les appelle.
 3. **`doc/compare/special_cases.md`** n'est pas régénéré : il est écrit par
    `doc/compare/code/run_cases.sh` avec les autres bibliothèques. Sa colonne
    « GAOL, `gaol` » est périmée pour `pow([-2, 3], [1, 2])` ([0, 9] devient
    [-2, 9]), `pow([0], [0, 1])` et `pow([0], [-1, 1])` ([0] devient [0, 1]) et
    `pow([0], [-1, 0])` (∅ devient [1]), et ses phrases de décompte (« 280 cas,
-   2, 6 »).
+   2, 6 »). Au 2 décembre, le fichier n'a pas changé depuis le 15 novembre, et
+   `dev` donne bien ces quatre résultats (vu en exécutant). #456 (VI.3,
+   ouverte) en fait une question ouverte : `doc/compare/README.md` répète ces
+   décomptes.
 4. **La couverture** (`TODO_DONE.md` 7.62) est à refaire pour le code nouveau
    de #401. Le manuel est fait : les chapitres `03_using`, `07_arithmetic`,
    `11_accuracy`, `14_tests_ci` et `15_migration`, corrigés par #401, sont dans
-   le PDF refait pour 5.0.2 par #405 (`a6f399b`).
+   le PDF refait pour 5.0.2 par #405 (`a6f399b`). Au 2 décembre, la dernière
+   couverture reste celle du 19 novembre : #447, #450 et la tâche VK ont depuis
+   changé le code aussi.
 5. **Codac** : `Interval_operations:323` attend `pow([-2, 3], [1, 2])` = [0, 9]
    (la base coupée à [0, +∞]) ; `gaol::pow` donne [-2, 9]. C'est le seul
    désaccord de `tests/tools/ibex_codac/codac_cases.py` avec les 580 attendus de
    Codac. Les effets sur IBEX et sur Codac ne sont pas vérifiés (`process.md`
-   §4.11).
+   §4.11). Le désaccord est déjà expliqué par un commentaire du cas 323 de
+   `codac_cases.py` : rien d'autre n'est à écrire.
 6. **Le coût** des bases avec une partie négative augmente : mesure ad hoc,
    non `performance-ab.sh` (GCC 13.3, `-O2`, le meilleur de 7 passages) :
    `pow_rel` de 327 à 1 377 ns, `pow_exponent_rel` de 94 à 982 ns pour un
    exposant qui contient deux entiers ; celui des bases positives ne change pas.
-   À mesurer avec `performance-ab.sh`.
+   À mesurer avec `performance-ab.sh` (pas fait au 2 décembre).
 7. **La monotonie** de `gaol::pow` est testée avec une marge de 2^-51 en
    relatif, par prudence : `pown` (produits exacts) et la `pow` de CORE-MATH aux
    coins ne s'arrondissent pas pareil, et rien ne prouve qu'un `[n]` est
    toujours dans le résultat de l'exposant qui l'entoure à la dernière décimale.
-   Sur les 119 160 boîtes du test, aucune ne sort sans la marge.
+   Sur les 119 160 boîtes du test, aucune ne sort sans la marge. La marge est
+   toujours dans `tests/reverse.cpp` (lignes 569 et 732, le 2 décembre).
 8. **Le second déplacement de 2** (`k < 2`) de `extreme_integers()` n'est vu par
    aucun test : le mutant `k < 1` survit, un seul pas suffisant tant que
    l'intervalle des exposants n'est élargi que d'un double. C'est une marge de
-   sûreté de l'issue ; à garder avec un test, ou à retirer.
+   sûreté de l'issue ; à garder avec un test, ou à retirer. Au 2 décembre, le
+   mutant (`gaol_interval_relational.cpp`, lignes 1087 et 1090) passe
+   toujours `reverse`, `ieee1788`, `misc` et `rounding_direction`.
 9. **`gaol::pow([+∞] de registre, [-3, -0.5])` rend [0, 0]**, ce qui contredit
    la convention des réciproques, où `[+∞]` est vide. Le défaut est déjà dans
-   `dev` avant #401 (`pow_standard_upward` n'est pas modifiée).
+   `dev` avant #401 (`pow_standard_upward` n'est pas modifiée). Au 2 décembre,
+   le même `[+∞]` donne aussi [0, 0] avec [-2] et [-1.5, -0.5], et [+∞, +∞] avec
+   [2] ; avec [0.5, 3], il donne bien le vide (vu en exécutant).
 
 ## VM. Les options de l'utilisateur qu'aucune macro ne montre [à décider]
 
@@ -650,17 +776,54 @@ options, et le documente ; elle est fusionnée le 2 décembre.
    elles arrivent depuis #449 aux fonctions en ligne de GAOL : avec Clang 21 et
    `-fno-honor-nans`, `([vide] + [1, 2]).is_empty()` est faux (vu en exécutant).
    Le remède est de donner `-fno-fast-math` après (`doc/using.md`,
-   `doc/three-builds.md` et le manuel le disent). Les choix :
-   - documenter seulement, comme #449 ;
+   `doc/three-builds.md` et le manuel le disent).
+
+   **Mesuré le 2 décembre**, sur une question du mainteneur (« après la tâche
+   VK, est-ce que la tâche VM a encore du sens ? »), au code de `c329cf86`,
+   avant #458 (ouverte, qui change `is_entire()`) : un programme lié au GAOL
+   installé de `dev`, comme un projet (`gaol.pc` : `-I`, `-L` et `-lgaol`
+   seulement), écrit 2 634 résultats de 43 fonctions et opérateurs
+   d'`interval` (les bits des bornes, les booléens et le drapeau « invalid »)
+   sur 12 intervalles, dont le vide, [-∞, +∞], [0], [-0], [-∞, 5] et [5, +∞],
+   lus en mémoire ; il est compilé à `-O0`, `-O2` et `-O3`, avec et sans chaque
+   option, et les sorties sont comparées :
+   - GCC 11 avec `-fno-signed-zeros`, `-fno-trapping-math`,
+     `-fassociative-math`, `-freciprocal-math` ou
+     `-funsafe-math-optimizations`, Clang 18 et Clang 21 avec les mêmes ou
+     avec `-ffast-math -fno-finite-math-only` : aucun résultat ne change ;
+   - Clang 21 avec `-fno-honor-nans` : 294 résultats changent à `-O2` et à
+     `-O3`, aucun à `-O0` ; `interval::emptyset().is_empty()` est faux,
+     `[vide] + [1, 2]` vaut [1, 2] et `[1, 2] & [3, 4]` a pour bornes [3, 2] ;
+   - Clang 21 avec `-fno-honor-infinities` : 521 résultats changent à `-O2` et
+     à `-O3`, aucun à `-O0` ; `universe().is_entire()` est faux, et `1/[0, 1]`
+     et `1/[-1, -0]` rendent le vide au lieu de [1, +∞] et de [-∞, -1] : des
+     solutions perdues (`process.md` §4.1) ;
+   - Clang 18 : 23 et 7 résultats changent avec ces deux options ;
+   - `clang -dM -E` donne les mêmes macros avec et sans elles : `gaol_config.h`
+     ne peut pas les refuser ;
+   - `-fno-fast-math`, ou `-fhonor-nans` et `-fhonor-infinities`, donnée après
+     elles : aucun résultat ne change (Clang 18 et 21, `-O2`) ;
+   - `#pragma float_control(precise, on, push)` autour de `#include
+     <gaol/gaol>` : les mêmes 294 et 521 résultats changent.
+
+   VM ne tient donc plus qu'à ces deux options de Clang. Les choix :
+   - documenter seulement, comme #449 : la documentation devrait alors nommer
+     `-fno-honor-nans` et `-fno-honor-infinities` de Clang parmi les options
+     interdites ;
    - rendre `-fno-fast-math` aux trois cibles, avec GCC et Clang : la protection
      revient, avec une option de plus que l'en-tête et la bibliothèque, et
-     `-ffast-math` d'un projet y est annulée au lieu d'être refusée ;
+     `-ffast-math` d'un projet y est annulée au lieu d'être refusée ; elle
+     répare tout ce qui est mesuré si elle passe après les options du projet
+     (l'ordre réel n'est vérifié ni avec CMake ni avec `pkg-config`) ; la
+     session le conseille le 2 décembre ;
    - une cible CMake à part, facultative, qui la donne (`gaol.pc` et `gaol_dep`
-     n'ont pas d'équivalent direct) ;
+     n'ont pas d'équivalent direct) : elle ne protège que les projets qui la
+     choisissent ;
    - écrire les tests en ligne de l'ensemble vide et des infinis sans
      comparaison que ces options puissent changer, comme `valid_bounds()` et
-     `opaque_less()` de #448 le font pour d'autres raisons (hypothèse : ni
-     essayé ni mesuré).
+     `opaque_less()` de #448 le font pour d'autres raisons : ne suffit pas, car
+     avec `-fno-honor-nans` la somme elle-même est fausse, pas seulement le
+     test du vide.
 
    Un test qui a des dents : un programme compilé avec chacune de ces options,
    par Clang et par un GCC avant 12, qui contrôle l'ensemble vide, les infinis
@@ -762,8 +925,8 @@ args ['-frounding-math', '-Werror'], et l'argument du constat tient.
 Les notes de chaque relecteur sur ce qu'il a lu de l'arbre `e733f87` et vérifié
 sans y trouver de défaut, pour ne pas le refaire (VH, VI), avec le nombre de
 constats qu'il a rapportés et de ceux qu'il a vus sans les rapporter, faute de
-place (15 au plus par relecteur) : ceux-là ne sont décrits nulle part, VH les
-cherche de nouveau.
+place (15 au plus par relecteur) : ceux-là y sont décrits en une ligne chacun,
+et VH en fait des points (revérifiés le 3 décembre).
 
 ### Le cœur (3 constats, 0 vus et non rapportés)
 
