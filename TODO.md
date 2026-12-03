@@ -1,10 +1,13 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `8f991fb6` de `dev` (la fusion
-de #458 le 3 décembre à 16 h 36 UTC, hors des points : `is_entire()` par les
-bits des bornes avec tous les compilateurs, la CI de `dev` rouge avec Clang 14
-depuis #451), et avant au commit `dae160ae` (la fusion de
-#451 le 2 décembre à 21 h 47 UTC, après celle de #452 à 21 h 46, `03b8667`, hors
+Ce qui reste à faire sur GAOL v5 au commit `e25e55b0` de `dev` (la fusion
+de #454 le 3 décembre à 16 h 43 UTC, après celle de #453 à 16 h 42,
+`697b63a3`, hors des points : les deux dernières remarques faites pendant VK),
+et avant au commit `8f991fb6` (la fusion de #458 à 16 h 36 UTC, hors des
+points : `is_entire()` par les bits des bornes avec tous les compilateurs, la
+CI de `dev` rouge avec Clang 14 depuis #451), et avant au commit `dae160ae` (la
+fusion de #451 le 2 décembre à 21 h 47 UTC, après celle de #452 à 21 h 46,
+`03b8667`, hors
 des points : deux remarques faites pendant VK), et avant au commit `d5670fdd`
 (la fusion de #449 à 21 h 42 UTC, VK.2 à VK.10 : la tâche VK est faite), après
 les registres `7264c02`, et avant au commit `6e886a0b` (la fusion de #448 à 21 h
@@ -158,12 +161,13 @@ close, VL est retirée : voir `TODO_DONE.md`). Au 2 décembre, #448 et #449
 points) sont fusionnées ; #450 (hors des points : CORE-MATH importé) est
 fusionnée le 1er. Au 3 décembre, #458 (`is_entire()` avec tous les
 compilateurs : la CI de `dev` était rouge depuis la fusion de #451, avec Clang
-14, par #449 et #451 ensemble) est fusionnée à 16 h 36 UTC, et neuf pull
-requests sont ouvertes : #453 et #454 (les deux autres remarques faites pendant
-VK : `TODO_DONE.md` 3.75), #455 à #457 (la tâche VI : VI.1, VI.3 et VI.2)
-et #459 à #462 (la tâche VH). VJ et VM sont revues le 2 décembre, au code
-de `c329cf86`, après la tâche VK ; le 3, le mainteneur clôt VJ.2, VJ.5 et VJ.7
-sans code et décide de seulement documenter VM (`TODO_DONE.md` 3.78). Chaque
+14, par #449 et #451 ensemble) est fusionnée à 16 h 36 UTC, puis #453 et #454
+(les deux autres remarques faites pendant VK : `TODO_DONE.md` 3.75) à 16 h 42
+et 16 h 43, et six pull requests sont ouvertes : #455 à #457 (la tâche VI :
+VI.1, VI.3 et VI.2) et #459 à #461 (la tâche VH). VJ et VM sont revues le 2
+décembre, au code de `c329cf86`, après la tâche VK ; le 3, le mainteneur clôt
+VJ.2, VJ.5 et VJ.7 sans code et décide de seulement documenter VM
+(`TODO_DONE.md` 3.78). Chaque
 session fait les registres de ses pull requests (*décidé le 26 novembre*,
 `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise

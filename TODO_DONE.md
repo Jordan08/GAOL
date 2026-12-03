@@ -1,8 +1,10 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 3 décembre 2026
-(le commit `8f991fb6` de `dev`, la fusion de #458, hors des points :
-`is_entire()` par les bits des bornes avec tous les compilateurs ; avant,
+(le commit `e25e55b0` de `dev`, la fusion de #454, après celle de #453, hors
+des points : les deux dernières remarques faites pendant VK ; avant,
+`8f991fb6`, la fusion de #458, hors des points : `is_entire()` par les bits des
+bornes avec tous les compilateurs ; avant,
 `dae160ae`, la fusion de #451, après celle de #452, hors des points : deux
 remarques faites pendant VK ; avant, `d5670fdd`, la fusion de
 #449 : VK.2 à VK.10, la tâche VK est faite ; avant, `6e886a0b`, la fusion de
@@ -92,6 +94,14 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 3 décembre 2026
 
+- **#453 et #454 sont fusionnées** (hors des points ; 2.3 et 3.75), les deux
+  dernières remarques faites pendant la tâche VK : plus d'avertissement
+  d'automake sur les `CXXFLAGS` des tests et des exemples (#453), et
+  `doc/building.md` et le manuel disent qu'un programme compilé avec les
+  en-têtes de 5.0.0 à 5.0.2 est à recompiler (#454). Fusionnées par le
+  mainteneur le 3 décembre à 16 h 42 et 16 h 43 UTC (`697b63a3` et
+  `e25e55b0`), après #458, sans que `dev` y ait été fusionnée : la CI de leur
+  tête n'échouait qu'avec Clang 14, ce que #458 répare.
 - **#458 est fusionnée** (hors des points ; 2.3 et 3.75) : `is_entire()` teste
   les bits des bornes avec tous les compilateurs, et non plus seulement avec
   GCC. La CI de `dev` était rouge depuis la fusion de #451 : avec Clang 14, les
@@ -110,9 +120,9 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   encore des résultats des fonctions en ligne (1/[0, 1] rend le vide avec
   Clang 21 et la seconde). L'état, les mesures et les choix sont dans
   `TODO.md`. Le 3 décembre, le mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et
-  décide de seulement documenter VM (3.78). Au 3 décembre, #453 à #457 et
-  #459 à #462 sont ouvertes ; #458, pour la CI de `dev`, rouge avec Clang 14
-  depuis la fusion de #451, est fusionnée à 16 h 36 UTC.
+  décide de seulement documenter VM (3.78). Au 3 décembre, #455 à #457 et
+  #459 à #461 sont ouvertes ; #458, pour la CI de `dev`, rouge avec Clang 14
+  depuis la fusion de #451, est fusionnée à 16 h 36 UTC, puis #453 et #454.
 - **La tâche VL est retirée** (3.76) : le mainteneur, le 2 décembre, après la
   tâche VK : « supprime VL. On ne le fera pas. »
 - **La tâche VK est faite** (3.75) : #448 (VK.1 : les fonctions qui
@@ -123,10 +133,10 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   (`6e886a0b` et `d5670fdd`), puis #452 (`rounding_direction` à `-O0` sur
   i386) et #451 (`is_entire()` sans « invalid » pour un vide avec GCC), deux
   remarques faites pendant la tâche, hors d'elle, à 21 h 46 et 21 h 47 UTC
-  (`03b8667` et `dae160ae`) ; deux autres suivent (#453 et #454, ouvertes),
-  et #458 répare le 3 décembre la CI de `dev`, que #449 et #451 ensemble
-  rendaient rouge avec Clang 14. La synthèse de VK se fera avec toute la tâche
-  VF.
+  (`03b8667` et `dae160ae`), et les deux autres, #453 et #454, le 3 décembre à
+  16 h 42 et 16 h 43 UTC (`697b63a3` et `e25e55b0`), après #458, qui répare la
+  CI de `dev`, que #449 et #451 ensemble rendaient rouge avec Clang 14. La
+  synthèse de VK se fera avec toute la tâche VF.
 - **#450 est fusionnée** (hors des points) : le CORE-MATH vendu passe à l'amont
   `4531625f`, avec ses corrections de `pow` (les exposants énormes d'une
   puissance de deux, juste au-dessus de 2^-1075), de `tan` et de `cos` (2.3 et
@@ -229,8 +239,10 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `c38417e`, y entre, 2 338 commits et 980 fichiers ; l'arbre de `master` est
   celui de `dev`).
 - **`dev`**, la base du développement depuis le 13 novembre (3.38), est au
-  commit `8f991fb6` (la fusion de #458 le 3 décembre à 16 h 36 UTC, hors des
-  points ; 3.75), après les registres `c329cf86`, `ab6ff7ba`, `75abaac8` et
+  commit `e25e55b0` (la fusion de #454 le 3 décembre à 16 h 43 UTC, hors des
+  points ; 3.75), après celle de #453 à 16 h 42 (`697b63a3`, hors des points),
+  les registres `a9a3e711`, `8f991fb6` (la fusion de #458 à 16 h 36 UTC, hors
+  des points), les registres `c329cf86`, `ab6ff7ba`, `75abaac8` et
   `ab4b5639`, `dae160ae` (la fusion de #451 le 2 décembre à 21 h 47 UTC, hors
   des points), après celle de #452 à 21 h 46 (`03b8667`, hors des points),
   `d5670fdd` (la fusion de #449 à 21 h 42 UTC, VK.2 à VK.10 ; 3.75), les
@@ -381,9 +393,10 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   novembre à 9 h 42 UTC) n'a bougé qu'à la version, le 17 novembre à 22 h 20
   UTC, par #390 (point Y : `dev` → `master`, *décidé le 12 novembre* pour
   `configure-clean`, le 17 pour `dev` : 3.50 ; `MATH-CORE` est supprimée :
-  3.32). Au 3 décembre, #458 (hors des points ; 2.3 et 3.75) est fusionnée, et
-  #453 à #457 et #459 à #462 sont ouvertes. Au 2 décembre, #448 et #449 (VK ;
-  2.3 et 3.75) et #451 et #452 (hors des points, 2.3 et 3.75) étaient
+  3.32). Au 3 décembre, #458, #453 et #454 (hors des points ; 2.3 et 3.75) sont
+  fusionnées, et #455 à #457 et #459 à #461 sont ouvertes. Au 2 décembre, #448
+  et #449 (VK ; 2.3 et 3.75) et #451 et #452 (hors des points, 2.3 et 3.75)
+  étaient
   fusionnées, aucune n'étant ouverte. Au 1er
   décembre, #450 (hors
   des points ; 2.3 et 3.74) était fusionnée, et #448 et #449 ouvertes. Au 30
@@ -6185,6 +6198,45 @@ tournait au moment des registres.
   mainteneur le 3 décembre à 16 h 36 UTC (`8f991fb6`, tête `261b05d2`), la CI
   de sa tête au vert (85 contrôles, Clang 14 compris).
 
+- #453 (hors des points ; `automake-cxxflags-warnings`, vers `dev`, 3.75) :
+  `autoreconf -Wall` avertissait deux fois que `CXXFLAGS` est une variable de
+  l'utilisateur : `tests/Makefile.am` et `examples/Makefile.am` le redéfinissent
+  (`@GAOL_USER_CXXFLAGS@`) pour compiler les tests et les exemples comme un
+  projet, depuis #449. `AUTOMAKE_OPTIONS = -Wno-gnu` dans ces deux fichiers,
+  avec un commentaire (pourquoi `CXXFLAGS`, et pourquoi les options de la
+  bibliothèque ne peuvent pas passer dans `AM_CXXFLAGS`), et les deux
+  `Makefile.in` régénérés. Limite : toute la catégorie « gnu » d'automake se
+  tait dans ces deux fichiers ; les avertissements de la catégorie
+  « override » (`tags`, `TAGS`, `pdf`) restent, comme avant. Vérifié :
+  automake 1.18.1, 2 avertissements « user variable » sur `dev`, aucun sur la
+  branche, les `Makefile.in` identiques à ceux qu'`autoreconf` produit. Relue
+  par un relecteur indépendant (sur la base de #449) : aucun défaut.
+  Fusionnée par le mainteneur le 3 décembre à 16 h 42 UTC (`697b63a3`, tête
+  `923f5dde`) ; la CI de sa tête n'échouait qu'avec Clang 14 (61 contrôles
+  réussis, 1 échoué), la cause que #458, fusionnée six minutes avant, répare.
+
+- #454 (hors des points ; `doc-objects-of-5.0`, vers `dev`, 3.75) : un
+  programme compilé avec les en-têtes de 5.0.0 à 5.0.2 ne se lie plus, ou ne
+  se charge plus, avec la bibliothèque de `dev`, sans que `doc/building.md` ni
+  le chapitre 2 du manuel le disent : les puissances entières de 5.0.x
+  appellent `gaol_core::gaol_pown()` ou `gaol_uipow()`, retirées de la
+  bibliothèque par #447, ce que #448 garde (le soname reste `libgaol.so.5`) ;
+  et sous Windows, avec la
+  bibliothèque statique, neuf fonctions en ligne en 5.0.x et passées dans la
+  bibliothèque par #448 (`width()`, `mid_rad()`, `floor()`...) laissent dans
+  l'objet une copie COMDAT que l'éditeur de liens de PE/COFF ne concilie pas
+  avec la définition de la bibliothèque. Un paragraphe dans `doc/building.md`,
+  après celui du soname, et le même dans `02_installation.tex`. Vérifié dans
+  un conteneur Debian avec les bibliothèques statiques de 5.0.2 et de `dev` :
+  MinGW-w64 refuse le lien (GNU ld « multiple definition of ...mid_rad... »,
+  LLD « duplicate symbol ») et ELF le fait ; les puissances entières n'y sont
+  pas définies, sur MinGW comme sur ELF. Relue deux fois par des relecteurs
+  indépendants, le texte récrit le 2 décembre après le retrait de
+  `gaol_pown()` et de `gaol_uipow()` : rien de bloquant. Fusionnée par le
+  mainteneur le 3 décembre à 16 h 43 UTC (`e25e55b0`, tête `cf9f1488`) ; la CI
+  de sa tête n'échouait qu'avec Clang 14 (62 contrôles réussis, 1 échoué), la
+  cause que #458 répare.
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -10723,7 +10775,7 @@ ont été faites avant la fusion.
   `cos_accurate_path()` qui prennent encore le chemin précis
   (`tests/tools/cos/README.md`), et lancer `mutate.py`.
 
-### 3.75 Du 30 novembre au 3 décembre : la tâche VK (#448, #449, #451, #452 et #458)
+### 3.75 Du 30 novembre au 3 décembre : la tâche VK (#448, #449, #451 à #454 et #458)
 
 Le mainteneur donne la tâche VK le 30 novembre. Deux pull requests : #448
 (VK.1, et des en-têtes justes sans les options) et #449 (les options retirées
@@ -10766,8 +10818,14 @@ neuf sur toute la branche, à la demande du mainteneur, le 1er décembre, et
   dans #452 (`d566ecd`) ; la CI de ces deux têtes n'était pas finie à leur
   fusion. La CI de `dae160ae` est rouge, avec Clang 14 seulement : #449 et #451
   ensemble ; la session la répare par #458, fusionnée le 3 décembre à 16 h 36
-  UTC (`8f991fb6` ; 2.3). La question ouverte de #451, le coût du test des bits
-  avec GCC (+8 à +21 % dans une boucle qui compte), est tranchée par sa fusion,
+  UTC (`8f991fb6` ; 2.3). Puis #453 et #454, les deux autres remarques, à 16 h
+  42 et 16 h 43 UTC (`697b63a3` et `e25e55b0` ; 2.3), sans que `dev` y ait été
+  fusionnée après #458 : leur CI n'échouait qu'avec Clang 14 ; celles de
+  `8f991fb6`, de `697b63a3` et de `e25e55b0` sont annulées par les fusions
+  suivantes, et celle de `24063575` (la fusion de #462, de la session de VH),
+  qui porte les trois, tournait au moment des registres. La question ouverte
+  de #451, le coût du test des bits avec GCC (+8 à +21 % dans une boucle qui
+  compte), est tranchée par sa fusion,
   telle qu'elle était.
 - **Non vu** : Visual C++, clang-cl, MinGW, macOS, musl et les autres
   architectures, autrement que par la CI ; une asm volatile n'a pas de place
@@ -10782,10 +10840,12 @@ neuf sur toute la branche, à la demande du mainteneur, le 1er décembre, et
   ouvertes sont traitées : `is_entire()` (#451),
   `rounding_direction` à `-O0` sur i386 (#452), toutes deux fusionnées, le
   téléchargement de ninja
-  (VF.17), `-fno-fast-math` (la tâche VM), la version (à la synthèse) ; les
-  symboles en double sous Windows et les avertissements d'automake : #454 et
-  #453, ouvertes le 2 décembre ; l'échec intermittent de
-  `reverse` sous Rosetta, cause non trouvée (`TODO_AFTER.md` 4.8).
+  (VF.17), `-fno-fast-math` (la tâche VM), la version (à la synthèse, où le
+  soname que nomme le paragraphe de #454, `libgaol.so.5`, est à revoir : sa
+  question ouverte) ; les symboles en double sous Windows et les
+  avertissements d'automake : #454 et #453, fusionnées le 3 décembre ; l'échec
+  intermittent de `reverse` sous Rosetta, cause non trouvée (`TODO_AFTER.md`
+  4.8).
 - **La synthèse** : avec toute la tâche VF (3.72) ; elle prend les puces de la
   description de #448 : les fonctions passées dans la bibliothèque,
   `gaol_fma()` et `GAOL_USING_FMA_INSTRUCTIONS`, les comparaisons des bornes
@@ -10802,7 +10862,11 @@ neuf sur toute la branche, à la demande du mainteneur, le 1er décembre, et
   boucle compilée par GCC 12 à 15 avec les intervalles FPU (rien pour #452) ;
   et celle de #458 : `is_entire()` teste les bits des bornes avec tous les
   compilateurs, Clang 14 faisant de son test des comparaisons signalantes dans
-  une boucle.
+  une boucle ; et celles de #453 et de #454 : plus d'avertissement d'automake
+  sur les `CXXFLAGS` des tests et des exemples ; un programme compilé avec les
+  en-têtes de 5.0.0 à 5.0.2 est à recompiler (les puissances entières ; sous
+  Windows, les fonctions passées dans la bibliothèque), à dire avec la version
+  qui portera VK.
 
 ### 3.76 Le 2 décembre : la tâche VL retirée
 
@@ -14047,6 +14111,27 @@ leurs registres n'étaient pas faits :
   pas.
 - Ce commit ne change que des notes : il ne lance aucun workflow.
 
+### 7.94 Le 3 décembre (#453 et #454 : les registres)
+
+- Le mainteneur a fusionné #453 et #454 avant que la session y pousse la
+  fusion de `dev` annoncée en 7.92 : ces deux fusions, faites dans un clone du
+  scratchpad, ne sont pas poussées. Validé tout de même dans ce clone, sur
+  ce que `dev` porte maintenant : GCC 15 SSE2 `-Wall -Wextra -Werror` (75),
+  GCC 15 FPU (72), Clang 18 `-Wall -Wextra -Werror` (71) ; autotools
+  `--with-tests --with-examples` : 34 tests réussis et 2 sautés, et 16
+  exemples, `make distclean` rendant l'arbre tel qu'il était ; `autoreconf -fi
+  -Wall` : 2 avertissements « user variable » avant #453, aucun après, et les
+  `Makefile.in` qu'il produit sont ceux de #453 ; meson : 34 tests réussis et
+  2 sautés ; le manuel avec #454 : 0 erreur, les mêmes 7 « Overfull » que
+  `dev`.
+- Directement sur `dev`, après la fusion de #454 (`e25e55b0`), les
+  registres de VJ et de VM (`b0d41620`) et la fusion de #462 (`24063575`) :
+  `TODO.md` (l'en-tête, les pull requests ouvertes), ce fichier (l'en-tête, 1,
+  2.3, 3.75, 7.94 et 8.1), `process.md` (l'en-tête et §12) et l'issue #179.
+- La CI de `e25e55b0` est annulée par la fusion de #462 (`24063575`), dont la
+  CI tournait au moment des registres ; ce commit ne change que des notes : il
+  ne lance aucun workflow.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -14432,6 +14517,9 @@ leurs registres n'étaient pas faits :
 - [x] Celle de #458 (`is-entire-bits-clang`), supprimée à la fusion le 3
   décembre ; elle n'a été faite que dans un clone du scratchpad, sa pointe
   étant dans `dev`.
+- [x] Celles de #453 (`automake-cxxflags-warnings`) et de #454
+  (`doc-objects-of-5.0`), sur GitHub (supprimées à la fusion le 3 décembre) et
+  dans GAOL_V8, leurs pointes étant dans `dev`.
 
 ### 8.2 Les branches inachevées
 
