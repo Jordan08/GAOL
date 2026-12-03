@@ -2638,11 +2638,12 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   elementary function, by 1.9 (`atan`) to 3.5 (`sin`) times, and on `x + y`,
   `x * y` and `x / y`; it is as fast on `pow(x, 3)` and `sqrt`, and slower on
   `sqr` (7.6 ns against 6.1). With the fma() computed by GAOL and the three
-  fast paths, it still is for `x * y`, `x / y`, `exp`, `sin`, `cos`, `sinh`,
-  `tanh` and `asin`, as fast for `atan`, `sqr` and `sqrt`, and slower for `tan`
-  (3.3 times), `pow(x, 3)` (3.6) and `log` (2.6), the three functions that call
-  `fma()` most (6.3, 7.2 and 4.2 times before the fast paths). One machine,
-  x86-64 with a 128-bit integer; the fast paths are not there without it.
+  fast paths, it still is for `x + y`, `x * y`, `x / y`, `exp`, `sin`, `cos`,
+  `sinh`, `tanh` and `asin`, as fast for `atan`, `sqr` and `sqrt`, and slower
+  for `tan` (3.3 times), `pow(x, 3)` (3.6) and `log` (2.6), the three functions
+  that call `fma()` most (6.3, 7.2 and 4.2 times before the fast paths). One
+  machine, x86-64 with a 128-bit integer; the fast paths are not there without
+  it.
 - **Cygwin on x86-64 is built and tested**, with GCC, by the three builds in the
   continuous integration, and **it calls `gaol_fma()` without the fused
   multiply-add instructions**: the `fma()` of its C library is not correctly
