@@ -542,11 +542,32 @@ them off but for the last one; they reach the code using GAOL now (GAOL v5).
   `-fno-finite-math-only`, with which Clang defines `__NO_MATH_ERRNO__` alone
   (Clang 18 and 21).
 - `-fno-honor-nans` alone, with Clang, which does to the empty interval what
-  `-ffinite-math-only` does (the sum of the empty set and [1, 2] is not
-  empty), and `-fno-honor-infinities` alone, which does it to the unbounded
-  intervals (with Clang 21 and the FPU intervals,
-  `interval::universe().is_entire()` is false, and [-oo, 5] is empty):
-  `__FINITE_MATH_ONLY__` is 1 only with both.
+  `-ffinite-math-only` does, and `-fno-honor-infinities` alone, which does it
+  to the unbounded intervals: `__FINITE_MATH_ONLY__` is 1 only with both. They
+  are the options of this list that break the inline functions of GAOL in the
+  code using it (GAOL v5). A program linked with GAOL as a project links it
+  (`gaol.pc`: `-I`, `-L` and `-lgaol`) computes 2634 results of 43 functions
+  and operators of `interval` on 12 intervals, the empty set, [-oo, +oo],
+  [-oo, 5] and [5, +oo] among them: at `-O2` and `-O3`, `-fno-honor-nans`
+  changes 294 of them with Clang 21 and 23 with Clang 17 and 18, and
+  `-fno-honor-infinities` 519 with Clang 21, 5 with Clang 18 and 4 with Clang
+  17, with the SSE2 intervals, and 784 and 311 with Clang 21 and 18 with the
+  FPU intervals; at `-O0`, none. With `-fno-honor-nans`,
+  `interval::emptyset().is_empty()` is false, the sum of the empty set and
+  [1, 2] is [1, 2], and the bounds of [1, 2] & [3, 4] are [3, 2] (Clang 21);
+  the intersection of the empty set and [1, 2] is [1, 2] (Clang 18). With
+  `-fno-honor-infinities`, `[-oo, 5] + [0]`, `[5, +oo] + [0]`, `1 / [0, 1]`
+  and `1 / [-1, -0]` are empty, which loses all their solutions (Clang 21, both
+  kinds of intervals); with the FPU intervals,
+  `interval::universe().is_entire()` is false too, and [-oo, 5] is empty
+  (Clang 21), and the entire interval is empty (Clang 18). Clang 18 and later
+  warn about the NaNs and the infinities of the headers of GAOL
+  (`-Wnan-infinity-disabled`, on by default); Clang 17 does not.
+  `-fno-fast-math` after them, or `-fhonor-nans` and `-fhonor-infinities`,
+  gives every result back; `#pragma float_control(precise, on, push)` around
+  `#include <gaol/gaol>` does not. The other options of this list, and those
+  above with GCC before 12, changed none of these results (GCC 11, Clang 18
+  and 21, at `-O0`, `-O2` and `-O3`).
 - `-ffast-math` or `-Ofast` followed by `-fno-fast-math`, after the flags of
   interval arithmetic, with Clang, for the sources of GAOL: the macros show
   nothing, but `-frounding-math` stays off, and the compiler takes the rounding

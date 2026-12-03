@@ -78,15 +78,22 @@ What is left to the project:
   `-freciprocal-math` and `-funsafe-math-optimizations` are refused, and turned
   off, in the same way.
 - **The options GAOL cannot see**, which no macro of the compiler shows and
-  nothing refuses: `-fno-honor-nans` or `-fno-honor-infinities` alone with Clang,
-  and, with Clang and with GCC before 12, `-fno-signed-zeros`,
-  `-fno-trapping-math` and `-funsafe-math-optimizations`, whose effects are in
-  [Compilers and options refused](three-builds.md#compilers-and-options-refused).
-  `gaol::gaol` and `gaol.pc` turned them off, with `-fno-fast-math` after the flags
-  of the project; they now reach the inline functions of GAOL, which do not stand
-  them: with Clang 21 and `-fno-honor-nans`, `(empty + [1, 2]).is_empty()` is
-  false, and with `-fno-honor-infinities`, [-oo, 5] is empty. A project that has
-  one of them puts `-fno-fast-math` after it for its sources that include GAOL
+  nothing refuses. `-fno-honor-nans` and `-fno-honor-infinities` alone with
+  Clang are never to be given to the sources that include GAOL without
+  `-fno-fast-math` after them: they break the inline functions of GAOL. With
+  Clang 21 at `-O2`, `-fno-honor-nans` makes `interval::emptyset().is_empty()`
+  false and the sum of the empty set and [1, 2] equal to [1, 2], and
+  `-fno-honor-infinities` makes `[-oo, 5] + [0]` and `1 / [0, 1]` empty, which
+  loses all their solutions (GAOL v5). Clang 18 and later warn about them in
+  the headers of GAOL (`-Wnan-infinity-disabled`); Clang 17 does not. The
+  others, `-fno-signed-zeros`, `-fno-trapping-math` and
+  `-funsafe-math-optimizations` with Clang and with GCC before 12, changed
+  none of the results of the inline functions measured in
+  [Compilers and options refused](three-builds.md#compilers-and-options-refused),
+  which gives their effects on the sources of GAOL. `gaol::gaol` and `gaol.pc`
+  turned them all off, with `-fno-fast-math` after the flags of the project;
+  they now reach the inline functions of GAOL, and a project that has one of
+  them puts `-fno-fast-math` after it for its sources that include GAOL
   (GAOL v5).
 - **The processor**: where GAOL is compiled with the fused multiply-add
   instructions (`-mfma` on x86, `/arch:AVX2` with Visual C++ for x64,
