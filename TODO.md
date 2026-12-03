@@ -462,8 +462,9 @@ entière est à recompiler ; le soname se décide là (*décidé le 2 décembre*
 (*décidé le 3 décembre*, 3.75). Celle de VM (#464 : les lignes du `ChangeLog` et
 de `doc/differences.md` de sa description, et le PDF du manuel) s'y fait aussi,
 VM revenant sur une partie de VK (*décidé le 3 décembre*, 3.84), comme VJ.4
-(la couverture) et VJ.6 (le coût de `gaol::pow`). Celle de #450, hors des points, est à faire de
-même (3.74) : les puces de sa description pour le `ChangeLog` et, si
+(la couverture) et VJ.6 (le coût de `gaol::pow`). Celle de #450, hors des
+points, est à faire de même (3.74) : les puces de sa description pour le
+`ChangeLog` et, si
 `doc/differences.md` décrit ce `pow`, pour ce fichier. La version qui portera
 VA.2, un changement du texte écrit (5.0.x ou 5.1.0), se décide à la version
 (*décidé le 26 novembre*, 3.65), et l'intitulé « After GAOL 5.0.2 » de l'entrée
