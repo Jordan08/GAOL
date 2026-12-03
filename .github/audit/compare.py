@@ -121,8 +121,14 @@ def main():
             if len(set(vals)) > 1:
                 rows.append((f, vals))
         # The macros each build wrote into gaol/gaol_configuration.h, and their
-        # values: the same with the three builds (GAOL v5)
+        # values: the same with the three builds (GAOL v5). A build that
+        # configured has written one: one that probe_build.py did not find
+        # fails the comparison, which it skipped without a word (GAOL v5)
         headers = [r[b].get('configuration') for b in ok]
+        for b, h in zip(ok, headers):
+            if h is None:
+                print('  %-9s gaol_configuration.h: not found' % b)
+                failed = broken = True
         if all(h is not None for h in headers):
             for n in sorted(set().union(*[set(h) for h in headers])):
                 vals = [str(h.get(n, 'undefined')) for h in headers]

@@ -90,4 +90,10 @@ r = result()
 r['cmake'] = {'error': 'CMake Error: no compiler'}
 expect('a build that did not configure', r, 1)
 
+# A build that configured, and whose gaol_configuration.h probe_build.py did not
+# find: the comparison of the headers was skipped without a word (GAOL v5)
+r = result()
+del r['meson']['configuration']
+expect('a build without gaol_configuration.h', r, 1)
+
 sys.exit(1 if failures else 0)
