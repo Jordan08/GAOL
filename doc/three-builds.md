@@ -173,8 +173,9 @@ build, and the CMake build follows them, apart from the errors corrected (see
   (`CMAKE_POSITION_INDEPENDENT_CODE`, `--enable-pic`, `b_staticpic`), the
   sources of CORE-MATH as GAOL's own (GAOL v5: CMake and meson compiled them so
   whatever the setting). CMake and meson compile a shared library as
-  position-independent code whatever the setting; libtool follows
-  `--disable-pic` there too.
+  position-independent code whatever the setting (GAOL v5: CMake 3.14 and
+  3.18 followed `CMAKE_POSITION_INDEPENDENT_CODE=OFF` there too); libtool
+  follows `--disable-pic` there too.
 
 In a Debug build (`CMAKE_BUILD_TYPE=Debug`, `configure --enable-debug`,
 `meson setup --buildtype=debug`), GAOL is compiled with `-g`, without
