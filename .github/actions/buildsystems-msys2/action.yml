@@ -15,6 +15,9 @@ inputs:
   msystem:
     description: The key msystem of the row of the matrix of the job
     default: ''
+  linking:
+    description: The key linking of the row of the matrix of the job, static (the default) or shared
+    default: 'static'
 runs:
   using: composite
   steps:
@@ -50,7 +53,10 @@ runs:
         prefix="$(cygpath -m "$RUNNER_TEMP")/gaol"
         if [ ${{ inputs.build }} = autotools ]; then
           find . -path ./.git -prune -o -exec touch -h -d '2020-01-01 00:00:00' {} +
-          ./configure --prefix="$prefix" --with-tests
+          # The DLL alone where the configuration asks for the shared library
+          if [ ${{ inputs.linking }} = shared ]; then shared='--enable-shared --disable-static'; else shared=''; fi
+          # shellcheck disable=SC2086
+          ./configure --prefix="$prefix" --with-tests $shared
           grep -E '^(CXXFLAGS|CPPFLAGS) =' gaol/Makefile
           sh .github/scripts/check-intervals.sh gaol/gaol_configuration.h ${{ inputs.intervals }}
           if [ "$MSYSTEM" = MINGW32 ]; then grep -F -e -faligned-new=8 gaol/Makefile; fi
@@ -58,7 +64,9 @@ runs:
           make -j 4 test
           sh .github/scripts/comma-locale.sh check tests/numbers.log
         else
-          meson setup build-meson --prefix="$prefix" --libdir=lib -Dwith-tests=true
+          if [ ${{ inputs.linking }} = shared ]; then shared='-Ddefault_library=shared'; else shared=''; fi
+          # shellcheck disable=SC2086
+          meson setup build-meson --prefix="$prefix" --libdir=lib -Dwith-tests=true $shared
           sh .github/scripts/check-intervals.sh build-meson/gaol/gaol_configuration.h ${{ inputs.intervals }}
           if [ "$MSYSTEM" = MINGW32 ]; then grep -F -e -faligned-new=8 build-meson/compile_commands.json > /dev/null; fi
           meson compile -C build-meson && meson install -C build-meson
@@ -68,9 +76,17 @@ runs:
         # CORE-MATH is compiled into libgaol: no other library is installed
         ls "$prefix/lib"
         ! ls "$prefix/lib" | grep "^lib" | grep -v "^libgaol"
+        # The shared library is the DLL libgaol-5.dll, installed in bin, and its
+        # import library libgaol.dll.a, as the three builds name them (GAOL v5:
+        # configure built no DLL, libgaol being linked without -no-undefined)
+        if [ ${{ inputs.linking }} = shared ]; then
+          ls "$prefix/bin"
+          test -f "$prefix/bin/libgaol-5.dll"
+          test -f "$prefix/lib/libgaol.dll.a"
+        fi
     - name: Tests built with the installed GAOL
       shell: msys2 {0}
-      run: sh .github/scripts/tests.sh "$(cygpath -m "$RUNNER_TEMP")/gaol" static
+      run: sh .github/scripts/tests.sh "$(cygpath -m "$RUNNER_TEMP")/gaol" ${{ inputs.linking }}
     - name: Performance
       shell: msys2 {0}
       run: |

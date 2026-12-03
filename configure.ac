@@ -209,6 +209,13 @@ AC_PROG_CXX
 # --enable-pic all the same: the text is libtool's, which pic-only does not
 # change (doc/building.md)
 LT_INIT([disable-shared pic-only])
+# A shared library of code that is not position-independent is refused: libtool
+# would compile libgaol.so without -fPIC with --disable-pic (or --without-pic),
+# which CMake and meson never do, whatever their setting; --disable-pic is for
+# the static library alone, which is the default (GAOL v5: configure built it)
+if test "${enable_shared}" = yes && test "${pic_mode}" = no; then
+    AC_MSG_ERROR([--enable-shared with --disable-pic (or --without-pic): the shared library needs position-independent code, which CMake and meson give it whatever their setting; --disable-pic is for the static library alone (--disable-shared, the default)])
+fi
 
 # GAOL is compiled in C++11 (gaol/Makefile.am), as with CMake and meson, and
 # the tests and the examples in C++17 (tests/Makefile.am,

@@ -58,8 +58,12 @@ libgaol_la_SOURCES = \
 # no such instruction...), which the C++ compiler links itself, as CMake and
 # meson leave it to.
 
-# libgaol.so.5.0.0 and its soname libgaol.so.5 (see configure.ac)
-libgaol_la_LDFLAGS = -version-info $(LT_VERSION_INFO)
+# libgaol.so.5.0.0 and its soname libgaol.so.5 (see configure.ac).
+# -no-undefined: libgaol needs no symbol from the program that links it, which
+# libtool has to be told to build a DLL, libgaol-5.dll with MinGW-w64 as CMake
+# and meson name it, cyggaol-5.dll with Cygwin (GAOL v5: libtool built the
+# static library alone there, saying that undefined symbols were not allowed)
+libgaol_la_LDFLAGS = -version-info $(LT_VERSION_INFO) -no-undefined
 libgaol_la_LIBADD = $(top_builddir)/3rd/libgaolcoremath.la
 
 library_includedir=$(includedir)/gaol
