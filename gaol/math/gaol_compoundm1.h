@@ -18,12 +18,18 @@
  *    operation adds the error it makes to the bound: the double the bound
  *    rounds to cannot be wrong, and the width of the ball shows how tight it
  *    is (compoundm1_balls()). It proves the values that are doubles too.
- * Only integers are used, but for the two approximations that cannot make a
- * bound wrong, the log1p() of CORE-MATH and the multiple of log(2) that is
- * nearest (a double, below 2^-9 of an error): the rounding direction in
- * effect, the exceptions and the flush-to-zero mode of the program play no
- * part, and the code is the same on every platform. gaol_u128_mul64() is the
- * one function of gaol_u128.h it needs, which is native or emulated.
+ * Only integers are used, but for two approximations, the log1p() of CORE-MATH
+ * and, in the balls, the multiple of log(2) that is nearest (a double, below
+ * 2^-9 of an error; the fast phase finds its own with integers): the rounding
+ * direction in effect, the exceptions and the flush-to-zero mode of the
+ * program play no part, and the code is the same on every platform. Neither
+ * approximation can make a bound of the balls wrong. The fast phase relies on
+ * the log1p() being within one unit in the last place of the logarithm
+ * (CORE-MATH rounds it correctly) for |log1p(x)| <= 1/2 (way A of the
+ * analysis before fast_terms); above 1/2 (way B) it relies on nothing, giving
+ * up where the correction d of step 2 below is 2^-43 or more.
+ * gaol_u128_mul64() is the one function of gaol_u128.h that this file needs,
+ * which is native or emulated.
  *
  * The algorithm of the balls, for finite x > -1 and y, both nonzero:
  *   1. y0 = log1p(x) from CORE-MATH, a double next to the logarithm L.
@@ -1257,9 +1263,9 @@ namespace gaol_cm1
          off by 3.5 u: d = (1 + x) 2^(-+kk) V - 1, with 1 + x cut to the 64 bits
          of wm 2^we (1 u relatively, exact if it has 64 bits or less) and the
          product cut to 2^-63 (1 u): d is off by 1 + 1.414 3.5 + 1 + 1 (the
-         log(2) and the terms of d^2) <= 8 u at most, |L| >= 1/2: 16 u
-         relatively, 18 with the cut and the product (2 u) and 20 with a
-         margin.
+         log(2) and the terms of d^2, below 2^-86 as |d| >= 2^-43 is refused,
+         whatever y0) <= 8 u at most, |L| >= 1/2: 16 u relatively, 18 with
+         the cut and the product (2 u) and 20 with a margin.
     Then, with t = y L of |t| < 2^(te+64) <= 8, and phi(t) = t / (1 - exp(-t))
     <= 1 + max(t, 0), which multiplies the relative error of t in that of f
     (the derivative of exp(t) - 1 is exp(t)):
