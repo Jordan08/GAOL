@@ -929,11 +929,12 @@ namespace gaol_core {
     1788-2015 has no value for l = +oo or u = -oo (10.5.8). The constructors
     and the operations make none, but the constructors of the registers
     without a check (gaol_detail::unchecked_bounds) do, as the code of GAOL
-    may use them (the ones of the interface give the empty set). pow gives the empty set for one as an exponent, and
-    pow_rel() and pow_exponent_rel() for one as the power, or as the exponent
-    or the base (GAOL v5: they took it for the limit of x^y). The caller has
-    tested for the empty set, whose NaN bounds this would compare with the
-    signaling comparisons
+    may use them (the ones of the interface give the empty set). pow gives the
+    empty set for one as an exponent or as a base (GAOL v5: the base [+oo] gave
+    [0, 0] for a negative exponent), and pow_rel() and pow_exponent_rel() for
+    one as the power, or as the exponent or the base (GAOL v5: they took it for
+    the limit of x^y). The caller has tested for the empty set, whose NaN
+    bounds this would compare with the signaling comparisons
   */
   static inline bool holds_no_real(const interval& a)
   {
