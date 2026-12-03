@@ -1353,8 +1353,8 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     `pow(x, [2])`, `gaol_ieee1788::pown(x, 2)` and, on the part of x in
     [0, +oo], `gaol_ieee1788::pow(x, [2])` call `sqr(x)`, the squares of the
     bounds rounded outward, and not the exact products of the integer power,
-    which a square does not need: with them `pow(x, 2)` took 5.3 ns with the
-    NEON intervals and 5.2 with the FPU intervals, and it takes 1.6 and 1.9
+    which a square does not need: with them `pow(x, 2)` took 5.2 ns with the
+    NEON intervals and with the FPU intervals, and it takes 1.6 and 1.9
     now (Apple M2, AppleClang 21); the 6 million calls of `pow(x, 2)` of
     `examples/16_Goldstein_Price.cpp` take 50 ms rather than 77 with the NEON
     intervals. The sign of a zero bound is that of `sqr(x)` in each build:
@@ -1513,8 +1513,9 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   within 2. GAOL computed k·[π_dn, π_up], and `asin_rel()` as
   π/2 + `acos_rel(J, I − π/2)`, two additions of an enclosure of π/2 more:
   the values they have to keep are within 4, 5 and 3 doubles of their
-  bounds from 1 to 2^50, where they were within 4, 7 and 7. The three
-  functions share one algorithm (`periodic_rel()`), each with its pieces:
+  bounds for values of either sign from 1 to 2^51 in magnitude, where they
+  were within 4, 7 and 7. The three functions share one algorithm
+  (`periodic_rel()`), each with its pieces:
   i·π ± acos(J), i·π ± asin(J), i·π + atan(J). An I of a single double is
   decided at every magnitude by whether f(I) meets J, where a bound beyond
   2^52 was kept as it was: `acos_rel(J, [2^60])` is `[2^60]` or empty. An I
@@ -2638,11 +2639,12 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   elementary function, by 1.9 (`atan`) to 3.5 (`sin`) times, and on `x + y`,
   `x * y` and `x / y`; it is as fast on `pow(x, 3)` and `sqrt`, and slower on
   `sqr` (7.6 ns against 6.1). With the fma() computed by GAOL and the three
-  fast paths, it still is for `x * y`, `x / y`, `exp`, `sin`, `cos`, `sinh`,
-  `tanh` and `asin`, as fast for `atan`, `sqr` and `sqrt`, and slower for `tan`
-  (3.3 times), `pow(x, 3)` (3.6) and `log` (2.6), the three functions that call
-  `fma()` most (6.3, 7.2 and 4.2 times before the fast paths). One machine,
-  x86-64 with a 128-bit integer; the fast paths are not there without it.
+  fast paths, it still is for `x + y`, `x * y`, `x / y`, `exp`, `sin`, `cos`,
+  `sinh`, `tanh` and `asin`, as fast for `atan`, `sqr` and `sqrt`, and slower
+  for `tan` (3.3 times), `pow(x, 3)` (3.6) and `log` (2.6), the three functions
+  that call `fma()` most (6.3, 7.2 and 4.2 times before the fast paths). One
+  machine, x86-64 with a 128-bit integer; the fast paths are not there without
+  it.
 - **Cygwin on x86-64 is built and tested**, with GCC, by the three builds in the
   continuous integration, and **it calls `gaol_fma()` without the fused
   multiply-add instructions**: the `fma()` of its C library is not correctly

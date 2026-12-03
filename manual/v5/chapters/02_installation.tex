@@ -336,7 +336,8 @@ reach the code using GAOL now.\newinvfive
   does to the empty interval what \option{-ffinite-math-only} does (the sum of
   the empty set and \itv{1}{2} is not empty), and
   \option{-fno-honor-infinities} alone, which does it to the unbounded
-  intervals (\code{interval::universe().is\_entire()} is false, and
+  intervals (with Clang~21 and the FPU intervals,
+  \code{interval::universe().is\_entire()} is false, and
   \itv{-\infty}{5} is empty): \code{\_\_FINITE\_MATH\_ONLY\_\_} is 1 only with
   both.\newinvfive
 \item[$\bullet$] \textbf{\option{-ffast-math} or \option{-Ofast} followed by
@@ -764,6 +765,24 @@ the continuous integration those of \cmd{configure}, meson and autoconf
 (\pxref{sec:scripts}). The edition of this manual is its own, set in
 \file{configure.ac}, \file{manual/meson.build} and \file{CMakeLists.txt}.
 
+A program compiled with the headers of the released GAOL 5.0.0 to 5.0.2 is to
+be compiled again with those of this library, shared or static: the inline
+integer powers of those headers, \code{gaol::pow(x, n)} and
+\code{gaol\_ieee1788::pown(x, n)} of an integer n of any type (\code{int},
+\code{unsigned}, \code{long}\dots), call \code{gaol\_core::gaol\_pown()} or
+\code{gaol\_core::gaol\_uipow()}, which the library no longer has, although the
+soname of the shared library is the same (\file{libgaol.so.5}). On Windows,
+linked with the static library (always the case with Visual C++), the linker
+may also refuse the older objects that hold a copy of a function that was
+inline in 5.0.x and is in the library now: \code{width()}, \code{rad()},
+\code{mid\_rad()}, \code{is\_an\_int()}, \code{floor()}, \code{ceil()},
+\code{integer()}, \code{trunc()} and \code{round\_ties\_to\_away()}. On ELF,
+the older copy is a weak symbol that the definition of the library overrides;
+on PE/COFF, it is a COMDAT copy, which the linker does not reconcile with an
+ordinary definition. With MinGW-w64, the GNU linker says for instance
+\emph{multiple definition of gaol\_core::interval::mid\_rad(double\&, double\&)
+const}, and LLD \emph{duplicate symbol}.\newinvfive
+
 \subsection{Options}\label{sec:cmake-options}
 
 The options are given to the first command, as
@@ -1129,7 +1148,7 @@ build, in the directory of the build:
         -DGAOL_FMA=OFF -DGAOL_PREFER_AVX512=OFF
 % cmake --build build --config Release
 % cmake --build build --target package_source
-% cmake --build build --target package
+% cmake --build build --config Release --target package
 \end{cmdshell}
 
 \begin{itemize}

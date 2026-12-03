@@ -282,15 +282,18 @@ each is tightest; the tests find them so.
   product $x\cdot y$ is bilinear, so it ranges over the hull of the
   products of the bounds, and $x\cdot y+z$ ranges from the least product
   plus $\leftBound{z}$ to the greatest plus $\rightBound{z}$. Each corner
-  is rounded once by \code{std::fma}, upward for the upper bound and
+  is rounded once by a fused multiply-add (\code{fma\_once()}:
+  \code{\_\_builtin\_fma} with GCC and Clang, \code{std::fma} with Visual
+  C++ and clang-cl, \code{gaol\_fma\_upward()} where GAOL computes
+  \code{fma()} itself), upward for the upper bound and
   downward for the lower one, computed as $-\mathrm{fma}(-a, b, -c)$. A
   bound $0$ times an infinite one counts as $0$.\newinvfive{} Tightest,
   over 200\,000 boxes against exact rational arithmetic.
 \end{itemize}
 
 \begin{Rem}
-The result of \code{std::fma} goes through \code{rnd\_keep()} before it is
-negated. Without it, GCC folded $-\mathrm{fma}(-a, b, -c)$ into
+The result of the fused multiply-add goes through \code{rnd\_keep()} before
+it is negated. Without it, GCC folded $-\mathrm{fma}(-a, b, -c)$ into
 $\mathrm{fma}(a, b, c)$, a single instruction rounded upward, and the lower
 bound came above the exact value, one double above the tightest lower bound.
 \end{Rem}
@@ -822,8 +825,8 @@ are given, within the numbers of doubles below.
   $x$ of a single double is decided by the image of the function. The tests
   find them accurate but for one double, with the bounds of $x$ beyond
   $2^{52}$, and within 6 doubles (4, 5 and 3 found) of the value they keep
-  from $1$ to $2^{50}$, away from the points where the inverse function
-  magnifies the width of the image.
+  for $|x|$ from $1$ to $2^{51}$, away from the points where the inverse
+  function magnifies the width of the image.
 \item[$\bullet$] \textbf{Hyperbolic functions.} \code{acosh\_rel(c, x)}
   (\ieee{coshRev}) is accurate; the tests find it within 16 doubles of the
   value it keeps. \code{asinh\_rel} and \code{atanh\_rel}, named after
