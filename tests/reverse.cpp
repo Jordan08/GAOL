@@ -792,6 +792,12 @@ namespace
     check("pow_rel([4, 9], [2], entire) is [-3, 3], pow_exponent_rel([8], [2], entire) is [3]",
           same_bounds(pow_rel(I(4.0, 9.0), P(2.0), entire), I(-3.0, 3.0))
           && same_bounds(pow_exponent_rel(P(8.0), P(2.0), entire), P(3.0)));
+    // No odd integer of [1, 10] has a solution for the base -2 and K = [-(32 - 2^-48), -(8 + 2^-49)]: the
+    // exponents of the pow of the standard are [3, 5], within one double, 3 and 5 just beyond the real ends. lo
+    // is moved from 3 to 5, which is then hi, and the test of hi removes it: the result is empty, as when lo was
+    // moved twice (GAOL v5)
+    check("pow_exponent_rel([-(32 - 2^-48), -(8 + 2^-49)], [-2], [1, 10]) is empty",
+          pow_exponent_rel(I(-(32.0 - 0x1p-48), -(8.0 + 0x1p-49)), P(-2.0), I(1.0, 10.0)).is_empty());
     // The case where the rounding of the exponents lets an integer in: K = [-oo, -(8 + 2^-49)], the bases
     // [-2, -1.5] and the exponents [0.5, 10]: log(8 + 2^-49)/log(2) is above 3 by less than half a double,
     // so that the exponents start at 3, and the odd integers with a solution at 5
@@ -835,7 +841,8 @@ namespace
   // without a check (gaol_detail::unchecked_bounds), built from a register of
   // the SSE2 or the NEON intervals (the FPU intervals make none): they hold no
   // real number, so that pow_rel() and pow_exponent_rel() are empty for one
-  // as any argument, as gaol_ieee1788::pow(x, y) is for an exponent: as the
+  // as any argument, as gaol::pow(x, y) and gaol_ieee1788::pow(x, y) are for
+  // an exponent or a base: as the
   // power, the exponent or the base, which they test, and as the x or y to
   // find, whose result interval(lo, hi) is empty by itself (GAOL v5:
   // powRev1([+oo], [2]) was [1, 1 + 2^-52],
@@ -880,13 +887,17 @@ namespace
           }
         }
       }
-      // The base [-oo] has no power, for an exponent that holds integers or not (GAOL v5, #400: its negative part
-      // took the powers of [+oo]); the base [+oo] of gaol::pow is left as it was
-      if (oo.left() < 0.0) {
-        for (const interval& j : { interval(0.5, 3.0), interval(-3.0, -0.5), interval(0.0, 1.0), interval(1.5, 2.5),
-                                   interval::universe() }) {
-          check("pow([-oo], y) is empty", pow(oo, j).is_empty(), [&] { return hex(oo) + ", " + hex(j) + ": " + hex(pow(oo, j)); });
-        }
+      // The bases [-oo] and [+oo] have no power, for an exponent that holds integers or not, a degenerate integer
+      // too, with gaol::pow and with the pow of IEEE 1788-2015 (GAOL v5, #400: the negative part of [-oo] took the
+      // powers of [+oo]; and pow([+oo], [-3, -0.5]) and pow([+oo], [-2]) were [0, 0], pow([+oo], [2])
+      // [+oo, +oo] and gaol_ieee1788::pow([+oo], [-3, -0.5]) [0, 0])
+      for (const interval& j : { interval(0.5, 3.0), interval(-3.0, -0.5), interval(0.0, 1.0), interval(1.5, 2.5),
+                                 interval(-1.5, -0.5), interval(2.0), interval(-2.0), interval(3.0), interval(0.0),
+                                 interval(0.5), interval::universe() }) {
+        check("pow(x, y) is empty for x = [+oo] or [-oo]", pow(oo, j).is_empty(),
+              [&] { return hex(oo) + ", " + hex(j) + ": " + hex(pow(oo, j)); });
+        check("gaol_ieee1788::pow(x, y) is empty for x = [+oo] or [-oo]", gaol_ieee1788::pow(oo, j).is_empty(),
+              [&] { return hex(oo) + ", " + hex(j) + ": " + hex(gaol_ieee1788::pow(oo, j)); });
       }
       // Without x, which is then the whole line
       for (const interval& a : others) {
