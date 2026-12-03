@@ -1,6 +1,6 @@
 # Reporté
 
-Tout ce qui est reporté sur GAOL v5 au 2 décembre 2026 (v5.0.0 est publiée :
+Tout ce qui est reporté sur GAOL v5 au 3 décembre 2026 (v5.0.0 est publiée :
 `TODO_DONE.md` 3.57, 3.60 et 3.61) : ce qui vient après la version v5.0.0, ce que le
 mainteneur a reporté indéfiniment, ce qu'il a écarté en laissant une porte
 ouverte, et ce qui attend du matériel. Ce fichier et l'issue #178 ont le même
@@ -807,8 +807,9 @@ qu'elle a relevées sont inscrites ici, en une fois, sans rien changer au code
 16. **Les macros qui appellent les gabarits** (#210) : aucun test ne voit si
     elles le font, c'est une propriété de vitesse.
 17. **`cos(x)` 6 ns plus lent** (#100), de 55,6 à 61,6 ns, sans enquête ; sans
-    doute le placement du code, traité depuis par #232. La remesure de PJ.2 dira
-    s'il en reste quelque chose.
+    doute le placement du code, traité depuis par #232. La remesure de PJ.2
+    (#316, le 12 novembre) donne 40,5 ns, après l'import de CORE-MATH du 27
+    octobre (54,0 avant) : l'écart de #100 n'a pas été cherché de nouveau.
 18. **Des noms de MinGW qui couvrent Cygwin** (#167) : `mingw_gcc`
     (`meson.build`, ligne 681) et `gaol_mingw_gcc` (`configure.ac`, ligne 640).
     Cosmétique.
@@ -832,10 +833,12 @@ qu'elle a relevées sont inscrites ici, en une fois, sans rien changer au code
     `.deb` et un `.exe` pour les autres processeurs seraient deux paquets de plus
     (`-DGAOL_FMA=OFF`, et `-march=x86-64` pour le `.deb`, sans quoi le GCC du runner
     garde l'AVX2 et le BMI ; `gaol_fma()` : `pow(x, 3)` 37,6 ns contre 10,7). Le
-    manuel (`02_installation.tex`) et `doc/building.md` disent que `-DGAOL_FMA=OFF` fait
-    un paquet pour tout processeur : c'est faux avec un compilateur qui vise plus
-    haut par défaut, à compléter avec ce `-march` (le PDF est à refaire alors). Le `.pkg`
-    est construit pour macOS 15 et plus (`-DCMAKE_OSX_DEPLOYMENT_TARGET=15.0`) sur
+    manuel (`02_installation.tex`, lignes 1034 et 1173) et `doc/building.md`
+    (lignes 224 et 377) disent que `-DGAOL_FMA=OFF` fait un paquet pour tout
+    processeur : c'est faux avec un compilateur qui vise plus haut par défaut, à
+    compléter avec ce `-march` (le PDF est à refaire alors) ; la section des
+    paquets de `doc/building.md` le dit depuis #398 (lignes 349 et 350). Le
+    `.pkg` est construit pour macOS 15 et plus (`-DCMAKE_OSX_DEPLOYMENT_TARGET=15.0`) sur
     macos-26, et ses objets sont en minos 15.0, mesuré sur un Mac M2 ; aucun Mac
     en macOS 15 ne l'a exécuté, ni `nm -u` lu. *À rouvrir* si un utilisateur d'un
     processeur sans FMA ou d'un macOS 15 le demande ou s'en plaint.

@@ -1252,7 +1252,11 @@ git ls-remote --heads origin
   deux remarques faites pendant VK ; 2.3, 3.75 et 7.88) à 21 h 46 et 21 h 47 UTC
   (`dae160ae`) ; l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : au 3 décembre, six pull requests sont ouvertes : #453 et #454
+- **En cours** : au 3 décembre, la tâche VH (`TODO_DONE.md` 3.77) : ses 29
+  constats sont dans l'annexe 2 de `TODO.md` ; les 25 qui tiennent encore, et
+  deux vus en passant, sont VH.1 à VH.23, en cinq pull requests par thème, et
+  quatre corrections des registres, faites. Six autres pull requests sont
+  ouvertes : #453 et #454
   (deux remarques faites pendant VK : les avertissements d'automake, les objets
   de 5.0.x sous Windows ; `TODO_DONE.md` 3.75), #455 à #457 (la tâche VI :
   VI.1, VI.3 et VI.2) et #458 (`is_entire()` avec tous les compilateurs : la
