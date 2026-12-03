@@ -6,12 +6,14 @@
 Fails if a command of compile_commands.json that compiles a source of the
 project, not of its subprojects, or a command of build.ninja that links an
 executable of it, holds one of the flags GAOL is compiled with (-frounding-math,
--ffp-contract=off, -fno-fast-math, /fp:strict, -mfma, /arch:AVX2,
--mprefer-vector-width=128, -fno-section-anchors, -ffloat-store) or the option
--mno-daz-ftz, or if the gaol.pc the subproject GAOL wrote in meson-private does:
-gaol_dep gives the include directory and the library, and, on a 32-bit x86
-processor alone, the flags of gaol.pc, which the commands of the project have to
-hold (see doc/using.md). Also fails if no source of GAOL is compiled with
+-ffp-contract=off, /fp:strict, -mfma, /arch:AVX2, -mprefer-vector-width=128,
+-fno-section-anchors, -ffloat-store) or the option -mno-daz-ftz, or if the
+gaol.pc the subproject GAOL wrote in meson-private does: gaol_dep gives the
+include directory and the library, and the flags of gaol.pc, which the commands
+of the project have to hold: -fno-fast-math with GCC and Clang (GAOL v5: it
+turns off the fast-math options of the project, which come before it), and
+those of a 32-bit x86 processor (see doc/using.md). With GCC and Clang, also
+fails if gaol.pc does not give -fno-fast-math. Also fails if no source of GAOL is compiled with
 -frounding-math or /fp:strict, the check then reading nothing.
 
 Copyright (c) 2026 ENSTA, France
@@ -26,7 +28,7 @@ import os
 import shlex
 import sys
 
-GAOLS_OWN = ('-frounding-math', '-ffp-contract=off', '-fno-fast-math', '/fp:strict', '-mfma', '/arch:AVX2',
+GAOLS_OWN = ('-frounding-math', '-ffp-contract=off', '/fp:strict', '-mfma', '/arch:AVX2',
              '-mprefer-vector-width=128', '-fno-section-anchors', '-ffloat-store', '-mno-daz-ftz', '-msse3',
              '-mfpu=neon-vfpv4', '-mfloat-abi=hard')
 
@@ -47,11 +49,13 @@ with open(os.path.join(build, 'compile_commands.json')) as db:
 subprojects = os.path.join(os.path.normpath(source), 'subprojects') + os.sep
 checked = 0
 of_gaol = 0
+gcc_like = False
 for command in commands:
     path = os.path.normpath(os.path.join(command['directory'], command['file']))
     words = shlex.split(command['command'])
     if path.startswith(subprojects):
         of_gaol += '-frounding-math' in words or '/fp:strict' in words
+        gcc_like = gcc_like or '-frounding-math' in words
         continue
     checked += 1
     given = [f for f in GAOLS_OWN if f in words]
@@ -63,6 +67,10 @@ for command in commands:
         failed += 1
         print('%s is compiled without %s'
               % (command['file'], ' '.join(missing)))
+# GCC and Clang: gaol.pc and gaol_dep give -fno-fast-math (GAOL v5)
+if gcc_like and '-fno-fast-math' not in flags:
+    failed += 1
+    print('gaol.pc does not give -fno-fast-math')
 print('%d command(s) of the project checked: none of the flags of GAOL, %s of gaol.pc; '
       '%d source(s) of GAOL compiled with them'
       % (checked, ' '.join(flags) or 'no flag', of_gaol))

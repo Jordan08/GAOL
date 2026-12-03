@@ -5,8 +5,9 @@
 # Builds six of the tests of the parent directory, those of tests/fetch_content,
 # as a meson project bringing GAOL in as a subproject would (GAOL v5): GAOL is
 # then targets of this project, built with it, and gaol_dep gives the code of
-# this project none of the flags GAOL is compiled with, which the test flags
-# checks (GAOL v5; it gave it the flags of interval arithmetic).
+# this project none of the flags GAOL is compiled with but -fno-fast-math, with
+# GCC and Clang, which the test flags checks (GAOL v5; it gave it the flags of
+# interval arithmetic).
 # In the default build type of meson, debug, which this project is to be
 # configured in, GAOL is built in release all the same, which the test release
 # checks. GAOL is to be in subprojects/gaol, a link to its sources, as the
