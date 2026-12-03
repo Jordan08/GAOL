@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index c94a157..f20d666 100644
+index c94a157..b19729a 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -45,8 +45,24 @@ target_link_libraries(intervals PUBLIC filib)
@@ -17,8 +17,8 @@ index c94a157..f20d666 100644
 +endif()
 +
 +# GAOL v5: GAOL, found through its CMake package (CMAKE_PREFIX_PATH or gaol_DIR);
-+# gaol::gaol gives the flags a program using GAOL is compiled with
-+# (-frounding-math, -ffp-contract=off...), to the whole benchmark
++# gaol::gaol gives its headers, and no flag after GAOL 5.0.2: run.sh gives
++# the flags of interval arithmetic to the benchmark (doc/compare/tang2021.md)
 +option(INTERVALS_WITH_GAOL "Benchmark GAOL too" ON)
 +if (INTERVALS_WITH_GAOL)
 +	find_package(gaol CONFIG REQUIRED)
@@ -196,7 +196,7 @@ index 61ed14b..eb18d94 100644
          }                                                                \
          catch (int e)                                                    \
 diff --git a/src/interval.hpp b/src/interval.hpp
-index 6edd823..f8f0967 100644
+index 6edd823..d83b54d 100644
 --- a/src/interval.hpp
 +++ b/src/interval.hpp
 @@ -35,6 +35,10 @@ double upper(fic_interval v)

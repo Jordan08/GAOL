@@ -43,6 +43,13 @@ fi
 if git -C "$INTERVALS_DIR" apply --reverse --check "$TANG_DIR/gaol.patch" 2>/dev/null; then
   echo "== gaol.patch: already applied"
 else
+  if ! git -C "$INTERVALS_DIR" apply --check "$TANG_DIR/gaol.patch" 2>/dev/null; then
+    # An earlier version of the patch, applied by an earlier fetch.sh: the
+    # files of the benchmark are restored first (its builds and the inputs
+    # downloaded, untracked, stay)
+    echo "== gaol.patch: an earlier version was applied, the benchmark is restored first"
+    git -C "$INTERVALS_DIR" checkout -q -- .
+  fi
   echo "== gaol.patch"
   git -C "$INTERVALS_DIR" apply "$TANG_DIR/gaol.patch"
 fi

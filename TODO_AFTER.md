@@ -311,7 +311,17 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
      s'appliquent à elle, pas le 1 (`cos.c`, `cosh.c`, `sinh.c`, `sinpi.c` et
      `sincos.c`) ni le 6 (`asinpi.c`, `cbrt.c` et `rsqrt.c`, où l'amont a
      ajouté sa branche `__CYGWIN__`) : à refaire sur la tête du jour de
-     l'envoi, avec les états des autres projets.
+     l'envoi, avec les états des autres projets. Le 3 décembre, #457 (VI.2)
+     relit les correctifs dans `3rd/README.md` : le 5 ne couvre pas le
+     quatrième `switch (fegetround())`, celui de `qint_tod()`, que
+     `457b0640` ajoute sur `4531625f`, et couvre maintenant le x86 32 bits
+     avec SSE2 ; le 7 corrige aussi la conversion d'un entier de 64 bits par
+     `fild` du x86 32 bits avec SSE2 ; la passe de clang-cl sous wine a bien
+     été faite. Le 6 garde `__x86_64__` seul : à étendre comme le 5 en le
+     refaisant (*décidé le 3 décembre*, commentaire du 3 décembre de #125 ;
+     `TODO_DONE.md` 3.80). La copie de GAOL du 7
+     (`3rd/math-core/src/binary64/pow/pow.c`, lignes 1228 à 1234) garde un
+     commentaire qui ne nomme que GCC (une remarque de #457).
    - #126 GCC : deux commentaires sur les bogues 91861 et 118541 de Bugzilla,
      un troisième, facultatif, sur le 52258 ; le texte du rapport pour GCC 12.2
      sur aarch64 est dans #374.
@@ -354,6 +364,21 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
    liens vers GAOL* des textes visent la branche `dev` (`configure-clean`,
    qu'ils visaient, est supprimée le 17 novembre) ; après la version,
    l'étiquette `v5.0.0` est un autre choix.
+
+7. **La prochaine mesure des temps de `doc/compare`** (reportée par le
+   mainteneur le 25 octobre ; les chiffres publiés sont ceux du 12 novembre,
+   à `2b5e4f9`). Depuis #456 (VI.3, le 3 décembre), les scripts redonnent aux
+   programmes de GAOL v5 les options de l'arithmétique d'intervalles,
+   `-msse2 -msse3` et `-mfma`, que `gaol.pc` donnait avant #449 (VF.20 ; la
+   cible `gaol_bench` de `make perf` aussi, dans les trois builds), et GAOL
+   4.2.3 reçoit `-falign-functions=64`, mais pas `-fPIC` (*décidé le 3
+   décembre*, `TODO_DONE.md` 3.80). À la prochaine mesure : supprimer
+   `work/prefix/gaol-goualard`, que `setup.sh` garde sinon, construit sans
+   `-falign-functions=64` ; changer la ligne de GAOL 4.2.3 du tableau de
+   `doc/compare/performance.md`, qui décrit la mesure publiée (« but
+   `-falign-functions=64` and `-fPIC` ») ; relancer les colonnes des autres
+   bibliothèques de `doc/compare/special_cases.md`, que #456 garde (seules
+   celles de GAOL sont refaites : VJ.3).
 
 ## 3. Écarté, à rouvrir si une condition change
 
@@ -637,6 +662,17 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
    cela revient* : faire écrire au contrôle, sur un échec, le point non décidé
    (sa boîte, l'atan2 qu'il a vu et l'atan2 recalculé), ce qu'un diagnostic
    préparé ce jour-là faisait, sans être poussé.
+   Revenu le 3 décembre, une quatrième fois : CI de #456 (tête `eba18487`, qui
+   ne touche ni la bibliothèque ni ce test), run 47060019722, job 144092890289,
+   « macOS 15 arm64 », tranche x86_64 de la configuration universelle, image
+   20261130.0572.1, la tranche arm64 du même build ayant passé ; la relance a
+   été annulée par le push suivant (la fusion de `dev` dans la branche). Sur
+   la réponse du mainteneur (« Diagnostic, PR à part »), #465 (ouverte) fait
+   écrire au contrôle, pour les quatre premiers points non décidés, la boîte,
+   le point, l'atan2 vu, l'état du processeur lu juste après lui (le sens de
+   `<cfenv>`, les bits de vidage, MXCSR, et deux sondes : 1 + 2^-60 arrondi
+   vers le haut, 2^-1060 + 0 gardé) et l'atan2 recalculé. *À reprendre si
+   cela revient* : lire ce message dans le journal du job.
 9. **Un délai de test juste pour un exécuteur lent** (#215) :
    `automatic_configuration` (600 s) a dépassé son délai le 28 octobre dans le
    job « macOS 26 Xcode generator, universal (arm64 and x86_64) » de #215, sur

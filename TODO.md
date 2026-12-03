@@ -1,10 +1,19 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `8f991fb6` de `dev` (la fusion
-de #458 le 3 décembre à 16 h 36 UTC, hors des points : `is_entire()` par les
-bits des bornes avec tous les compilateurs, la CI de `dev` rouge avec Clang 14
-depuis #451), et avant au commit `dae160ae` (la fusion de
-#451 le 2 décembre à 21 h 47 UTC, après celle de #452 à 21 h 46, `03b8667`, hors
+Ce qui reste à faire sur GAOL v5 au commit `ae87a599` de `dev` (la fusion
+de #468 le 3 décembre à 19 h 34 UTC, VF.21 : des boucles de choix de doubles
+faits sur `strictly_less()` et `set_strictly_contains()`), et avant au commit
+`f2058399` (la fusion de #457 le 3 décembre à 18 h 08 UTC, VI.2, après celles
+de #456 à 18 h 07,
+`032fd390`, VI.3 avec VF.20 et VJ.3, et de #455 à 18 h 04, `19daa45a`, VI.1 :
+la tâche VI est faite), et avant au commit `e25e55b0` (la fusion
+de #454 le 3 décembre à 16 h 43 UTC, après celle de #453 à 16 h 42,
+`697b63a3`, hors des points : les deux dernières remarques faites pendant VK),
+et avant au commit `8f991fb6` (la fusion de #458 à 16 h 36 UTC, hors des
+points : `is_entire()` par les bits des bornes avec tous les compilateurs, la
+CI de `dev` rouge avec Clang 14 depuis #451), et avant au commit `dae160ae` (la
+fusion de #451 le 2 décembre à 21 h 47 UTC, après celle de #452 à 21 h 46,
+`03b8667`, hors
 des points : deux remarques faites pendant VK), et avant au commit `d5670fdd`
 (la fusion de #449 à 21 h 42 UTC, VK.2 à VK.10 : la tâche VK est faite), après
 les registres `7264c02`, et avant au commit `6e886a0b` (la fusion de #448 à 21 h
@@ -150,20 +159,34 @@ des points, de #307 et de #306, hors des points, de #305, hors des points, de
 #302, la tâche PP, de #304 et de #303, les registres de la tâche PT, de #301, la
 tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #295, de #294, le manuel dans le style de la thèse, et de #292, de #293, #291,
-#290 et #289), il reste les tâches VF, VH à VJ et VM (« Les tâches
+#290 et #289), il reste les tâches VF, VH, VJ et VM (« Les tâches
 restantes », plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX,
-PY, PZ, VA à VE et VK sont faites, PK et PM sont closes sans code, VG est
+PY, PZ, VA à VE, VI et VK sont faites, PK et PM sont closes sans code, VG est
 close, VL est retirée : voir `TODO_DONE.md`). Au 2 décembre, #448 et #449
 (la tâche VK) et #451 et #452 (deux remarques faites pendant VK, hors des
 points) sont fusionnées ; #450 (hors des points : CORE-MATH importé) est
 fusionnée le 1er. Au 3 décembre, #458 (`is_entire()` avec tous les
 compilateurs : la CI de `dev` était rouge depuis la fusion de #451, avec Clang
-14, par #449 et #451 ensemble) est fusionnée à 16 h 36 UTC, et neuf pull
-requests sont ouvertes : #453 et #454 (les deux autres remarques faites pendant
-VK : `TODO_DONE.md` 3.75), #455 à #457 (la tâche VI : VI.1, VI.3 et VI.2)
-et #459 à #462 (la tâche VH). VJ et VM sont revues le 2 décembre, au code
-de `c329cf86`, après la tâche VK ; le 3, le mainteneur clôt VJ.2, VJ.5 et VJ.7
-sans code et décide de seulement documenter VM (`TODO_DONE.md` 3.78). Chaque
+14, par #449 et #451 ensemble) est fusionnée à 16 h 36 UTC, puis #453 et #454
+(les deux autres remarques faites pendant VK : `TODO_DONE.md` 3.75) à 16 h 42
+et 16 h 43, et six pull requests sont ouvertes : #455 à #457 (la tâche VI :
+VI.1, VI.3 et VI.2) et #459 à #461 (la tâche VH) ; #464 (VM.1) est ouverte
+ensuite. #455 à #457 sont fusionnées à 18 h 04, 18 h 07 et 18 h 08 UTC : la
+tâche VI est faite, avec VF.20 et VJ.3 (#456 ; `TODO_DONE.md` 3.80). VF.21
+est fait par #468, fusionnée à 19 h 34 UTC (`TODO_DONE.md` 3.81). Sont
+ouvertes au soir du 3 décembre : #459 à #461, #463 et #467 (la tâche VH), #464
+(VM.1), #465 (hors des points, sur la réponse du mainteneur : le contrôle
+d'`atan2_rel` de `tests/reverse.cpp` écrit ses points non décidés,
+`TODO_AFTER.md` 4.8) et #466 (hors des points : la borne du multiple de
+log(2) des boules de `compoundm1`, mesurée, une question de #455) ; #469
+(VM.2), ouverte ensuite, est fermée sans fusion le soir. VJ et VM sont revues
+le 2 décembre, au code de `c329cf86`, après la tâche VK ; le 3, le mainteneur
+clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement documenter VM
+(`TODO_DONE.md` 3.78), puis, après la relecture de #464, de refuser aussi les
+deux options de Clang en cause (VM.2 : 3.79), par un en-tête à part (3.82) ;
+le soir, il change de décision : `gaol::gaol`, les deux `gaol.pc` et
+`gaol_dep` redonnent `-fno-fast-math`, #464 est refaite pour cela et VM.2 est
+abandonné (3.83). Chaque
 session fait les registres de ses pull requests (*décidé le 26 novembre*,
 `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
@@ -411,17 +434,23 @@ corrections de la relecture complète par #399, puis l'étiquette `v5.0.0` :
 `TODO_DONE.md` 3.56, 3.57, 3.60 et 3.61). Le texte de son point 34 est dans
 `TODO_DONE.md` (section 5, point Y). La version 5.0.1 (l'issue #400, #401 et
 #402 : `TODO_DONE.md` 3.62) laisse la tâche VJ. Restent, pour `dev`, les tâches
-VF, VH et VI de la relecture (VA est faite par #412 et #413 : `TODO_DONE.md`
+VF et VH de la relecture (VA est faite par #412 et #413 : `TODO_DONE.md`
 3.65 ; VB par #408 à #411 : 3.67 ; VC par #416 à #421 : 3.68 ; VD par #423 à
 #430 : 3.70 ; VE par #431 à #433 : 3.71 ; VF.10 à VF.12 par #440, #443 et #441 :
-3.72 ; VF.13 et VF.14 par #444 et #446 : 3.73 ; VG est close : 3.66), la tâche
+3.72 ; VF.13 et VF.14 par #444 et #446 : 3.73 ; VI, avec VF.20 et VJ.3, par
+#455 à #457 : 3.80 ; VG est close : 3.66), la tâche
 VJ et la tâche VM, ajoutée le 1er décembre à la demande du mainteneur (VK,
 ajoutée le 26 novembre, est faite par #448 et #449 : 3.75 ; VL, ajoutée avec
 elle, est retirée le 2 décembre : 3.76), que le mainteneur donne une à une : ne
 commence rien sans lui. La synthèse de VA, de VB et de VC est faite par #422
 (*décidé le 28 novembre*, `TODO_DONE.md` 3.69), celle de VD par #437 (*décidé le
 29 novembre*, 3.70) et celle de VE, seule, par #442 (*décidé le 29 novembre*,
-3.71) ; celle de VF.10 à VF.14 se fera avec toute la tâche VF (*décidé le 29
+3.71) ; celle de VI est à faire, seule ou avec celle de VF (*à décider*) :
+rien dans `doc/differences.md` ni dans le `ChangeLog` pour #455 et #457 ;
+pour #456, le banc de `make perf`, qui reçoit de nouveau les options de
+l'arithmétique d'intervalles (`doc/differences.md`, vers la ligne 2870, et le
+`ChangeLog`) ; et le PDF du manuel (les chapitres 2, 11, 12 et 14). Celle de
+VF.10 à VF.14 se fera avec toute la tâche VF (*décidé le 29
 novembre*, 3.72) : les lignes du `ChangeLog` de #440 et de #443 à #446, rien
 dans `doc/differences.md`, et le PDF du manuel (les chapitres 2 et 14, changés
 par #440, #441 et #443), et celle de VK avec elle (*décidé le 1er décembre* :
@@ -429,8 +458,9 @@ les puces des descriptions de #448 et de #449), où la version qui portera VK se
 décide aussi : #448 retire de la bibliothèque `gaol_core::gaol_pown()` et
 `gaol_uipow()`, comme #447, et un programme de 5.0.x qui calcule une puissance
 entière est à recompiler ; le soname se décide là (*décidé le 2 décembre*,
-3.75). Celle de #450, hors des points, est à faire de même (3.74) : les
-puces de sa description pour le `ChangeLog` et, si
+3.75) : la version 5.1.0, le soname `libgaol.so.5` gardé malgré cette rupture
+(*décidé le 3 décembre*, 3.75). Celle de #450, hors des points, est à faire de
+même (3.74) : les puces de sa description pour le `ChangeLog` et, si
 `doc/differences.md` décrit ce `pow`, pour ce fichier. La version qui portera
 VA.2, un changement du texte écrit (5.0.x ou 5.1.0), se décide à la version
 (*décidé le 26 novembre*, 3.65), et l'intitulé « After GAOL 5.0.2 » de l'entrée
@@ -438,10 +468,9 @@ du `ChangeLog` est à remplacer à ce moment-là.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
-| VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.21 | S |
+| VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.19, VF.22 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 à VH.23 | M |
-| VI | Ce que la relecture n'a pas lu | VI.1 à VI.3 | M |
-| VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.3, VJ.4, VJ.6, VJ.8, VJ.9 | à décider |
+| VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.4, VJ.6, VJ.8, VJ.9 | à décider |
 | VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1 | S |
 
 Les tâches VA à VI viennent de la relecture complète des 19 et 20 novembre,
@@ -565,26 +594,16 @@ numéros des autres ne changent pas.
     décide par un contrôle compilé avec les options de la bibliothèque (cible
     x86, et `__FMA__` ou `__AVX2__`). Mais c'est une option fausse parmi
     celles de la bibliothèque. Ne la donner que pour une cible x86, ou laisser.
-20. **Les mesures de `doc/compare` prennent les options de GAOL dans `gaol.pc`**
-    (à décider ; question ouverte de #449) : `doc/compare/code/env.sh` (ligne
-    98) donne au programme de GAOL v5 `pkg-config --cflags gaol`, qui n'a plus
-    que `-I` depuis #449. Une nouvelle mesure le compilerait sans les options
-    de l'arithmétique d'intervalles, comme un projet, et la ligne « C++ flags »
-    de `doc/compare/performance.md` (264 et 397) le dirait ; les chiffres
-    d'aujourd'hui sont mesurés avec elles, comme le dit sa ligne 23. GAOL 4.2.3
-    garde les siennes (`setup.sh`). Mesurer ainsi, ou donner les options dans
-    les scripts pour comparer à l'identique.
-21. **`strictly_less()` et `set_strictly_contains()` comparent encore des
-    bornes à ±∞ par `==`** (à décider ; question ouverte de #458) :
-    `gaol/core/gaol_interval_core.h` (vers les lignes 960 et 1247), du code en
-    ligne que les programmes compilent sans `-frounding-math` depuis #449,
-    comme `is_entire()` avant #458, dont Clang 14 faisait des comparaisons
-    signalantes. Une sonde du 3 décembre, non gardée (un choix de doubles fait
-    sur chacune des 59 relations de `rounding_direction`), n'a vu « invalid »
-    levé que par `is_entire()`, avec Clang 14, 17 et 21 et GCC 15. Leur donner
-    aussi les bits des bornes, par précaution, ou ajouter à
-    `rounding_direction` leurs boucles de choix de doubles (qui n'échoueraient
-    aujourd'hui avec aucun compilateur), ou laisser.
+22. **Une sixième famille d'opérandes, à bornes infinies, pour les boucles de
+    `rounding_direction`** (*décidé le 3 décembre*, la question ouverte de
+    #468 ; VF.21 est fait par #468 : `TODO_DONE.md` 3.81) : aucun y des cinq
+    familles de `loop_operands()` n'a de borne infinie, et x n'est l'univers
+    que dans la famille 0 ; les cas où `strictly_less()` et
+    `set_strictly_contains()` décident par `==` (`[-∞, 1] <' [-∞, 2]`,
+    `interior(Entire, Entire)`) ne sont donc jamais pris en boucle. Une
+    sixième famille ([-∞, d], [d, +∞] et l'univers, pour x et pour y), sans
+    toucher aux cinq autres, dans une pull request à part : les 74 boucles y
+    passent, et un échec nouveau avec un compilateur de la CI serait voulu.
 
 ## VH. Les 29 constats vus et non rapportés [M]
 
@@ -700,17 +719,6 @@ Le manuel et `doc/differences.md` (une pull request `manual*`) :
     `doc/differences.md`, ligne 2641) omet x + y, plus rapide que GAOL 4 sans
     les instructions FMA aussi (0,76 fois dans le tableau qui précède).
 
-## VI. Ce que la relecture n'a pas lu [M]
-
-Ce que chaque relecteur a lu est dans l'annexe 2 ; ce qu'aucun n'a lu :
-
-1. La preuve d'erreur de la phase rapide de `compoundm1`
-   (`gaol/math/gaol_compoundm1.h`, `fast_log_small/large`, `fast_rho`) n'est
-   pas refaite.
-2. Les correctifs 1 à 8 proposés en amont à CORE-MATH (`3rd/README.md`,
-   environ les lignes 560 à 1690) ne sont pas relus.
-3. `doc/compare/` n'est que survolé.
-
 ## VJ. Les restes de l'issue #400 [à décider]
 
 `gaol::pow` est l'enveloppe de `pown` et de `pow`, `pow_rel` et
@@ -725,19 +733,12 @@ d'actualité ? ») : tous restaient ouverts. Le 3 décembre, le mainteneur clôt
 sans code VJ.2 (les noms `pow_standard_rel` et `pow_standard_exponent_rel`
 sont gardés), VJ.5 (le commentaire du cas 323 de `codac_cases.py` suffit) et
 VJ.7 (la marge de 2^-51 du test est gardée) : *décidé le 3 décembre*,
-`TODO_DONE.md` 3.78. Les autres points attendent un autre mot de lui (la
-session proposait une branche pour VJ.3, VJ.8 et VJ.9, et VJ.4 et VJ.6 avec la
+`TODO_DONE.md` 3.78. VJ.3 (les colonnes de GAOL de
+`doc/compare/special_cases.md`) est fait par #456 (VI.3, sur sa réponse du 3
+décembre : 3.80). Les autres points attendent un autre mot de lui (la
+session proposait une branche pour VJ.8 et VJ.9, et VJ.4 et VJ.6 avec la
 synthèse de VK et de VF).
 
-3. **`doc/compare/special_cases.md`** n'est pas régénéré : il est écrit par
-   `doc/compare/code/run_cases.sh` avec les autres bibliothèques. Sa colonne
-   « GAOL, `gaol` » est périmée pour `pow([-2, 3], [1, 2])` ([0, 9] devient
-   [-2, 9]), `pow([0], [0, 1])` et `pow([0], [-1, 1])` ([0] devient [0, 1]) et
-   `pow([0], [-1, 0])` (∅ devient [1]), et ses phrases de décompte (« 280 cas,
-   2, 6 »). Au 2 décembre, le fichier n'a pas changé depuis le 15 novembre, et
-   `dev` donne bien ces quatre résultats (vu en exécutant). #456 (VI.3,
-   ouverte) en fait une question ouverte : `doc/compare/README.md` répète ces
-   décomptes.
 4. **La couverture** (`TODO_DONE.md` 7.62) est à refaire pour le code nouveau
    de #401. Le manuel est fait : les chapitres `03_using`, `07_arithmetic`,
    `11_accuracy`, `14_tests_ci` et `15_migration`, corrigés par #401, sont dans
@@ -767,8 +768,12 @@ Ajoutée le 1er décembre à la demande du mainteneur, qui répond ainsi à une
 question ouverte de #449 (VK) : `gaol::gaol`, les deux `gaol.pc` et `gaol_dep`
 doivent-ils garder `-fno-fast-math` ? #449 le leur retire, avec les autres
 options, et le documente ; elle est fusionnée le 2 décembre. *Décidé le 3
-décembre* (`TODO_DONE.md` 3.78) : documenter seulement ; les trois cibles ne
-redonnent pas `-fno-fast-math`.
+décembre* (`TODO_DONE.md` 3.78) : documenter seulement ; puis, le soir,
+*décidé le 3 décembre* (3.83), au contraire : `gaol::gaol`, les deux
+`gaol.pc` et `gaol_dep` redonnent `-fno-fast-math`, avec GCC et Clang, après
+les options du projet, pour que le code qui utilise GAOL n'ait ni erreur ni
+résultat faux ; #464 est refaite pour cela, et VM.2, le refus des deux options
+de Clang par un en-tête à part (#469), est abandonné.
 
 1. **Ce que `-fno-fast-math` annulait sans le dire** : `gaol/gaol_config.h`
    refuse par un `#error` `-ffast-math` et `-ffinite-math-only`, mais rien ne
@@ -815,9 +820,9 @@ redonnent pas `-fno-fast-math`.
    documenter seulement, comme #449, de rendre `-fno-fast-math` à `gaol::gaol`,
    aux deux `gaol.pc` et à `gaol_dep` (que la session conseillait), une cible
    CMake facultative qui la donne, ou une issue ; le mainteneur a choisi le
-   premier. Reste à écrire, en une pull request, dans `doc/using.md`,
-   `doc/three-builds.md`, les chapitres 2 et 3 du manuel et le commentaire de
-   `gaol/gaol_config.h` :
+   premier (3.78), puis le deuxième (3.83). La première forme de #464 devait
+   écrire, dans `doc/using.md`, `doc/three-builds.md`, les chapitres 2 et 3 du
+   manuel et le commentaire de `gaol/gaol_config.h` (gardé par la seconde) :
    - `-fno-honor-nans` et `-fno-honor-infinities` de Clang parmi les options à
      ne jamais donner au code qui inclut GAOL, ou à faire suivre de
      `-fno-fast-math`, avec ce qu'elles font : l'ensemble vide qui n'est plus
@@ -831,9 +836,28 @@ redonnent pas `-fno-fast-math`.
      2 634 résultats mesurés, alors que les textes les mettent au même rang
      que ces deux-là ; le conseil de donner `-fno-fast-math` après elles reste.
 
-   Pas de test : rien ne change dans le code. Les programmes de mesure sont
-   gardés hors du dépôt, dans `.git/claude-vj-vm-2026-12-02/` de l'arbre
-   `GAOL_V8` (`probe.cpp`, `one.sh` et un `README.txt` pour les refaire).
+   Les programmes de mesure sont gardés hors du dépôt, dans
+   `.git/claude-vj-vm-2026-12-02/` de l'arbre `GAOL_V8` (`probe.cpp`, `one.sh`
+   et un `README.txt` pour les refaire). La relecture indépendante de #464 a
+   trouvé pire que ce qui précède : avec Clang 21 et `-fno-honor-infinities`,
+   `interval(x)`, le constructeur d'un double, rend le vide pour tout x (son
+   test d'un x infini est replié), et donc `1.0 / I` pour tout I ; avec Clang
+   20, les programmes plantent (un « double free », une faute de segmentation).
+
+   Fait par #464, refaite le 3 décembre au soir (3.83) : `-fno-fast-math` dans
+   `GAOL_USER_FLAGS` (CMake : `gaol::gaol` et son `gaol.pc`),
+   `GAOL_PC_CFLAGS` (configure) et `pc_cflags` (meson : `gaol_dep` et
+   `gaol.pc`), là où le compilateur le prend ; `tests/project_options.cpp`,
+   compilé dans les trois builds avec `-ffast-math`, `-ffinite-math-only`,
+   `-fno-honor-nans` ou `-fno-honor-infinities` avant les drapeaux de GAOL (il
+   ne compile pas ou calcule faux sans `-fno-fast-math` : vu dans les trois) ;
+   les contrôles de `tests/find_package`, `tests/fetch_content`,
+   `tests/meson_subproject` et `.github/scripts/tests.sh`, qui exigeaient
+   qu'aucun drapeau ne soit donné ; les textes. CMake met `-fno-fast-math`
+   après les options de la cible et `CMAKE_CXX_FLAGS` ; meson après
+   `add_project_arguments()`, l'option `cpp_args` et `CXXFLAGS`, mais avant
+   les `cpp_args` d'une cible (vérifié : une option donnée là n'est pas
+   annulée, les textes le disent).
 
 ## Annexe 1. Le constat de la relecture qui reste, en entier
 

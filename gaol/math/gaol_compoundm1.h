@@ -18,12 +18,18 @@
  *    operation adds the error it makes to the bound: the double the bound
  *    rounds to cannot be wrong, and the width of the ball shows how tight it
  *    is (compoundm1_balls()). It proves the values that are doubles too.
- * Only integers are used, but for the two approximations that cannot make a
- * bound wrong, the log1p() of CORE-MATH and the multiple of log(2) that is
- * nearest (a double, below 2^-9 of an error): the rounding direction in
- * effect, the exceptions and the flush-to-zero mode of the program play no
- * part, and the code is the same on every platform. gaol_u128_mul64() is the
- * one function of gaol_u128.h it needs, which is native or emulated.
+ * Only integers are used, but for two approximations, the log1p() of CORE-MATH
+ * and, in the balls, the multiple of log(2) that is nearest (a double, below
+ * 2^-9 of an error; the fast phase finds its own with integers): the rounding
+ * direction in effect, the exceptions and the flush-to-zero mode of the
+ * program play no part, and the code is the same on every platform. Neither
+ * approximation can make a bound of the balls wrong. The fast phase relies on
+ * the log1p() being within one unit in the last place of the logarithm
+ * (CORE-MATH rounds it correctly) for |log1p(x)| <= 1/2 (way A of the
+ * analysis before fast_terms); above 1/2 (way B) it relies on nothing, giving
+ * up where the correction d of step 2 below is 2^-43 or more.
+ * gaol_u128_mul64() is the one function of gaol_u128.h that this file needs,
+ * which is native or emulated.
  *
  * The algorithm of the balls, for finite x > -1 and y, both nonzero:
  *   1. y0 = log1p(x) from CORE-MATH, a double next to the logarithm L.
@@ -1220,7 +1226,7 @@ namespace gaol_cm1
     0.35 to 1, 10 % from 1 to 2, 17 % from 2 to 4 and 29 % from 4 to 8
     (measured on random pairs, 2 to 10 points less in other distributions).
     It returns false for the ones
-    out of its domain too, |log(1 + x)| > 8 (x < -0.99966 or x > 2979.9),
+    out of its domain too, |log1p(x)| >= 8 (x < -0.99966 or x > 2979.9),
     |y log(1 + x)| >= 8 and the values below 2^-1022. It takes 80 to 120
     nanoseconds, against 600 to 900 for the balls (i7-1185G7, GCC 15).
 
@@ -1230,48 +1236,53 @@ namespace gaol_cm1
     Horner's scheme with the 17 constants c_j = floor(2^63 / (j+1)!), the
     products rounded down: with e_j the error of the step j, |e_j| <= 2 + |r|
     |e_(j+1)| for the two roundings, e_16 is below 1 + 2^63 / 18! (the tail of
-    the series from j = 17 on) = 1443, which |r|^16 weighs in e_0: |e_0| <= 4
-    + 2^-16 1443 < 4.03. Then R moves G by G'(r) 2^-64 <= 0.35 u (G' <= 0.7).
-    5 u holds them. exp(r) - 1 = r G(r) is computed as the product, rounded
-    down, of R by G: V = 1 + r G(r) is off by 5 |r| + 1 + 0.7 <= 3.5 u for
-    |r| <= log(2) / 2 = 0.3466.
+    the series from j = 17 on) < 1443, which |r|^16 weighs in e_0: |e_0| <= 4
+    + 2^-16 1443 < 4.03. Then R moves G by G'(r) 2^-64 <= 0.36 u (G' < 0.71,
+    0.7026 at r = 1/2). 5 u holds them. exp(r) - 1 = r G(r) is computed as
+    the product, rounded down, of R by G: V = 1 + r G(r) is off by 5 |r| + 1
+    + 0.71 <= 3.5 u for |r| <= log(2) / 2 = 0.3466.
 
     L = log(1 + x) is computed from y0 = log1p(x), a double within one unit in
     the last place of L (|d| <= 2^-51 |y0| for d below), as L = y0 + log(1 + d)
     = y0 + d - d^2/2 ... for d = (1 + x) exp(-y0) - 1, whose terms of d^2 on
-    weigh 2^-102 |y0|^2 at most. Two ways to d, for |y0| <= 1/2 (L is within
-    base = 14 u of the value relatively) and 1/2 < |y0| <= 8 (base = 20 u):
-      A. exp(-y0) - 1 = -y0 G(-y0) gives d = x - y0 (G(-y0) (1 + x) - 1), so
-         that L = x - y0 P / 2^63 for P = floor(G W / 2^63) - 2^63, G =
-         g64(R of -y0), W = floor((1 + x) 2^63) (0.6065 to 1.65 2^63). P is
-         off by 5 u 1.65 (G times W, at most when G is 0.79) or 1 u 1.3 (W
-         times G) and 1 u for the product cut: 10.1 u at most, so L, which the
-         integers compute exactly from x, y0 and P, is within 10.1 u |y0| +
-         2^-104 |y0|^2 of the value: 11 u relatively to |L|, 13 with the 64
-         high bits of L used below (1 u) and the product t = y L cut (1 u),
-         14 with a margin.
+    weigh 2^-102 |y0|^2 at most. Two ways to d, for |y0| <= 1/2 (t = y L is
+    then within base = 14 u of the value relatively) and 1/2 < |y0| < 8 (base
+    = 20 u):
+      A. exp(-y0) - 1 = -y0 G(-y0) gives y0 + d = x - y0 (G(-y0) (1 + x)
+         - 1), so that L = x - y0 P / 2^63 for P = floor(G W / 2^63) - 2^63,
+         G = g64(R of -y0), W = floor((1 + x) 2^63) (0.6065 to 1.65 2^63). P
+         is off by 5 u (1 + x) (the error of G times W), 1 u G(-y0) (that of
+         W times G) and 1 u for the product cut, a sum that grows with y0, to
+         5 1.65 + 0.79 + 1 = 10.04 u at y0 = 1/2 (1 + x = e^(1/2), G(-1/2) =
+         0.79): 10.1 u at most, so L, which the integers compute exactly from
+         x, y0 and P, is within 10.1 u |y0| + 2^-102 |y0|^2 of the value: 11
+         u relatively to |L|, 13 with the 64 high bits of L used below (1 u)
+         and the product t = y L cut (1 u), 14 with a margin.
       B. |y0| = kk log(2) + s with |s| <= log(2) / 2 (log(2) to 2^-120, an
          error below 2^-116), exp(-y0) = 2^(-+kk) V for V = exp(r), r = -+s,
          off by 3.5 u: d = (1 + x) 2^(-+kk) V - 1, with 1 + x cut to the 64 bits
          of wm 2^we (1 u relatively, exact if it has 64 bits or less) and the
          product cut to 2^-63 (1 u): d is off by 1 + 1.414 3.5 + 1 + 1 (the
-         log(2) and the terms of d^2) <= 8 u at most, |L| >= 1/2: 16 u
-         relatively, 18 with the cut and the product (2 u) and 20 with a
-         margin.
+         log(2) and the terms of d^2, below 2^-86 as |d| >= 2^-43 is refused,
+         whatever y0) <= 8 u at most, |L| >= 1/2: 16 u relatively, 18 with
+         the cut and the product (2 u) and 20 with a margin.
     Then, with t = y L of |t| < 2^(te+64) <= 8, and phi(t) = t / (1 - exp(-t))
     <= 1 + max(t, 0), which multiplies the relative error of t in that of f
     (the derivative of exp(t) - 1 is exp(t)):
       - |t| < log(2) / 2: f = t G(t) with G(t) within 5 u, 5 / 0.845 = 6 u,
-        and the product cut: 1.35 base + 7 u, with 1 more for a margin;
+        and the product cut: 1.35 base + 7 u (phi(t) <= 1 + log(2) / 2 <
+        1.35), with 1 more for a margin;
       - else k = round(t / log(2)), r = t - k log(2) and exp(t) - 1 = 2^k V -
         1 for V = exp(r) off by 3.5 u. For k >= 1, 2^k V - 1 >= 2^k 0.707 - 1
         (0.414, 1.83, ...) so the error is 2^k 3.5 / (2^k 0.707 - 1) <= 17 u
-        (k = 1), then 7.6, 6...; for k <= -1 it is (3.5 u 2^k + 1 u) / (1 -
+        (k = 1), then 7.7, 6...; for k <= -1 it is (3.5 u 2^k + 1 u) / (1 -
         1.414 2^k) <= 9.6 u (the shift of V cut). base (1 + |t|) + 20 holds
-        them, and 2 u for the cut of the result.
-    The enclosure is m +- (rho m / 2^63 + 2) units of the last place for the
-    64-bit significand m of the result: the doubles around f are those next to
-    it if none is in the enclosure (m has 11 more bits than a double).
+        them with the 2 u of the cut of the result, fast_rho() taking 2^(te +
+        64) for |t| from 1 on and 1 below it.
+    The enclosure is m +- (floor(rho m / 2^63) + 2) units of the last place
+    for the 64-bit significand m of the result (the 2 covers the floor and rho
+    being relative to f rather than to m): the doubles around f are those next
+    to it if none is in the enclosure (m has 11 more bits than a double).
   */
   static const int fast_terms = 16;
 
@@ -1413,7 +1424,7 @@ namespace gaol_cm1
                              U128& LM, bool& Lneg, int& g)
   {
     const u64 one63 = static_cast<u64>(1) << 63;
-    // |y0| 2^120 = y0m 2^(y0e + 120), below 2^123 for |y0| <= 8
+    // |y0| 2^120 = y0m 2^(y0e + 120), below 2^123 for |y0| < 8
     if (y0e + 64 < 0 || y0e + 64 > 3) { return false; }
     int kk;
     bool sneg;

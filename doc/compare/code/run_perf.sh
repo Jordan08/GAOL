@@ -148,13 +148,13 @@ gaol_commit="$(git -C "$ROOT_DIR" describe --always 2>/dev/null || echo "?")"
 git -C "$ROOT_DIR" diff --quiet HEAD -- . ':!doc' 2>/dev/null || gaol_commit="$gaol_commit-dirty"
 processor="$(processor_name)"
 compiler="$($BUILD_CXX --version 2>/dev/null | head -1)"
-line="GAOL V5.0.0:     measured again on $(date '+%Y-%m-%d') by make perf${BUILD:+ ($BUILD build)}, the branch of this checkout ($gaol_commit), $compiler, on $processor${CPU:+ (taskset -c $CPU)}, CORE-MATH of 3rd/math-core compiled into the library"
+line="GAOL v5:         measured again on $(date '+%Y-%m-%d') by make perf${BUILD:+ ($BUILD build)}, the branch of this checkout ($gaol_commit), $compiler, on $processor${CPU:+ (taskset -c $CPU)}, CORE-MATH of 3rd/math-core compiled into the library"
 machine_with_line() {
 python3 - "$1" "$2" "$line" <<'EOF'
 import sys
 src, out, line = sys.argv[1:4]
 lines = [l.rstrip('\n') for l in open(src)]
-lines = [line if l.startswith('GAOL V5.0.0:') else l for l in lines]
+lines = [line if l.startswith('GAOL v5:') else l for l in lines]
 open(out, 'w').write('\n'.join(lines) + '\n')
 EOF
 }

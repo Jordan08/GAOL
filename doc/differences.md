@@ -2871,10 +2871,11 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     visibility and `-Wall -Wconversion` go to the library, CORE-MATH included,
     and not to the tests, the examples and the benchmark of `make perf`, with
     configure and meson as with CMake: those are compiled as the code using GAOL
-    is. configure and meson gave them to everything they compiled, so that
-    `make perf` measured another binary than CMake and `doc/compare/code/env.sh`
-    did. The audit of the three builds also configures five more sets of
-    options.
+    is (the benchmark with the flags of interval arithmetic of the build too,
+    see `make perf` below). configure and meson gave the flags of the library
+    alone to everything they compiled, so that `make perf` measured another
+    binary than CMake and `doc/compare/code/env.sh` did. The audit of the three
+    builds also configures five more sets of options.
   - **The Debug build** of each (`CMAKE_BUILD_TYPE=Debug`,
     `configure --enable-debug`, `meson setup --buildtype=debug`) compiles
     GAOL with `-g`, without optimization nor `NDEBUG`, so that `assert()`
@@ -2939,7 +2940,10 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     [performance.md](compare/performance.md) and writes its times into the
     tables, the other libraries keeping theirs; it ran the benchmark of GAOL
     4 (`check/performances.cpp`) with autotools, and meson had an option
-    `check-perf`.
+    `check-perf`. Its program is compiled with the flags of interval
+    arithmetic and the fused multiply-add instructions of the build, as
+    `doc/compare/code/env.sh` compiles the programs of the comparison and as
+    the published times were measured.
   - **`make parser`** regenerates the lexer and the parser with the flex and
     the bison of the system, as `gaol/parser/regenerate_parser.sh` does. The rules of
     `gaol/Makefile.am` that ran flex and bison where make found the sources

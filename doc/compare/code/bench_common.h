@@ -80,7 +80,7 @@ void bench(const char *library, const char *name, int repeats, Loop loop, const 
            Mid mid, Wid wid)
 {
   // The rounding direction the library computes in, set back after the sums
-  // below: GAOL V5.0.0 sets it upward in each operation, but GAOL 4.2.3,
+  // below: GAOL v5 sets it upward in each operation, but GAOL 4.2.3,
   // without the preservation of the rounding direction, computes in the one
   // it finds, and expects the program to leave it upward, as gaol::init() sets
   // it. Left to nearest, the operations timed next gave bounds that did not
@@ -94,7 +94,7 @@ void bench(const char *library, const char *name, int repeats, Loop loop, const 
     best = std::min(best, elapsed.count());
   }
   // The sums are computed afterwards, to nearest, as in the other programs:
-  // GAOL V5.0.0's midpoint() and width() leave the rounding upward, and GAOL
+  // GAOL v5's midpoint() and width() leave the rounding upward, and GAOL
   // 4.2.3's midpoint() leaves it to nearest
   std::vector<double> mids, wids;
   mids.reserve(r.size());
