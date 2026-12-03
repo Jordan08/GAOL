@@ -1435,10 +1435,11 @@ git ls-remote --heads origin
   une à une. VJ et VM
   sont revues le 2 décembre, après VK (`TODO_DONE.md` 7.90) ; le 3, le
   mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement
-  documenter VM (3.78) : VM.1 est #464, une pull request de texte, et VM.2,
-  le refus des deux options de Clang en cause, décidé ensuite (3.79), est
-  #469, qui part de #464, par un en-tête à part (3.82) ; les autres points de
-  VJ attendent son mot. Les
+  documenter VM (3.78), puis, le soir, de rendre `-fno-fast-math` à
+  `gaol::gaol`, aux deux `gaol.pc` et à `gaol_dep` (3.83) : #464 est refaite
+  pour cela, et VM.2, le refus des deux options de Clang par un en-tête à part
+  (#469, 3.79 et 3.82), est abandonné, #469 fermée ; les autres points de VJ
+  attendent son mot. Les
   constats
   de la relecture du
   13 novembre sont faits (PU à PZ), PH est
