@@ -569,6 +569,18 @@ jobs:
     timeout-minutes: 270
     steps:
       - uses: actions/checkout@v7
+      # The older MinGW-w64 (w5 and this job) GAOL builds with: GAOL v5 takes
+      # no elementary function from the math library of the system and no
+      # longer calls fesetround() for its elementary functions. Those whose
+      # fma() or round() is wrong get the instruction, with -mfma, which
+      # GAOL_FMA gives them, and gaol_fma() without it (see
+      # gaol/gaol_config.h): MinGW-w64 GCC 11 to 13 on x86-64, and GCC 11 to
+      # 13 on 32-bit x86, which the configurations ending in "no FMA" check
+      # (GCC 13 on x86-64, GCC 11 and 13 on 32-bit x86). GCC 12 and 13 on
+      # 32-bit x86 computed the fma() of mingw-w64 11 on the x87 unit, in
+      # extended precision, when GAOL_FMA is off, which was not correctly
+      # rounded (125 of 400,000 results one double off): gaol_fma() takes its
+      # place (GAOL v5)
       - id: c1
         name: 'MinGW-w64 13.2.0 x64 Release'
         if: ${{ !cancelled() }}
@@ -642,17 +654,9 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v7
-      # The older MinGW-w64 GAOL builds with: GAOL v5 takes no elementary
-      # function from the math library of the system and no longer calls
-      # fesetround() for its elementary functions. Those whose fma() or
-      # round() is wrong get the instruction, with -mfma, which GAOL_FMA gives
-      # them, and gaol_fma() without it (see gaol/gaol_config.h): MinGW-w64
-      # GCC 11 to 13 on x86-64, and GCC 11 to 13 on 32-bit x86, which the
-      # configurations ending in "no FMA" check (GCC 13 on x86-64, GCC 11 and
-      # 13 on 32-bit x86). GCC 12 and 13 on 32-bit x86
-      # computed the fma() of mingw-w64 11 on the x87 unit, in extended
-      # precision, when GAOL_FMA is off, which was not correctly rounded (125
-      # of 400,000 results one double off): gaol_fma() takes its place (GAOL v5)
+      # GCC 14.2 of MinGW-w64 for x86-64 and 32-bit x86 in Release, and GCC
+      # 15.2 for x86-64 in Debug; w8 has the other configurations of GCC
+      # 15.2, and w5 and w6 the older MinGW-w64 (GAOL v5)
       - id: c1
         name: 'MinGW-w64 14.2.0 x64 Release'
         if: ${{ !cancelled() }}
