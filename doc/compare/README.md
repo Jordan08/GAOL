@@ -51,9 +51,9 @@ reports.
 
 | | libieeep1788 | GAOL | filib++ | Solaris Studio | PROFIL/BIAS | Boost.Interval |
 |---|---|---|---|---|---|---|
-| Special cases with IEEE 1788's result | 281 of 281 | 288 of 288 under `gaol_ieee1788`; 280 under `gaol` | 126 of 245 | 150 of 261 | 56 of 223 | 93 of 168 |
-| … or an interval enclosing it | 0 | 0; 2 | 50 | 41 | 22 | 9 |
-| … or another result | 0 | 0; 6 | 69 | 70 | 145 | 66 |
+| Special cases with IEEE 1788's result | 281 of 281 | 288 of 288 under `gaol_ieee1788`; 276 under `gaol` | 126 of 245 | 150 of 261 | 56 of 223 | 93 of 168 |
+| … or an interval enclosing it | 0 | 0; 5 | 50 | 41 | 22 | 9 |
+| … or another result | 0 | 0; 7 | 69 | 70 | 145 | 66 |
 | Cases it has no operation for | 8 | 0 | 44 | 28 | 65 | 121 |
 | Elementary functions at random points: results missing the value | — | 0 of 1 600 000 | — | — | — | 34 % (20 % with `rounded_transc_std`) |
 | `x + y` | 151 ns | 2.2 ns | 5.5 ns | 20 ns | 17 ns | 14 ns |
@@ -70,11 +70,11 @@ compiled by Clang 21.1 (see [performance](performance.md)).
   as tightly as possible, and is 16 to 156 times slower than GAOL.
 - **GAOL** is the fastest on the arithmetic, the integer power and every
   formula. Under the names of the standard, `gaol_ieee1788`, it gives IEEE
-  1788's result in every special case; under its own, `gaol`, in all but 8,
-  all from its hybrid `pow`, which takes `pown` for integer exponents, a
-  negative base included. Its elementary functions, CORE-MATH's, give the
-  tightest bounds; its exp and log are faster than filib++'s, its sin and cos as
-  fast (42 and 41 ns against 42 and 43).
+  1788's result in every special case; under its own, `gaol`, in all but 12,
+  all from its hybrid `pow`, which takes `pown` at the integers of the
+  exponent, a negative base included. Its elementary functions, CORE-MATH's,
+  give the tightest bounds; its exp and log are faster than filib++'s, its sin
+  and cos as fast (42 and 41 ns against 42 and 43).
 - **filib++** is as fast as GAOL on sin and 6 % slower on cos, but 6.3 times as
   slow on ×, 4.1 times on ÷ and 2.5 times on + and −, and its bounds of
   elementary functions and real powers are up to 36 doubles wider than the
