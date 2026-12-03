@@ -53,8 +53,12 @@ runs:
         prefix="$(cygpath -m "$RUNNER_TEMP")/gaol"
         if [ ${{ inputs.build }} = autotools ]; then
           find . -path ./.git -prune -o -exec touch -h -d '2020-01-01 00:00:00' {} +
-          # The DLL alone where the configuration asks for the shared library
-          if [ ${{ inputs.linking }} = shared ]; then shared='--enable-shared --disable-static'; else shared=''; fi
+          # The DLL as well where the configuration asks for the shared
+          # library: the tests of make test link the static one (-static of
+          # tests/Makefile.am, which links the DLL without a wrapper where
+          # there is no static library, and the tests do not find it), and
+          # tests.sh links the DLL that is installed
+          if [ ${{ inputs.linking }} = shared ]; then shared='--enable-shared'; else shared=''; fi
           # shellcheck disable=SC2086
           ./configure --prefix="$prefix" --with-tests $shared
           grep -E '^(CXXFLAGS|CPPFLAGS) =' gaol/Makefile
@@ -90,7 +94,13 @@ runs:
         fi
     - name: Tests built with the installed GAOL
       shell: msys2 {0}
-      run: sh .github/scripts/tests.sh "$(cygpath -m "$RUNNER_TEMP")/gaol" ${{ inputs.linking }}
+      run: |
+        sh .github/scripts/tests.sh "$(cygpath -m "$RUNNER_TEMP")/gaol" ${{ inputs.linking }}
+        # With the shared library the programs link the DLL, which -lgaol takes
+        # before libgaol.a, the static library being installed too (GAOL v5)
+        if [ ${{ inputs.linking }} = shared ]; then
+          objdump -p rounding_direction.exe | grep "DLL Name: libgaol-5.dll"
+        fi
     # With a DLL, the program finds it in bin of the installation, on the PATH of
     # this step alone (GAOL v5)
     - name: Performance

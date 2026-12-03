@@ -214,7 +214,8 @@ GAOL v5). The badges of
 They also build GAOL with autotools and meson on Ubuntu (x86_64, arm64),
 Debian (i386, armhf), macOS (arm64, x86_64), MSYS2 (UCRT64 for x64, MINGW32
 for x86, GAOL v5; and the DLL `libgaol-5.dll` with autotools on UCRT64, which
-`configure --enable-shared --disable-static` builds since `-no-undefined`)
+`configure --enable-shared` builds since `-no-undefined`, the tests built with
+the installed GAOL linking it)
 and Cygwin, and with meson and
 Visual Studio 2022 (x64, x86) and 2026 (x64, arm64), and with meson 0.53.2, the oldest the
 meson build takes (Ubuntu x86_64, GAOL v5), run the tests (`make test`,
