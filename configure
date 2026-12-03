@@ -18810,7 +18810,8 @@ fi
 # arithmetic, which CXXFLAGS and CFLAGS hold for the sources of GAOL and
 # CORE-MATH, and keeps those of the C++ compiler in GAOL_INTERVAL_CXXFLAGS, for
 # the tests and the example that compute in other rounding directions
-# themselves. The other tests and examples are compiled as the code using GAOL
+# themselves, and for the benchmark of make perf (tests/Makefile.am).
+# The other tests and examples are compiled as the code using GAOL
 # is (GAOL v5; it was given all these flags by gaol.pc): with GAOL_USER_CXXFLAGS,
 # CXXFLAGS without them, and GAOL_PC_CFLAGS, the flags gaol.pc gives, on a 32-bit
 # x86 processor alone.

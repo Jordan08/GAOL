@@ -88,9 +88,10 @@ CXXFLAGS_BENCH="${CXXFLAGS_BENCH:--O3 -DNDEBUG}"
 # setup.sh builds and to every program, as GAOL takes them by default
 # (GAOL_FMA): FMA_FLAGS= (empty) for a processor without them
 FMA_FLAGS="${FMA_FLAGS--mfma}"
-# SSE2 and SSE3 for Goualard's GAOL, whose headers choose their intervals by them
-# (SSE_FLAGS= (empty) on a 64-bit ARM processor, whose compilers refuse them:
-# run_lines_arm64.sh)
+# SSE2 and SSE3 for the two GAOLs: Goualard's, whose headers choose their
+# intervals by them, and the programs of GAOL v5, as its gaol.pc gave them
+# before #449 (SSE_FLAGS= (empty) on a 64-bit ARM processor, whose compilers
+# refuse them: run_lines_arm64.sh)
 SSE_FLAGS="${SSE_FLAGS--msse2 -msse3}"
 F90FLAGS_BENCH="${F90FLAGS_BENCH:--O3 -xia}"
 F90FLAGS_CASES="${F90FLAGS_CASES:--O3 -xia}"
@@ -100,10 +101,11 @@ export LD_LIBRARY_PATH="$PREFIX/lib:${LD_LIBRARY_PATH:-}"
 
 # Compiler flags of GAOL, as installed (gaol.pc), of libieeep1788 and filib++.
 # The gaol.pc of GAOL v5 gives the include directory alone since #449 (and the
-# flags of SSE2 on a 32-bit x86 processor): its programs are given the flags of
-# interval arithmetic, SSE2 and SSE3 and the fused multiply-add instructions
-# here, which it gave before, as the other libraries are, and as the published
-# measures were made. The words are joined by echo, without empty ones
+# flags of SSE2 on a 32-bit x86 processor): its programs are given here the
+# flags of interval arithmetic and the fused multiply-add instructions, as the
+# programs of the other libraries are, and SSE2 and SSE3, which it all gave
+# before and with which the published measures were made. The words are joined
+# by echo, without empty ones
 # shellcheck disable=SC2046,SC2086
 gaol_cflags() { echo $(pkg-config --cflags gaol) $IA_CXXFLAGS $SSE_FLAGS $FMA_FLAGS; }
 gaol_libs() { pkg-config --libs gaol; }

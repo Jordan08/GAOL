@@ -110,11 +110,12 @@ gaol_performance_SOURCES = performance.cpp
 gaol_performance_CXXFLAGS = -std=c++14 $(GAOL_TESTS_CXXFLAGS) @GAOL_PC_CFLAGS@
 
 # The benchmark of doc/compare/performance.md, compiled as run_bench.sh
-# compiles it (C++11) and linked with the static libgaol, as setup.sh builds
-# GAOL v5 for it
+# compiles it (C++11, with the flags of interval arithmetic and the fused
+# multiply-add instructions, which gaol.pc no longer gives: GAOL v5) and linked
+# with the static libgaol, as setup.sh builds GAOL v5 for it
 gaol_bench$(EXEEXT): $(top_srcdir)/doc/compare/code/bench_gaol.cpp $(top_builddir)/gaol/libgaol.la
 	$(LIBTOOL) --tag=CXX --mode=link $(CXX) $(DEFS) $(AM_CPPFLAGS) $(CPPFLAGS) \
-	  -I$(top_srcdir)/doc/compare/code -DGAOL_BENCH_NAME='"gaol5"' $(GAOL_CXX_STD) @GAOL_PC_CFLAGS@ $(CXXFLAGS) \
+	  -I$(top_srcdir)/doc/compare/code -DGAOL_BENCH_NAME='"gaol5"' $(GAOL_CXX_STD) @GAOL_PC_CFLAGS@ @GAOL_INTERVAL_CXXFLAGS@ $(CXXFLAGS) \
 	  $(LDFLAGS) -static $(top_srcdir)/doc/compare/code/bench_gaol.cpp $(top_builddir)/gaol/libgaol.la -o $@
 CLEANFILES = gaol_bench$(EXEEXT)
 

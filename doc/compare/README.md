@@ -38,7 +38,7 @@ The comparison has three parts:
 GAOL v5 gives its intervals under two namespaces: `gaol`, its own names,
 compatible with GAOL 4, and `gaol_ieee1788`, the names of IEEE 1788-2015. They
 compute with the same functions, and differ mainly in the power: the `pow` of
-`gaol` takes the integer power for an integer exponent, a negative base
+`gaol` takes the integer power at the integers of the exponent, a negative base
 included, where the `pow` of `gaol_ieee1788` is the real power of the
 standard, defined for x > 0 only, and `pown` the integer power (see
 [Using GAOL](../using.md#the-powers-in-the-two-namespaces)).
