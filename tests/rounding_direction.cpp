@@ -3043,6 +3043,12 @@ namespace
 
   GAOL_TESTS_RELATION_LOOP(loop_less, x[i].less(y[i]))
   GAOL_TESTS_RELATION_LOOP(loop_strictly_less, x[i].strictly_less(y[i]))
+  // strictly_less() and set_strictly_contains() compare bounds with -oo and +oo by ==, as is_entire() did when Clang 14
+  // made those tests signaling comparisons in choices of doubles (is_entire() ? 1.5 : c, below): these choices of
+  // doubles made on strictly_less(), and those made on set_strictly_contains() after its loops, would see a compiler
+  // that does (GAOL v5)
+  GAOL_TESTS_RELATION_LOOP(loop_strictly_less_choice_double, (x[i].strictly_less(y[i]) ? 1.5 : c) > 2.0)
+  GAOL_TESTS_RELATION_LOOP(loop_not_strictly_less_choice_double, (!x[i].strictly_less(y[i]) ? 1.5 : c) > 2.0)
   GAOL_TESTS_RELATION_LOOP(loop_overlap, x[i].overlap(y[i]))
   GAOL_TESTS_RELATION_LOOP(loop_is_symmetric, x[i].is_symmetric())
   GAOL_TESTS_RELATION_LOOP(loop_certainly_positive, x[i].certainly_positive())
@@ -3070,6 +3076,8 @@ namespace
   GAOL_TESTS_RELATION_LOOP(loop_set_contains_double, x[i].set_contains(1.5))
   GAOL_TESTS_RELATION_LOOP(loop_set_strictly_contains, x[i].set_strictly_contains(y[i]))
   GAOL_TESTS_RELATION_LOOP(loop_set_strictly_contains_double, x[i].set_strictly_contains(1.5))
+  GAOL_TESTS_RELATION_LOOP(loop_set_strictly_contains_choice_double, (x[i].set_strictly_contains(y[i]) ? 1.5 : c) > 2.0)
+  GAOL_TESTS_RELATION_LOOP(loop_not_set_strictly_contains_choice_double, (!x[i].set_strictly_contains(y[i]) ? 1.5 : c) > 2.0)
   GAOL_TESTS_RELATION_LOOP(loop_set_eq, x[i].set_eq(y[i]))
   GAOL_TESTS_RELATION_LOOP(loop_set_disjoint, x[i].set_disjoint(y[i]))
   GAOL_TESTS_RELATION_LOOP(loop_set_le, x[i].set_le(y[i]))
@@ -3135,6 +3143,8 @@ namespace
   const RelationLoop relation_loops[] = {
     { "less()", loop_less, loop_less_at },
     { "strictly_less()", loop_strictly_less, loop_strictly_less_at },
+    { "strictly_less() ? 1.5 : c", loop_strictly_less_choice_double, loop_strictly_less_choice_double_at },
+    { "!strictly_less() ? 1.5 : c", loop_not_strictly_less_choice_double, loop_not_strictly_less_choice_double_at },
     { "overlap()", loop_overlap, loop_overlap_at },
     { "is_symmetric()", loop_is_symmetric, loop_is_symmetric_at },
     { "certainly_positive()", loop_certainly_positive, loop_certainly_positive_at },
@@ -3160,6 +3170,8 @@ namespace
     { "set_contains(double)", loop_set_contains_double, loop_set_contains_double_at },
     { "set_strictly_contains()", loop_set_strictly_contains, loop_set_strictly_contains_at },
     { "set_strictly_contains(double)", loop_set_strictly_contains_double, loop_set_strictly_contains_double_at },
+    { "set_strictly_contains() ? 1.5 : c", loop_set_strictly_contains_choice_double, loop_set_strictly_contains_choice_double_at },
+    { "!set_strictly_contains() ? 1.5 : c", loop_not_set_strictly_contains_choice_double, loop_not_set_strictly_contains_choice_double_at },
     { "set_eq()", loop_set_eq, loop_set_eq_at },
     { "set_disjoint()", loop_set_disjoint, loop_set_disjoint_at },
     { "set_le()", loop_set_le, loop_set_le_at },

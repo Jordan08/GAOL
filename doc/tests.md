@@ -375,7 +375,7 @@ which `numbers` checks there too.
   in `gaol_ieee1788`), which have to be the tightest enclosures, and the
   `pow_rel` and `pow_exponent_rel` that have to contain the base and the
   exponent they were made from: CORE-MATH's `pow` computed ∞ − ∞ there
-  (GAOL v5); and 70 loops of 64 relations (`overlap()` among them, GAOL v5),
+  (GAOL v5); and 74 loops of 64 relations (`overlap()` among them, GAOL v5),
   constructions, intersections or `floor()`, each run on five sets of operands
   (every third x and every fifth y empty, then every x, every y, both, and
   none, with the bounds in every order and equal), and 4 loops that count the
@@ -399,6 +399,12 @@ which `numbers` checks there too.
   `!x.is_entire()` and `!x.is_entire() ? 3 : 7` raised the exception at
   `-O3`, where `is_entire()` compared the bounds, and with Clang 14 and the
   SSE2 intervals, `x.is_entire() ? 1.5 : c` and `!x.is_entire() ? 1.5 : c`).
+  So are loops of choices of doubles made on `x.strictly_less(y)` and
+  `x.set_strictly_contains(y)`, and on their negations: these two functions
+  compare bounds with −∞ and +∞ by `==`, as `is_entire()` did, and the loops
+  would see a compiler that makes those comparisons signaling ones (GAOL v5:
+  none of them raises the exception with GCC 15, or Clang 14, 17 and 21, for
+  x86-64, with the SSE2 or the FPU intervals).
   Choices made on `is_empty()`, of intervals and of
   several of them at once (`x.is_empty() ? y : x`, four of them or-ed or
   counted), raise nothing either and are the right ones (GAOL v5): Clang 21 for
