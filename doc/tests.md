@@ -1000,7 +1000,8 @@ which `numbers` checks there too.
   it is none, beyond the long longs as for
   ±(2^63 - 1) or ±(2^63 - 2), and beyond 64 bits for an `__int128` where it
   is an integer type (the GNU modes of GCC and Clang with libstdc++, every mode
-  with libc++, as on macOS; elsewhere the program says these are not checked);
+  with libc++, as on macOS and in the configuration of `linux.yml` with libc++;
+  elsewhere the program says these are not checked);
   `rootn()`, `gaol::nth_root()` and `pownRev()` with a `long`, `long long`,
   `unsigned long` or `unsigned long long` order (an `unsigned long long` within
   the unsigned ints included, up to `UINT_MAX`, which gives the roots of the

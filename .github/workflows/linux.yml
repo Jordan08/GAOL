@@ -302,7 +302,7 @@ jobs:
           exit $status
 
   l3:
-    name: 'Ubuntu 24.04 x86_64, Clang (5 configurations)'
+    name: 'Ubuntu 24.04 x86_64, Clang (6 configurations)'
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     steps:
@@ -360,12 +360,27 @@ jobs:
           cc: 'clang'
           cxx: 'clang++'
           opts: '-DGAOL_SSE2_UNALIGNED_STORAGE=ON -DGAOL_PRESERVE_ROUNDING=ON'
+      # With libc++, where __int128 is an integer type in -std=c++17, the mode
+      # of the tests, as on macOS: tests/ieee1788.cpp checks the powers and
+      # the roots of an order beyond 64 bits, which no configuration with
+      # libstdc++ runs (GAOL v5)
+      - id: c6
+        name: 'Ubuntu 24.04 x86_64 Clang 18, libc++'
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/linux-cmake
+        timeout-minutes: 60
+        with:
+          desc: 'Ubuntu 24.04 x86_64 Clang 18, libc++'
+          cc: 'clang-18'
+          cxx: 'clang++-18'
+          packages: 'clang-18 libc++-18-dev libc++abi-18-dev'
+          cxxflags: '-stdlib=libc++'
       - name: Results of the configurations
         if: ${{ always() }}
         shell: bash
         env:
           OUTCOMES: >-
-            c1=${{ steps.c1.outcome }} c2=${{ steps.c2.outcome }} c3=${{ steps.c3.outcome }} c4=${{ steps.c4.outcome }} c5=${{ steps.c5.outcome }}
+            c1=${{ steps.c1.outcome }} c2=${{ steps.c2.outcome }} c3=${{ steps.c3.outcome }} c4=${{ steps.c4.outcome }} c5=${{ steps.c5.outcome }} c6=${{ steps.c6.outcome }}
         run: |
           status=0
           printf '### %s\n\n| Configuration | Result |\n| --- | --- |\n' 'Ubuntu 24.04 x86_64, Clang' >> "$GITHUB_STEP_SUMMARY"
@@ -376,6 +391,7 @@ jobs:
               c3) name='Ubuntu 24.04 x86_64 Clang, rounding direction preserved' ;;
               c4) name='Ubuntu 24.04 x86_64 Clang, FPU intervals, rounding direction preserved' ;;
               c5) name='Ubuntu 24.04 x86_64 Clang, SSE2 intervals of two doubles, rounding direction preserved' ;;
+              c6) name='Ubuntu 24.04 x86_64 Clang 18, libc++' ;;
             esac
             printf '| %s | %s |\n' "$name" "${kv#*=}" >> "$GITHUB_STEP_SUMMARY"
             [ "${kv#*=}" = success ] || status=1
