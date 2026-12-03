@@ -311,7 +311,8 @@
    to the empty interval what -ffinite-math-only does (the sum of the empty
    set and [1, 2] was not empty with Clang 21), and -fno-honor-infinities,
    given without -fno-honor-nans, which does it to the unbounded intervals
-   (interval::universe().is_entire() was false, and [-oo, 5] was empty); and,
+   (with Clang 21 and the FPU intervals, interval::universe().is_entire() was
+   false, and [-oo, 5] was empty); and,
    for the sources of GAOL, -ffast-math or -Ofast followed by -fno-fast-math
    with Clang, which leaves -frounding-math off (above). See
    doc/three-builds.md. */
