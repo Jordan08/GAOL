@@ -245,8 +245,11 @@ Six things are left to the project.
   project that does not use them, or that gives such an option after them,
   puts \option{-fno-fast-math} after it itself for its sources that include
   GAOL. The tests \code{project\_options\_*} check it in the three builds
-  (\pxref{sec:test-programs}). It turns off other options of the project that
-  it covers too: \option{-fno-math-errno} with GCC, and, with Clang~21,
+  (\pxref{sec:test-programs}). \code{gaol::gaol} gives it to every source of a
+  target that links it, as GAOL~5.0 gave its flags: the CUDA, Fortran or
+  assembler sources too, whose compiler may refuse it (\cmd{nvcc} does). It
+  turns off other options of the project that it covers too:
+  \option{-fno-math-errno} with GCC, and, with Clang~21,
   \option{-fcx-limited-range} and \option{-fcomplex-arithmetic=}, of which
   Clang warns (\option{-Woverriding-option}).
 \item \textbf{On 32-bit x86}, \code{gaol::gaol}, \file{gaol.pc} and

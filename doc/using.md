@@ -53,7 +53,10 @@ What is left to the project:
     `pkg-config --cflags gaol` after its own flags. A project that does not use
     them, or that gives such an option after them, puts `-fno-fast-math` after
     it itself for its sources that include GAOL. `tests/project_options.cpp`
-    checks it in the three builds (see [Tests](tests.md)).
+    checks it in the three builds (see [Tests](tests.md)). `gaol::gaol` gives
+    it to every source of a target that links it, as GAOL 5.0 gave its flags:
+    the CUDA, Fortran or assembler sources too, whose compiler may refuse it
+    (nvcc does).
   - **What else it turns off**: the options of the project that it covers,
     `-fno-math-errno` with GCC (`std::sqrt()` is then a call again, which sets
     `errno`), and, with Clang 21, `-fcx-limited-range` and
