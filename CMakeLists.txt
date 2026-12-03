@@ -1394,9 +1394,10 @@ list(TRANSFORM GAOL_SOURCES PREPEND "gaol/")
 # and cos half as fast again while it made the basic operations twice as fast
 # (GAOL v5, see doc/three-builds.md). A -flto given in CMAKE_C_FLAGS reaches
 # them all the same. They are position-independent code as GAOL's own sources
-# are: as CMAKE_POSITION_INDEPENDENT_CODE says, and always in a shared libgaol
-# (below), as configure (libtool) and meson compile them (GAOL v5: always, so
-# that CMAKE_POSITION_INDEPENDENT_CODE=OFF left them position-independent)
+# are: as CMAKE_POSITION_INDEPENDENT_CODE says, as configure (libtool) and meson
+# compile them in the static library, and always in a shared libgaol (below),
+# as CMake and meson compile GAOL's own sources there (GAOL v5: always, so that
+# CMAKE_POSITION_INDEPENDENT_CODE=OFF left them position-independent)
 add_library(gaol_core_math OBJECT ${GAOL_CORE_MATH_SOURCES})
 set_target_properties(gaol_core_math PROPERTIES
   INTERPROCEDURAL_OPTIMIZATION OFF)
@@ -1436,11 +1437,14 @@ if(_gaol_library_type STREQUAL "SHARED_LIBRARY")
   set_target_properties(gaol_core_math PROPERTIES POSITION_INDEPENDENT_CODE ON)
   # On Windows, where the shared library is that of MinGW-w64 and MSYS2 (GCC
   # and Clang; Visual C++ and clang-cl build the static one), the DLL
-  # libgaol-5.dll, as libtool and meson name it, and its import library
-  # libgaol.dll.a (GAOL v5: libgaol.dll; CMake puts the SOVERSION into the name
-  # of a DLL only where DLL_NAME_WITH_SOVERSION, of CMake 3.27, asks for it)
+  # libgaol-5.dll, as meson names it and as libtool names a DLL, and its import
+  # library libgaol.dll.a (GAOL v5: libgaol.dll). CMake puts the SOVERSION into
+  # the name of a DLL only where DLL_NAME_WITH_SOVERSION, of CMake 3.27, asks
+  # for it: off here, which an older CMake does not read, so that a
+  # CMAKE_DLL_NAME_WITH_SOVERSION of the user does not make it libgaol-5-5.dll
   if(WIN32)
-    set_target_properties(gaol PROPERTIES RUNTIME_OUTPUT_NAME "gaol-${PROJECT_VERSION_MAJOR}")
+    set_target_properties(gaol PROPERTIES RUNTIME_OUTPUT_NAME "gaol-${PROJECT_VERSION_MAJOR}"
+      DLL_NAME_WITH_SOVERSION OFF)
   endif()
 endif()
 if(CMAKE_CONFIGURATION_TYPES)
@@ -2084,7 +2088,8 @@ if(GAOL_COVERAGE)
   target_compile_options(gaol_core_math PRIVATE --coverage -fprofile-update=atomic)
 
   # Python 3, which writes coverage/README.md from the data of gcovr at the end
-  # of the target (GAOL v5: not checked, the target failed at its end without it)
+  # of the target, as configure checks it (GAOL v5: not checked, the target
+  # failed at its end without it)
   find_package(Python3 COMPONENTS Interpreter QUIET)
   if(NOT Python3_Interpreter_FOUND)
     message(FATAL_ERROR "GAOL_COVERAGE is ON but Python 3 was not found: the target coverage writes coverage/README.md with it.")

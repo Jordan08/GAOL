@@ -555,12 +555,12 @@ endif()
 
 # GAOL's sources and those of CORE-MATH are position-independent code as
 # CMAKE_POSITION_INDEPENDENT_CODE says (ON where it is not given), and always
-# in a shared library, as configure and meson compile them (GAOL v5: CORE-MATH
-# was whatever the setting). Read in compile_commands.json, which the
-# generators of Makefiles and of Ninja write, from the flag CMake gives (-fPIC
-# with GCC and Clang): where the default gives none to the library (Cygwin), or
-# with another generator, not made. In a directory of its own, where each
-# configuration gives both settings
+# in a shared library (GAOL v5: CORE-MATH was position-independent whatever the
+# setting). Read in compile_commands.json, which the generators of Makefiles
+# and of Ninja write, from the flag CMake gives (-fPIC with GCC and Clang):
+# where the default gives none to the library (Cygwin), or with another
+# generator, not made. In the directory of the configurations above, whose
+# checks it reuses, each configuration giving both settings
 # pic_flags(build): has_pic_gaol and has_pic_core_math set in the caller, ON or
 # OFF, from the commands of gaol/gaol_interval.cpp and of the sin.c of CORE-MATH
 function(pic_flags build)
@@ -577,7 +577,7 @@ function(pic_flags build)
     endif()
   endforeach()
 endfunction()
-set(_pic_build "${GAOL_WORK_DIR}/pic")
+set(_pic_build "${_build}")
 configure_ok("the default of the position-independent code" "${_pic_build}"
   -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -UCMAKE_POSITION_INDEPENDENT_CODE -DBUILD_SHARED_LIBS=OFF)
 if(NOT EXISTS "${_pic_build}/compile_commands.json")
@@ -610,11 +610,13 @@ endif()
 
 # GAOL_COVERAGE stops the configuration where Python 3, which writes the page of
 # conclusions of coverage/ at the end of the target, is missing, as configure
-# and meson do (GAOL v5: the target failed at its end), here a Python3_EXECUTABLE
-# that does not exist. With GCC and Clang, which GAOL_COVERAGE needs
-configure_gaol("${GAOL_WORK_DIR}/coverage-no-python" -DGAOL_COVERAGE=ON
-  "-DPython3_EXECUTABLE=${GAOL_WORK_DIR}/no-python3")
-if(NOT output MATCHES "The CXX compiler identification is (GNU|Clang|AppleClang)")
+# does (GAOL v5: the target failed at its end), here where
+# CMAKE_DISABLE_FIND_PACKAGE_Python3 has find_package() find none (a
+# Python3_EXECUTABLE that does not exist would not do: CMake before 3.16 then
+# takes the python3 of the PATH). In the directory of the configurations above;
+# with GCC and Clang, which GAOL_COVERAGE needs
+configure_gaol("${_build}" -DGAOL_COVERAGE=ON -DCMAKE_DISABLE_FIND_PACKAGE_Python3=ON)
+if(output MATCHES "GAOL_COVERAGE needs GCC or Clang")
   message(STATUS "The target coverage without Python 3: not made, the compiler is not GCC nor Clang")
 elseif(status EQUAL 0 OR NOT output MATCHES "GAOL_COVERAGE is ON but Python 3 was not found")
   message(FATAL_ERROR "GAOL_COVERAGE=ON without Python 3: expected the configuration to stop and say that Python 3 was not found (status ${status}):\n${output}")

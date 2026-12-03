@@ -122,9 +122,9 @@ runs:
         grep -q "which every GCC and Clang take" refused.log || { cat refused.log; exit 1; }
         rm -rf build-refused refused.log
     # The sources of CORE-MATH are position-independent code as GAOL's own: as
-    # b_staticpic says, and always in a shared library, as configure and CMake
-    # compile them (GAOL v5: always, whatever b_staticpic), read in the
-    # compile_commands.json of two configurations
+    # b_staticpic says, and always in a shared library (GAOL v5: always,
+    # whatever b_staticpic), read in the compile_commands.json of three
+    # configurations: that of the job, and two with -Db_staticpic=false
     - name: b_staticpic reaches the sources of CORE-MATH
       if: runner.os == 'Linux' && inputs.options == ''
       shell: bash -e {0}
@@ -132,7 +132,7 @@ runs:
         # pic DIRECTORY SOURCE: yes or no, whether the command that compiles
         # SOURCE has -fPIC; fails where there is no such command
         pic() {
-          line=$(grep '"command":' "$1/compile_commands.json" | grep -F "$2\"") || { echo "::error::$1 compiles no $2"; exit 1; }
+          line=$(grep '"command":' "$1/compile_commands.json" | grep -F "$2\"") || { echo "::error::$1 compiles no $2" >&2; exit 1; }
           case "$line" in *" -fPIC "*) echo yes ;; *) echo no ;; esac
         }
         meson setup build-no-pic -Db_staticpic=false > no-pic.log 2>&1 || { cat no-pic.log; exit 1; }

@@ -2015,7 +2015,13 @@ which `numbers` checks there too.
   the reason, or, with CMake 3.14, whose checks do not count the warning,
   pass them, the cache showing each check passed (GAOL v5: GAOL was built
   without these flags; the last two parts fail against the CMake build before
-  them, on the warning and on the refusal). Run against the CMake build before this
+  them, on the warning and on the refusal); the position-independent code, read
+  in `compile_commands.json`, of GAOL's sources and of those of CORE-MATH,
+  which follow `CMAKE_POSITION_INDEPENDENT_CODE` and have it in a shared
+  library whatever the setting (GAOL v5: CORE-MATH had it always); and
+  `GAOL_COVERAGE=ON` where `find_package()` finds no Python 3
+  (`CMAKE_DISABLE_FIND_PACKAGE_Python3`), which stops the configuration (GAOL
+  v5: the target `coverage` failed at its end). Run against the CMake build before this
   change, it fails on the 128-bit integer message, on `GAOL_ARM64`, on
   `GAOL_DEBUGGING`, on the settings of the exceptions and of the verbose mode,
   and on both cross-compilations. The script takes
@@ -2024,7 +2030,7 @@ which `numbers` checks there too.
   `-DCMAKE_OSX_ARCHITECTURES=x86_64;-DGAOL_MACHINE_RUNS_AVX512=1;-DGAOL_MACHINE_RUNS_FMA=1`
   takes the path where the programs of the checks, which cannot run without
   Rosetta, are given their result. It configures directories of its own and
-  builds nothing, so it takes about ten seconds, the first `cmake` running the
+  builds nothing, so it takes about twenty seconds, the first `cmake` running the
   checks of the compiler and the others reusing them. Only the CMake build has
   it: configure and meson are checked by the audit of the three builds
   (`.github/audit`) and by their jobs of the continuous integration.

@@ -19691,9 +19691,9 @@ fi
 # The program is linked, not only compiled: __builtin_cpu_supports() needs
 # __cpu_model, which the link finds in the library of the compiler (GAOL v5;
 # CMake and meson link it too). The 64-bit ABI of x86-64 only, not x32
-# (__ILP32__, 32-bit pointers), whose x86-64 instructions CMake does not take
-# for the path either (CMAKE_SIZEOF_VOID_P) and no job builds (GAOL v5: x32
-# took it with configure and meson)
+# (__ILP32__, 32-bit pointers), which CMake leaves out of the path too
+# (CMAKE_SIZEOF_VOID_P) and which no job builds (GAOL v5: x32 took the path
+# with configure and meson)
 have_avx512_target=no
 if test "${using_sse2}" = yes; then
     ac_ext=cpp

@@ -434,7 +434,7 @@ was neither, `no-dist` in `configure.ac`). The options, with their defaults:
 | `--enable-coverage` | `no` | The counters of gcov and the target `make coverage`, as `GAOL_COVERAGE` |
 | `--enable-debug` | `no` | The Debug build of CMake |
 | `--enable-shared`, `--enable-static` | `no`, `yes` | The shared library `libgaol.so.5.0.0` too; the static library alone by default, as CMake (libtool's options) |
-| `--enable-pic` | `yes` | Position-independent code, as `CMAKE_POSITION_INDEPENDENT_CODE` (`./configure --help` gives the default of libtool, "use both", which `LT_INIT([pic-only])` of `configure.ac` turns into `yes`; `--disable-pic` gives the code that is not position-independent) |
+| `--enable-pic` | `yes` | Position-independent code, as `CMAKE_POSITION_INDEPENDENT_CODE` (`./configure --help` gives the default of libtool, "use both", which the option `pic-only` of `LT_INIT` in `configure.ac` turns into `yes`; `--disable-pic` gives the code that is not position-independent) |
 | `--with-tests` | `no` | Build the unit tests of `tests/`, which `make test` and `make check` run, as `WITH_TESTS` |
 | `--with-examples` | `no` | Build the examples of `examples/`, which `make check` runs, as `WITH_EXAMPLES` |
 
