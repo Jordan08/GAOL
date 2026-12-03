@@ -1,8 +1,10 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 3 décembre 2026
-(le commit `dae160ae` de `dev`, la fusion de #451, après celle de #452, hors des
-points : deux remarques faites pendant VK ; avant, `d5670fdd`, la fusion de
+(le commit `8f991fb6` de `dev`, la fusion de #458, hors des points :
+`is_entire()` par les bits des bornes avec tous les compilateurs ; avant,
+`dae160ae`, la fusion de #451, après celle de #452, hors des points : deux
+remarques faites pendant VK ; avant, `d5670fdd`, la fusion de
 #449 : VK.2 à VK.10, la tâche VK est faite ; avant, `6e886a0b`, la fusion de
 #448 :
 VK.1 ; avant,
@@ -90,6 +92,12 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 3 décembre 2026
 
+- **#458 est fusionnée** (hors des points ; 2.3 et 3.75) : `is_entire()` teste
+  les bits des bornes avec tous les compilateurs, et non plus seulement avec
+  GCC. La CI de `dev` était rouge depuis la fusion de #451 : avec Clang 14, les
+  tests, compilés sans `-frounding-math` depuis #449, levaient « invalid » dans
+  un choix de doubles fait sur `is_entire()`. Fusionnée par le mainteneur le 3
+  décembre à 16 h 36 UTC (`8f991fb6`).
 - **La tâche VH est en cours** (3.77) : ses 29 constats sont décrits dans
   l'annexe 2 de `TODO.md`, que VH croyait muette ; revérifiés le 3 décembre,
   25 tiennent encore, aucun ne touche une borne. Avec deux vus en passant, ils
@@ -101,8 +109,9 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `-fno-honor-infinities` de Clang, les seules options mesurées qui changent
   encore des résultats des fonctions en ligne (1/[0, 1] rend le vide avec
   Clang 21 et la seconde). L'état, les mesures et les choix sont dans
-  `TODO.md` ; rien n'est décidé. Au 3 décembre, #453 à #458 sont ouvertes,
-  dont #458 pour la CI de `dev`, rouge avec Clang 14 depuis la fusion de #451.
+  `TODO.md` ; rien n'est décidé. Au 3 décembre, #453 à #457 et #459 à #462
+  sont ouvertes ; #458, pour la CI de `dev`, rouge avec Clang 14 depuis la
+  fusion de #451, est fusionnée à 16 h 36 UTC.
 - **La tâche VL est retirée** (3.76) : le mainteneur, le 2 décembre, après la
   tâche VK : « supprime VL. On ne le fera pas. »
 - **La tâche VK est faite** (3.75) : #448 (VK.1 : les fonctions qui
@@ -113,8 +122,10 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   (`6e886a0b` et `d5670fdd`), puis #452 (`rounding_direction` à `-O0` sur
   i386) et #451 (`is_entire()` sans « invalid » pour un vide avec GCC), deux
   remarques faites pendant la tâche, hors d'elle, à 21 h 46 et 21 h 47 UTC
-  (`03b8667` et `dae160ae`) ; deux autres suivent. La synthèse de VK se fera
-  avec toute la tâche VF.
+  (`03b8667` et `dae160ae`) ; deux autres suivent (#453 et #454, ouvertes),
+  et #458 répare le 3 décembre la CI de `dev`, que #449 et #451 ensemble
+  rendaient rouge avec Clang 14. La synthèse de VK se fera avec toute la tâche
+  VF.
 - **#450 est fusionnée** (hors des points) : le CORE-MATH vendu passe à l'amont
   `4531625f`, avec ses corrections de `pow` (les exposants énormes d'une
   puissance de deux, juste au-dessus de 2^-1075), de `tan` et de `cos` (2.3 et
@@ -217,8 +228,10 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   `c38417e`, y entre, 2 338 commits et 980 fichiers ; l'arbre de `master` est
   celui de `dev`).
 - **`dev`**, la base du développement depuis le 13 novembre (3.38), est au
-  commit `dae160ae` (la fusion de #451 le 2 décembre à 21 h 47 UTC, hors des
-  points ; 3.75), après celle de #452 à 21 h 46 (`03b8667`, hors des points),
+  commit `8f991fb6` (la fusion de #458 le 3 décembre à 16 h 36 UTC, hors des
+  points ; 3.75), après les registres `c329cf86`, `ab6ff7ba`, `75abaac8` et
+  `ab4b5639`, `dae160ae` (la fusion de #451 le 2 décembre à 21 h 47 UTC, hors
+  des points), après celle de #452 à 21 h 46 (`03b8667`, hors des points),
   `d5670fdd` (la fusion de #449 à 21 h 42 UTC, VK.2 à VK.10 ; 3.75), les
   registres `7264c02`, `6e886a0b` (la fusion de #448
   à 21 h 17 UTC, VK.1), les registres `eda276a` et `b93a76c`, `7dc5789f` (la
@@ -367,8 +380,10 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   novembre à 9 h 42 UTC) n'a bougé qu'à la version, le 17 novembre à 22 h 20
   UTC, par #390 (point Y : `dev` → `master`, *décidé le 12 novembre* pour
   `configure-clean`, le 17 pour `dev` : 3.50 ; `MATH-CORE` est supprimée :
-  3.32). Au 2 décembre, #448 et #449 (VK ; 2.3 et 3.75) et #451 et #452 (hors
-  des points, 2.3 et 3.75) sont fusionnées : aucune n'est ouverte. Au 1er
+  3.32). Au 3 décembre, #458 (hors des points ; 2.3 et 3.75) est fusionnée, et
+  #453 à #457 et #459 à #462 sont ouvertes. Au 2 décembre, #448 et #449 (VK ;
+  2.3 et 3.75) et #451 et #452 (hors des points, 2.3 et 3.75) étaient
+  fusionnées, aucune n'étant ouverte. Au 1er
   décembre, #450 (hors
   des points ; 2.3 et 3.74) était fusionnée, et #448 et #449 ouvertes. Au 30
   novembre, #444 à #446 (VF.13, VF.14 et,
@@ -6144,6 +6159,31 @@ tournait au moment des registres.
   avait commencé, celle de `e442c56` et celle de `dae160ae` tournaient à la
   fusion (3.75).
 
+- #458 (hors des points ; `is-entire-bits-clang`, vers `dev`, 3.75) : la CI de
+  `dev` était rouge depuis la fusion de #451 (`dae160ae`) : avec Clang 14 (le
+  job « Ubuntu 24.04 x86_64, Clang (5 configurations) »), `rounding_direction`
+  levait « invalid » dans la boucle `(x[i].is_entire() ? 1.5 : c) > 2.0`, et
+  mourait sur SIGFPE quand l'exception était activée. #449 compile les tests
+  sans `-frounding-math`, comme un programme, et #451 gardait `==` hors de
+  GCC : Clang 14 fait du test des deux bornes des intervalles SSE2 des
+  comparaisons signalantes avec +∞ (`cmplesd`), sans branche. La CI de chacune
+  était verte, celle de #451 faite avant la fusion de #449. `is_entire()` teste
+  maintenant les bits des bornes (`gaol_detail::bound_bits()`) avec tous les
+  compilateurs. `rounding_direction` : une boucle de plus, la négation (70
+  boucles) ; avec l'ancien `is_entire()`, Clang 14, 4 échecs (dans un
+  conteneur Ubuntu 24.04, comme la CI), la branche aucun. Une sonde, non
+  gardée, d'un choix de doubles fait sur chacune des 59 relations du test :
+  seules celles de `is_entire()` échouent avec Clang 14, aucune avec Clang 17
+  et 21 ni avec GCC 15. Coût avec Clang 21 : de −0,20 à +0,16 ns par élément
+  selon la boucle ; avec GCC, le code ne change pas. `doc/using.md`,
+  `doc/tests.md` (et « 70 loops », faux depuis #451), le manuel
+  (`04_rounding.tex`, `14_tests_ci.tex`), et l'exemple de
+  `-fno-honor-infinities` seule (`doc/three-builds.md`, `02_installation.tex`,
+  `gaol/gaol_config.h`), qui ne vaut plus qu'avec les intervalles FPU de Clang
+  21. Relue par un relecteur indépendant : rien de bloquant. Fusionnée par le
+  mainteneur le 3 décembre à 16 h 36 UTC (`8f991fb6`, tête `261b05d2`), la CI
+  de sa tête au vert (85 contrôles, Clang 14 compris).
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -10682,7 +10722,7 @@ ont été faites avant la fusion.
   `cos_accurate_path()` qui prennent encore le chemin précis
   (`tests/tools/cos/README.md`), et lancer `mutate.py`.
 
-### 3.75 Du 30 novembre au 2 décembre : la tâche VK (#448, #449, #451 et #452)
+### 3.75 Du 30 novembre au 3 décembre : la tâche VK (#448, #449, #451, #452 et #458)
 
 Le mainteneur donne la tâche VK le 30 novembre. Deux pull requests : #448
 (VK.1, et des en-têtes justes sans les options) et #449 (les options retirées
@@ -10723,9 +10763,11 @@ neuf sur toute la branche, à la demande du mainteneur, le 1er décembre, et
   Entre les deux, le mainteneur a fusionné `dev` dans #451 par GitHub
   (`e442c56`, l'arbre de la fusion que la session préparait), et la session
   dans #452 (`d566ecd`) ; la CI de ces deux têtes n'était pas finie à leur
-  fusion, celle de `dae160ae` est à lire. La question ouverte de #451, le coût
-  du test des bits avec GCC (+8 à +21 % dans une boucle qui compte), est
-  tranchée par sa fusion, telle qu'elle était.
+  fusion. La CI de `dae160ae` est rouge, avec Clang 14 seulement : #449 et #451
+  ensemble ; la session la répare par #458, fusionnée le 3 décembre à 16 h 36
+  UTC (`8f991fb6` ; 2.3). La question ouverte de #451, le coût du test des bits
+  avec GCC (+8 à +21 % dans une boucle qui compte), est tranchée par sa fusion,
+  telle qu'elle était.
 - **Non vu** : Visual C++, clang-cl, MinGW, macOS, musl et les autres
   architectures, autrement que par la CI ; une asm volatile n'a pas de place
   promise par le manuel de GCC par rapport à un appel de fonction (GCC et Clang
@@ -10734,12 +10776,14 @@ neuf sur toute la branche, à la demande du mainteneur, le 1er décembre, et
 - **À décider** : `/arch:AVX2` donné à clang-cl pour arm64 (`TODO.md` VF.19, la
   question ouverte de #448) ; les mesures de `doc/compare`, dont les scripts
   prennent les options de GAOL dans `gaol.pc`, qui n'en a plus (VF.20, celle de
-  #449). Les autres questions ouvertes sont traitées : `is_entire()` (#451),
+  #449) ; les bornes comparées à ±∞ par `==` dans `strictly_less()` et
+  `set_strictly_contains()` (VF.21, celle de #458). Les autres questions
+  ouvertes sont traitées : `is_entire()` (#451),
   `rounding_direction` à `-O0` sur i386 (#452), toutes deux fusionnées, le
   téléchargement de ninja
   (VF.17), `-fno-fast-math` (la tâche VM), la version (à la synthèse) ; les
-  symboles en double sous Windows et les avertissements d'automake, deux
-  branches, en pull requests après la fusion de #449 ; l'échec intermittent de
+  symboles en double sous Windows et les avertissements d'automake : #454 et
+  #453, ouvertes le 2 décembre ; l'échec intermittent de
   `reverse` sous Rosetta, cause non trouvée (`TODO_AFTER.md` 4.8).
 - **La synthèse** : avec toute la tâche VF (3.72) ; elle prend les puces de la
   description de #448 : les fonctions passées dans la bibliothèque,
@@ -10754,7 +10798,10 @@ neuf sur toute la branche, à la demande du mainteneur, le 1er décembre, et
   `GAOL_FMA_FORCE_SOFTWARE` est écrit dans `gaol_configuration.h`, et cinq
   lignes de `doc/differences.md` (2460, 2473, 2510, 2782 et 2898) ; et celle de
   #451 : `x.is_entire()` ne lève plus « invalid » pour un `x` vide dans une
-  boucle compilée par GCC 12 à 15 avec les intervalles FPU (rien pour #452).
+  boucle compilée par GCC 12 à 15 avec les intervalles FPU (rien pour #452) ;
+  et celle de #458 : `is_entire()` teste les bits des bornes avec tous les
+  compilateurs, Clang 14 faisant de son test des comparaisons signalantes dans
+  une boucle.
 
 ### 3.76 Le 2 décembre : la tâche VL retirée
 
@@ -13958,6 +14005,17 @@ leurs registres n'étaient pas faits :
   `process.md` (§12) et les issues #179 et #178.
 - Ce commit ne change que des notes : il ne lance aucun workflow.
 
+### 7.92 Le 3 décembre (#458 : les registres)
+
+- Directement sur `dev`, après la fusion de #458 (`8f991fb6`), depuis un clone
+  du scratchpad : `TODO.md` (l'en-tête, les pull requests ouvertes, VF.21 et
+  VM), ce fichier (l'en-tête, 1, 2.3, 3.75, 7.92 et 8.1), `process.md`
+  (l'en-tête et §12) et l'issue #179.
+- La CI de `8f991fb6` tournait au moment des registres ; ce commit ne change
+  que des notes : il ne lance aucun workflow.
+- `dev` est fusionnée dans #453 et #454, rouges avec Clang 14 pour la même
+  cause, pour que leur CI repasse.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -14340,6 +14398,9 @@ leurs registres n'étaient pas faits :
 - [x] Celles de #451 (`is-entire-quiet`) et de #452
   (`rounding-direction-i386-o0`), sur GitHub (supprimées à la fusion le 2
   décembre) et dans GAOL_V8, leurs pointes étant dans `dev`.
+- [x] Celle de #458 (`is-entire-bits-clang`), supprimée à la fusion le 3
+  décembre ; elle n'a été faite que dans un clone du scratchpad, sa pointe
+  étant dans `dev`.
 
 ### 8.2 Les branches inachevées
 

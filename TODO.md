@@ -1,6 +1,9 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `dae160ae` de `dev` (la fusion de
+Ce qui reste à faire sur GAOL v5 au commit `8f991fb6` de `dev` (la fusion
+de #458 le 3 décembre à 16 h 36 UTC, hors des points : `is_entire()` par les
+bits des bornes avec tous les compilateurs, la CI de `dev` rouge avec Clang 14
+depuis #451), et avant au commit `dae160ae` (la fusion de
 #451 le 2 décembre à 21 h 47 UTC, après celle de #452 à 21 h 46, `03b8667`, hors
 des points : deux remarques faites pendant VK), et avant au commit `d5670fdd`
 (la fusion de #449 à 21 h 42 UTC, VK.2 à VK.10 : la tâche VK est faite), après
@@ -153,11 +156,12 @@ PY, PZ, VA à VE et VK sont faites, PK et PM sont closes sans code, VG est
 close, VL est retirée : voir `TODO_DONE.md`). Au 2 décembre, #448 et #449
 (la tâche VK) et #451 et #452 (deux remarques faites pendant VK, hors des
 points) sont fusionnées ; #450 (hors des points : CORE-MATH importé) est
-fusionnée le 1er. Au 3 décembre, six pull requests sont ouvertes : #453 et
-#454 (les deux autres remarques faites pendant VK : `TODO_DONE.md` 3.75), #455
-à #457 (la tâche VI : VI.1, VI.3 et VI.2) et #458 (`is_entire()` avec tous les
-compilateurs : la CI de `dev` est rouge depuis la fusion de #451, avec Clang
-14, par #449 et #451 ensemble). VJ et VM sont revues le 2 décembre, au code
+fusionnée le 1er. Au 3 décembre, #458 (`is_entire()` avec tous les
+compilateurs : la CI de `dev` était rouge depuis la fusion de #451, avec Clang
+14, par #449 et #451 ensemble) est fusionnée à 16 h 36 UTC, et neuf pull
+requests sont ouvertes : #453 et #454 (les deux autres remarques faites pendant
+VK : `TODO_DONE.md` 3.75), #455 à #457 (la tâche VI : VI.1, VI.3 et VI.2)
+et #459 à #462 (la tâche VH). VJ et VM sont revues le 2 décembre, au code
 de `c329cf86`, après la tâche VK : l'état de chaque point et les mesures sont
 dans leurs tâches, les choix au mainteneur. Chaque
 session fait les registres de ses pull requests (*décidé le 26 novembre*,
@@ -434,7 +438,7 @@ du `ChangeLog` est à remplacer à ce moment-là.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
-| VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.20 | S |
+| VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.21 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 à VH.23 | M |
 | VI | Ce que la relecture n'a pas lu | VI.1 à VI.3 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.2 à VJ.9 | à décider |
@@ -570,6 +574,17 @@ numéros des autres ne changent pas.
     d'aujourd'hui sont mesurés avec elles, comme le dit sa ligne 23. GAOL 4.2.3
     garde les siennes (`setup.sh`). Mesurer ainsi, ou donner les options dans
     les scripts pour comparer à l'identique.
+21. **`strictly_less()` et `set_strictly_contains()` comparent encore des
+    bornes à ±∞ par `==`** (à décider ; question ouverte de #458) :
+    `gaol/core/gaol_interval_core.h` (vers les lignes 960 et 1247), du code en
+    ligne que les programmes compilent sans `-frounding-math` depuis #449,
+    comme `is_entire()` avant #458, dont Clang 14 faisait des comparaisons
+    signalantes. Une sonde du 3 décembre, non gardée (un choix de doubles fait
+    sur chacune des 59 relations de `rounding_direction`), n'a vu « invalid »
+    levé que par `is_entire()`, avec Clang 14, 17 et 21 et GCC 15. Leur donner
+    aussi les bits des bornes, par précaution, ou ajouter à
+    `rounding_direction` leurs boucles de choix de doubles (qui n'échoueraient
+    aujourd'hui avec aucun compilateur), ou laisser.
 
 ## VH. Les 29 constats vus et non rapportés [M]
 
@@ -780,7 +795,10 @@ options, et le documente ; elle est fusionnée le 2 décembre.
 
    **Mesuré le 2 décembre**, sur une question du mainteneur (« après la tâche
    VK, est-ce que la tâche VM a encore du sens ? »), au code de `c329cf86`,
-   avant #458 (ouverte, qui change `is_entire()`) : un programme lié au GAOL
+   avant #458 (fusionnée le 3 décembre, qui change `is_entire()` : avec Clang
+   21 et `-fno-honor-infinities`, `universe().is_entire()` est depuis vrai avec
+   les intervalles SSE2, et reste faux avec les FPU ; des bornes que le
+   compilateur ne connaît pas le rendent toujours faux) : un programme lié au GAOL
    installé de `dev`, comme un projet (`gaol.pc` : `-I`, `-L` et `-lgaol`
    seulement), écrit 2 634 résultats de 43 fonctions et opérateurs
    d'`interval` (les bits des bornes, les booléens et le drapeau « invalid »)

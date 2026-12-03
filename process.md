@@ -14,10 +14,11 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 3 décembre 2026, au commit `dae160ae` de `dev` (la
-fusion de #451, après celle de #452, hors des points : deux remarques faites
-pendant VK), après `d5670fdd` (la fusion de #449 : VK.2 à VK.10, la tâche VK est
-faite), `6e886a0b` (la fusion de #448 : VK.1), `7dc5789f` (la fusion de #450,
+Dernière mise à jour : 3 décembre 2026, au commit `8f991fb6` de `dev` (la
+fusion de #458, hors des points : `is_entire()` avec tous les compilateurs),
+après `dae160ae` (la fusion de #451, après celle de #452, hors des points : deux
+remarques faites pendant VK), après `d5670fdd` (la fusion de #449 : VK.2 à
+VK.10, la tâche VK est faite), `6e886a0b` (la fusion de #448 : VK.1), `7dc5789f` (la fusion de #450,
 hors des points :
 CORE-MATH importé à l'amont `4531625f`), `75f38b16` (la fusion de #447, hors
 des points : `gaol_pown_ll()` seule pour les
@@ -1250,18 +1251,21 @@ git ls-remote --heads origin
   2 décembre, #448 et #449 (la tâche VK ; 2.3, 3.75, 7.87 et 7.88) à 21 h 17 et
   21 h 42 UTC (`6e886a0b` et `d5670fdd`), puis #452 et #451 (hors des points :
   deux remarques faites pendant VK ; 2.3, 3.75 et 7.88) à 21 h 46 et 21 h 47 UTC
-  (`dae160ae`) ; l'audit du 13 octobre a vérifié
+  (`dae160ae`), puis, le 3 décembre, #458 (hors des points : `is_entire()`
+  avec tous les compilateurs ; 2.3, 3.75 et 7.92) à 16 h 36 UTC
+  (`8f991fb6`) ; l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
 - **En cours** : au 3 décembre, la tâche VH (`TODO_DONE.md` 3.77) : ses 29
   constats sont dans l'annexe 2 de `TODO.md` ; les 25 qui tiennent encore, et
   deux vus en passant, sont VH.1 à VH.23, en cinq pull requests par thème, et
-  quatre corrections des registres, faites. Six autres pull requests sont
+  quatre corrections des registres, faites. Cinq autres pull requests sont
   ouvertes : #453 et #454
   (deux remarques faites pendant VK : les avertissements d'automake, les objets
   de 5.0.x sous Windows ; `TODO_DONE.md` 3.75), #455 à #457 (la tâche VI :
-  VI.1, VI.3 et VI.2) et #458 (`is_entire()` avec tous les compilateurs : la
-  CI de `dev` est rouge avec Clang 14 depuis la fusion de #451, par #449 et
-  #451 ensemble). #448 et #449
+  VI.1, VI.3 et VI.2). #458 (`is_entire()` avec tous les compilateurs : la
+  CI de `dev` était rouge avec Clang 14 depuis la fusion de #451, par #449 et
+  #451 ensemble) est fusionnée (`8f991fb6`), les registres faits
+  (`TODO_DONE.md` 2.3 et 3.75). #448 et #449
   (la tâche VK) et #451 et #452 sont fusionnées (`6e886a0b`, `d5670fdd` et
   `dae160ae`), les registres faits (`TODO_DONE.md` 2.3 et 3.75), la synthèse de
   VK à faire avec toute la tâche VF. #450 (hors des points : CORE-MATH
