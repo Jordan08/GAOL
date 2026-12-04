@@ -2274,7 +2274,9 @@ give their compilation and their link none of the flags GAOL is compiled with,
 and the flags of the `Cflags` of `gaol.pc`, on 32-bit x86 alone (GAOL v5; it
 checked that they had them all), as `tests/find_package` and
 `tests/fetch_content` check it of `gaol::gaol` when they are configured, and
-`.github/scripts/tests.sh` of `gaol.pc`; and its test `release` that GAOL is built in release in
+`.github/scripts/tests.sh` of `gaol.pc` (it fails where `gaol.pc` was installed
+and `pkg-config` is missing, which skipped the check in the Debian containers of
+`build-systems.yml`; GAOL v5); and its test `release` that GAOL is built in release in
 the default build type of meson, debug: `tests/release_flags.py` checks that
 the sources of GAOL and CORE-MATH are compiled with `-O3` and `NDEBUG`, and
 that `GAOL_DEBUGGING` is 0. The continuous integration runs it on

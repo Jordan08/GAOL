@@ -114,10 +114,11 @@ for options in "-O2" ${native:+"-O3 $native"}; do
   done
 done
 # The same test built with the flags and libraries of gaol.pc alone, and
-# -Wno-psabi, where pkg-config exists. Its Cflags carry the include directory and,
-# on 32-bit x86 alone, the flags that the headers need, and its Libs the library
-# (GAOL v5: Cflags carried the flags of interval arithmetic, and Libs
-# -mno-daz-ftz): another flag there fails the script
+# -Wno-psabi, where pkg-config exists; where it does not, and gaol.pc was
+# installed, the script fails (below). The Cflags of gaol.pc carry the include
+# directory and, on 32-bit x86 alone, the flags that the headers need, and its
+# Libs the library (GAOL v5: Cflags carried the flags of interval arithmetic,
+# and Libs -mno-daz-ftz): another flag there fails the script
 if command -v pkg-config > /dev/null; then
   export PKG_CONFIG_PATH="$prefix/lib/pkgconfig"
   # -lgaol takes the shared library where there is one: on Windows, its DLL
@@ -147,7 +148,12 @@ if command -v pkg-config > /dev/null; then
     grep -E "checks, [1-9][0-9]* failed|^FAILED" rounding_direction_pc.log | head -20
     status=1
   fi
+elif [ -f "$prefix/lib/pkgconfig/gaol.pc" ]; then
+  # gaol.pc was installed and cannot be checked: a failure, which a job
+  # without pkg-config hid (GAOL v5: a line on the output, and success)
+  echo "pkg-config not found: the gaol.pc installed in $prefix/lib/pkgconfig is not checked"
+  status=1
 else
-  echo "pkg-config not found: gaol.pc not checked"
+  echo "pkg-config not found, and no gaol.pc installed in $prefix/lib/pkgconfig: gaol.pc not checked"
 fi
 exit $status
