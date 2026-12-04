@@ -66,6 +66,15 @@
 #  define GAOL_TESTS_HAVE_MXCSR 1
 #endif
 
+// FPSR and FPCR of 64-bit ARM processors, read and written directly: the
+// exception flags are in the first, the controls in the second. The functions
+// of <fenv.h> of mingw-w64 up to 12 take FPCR for both
+// (gaol/math/gaol_core_math_port.h), which is why the flags of CORE-MATH are
+// read here in FPSR (GAOL v5)
+#if (defined(__aarch64__) && (defined(__GNUC__) || defined(__clang__))) || GAOL_TESTS_FPCR_MSVC
+#  define GAOL_TESTS_HAVE_FPSR 1
+#endif
+
 /*
   What the sources of CORE-MATH get for __builtin_round() from
   gaol/math/gaol_core_math_port.h, which they take with `-include`, and these
@@ -1354,6 +1363,114 @@ namespace
     }
   }
 
+#if defined(GAOL_TESTS_HAVE_FPSR)
+  unsigned long long fpsr_read()
+  {
+#  if GAOL_TESTS_FPCR_MSVC
+    return static_cast<unsigned long long>(_ReadStatusReg(ARM64_FPSR));
+#  else
+    unsigned long long fpsr;
+    __asm__ __volatile__ ("mrs %0, fpsr" : "=r" (fpsr));
+    return fpsr;
+#  endif
+  }
+
+  void fpsr_write(unsigned long long fpsr)
+  {
+#  if GAOL_TESTS_FPCR_MSVC
+    _WriteStatusReg(ARM64_FPSR, static_cast<__int64>(fpsr));
+#  else
+    __asm__ __volatile__ ("msr fpsr, %0" : : "r" (fpsr) : "memory");
+#  endif
+  }
+
+  unsigned long long fpcr_read()
+  {
+#  if GAOL_TESTS_FPCR_MSVC
+    return static_cast<unsigned long long>(_ReadStatusReg(ARM64_FPCR));
+#  else
+    unsigned long long fpcr;
+    __asm__ __volatile__ ("mrs %0, fpcr" : "=r" (fpcr));
+    return fpcr;
+#  endif
+  }
+
+  void fpcr_write(unsigned long long fpcr)
+  {
+#  if GAOL_TESTS_FPCR_MSVC
+    _WriteStatusReg(ARM64_FPCR, static_cast<__int64>(fpcr));
+#  else
+    __asm__ __volatile__ ("msr fpcr, %0" : : "r" (fpcr) : "memory");
+#  endif
+  }
+
+  // The bits of FPSR of the FE_* flags in excepts: IOC, DZC, OFC, UFC and
+  // IXC, bits 0 to 4 (the values of FE_* differ between the C libraries)
+  unsigned int fpsr_flags(int excepts)
+  {
+    return ((excepts & FE_INVALID) ? 0x01u : 0u) | ((excepts & FE_DIVBYZERO) ? 0x02u : 0u)
+         | ((excepts & FE_OVERFLOW) ? 0x04u : 0u) | ((excepts & FE_UNDERFLOW) ? 0x08u : 0u)
+         | ((excepts & FE_INEXACT) ? 0x10u : 0u);
+  }
+#endif
+
+  // Clears the exception flags, in FPSR too on 64-bit ARM
+  void clear_exception_flags()
+  {
+    std::feclearexcept(FE_ALL_EXCEPT);
+#if defined(GAOL_TESTS_HAVE_FPSR)
+    fpsr_write(fpsr_read() & ~0x9full); // IOC DZC OFC UFC IXC and IDC
+#endif
+  }
+
+#if defined(GAOL_TESTS_HAVE_FPSR)
+  std::string hex_bits(unsigned long long bits)
+  {
+    char b[32];
+    std::snprintf(b, sizeof b, "%#llx", bits);
+    return b;
+  }
+
+  /* CORE-MATH raises the invalid and the divide-by-zero exceptions of a few
+     arguments with feraiseexcept(): asinpi of |x| > 1, rsqrt of x < 0, pow
+     of a negative number to a non-integer power and of a zero to a negative
+     one. On 64-bit ARM the flag goes to FPSR, and FPCR, which holds the
+     controls, is left as it is. With mingw-w64 up to 12, feraiseexcept()
+     wrote the flag into FPCR, where the invalid one is FIZ (bit 0, from
+     Armv8.7 on), which reads the subnormal operands as zeros, and the
+     divide-by-zero one AH (bit 1), and FPSR stayed clear: the reference of
+     asinpi at a subnormal computed after asinpi(100) was the subnormal itself
+     on some runners (GAOL v5) */
+  void exceptions_of_core_math_in_fpsr()
+  {
+    struct Raising { const char* name; int f; double x, y; unsigned int flag; };
+    const Raising cases[] = {
+      {"asinpi(2)", 0, 2.0, 0.0, 0x01u},
+      {"rsqrt(-1)", 1, -1.0, 0.0, 0x01u},
+      {"pow(-2, 0.5)", 2, -2.0, 0.5, 0x01u},
+      {"pow(0, -1)", 2, 0.0, -1.0, 0x02u},
+    };
+    for (const Raising& c : cases) {
+      const unsigned long long fpcr = fpcr_read(), fpsr = fpsr_read();
+      fpsr_write(fpsr & ~0x9full);
+      volatile double x = c.x, y = c.y;
+      volatile double r = gaol_core::rnd_keep(c.f == 0 ? gaol_cr_asinpi(x)
+                                              : c.f == 1 ? gaol_cr_rsqrt(x) : gaol_cr_pow(x, y));
+      (void) r;
+      const unsigned long long fpcr_after = fpcr_read(), fpsr_after = fpsr_read();
+      fpcr_write(fpcr);
+      fpsr_write(fpsr);
+      check("CORE-MATH raises its exceptions in FPSR, and leaves FPCR as it is",
+            (fpsr_after & c.flag) != 0 && fpcr_after == fpcr,
+            [&] {
+              return std::string(c.name) + ": FPCR " + hex_bits(fpcr) + " before, " + hex_bits(fpcr_after)
+                   + " after; the flags of FPSR " + hex_bits(fpsr_after & 0x9fu) + " after, "
+                   + hex_bits(c.flag) + " expected";
+            });
+    }
+  }
+#endif
+
   /*
     Exact results of CORE-MATH's hypot and pow raise no exception flag, in the
     four rounding directions (GAOL v5). Both keep the flags around their work
@@ -1387,10 +1504,12 @@ namespace
       for (int d = 0; d < 4; ++d) {
         volatile double x = c.x, y = c.y;
         std::fesetround(directions[d]);
-        std::feclearexcept(FE_ALL_EXCEPT);
+        clear_exception_flags();
         const double r = gaol_core::rnd_keep(c.f == 0 ? gaol_cr_hypot(x, y) : gaol_cr_pow(x, y));
 #if defined(GAOL_TESTS_HAVE_MXCSR)
         const unsigned int raised = _mm_getcsr() & 0x3du; // IE ZE OE UE PE, not DE
+#elif defined(GAOL_TESTS_HAVE_FPSR)
+        const unsigned int raised = static_cast<unsigned int>(fpsr_read()) & fpsr_flags(FE_ALL_EXCEPT);
 #else
         const unsigned int raised = static_cast<unsigned int>(std::fetestexcept(FE_ALL_EXCEPT));
 #endif
@@ -1475,10 +1594,12 @@ namespace
     const auto power_raising_invalid = [&](int d, double x0, double y0, double& r) {
       volatile double x = x0, y = y0;
       std::fesetround(directions[d]);
-      std::feclearexcept(FE_ALL_EXCEPT);
+      clear_exception_flags();
       r = gaol_core::rnd_keep(gaol_cr_pow(x, y));
 #if defined(GAOL_TESTS_HAVE_MXCSR)
       const bool raised = (_mm_getcsr() & 0x1u) != 0; // IE
+#elif defined(GAOL_TESTS_HAVE_FPSR)
+      const bool raised = (fpsr_read() & 0x1u) != 0; // IOC
 #else
       const bool raised = std::fetestexcept(FE_INVALID) != 0;
 #endif
@@ -3294,6 +3415,9 @@ int main()
   c_library_fma_function();
 #endif
   ldexp_of_core_math();
+#if defined(GAOL_TESTS_HAVE_FPSR)
+  exceptions_of_core_math_in_fpsr();
+#endif
 #if !GAOL_SOFT_FMA
   // CORE-MATH and pow in the four rounding directions: see direction_is_usable()
   exact_results_raise_no_flag();
