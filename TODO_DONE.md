@@ -11283,6 +11283,28 @@ Le mainteneur répond aux questions ouvertes des pull requests de VH
     à `TODO.md`. Les autres choix étaient de relancer seulement, une pull
     request à part avec QEMU en secours, ou une issue.
 
+### 3.87 Le 4 décembre : VF.23 clos, la session attend les fusions
+
+- **Décidé** (ses réponses à deux autres questions de la session, « as-tu des
+  questions? ») :
+  - VF.23, le conteneur armhf qui ne démarre pas (`exec /usr/bin/sh: exec
+    format error`) : « Laisser, relancer à la main ». VF.23 est clos sans
+    code : le seul job se relance quand son run est fini (`gh api -X POST
+    repos/Jordan08/GAOL/actions/runs/<run>/rerun-failed-jobs`), et passe
+    d'ordinaire à la première ou à la deuxième relance. Constaté le 4
+    décembre sur les 10 derniers jobs armhf (Performance, `containers.yml`,
+    Autotools and meson), tous avec l'image `ubuntu-24.04-arm` 20261129.199.1 :
+    les 4 échecs sont dans les régions Azure westus2 et westus3, les 6
+    réussites dans northcentralus, canadacentral, centralus, eastus2 et
+    southcentralus (la ligne `Region:` du début du journal du job).
+    Probablement un processeur qui ne lance pas les programmes ARM 32 bits ;
+    non vérifié (`lscpu`). Les autres choix étaient un essai du conteneur avec
+    un message clair, QEMU en secours pour les jobs de justesse, ou une issue ;
+  - la suite de la session : « Attendre tes fusions ». Rien de nouveau n'est
+    commencé ; après les fusions de #464 et de #472, les registres. Les
+    autres choix étaient VF.1 à VF.5 et VF.17, trancher d'abord les points à
+    décider de VF, ou une issue.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -14566,6 +14588,11 @@ leurs registres n'étaient pas faits :
 - Directement sur `dev`, depuis un clone du scratchpad : `TODO.md` (#472
   ouverte, la décision sur `pown` dans VJ, VF.23), ce fichier (3.86 et 7.103),
   `process.md` (§12) et l'issue #179 ; `TODO_AFTER.md` ne change pas.
+
+### 7.104 Le 4 décembre (VF.23 clos : les registres)
+
+- Directement sur `dev` : `TODO.md` (VF.23 retiré, clos), ce fichier (3.87 et
+  7.104) et l'issue #179 ; `TODO_AFTER.md` et `process.md` ne changent pas.
 
 ## 8. Le ménage fait
 

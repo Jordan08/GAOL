@@ -474,7 +474,7 @@ du `ChangeLog` est à remplacer à ce moment-là.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
-| VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.19, VF.22, VF.23 | S |
+| VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.19, VF.22 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 à VH.21 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.4, VJ.6, VJ.8, VJ.9 | S |
 | VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1 | S |
@@ -556,7 +556,9 @@ novembre (`e6b58d1`).
    expressions, ou corriger ces deux phrases.
 
 VF.10 à VF.14 sont faits, par #440, #443, #441, #444 et #446, dans cet ordre, et
-VF.15 (les délais de `numbers`) est clos (`TODO_DONE.md` 3.72 et 3.73) ; les
+VF.15 (les délais de `numbers`) est clos (`TODO_DONE.md` 3.72 et 3.73), comme
+VF.23 (le conteneur armhf qui ne démarre pas sur certains runners arm64 : le
+seul job se relance à la main, 3.87) ; les
 numéros des autres ne changent pas.
 
 16. **Trois autres étapes passent sans aucun test** (à décider ; question
@@ -610,19 +612,6 @@ numéros des autres ne changent pas.
     sixième famille ([-∞, d], [d, +∞] et l'univers, pour x et pour y), sans
     toucher aux cinq autres, dans une pull request à part : les 74 boucles y
     passent, et un échec nouveau avec un compilateur de la CI serait voulu.
-23. **Le conteneur armhf ne démarre pas sur certains runners arm64**
-    (*décidé le 4 décembre* : un point ici, et relancer le seul job en
-    attendant ; `TODO_DONE.md` 3.86) : `docker run --platform linux/arm/v7` y
-    échoue sur `exec /usr/bin/sh: exec format error`, sans lien avec le code.
-    Le job « Debian 13 Trixie armhf » de Performance a échoué ainsi sur 3 des
-    5 runs du 3 décembre (#464, #469 et #459), puis sur #464 relancé, le 4 ;
-    et avant sur #281 (`TODO_DONE.md` 7.12) et sur #386, dont le job « Debian
-    13 armhf and arm64 rounding direction » d'Autotools and meson (2.3 et
-    7.52).
-    Relancer le seul job suffit d'ordinaire. À décider : un essai du conteneur
-    avant le build, avec un message clair ; QEMU en secours pour les jobs de
-    justesse de `containers.yml` (des temps émulés ne mesurent rien pour
-    Performance) ; ou laisser.
 
 ## VH. Les 29 constats vus et non rapportés [M]
 
