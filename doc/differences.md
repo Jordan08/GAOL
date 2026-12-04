@@ -1512,7 +1512,7 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   cases where it is now within 2, and `acos_rel()` up to 34 where it is now
   within 2. GAOL computed k·[π_dn, π_up], and `asin_rel()` as
   π/2 + `acos_rel(J, I − π/2)`, two additions of an enclosure of π/2 more:
-  the values they have to keep are within 4, 5 and 3 doubles of their
+  the values they have to keep are within 2, 3 and 1 doubles of their
   bounds for values of either sign from 1 to 2^51 in magnitude, where they
   were within 4, 7 and 7. The three functions share one algorithm
   (`periodic_rel()`), each with its pieces:
