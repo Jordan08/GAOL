@@ -1,9 +1,11 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `56343246` de `dev` (la fusion
-de #473 le 4 décembre à 14 h 48 UTC, après celles de #466 et de #465 à 14 h
-47, hors des points), et avant au commit `9e9bde4f` (la fusion de #474 le 4
-décembre à 14 h 46 UTC, VF.22 : une sixième famille d'opérandes,
+Ce qui reste à faire sur GAOL v5 au commit `0136c01b` de `dev` (la fusion
+de #472 le 4 décembre à 14 h 49 UTC, VJ.8 et VJ.9), et avant au commit
+`56343246` (la fusion de #473 le 4 décembre à 14 h 48 UTC, après celles de
+#466 et de #465 à 14 h 47, hors des points), et avant au commit `9e9bde4f`
+(la fusion de #474 le 4 décembre à 14 h 46 UTC, VF.22 : une sixième famille
+d'opérandes,
 à bornes infinies, pour les boucles de `rounding_direction`), et avant au
 commit `72ffa75e` (la fusion de #470 le 3 décembre à 19 h 55 UTC, la synthèse
 de VI), et avant au commit
@@ -181,7 +183,8 @@ VI.1, VI.3 et VI.2) et #459 à #461 (la tâche VH) ; #464 (VM.1) est ouverte
 ensuite. #455 à #457 sont fusionnées à 18 h 04, 18 h 07 et 18 h 08 UTC : la
 tâche VI est faite, avec VF.20 et VJ.3 (#456 ; `TODO_DONE.md` 3.80). VF.21
 est fait par #468, fusionnée à 19 h 34 UTC (`TODO_DONE.md` 3.81), VF.22 par
-#474, fusionnée le 4 décembre à 14 h 46 UTC (3.89), et la
+#474, fusionnée le 4 décembre à 14 h 46 UTC (3.89), VJ.8 et VJ.9 par #472,
+fusionnée le 4 décembre à 14 h 49 UTC (2.3), et la
 synthèse de VI par #470, fusionnée à 19 h 55 UTC (3.80). Sont
 ouvertes au soir du 3 décembre : #459 à #461, #463, #467 et #471 (la tâche VH ;
 #462 est fusionnée à 16 h 45 UTC), #464
@@ -189,21 +192,20 @@ ouvertes au soir du 3 décembre : #459 à #461, #463, #467 et #471 (la tâche VH
 d'`atan2_rel` de `tests/reverse.cpp` écrit ses points non décidés,
 `TODO_AFTER.md` 4.8) et #466 (hors des points : la borne du multiple de
 log(2) des boules de `compoundm1`, mesurée, une question de #455), et #472
-(VJ.8 et VJ.9), ouverte le soir ; #469 (VM.2), ouverte avant, est fermée sans
-fusion le soir. Le 4 décembre, #473 (hors des points, sur la demande du
-mainteneur : le job llvm-mingw arm64 écrit la sortie du test `core_math` quand
-il échoue) est ouverte, puis fusionnée à 14 h 48 UTC, après #465 et #466 à 14
-h 47 ; #475 (quatre autres sorties cachées de la CI, et `setvbuf` dans le test
-`core_math` : `TODO_DONE.md` 3.88) est ouverte. VJ et VM sont revues
-le 2 décembre, au code de `c329cf86`, après la tâche VK ; le 3, le mainteneur
-clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement documenter VM
-(`TODO_DONE.md` 3.78), puis, après la relecture de #464, de refuser aussi les
-deux options de Clang en cause (VM.2 : 3.79), par un en-tête à part (3.82) ;
-le soir, il change de décision : `gaol::gaol`, les deux `gaol.pc` et
-`gaol_dep` redonnent `-fno-fast-math`, #464 est refaite pour cela et VM.2 est
-abandonné (3.83). Chaque
-session fait les registres de ses pull requests (*décidé le 26 novembre*,
-`TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
+(VJ.8 et VJ.9), ouverte le soir et fusionnée le 4 ; #469 (VM.2), ouverte
+avant, est fermée sans fusion le soir. Le 4 décembre, #473 (hors des points, sur
+la demande du mainteneur : le job llvm-mingw arm64 écrit la sortie du test
+`core_math` quand il échoue) est ouverte, puis fusionnée à 14 h 48 UTC, après
+#465 et #466 à 14 h 47 ; #475 (quatre autres sorties cachées de la CI, et
+`setvbuf` dans le test `core_math` : `TODO_DONE.md` 3.88) est ouverte. VJ et VM
+sont revues le 2 décembre, au code de `c329cf86`, après la tâche VK ; le 3, le
+mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement documenter
+VM (`TODO_DONE.md` 3.78), puis, après la relecture de #464, de refuser aussi les
+deux options de Clang en cause (VM.2 : 3.79), par un en-tête à part (3.82) ; le
+soir, il change de décision : `gaol::gaol`, les deux `gaol.pc` et `gaol_dep`
+redonnent `-fno-fast-math`, #464 est refaite pour cela et VM.2 est abandonné
+(3.83). Chaque session fait les registres de ses pull requests (*décidé le 26
+novembre*, `TODO_DONE.md` 3.65). Ce fichier et l'issue #179 ont le même contenu.
 Ce qui est fait et décidé est dans `TODO_DONE.md` (l'issue #177 n'est plus mise
 à jour), ce qui est reporté dans `TODO_AFTER.md` (issue #178). Les anciennes
 issues #49 et #142 sont fermées, et `TODO_mistral.md` est supprimé, comme
@@ -476,7 +478,9 @@ entière est à recompiler ; le soname se décide là (*décidé le 2 décembre*
 (*décidé le 3 décembre*, 3.75). Celle de VM (#464 : les lignes du `ChangeLog` et
 de `doc/differences.md` de sa description, et le PDF du manuel) s'y fait aussi,
 VM revenant sur une partie de VK (*décidé le 3 décembre*, 3.84), comme VJ.4
-(la couverture) et VJ.6 (le coût de `gaol::pow`). Celle de #450, hors des
+(la couverture) et VJ.6 (le coût de `gaol::pow`), et celle de #472 (VJ.8 et
+VJ.9 : la puce de sa description pour `doc/differences.md` et le `ChangeLog`).
+Celle de #450, hors des
 points, est à faire de même (3.74) : les puces de sa description pour le
 `ChangeLog` et, si
 `doc/differences.md` décrit ce `pow`, pour ce fichier. La version qui portera
@@ -488,7 +492,7 @@ du `ChangeLog` est à remplacer à ce moment-là.
 | --- | --- | --- | --- |
 | VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.19 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 à VH.21 | M |
-| VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.4, VJ.6, VJ.8, VJ.9 | S |
+| VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.4, VJ.6 | S |
 | VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1 | S |
 
 Les tâches VA à VI viennent de la relecture complète des 19 et 20 novembre,
@@ -745,8 +749,9 @@ VJ.7 (la marge de 2^-51 du test est gardée) : *décidé le 3 décembre*,
 `doc/compare/special_cases.md`) est fait par #456 (VI.3, sur sa réponse du 3
 décembre : 3.80). Pour les autres (*décidé le 3 décembre*, 3.84) : une
 branche pour VJ.8 et VJ.9, et VJ.4 et VJ.6 avec la synthèse de VK et de VF, où
-la couverture et les temps se refont. VJ.8 et VJ.9 sont dans #472, ouverte le
-3 décembre au soir. Le 4 décembre, le mainteneur décide de laisser tels quels
+la couverture et les temps se refont. VJ.8 et VJ.9 sont faits par #472,
+ouverte le 3 décembre au soir et fusionnée le 4 à 14 h 49 UTC (`TODO_DONE.md`
+2.3). Le 4 décembre, le mainteneur décide aussi de laisser tels quels
 `pown` et `pow(x, n)` d'un `n` entier sur un `[+∞]` ou un `[−∞]` de registre,
 le choix étant documenté dans #472 : IEEE 1788-2015 laisse à l'implémentation
 le résultat d'une opération sur un objet qui n'est pas un intervalle (14.3),
@@ -763,17 +768,6 @@ et demande de le documenter (4.4 c) 12) ; `TODO_DONE.md` 3.86.
    `pow_rel` de 327 à 1 377 ns, `pow_exponent_rel` de 94 à 982 ns pour un
    exposant qui contient deux entiers ; celui des bases positives ne change pas.
    À mesurer avec `performance-ab.sh` (pas fait au 2 décembre).
-8. **Le second déplacement de 2** (`k < 2`) de `extreme_integers()` n'est vu par
-   aucun test : le mutant `k < 1` survit, un seul pas suffisant tant que
-   l'intervalle des exposants n'est élargi que d'un double. C'est une marge de
-   sûreté de l'issue ; à garder avec un test, ou à retirer. Au 2 décembre, le
-   mutant (`gaol_interval_relational.cpp`, lignes 1087 et 1090) passe
-   toujours `reverse`, `ieee1788`, `misc` et `rounding_direction`.
-9. **`gaol::pow([+∞] de registre, [-3, -0.5])` rend [0, 0]**, ce qui contredit
-   la convention des réciproques, où `[+∞]` est vide. Le défaut est déjà dans
-   `dev` avant #401 (`pow_standard_upward` n'est pas modifiée). Au 2 décembre,
-   le même `[+∞]` donne aussi [0, 0] avec [-2] et [-1.5, -0.5], et [+∞, +∞] avec
-   [2] ; avec [0.5, 3], il donne bien le vide (vu en exécutant).
 
 ## VM. Les options de l'utilisateur qu'aucune macro ne montre [S]
 

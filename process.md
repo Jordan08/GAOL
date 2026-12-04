@@ -14,8 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 4 décembre 2026, au commit `56343246` de `dev` (la
-fusion de #473, après celles de #466 et de #465, hors des points), après
+Dernière mise à jour : 4 décembre 2026, au commit `0136c01b` de `dev` (la
+fusion de #472 : VJ.8 et VJ.9), après `56343246` (la fusion de #473, après
+celles de #466 et de #465, hors des points), après
 `9e9bde4f` (la fusion de #474 : VF.22), après `72ffa75e` (la fusion de #470 :
 la synthèse
 de VI), après `ae87a599` (la fusion de #468 :
@@ -1269,7 +1270,8 @@ git ls-remote --heads origin
   7.105) à 19 h 55 UTC (`72ffa75e`), puis, le 4 décembre, #474 (VF.22 ;
   2.3, 3.89 et 7.106) à 14 h 46 UTC (`9e9bde4f`), et #465, #466 et #473
   (hors des points ; 2.3 et 7.107) à 14 h 47, 14 h 47 et 14 h 48 UTC
-  (`56343246`) ;
+  (`56343246`), et #472 (VJ.8 et VJ.9 ; 2.3, 3.86 et 7.108) à 14 h 49 UTC
+  (`0136c01b`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
 - **En cours** : au 3 décembre, la tâche VH (`TODO_DONE.md` 3.77) : ses 29
@@ -1451,8 +1453,8 @@ git ls-remote --heads origin
   `gaol::gaol`, aux deux `gaol.pc` et à `gaol_dep` (3.83) : #464 est refaite
   pour cela, et VM.2, le refus des deux options de Clang par un en-tête à part
   (#469, 3.79 et 3.82), est abandonné, #469 fermée et sa branche supprimée ;
-  pour VJ, une branche pour VJ.8 et VJ.9 (#472, ouverte le 3 décembre ; le
-  4, `pown` sur un `[+∞]` de registre est laissé tel quel et documenté : 3.86),
+  pour VJ, une branche pour VJ.8 et VJ.9 (#472, fusionnée le 4 décembre ;
+  `pown` sur un `[+∞]` de registre est laissé tel quel et documenté : 3.86),
   et VJ.4, VJ.6 et la synthèse de VM avec celle de VK et de VF (3.84). Les
   constats
   de la relecture du

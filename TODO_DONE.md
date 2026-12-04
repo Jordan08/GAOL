@@ -1,7 +1,8 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 4 décembre 2026
-(le commit `56343246` de `dev`, la fusion de #473, après celles de #466 et de
+(le commit `0136c01b` de `dev`, la fusion de #472 : VJ.8 et VJ.9 ; avant,
+`56343246`, la fusion de #473, après celles de #466 et de
 #465, hors des points ; avant, `9e9bde4f`, la fusion de #474 : VF.22 ; avant,
 `72ffa75e`, la fusion de #470 : la synthèse de VI ;
 avant, `ae87a599`, la fusion de #468 : VF.21 ; avant,
@@ -106,6 +107,12 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   (les tests), #467 (`tests/tools/`) et #471 (la suite de #462) sont ouvertes,
   avec les réponses du mainteneur du 3 décembre au soir (3.85) ; la synthèse de
   VH se fera seule, après leurs fusions.
+- **VJ.8 et VJ.9 sont faits** (2.3, 3.84 et 3.86) : #472 rend l'ensemble
+  vide pour `pow` d'une base `[+∞]` ou `[−∞]` de registre, comme pour un tel
+  exposant, et `extreme_integers()` déplace chaque bout une fois, le second
+  déplacement ne changeant aucun résultat. Fusionnée par le mainteneur le 4
+  décembre à 14 h 49 UTC (`0136c01b`). VJ.4 (la couverture) et VJ.6 (le coût)
+  restent pour la synthèse de VK et de VF ; #464 (VM.1) est ouverte.
 - **VF.22 est fait** (2.3 et 3.89) : #474 ajoute aux boucles de relations de
   `rounding_direction` une sixième famille d'opérandes, à bornes infinies
   (`[-∞, d]`, `[d, +∞]` et l'univers), où `strictly_less()` et
@@ -6470,6 +6477,29 @@ tournait au moment des registres.
   poussé, que #475 reprend. La CI de sa tête est verte à la deuxième
   tentative : la première avait échoué sur `asinpi`, que sa sortie montrait
   déjà (`TODO_AFTER.md` 4.16).
+- #472 (VJ.8 et VJ.9 ; `todo-vj-pow-extreme-integers`, vers `dev`, 3.84 et
+  3.86) : VJ.9, `pow_standard_upward()` et `pow_hybrid_upward()`
+  (`gaol/core/gaol_interval_pow.cpp`) rendent le vide pour une base `[+∞]` ou
+  `[−∞]` de registre (`holds_no_real()`), comme pour un tel exposant :
+  `gaol::pow([+∞], [−3, −0.5])` et `gaol_ieee1788::pow` rendaient [0, 0],
+  `gaol::pow([+∞], [2])` [+∞, +∞] ; le test `!holds_no_real(negative)` devenu
+  inutile est retiré. VJ.8, `extreme_integers()`
+  (`gaol/core/gaol_interval_relational.cpp`) déplace chaque bout une fois,
+  écrit comme un `if` : les bornes de `pow_standard_exponent_rel()` sont à
+  moins d'un double des bornes réelles ; le second déplacement, fait dans
+  environ 0,8 % des appels quand aucun entier de la parité n'a de solution,
+  ne changeait rien (10 millions d'appels comparés par le relecteur). Tests
+  dans `tests/reverse.cpp` : `pow` et `gaol_ieee1788::pow` vides pour les
+  bases `[+∞]` et `[−∞]` sur 11 exposants (17 échecs sans la correction), et
+  le cas `pow_exponent_rel([−(32 − 2^-48), −(8 + 2^-49)], [−2], [1, 10])`
+  vide, qui tue le mutant sautant le test de `hi`. Sur la réponse du 4
+  décembre (3.86), le commentaire de `holds_no_real()` documente ce que les
+  autres opérations rendent pour ces objets (IEEE 1788-2015, 14.3). Relue par
+  un relecteur indépendant : rien de bloquant, une affirmation fausse (« le
+  second déplacement n'est jamais fait ») et un cas sans test corrigés.
+  Fusionnée par le mainteneur le 4 décembre à 14 h 49 UTC (`0136c01b`, tête
+  `6655d72a`) ; la CI de sa tête est verte (84 contrôles, le job armhf à la
+  deuxième tentative).
 
 ### 2.4 Fermées sans fusion
 
@@ -11763,6 +11793,10 @@ dite ici ou dans la section 5.
   boucles de `rounding_direction`, la question ouverte de #468) : faite par
   #474, fusionnée le 4 décembre, avec, sur la réponse du mainteneur, chaque
   boucle vérifiée famille par famille ; voir 3.89. Rien pour la synthèse.
+- [x] **VJ.8 et VJ.9** (le second déplacement de `extreme_integers()` ; `pow`
+  d'une base `[+∞]` de registre) : faits par #472, fusionnée le 4 décembre ;
+  voir 3.84 et 3.86. La puce de sa description pour `doc/differences.md` et
+  le `ChangeLog` est pour la synthèse de VK et de VF, avec VJ.4 et VJ.6.
 
 ### Trouvé par la relecture de `configure-clean` du 14 octobre (62dad3a) : ce qui est fait
 
@@ -14803,6 +14837,20 @@ leurs registres n'étaient pas faits :
   (`exec format error`, westus2) et le job llvm-mingw arm64 (les mêmes quatre
   contrôles d'`asinpi`, westus2).
 
+### 7.108 Le 4 décembre (#472, VJ.8 et VJ.9 : les registres)
+
+- Directement sur `dev`, depuis un clone du scratchpad : `TODO.md` (l'en-tête,
+  les pull requests, la synthèse, le tableau des tâches, VJ.8 et VJ.9 retirés),
+  ce fichier (l'en-tête, 1, 2.3, 4, 7.108 et 8.1), `process.md` (l'en-tête et
+  §12) et l'issue #179 ; `TODO_AFTER.md` ne change pas.
+- La CI de `0136c01b` : tous ses workflows sont verts sauf Windows, dont le
+  job llvm-mingw arm64 échoue encore sur `asinpi` de sous-normaux à sa
+  deuxième tentative (`TODO_AFTER.md` 4.16, sans lien avec `pow`). #464, où
+  `dev` est fusionnée (`c7a418ee`), a eu trois échecs de l'infrastructure,
+  relancés : le conteneur armhf (`exec format error`), la clé de MSYS2
+  (« signature ... is unknown trust » de pacman) et un job macOS annulé sans
+  runner.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -15202,6 +15250,9 @@ leurs registres n'étaient pas faits :
   fusion le 3 décembre ; elle n'a été faite que dans un clone du scratchpad, sa
   pointe étant dans `dev`.
 - [x] Celle de #474 (`todo-vf22-infinite-operands`), supprimée à la fusion le
+  4 décembre ; elle n'a été faite que dans un clone du scratchpad, sa pointe
+  étant dans `dev`.
+- [x] Celle de #472 (`todo-vj-pow-extreme-integers`), supprimée à la fusion le
   4 décembre ; elle n'a été faite que dans un clone du scratchpad, sa pointe
   étant dans `dev`.
 
