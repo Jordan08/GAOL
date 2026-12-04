@@ -17,7 +17,9 @@ en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
 Dernière mise à jour : 4 décembre 2026, au commit `0136c01b` de `dev` (la
 fusion de #472 : VJ.8 et VJ.9), après `56343246` (la fusion de #473, après
 celles de #466 et de #465, hors des points), après
-`9e9bde4f` (la fusion de #474 : VF.22), après `72ffa75e` (la fusion de #470 :
+`9e9bde4f` (la fusion de #474 : VF.22), après `7f83f6b1` (la fusion de #471,
+après celles de #467, #463, #461, #460 et #459 : la tâche VH est faite), après
+`72ffa75e` (la fusion de #470 :
 la synthèse
 de VI), après `ae87a599` (la fusion de #468 :
 VF.21), après `f2058399` (la fusion de #457, après celles
@@ -1047,7 +1049,7 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
 ## 12. Où en est le travail (3 décembre 2026)
 
 Les tâches de `TODO.md` (l'issue #179) sont, depuis la version, celles de la
-relecture des 19 et 20 novembre (VF et VH ; VA à VE et VI sont faites, VG
+relecture des 19 et 20 novembre (VF ; VA à VE, VH et VI sont faites, VG
 close), les restes de l'issue #400 (VJ), la tâche VK, ajoutée le 26 novembre
 et faite le 2 décembre, et la tâche VM, ajoutée le 1er décembre (VL, ajoutée
 avec VK, est retirée le 2 décembre) ; ce qui est fait et décidé (pull requests
@@ -1267,17 +1269,21 @@ git ls-remote --heads origin
   #455 à #457 (la tâche VI, avec VF.20 et VJ.3 ; 2.3, 3.80 et 7.97) à 18 h 04,
   18 h 07 et 18 h 08 UTC (`f2058399`), et #468 (VF.21 ; 2.3, 3.81 et 7.98)
   à 19 h 34 UTC (`ae87a599`), et #470 (la synthèse de VI ; 2.3, 3.80 et
-  7.105) à 19 h 55 UTC (`72ffa75e`), puis, le 4 décembre, #474 (VF.22 ;
+  7.105) à 19 h 55 UTC (`72ffa75e`), puis, le 4 décembre, #459 à #461,
+  #463, #467 et #471 (la tâche VH, après #462 le 3 à 16 h 45 UTC ; 2.3, 3.77,
+  3.85 et 7.109) de 14 h 38 à 14 h 45 UTC (`7f83f6b1`), #474 (VF.22 ;
   2.3, 3.89 et 7.106) à 14 h 46 UTC (`9e9bde4f`), et #465, #466 et #473
   (hors des points ; 2.3 et 7.107) à 14 h 47, 14 h 47 et 14 h 48 UTC
   (`56343246`), et #472 (VJ.8 et VJ.9 ; 2.3, 3.86 et 7.108) à 14 h 49 UTC
   (`0136c01b`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : au 3 décembre, la tâche VH (`TODO_DONE.md` 3.77) : ses 29
-  constats sont dans l'annexe 2 de `TODO.md` ; les 25 qui tiennent encore, et
-  deux vus en passant, sont VH.1 à VH.23, en cinq pull requests par thème, et
-  quatre corrections des registres, faites. #455 à #457 (la tâche VI, avec
+- **En cours** : la tâche VH est faite (`TODO_DONE.md` 3.77 et 3.85) : ses 29
+  constats sont dans l'annexe 2 de `TODO.md` ; les 25 qui tenaient encore, et
+  deux vus en passant, VH.1 à VH.23, sont faits par #459 à #463, #467 et #471,
+  fusionnées le 3 et le 4 décembre (`7f83f6b1`), les registres faits
+  (`TODO_DONE.md` 2.3) ; sa synthèse, seule, est à faire. #455 à #457 (la
+  tâche VI, avec
   VF.20 et VJ.3) sont fusionnées (`19daa45a`, `032fd390` et `f2058399`), les
   registres faits (`TODO_DONE.md` 2.3 et 3.80), et leur synthèse par #470
   (`72ffa75e`) ; #465, #466 et #473 (hors des points, sur les réponses du
@@ -1444,8 +1450,9 @@ git ls-remote --heads origin
   L'issue #177 (`TODO_DONE.md`) n'est plus mise à jour (*décidé le 28 octobre*)
   : GitHub borne le corps d'une issue à 262 144 octets et le texte joint en fait
   plus de 270 000 (voir `TODO_DONE.md` 7.8).
-- **À faire** : les tâches VF (avec la synthèse de VF.10 à VF.14, de #450 et de
-  VK), VH, VJ et VM de `TODO.md`, que le mainteneur donne
+- **À faire** : la synthèse de VH, seule (`TODO.md`), et les tâches VF (avec
+  la synthèse de VF.10 à VF.14, de #450 et de VK), VJ et VM de `TODO.md`,
+  que le mainteneur donne
   une à une. VJ et VM
   sont revues le 2 décembre, après VK (`TODO_DONE.md` 7.90) ; le 3, le
   mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement

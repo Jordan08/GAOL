@@ -7,6 +7,9 @@ de #472 le 4 décembre à 14 h 49 UTC, VJ.8 et VJ.9), et avant au commit
 (la fusion de #474 le 4 décembre à 14 h 46 UTC, VF.22 : une sixième famille
 d'opérandes,
 à bornes infinies, pour les boucles de `rounding_direction`), et avant au
+commit `7f83f6b1` (la fusion de #471 le 4 décembre à 14 h 45 UTC, après celles
+de #467, #463, #461, #460 et #459 de 14 h 38 à 14 h 43 : la tâche VH est
+faite), et avant au
 commit `72ffa75e` (la fusion de #470 le 3 décembre à 19 h 55 UTC, la synthèse
 de VI), et avant au commit
 `ae87a599` (la fusion de #468 le 3 décembre à 19 h 34 UTC, VF.21 : des
@@ -168,10 +171,10 @@ des points, de #307 et de #306, hors des points, de #305, hors des points, de
 #302, la tâche PP, de #304 et de #303, les registres de la tâche PT, de #301, la
 tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #295, de #294, le manuel dans le style de la thèse, et de #292, de #293, #291,
-#290 et #289), il reste les tâches VF, VH, VJ et VM (« Les tâches
+#290 et #289), il reste les tâches VF, VJ et VM (« Les tâches
 restantes », plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX,
-PY, PZ, VA à VE, VI et VK sont faites, PK et PM sont closes sans code, VG est
-close, VL est retirée : voir `TODO_DONE.md`). Au 2 décembre, #448 et #449
+PY, PZ, VA à VE, VH, VI et VK sont faites, PK et PM sont closes sans code, VG
+est close, VL est retirée : voir `TODO_DONE.md`). Au 2 décembre, #448 et #449
 (la tâche VK) et #451 et #452 (deux remarques faites pendant VK, hors des
 points) sont fusionnées ; #450 (hors des points : CORE-MATH importé) est
 fusionnée le 1er. Au 3 décembre, #458 (`is_entire()` avec tous les
@@ -193,7 +196,9 @@ d'`atan2_rel` de `tests/reverse.cpp` écrit ses points non décidés,
 `TODO_AFTER.md` 4.8) et #466 (hors des points : la borne du multiple de
 log(2) des boules de `compoundm1`, mesurée, une question de #455), et #472
 (VJ.8 et VJ.9), ouverte le soir et fusionnée le 4 ; #469 (VM.2), ouverte
-avant, est fermée sans fusion le soir. Le 4 décembre, #473 (hors des points, sur
+avant, est fermée sans fusion le soir. Le 4 décembre, #459 à #461, #463,
+#467 et #471 sont fusionnées de 14 h 38 à 14 h 45 UTC : la tâche VH est faite
+(`TODO_DONE.md` 2.3, 3.77 et 3.85). Le même jour, #473 (hors des points, sur
 la demande du mainteneur : le job llvm-mingw arm64 écrit la sortie du test
 `core_math` quand il échoue) est ouverte, puis fusionnée à 14 h 48 UTC, après
 #465 et #466 à 14 h 47 ; #475 (quatre autres sorties cachées de la CI, et
@@ -450,12 +455,13 @@ registres par #391, les paquets avec FMA par #397 et leurs textes par #398, les
 corrections de la relecture complète par #399, puis l'étiquette `v5.0.0` :
 `TODO_DONE.md` 3.56, 3.57, 3.60 et 3.61). Le texte de son point 34 est dans
 `TODO_DONE.md` (section 5, point Y). La version 5.0.1 (l'issue #400, #401 et
-#402 : `TODO_DONE.md` 3.62) laisse la tâche VJ. Restent, pour `dev`, les tâches
-VF et VH de la relecture (VA est faite par #412 et #413 : `TODO_DONE.md`
+#402 : `TODO_DONE.md` 3.62) laisse la tâche VJ. Restent, pour `dev`, la tâche
+VF de la relecture (VA est faite par #412 et #413 : `TODO_DONE.md`
 3.65 ; VB par #408 à #411 : 3.67 ; VC par #416 à #421 : 3.68 ; VD par #423 à
 #430 : 3.70 ; VE par #431 à #433 : 3.71 ; VF.10 à VF.12 par #440, #443 et #441 :
 3.72 ; VF.13 et VF.14 par #444 et #446 : 3.73 ; VI, avec VF.20 et VJ.3, par
-#455 à #457 : 3.80 ; VG est close : 3.66), la tâche
+#455 à #457 : 3.80 ; VH par #459 à #463, #467 et #471 : 3.77 et 3.85 ; VG
+est close : 3.66), la tâche
 VJ et la tâche VM, ajoutée le 1er décembre à la demande du mainteneur (VK,
 ajoutée le 26 novembre, est faite par #448 et #449 : 3.75 ; VL, ajoutée avec
 elle, est retirée le 2 décembre : 3.76), que le mainteneur donne une à une : ne
@@ -463,6 +469,11 @@ commence rien sans lui. La synthèse de VA, de VB et de VC est faite par #422
 (*décidé le 28 novembre*, `TODO_DONE.md` 3.69), celle de VD par #437 (*décidé le
 29 novembre*, 3.70) et celle de VE, seule, par #442 (*décidé le 29 novembre*,
 3.71), et celle de VI, seule, par #470 (*décidé le 3 décembre*, 3.80).
+Celle de VH, seule, est à faire (*décidé le 3 décembre*, 3.85) : les puces de
+#459, #460 et #463 pour le `ChangeLog` et `doc/differences.md` (rien pour #461,
+#462, #467 et #471, qui corrigent des textes ; #462 et #471 changent
+`doc/differences.md` eux-mêmes), et le PDF du manuel (les chapitres 2, 11, 14
+et 15, changés par #459, #462, #463 et #471).
 Celle de VF.10 à VF.14 se fera avec toute la tâche VF (*décidé le 29
 novembre*, 3.72) : les lignes du `ChangeLog` de #440 et de #443 à #446, rien
 dans `doc/differences.md`, et le PDF du manuel (les chapitres 2 et 14, changés
@@ -491,7 +502,6 @@ du `ChangeLog` est à remplacer à ce moment-là.
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
 | VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.19 | S |
-| VH | Les 29 constats vus et non rapportés | VH.1 à VH.21 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.4, VJ.6 | S |
 | VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1 | S |
 
@@ -618,118 +628,6 @@ numéros des autres ne changent pas.
     décide par un contrôle compilé avec les options de la bibliothèque (cible
     x86, et `__FMA__` ou `__AVX2__`). Mais c'est une option fausse parmi
     celles de la bibliothèque. Ne la donner que pour une cible x86, ou laisser.
-
-## VH. Les 29 constats vus et non rapportés [M]
-
-Chaque relecteur rapportait 15 constats au plus. Ceux de la CI (5 omis), des
-builds autotools et meson (5), des registres (5), du build CMake (3), de ce que
-publie la version (3), des textes pour l'utilisateur (2), des tests (2), du
-manuel, seconde moitié (2), de la configuration (1) et des textes pour les
-développeurs (1) en ont vu 29 de plus. VH demandait de relancer ces dimensions
-pour les retrouver, les croyant décrits nulle part : ils le sont, en une ligne
-chacun, dans l'annexe 2. La session les revérifie le 3 décembre sur `dev`
-(`ab6ff7ba`) : 4 ne tiennent plus (le « not tested » du refus ARM de
-`configure.ac` et de `meson.build`, `gaol.pc` du build CMake avec Visual C++
-dans `doc/using.md`, la liste des fusions de la section 1 de `TODO_DONE.md`,
-l'étiquette `v5.0.0` dite posée avant de l'être), 25 restent vrais, aucun ne
-touche une borne ; s'y ajoutent deux constats que le relecteur des textes pour
-l'utilisateur a vus en passant (VH.20 et VH.21). *Décidé le 3 décembre*
-(`TODO_DONE.md` 3.77) : pas de nouvelle relecture ; ces constats deviennent les
-points qui suivent, corrigés dans la même session en cinq pull requests vers
-`dev`, une par thème ; les quatre des registres sont corrigés par le commit
-direct de ces registres (3.77). Les numéros de ligne sont ceux de `ab6ff7ba`.
-
-Les builds (une pull request) :
-
-1. **Le commentaire de `CMAKE_POSITION_INDEPENDENT_CODE`** (`CMakeLists.txt`,
-   ligne 114) dit la variable réglée « for this directory and tests/ only » :
-   `examples/` en hérite aussi.
-2. **`doc/using.md`, lignes 215 à 218**, dit qu'un
-   `CMAKE_POSITION_INDEPENDENT_CODE` à `OFF` du projet qui construit GAOL est
-   suivi : les sources de CORE-MATH (`gaol_core_math`) restent toujours
-   compilées en code indépendant de la position (`POSITION_INDEPENDENT_CODE
-   ON`).
-3. **La cible `coverage` ne vérifie pas Python 3** à la configuration
-   (`find_package(Python3 ... QUIET)`, ligne 2073, sans contrôle) : sans lui,
-   `${Python3_EXECUTABLE}` est vide, et la dernière commande lance
-   `coverage/coverage_summary.py`, de mode 100644, qui échoue à la fin du run.
-4. **Les DLL de MinGW-w64** : `libgaol.dll` avec CMake, `libgaol-5.dll` avec
-   libtool et meson (bibliothèque partagée). *Décidé le 3 décembre* : CMake
-   donne `libgaol-5.dll`, comme les deux autres.
-5. **Le `--help` de configure** dit « --enable-pic[=PKGS] ... [default=use
-   both] », le texte de libtool, alors que `LT_INIT([... pic-only])` met le
-   réglage à `yes` (`doc/building.md` le dit bien).
-6. **`gaol_dep` de meson donne `-faligned-new=8`** (x86 32 bits sous Windows,
-   intervalles SSE2) aussi aux sources C du projet qui l'utilise
-   (`declare_dependency()` n'a pas d'arguments par langage), quand CMake le
-   réserve au C++ (`$<COMPILE_LANGUAGE:CXX>`).
-7. **L'ABI x32 et le chemin AVX-512** : configure l'accepte (`__x86_64__`, que
-   x32 définit) et meson aussi (`cpu_family()` `x86_64`), CMake non
-   (`CMAKE_SIZEOF_VOID_P EQUAL 8`).
-8. **`automatic_cleanup` et `bad_snprintf` sur Android** : configure les
-   construit (`linux*`, qui prend `linux-android`), ni CMake
-   (`CMAKE_SYSTEM_NAME` `Android`) ni meson (`android`).
-9. **`manual/v4/meson.build` est mort** : `manual/meson.build` ne l'appelle pas,
-   et la variable `v4_version_data` qu'il lit n'est définie nulle part ; son
-   en-tête ne suit pas le modèle de #307. *Décidé le 3 décembre* : le
-   supprimer, avec son entrée d'`EXTRA_DIST` et la phrase qui le cite (une
-   exception à la règle qui ne touche pas `manual/v4` : le fichier est de GAOL
-   v5).
-
-La CI (une pull request) :
-
-10. **`windows-warnings` ne vérifie pas que `/W4` atteint les drapeaux** : il
-    affiche les lignes `CMAKE_C_FLAGS` et `CMAKE_CXX_FLAGS` de
-    `CMakeCache.txt`, sans échouer si `/W4` n'y est pas.
-11. **« enable-prefer-avx512=false refuses the AVX-512 path »**
-    (`.github/actions/buildsystems-meson`) ne peut pas échouer sur macOS arm64
-    (le job `macos-15` de `build-systems.yml`, ligne 812), où le chemin AVX-512
-    n'existe pas.
-12. **Le commentaire du job `w7` de `windows.yml`** décrit les configurations
-    de `w5` et `w6` (GCC 11 à 13, « no FMA »).
-13. **`.github/audit/compare.py` saute sans message** la comparaison des
-    `gaol_configuration.h` quand l'un des builds n'en a pas.
-14. **`.github/scripts/tests.sh` saute le contrôle de `gaol.pc`** sans échouer
-    quand `pkg-config` manque (il l'écrit seulement).
-
-Les tests (une pull request) :
-
-15. **`tests/other_functions.cpp`, ligne 1153**, tire x par `random(0, 50)`,
-    soit |x| dans [1, 2^51), de l'un ou l'autre signe, alors que les noms des
-    vérifications, leur commentaire et `doc/tests.md` (ligne 929) disent « from
-    1 to 2^50 ».
-16. **`nth_root(I, q)` sans test** pour un `unsigned long long` q <= `UINT_MAX`
-    (`gaol_interval_pow.cpp`) et pour un `__int128` au-delà de 64 bits
-    (`gaol_detail::huge_root()`, `gaol_interval_core.h`) ; `pown` avec un
-    `__int128` en a un.
-
-Les textes de `doc/`, du README et de meson (une pull request) :
-
-17. **`README.md`, ligne 215**, dit les sources LaTeX du manuel de GAOL 4
-    « kept as it was » : `c16aac10` a changé `manual.cls` (`bibentry` au lieu de
-    `marginbib`) pour qu'il compile.
-18. **`doc/accuracy.md`, ligne 89**, dit chaque coin de `fma` « rounded once by
-    `std::fma` » : le code appelle `fma_once()`, qui est `gaol_fma_upward()` où
-    `GAOL_SOFT_FMA` vaut 1, `__builtin_fma` avec GCC et Clang, `std::fma`
-    sinon ; le résultat reste juste.
-19. **L'exemple des paquets de `doc/building.md`** (ligne 319) ne donne pas
-    `--config Release` à `--target package` : avec Visual Studio, `cmake
-    --build` construit Debug sans `--config` (le commentaire de
-    `CMakeLists.txt`, ligne 94, le dit).
-20. **`meson_options.txt`** (vu en passant) : `with-doc` « Build the manuals
-    (ninja pdf) », et son commentaire, ligne 13 ; seul le manuel de GAOL v5 est
-    construit (`README.md`).
-21. **Une branche supprimée nommée** (vu en passant) : `doc/tests.md`, ligne
-    560 (« with the sources of `configure-clean` »), et
-    `doc/compare/performance.md`, ligne 54 (« `2b5e4f9` of `configure-clean` »).
-
-VH.22 et VH.23 (le manuel et `doc/differences.md`) sont faits par #462,
-fusionnée le 3 décembre à 16 h 45 UTC (`TODO_DONE.md` 2.3) ; #471 reprend deux
-commits poussés sur sa branche après la fusion. Les pull requests des autres
-points sont ouvertes : #459 (VH.1 à VH.9), #460 (VH.10 à VH.14), #463 (VH.15
-et VH.16), #461 (VH.17 à VH.21) et #467 (les renvois de `tests/tools/`), avec
-les réponses du mainteneur du 3 décembre au soir (`TODO_DONE.md` 3.85) ; la
-synthèse de VH se fera seule, après leurs fusions.
 
 ## VJ. Les restes de l'issue #400 [S]
 

@@ -4,6 +4,8 @@ Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 4 décembre
 (le commit `0136c01b` de `dev`, la fusion de #472 : VJ.8 et VJ.9 ; avant,
 `56343246`, la fusion de #473, après celles de #466 et de
 #465, hors des points ; avant, `9e9bde4f`, la fusion de #474 : VF.22 ; avant,
+`7f83f6b1`, la fusion de #471, après celles de #467, #463, #461, #460 et
+#459 : la tâche VH est faite ; avant,
 `72ffa75e`, la fusion de #470 : la synthèse de VI ;
 avant, `ae87a599`, la fusion de #468 : VF.21 ; avant,
 `f2058399`, la fusion de #457, après celles de #456 et de #455 : la tâche VI
@@ -101,12 +103,14 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 3 décembre 2026
 
-- **La tâche VH** (2.3, 3.77 et 3.85) : #462 (VH.22 et VH.23, le manuel et
-  `doc/differences.md`) est fusionnée le 3 décembre à 16 h 45 UTC
-  (`24063575`) ; #459 (les builds), #460 (la CI), #461 (les textes), #463
-  (les tests), #467 (`tests/tools/`) et #471 (la suite de #462) sont ouvertes,
-  avec les réponses du mainteneur du 3 décembre au soir (3.85) ; la synthèse de
-  VH se fera seule, après leurs fusions.
+- **La tâche VH est faite** (2.3, 3.77 et 3.85) : #462 (VH.22 et VH.23, le
+  manuel et `doc/differences.md`) est fusionnée le 3 décembre à 16 h 45 UTC
+  (`24063575`), puis, le 4 décembre, #459 (VH.1 à VH.9, les builds), #460
+  (VH.10 à VH.14, la CI), #461 (VH.17 à VH.21, les textes), #463 (VH.15 et
+  VH.16, les tests), #467 (les renvois de `tests/tools/`) et #471 (la suite de
+  #462), de 14 h 38 à 14 h 45 UTC (`7f83f6b1`), avec les réponses du
+  mainteneur du 3 décembre au soir (3.85). La synthèse de VH, seule, est à
+  faire (`TODO.md`).
 - **VJ.8 et VJ.9 sont faits** (2.3, 3.84 et 3.86) : #472 rend l'ensemble
   vide pour `pow` d'une base `[+∞]` ou `[−∞]` de registre, comme pour un tel
   exposant, et `extreme_integers()` déplace chaque bout une fois, le second
@@ -6501,6 +6505,95 @@ tournait au moment des registres.
   `6655d72a`) ; la CI de sa tête est verte (84 contrôles, le job armhf à la
   deuxième tentative).
 
+- #459 (VH.1 à VH.9 ; `todo-vh-builds`, vers `dev`, 3.77 et 3.85) : les
+  builds. Les sources de CORE-MATH suivent le réglage du code indépendant de
+  la position dans la bibliothèque statique (`CMAKE_POSITION_INDEPENDENT_CODE`,
+  `b_staticpic`), comme celles de GAOL et comme avec configure, et sont
+  toujours compilées ainsi dans une bibliothèque partagée ; `gaol` partagée a
+  `POSITION_INDEPENDENT_CODE ON`, CMake 3.14 et 3.18 appliquant un `OFF` aux
+  bibliothèques partagées aussi (trouvé par la CI, `95f71374`) ;
+  `GAOL_COVERAGE=ON` arrête la configuration de CMake sans Python 3 ; la DLL de
+  MinGW-w64 s'appelle `libgaol-5.dll` avec CMake (`RUNTIME_OUTPUT_NAME`,
+  `DLL_NAME_WITH_SOVERSION OFF`), comme avec meson, et configure la fait aussi
+  (`-no-undefined`), avec une configuration de la CI qui la construit et lance
+  les tests avec elle (« Autotools, MSYS2 UCRT64 GCC x64, shared library ») ;
+  configure refuse `--enable-shared` avec `--disable-pic` ; le texte d'aide de
+  `--enable-pic` est expliqué ; configure et meson ne prennent plus le chemin
+  AVX-512 avec l'ABI x32, comme CMake, et configure ne construit plus
+  `automatic_cleanup` et `bad_snprintf` sur Android, comme CMake et meson ;
+  `manual/v4/meson.build`, que
+  rien ne lisait, est supprimé (l'exception décidée, 3.77). VH.6 était déjà
+  documenté par #449. Les contrôles : `tests/automatic_configuration.cmake`
+  (le code indépendant de la position dans `compile_commands.json`, la
+  couverture sans Python 3) et une étape de chacune des actions
+  `buildsystems-meson` (`b_staticpic`) et `buildsystems-autotools` (le refus),
+  chacun échouant avec le code de `dev`. Relue deux fois par un relecteur
+  indépendant. La CI a trouvé un second défaut, corrigé : les tests de `make
+  test`, liés avec `-static`, ne trouvaient pas la bibliothèque statique de la
+  configuration partagée de MSYS2 (`8940110d`). Fusionnée par le mainteneur le
+  4 décembre à 14 h 38 UTC (`7bbce396`, tête `c24785d9`, sa fusion de `dev`
+  dans la branche) ; la CI de sa tête est verte, le job armhf de Performance à
+  la cinquième tentative (`exec format error`, VF.23).
+
+- #460 (VH.10 à VH.14 ; `todo-vh-ci`, vers `dev`, 3.77) : la CI.
+  `windows-warnings` échoue si `/W4` n'atteint pas `CMAKE_C_FLAGS` et
+  `CMAKE_CXX_FLAGS` ou si `/W3` y reste ; l'étape de meson qui vérifie le refus
+  du chemin AVX-512 ne tourne plus que sur x86-64, contre une configuration qui
+  le demande ; le commentaire du job `w7` de `windows.yml` passe à `w6` ;
+  `.github/audit/compare.py` échoue si un build n'a pas écrit
+  `gaol_configuration.h` (un cas de plus dans `test_compare.py`) ; `tests.sh`
+  échoue où `gaol.pc` est installé et `pkg-config` manque, et les conteneurs
+  Debian de `buildsystems-container` installent `pkgconf`. Chaque contrôle
+  échoue avec le code de `dev`. Relue par un relecteur indépendant. Fusionnée
+  par le mainteneur le 4 décembre à 14 h 40 UTC (`4f5a35ec`, tête
+  `4b121e47`) ; la CI de sa tête est verte.
+
+- #461 (VH.17 à VH.21 ; `todo-vh-texts`, vers `dev`, 3.77) : les textes. Le
+  `README.md` dit les sources du manuel de GAOL 4 celles du 22 septembre 2026,
+  avec les changements faits du 15 au 21 ; `doc/accuracy.md` et deux
+  commentaires de `gaol_interval_core.cpp` disent le `fma` d'intervalles
+  arrondi par `fma_once()` ; `doc/building.md` donne `--config Release` à la
+  cible `package` ; `meson_options.txt` dit que `with-doc` ne construit que le
+  manuel de GAOL v5 ; `doc/tests.md` nomme les sources d'avant #190, et
+  `tests/tools/pow/README.md` `origin/dev`, plus `configure-clean`. Relue par un
+  relecteur indépendant avec #462. Fusionnée par le mainteneur le 4 décembre à
+  14 h 41 UTC (`07475191`, tête `7dd6d714`) ; la CI de sa tête est verte.
+
+- #463 (VH.15 et VH.16 ; `todo-vh-tests`, vers `dev`, 3.77 et 3.85) : les
+  tests. Les relations des fonctions périodiques sont dites vérifiées pour |x|
+  de 1 à 2^51, de l'un ou l'autre signe ; `tests/ieee1788.cpp` vérifie
+  `nth_root()` d'un `unsigned long long` jusqu'à `UINT_MAX` et d'un `__int128`
+  au-delà de 64 bits (q = 2^100 + 1 et 2^100 + 2), là où
+  `std::is_integral<__int128>` est vrai (libc++, et libstdc++ dans les modes
+  GNU), et dit quand il ne le fait pas ; la configuration « Ubuntu 24.04 x86_64
+  Clang 18, libc++ » de `linux.yml` les fait tourner sous Linux (`linux-cmake`
+  prend une entrée `cxxflags`) ; les chiffres des relations, 2, 3 et 1 doubles
+  pour `acos_rel`, `asin_rel` et `atan_rel`, dans `doc/accuracy.md` et le
+  commentaire de `periodic_limit`. Six mutations, de la session et du
+  relecteur, font échouer les nouvelles vérifications. Relue deux fois par un
+  relecteur indépendant. Fusionnée par le mainteneur le 4 décembre à 14 h 42
+  UTC (`ba984191`, tête `e8e222c4`) ; la CI de sa tête est verte, le job
+  « macOS 26 arm64 » de Performance relancé (annulé après dix heures sans
+  runner).
+
+- #467 (hors des points, la question ouverte de #461 ;
+  `todo-vh-tools-references`, vers `dev`, 3.85) : les renvois de `tests/tools/`
+  aux points B.1 et B.2 deviennent #117, #118 et #121, et ceux à
+  `configure-clean` une date ou un commit (`pow/README.md`, `mutate.py`,
+  `gen_table.py`, `bench.cpp`, `x86-csr/mutants.py`), sans changer le code des
+  outils. Relue par un relecteur indépendant. Fusionnée par le mainteneur le 4
+  décembre à 14 h 43 UTC (`6b8da671`, tête `d959194f`) ; la CI de sa tête est
+  verte, le job armhf à la deuxième tentative (`exec format error`) et le job
+  « macOS 26 universal, CMake and meson, and Rosetta » aussi (« 1 points
+  undecided » dans `reverse` sous Rosetta, `TODO_AFTER.md` 4.8).
+
+- #471 (la suite de #462 ; `manual-vh-texts`, vers `dev`, 3.85) : les deux
+  commits poussés sur la branche après la fusion de #462, le chapitre 11 du
+  manuel (« (3, 2 and 1 found) ») et `doc/differences.md`, dans l'entrée de
+  l'issue #6 (« within 2, 3 and 1 doubles »). Fusionnée par le mainteneur le 4
+  décembre à 14 h 45 UTC (`7f83f6b1`, tête `9b97dfba`) ; la CI de sa tête est
+  verte.
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -11793,6 +11886,16 @@ dite ici ou dans la section 5.
   boucles de `rounding_direction`, la question ouverte de #468) : faite par
   #474, fusionnée le 4 décembre, avec, sur la réponse du mainteneur, chaque
   boucle vérifiée famille par famille ; voir 3.89. Rien pour la synthèse.
+- [x] **VH** (les 29 constats que la relecture des 19 et 20 novembre avait vus
+  sans les rapporter) : les 25 qui tenaient encore le 3 décembre, et deux vus
+  en passant, sont VH.1 à VH.23, faits par pull request de thème, fusionnées le
+  3 et le 4 décembre : VH.1 à VH.9 (les builds ; VH.6 était documenté par
+  #449) par #459, VH.10 à VH.14 (la CI) par #460, VH.15 et VH.16 (les tests)
+  par #463, VH.17 à VH.21 (les textes) par #461, VH.22 et VH.23 (le manuel et
+  `doc/differences.md`) par #462, et leurs suites par #467 (`tests/tools/`) et
+  #471 ; décidé pendant le travail : voir 3.77 et 3.85. Ce qu'elles laissent au
+  `ChangeLog`, à `doc/differences.md` et au PDF du manuel est pour la synthèse
+  de VH (`TODO.md`).
 - [x] **VJ.8 et VJ.9** (le second déplacement de `extreme_integers()` ; `pow`
   d'une base `[+∞]` de registre) : faits par #472, fusionnée le 4 décembre ;
   voir 3.84 et 3.86. La puce de sa description pour `doc/differences.md` et
@@ -14851,6 +14954,23 @@ leurs registres n'étaient pas faits :
   (« signature ... is unknown trust » de pacman) et un job macOS annulé sans
   runner.
 
+### 7.109 Le 4 décembre (la tâche VH faite : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, les pull requests, le tableau
+  des tâches, la tâche VH retirée, la synthèse de VH à faire), ce fichier
+  (l'en-tête, 1, 2.3, 4, 7.109 et 8.1), `process.md` (l'en-tête et §12) et
+  l'issue #179 ; `TODO_AFTER.md` ne change pas. Les branches des six pull
+  requests étaient déjà supprimées sur GitHub, et sont supprimées dans
+  GAOL_V8.
+- La CI de leurs têtes est verte, après des relances : le job armhf de
+  Performance de #459 a échoué quatre fois sur `exec format error` (VF.23 ;
+  sur 21 jobs armhf des 3 et 4 décembre, 7 ont échoué ainsi, toutes branches
+  et régions Azure mêlées), celui de #467 une fois ; le job Rosetta de #467 a
+  échoué une fois sur « 1 points undecided » de `reverse` (`TODO_AFTER.md` 4.8 ;
+  la même nuit, sur `todo-vi-synthesis` et `todo-vi2-core-math-patches`
+  aussi) ; le job « macOS 26 arm64 » de Performance de #463 a été annulé après
+  dix heures sans runner.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -15252,6 +15372,11 @@ leurs registres n'étaient pas faits :
 - [x] Celle de #474 (`todo-vf22-infinite-operands`), supprimée à la fusion le
   4 décembre ; elle n'a été faite que dans un clone du scratchpad, sa pointe
   étant dans `dev`.
+- [x] Celles de #459 (`todo-vh-builds`), de #460 (`todo-vh-ci`), de #461
+  (`todo-vh-texts`), de #463 (`todo-vh-tests`), de #467
+  (`todo-vh-tools-references`) et de #471 (`manual-vh-texts`, aussi celle de
+  #462), supprimées sur GitHub à la fusion le 4 décembre et dans GAOL_V8, leurs
+  pointes étant dans `dev`.
 - [x] Celle de #472 (`todo-vj-pow-extreme-integers`), supprimée à la fusion le
   4 décembre ; elle n'a été faite que dans un clone du scratchpad, sa pointe
   étant dans `dev`.
