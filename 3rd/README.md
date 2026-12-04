@@ -91,7 +91,14 @@ the mask bits of MXCSR as well (version 13.0.0 does not: commit `4696986c30`),
 which unmasks the exceptions and makes the first comparison of the NaN bounds
 of an empty interval trap; each `FE_*` flag is mapped to its
 bit of MXCSR, which the values of the UCRT and of mingw-w64 from 13 on are
-not, so that `hypot(3, 4)` left the inexact flag raised. On every 32-bit
+not, so that `hypot(3, 4)` left the inexact flag raised. On 64-bit ARM, with
+a mingw-w64 from before its commit `5c5973cf5f` of March 2025 (version 12
+and before, and llvm-mingw 20240606 to 20250305, which call themselves 13),
+whose functions of `<fenv.h>` take FPCR for the exception flags, it gives
+them those functions written on FPSR, which holds the flags, and a `fenv_t`
+holding FPCR and FPSR: `feraiseexcept()` of an invalid operation set FIZ in FPCR on a
+processor with FEAT_AFP, which reads the subnormal operands as zeros, and
+asinpi of a subnormal computed next returned it unchanged. On every 32-bit
 x86, with every compiler, it gives them too the square root of SSE2 for
 `__builtin_sqrt()`. On Windows, the one of the C library, rounded to nearest
 in every direction, is what Visual C++ calls for it, and GCC where it does not
