@@ -111,7 +111,8 @@ endif()
 # R_X86_64_PC32 against symbol ... can not be used when making a shared object;
 # recompile with -fPIC"). On x86_64, where GCC compiles with -fPIE by default,
 # -fPIC changed the times of doc/compare by -5 to +2.4 %, the noise of the
-# measure. The variable is set for this directory and tests/ only.
+# measure. The variable is set in this directory, which tests/ and examples/
+# inherit, and not in a project that brings GAOL in.
 if(NOT DEFINED CMAKE_POSITION_INDEPENDENT_CODE)
   set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 endif()
@@ -1394,11 +1395,14 @@ list(TRANSFORM GAOL_SOURCES PREPEND "gaol/")
 # reaches the target gaol when it is given, does not reach them: it made sin
 # and cos half as fast again while it made the basic operations twice as fast
 # (GAOL v5, see doc/three-builds.md). A -flto given in CMAKE_C_FLAGS reaches
-# them all the same
+# them all the same. They are position-independent code as GAOL's own sources
+# are: as CMAKE_POSITION_INDEPENDENT_CODE says, as configure (libtool) and meson
+# compile them in the static library, and always in a shared libgaol (below),
+# as CMake and meson compile GAOL's own sources there (GAOL v5: always, so that
+# CMAKE_POSITION_INDEPENDENT_CODE=OFF left them position-independent)
 add_library(gaol_core_math OBJECT ${GAOL_CORE_MATH_SOURCES})
 set_target_properties(gaol_core_math PROPERTIES
-  INTERPROCEDURAL_OPTIMIZATION OFF
-  POSITION_INDEPENDENT_CODE ON)
+  INTERPROCEDURAL_OPTIMIZATION OFF)
 # gaol/math/gaol_core_math_port.h included first in each of them, by the
 # compiler
 target_compile_options(gaol_core_math PRIVATE ${GAOL_CORE_MATH_FLAGS} ${GAOL_INTERVAL_FLAGS} ${GAOL_FMA_FLAGS} ${GAOL_LIBRARY_FLAGS})
@@ -1428,6 +1432,26 @@ endif()
 # The shared library libgaol.so.5.0.0, whose soname is libgaol.so.5, and the
 # link libgaol.so, as configure (libtool) and meson name it (GAOL v5)
 set_target_properties(gaol PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION ${PROJECT_VERSION_MAJOR})
+get_target_property(_gaol_library_type gaol TYPE)
+if(_gaol_library_type STREQUAL "SHARED_LIBRARY")
+  # The shared library, and the sources of CORE-MATH it holds,
+  # position-independent whatever CMAKE_POSITION_INDEPENDENT_CODE says, as meson
+  # builds it: CMake 3.14 and 3.18 (the jobs of CMake 3.14 and of Debian 11)
+  # take CMAKE_POSITION_INDEPENDENT_CODE=OFF for a shared library too, where
+  # CMake 4.2 keeps it position-independent (GAOL v5)
+  set_target_properties(gaol gaol_core_math PROPERTIES POSITION_INDEPENDENT_CODE ON)
+  # On Windows, where the shared library is that of MinGW-w64 and MSYS2 (GCC
+  # and Clang; Visual C++ and clang-cl build the static one), the DLL
+  # libgaol-5.dll, as meson names it and as libtool names a DLL, and its import
+  # library libgaol.dll.a (GAOL v5: libgaol.dll). CMake puts the SOVERSION into
+  # the name of a DLL only where DLL_NAME_WITH_SOVERSION, of CMake 3.27, asks
+  # for it: off here, which an older CMake does not read, so that a
+  # CMAKE_DLL_NAME_WITH_SOVERSION of the user does not make it libgaol-5-5.dll
+  if(WIN32)
+    set_target_properties(gaol PROPERTIES RUNTIME_OUTPUT_NAME "gaol-${PROJECT_VERSION_MAJOR}"
+      DLL_NAME_WITH_SOVERSION OFF)
+  endif()
+endif()
 if(CMAKE_CONFIGURATION_TYPES)
   target_compile_definitions(gaol PRIVATE $<$<CONFIG:Debug>:GAOL_DEBUGGING=1>)
 endif()
@@ -2074,11 +2098,17 @@ if(GAOL_COVERAGE)
   # report has its part of them (GAOL v5)
   target_compile_options(gaol_core_math PRIVATE --coverage -fprofile-update=atomic)
 
+  # Python 3, which writes coverage/README.md from the data of gcovr at the end
+  # of the target, as configure checks it (GAOL v5: not checked, the target
+  # failed at its end without it)
+  find_package(Python3 COMPONENTS Interpreter QUIET)
+  if(NOT Python3_Interpreter_FOUND)
+    message(FATAL_ERROR "GAOL_COVERAGE is ON but Python 3 was not found: the target coverage writes coverage/README.md with it.")
+  endif()
   find_program(GAOL_GCOVR gcovr)
   if(NOT GAOL_GCOVR)
     message(FATAL_ERROR "GAOL_COVERAGE is ON but gcovr was not found: pip install gcovr, or apt install gcovr.")
   endif()
-  find_package(Python3 COMPONENTS Interpreter QUIET)
   set(_coverage_dir "${CMAKE_CURRENT_SOURCE_DIR}/coverage")
   add_custom_target(coverage
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${_coverage_dir}"

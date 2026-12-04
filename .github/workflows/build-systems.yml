@@ -520,9 +520,9 @@ jobs:
           exit $status
 
   b7:
-    name: 'MSYS2 UCRT64 (3 configurations)'
+    name: 'MSYS2 UCRT64 (4 configurations)'
     runs-on: windows-2022
-    timeout-minutes: 165
+    timeout-minutes: 225
     steps:
       - uses: actions/checkout@v7
       # One setup of MSYS2 for the group: the configurations choose their
@@ -568,12 +568,27 @@ jobs:
           msystem: 'UCRT64'
         env:
           MSYSTEM: 'UCRT64'
+      # The DLL with configure, libgaol-5.dll as CMake and meson name it, which
+      # libtool builds with -no-undefined only (GAOL v5)
+      - id: c4
+        name: 'Autotools, MSYS2 UCRT64 GCC x64, shared library'
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/buildsystems-msys2
+        timeout-minutes: 60
+        with:
+          desc: 'Autotools, MSYS2 UCRT64 GCC x64, shared library'
+          build: 'autotools'
+          msystem: 'UCRT64'
+          intervals: 'sse2'
+          linking: 'shared'
+        env:
+          MSYSTEM: 'UCRT64'
       - name: Results of the configurations
         if: ${{ always() }}
         shell: bash
         env:
           OUTCOMES: >-
-            c1=${{ steps.c1.outcome }} c2=${{ steps.c2.outcome }} c3=${{ steps.c3.outcome }}
+            c1=${{ steps.c1.outcome }} c2=${{ steps.c2.outcome }} c3=${{ steps.c3.outcome }} c4=${{ steps.c4.outcome }}
         run: |
           status=0
           printf '### %s\n\n| Configuration | Result |\n| --- | --- |\n' 'MSYS2 UCRT64' >> "$GITHUB_STEP_SUMMARY"
@@ -582,6 +597,7 @@ jobs:
               c1) name='Autotools, MSYS2 UCRT64 GCC x64' ;;
               c2) name='Meson, MSYS2 UCRT64 GCC x64' ;;
               c3) name='The builds agree, MSYS2 UCRT64 GCC x64' ;;
+              c4) name='Autotools, MSYS2 UCRT64 GCC x64, shared library' ;;
             esac
             printf '| %s | %s |\n' "$name" "${kv#*=}" >> "$GITHUB_STEP_SUMMARY"
             [ "${kv#*=}" = success ] || status=1

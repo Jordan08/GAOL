@@ -5,7 +5,8 @@
 #
 #   sh .github/scripts/tests.sh <prefix of GAOL> static|shared
 #
-# static links libgaol.a, shared links libgaol.so (or .dylib) with an rpath.
+# static links libgaol.a, shared links libgaol.so (or .dylib) with an rpath,
+# or on Windows the DLL, which the programs find on the PATH.
 # No other library is linked: the elementary functions of CORE-MATH are
 # compiled into libgaol itself. The flags of the tests are those of
 # TEST_FLAGS, the flags of interval arithmetic, with which GAOL itself is
@@ -61,6 +62,16 @@ if echo 'int main() { return 0; }' | ${CXX:-c++} -Werror -Wno-psabi -x c++ -c -o
 fi
 if [ "$linking" = shared ]; then
   libs="-L$prefix/lib -lgaol -Wl,-rpath,$prefix/lib"
+  # On Windows the programs find the DLL on the PATH (configure and meson
+  # install it in bin), as a Unix path under MSYS2, where the colon of a
+  # Windows path breaks the PATH (GAOL v5: no job ran the tests with a DLL)
+  if command -v cygpath > /dev/null; then
+    unix_prefix=$(cygpath -u "$prefix")
+    PATH="$unix_prefix/bin:$unix_prefix/lib:$PATH"
+  else
+    PATH="$prefix/bin:$prefix/lib:$PATH"
+  fi
+  export PATH
 else
   libs="$prefix/lib/libgaol.a"
 fi

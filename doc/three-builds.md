@@ -165,7 +165,19 @@ build, and the CMake build follows them, apart from the errors corrected (see
   meson, 6.0.0 with configure, where libtool adds 1 to the current version of
   `-version-info` on Darwin (`ltmain.sh`, "Darwin ld doesn't like 0 for these
   options"). It matters only to a program linked with the dylib of one build
-  and run with the dylib of another (not tried).
+  and run with the dylib of another (not tried). With MinGW-w64 and MSYS2 the
+  three make the DLL `libgaol-5.dll`, installed in `bin`, and its import
+  library `libgaol.dll.a` (GAOL v5: `libgaol.dll` with CMake, and none with
+  configure, libtool making no DLL of a library linked without
+  `-no-undefined`); Visual C++ and clang-cl build the static library alone;
+- the static library compiled as position-independent code by default
+  (`CMAKE_POSITION_INDEPENDENT_CODE`, `--enable-pic`, `b_staticpic`), the
+  sources of CORE-MATH as GAOL's own (GAOL v5: CMake and meson compiled them so
+  whatever the setting). CMake and meson compile a shared library as
+  position-independent code whatever the setting (GAOL v5: CMake 3.14 and
+  3.18 followed `CMAKE_POSITION_INDEPENDENT_CODE=OFF` there too), and configure
+  refuses `--enable-shared` with `--disable-pic`, which libtool would follow
+  there too (GAOL v5: it built such a library).
 
 In a Debug build (`CMAKE_BUILD_TYPE=Debug`, `configure --enable-debug`,
 `meson setup --buildtype=debug`), GAOL is compiled with `-g`, without
