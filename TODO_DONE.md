@@ -11252,6 +11252,37 @@ Le mainteneur répond aux questions ouvertes des pull requests de VH
 - **#462** est fusionnée à 16 h 45 UTC avant deux commits poussés ensuite sur
   sa branche, que #471 reprend (2.3).
 
+### 3.86 Le 4 décembre : les questions sur #464 et #472
+
+- **Décidé** (ses réponses aux trois questions de la session, « as-tu des
+  questions? ») :
+  - `pown` et `pow(x, n)` d'un `n` entier sur un `[+∞]` ou un `[−∞]` de
+    registre (la question ouverte de #472) : « Laisser, documenter ». Le
+    mainteneur a d'abord demandé ce que dit la norme. IEEE 1788-2015 : ce ne
+    sont pas des intervalles (10.5.8, 14.2 ; la note 3 de 10.2 écarte la
+    définition qui en ferait l'ensemble vide) ; le résultat d'une opération sur
+    un objet qui ne représente aucun intervalle est laissé à l'implémentation
+    (14.3), qui le documente (4.4 c) 12) ; un constructeur qui reçoit une
+    entrée invalide rend Empty (12.1.3). Mesuré avec Clang 21 et les
+    intervalles SSE2 : `pown([+∞], n)` vaut [0, 0] pour n < 0, [1] pour n = 0,
+    [+∞, +∞] pour n = 1 et 2, le vide pour n ≥ 3 ; `sqr`, `+`, `×`, `exp` et
+    `log` prennent aussi la limite ; aucune entrée valide ne donne le vide par
+    erreur ([max, +∞], [−∞, −max], [2, +∞], [max] et [−∞, +∞], n de −3 à 5).
+    Le commentaire de `holds_no_real()` le documente (#472, `6655d72a`). Les
+    autres choix étaient le vide dans `gaol_pown_ll()` (une comparaison de plus
+    sur le chemin de `pow(x, 2)`), un point pour toutes les opérations, ou une
+    issue ;
+  - meson et les `cpp_args` d'une cible (la question ouverte de #464) :
+    « Laisser documenté ». meson les met après les arguments de `gaol_dep`, et
+    `-fno-fast-math` n'y annule pas `-fno-honor-nans` ; `doc/using.md` et
+    `doc/three-builds.md` le disent. Les autres choix étaient un brouillon de
+    rapport à meson, un test du refus de `-ffast-math` là, ou une issue ;
+  - le conteneur armhf qui ne démarre pas sur certains runners arm64 (`exec
+    format error`, le job armhf de Performance de #464, deux fois) : « Relancer
+    + point TODO », comme VF.17 : le seul job est relancé, et VF.23 est ajouté
+    à `TODO.md`. Les autres choix étaient de relancer seulement, une pull
+    request à part avec QEMU en secours, ou une issue.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -14529,6 +14560,12 @@ leurs registres n'étaient pas faits :
 - Directement sur `dev` : `TODO.md` (VH.22 et VH.23 faits par #462, les
   pull requests de VH ouvertes), ce fichier (1, 2.3, 3.85 et 7.102)
   et l'issue #179 ; `TODO_AFTER.md` ne change pas.
+
+### 7.103 Le 4 décembre (les questions sur #464 et #472 : les registres)
+
+- Directement sur `dev`, depuis un clone du scratchpad : `TODO.md` (#472
+  ouverte, la décision sur `pown` dans VJ, VF.23), ce fichier (3.86 et 7.103),
+  `process.md` (§12) et l'issue #179 ; `TODO_AFTER.md` ne change pas.
 
 ## 8. Le ménage fait
 

@@ -179,8 +179,9 @@ ouvertes au soir du 3 décembre : #459 à #461, #463, #467 et #471 (la tâche VH
 (VM.1), #465 (hors des points, sur la réponse du mainteneur : le contrôle
 d'`atan2_rel` de `tests/reverse.cpp` écrit ses points non décidés,
 `TODO_AFTER.md` 4.8) et #466 (hors des points : la borne du multiple de
-log(2) des boules de `compoundm1`, mesurée, une question de #455) ; #469
-(VM.2), ouverte ensuite, est fermée sans fusion le soir. VJ et VM sont revues
+log(2) des boules de `compoundm1`, mesurée, une question de #455), et #472
+(VJ.8 et VJ.9), ouverte le soir ; #469 (VM.2), ouverte avant, est fermée sans
+fusion le soir. VJ et VM sont revues
 le 2 décembre, au code de `c329cf86`, après la tâche VK ; le 3, le mainteneur
 clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement documenter VM
 (`TODO_DONE.md` 3.78), puis, après la relecture de #464, de refuser aussi les
@@ -473,7 +474,7 @@ du `ChangeLog` est à remplacer à ce moment-là.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
-| VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.19, VF.22 | S |
+| VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.19, VF.22, VF.23 | S |
 | VH | Les 29 constats vus et non rapportés | VH.1 à VH.21 | M |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.4, VJ.6, VJ.8, VJ.9 | S |
 | VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1 | S |
@@ -609,6 +610,19 @@ numéros des autres ne changent pas.
     sixième famille ([-∞, d], [d, +∞] et l'univers, pour x et pour y), sans
     toucher aux cinq autres, dans une pull request à part : les 74 boucles y
     passent, et un échec nouveau avec un compilateur de la CI serait voulu.
+23. **Le conteneur armhf ne démarre pas sur certains runners arm64**
+    (*décidé le 4 décembre* : un point ici, et relancer le seul job en
+    attendant ; `TODO_DONE.md` 3.86) : `docker run --platform linux/arm/v7` y
+    échoue sur `exec /usr/bin/sh: exec format error`, sans lien avec le code.
+    Le job « Debian 13 Trixie armhf » de Performance a échoué ainsi sur 3 des
+    5 runs du 3 décembre (#464, #469 et #459), puis sur #464 relancé, le 4 ;
+    et avant sur #281 (`TODO_DONE.md` 7.12) et sur #386, dont le job « Debian
+    13 armhf and arm64 rounding direction » d'Autotools and meson (2.3 et
+    7.52).
+    Relancer le seul job suffit d'ordinaire. À décider : un essai du conteneur
+    avant le build, avec un message clair ; QEMU en secours pour les jobs de
+    justesse de `containers.yml` (des temps émulés ne mesurent rien pour
+    Performance) ; ou laisser.
 
 ## VH. Les 29 constats vus et non rapportés [M]
 
@@ -740,7 +754,12 @@ VJ.7 (la marge de 2^-51 du test est gardée) : *décidé le 3 décembre*,
 `doc/compare/special_cases.md`) est fait par #456 (VI.3, sur sa réponse du 3
 décembre : 3.80). Pour les autres (*décidé le 3 décembre*, 3.84) : une
 branche pour VJ.8 et VJ.9, et VJ.4 et VJ.6 avec la synthèse de VK et de VF, où
-la couverture et les temps se refont.
+la couverture et les temps se refont. VJ.8 et VJ.9 sont dans #472, ouverte le
+3 décembre au soir. Le 4 décembre, le mainteneur décide de laisser tels quels
+`pown` et `pow(x, n)` d'un `n` entier sur un `[+∞]` ou un `[−∞]` de registre,
+le choix étant documenté dans #472 : IEEE 1788-2015 laisse à l'implémentation
+le résultat d'une opération sur un objet qui n'est pas un intervalle (14.3),
+et demande de le documenter (4.4 c) 12) ; `TODO_DONE.md` 3.86.
 
 4. **La couverture** (`TODO_DONE.md` 7.62) est à refaire pour le code nouveau
    de #401. Le manuel est fait : les chapitres `03_using`, `07_arithmetic`,
