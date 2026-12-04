@@ -19,25 +19,26 @@
  *    rounds to cannot be wrong, and the width of the ball shows how tight it
  *    is (compoundm1_balls()). It proves the values that are doubles too.
  * Only integers are used, but for two approximations, the log1p() of CORE-MATH
- * and, in the balls, the multiple of log(2) that is nearest (a double, below
- * 2^-9 of an error; the fast phase finds its own with integers): the rounding
- * direction in effect, the exceptions and the flush-to-zero mode of the
- * program play no part, and the code is the same on every platform. Neither
- * approximation can make a bound of the balls wrong. The fast phase relies on
- * the log1p() being within one unit in the last place of the logarithm
- * (CORE-MATH rounds it correctly) for |log1p(x)| <= 1/2 (way A of the
- * analysis before fast_terms); above 1/2 (way B) it relies on nothing, giving
- * up where the correction d of step 2 below is 2^-43 or more.
- * gaol_u128_mul64() is the one function of gaol_u128.h that this file needs,
- * which is native or emulated.
+ * and, in the balls, the multiple of log(2) that is nearest (computed with
+ * doubles in reduce(), as the integer nearest to a t / log(2) within 2^-39 of
+ * it; the fast phase finds its own with integers): the rounding direction in
+ * effect, the exceptions and the flush-to-zero mode of the program play no
+ * part, and the code is the same on every platform. Neither approximation can
+ * make a bound of the balls wrong. The fast phase relies on the log1p() being
+ * within one unit in the last place of the logarithm (CORE-MATH rounds it
+ * correctly) for |log1p(x)| <= 1/2 (way A of the analysis before fast_terms);
+ * above 1/2 (way B) it relies on nothing, giving up where the correction d of
+ * step 2 below is 2^-43 or more. gaol_u128_mul64() is the one function of
+ * gaol_u128.h that this file needs, which is native or emulated.
  *
  * The algorithm of the balls, for finite x > -1 and y, both nonzero:
  *   1. y0 = log1p(x) from CORE-MATH, a double next to the logarithm L.
  *   2. d = (1 + x) exp(-y0) - 1, which is about L - y0, below 2^-42: a series
  *      of 27 terms for exp(r) - 1 with |r| < 1/2 after the reduction by a
  *      multiple of log(2) (Cody and Waite, in two parts that make the product
- *      with the integer exact), and for a y0 of |y0| < 0.3466 d = x + E + x E
- *      with E = exp(-y0) - 1, as 1 + x would hide a small x.
+ *      with the integer exact), and for a y0 that it leaves alone (k = 0,
+ *      |y0| < log(2) / 2 = 0.34657) d = x + E + x E with E = exp(-y0) - 1, as
+ *      1 + x would hide a small x.
  *   3. L = y0 + d - d^2/2 + d^3/3, the next term being below d^4.
  *   4. f = exp(y L) - 1 by the same series; y L above 2048 or below -64 is
  *      past the doubles, where f is +oo and -1 (the tightest bounds there).
@@ -665,7 +666,16 @@ namespace gaol_cm1
 
   /*
     t = k log(2) + r, with |r| <= 0.347 (0.4 at most): k is the integer nearest
-    to t / log(2) up to 10^-9. log(2) = H + L + e, with H = Mh 2^-116 for a
+    to a value within 2^-39 of t / log(2), so that |t / log(2) - k| <= 1/2 +
+    2^-39 and |r| <= log(2) (1/2 + 2^-39) < 0.347. kd, computed with doubles
+    in the rounding direction in effect, is within 1.36 10^-12 of t / log(2)
+    (relatively 2^-52 for the conversion of the 64 high bits of t, 2^-63 for
+    the low bits left out, 1.5 10^-17 for the double of 1 / log(2) and 2^-52
+    for the product, and |t / log(2)| < 2955; 8.2 10^-13 at most measured
+    against MPFR in the four directions), and kd + 0.5 or kd - 0.5 within
+    2^-42 more (exact for |kd| >= 2048, a multiple of 2^-42 below), which the
+    conversion to int truncates whatever the direction: 1.59 10^-12 in all,
+    below 2^-39 (1.82 10^-12). log(2) = H + L + e, with H = Mh 2^-116 for a
     116-bit integer Mh, so that k H is exact for |k| < 2^12, L with 128 bits
     and |e| < 2^-244: r = (t - k H) - k L is within |k| 2^-244 of t - k log(2)
     (the ball of L counts it), and t - k H is exact for the t of the 2^-128
