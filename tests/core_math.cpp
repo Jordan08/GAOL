@@ -175,7 +175,7 @@ namespace
     std::vector<double> v;
     const double specials[] = {
       0.0, -0.0, 1.0, -1.0, 2.0, -2.0, 0.5, -0.5, 3.0, 10.0, 100.0,
-      0x1p-1074, -0x1p-1074, 0x1p-1022, 0x1.fffffffffffffp-1023, // subnormals
+      0x1p-1074, -0x1p-1074, 0x1p-1022, 0x0.fffffffffffffp-1022, // subnormals
       0x1.fffffffffffffp+1023, -0x1.fffffffffffffp+1023,         // MAX
       0x1.921fb54442d18p+0, 0x1.921fb54442d19p+0,                // around pi/2
       0x1.5bf0a8b145769p+1, 0x1.2cd9fc44eb982p+0,                // e, ...
@@ -1310,7 +1310,7 @@ namespace
         pairs.push_back({-x, n});
       }
     }
-    const double tiny[] = {0x1p-1074, 0x1.8p-1073, 0x1.fffffffffffffp-1023, 0x1p-1022, 0x1.0000000000001p-1022};
+    const double tiny[] = {0x1p-1074, 0x1.8p-1073, 0x0.fffffffffffffp-1022, 0x1p-1022, 0x1.0000000000001p-1022};
     for (double x : tiny) {
       for (int n : {-60, -54, -53, -52, -2, -1, 0, 1, 52, 53, 54, 1000, 2000, 2097, 2098, 2100}) {
         pairs.push_back({x, n});
