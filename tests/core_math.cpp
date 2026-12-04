@@ -1427,6 +1427,81 @@ namespace
 #endif
   }
 
+  // Whether the inexact flag is raised: PE of MXCSR on x86, IXC of FPSR on
+  // 64-bit ARM, through <cfenv> elsewhere
+  bool inexact_raised()
+  {
+#if defined(GAOL_TESTS_HAVE_MXCSR)
+    return (_mm_getcsr() & 0x20u) != 0;
+#elif defined(GAOL_TESTS_HAVE_FPSR)
+    return (fpsr_read() & 0x10u) != 0;
+#else
+    return std::fetestexcept(FE_INEXACT) != 0;
+#endif
+  }
+
+  // Whether the overflow flag is raised: OE of MXCSR on x86, OFC of FPSR on
+  // 64-bit ARM, through <cfenv> elsewhere
+  bool overflow_raised()
+  {
+#if defined(GAOL_TESTS_HAVE_MXCSR)
+    return (_mm_getcsr() & 0x8u) != 0;
+#elif defined(GAOL_TESTS_HAVE_FPSR)
+    return (fpsr_read() & 0x4u) != 0;
+#else
+    return std::fetestexcept(FE_OVERFLOW) != 0;
+#endif
+  }
+
+#if !GAOL_PRESERVE_ROUNDING
+  /* gaol::init(), which the static object of gaol_common.h runs before
+     main(), sets the default environment, which clears the flags, then the
+     rounding direction upward, and checks it with 1 + 2^-60, whose inexact
+     flag it sets back as it found it: the flags are still clear at the start
+     of main(). With the fegetexceptflag() and fesetexceptflag() of mingw-w64
+     from before March 2025, which take FPCR for the flags, inexact stayed
+     raised in FPSR on 64-bit ARM; init() reads and writes FPSR there. With
+     GAOL_PRESERVE_ROUNDING, init() does not clear the flags, and where
+     round_upward_if_needed() of gaol/gaol_fpu.h probes the processor with
+     1 + (2^-1060 + 0), it leaves inexact raised, and denormal on x86 (x86-64
+     without the fused multiply-add instruction or with the FPU intervals:
+     MXCSR 0x1fa2 after it; 64-bit ARM with the FPU intervals), as the
+     operations of those builds do: the check does not apply there (GAOL v5). */
+  void init_leaves_inexact_clear(bool inexact_at_main)
+  {
+    check("gaol::init(), run before main(), leaves the inexact flag clear", !inexact_at_main,
+          [] { return std::string("the inexact flag was raised at the start of main()"); });
+  }
+#endif
+
+  /* pow_rel() proves its candidates with powers computed by
+     pow_up_without_overflow_exception() of gaol/core/gaol_interval_internal.h,
+     which computes a power whose binary logarithm is within 10^-9 of 1024
+     with the exceptions masked, and gives the program back its flags: for c
+     next to the largest double and y in {-2, 2, 3, 7, 37}, the candidate powers
+     beyond the doubles are computed there, and none is computed elsewhere,
+     so that no overflow flag is raised after pow_rel() (a masked section
+     that did not give the flags back left it raised in 12 of these 15 cases,
+     simulated on x86). With the feholdexcept() and fesetenv()
+     of mingw-w64 from before March 2025, which take FPCR for the flags, it
+     stayed raised in FPSR on 64-bit ARM; GAOL writes FPCR and FPSR there
+     (GAOL v5). */
+  void pow_masked_section_leaves_no_overflow_flag()
+  {
+    const double next_to_the_largest[] = {0x1.fffffffffffffp+1023, 0x1.ffffffffffffep+1023, 0x1.fffffffffffp+1023};
+    for (const double c : next_to_the_largest) {
+      for (const double y : {2.0, 3.0, 7.0, 37.0, -2.0}) {
+        std::fesetround(FE_UPWARD);
+        clear_exception_flags();
+        const interval z = gaol_core::rnd_keep(pow_rel(interval(c), interval(y), interval::universe()));
+        const bool overflow = overflow_raised();
+        check("pow_rel() of a power next to the largest double: no overflow flag after it",
+              !z.is_empty() && !overflow,
+              [&] { return "c = " + show(c) + ", y = " + show(y) + ": " + hex(z) + (overflow ? ", overflow raised" : ""); });
+      }
+    }
+  }
+
 #if defined(GAOL_TESTS_HAVE_FPSR)
   std::string hex_bits(unsigned long long bits)
   {
@@ -3410,6 +3485,8 @@ namespace
 
 int main()
 {
+  // Read first, before anything computes (init_leaves_inexact_clear())
+  const bool inexact_at_main = inexact_raised();
   // Each line is written as soon as it is printed: the CI sends this output to
   // a file (the job llvm-mingw) or to the pipe of ctest, which the C library
   // would otherwise write in blocks of 4 KiB, so that a crash would lose the
@@ -3431,6 +3508,12 @@ int main()
 #if defined(GAOL_TESTS_HAVE_FPSR)
   exceptions_of_core_math_in_fpsr();
 #endif
+#if !GAOL_PRESERVE_ROUNDING
+  init_leaves_inexact_clear(inexact_at_main);
+#else
+  (void) inexact_at_main;
+#endif
+  pow_masked_section_leaves_no_overflow_flag();
 #if !GAOL_SOFT_FMA
   // CORE-MATH and pow in the four rounding directions: see direction_is_usable()
   exact_results_raise_no_flag();
