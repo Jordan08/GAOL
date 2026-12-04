@@ -71,6 +71,26 @@ runs:
         # 2.72, and works)
         sudo apt-get install -y -q autoconf
         sh .github/scripts/version-file.sh autoconf
+    # A shared library of code that is not position-independent: configure
+    # stops and says why, in a copy of the tree, which this step leaves alone
+    # (GAOL v5: libtool built libgaol.so without -fPIC)
+    - name: configure refuses --enable-shared with --disable-pic
+      if: runner.os == 'Linux' && inputs.configure == ''
+      shell: bash -e {0}
+      run: |
+        copy="$RUNNER_TEMP/refused-pic"
+        rm -rf "$copy" && mkdir "$copy"
+        git ls-files -z | xargs -0 cp --parents -t "$copy"
+        if (cd "$copy" && ./configure --enable-shared --disable-pic) > "$copy.log" 2>&1; then
+          cat "$copy.log"
+          echo "::error::configure took --enable-shared with --disable-pic"
+          exit 1
+        fi
+        if ! grep -q "the shared library needs position-independent code" "$copy.log"; then
+          cat "$copy.log"
+          exit 1
+        fi
+        rm -rf "$copy" "$copy.log"
     - name: Configure, build and install
       shell: bash -e {0}
       run: |

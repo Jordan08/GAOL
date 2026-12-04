@@ -1062,12 +1062,21 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     with no solution, whose bound is a double or less beyond the real one
     (K = [-oo, -(8 + 2^-49)], T = [1.5, 2] and the exponents [0.5, 10] give
     log(8 + 2^-49)/log(2), which is above 3 by less than half a double, so that
-    the exponents start at 3 exactly): the integer is moved by 2 to the inside
-    (at most twice, which is sound where it is not enough: the hull only gets
-    wider), unless the move leaves the doubles: from the odd 2^53 - 1, the
-    odd 2^53 + 1 is no double, and its rounding upward, 2^53 + 2, would pass
-    the solution 2^53 + 1 of the exponents [2^53 - 4, 2^53 + 4] for the base
-    -(1 + 2^-44) and a K around -e^512 (reverse.cpp), so that the integers
+    the exponents start at 3 exactly): the integer is moved by 2 to the inside,
+    once, unless the move leaves the doubles. Once is enough: the bounds of
+    pow_standard_exponent_rel() are the doubles next to the real ones
+    (log_ratio_dn() and log_ratio_up(), proved by the powers of CORE-MATH,
+    correctly rounded), within one double of them, and the doubles below 2^53
+    are at most 1 apart, so that one integer of a parity at most lies between
+    the bound and the real one. The next one, 2 further, is beyond the real
+    lower end: it has a solution, or it is beyond the real upper end too, and
+    is then hi, which its own test removes (GAOL v5: it was moved twice at
+    most; the second move, made only there, changed no result). Where the move
+    is not made, the hull is only wider. The move leaves the doubles from the
+    odd 2^53 - 1: the odd 2^53 + 1 is no double, and its rounding upward,
+    2^53 + 2, would pass the solution 2^53 + 1 of the exponents [2^53 - 4,
+    2^53 + 4] for the base -(1 + 2^-44) and a K around -e^512 (reverse.cpp),
+    so that the integers
     from 2^53 - 1 on are kept as they are. Beyond 2^53, where every double is
     an even integer, a degenerate odd exponent has no integer.
   */
@@ -1084,10 +1093,10 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     lo = integer_above(F.left(), parity);
     hi = integer_below(F.right(), parity);
     // lo + 2 and hi - 2 are doubles for an integer of magnitude below 2^53 - 1 only
-    for (int k = 0; k < 2 && lo <= hi && std::fabs(lo) < 9007199254740991.0 && !has_solution_for_integer(Kp, lo, T); ++k) {
+    if (lo <= hi && std::fabs(lo) < 9007199254740991.0 && !has_solution_for_integer(Kp, lo, T)) {
       lo += 2.0;
     }
-    for (int k = 0; k < 2 && lo <= hi && std::fabs(hi) < 9007199254740991.0 && !has_solution_for_integer(Kp, hi, T); ++k) {
+    if (lo <= hi && std::fabs(hi) < 9007199254740991.0 && !has_solution_for_integer(Kp, hi, T)) {
       hi -= 2.0;
     }
     if (parity == 1 && lo == hi && std::fabs(lo) <= (std::numeric_limits<double>::max)()

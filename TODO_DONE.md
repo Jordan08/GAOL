@@ -1,7 +1,8 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 3 décembre 2026
-(le commit `ae87a599` de `dev`, la fusion de #468 : VF.21 ; avant,
+(le commit `72ffa75e` de `dev`, la fusion de #470 : la synthèse de VI ;
+avant, `ae87a599`, la fusion de #468 : VF.21 ; avant,
 `f2058399`, la fusion de #457, après celles de #456 et de #455 : la tâche VI
 est faite ; avant, `e25e55b0`, la fusion de #454, après
 celle de #453, hors
@@ -97,6 +98,12 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 3 décembre 2026
 
+- **La tâche VH** (2.3, 3.77 et 3.85) : #462 (VH.22 et VH.23, le manuel et
+  `doc/differences.md`) est fusionnée le 3 décembre à 16 h 45 UTC
+  (`24063575`) ; #459 (les builds), #460 (la CI), #461 (les textes), #463
+  (les tests), #467 (`tests/tools/`) et #471 (la suite de #462) sont ouvertes,
+  avec les réponses du mainteneur du 3 décembre au soir (3.85) ; la synthèse de
+  VH se fera seule, après leurs fusions.
 - **VF.21 est fait** (2.3 et 3.81) : #468 ajoute à `rounding_direction` des
   boucles de choix de doubles faits sur `strictly_less()` et
   `set_strictly_contains()`, et sur leurs négations, sans changer ces deux
@@ -111,7 +118,12 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   18 h 07 UTC. Sur ses réponses, deux pull requests de plus sont ouvertes :
   #465 (le contrôle d'`atan2_rel` de `tests/reverse.cpp` écrit ses points non
   décidés, l'échec sous Rosetta revenu une quatrième fois) et #466 (la borne
-  du multiple de log(2) des boules de `compoundm1`, mesurée).
+  du multiple de log(2) des boules de `compoundm1`, mesurée). Sa synthèse,
+  #470, seule sur sa réponse, est fusionnée à 19 h 55 UTC (`72ffa75e`). Le 4
+  décembre, sur sa demande après un échec sur #466, #473 est ouverte (le job
+  llvm-mingw arm64 écrit la sortie du test `core_math` quand il échoue) ; ses
+  réponses du jour (3.88) : `setvbuf` dans #473, une pull request de plus pour
+  quatre autres sorties cachées de la CI, la relance seule sous Rosetta.
 - **Décidé le 3 décembre** (3.75), sur deux questions de la session : la
   synthèse de VK et de VF portera la version 5.1.0, le soname `libgaol.so.5`
   gardé malgré la rupture d'ABI (un programme de 5.0.x qui calcule une
@@ -6354,6 +6366,42 @@ tournait au moment des registres.
   toutes les quatre avec GCC 15. Relue par un relecteur indépendant : rien de
   bloquant. Fusionnée par le mainteneur le 3 décembre à 19 h 34 UTC
   (`ae87a599`, tête `b0a549e3`) ; la CI de sa tête tournait encore.
+- #462 (VH.22 et VH.23 ; `manual-vh-texts`, vers `dev`, 3.77 et 3.85) : le
+  manuel et `doc/differences.md`. `pow(x, 2)` avant `sqr` prenait 5,2 ns avec
+  les intervalles NEON, comme la FPU, à la mesure refaite le 23 octobre
+  (`3ad42ffd`), dont les temps d'après (1,6 et 1,9) étaient déjà cités, et non
+  5,3, la mesure de #162 (le chapitre 15 et `doc/differences.md`) ; `x + y`
+  est aussi plus rapide que GAOL 4 avec le `fma()` calculé par GAOL (0,76) ;
+  et les copies dans le manuel des textes de VH.15, VH.18 et VH.19 (|x| de 1 à
+  2^51, de l'un ou l'autre signe ; le `fma` d'intervalles par `fma_once()`,
+  `std::fma` avec Visual C++ et clang-cl ; `--config Release` à la cible
+  `package`). Le PDF n'est pas refait (la synthèse de VH). Relue par un
+  relecteur indépendant avec #461. Fusionnée par le mainteneur le 3 décembre à
+  16 h 45 UTC (`24063575`, tête `d91c8ca4`), avant deux commits poussés
+  ensuite sur sa branche (les chiffres des relations périodiques au chapitre 11
+  et dans `doc/differences.md`), que #471 reprend.
+
+- #470 (la synthèse de VI ; `todo-vi-synthesis`, vers `dev`, 3.80) : le
+  `ChangeLog` (l'en-tête de l'entrée « After GAOL 5.0.2 », daté du 3
+  décembre, et quatre puces : #455, #457, #456 et le PDF) et
+  `doc/differences.md` (deux phrases sur le banc de `make perf`, qui reçoit de
+  nouveau les options de l'arithmétique d'intervalles et de FMA du build) ; le
+  PDF du manuel refait (401 pages, les 7 « Overfull » d'avant), avec les
+  textes de #440, #441, #443, #448, #449, #451, #452, #454 à #456, #458, #462
+  et #468 ; et, sur la réponse du mainteneur, le commentaire « GAOL: » de
+  `i64_to_double()` (`3rd/math-core/src/binary64/pow/pow.c`), repris du
+  correctif 7 de `3rd/README.md`. Relue par un relecteur indépendant : rien de
+  bloquant, quatre faits du `ChangeLog` corrigés. Fusionnée par le mainteneur
+  le 3 décembre à 19 h 55 UTC (`72ffa75e`, tête `eda5731e`) ; la CI de sa tête
+  est verte après une relance, le job « macOS 26 universal, CMake and meson,
+  and Rosetta » ayant échoué une fois sur le contrôle d'`atan2_rel` de
+  `reverse` (`TODO_AFTER.md` 4.8). Celle de `dev` à `72ffa75e` est verte,
+  sauf le job « Debian 13 armhf and arm64 rounding direction » d'Autotools and
+  meson, relancé par une autre session (`exec format error`, VF.23 clos :
+  3.87) et encore
+  en cours au moment des registres. Sa question ouverte, les lignes de
+  `doc/differences.md` vers 2474 et 2784 qui disent encore ce que `gaol.pc`
+  donnait avant #449, va à la synthèse de VK (`TODO.md`).
 
 ### 2.4 Fermées sans fusion
 
@@ -11110,6 +11158,10 @@ en avait vu deux de plus en passant.
   - le corps de #125, qui disait que les correctifs 7 et 8 de la série ne sont
     pas dans `3rd/README.md` : « Corriger le corps » (ce sont le 9 et le 10 ;
     la copie de GAOL vient aussi de l'import de `4531625f`).
+- **Décidé** (ses réponses plus tard le soir du 3 décembre) :
+  - la synthèse de VI : « Seule, maintenant » (#470) ;
+  - le commentaire de `pow.c` qui ne nommait que GCC (une remarque de #457) :
+    « Dans la synthèse de VI » (#470).
 
 ### 3.81 Le 3 décembre : VF.21 (#468) et ses suites
 
@@ -11179,6 +11231,132 @@ même jour à 19 h 34 UTC (2.3).
   abandonne cet avertissement dans un en-tête système (`-isystem`, et donc
   `find_package(gaol)`, `/usr`, `/usr/local`) sauf si un marqueur de ligne GNU
   en fait un en-tête utilisateur ; `-w` le fait taire, et Clang 17 ne l'a pas.
+
+### 3.84 Le 3 décembre au soir : les questions après #464 refaite
+
+- **Décidé** (ses réponses aux quatre questions de la session, après la
+  relecture de #464 refaite) :
+  - les autres langages : « Laisser comme 5.0.2 ». L'option `INTERFACE`
+    `-fno-fast-math` de `gaol::gaol` n'a pas de garde de langage, et atteint
+    les sources CUDA, Fortran ou assembleur d'une cible qui lie `gaol::gaol`
+    (nvcc la refuse), comme GAOL 5.0 donnait ses drapeaux ; `doc/using.md` et le
+    chapitre 3 le disent (#464, `983bc7bb`). Les autres choix étaient une garde
+    `$<COMPILE_LANGUAGE:C,CXX>` dans #464, une pull request à part, ou une
+    issue ;
+  - VJ : « VJ.8+VJ.9 en branche ». Une branche pour VJ.8 (le mutant `k < 1`
+    d'`extreme_integers()`) et VJ.9 (`pow` d'un `[+∞]` de registre), et VJ.4
+    (la couverture) et VJ.6 (le coût) avec la synthèse de VK et de VF. Les
+    autres choix étaient tout VJ maintenant, clore sans code, ou une issue ;
+  - la synthèse de VM : « Avec VK et VF », VM revenant sur une partie de VK.
+    Les autres choix étaient une synthèse de VM seule après #464, avec celle de
+    VH, ou une issue ;
+  - la branche de #469 : « La supprimer ». `todo-vm2-refuse-clang-honor-options`
+    est supprimée sur GitHub et dans le clone de la session, le 3 décembre (la
+    pull request fermée garde son diff). Les autres choix étaient de la garder,
+    de la supprimer après #464, ou une issue.
+
+### 3.85 Le 3 décembre au soir : les réponses sur la tâche VH
+
+Le mainteneur répond aux questions ouvertes des pull requests de VH
+(« as tu des questions? », deux fois) :
+
+- **Le premier tour** : configure prend `-no-undefined` et fait la DLL
+  `libgaol-5.dll` avec MinGW-w64, avec une configuration de la CI qui la
+  construit sous MSYS2 (#459) ; configure refuse `--enable-shared` avec
+  `--disable-pic`, avec un message (#459) ; une configuration Linux avec Clang
+  et libc++, où les vérifications de `__int128` de `tests/ieee1788.cpp`
+  tournent (#463) ; les chiffres « 4, 5 and 3 found » des relations des
+  fonctions périodiques deviennent ceux que le test affiche, 2, 3 et 1 doubles
+  pour `acos_rel`, `asin_rel` et `atan_rel` (#463 et #471) ; les renvois de
+  `tests/tools/` aux points B.1 et B.2 et à `configure-clean` récrits, dans une
+  pull request à part (#467).
+- **Le second tour** : la synthèse de VH se fait seule, après les fusions de
+  ses pull requests (le `ChangeLog`, `doc/differences.md`, le PDF du manuel) ;
+  pas de configuration de plus pour les DLL de meson et de CMake, celle
+  d'autotools suffit ; `doc/differences.md`, dans l'entrée de l'issue #6, dit
+  aussi 2, 3 et 1 (#471).
+- **Trouvé par la CI** : CMake 3.14 et 3.18 appliquent
+  `CMAKE_POSITION_INDEPENDENT_CODE=OFF` à une bibliothèque partagée, CMake 4.2
+  non : `gaol` partagée a `POSITION_INDEPENDENT_CODE ON` (#459) ; la
+  configuration partagée de MSYS2 garde la bibliothèque statique, que lient les
+  tests de `make test` (`-static` de `tests/Makefile.am`), `tests.sh` liant la
+  DLL installée (#459).
+- **#462** est fusionnée à 16 h 45 UTC avant deux commits poussés ensuite sur
+  sa branche, que #471 reprend (2.3).
+
+### 3.86 Le 4 décembre : les questions sur #464 et #472
+
+- **Décidé** (ses réponses aux trois questions de la session, « as-tu des
+  questions? ») :
+  - `pown` et `pow(x, n)` d'un `n` entier sur un `[+∞]` ou un `[−∞]` de
+    registre (la question ouverte de #472) : « Laisser, documenter ». Le
+    mainteneur a d'abord demandé ce que dit la norme. IEEE 1788-2015 : ce ne
+    sont pas des intervalles (10.5.8, 14.2 ; la note 3 de 10.2 écarte la
+    définition qui en ferait l'ensemble vide) ; le résultat d'une opération sur
+    un objet qui ne représente aucun intervalle est laissé à l'implémentation
+    (14.3), qui le documente (4.4 c) 12) ; un constructeur qui reçoit une
+    entrée invalide rend Empty (12.1.3). Mesuré avec Clang 21 et les
+    intervalles SSE2 : `pown([+∞], n)` vaut [0, 0] pour n < 0, [1] pour n = 0,
+    [+∞, +∞] pour n = 1 et 2, le vide pour n ≥ 3 ; `sqr`, `+`, `×`, `exp` et
+    `log` prennent aussi la limite ; aucune entrée valide ne donne le vide par
+    erreur ([max, +∞], [−∞, −max], [2, +∞], [max] et [−∞, +∞], n de −3 à 5).
+    Le commentaire de `holds_no_real()` le documente (#472, `6655d72a`). Les
+    autres choix étaient le vide dans `gaol_pown_ll()` (une comparaison de plus
+    sur le chemin de `pow(x, 2)`), un point pour toutes les opérations, ou une
+    issue ;
+  - meson et les `cpp_args` d'une cible (la question ouverte de #464) :
+    « Laisser documenté ». meson les met après les arguments de `gaol_dep`, et
+    `-fno-fast-math` n'y annule pas `-fno-honor-nans` ; `doc/using.md` et
+    `doc/three-builds.md` le disent. Les autres choix étaient un brouillon de
+    rapport à meson, un test du refus de `-ffast-math` là, ou une issue ;
+  - le conteneur armhf qui ne démarre pas sur certains runners arm64 (`exec
+    format error`, le job armhf de Performance de #464, deux fois) : « Relancer
+    + point TODO », comme VF.17 : le seul job est relancé, et VF.23 est ajouté
+    à `TODO.md`. Les autres choix étaient de relancer seulement, une pull
+    request à part avec QEMU en secours, ou une issue.
+
+### 3.87 Le 4 décembre : VF.23 clos, la session attend les fusions
+
+- **Décidé** (ses réponses à deux autres questions de la session, « as-tu des
+  questions? ») :
+  - VF.23, le conteneur armhf qui ne démarre pas (`exec /usr/bin/sh: exec
+    format error`) : « Laisser, relancer à la main ». VF.23 est clos sans
+    code : le seul job se relance quand son run est fini (`gh api -X POST
+    repos/Jordan08/GAOL/actions/runs/<run>/rerun-failed-jobs`), et passe
+    d'ordinaire à la première ou à la deuxième relance. Constaté le 4
+    décembre sur les 10 derniers jobs armhf (Performance, `containers.yml`,
+    Autotools and meson), tous avec l'image `ubuntu-24.04-arm` 20261129.199.1 :
+    les 4 échecs sont dans les régions Azure westus2 et westus3, les 6
+    réussites dans northcentralus, canadacentral, centralus, eastus2 et
+    southcentralus (la ligne `Region:` du début du journal du job).
+    Probablement un processeur qui ne lance pas les programmes ARM 32 bits ;
+    non vérifié (`lscpu`). Les autres choix étaient un essai du conteneur avec
+    un message clair, QEMU en secours pour les jobs de justesse, ou une issue ;
+  - la suite de la session : « Attendre tes fusions ». Rien de nouveau n'est
+    commencé ; après les fusions de #464 et de #472, les registres. Les
+    autres choix étaient VF.1 à VF.5 et VF.17, trancher d'abord les points à
+    décider de VF, ou une issue.
+
+### 3.88 Le 4 décembre : les questions après #466 et #473
+
+- **Décidé** (ses réponses à la session VI, le 4 décembre) :
+  - l'échec du job « llvm-mingw 20230320 arm64, mingw-w64 11 » sur #466 (run
+    47175121157, tentative 1 : `gaol_test_core_math.exe` a rendu un statut non
+    nul, ou sa ligne du `fma()` manquait, sa sortie restant dans
+    `build/core_math.log` ; la relance a passé) : « fais la PR pour afficher
+    core_math.log » (#473) ;
+  - les registres de #470 : « Tout de suite, seuls » (7.105) ; les autres
+    choix étaient après la CI de `dev`, avec ceux de #465, #466 et #473,
+    attendre son signal, ou une issue ;
+  - la fin de la sortie du test, perdue dans le tampon de `stdout` après un
+    plantage : « Oui, dans #473 » (`setvbuf` dans `tests/core_math.cpp`) ;
+  - quatre autres sorties cachées de la CI, trouvées par le relecteur de #473
+    (`gaol_performance` dans `containers-container` et
+    `buildsystems-container`, `configure` dans `manual.yml`, le plan de `ninja
+    -n` dans `linux-build-types`) : « Une PR pour les quatre » ;
+  - le contrôle de `reverse` sous Rosetta, revenu une cinquième fois, la
+    première sous macOS 26 : « Relancer seulement », la décision du 2 décembre
+    gardée en attendant le diagnostic de #465 (`TODO_AFTER.md` 4.8).
 
 ## 4. Les points faits, par lettre
 
@@ -14443,6 +14621,42 @@ leurs registres n'étaient pas faits :
   ce fichier (1, 3.83 et 7.100), `process.md` (§12) et l'issue #179 ;
   `TODO_AFTER.md` ne change pas.
 - Ce commit ne change que des notes : il ne lance aucun workflow.
+
+### 7.101 Le 3 décembre au soir (les questions après #464 : les registres)
+
+- Directement sur `dev`, après les registres de 3.83 (`7f12b53e`), depuis un
+  clone du scratchpad : `TODO.md` (la synthèse de VK et de VF avec VM, VJ.4 et
+  VJ.6 ; VJ ; VM), ce fichier (3.84 et 7.101), `process.md` (§12) et l'issue
+  #179 ; `TODO_AFTER.md` ne change pas.
+- Ce commit ne change que des notes : il ne lance aucun workflow.
+
+### 7.102 Le 3 décembre au soir (#462, les réponses sur VH : les registres)
+
+- Directement sur `dev` : `TODO.md` (VH.22 et VH.23 faits par #462, les
+  pull requests de VH ouvertes), ce fichier (1, 2.3, 3.85 et 7.102)
+  et l'issue #179 ; `TODO_AFTER.md` ne change pas.
+
+### 7.103 Le 4 décembre (les questions sur #464 et #472 : les registres)
+
+- Directement sur `dev`, depuis un clone du scratchpad : `TODO.md` (#472
+  ouverte, la décision sur `pown` dans VJ, VF.23), ce fichier (3.86 et 7.103),
+  `process.md` (§12) et l'issue #179 ; `TODO_AFTER.md` ne change pas.
+
+### 7.104 Le 4 décembre (VF.23 clos : les registres)
+
+- Directement sur `dev` : `TODO.md` (VF.23 retiré, clos), ce fichier (3.87 et
+  7.104) et l'issue #179 ; `TODO_AFTER.md` et `process.md` ne changent pas.
+
+### 7.105 Le 4 décembre (#470, la synthèse de VI : les registres)
+
+- Directement sur `dev`, depuis un clone du scratchpad, sur la réponse du
+  mainteneur (« Tout de suite, seuls », 3.88) : `TODO.md` (l'en-tête, la
+  synthèse de VI faite, la question de #470 pour celle de VK, #473 ouverte),
+  ce fichier (l'en-tête, 1, 2.3, 3.80, 3.88 et 7.105), `TODO_AFTER.md` (2.6 :
+  le commentaire de `pow.c` et l'item 7 de `3rd/README.md` ; 4.8 : l'échec
+  sous Rosetta revenu une cinquième fois), `process.md` (l'en-tête et §12) et
+  les issues #179 et #178. La branche `todo-vi-synthesis` était déjà
+  supprimée.
 
 ## 8. Le ménage fait
 

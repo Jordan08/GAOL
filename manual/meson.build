@@ -16,9 +16,9 @@
 # manual of GAOL v5 and writes its PDF in manual/ of the sources,
 # Manual_GAOLv5.pdf, not in the build directory, which keeps the files of
 # LaTeX. The manual of GAOL 4 is not built: its PDF, manual/v4/Manual_GAOLv4.pdf,
-# was built once (see build-pdf.sh), and v4/meson.build is not used. Its edition
-# and its date are those of configure.ac (GAOL_V5_EDITION, GAOL_V5_UPDATED);
-# v5/meson.build writes its gaol_version.tex
+# was built once (see build-pdf.sh). Its edition and its date are those of
+# configure.ac (GAOL_V5_EDITION, GAOL_V5_UPDATED); v5/meson.build writes its
+# gaol_version.tex
 pdflatex = find_program('pdflatex', required: false)
 bibtex = find_program('bibtex', required: false)
 makeindex = find_program('makeindex', required: false)

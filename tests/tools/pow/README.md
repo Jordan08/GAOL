@@ -22,8 +22,8 @@ included, #400), the corners of a box (`pow_lo()`, `pow_hi()`,
 were written when the pow of
 the standard was written once (#37), to show that no bound changed and that
 `pow_on_boxes()` of `tests/ieee1788.cpp` fails on a wrong `pow`, and kept for
-the changes B.1 and B.2 of GAOL v5: B.1 removes a check, which must change
-no bound; B.2 extends the corners to the boxes with an infinite bound and to
+the changes #117 and #118 of GAOL v5: #117 removes a check, which must change
+no bound; #118 extends the corners to the boxes with an infinite bound and to
 the bases from 0, which changes bounds of `pow_on_boxes()`, to be computed
 again and checked apart from GAOL.
 
@@ -84,7 +84,7 @@ ARM, GAOL v5), and `build-fpu` the FPU ones (`-DGAOL_SIMD=OFF`; GAOL v5:
 `-DGAOL_ARM64=OFF` was needed as well on 64-bit ARM).
 To compare a change with the code before it,
 build the code before it the same way from a second tree, for instance
-`git worktree add ../gaol-base configure-clean`, then
+`git worktree add ../gaol-base origin/dev`, then
 `cmake -S ../gaol-base -B ../gaol-base/build-sse ...`.
 
 `build.py` compiles a program with the command `compile_commands.json` gives
@@ -120,7 +120,7 @@ Each line of `diffpow.txt` is a box and its results in hexadecimal, the signs
 of the zeros included. `diffpow.py` exits with 1 when two outputs differ by
 more than the sign of zero bounds, or when a result depends on the rounding
 direction at the call; it prints the first 20 lines that differ (`--show`).
-B.1 changed no line; B.2 changed the lines of the 2 214 boxes it made
+#117 changed no line; #118 changed the lines of the 2 214 boxes it made
 tighter (an infinite bound, or a base from 0 with an exponent that is not
 above 0), which `compare` lists, and no other: every result it changed is
 inside the former one, and the tightest one against mpmath.
@@ -190,14 +190,13 @@ tests and of `diffpow`. The exit status is 1 for a mutant that survives but
 is not listed as equivalent, or that cannot be applied or compiled.
 
 The mutants are the list `MUTANTS` of `mutate.py`, written for the code of
-`configure-clean` on 2026-10-04 and brought up to date with the pull
-requests of B (the corners and their limits of B.2 included) and with #183,
-#184 and #191: a change of
+2026-10-04 and brought up to date with #117, #118 and #121 (the corners and
+their limits of #118 included) and with #183, #184 and #191: a change of
 `pow` that edits the code they replace has to bring their texts and the
 equivalent mutants up to date too (`--list` tells which no longer apply), or
 give another list with `--mutants FILE`.
 
-The mutants of the integer power (GAOL v5, the third pull request of B) are
+The mutants of the integer power (GAOL v5, #121) are
 named `pown-*` where they edit the code of all the builds (the generic part,
 `gaol/core/gaol_interval_core.cpp`, `gaol/core/gaol_interval_internal.h` and
 `gaol/core/gaol_interval_pow.cpp`, and the expressions), `sse-fma-*` where
@@ -267,9 +266,9 @@ equivalent.
 
 ## What a passing run looks like
 
-On `configure-clean` at `065191e` (GCC 9.4, x86-64), with the builds above,
-before B.2 (the table had 92 boxes, `mutate.py` 40 mutants); since, the
-table has 117 boxes, all but one the tightest, and the 48 mutants of B.2
+At `065191e` (GCC 9.4, x86-64), with the builds above, before #118 (the
+table had 92 boxes, `mutate.py` 40 mutants); since, the table has 117 boxes,
+all but one the tightest, and the 48 mutants of #118
 are all killed but 7 equivalent ones:
 
 ```text
@@ -298,12 +297,12 @@ boxes: 92, results: 184, failed: 0; results by distance from the tightest bounds
 The five boxes one double from the tightest bounds (`{I(0, 2), I(-1.5,
 -0.5)}`, `{I(1, 3), I(-oo, 2)}`, `{I(0.25, 0.5), I(-oo, -1)}`, `{I(2, 4), I(1,
 oo)}`, `{I(4, oo), P(-0.5)}`, each for both functions) were those computed by
-exp(y log x), which B.2 replaced by the corners and their limits: their
+exp(y log x), which #118 replaced by the corners and their limits: their
 bounds are now the tightest ones, as those of the 117 boxes of the table but
 one, an integer power (`{I(0, 0x1.0000000000001p+0), P(-2)}`, one double
 below, (1 + 2<sup>−52</sup>)<sup>−2</sup> being within the bound K of the
 error of the integer powers of a double; `{I(-2, 3), P(100)}`, one double
-above before the third pull request of B, is the tightest now).
+above before #121, is the tightest now).
 
 ```text
 $ python3 tests/tools/pow/mutate.py --work /tmp/pow/mutants
@@ -318,7 +317,7 @@ mutants: 40 in 143 s; KILLED 33, expected to survive 7
 The exit status is then 0. With `--test ieee1788` alone, two mutants
 survived then, which `elementary` killed: `pow_on_boxes()` had no box with
 an empty base and an integer exponent beyond the ints, nor a base [1] with
-an exponent that is not a multiple of 2^-10; B.2 added both
+an exponent that is not a multiple of 2^-10; #118 added both
 (`{none, P(2147483648.0), none}` and `{P(1), P(0.1), P(1)}`).
 
 ```text
@@ -331,10 +330,10 @@ gaol_ieee1788::pow(x, [0.5,1.5]), x = [a, +oo]      70.43 ns
 ...
 ```
 
-(Intel Core i7-1185G7.) This run is from before B.2: the boxes with an
+(Intel Core i7-1185G7.) This run is from before #118: the boxes with an
 infinite bound or a base from 0 took exp(y log x) then, 70 to 75 ns where
 two corners cost 90 to 110 ns; they take the corners now, where a limit costs
-no call of CORE-MATH. With B.2, built with Clang 18 (`-falign-functions=64`,
+no call of CORE-MATH. With #118, built with Clang 18 (`-falign-functions=64`,
 the best of 8 alternated runs), `gaol_ieee1788::pow(x, [1,+oo])` takes 33 ns
 rather than 80, `x = [0, b]` 64 rather than 69, `x = [a, +oo]` 70 rather
 than 71; a base holding 1 inside takes one corner for each bound where the
@@ -351,7 +350,7 @@ called CORE-MATH at once.
 - The differential test compares builds with each other, not with the exact
   powers: two builds wrong in the same way agree. `checkrows.py` checks the
   boxes of a rows file only (the 117 of the table, or those `compare` lists).
-  B.2 changed the bounds of 2 214 boxes of `diffpow`: each is inside the
+  #118 changed the bounds of 2 214 boxes of `diffpow`: each is inside the
   former one, and the tightest against `checkrows.py`.
 - `checkrows.py` computes the powers with 500 bits, and takes an exact power
   within 2^-200 of a double for that double (a power it computes inexactly,
@@ -360,7 +359,7 @@ called CORE-MATH at once.
   it does not check the sign of a zero.
 - The rows file and the table do not tell -0 from +0, nor does the test; the
   differential test does.
-- `mutate.py` knows the code of the pull requests of B, #183, #184 and #191;
+- `mutate.py` knows the code of #117, #118, #121, #183, #184 and #191;
   its texts have to follow the code. It edits one file at a time and runs only the tests
   given; `diffpow` tells an equivalent mutant on its boxes only.
 - `bench.cpp` measures one machine and one compiler; the 2 to 3 % of #37 were

@@ -205,8 +205,17 @@ AC_PROG_CXX
 # (default_library=static, b_staticpic=true): --enable-shared builds the shared
 # library libgaol.so.5.0.0 as well (--enable-shared --disable-static: it alone),
 # --without-pic the code that is not position-independent (GAOL v5: both
-# libraries by default)
+# libraries by default). ./configure --help says "[default=use both]" of
+# --enable-pic all the same: the text is libtool's, which pic-only does not
+# change (doc/building.md)
 LT_INIT([disable-shared pic-only])
+# A shared library of code that is not position-independent is refused: libtool
+# would compile libgaol.so without -fPIC with --disable-pic (or --without-pic),
+# which CMake and meson never do, whatever their setting; --disable-pic is for
+# the static library alone, which is the default (GAOL v5: configure built it)
+if test "${enable_shared}" = yes && test "${pic_mode}" = no; then
+    AC_MSG_ERROR([--enable-shared with --disable-pic (or --without-pic): the shared library needs position-independent code, which CMake and meson give it whatever their setting; --disable-pic is for the static library alone (--disable-shared, the default)])
+fi
 
 # GAOL is compiled in C++11 (gaol/Makefile.am), as with CMake and meson, and
 # the tests and the examples in C++17 (tests/Makefile.am,
@@ -549,14 +558,17 @@ AC_ARG_ENABLE(prefer-avx512, [],
             [prefer_avx512=${preserve_rounding}; prefer_avx512_explicit=no])
 # The program is linked, not only compiled: __builtin_cpu_supports() needs
 # __cpu_model, which the link finds in the library of the compiler (GAOL v5;
-# CMake and meson link it too)
+# CMake and meson link it too). The 64-bit ABI of x86-64 only, not x32
+# (__ILP32__, 32-bit pointers), which CMake leaves out of the path too
+# (CMAKE_SIZEOF_VOID_P) and which no job builds (GAOL v5: x32 took the path
+# with configure and meson)
 have_avx512_target=no
 if test "${using_sse2}" = yes; then
     AC_LANG_PUSH([C++])
     AC_MSG_CHECKING([whether the compiler takes the AVX-512 instructions in a function with the target attribute])
     AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <immintrin.h>
-#if !defined(__x86_64__)
-#error not x86-64
+#if !defined(__x86_64__) || defined(__ILP32__)
+#error not the 64-bit ABI of x86-64
 #endif
 #if (defined(_WIN32) || defined(__CYGWIN__)) && defined(__GNUC__) && !defined(__clang__)
 #error GCC for Windows does not align the stack for AVX-512
@@ -1017,15 +1029,19 @@ AC_SUBST([PTHREAD_FLAGS])
 # a static libgaol: a shared one initializes itself before the constructor of
 # the first reads the rounding direction, and is out of the reach of the link
 # option --wrap of the second, which CMake (BUILD_SHARED_LIBS) and meson
-# (default_library) leave out too. libtool sets enable_static (yes by default)
+# (default_library) leave out too. libtool sets enable_static (yes by default).
+# Not on Android, whose host_os (linux-android, linux-androideabi) begins with
+# linux too: CMake (CMAKE_SYSTEM_NAME Android) and meson (android) leave the
+# two tests out there (GAOL v5: configure alone built them)
 case $host_os in
+  *-android*) gaol_host_linux=no ;;
   linux*) gaol_host_linux=yes ;;
   *) gaol_host_linux=no ;;
 esac
 AM_CONDITIONAL([HOST_LINUX], [test "${gaol_host_linux}" = yes])
 AM_CONDITIONAL([GAOL_STATIC_LIBRARY], [test "${enable_static}" = yes])
 
-# The tools that compile the manuals (make -C manual pdf)
+# The tools that compile the manual of GAOL v5 (make -C manual pdf)
 AC_CHECK_PROG(PDFLATEX,pdflatex,pdflatex,no)
 AC_CHECK_PROG(BIBTEX,bibtex,bibtex,no)
 AC_CHECK_PROG(MAKEINDEX,makeindex,makeindex,no)

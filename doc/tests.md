@@ -376,9 +376,10 @@ which `numbers` checks there too.
   `pow_rel` and `pow_exponent_rel` that have to contain the base and the
   exponent they were made from: CORE-MATH's `pow` computed ∞ − ∞ there
   (GAOL v5); and 74 loops of 64 relations (`overlap()` among them, GAOL v5),
-  constructions, intersections or `floor()`, each run on five sets of operands
-  (every third x and every fifth y empty, then every x, every y, both, and
-  none, with the bounds in every order and equal), and 4 loops that count the
+  constructions, intersections or `floor()`, each run on six sets of operands
+  (every third x and every fifth y empty, then every x, every y, both, then
+  none, with the bounds in every order and equal, and last x and y among
+  `[-∞, d]`, `[d, +∞]` and the universe, GAOL v5), and 4 loops that count the
   pairs for which a relation holds, which a compiler vectorizes or if-converts
   (with the FPU intervals, GCC 9.4 and 13 at `-O3` with `-mfma`, GCC 13 to 15
   for 32-bit x86, GCC 14 for POWER8 and GCC 11 to 15 for 64-bit ARM made some
@@ -404,7 +405,14 @@ which `numbers` checks there too.
   compare bounds with −∞ and +∞ by `==`, as `is_entire()` did, and the loops
   would see a compiler that makes those comparisons signaling ones (GAOL v5:
   none of them raises the exception with GCC 15, or Clang 14, 17 and 21, for
-  x86-64, with the SSE2 or the FPU intervals).
+  x86-64, with the SSE2 or the FPU intervals). The sixth set of operands is
+  where these `==` decide, x and y having an infinite bound of the same sign
+  (`[-∞, 1]` strictly less than `[-∞, 2]`, the universe interior to itself):
+  it has no NaN bound, and a signaling comparison raises nothing there, but a
+  loop that decided these cases otherwise than the relation computed on its
+  own, or computed ∞ − ∞ on the way, would fail. Each loop is checked set by
+  set, and a failure names the set, from `family 0` to `family 5` in the
+  order above.
   Choices made on `is_empty()`, of intervals and of
   several of them at once (`x.is_empty() ? y : x`, four of them or-ed or
   counted), raise nothing either and are the right ones (GAOL v5): Clang 21 for
@@ -564,9 +572,8 @@ which `numbers` checks there too.
   put within the bounds after the direction was restored, the ratio compared
   with 0 and 1 in the modes of the program, and `is_bisectable()` compared the
   next double above the lower bound with the upper one as doubles, both read
-  as 0 under the mode (GAOL v5): with the sources of
-  `configure-clean`, 2280 of these checks fail with the SSE2 intervals, and
-  4008 with `GAOL_PRESERVE_ROUNDING`.
+  as 0 under the mode (GAOL v5): with the sources before #190, 2280 of these
+  checks fail with the SSE2 intervals, and 4008 with `GAOL_PRESERVE_ROUNDING`.
   `gaol::cleanup()` has to set back the direction the first `gaol::init()`
   found, to nearest, or to leave it as it is with `GAOL_PRESERVE_ROUNDING`,
   although an interval computed in the initialization of a static object set
@@ -951,8 +958,8 @@ which `numbers` checks there too.
   (`precedes`, `interior`, `subset`, `equal`, `disjoint`, from Tables 10.3 and
   10.4, on intervals of zero, infinite and small bounds and the empty set), and
   the relational functions (`sqrt_rel`, `div_rel`...): `acos_rel`, `asin_rel`
-  and `atan_rel` have to keep their value within 6 doubles from 1 to 2^50,
-  and decide an interval of a single double beyond 2^53;
+  and `atan_rel` have to keep their value within 6 doubles for |x| from 1 to
+  2^51, of either sign, and decide an interval of a single double beyond 2^53;
   `div_rel(K, J, I)` for a negative K and a J with 0 inside (GAOL v5, the case
   of the SSE2 intervals that was written with scalar operations; every kind of
   intervals is checked) has to be the hull of `I & [-oo, U]` and
@@ -1022,11 +1029,17 @@ which `numbers` checks there too.
   it is a double, as `gaol::pow(x, [n])`, within three doubles of them where
   it is none, beyond the long longs as for
   ±(2^63 - 1) or ±(2^63 - 2), and beyond 64 bits for an `__int128` where it
-  is an integer type (the GNU modes of GCC and Clang); `rootn()`, `gaol::nth_root()` and
-  `pownRev()` with a `long`, `long long`, `unsigned long` or `unsigned long long`
-  order, and beyond
-  the unsigned ints the tightest enclosures of the roots, compared with
-  doubles computed by mpmath, `rootn(x, 3000000000u)`, which was wrong, and
+  is an integer type (the GNU modes of GCC and Clang with libstdc++, every mode
+  with libc++, as on macOS and in the configuration of `linux.yml` with libc++;
+  elsewhere the program says these are not checked);
+  `rootn()`, `gaol::nth_root()` and `pownRev()` with a `long`, `long long`,
+  `unsigned long` or `unsigned long long` order (an `unsigned long long` within
+  the unsigned ints included, up to `UINT_MAX`, which gives the roots of the
+  `unsigned int` of that order), and beyond the unsigned ints the tightest
+  enclosures of the roots, compared with doubles computed by mpmath, and beyond
+  64 bits for an `__int128` where it is an integer type, the roots of [2, 8]
+  and [-8, -2] being within 2^-90 of 1 or -1 (the bounds 1 - 2^-53, 1 and
+  1 + 2^-52), `rootn(x, 3000000000u)`, which was wrong, and
   `pownRev(c, x, p)` for p = 0 and for a negative p (GAOL v5, where it threw
   `std::domain_error`): x where 1 is in c for p = 0, and for p < 0 the exact
   roots of the reciprocals of c where they are doubles (`pownRev([1, 8], -3)`
@@ -1823,8 +1836,11 @@ which `numbers` checks there too.
   around −e^512, with the exponents [2^53 − 4, 2^53 + 4] and the base
   −(1 + 2^-44), whose solution has the odd integer 2^53 + 1, no double (a
   move of the integers that the rounding let in, 2^53 − 1 + 2, had left the
-  doubles and dropped it: both reverse functions were empty), and the base
-  [−∞], which a register without a check makes, has no power for `pow` either. Then the points: for the points (x, y) of 8 000 random
+  doubles and dropped it: both reverse functions were empty), and the bases
+  [−∞] and [+∞], which a register without a check makes, have no power,
+  neither for `pow` with an interval exponent, a degenerate integer included,
+  nor for the `pow` of the standard (GAOL v5: `pow([+∞], [−3, −0.5])` was
+  [0, 0]). Then the points: for the points (x, y) of 8 000 random
   boxes, y an integer half of the time, the enclosure of h(x, y) is within
   `pow(x, y)` and, where it is within c, x is in `pow_rel(c, y, x)` and y in
   `pow_exponent_rel(c, x, y)` (62 378 solutions, 23 272 with x < 0). And the
@@ -2042,7 +2058,13 @@ which `numbers` checks there too.
   the reason, or, with CMake 3.14, whose checks do not count the warning,
   pass them, the cache showing each check passed (GAOL v5: GAOL was built
   without these flags; the last two parts fail against the CMake build before
-  them, on the warning and on the refusal). Run against the CMake build before this
+  them, on the warning and on the refusal); the position-independent code, read
+  in `compile_commands.json`, of GAOL's sources and of those of CORE-MATH,
+  which follow `CMAKE_POSITION_INDEPENDENT_CODE` and have it in a shared
+  library whatever the setting (GAOL v5: CORE-MATH had it always); and
+  `GAOL_COVERAGE=ON` where `find_package()` finds no Python 3
+  (`CMAKE_DISABLE_FIND_PACKAGE_Python3`), which stops the configuration (GAOL
+  v5: the target `coverage` failed at its end). Run against the CMake build before this
   change, it fails on the 128-bit integer message, on `GAOL_ARM64`, on
   `GAOL_DEBUGGING`, on the settings of the exceptions and of the verbose mode,
   and on both cross-compilations. The script takes
@@ -2051,7 +2073,7 @@ which `numbers` checks there too.
   `-DCMAKE_OSX_ARCHITECTURES=x86_64;-DGAOL_MACHINE_RUNS_AVX512=1;-DGAOL_MACHINE_RUNS_FMA=1`
   takes the path where the programs of the checks, which cannot run without
   Rosetta, are given their result. It configures directories of its own and
-  builds nothing, so it takes about ten seconds, the first `cmake` running the
+  builds nothing, so it takes about twenty seconds, the first `cmake` running the
   checks of the compiler and the others reusing them. Only the CMake build has
   it: configure and meson are checked by the audit of the three builds
   (`.github/audit`) and by their jobs of the continuous integration.
@@ -2284,9 +2306,11 @@ v5), which meson refused. Its test `flags` checks that `gaol_dep` and `gaol.pc`
 give their compilation and their link none of the flags GAOL is compiled with
 but `-fno-fast-math`, with GCC and Clang, and the flags of the `Cflags` of
 `gaol.pc`, `-fno-fast-math` and those of 32-bit x86 (GAOL v5; it checked that
-they had them all), as `tests/find_package` and `tests/fetch_content` check
-it of `gaol::gaol` when they are configured, and
-`.github/scripts/tests.sh` of `gaol.pc`; and its test `release` that GAOL is built in release in
+they had them all), as `tests/find_package` and `tests/fetch_content` check it
+of `gaol::gaol` when they are configured, and `.github/scripts/tests.sh` of
+`gaol.pc` (it fails where `gaol.pc` was installed and `pkg-config` is missing,
+which skipped the check in the Debian containers of `build-systems.yml`; GAOL
+v5); and its test `release` that GAOL is built in release in
 the default build type of meson, debug: `tests/release_flags.py` checks that
 the sources of GAOL and CORE-MATH are compiled with `-O3` and `NDEBUG`, and
 that `GAOL_DEBUGGING` is 0. The continuous integration runs it on
