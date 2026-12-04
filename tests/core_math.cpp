@@ -3276,6 +3276,12 @@ namespace
 
 int main()
 {
+  // Each line is written as soon as it is printed: the CI sends this output to
+  // a file (the job llvm-mingw) or to the pipe of ctest, which the C library
+  // would otherwise write in blocks of 4 KiB, so that a crash would lose the
+  // FAILED lines printed just before it (_IOLBF would not do: the C library of
+  // Windows takes it for _IOFBF)
+  std::setvbuf(stdout, nullptr, _IONBF, 0);
   gaol::init();
   c_library_fma_and_round();
   gaol_round_of_the_bits();
