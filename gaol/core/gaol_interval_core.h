@@ -2234,7 +2234,8 @@ GAOL_NODISCARD GAOL_INLINE interval intersect(const interval& a, const interval&
 namespace gaol_detail {
   /*
     The root of order q of I for an integer q beyond 64 bits, which only
-    __int128 gives (GCC and Clang in their GNU modes), nth_root(I, q) for
+    __int128 gives where it is an integer type (GCC and Clang in their GNU
+    modes with libstdc++, and in every mode with libc++), nth_root(I, q) for
     such a q (GAOL v5): I^(1/q) by GAOL's pow, the exponent 1/q being an
     interval with no integer in it, on the part of I in [0, +oo], and for an
     odd q -(-x)^(1/q) on its part in [-oo, 0]; for a negative q,

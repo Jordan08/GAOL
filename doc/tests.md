@@ -933,8 +933,8 @@ which `numbers` checks there too.
   (`precedes`, `interior`, `subset`, `equal`, `disjoint`, from Tables 10.3 and
   10.4, on intervals of zero, infinite and small bounds and the empty set), and
   the relational functions (`sqrt_rel`, `div_rel`...): `acos_rel`, `asin_rel`
-  and `atan_rel` have to keep their value within 6 doubles from 1 to 2^50,
-  and decide an interval of a single double beyond 2^53;
+  and `atan_rel` have to keep their value within 6 doubles for |x| from 1 to
+  2^51, of either sign, and decide an interval of a single double beyond 2^53;
   `div_rel(K, J, I)` for a negative K and a J with 0 inside (GAOL v5, the case
   of the SSE2 intervals that was written with scalar operations; every kind of
   intervals is checked) has to be the hull of `I & [-oo, U]` and
@@ -1004,11 +1004,17 @@ which `numbers` checks there too.
   it is a double, as `gaol::pow(x, [n])`, within three doubles of them where
   it is none, beyond the long longs as for
   ±(2^63 - 1) or ±(2^63 - 2), and beyond 64 bits for an `__int128` where it
-  is an integer type (the GNU modes of GCC and Clang); `rootn()`, `gaol::nth_root()` and
-  `pownRev()` with a `long`, `long long`, `unsigned long` or `unsigned long long`
-  order, and beyond
-  the unsigned ints the tightest enclosures of the roots, compared with
-  doubles computed by mpmath, `rootn(x, 3000000000u)`, which was wrong, and
+  is an integer type (the GNU modes of GCC and Clang with libstdc++, every mode
+  with libc++, as on macOS and in the configuration of `linux.yml` with libc++;
+  elsewhere the program says these are not checked);
+  `rootn()`, `gaol::nth_root()` and `pownRev()` with a `long`, `long long`,
+  `unsigned long` or `unsigned long long` order (an `unsigned long long` within
+  the unsigned ints included, up to `UINT_MAX`, which gives the roots of the
+  `unsigned int` of that order), and beyond the unsigned ints the tightest
+  enclosures of the roots, compared with doubles computed by mpmath, and beyond
+  64 bits for an `__int128` where it is an integer type, the roots of [2, 8]
+  and [-8, -2] being within 2^-90 of 1 or -1 (the bounds 1 - 2^-53, 1 and
+  1 + 2^-52), `rootn(x, 3000000000u)`, which was wrong, and
   `pownRev(c, x, p)` for p = 0 and for a negative p (GAOL v5, where it threw
   `std::domain_error`): x where 1 is in c for p = 0, and for p < 0 the exact
   roots of the reciprocals of c where they are doubles (`pownRev([1, 8], -3)`

@@ -208,6 +208,19 @@ namespace
           bounds_are(odd_u, -r8, r8) && bounds_are(even_u, 0.0, r8) && bounds_are(odd_t, -r8, r8)
           && bounds_are(inverse_t, 0x1.fffffffc6d73bp-1, 0x1.fffffffecf26ap-1),
           [&] { return hex(odd_u) + " " + hex(even_u) + " " + hex(odd_t) + " " + hex(inverse_t); });
+    // An unsigned long long q within the unsigned ints, which
+    // nth_root(I, unsigned long long) passes to nth_root(I, unsigned int), up
+    // to UINT_MAX (GAOL v5; the template takes such a q there itself, and no
+    // test called it)
+    check("nth_root(x, q) for an unsigned long long q within the unsigned ints is nth_root(x, unsigned int)",
+          gaol::nth_root(m8, 3ULL).set_eq(gaol::nth_root(m8, 3u))
+          && gaol::nth_root(m8, 4ULL).set_eq(gaol::nth_root(m8, 4u))
+          && gaol::nth_root(c8, 3000000000ULL).set_eq(gaol::nth_root(c8, 3000000000u))
+          && gaol::nth_root(c8, 4294967295ULL).set_eq(gaol::nth_root(c8, 4294967295u)),
+          [&] {
+            return hex(gaol::nth_root(m8, 3ULL)) + " " + hex(gaol::nth_root(m8, 4ULL)) + " "
+                   + hex(gaol::nth_root(c8, 3000000000ULL)) + " " + hex(gaol::nth_root(c8, 4294967295ULL));
+          });
     const interval rev = pownRev(c8, 5000000001LL), rev_even = pownRev(c8, 5000000000LL);
     const interval rev_positive = pownRev(c8, numsToInterval(0.0, oo), 5000000000LL);
     check("pownRev(c, 3000000000u) is nth_root_rel(), and beyond the unsigned ints the roots",
@@ -268,9 +281,13 @@ namespace
 
   /*
     x^n for an n of more than 64 bits, an __int128 where it is an integer type
-    (the GNU modes of GCC and Clang): as x^+-(2^63 - 1) or x^+-(2^63 - 2), of
-    the sign and the parity of n (GAOL v5), the powers of every base but 0,
-    +-1 and +-oo being beyond the doubles there
+    for std::is_integral (the GNU modes of GCC and Clang with libstdc++, and
+    every mode with libc++, as on macOS): as x^+-(2^63 - 1) or
+    x^+-(2^63 - 2), of the sign and the parity of n (GAOL v5), the powers of
+    every base but 0, +-1 and +-oo being beyond the doubles there; and the
+    roots of such an order. Elsewhere (libstdc++ in an ISO mode, the -std=c++17
+    of the tests, and the standard library of Visual C++) they are not checked,
+    which the program says
   */
   template <class T>
   void exponents_beyond_64_bits()
@@ -289,6 +306,31 @@ namespace
         check(std::string(c.name) + " beyond 64 bits", !c.r.is_empty() && c.r.left() == c.lo && c.r.right() == c.hi,
               [&] { return hex(c.r); });
       }
+      // The roots of such an order (gaol_detail::huge_root(), GAOL v5, which no
+      // test called): for every x of [2, 8], 1 < x^(1/q) < 1 + 2 ln(x)/q, below
+      // 1 + 2^-90, and 1 - ln(x)/q < x^(-1/q) < 1, so that the tightest
+      // enclosures are [1, 1 + 2^-52] and [1 - 2^-53, 1] (mpmath agrees:
+      // 2^-100.5 to 2^-98.9 from 1); the odd order gives the roots of the
+      // negative part too, the even one those of the part in [0, +oo] alone
+      const double above_one = 1.0 + 0x1p-52, below_one = 1.0 - 0x1p-53;
+      const interval c8(2.0, 8.0), m8(-8.0, 8.0);
+      const struct { const char *name; interval r; double lo, hi; } roots[] = {
+        { "nth_root([2, 8], 2^100 + 1)", gaol::nth_root(c8, odd_n), 1.0, above_one },
+        { "nth_root([-8, 8], 2^100 + 1)", gaol::nth_root(m8, odd_n), -above_one, above_one },
+        { "nth_root([-8, 8], 2^100 + 2)", gaol::nth_root(m8, even_n), 0.0, above_one },
+        { "nth_root([2, 8], -(2^100 + 2))", gaol::nth_root(c8, -even_n), below_one, 1.0 },
+        { "nth_root([-8, -2], 2^100 + 1)", gaol::nth_root(-c8, odd_n), -above_one, -1.0 },
+        { "nth_root([-8, -2], -(2^100 + 1))", gaol::nth_root(-c8, -odd_n), -1.0, -below_one },
+      };
+      for (const auto& c : roots) {
+        check(std::string(c.name) + ": the tightest enclosure", !c.r.is_empty() && c.r.left() == c.lo && c.r.right() == c.hi,
+              [&] { return hex(c.r); });
+      }
+      check("nth_root([-8, -2], 2^100 + 2): the empty set, no even root of a negative number",
+            gaol::nth_root(-c8, even_n).is_empty(), [&] { return hex(gaol::nth_root(-c8, even_n)); });
+    } else {
+      std::printf("__int128 is no integer type for this standard library: the powers and the roots "
+                  "of an order beyond 64 bits are not checked\n");
     }
 #endif
   }
