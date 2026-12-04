@@ -161,8 +161,8 @@ brought into a project by \code{FetchContent}, and
 \file{tests/meson\_subproject} with a GAOL brought in as a meson
 subproject,\newinvfive{} which meson refused while \file{meson.build} called \code{add\_global\_arguments()}. Its test \code{flags} checks
 that \code{gaol\_dep} and \file{gaol.pc} give their compilation and their link
-none of the flags GAOL is compiled with, and the flags of the \code{Cflags} of
-\file{gaol.pc}, on 32-bit x86 alone,\newinvfive{} as
+none of the flags GAOL is compiled with but \option{-fno-fast-math}, with GCC
+and Clang, and the flags of the \code{Cflags} of \file{gaol.pc},\newinvfive{} as
 \file{tests/find\_package} and \file{tests/fetch\_content} check it of
 \code{gaol::gaol} when they are configured, and
 \file{.github/scripts/tests.sh} of \file{gaol.pc}; its test \code{release} checks that GAOL is built in release in the
@@ -214,6 +214,10 @@ check applies.
     operand\\
   \code{fast\_math\_link} & A program linked with \option{-ffast-math}: the
     flush modes that \file{crtfastmath.o} sets\\
+  \code{project\_options\_*} & A program whose project gives
+    \option{-ffast-math}, \option{-ffinite-math-only}, \option{-fno-honor-nans}
+    or \option{-fno-honor-infinities} before the flags of GAOL, whose
+    \option{-fno-fast-math} turns it off: it compiles, and computes right\\
   \code{automatic\_cleanup} & (Linux) The rounding direction set back to
     nearest after \code{main()}\\
   \code{static\_initialization} & About 40 operations computed before
@@ -1529,7 +1533,8 @@ the meson build takes; run the tests, and build them again with the GAOL
 they install, which is the only library installed, CORE-MATH being compiled
 into it; build GAOL as a part of another project brought in by
 \code{FetchContent} and as a subproject of a meson project, whose code
-compiled with \code{gaol\_dep} has to get none of the flags of GAOL, and
+compiled with \code{gaol\_dep} has to get none of the flags of GAOL but
+\option{-fno-fast-math}, and
 check that GAOL and CORE-MATH are compiled as in Release where the project
 gives no build type, and that \option{GAOL\_DEBUG} and \code{enable-debug}
 build them for debugging;\newinvfive{} check that the three builds agree on
@@ -2077,8 +2082,9 @@ decimal comma (\code{check}), so that \code{numbers} does not pass without havin
     without a build type compiles it in release (\option{-O3},
     \code{NDEBUG}, \code{GAOL\_DEBUGGING} at 0)\\
   \file{meson\_subproject/check\_flags.py} & Checks that a meson project
-    which takes GAOL as a subproject gets the flags of its \file{gaol.pc}, none
-    but on 32-bit x86, and none of those GAOL is compiled with\\
+    which takes GAOL as a subproject gets the flags of its \file{gaol.pc},
+    \option{-fno-fast-math} with GCC and Clang and those of 32-bit x86, and
+    none of the others GAOL is compiled with\\
   \file{compile\_error.cmake} & A \cmd{cmake -P} script that compiles a
     source whose compilation has to fail (\code{refused\_*},
     \code{nodiscard\_discard\_cxx*})\\

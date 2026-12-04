@@ -274,8 +274,8 @@ AC_LANG_POP([C])])
 # themselves, and for the benchmark of make perf (tests/Makefile.am).
 # The other tests and examples are compiled as the code using GAOL
 # is (GAOL v5; it was given all these flags by gaol.pc): with GAOL_USER_CXXFLAGS,
-# CXXFLAGS without them, and GAOL_PC_CFLAGS, the flags gaol.pc gives, on a 32-bit
-# x86 processor alone.
+# CXXFLAGS without them, and GAOL_PC_CFLAGS, the flags gaol.pc gives,
+# -fno-fast-math and those of a 32-bit x86 processor.
 AC_DEFUN([GAOL_ADD_FLAG],
 [GAOL_CHECK_CXX_FLAG([$1], [gaol_cxx_takes])
 if test "${gaol_cxx_takes}" = yes; then
@@ -1073,6 +1073,24 @@ AC_LANG([C])
 for gaol_flag in -frounding-math -ffp-contract=off -fno-fast-math; do
     GAOL_ADD_INTERVAL_FLAG([${gaol_flag}])
 done
+# -fno-fast-math for the code using GAOL too (GAOL_PC_CFLAGS: gaol.pc, and the
+# tests and the examples compiled as that code), as CMakeLists.txt gives it to
+# gaol::gaol (GAOL v5: given again after #449, which had taken it out with the
+# other flags): after the flags of the project, it turns off -ffast-math,
+# -ffinite-math-only, and -fno-honor-nans and -fno-honor-infinities of Clang,
+# which no macro shows and which break the inline functions of GAOL
+GAOL_CHECK_CXX_FLAG([-fno-fast-math], [gaol_cxx_takes_no_fast_math])
+if test "${gaol_cxx_takes_no_fast_math}" = yes; then
+    GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -fno-fast-math"
+fi
+# The tests project_options_* (tests/Makefile.am), one for each option of a
+# project that the -fno-fast-math of gaol.pc turns off, where the C++ compiler
+# takes the options: -ffast-math and -ffinite-math-only, and -fno-honor-nans and
+# -fno-honor-infinities, which are options of Clang alone (GAOL v5)
+GAOL_CHECK_CXX_FLAG([-ffast-math -ffinite-math-only], [gaol_cxx_takes_fast_math_options])
+GAOL_CHECK_CXX_FLAG([-fno-honor-nans -fno-honor-infinities], [gaol_cxx_takes_no_honor_options])
+AM_CONDITIONAL([GAOL_TAKES_FAST_MATH_OPTIONS], [test "${gaol_cxx_takes_fast_math_options}" = yes])
+AM_CONDITIONAL([GAOL_TAKES_NO_HONOR_OPTIONS], [test "${gaol_cxx_takes_no_honor_options}" = yes])
 # -fno-section-anchors with GCC 12 for a 64-bit ARM target (Debian 12), as
 # CMakeLists.txt gives it, where the reason is: with -frounding-math, GCC
 # writes std::numeric_limits<double>::denorm_min() in a constant initializer

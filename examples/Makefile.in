@@ -527,9 +527,10 @@ CXX = @CXX@
 CXXCPP = @CXXCPP@
 CXXDEPMODE = @CXXDEPMODE@
 # Compiled as the code using GAOL: not the CXXFLAGS of configure, which hold the
-# flags of interval arithmetic, those of the library (GAOL v5). -Wno-gnu: see
+# flags of interval arithmetic, those of the library (GAOL v5), but the flags of
+# gaol.pc after those of the user (see ../tests/Makefile.am). -Wno-gnu: see
 # ../tests/Makefile.am
-CXXFLAGS = @GAOL_USER_CXXFLAGS@
+CXXFLAGS = @GAOL_USER_CXXFLAGS@ @GAOL_PC_CFLAGS@
 CYGPATH_W = @CYGPATH_W@
 DEFS = @DEFS@
 DEPDIR = @DEPDIR@

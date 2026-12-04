@@ -308,10 +308,15 @@ endforeach
 # puts after cpp_args, c_args, CXXFLAGS and CFLAGS, as CMake and configure put
 # the flags of GAOL after those of the user: a flag of the user cannot undo
 # them there (-ffp-contract=fast, -fno-rounding-math). pc_cflags is what gaol.pc
-# and gaol_dep give the code using GAOL, on a 32-bit x86 processor alone (GAOL
-# v5; it was all these flags, which the project's arguments gave the tests and
-# the examples too): they are compiled without the first, but the tests of the
-# sources (tests/meson.build) and gaol_bench, the benchmark of make perf.
+# and gaol_dep give the code using GAOL: -fno-fast-math with GCC and Clang,
+# which after the flags of the project turns off -ffast-math,
+# -ffinite-math-only, and -fno-honor-nans and -fno-honor-infinities of Clang,
+# which no macro shows and which break the inline functions of GAOL, and the
+# flags of a 32-bit x86 processor below (GAOL v5; it was all these flags, which
+# the project's arguments gave the tests and the examples too, then none but
+# those of 32-bit x86 after #449): they are compiled without the first two, but
+# the tests of the sources (tests/meson.build) and gaol_bench, the benchmark of
+# make perf.
 pc_cflags = []
 interval_cpp_args = []
 interval_c_args = []
@@ -323,6 +328,9 @@ foreach flag : ['-frounding-math', '-ffp-contract=off', '-fno-fast-math']
     interval_c_args += [flag]
   endif
 endforeach
+if cpp_comp.get_argument_syntax() == 'gcc' and cpp_comp.has_argument('-fno-fast-math')
+  pc_cflags += ['-fno-fast-math']
+endif
 # GCC and Clang take the three flags: a check that fails with them was made to
 # fail by the flags given to the compiler, cpp_args, c_args, CXXFLAGS or CFLAGS
 # (a warning such as "command-line option '-Wstrict-prototypes' is valid for
@@ -960,7 +968,7 @@ endif
 # program, gaol_bench, is a target of its own, not built by default, on every
 # system, as with CMake and configure, where .github/scripts/performance-ab.sh
 # builds it, with the flags of interval arithmetic and the fused multiply-add
-# instructions, which gaol_dep no longer gives (GAOL v5), as
+# instructions, which gaol_dep no longer gives but -fno-fast-math (GAOL v5), as
 # doc/compare/code/env.sh gives them to the programs of the benchmark.
 bash = find_program('bash', required: false)
 if not get_option('enable-debug')
@@ -997,8 +1005,8 @@ install_data('3rd/math-core/LICENSE', install_dir: get_option('datadir') / 'doc'
   rename: ['LICENSE.CORE-MATH'])
 
 ## The pkg-config file (pkg-config --cflags --libs gaol): the include directory and
-## the library, and on 32-bit x86 the flags that the headers need (GAOL v5; it gave
-## the flags of interval arithmetic).
+## the library, -fno-fast-math with GCC and Clang, and on 32-bit x86 the flags
+## that the headers need (GAOL v5; it gave the flags of interval arithmetic).
 ## In a meson project: gaol_dep = dependency('gaol')
 pkg = import('pkgconfig')
 pkg.generate(

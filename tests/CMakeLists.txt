@@ -7,8 +7,9 @@
 # check/ and ran with CppUnit, check the results of the operations on chosen
 # intervals (see unit_tests.h); test_ibex_codac runs the cases of the unit tests
 # of IBEX and of Codac on their intervals, against the exact results. They are
-# compiled as any code using GAOL, which gaol::gaol gives no flag but on 32-bit
-# x86 (GAOL v5: with the flags of interval arithmetic, which it carried), and in
+# compiled as any code using GAOL, which gaol::gaol gives no flag but
+# -fno-fast-math and those of 32-bit x86 (GAOL v5: with the flags of interval
+# arithmetic, which it carried), and in
 # C++17 for the hexadecimal floating literals of the tests, such as 0x1p-1060:
 # those of gaol_tests.h, which all but u128.cpp and interval_ieee_basic.cpp
 # include, of the *_values.h, and of several of the programs. Four of them,
@@ -139,6 +140,32 @@ target_include_directories(gaol_test_u128_select PRIVATE "${PROJECT_SOURCE_DIR}"
 add_test(NAME u128_select COMMAND gaol_test_u128_select)
 set_tests_properties(u128_select PROPERTIES LABELS unit)
 list(APPEND GAOL_CHECK_TARGETS gaol_test_u128_select)
+# project_options: project_options.cpp compiled as the code of a project that
+# gives -ffast-math, -ffinite-math-only, -fno-honor-nans or
+# -fno-honor-infinities, each where the compiler takes it (the last two with
+# Clang), as its own option, which CMake puts before the options of gaol::gaol:
+# the -fno-fast-math of gaol::gaol turns it off (GAOL v5). Without it, the first
+# two are refused by gaol/gaol_config.h and the last two give wrong results (see
+# project_options.cpp). Not with Visual C++, which has none of these options
+if(NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  foreach(option -ffast-math -ffinite-math-only -fno-honor-nans -fno-honor-infinities)
+    string(REGEX REPLACE "^-f" "" name "${option}")
+    string(MAKE_C_IDENTIFIER "${name}" name)
+    string(TOUPPER "GAOL_COMPILER_TAKES_${name}" takes)
+    check_cxx_compiler_flag(${option} ${takes})
+    if(${takes})
+      add_executable(gaol_test_project_options_${name} project_options.cpp gaol_tests.h)
+      target_link_libraries(gaol_test_project_options_${name} PRIVATE gaol::gaol)
+      set_target_properties(gaol_test_project_options_${name} PROPERTIES
+        CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+      target_compile_options(gaol_test_project_options_${name} PRIVATE
+        ${GAOL_TESTS_OPTIONS} ${option})
+      add_test(NAME project_options_${name} COMMAND gaol_test_project_options_${name})
+      set_tests_properties(project_options_${name} PROPERTIES LABELS unit)
+      list(APPEND GAOL_CHECK_TARGETS gaol_test_project_options_${name})
+    endif()
+  endforeach()
+endif()
 set(GAOL_CHECK_TARGETS ${GAOL_CHECK_TARGETS} PARENT_SCOPE)
 # bad_snprintf: the calls to snprintf() and to __snprintf_chk(), which the
 # fortified calls of the C library of GNU reach, go to the functions of the
@@ -235,8 +262,8 @@ endfunction()
 # to succeed. Each is a compile test (gaol_compile_test() above).
 #
 # Compiled with what the code using GAOL is given, GAOL_USER_FLAGS, and the
-# option (GAOL v5: after all the flags of interval arithmetic, whose
-# -fno-fast-math, which that code is no longer given, turned it off before it).
+# option after them, whose -fno-fast-math would otherwise turn it off (GAOL v5:
+# after all the flags of interval arithmetic).
 # Not with Visual C++, which has neither option nor
 # macro (see doc/three-builds.md). The autotools and meson builds run the same
 # checks with tests/refused_options.sh.

@@ -308,11 +308,16 @@
    -funsafe-math-optimizations, which turns them on, and -ffast-math or -Ofast
    with -fno-finite-math-only, with which Clang defines __NO_MATH_ERRNO__ alone;
    -fno-honor-nans of Clang, given without -fno-honor-infinities, which does
-   to the empty interval what -ffinite-math-only does (the sum of the empty
-   set and [1, 2] was not empty with Clang 21), and -fno-honor-infinities,
-   given without -fno-honor-nans, which does it to the unbounded intervals
-   (with Clang 21 and the FPU intervals, interval::universe().is_entire() was
-   false, and [-oo, 5] was empty); and,
+   to the empty interval what -ffinite-math-only does (with Clang 21, the sum
+   of the empty set and [1, 2] was not empty), and -fno-honor-infinities,
+   given without -fno-honor-nans, which does it to the infinite bounds (with
+   Clang 21, interval(double) gave the empty set for every double, its test
+   of an infinite argument folded, and 1.0 / [0, 1] was empty, losing all its
+   solutions; with the FPU intervals, interval::universe() was empty), the
+   two of this list that changed results of the inline functions of these
+   headers in the code using GAOL, where -fno-fast-math, which gaol::gaol,
+   gaol.pc and gaol_dep give after the flags of the project, did not come after
+   them (tests/project_options.cpp); and,
    for the sources of GAOL, -ffast-math or -Ofast followed by -fno-fast-math
    with Clang, which leaves -frounding-math off (above). See
    doc/three-builds.md. */

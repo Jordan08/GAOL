@@ -370,13 +370,20 @@ endif()
 # of the tests that compute in other rounding directions themselves
 # (tests/CMakeLists.txt) and of gaol_bench, the benchmark of make perf, compiled
 # as doc/compare/code/env.sh compiles it (below): the code using GAOL is given
-# none of them (GAOL v5;
+# none of them but -fno-fast-math (GAOL v5;
 # gaol::gaol and gaol.pc gave them all), as no inline function of the installed
 # headers computes with the rounding direction (tests/tools/asm-order/
 # check_inline.py) nor needs them. GAOL_USER_FLAGS are the flags that the code
-# using GAOL does need, on a 32-bit x86 processor alone: doubles computed with
-# SSE2, and on Windows the aligned memory of the SSE2 intervals, whose two bounds
-# are the two lanes of a register (GAOL_ALIGNED_NEW_FLAGS below, for its C++).
+# using GAOL does need: -fno-fast-math with GCC and Clang, after the flags of
+# the project (GAOL v5: given again after #449, which had taken it out with the
+# others), which turns off -ffast-math, -ffinite-math-only, and the options no
+# macro shows, -fno-honor-nans and -fno-honor-infinities alone with Clang,
+# whose results of the inline functions of the headers are wrong (with Clang 21
+# and -fno-honor-infinities, interval(x) of one double was empty for every x;
+# see doc/three-builds.md); and, on a 32-bit x86 processor, doubles computed
+# with SSE2, and on Windows the aligned memory of the SSE2 intervals, whose two
+# bounds are the two lanes of a register (GAOL_ALIGNED_NEW_FLAGS below, for its
+# C++).
 set(GAOL_INTERVAL_FLAGS "")
 set(GAOL_USER_FLAGS "")
 if(MSVC)
@@ -412,6 +419,9 @@ else()
     check_cxx_compiler_flag("${flag}" ${_flag_var})
     if(${_flag_var})
       list(APPEND GAOL_INTERVAL_FLAGS ${flag})
+      if(flag STREQUAL "-fno-fast-math")
+        list(APPEND GAOL_USER_FLAGS ${flag})
+      endif()
     elseif(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
       list(APPEND _gaol_refused_flags ${flag})
       unset(${_flag_var} CACHE)
@@ -1524,8 +1534,9 @@ target_include_directories(gaol PUBLIC
   "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
   "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
 )
-# The flags of GAOL, for its own sources, and those the code using it needs, on
-# 32-bit x86 alone (GAOL v5: gaol::gaol gave the first to the code using GAOL)
+# The flags of GAOL, for its own sources, and those the code using it needs:
+# -fno-fast-math, and the SSE2 doubles on 32-bit x86 (GAOL v5: gaol::gaol gave
+# all the first to the code using GAOL)
 target_compile_options(gaol PRIVATE ${GAOL_INTERVAL_FLAGS} ${GAOL_FMA_FLAGS})
 target_compile_options(gaol INTERFACE ${GAOL_USER_FLAGS})
 # The aligned memory the SSE2 intervals need on 32-bit Windows, for the code of

@@ -3,10 +3,12 @@
 #   find_package(gaol)
 #   target_link_libraries(<target> PRIVATE gaol::gaol)
 #
-# gaol::gaol carries GAOL's include directory and the library, and no flag of
-# compilation or of link (GAOL v5; it carried those that interval arithmetic
-# needs, -frounding-math, -ffp-contract=off, /fp:strict..., -mfma or /arch:AVX2,
-# and the link option -mno-daz-ftz), but on a 32-bit x86 processor: the flags
+# gaol::gaol carries GAOL's include directory and the library, -fno-fast-math
+# with GCC and Clang, which after the options of the target turns off their
+# fast-math options, and no other flag of compilation or of link (GAOL v5; it
+# carried those that interval arithmetic needs, -frounding-math,
+# -ffp-contract=off, /fp:strict..., -mfma or /arch:AVX2, and the link option
+# -mno-daz-ftz), but on a 32-bit x86 processor: the flags
 # that have doubles computed with SSE2 (-msse2 -mfpmath=sse; -msse2 with
 # clang-cl), and on 32-bit Windows with the SSE2 intervals (GCC and
 # Clang) the one that has the compiler ask for the aligned memory they need

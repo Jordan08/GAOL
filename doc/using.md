@@ -10,9 +10,10 @@ Part of the documentation of [GAOL v5](../README.md#documentation).
 
 The code that includes GAOL's headers is compiled with the flags of its own
 project: `gaol::gaol`, `gaol.pc` and `gaol_dep` give it the include directory
-and the library, and no flag but on 32-bit x86 (GAOL v5; they gave it the flags
-of interval arithmetic, `-frounding-math`, `-ffp-contract=off`, `/fp:strict`,
-`-mfma`..., and the link option `-mno-daz-ftz`). What rounds is in the library,
+and the library, `-fno-fast-math` with GCC and Clang (below), and no other flag
+but on 32-bit x86 (GAOL v5; they gave it the flags of interval arithmetic,
+`-frounding-math`, `-ffp-contract=off`, `/fp:strict`, `-mfma`..., and the link
+option `-mno-daz-ftz`). What rounds is in the library,
 which the three builds compile with these flags (see
 [The three builds](three-builds.md)). The inline functions of the headers
 compare, negate and choose bounds, which gives the same result in every rounding
@@ -33,6 +34,34 @@ that Clang keeps them quiet too (GAOL v5).
 
 What is left to the project:
 
+- **`-fno-fast-math`**, with GCC and Clang, which `gaol::gaol`, `gaol.pc` and
+  `gaol_dep` give after the flags of the project (GAOL v5; GAOL 5.0 gave it
+  with the other flags of interval arithmetic, which they no longer give): it
+  turns off the fast-math options that the project may have and that the
+  inline functions of the headers do not stand, `-ffast-math`, `-Ofast` and
+  `-ffinite-math-only`, which `gaol/gaol_config.h` refuses where the compiler
+  shows them, and those that no macro shows (below).
+  - **Where it comes.** CMake puts it after `CMAKE_CXX_FLAGS` and the options
+    of the target (`add_compile_options()`, `target_compile_options()`), but
+    before the options of a source (`COMPILE_OPTIONS` of
+    `set_source_files_properties()`) and those of the libraries linked after
+    `gaol::gaol`; and it keeps one copy of an option given twice, so that a
+    target that gives `-fno-fast-math` itself, before such an option, ends
+    with that option. meson puts it after `add_project_arguments()`, the option
+    `cpp_args` and `CXXFLAGS`, but before the `cpp_args` of a target, which are
+    therefore to hold none of these options. With pkg-config, the project puts
+    `pkg-config --cflags gaol` after its own flags. A project that does not use
+    them, or that gives such an option after them, puts `-fno-fast-math` after
+    it itself for its sources that include GAOL. `tests/project_options.cpp`
+    checks it in the three builds (see [Tests](tests.md)). `gaol::gaol` gives
+    it to every source of a target that links it, as GAOL 5.0 gave its flags:
+    the CUDA, Fortran or assembler sources too, whose compiler may refuse it
+    (nvcc does).
+  - **What else it turns off**: the options of the project that it covers,
+    `-fno-math-errno` with GCC (`std::sqrt()` is then a call again, which sets
+    `errno`), and, with Clang 21, `-fcx-limited-range` and
+    `-fcomplex-arithmetic=`, of which Clang warns (`-Woverriding-option`, an
+    error under `-Werror`).
 - **On 32-bit x86**, flags that `gaol::gaol`, `gaol.pc` and `gaol_dep` still
   give:
   - `-msse2 -mfpmath=sse` with GCC and Clang, and `-msse2` with clang-cl, so that
@@ -65,29 +94,34 @@ What is left to the project:
   `/fp:fast` and the others of
   [Compilers and options refused](three-builds.md#compilers-and-options-refused),
   which `gaol/gaol_config.h` stops the compilation for where the compiler shows
-  them. `gaol::gaol` and `gaol.pc` gave `-fno-fast-math`, which turned
-  `-ffast-math` off when it came after it; a project that has `-ffast-math` among
-  its flags is now refused, and puts `-fno-fast-math` after it for its sources
-  that include GAOL (GAOL v5):
-  `target_compile_options(my_target PRIVATE -fno-fast-math)`. That is enough with
-  Clang too, where `-ffast-math` also turns `-frounding-math` off: the tests
-  `rounding_direction` and `elementary` pass so with GCC 15 and Clang 18 and 21,
-  where 54 to 126 checks failed. `-Ofast` is to be replaced by `-O3`: with Clang
-  18, `-fno-fast-math` leaves the compiler free to flush the subnormal constants
-  of the program. With GCC 12 and later, `-fno-signed-zeros`, `-fno-trapping-math`,
-  `-freciprocal-math` and `-funsafe-math-optimizations` are refused, and turned
-  off, in the same way.
+  them, unless `-fno-fast-math` comes after them: a project that has
+  `-ffast-math` among its flags compiles its sources that include GAOL with the
+  `-fno-fast-math` of `gaol::gaol`, `gaol.pc` or `gaol_dep` after it. That is
+  enough with Clang too, where `-ffast-math` also turns `-frounding-math` off:
+  the tests `rounding_direction` and `elementary` pass so with GCC 15 and Clang
+  18 and 21, where 54 to 126 checks failed. `-Ofast` is to be replaced by
+  `-O3`: with Clang 18, `-fno-fast-math` leaves the compiler free to flush the
+  subnormal constants of the program. With GCC 12 and later,
+  `-fno-signed-zeros`, `-fno-trapping-math`, `-freciprocal-math` and
+  `-funsafe-math-optimizations` are refused, and turned off, in the same way.
 - **The options GAOL cannot see**, which no macro of the compiler shows and
-  nothing refuses: `-fno-honor-nans` or `-fno-honor-infinities` alone with Clang,
-  and, with Clang and with GCC before 12, `-fno-signed-zeros`,
-  `-fno-trapping-math` and `-funsafe-math-optimizations`, whose effects are in
-  [Compilers and options refused](three-builds.md#compilers-and-options-refused).
-  `gaol::gaol` and `gaol.pc` turned them off, with `-fno-fast-math` after the flags
-  of the project; they now reach the inline functions of GAOL, which do not stand
-  them: with Clang 21 and `-fno-honor-nans`, `(empty + [1, 2]).is_empty()` is
-  false, and with `-fno-honor-infinities`, [-oo, 5] is empty. A project that has
-  one of them puts `-fno-fast-math` after it for its sources that include GAOL
-  (GAOL v5).
+  nothing refuses. `-fno-honor-nans` and `-fno-honor-infinities` alone with
+  Clang break the inline functions of GAOL: with Clang 21 at `-O2`,
+  `-fno-honor-nans` makes the sum of the empty set and [1, 2] not empty, and
+  `-fno-honor-infinities` makes `interval(x)`, the interval of one double,
+  empty for every x: `interval(0.0)`, `[1, 2] + interval(0.0)` and
+  `1.0 / [0, 1]` are empty, which loses all their solutions; with Clang 20 and
+  `-fno-honor-infinities`, programs crashed. The `-fno-fast-math` of
+  `gaol::gaol`, `gaol.pc` and `gaol_dep` turns them off when it comes after
+  them, and every result is then right (GAOL v5). Where it does not
+  come after them, Clang 18 and later warn about the NaNs and the infinities of
+  GAOL's headers (`-Wnan-infinity-disabled`); Clang 17 does not. The other
+  options that no macro shows (`-fno-signed-zeros`, `-fno-trapping-math`,
+  `-funsafe-math-optimizations` and those it turns on, with Clang and with GCC
+  before 12) changed none of the results of the inline functions measured in
+  [Compilers and options refused](three-builds.md#compilers-and-options-refused),
+  which gives their effects on the sources of GAOL, and are turned off in the
+  same way.
 - **The processor**: where GAOL is compiled with the fused multiply-add
   instructions (`-mfma` on x86, `/arch:AVX2` with Visual C++ for x64,
   `-mfpu=neon-vfpv4` on 32-bit ARM; see [Building GAOL](building.md)), a program
@@ -180,8 +214,9 @@ find_package(gaol REQUIRED)
 target_link_libraries(my_target PRIVATE gaol::gaol)
 ```
 
-`gaol::gaol` carries the include directory and the library, the flags of 32-bit
-x86 above there, and nothing else: neither the flags of interval arithmetic nor
+`gaol::gaol` carries the include directory and the library, `-fno-fast-math`
+with GCC and Clang, the flags of 32-bit x86 above there, and nothing else:
+neither the other flags of interval arithmetic nor
 the link option `-mno-daz-ftz`, which it carried, nor `__GAOL_PUBLIC__=` for
 Visual C++ (GAOL v5): GAOL is a static library
 there, and its declarations no longer carry the `__declspec(dllimport)` that
@@ -221,8 +256,9 @@ followed instead.
 Each build installs `gaol.pc` in the `pkgconfig` directory of its library
 directory (`<prefix>/lib/pkgconfig`, or `lib64` or `lib/<multiarch>` rather than
 `lib` on the systems whose libraries go there), except the CMake build with
-Visual C++. Its `Cflags` carries the include directory, with the flags of 32-bit
-x86 above there, and `Libs` GAOL itself, CORE-MATH being compiled into `libgaol`
+Visual C++. Its `Cflags` carries the include directory, `-fno-fast-math` with
+GCC and Clang, and the flags of 32-bit x86 above there, and `Libs` GAOL itself,
+CORE-MATH being compiled into `libgaol`
 (GAOL v5; they carried the flags of interval arithmetic, and `-mno-daz-ftz`,
 which another compiler could refuse). It names no math library
 (GAOL v5): GAOL still calls functions of the math library of the system (those

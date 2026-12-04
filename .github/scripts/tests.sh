@@ -22,11 +22,11 @@
 # the installed headers, which are found first), takes its place in the tests,
 # where gaol_config.h says so (GAOL_SOFT_FMA, without -mfma) (GAOL v5).
 #
-# Four of the tests are built once more without any of these flags (GAOL v5), as
-# the code of a project that takes GAOL from gaol.pc or gaol::gaol, but those that
-# a 32-bit x86 processor
-# needs: what rounds in GAOL is compiled in the library, and the headers compare
-# the bounds without raising an exception whatever the flags. With -O2, and on
+# Four of the tests are built once more without any of these flags (GAOL v5),
+# nor the -fno-fast-math that gaol.pc and gaol::gaol give the code of a project,
+# but those that a 32-bit x86 processor needs: what rounds in GAOL is compiled
+# in the library, and the headers compare the bounds without raising an
+# exception whatever the flags. With -O2, and on
 # x86-64 with -O3 and the instructions of the processor, where Clang computed
 # the std::round() of an inline function of GAOL with an addition, which the
 # rounding direction changes, and GCC and Clang the fma() of constants to nearest.
@@ -116,9 +116,11 @@ done
 # The same test built with the flags and libraries of gaol.pc alone, and
 # -Wno-psabi, where pkg-config exists; where it does not, and gaol.pc was
 # installed, the script fails (below). The Cflags of gaol.pc carry the include
-# directory and, on 32-bit x86 alone, the flags that the headers need, and its
-# Libs the library (GAOL v5: Cflags carried the flags of interval arithmetic,
-# and Libs -mno-daz-ftz): another flag there fails the script
+# directory, -fno-fast-math with GCC and Clang (GAOL v5: after the options of
+# the project, it turns off their fast-math options) and, on 32-bit x86 alone,
+# the flags that the headers need, and its Libs the library (GAOL v5: Cflags
+# carried the flags of interval arithmetic, and Libs -mno-daz-ftz): another flag
+# there fails the script
 if command -v pkg-config > /dev/null; then
   export PKG_CONFIG_PATH="$prefix/lib/pkgconfig"
   # -lgaol takes the shared library where there is one: on Windows, its DLL
@@ -132,7 +134,7 @@ if command -v pkg-config > /dev/null; then
   fi
   echo "pkg-config --cflags --libs gaol: $(pkg-config --cflags --libs gaol)"
   for flag in $(pkg-config --cflags --libs gaol); do
-    case " $x86_32 -lgaol " in *" $flag "*) continue ;; esac
+    case " $x86_32 -lgaol -fno-fast-math " in *" $flag "*) continue ;; esac
     case "$flag" in
       -I*|-L*) ;;
       *) echo "gaol.pc gives the code using GAOL the flag $flag"

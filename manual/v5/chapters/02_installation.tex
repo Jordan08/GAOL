@@ -261,11 +261,15 @@ none of them: the instruction, or \code{gaol\_fma()}.
 \medskip
 \option{-fno-fast-math} turns
 \option{-ffast-math} and \option{-ffinite-math-only} off when it comes after
-them on the command line, and not when it comes before them. \file{gaol.pc}
-and \code{gaol::gaol} gave it to the code using GAOL, with the other flags of
-interval arithmetic; they give none any longer, and a project that has
-\option{-ffast-math} among its flags is refused unless it puts
-\option{-fno-fast-math} after it for its sources that include GAOL.\newinvfive{}
+them on the command line, and not when it comes before them. \file{gaol.pc},
+\code{gaol::gaol} and \code{gaol\_dep} give it to the code using GAOL, with GCC
+and Clang, after the flags of the project (they gave it with the other flags of
+interval arithmetic, which they no longer give): a project that has
+\option{-ffast-math} among its flags compiles its sources that include GAOL
+so, and is refused where \option{-fno-fast-math} does not come after it (the
+\code{cpp\_args} of a meson target, which meson puts after the arguments of the
+dependencies).\newinvfive{} The tests \code{project\_options\_fast\_math} and
+\code{project\_options\_finite\_math\_only} check it in the three builds.
 With Clang, \option{-ffast-math} and \option{-Ofast} turn
 \option{-frounding-math} off too, which \option{-fno-fast-math} does not turn on
 again: in the builds of GAOL, all its flags come after those of the user, and
@@ -303,12 +307,14 @@ the options by these macros.
 
 \medskip
 No macro of the compiler shows the following options, which
-\file{gaol/gaol\_config.h} cannot refuse and which give wrong results all the
-same: with GCC before 12, and with Clang, which defines none of the macros
-above. The code using GAOL is not to be compiled with them, or with
-\option{-fno-fast-math} after them. \code{gaol::gaol} and \file{gaol.pc} gave it,
-after the flags of the project, and turned them off but for the last one; they
-reach the code using GAOL now.\newinvfive
+\file{gaol/gaol\_config.h} cannot refuse: with GCC before 12, and with Clang,
+which defines none of the macros above. They gave wrong results in the sources
+of GAOL, and two of them do in the code using GAOL (\option{-fno-honor-nans}
+and \option{-fno-honor-infinities} alone, with Clang, below). The code using
+GAOL is not to be compiled with them, or with \option{-fno-fast-math} after
+them. \code{gaol::gaol}, \file{gaol.pc} and \code{gaol\_dep} give it, after
+the flags of the project, and turn them off but for the last
+one.\newinvfive
 
 \begin{itemize}
 \item[$\bullet$] \textbf{\option{-funsafe-math-\allowbreak optimizations}, and
@@ -333,13 +339,37 @@ reach the code using GAOL now.\newinvfive
   21) drop the \code{+ 0.0} of the second addition, which then misses the
   flush-to-zero mode (\pxref{sec:ftz}).\newinvfive
 \item[$\bullet$] \textbf{\option{-fno-honor-nans} alone, with Clang}, which
-  does to the empty interval what \option{-ffinite-math-only} does (the sum of
-  the empty set and \itv{1}{2} is not empty), and
-  \option{-fno-honor-infinities} alone, which does it to the unbounded
-  intervals (with Clang~21 and the FPU intervals,
-  \code{interval::universe().is\_entire()} is false, and
-  \itv{-\infty}{5} is empty): \code{\_\_FINITE\_MATH\_ONLY\_\_} is 1 only with
-  both.\newinvfive
+  does to the empty interval what \option{-ffinite-math-only} does, and
+  \option{-fno-honor-infinities} alone, which does it to the infinite bounds:
+  \code{\_\_FINITE\_MATH\_ONLY\_\_} is 1 only with both. They are the options
+  of this list that break the inline functions of GAOL in the code using it,
+  where \option{-fno-fast-math} does not come after them.\newinvfive{} A
+  program compiled with the include directory and the library of GAOL alone,
+  without that flag, computes 2634
+  results of 43 functions and operators of \code{interval} on 12 intervals. At
+  \option{-O2} and \option{-O3}, \option{-fno-honor-nans} changes 294 of them
+  with Clang~21, and 23 with Clang~17 and~18, with both kinds of intervals;
+  \option{-fno-honor-infinities} changes 519 with Clang~21, 5 with Clang~18
+  and 4 with Clang~17 with the SSE2 intervals, and 784, 311 and 4 with the FPU
+  intervals. At \option{-O0}, none changes. With Clang~20 and
+  \option{-fno-honor-infinities}, programs crashed. With
+  \option{-fno-honor-nans}, \code{interval::emptyset().is\_empty()} is false,
+  and the sum of the empty set and \itv{1}{2} is not empty (Clang~21). With
+  \option{-fno-honor-infinities}, Clang~21 folds the comparisons with the
+  infinities by which \code{interval(x)}, the constructor of one double, tells
+  a finite~$x$: it gives the empty set, for $x = 0$ or~1 too, and \code{1.0 /
+  I} is empty for every interval~$I$, which loses all its solutions, with both
+  kinds of intervals; with the FPU intervals, \code{interval::universe()} is
+  empty too (Clang~18 and~21). \option{-fno-fast-math} after these options
+  gives every result back; \code{\#pragma float\_control(precise, on, push)}
+  around the \code{\#include} of GAOL does not. \code{gaol::gaol},
+  \file{gaol.pc} and \code{gaol\_dep} give it after the flags of the project,
+  and the tests \code{project\_options\_no\_honor\_nans} and
+  \code{project\_options\_no\_honor\_infinities} check it in the three builds.
+  Where it does not come after these options, Clang~18 and later warn about the
+  NaNs and the infinities of the headers of GAOL
+  (\option{-Wnan-infinity-disabled}, on by default); Clang~17 does not. The
+  other options of this list changed none of these results.
 \item[$\bullet$] \textbf{\option{-ffast-math} or \option{-Ofast} followed by
   \option{-fno-fast-math}, with Clang, for the sources of GAOL.} The macros show
   nothing, but \option{-frounding-math} stays off, and the compiler takes the
@@ -495,8 +525,10 @@ its meson build, and the CMake build gives the same, apart from the errors corre
   multiplication and an addition into a fused one, and \option{-ffloat-store}
   where doubles are still computed on the x87 unit; with Visual C++ and clang-cl,
   \option{/fp:strict}. The code using GAOL is given none of them by
-  \code{gaol::gaol}, \file{gaol.pc} and \code{gaol\_dep}, which gave them all, and
-  the link option \option{-mno-daz-ftz} (\pxref{sec:compiling}), and the tests are
+  \code{gaol::gaol}, \file{gaol.pc} and \code{gaol\_dep} but
+  \option{-fno-fast-math}, after the flags of its project, which turns off its
+  fast-math options; they gave them all, and the link option
+  \option{-mno-daz-ftz} (\pxref{sec:compiling}), and the tests are
   compiled as it is, but the four that call the sources of the library
   (\cmd{compoundm1}, \cmd{core\_math}, \cmd{extended\_precision} and \cmd{misc}),
   which are compiled as the library.\newinvfive
@@ -510,8 +542,9 @@ its meson build, and the CMake build gives the same, apart from the errors corre
   with \option{-faligned-new=8}, so that they ask for aligned memory for the
   intervals and for what holds one, and \code{gaol::gaol} and \file{gaol.pc}
   give the flag to the code using GAOL too, as it allocates them, with
-  \option{-msse2 -mfpmath=sse} on 32-bit x86: the only flags that code is given;
-  \file{gaol/gaol\_config.h} refuses the SSE2 intervals compiled without it.
+  \option{-msse2 -mfpmath=sse} on 32-bit x86: the only flags that code is given,
+  with \option{-fno-fast-math}; \file{gaol/gaol\_config.h} refuses the SSE2
+  intervals compiled without \option{-faligned-new=8}.
   Visual C++ and clang-cl have no such flag (\option{/Zc:alignedNew} does
   nothing in C++14 with \cmd{cl}, and breaks the STL of clang-cl, and only
   C++17 turns the aligned \code{new} on): their SSE2 intervals keep their two
@@ -1912,7 +1945,8 @@ Each build installs:
 
 \noindent
 Both \file{gaol.pc} and \code{gaol::gaol} carry the include directory and the
-library, and the flags of 32-bit x86 there (\pxref{sec:compiling}).
+library, \option{-fno-fast-math} with GCC and Clang, and the flags of 32-bit x86
+there (\pxref{sec:compiling}).
 
 \subsection{The configuration header}\label{sec:install-configuration-header}
 \findex{gaol\_configuration.h}%

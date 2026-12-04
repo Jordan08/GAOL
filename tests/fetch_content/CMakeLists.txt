@@ -42,9 +42,11 @@ foreach(target gaol::gaol)
 endforeach()
 
 # What gaol::gaol gives the code using GAOL: its include directory and the
-# library, and no flag of compilation, definition or option of link (GAOL v5),
-# but on a 32-bit x86 processor, where doubles have to be computed with SSE2 and,
-# on Windows, the memory of the SSE2 intervals to be aligned. The coverage builds
+# library, -fno-fast-math with GCC and Clang, which it has to give (GAOL v5:
+# after the options of the project, it turns off their fast-math options), and
+# no other flag of compilation, definition or option of link (GAOL v5), but on
+# a 32-bit x86 processor, where doubles have to be computed with SSE2 and, on
+# Windows, the memory of the SSE2 intervals to be aligned. The coverage builds
 # (GAOL_COVERAGE, a setting of the developers) give --coverage too
 set(_gaol_given "")
 foreach(_property INTERFACE_COMPILE_OPTIONS INTERFACE_COMPILE_DEFINITIONS INTERFACE_LINK_OPTIONS INTERFACE_COMPILE_FEATURES)
@@ -60,6 +62,12 @@ if(_value)
   list(APPEND _gaol_given ${_value})
 endif()
 list(REMOVE_ITEM _gaol_given "--coverage" "-fprofile-update=atomic")
+if(NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  if(NOT "-fno-fast-math" IN_LIST _gaol_given)
+    message(FATAL_ERROR "gaol::gaol does not give -fno-fast-math to the code using GAOL")
+  endif()
+  list(REMOVE_ITEM _gaol_given "-fno-fast-math")
+endif()
 if(CMAKE_SIZEOF_VOID_P EQUAL 4)
   list(FILTER _gaol_given EXCLUDE REGEX "^(-msse2|-mfpmath=sse|.*-faligned-new=8.*)$")
 endif()
