@@ -261,10 +261,11 @@ namespace gaol_core {
   */
   static interval pow_standard_upward(const interval& x, const interval& y)
   {
-    // An exponent [+oo] or [-oo] contains no real number, and gives the empty
-    // set, as the empty one, as in pow_hybrid_upward() (GAOL v5:
-    // gaol_ieee1788::pow([0.5], [+oo]) was [0])
-    if (x.is_empty() || y.is_empty() || holds_no_real(y)) {
+    // An exponent or a base [+oo] or [-oo] contains no real number, and gives
+    // the empty set, as the empty one, as in pow_hybrid_upward() (GAOL v5:
+    // gaol_ieee1788::pow([0.5], [+oo]) was [0], and gaol_ieee1788::pow([+oo],
+    // [-3, -0.5]) [0, 0])
+    if (x.is_empty() || y.is_empty() || holds_no_real(x) || holds_no_real(y)) {
       return interval::emptyset();
     }
 
@@ -410,15 +411,22 @@ namespace gaol_core {
     // has no value for l = +oo or u = -oo (10.5.8). The constructors and the
     // operations make none, but get_xmminterval() of the SSE2 intervals and the
     // constructor of a register without a check do, as in tan() (GAOL v5: kept,
-    // where a like test that is never true was removed)
-    if (J.left() == J.right() && !(std::fabs(J.left()) <= (std::numeric_limits<double>::max)())) {
+    // where a like test that is never true was removed). The empty set as an
+    // exponent, and as a base too, as the reverse functions take it, tested
+    // before the integer powers and the corners, so that a degenerate integer
+    // exponent of such a base gives the empty set too, where pow(x, n) and
+    // pown(x, n) of an integer n still take the limit (GAOL v5:
+    // pow([+oo], [-3, -0.5]) and pow([+oo], [-2]) were [0, 0], and
+    // pow([+oo], [2]) [+oo, +oo])
+    if (holds_no_real(I) || holds_no_real(J)) {
       return interval::emptyset();
     }
 
     /*
       Hybrid semantics (GAOL v5): a degenerate integer exponent always
-      takes the integer power, pown of IEEE 1788, which is defined for a
-      negative base too, is 1 at p = 0 for any x, 0 included, and has no value
+      takes the integer power (but for a base [+oo] or [-oo], above), pown of
+      IEEE 1788, which is defined for a negative base too, is 1 at p = 0 for
+      any x, 0 included, and has no value
       at x = 0 for p < 0 (Table 9.1, footnote b), and any other exponent the
       hull of the function h(x, y) over I x J, h(x, y) being pown(x, n) where y
       is an integer n and the pow of IEEE 1788 elsewhere (defined for x > 0,
@@ -458,9 +466,7 @@ namespace gaol_core {
       (integer_above() and integer_below()).
     */
     const interval negative = I & interval::negative();
-    // holds_no_real(): the base [-oo] of a register without a check has no
-    // powers, as [+oo] has none either
-    if (!negative.is_empty() && negative.left() < 0.0 && !holds_no_real(negative)) {
+    if (!negative.is_empty() && negative.left() < 0.0) {
       const interval T = -negative;
       for (int parity = 0; parity < 2; ++parity) {
         const double lo = integer_above(J.left(), parity), hi = integer_below(J.right(), parity);

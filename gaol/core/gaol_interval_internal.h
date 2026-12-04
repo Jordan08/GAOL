@@ -926,14 +926,23 @@ namespace gaol_core {
 
   /*
     [+oo] and [-oo] contain no real number: numsToInterval(l, u) of IEEE
-    1788-2015 has no value for l = +oo or u = -oo (10.5.8). The constructors
-    and the operations make none, but the constructors of the registers
-    without a check (gaol_detail::unchecked_bounds) do, as the code of GAOL
-    may use them (the ones of the interface give the empty set). pow gives the empty set for one as an exponent, and
-    pow_rel() and pow_exponent_rel() for one as the power, or as the exponent
-    or the base (GAOL v5: they took it for the limit of x^y). The caller has
-    tested for the empty set, whose NaN bounds this would compare with the
-    signaling comparisons
+    1788-2015 has no value for l = +oo or u = -oo (10.5.8), and they are no
+    valid object of an inf-sup type (14.2). The constructors and the
+    operations make none, but the constructors of the registers without a
+    check (gaol_detail::unchecked_bounds) do, as the code of GAOL may use them
+    (the ones of the interface give the empty set, as a constructor given an
+    invalid input does in 12.1.3). The result of an operation on such an object
+    is left to the implementation, which documents it (14.3, and 4.4 c) 12):
+    pow with an interval exponent gives the empty set for one as an exponent
+    or as a base (GAOL v5: the base [+oo] gave [0, 0] for a negative
+    exponent), and so does compoundm1(), and pow_rel() and pow_exponent_rel()
+    for one as the power, or as the exponent or the base (GAOL v5: they took it
+    for the limit of x^y). The other operations give what their kernels give,
+    which no test checks (decided on 2026-12-04): with the SSE2 intervals,
+    sqr([+oo]) and [+oo] + [1] are [+oo], and pow(x, n) and pown(x, n) of an
+    integer n give [0, 0] for x = [+oo] and n < 0, but the empty set for
+    n >= 3. The caller has tested for the empty set, whose NaN bounds this
+    would compare with the signaling comparisons
   */
   static inline bool holds_no_real(const interval& a)
   {

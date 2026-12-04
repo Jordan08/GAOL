@@ -1819,8 +1819,11 @@ which `numbers` checks there too.
   around −e^512, with the exponents [2^53 − 4, 2^53 + 4] and the base
   −(1 + 2^-44), whose solution has the odd integer 2^53 + 1, no double (a
   move of the integers that the rounding let in, 2^53 − 1 + 2, had left the
-  doubles and dropped it: both reverse functions were empty), and the base
-  [−∞], which a register without a check makes, has no power for `pow` either. Then the points: for the points (x, y) of 8 000 random
+  doubles and dropped it: both reverse functions were empty), and the bases
+  [−∞] and [+∞], which a register without a check makes, have no power,
+  neither for `pow` with an interval exponent, a degenerate integer included,
+  nor for the `pow` of the standard (GAOL v5: `pow([+∞], [−3, −0.5])` was
+  [0, 0]). Then the points: for the points (x, y) of 8 000 random
   boxes, y an integer half of the time, the enclosure of h(x, y) is within
   `pow(x, y)` and, where it is within c, x is in `pow_rel(c, y, x)` and y in
   `pow_exponent_rel(c, x, y)` (62 378 solutions, 23 272 with x < 0). And the
