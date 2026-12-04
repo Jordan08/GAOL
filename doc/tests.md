@@ -410,7 +410,9 @@ which `numbers` checks there too.
   (`[-∞, 1]` strictly less than `[-∞, 2]`, the universe interior to itself):
   it has no NaN bound, and a signaling comparison raises nothing there, but a
   loop that decided these cases otherwise than the relation computed on its
-  own, or computed ∞ − ∞ on the way, would fail.
+  own, or computed ∞ − ∞ on the way, would fail. Each loop is checked set by
+  set, and a failure names the set, from `family 0` to `family 5` in the
+  order above.
   Choices made on `is_empty()`, of intervals and of
   several of them at once (`x.is_empty() ? y : x`, four of them or-ed or
   counted), raise nothing either and are the right ones (GAOL v5): Clang 21 for
