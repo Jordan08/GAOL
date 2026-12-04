@@ -97,6 +97,16 @@
 #else
 #  define GAOL_POW_MASKS_MXCSR 0
 #endif
+// Whether it writes FPCR and FPSR, which hold the trap enables and the
+// exception flags on 64-bit ARM, with GCC and Clang (clang-cl and the Clang of
+// mingw-w64 included): the functions of <cfenv> of mingw-w64 from before
+// March 2025 take FPCR for the flags, and left those of the masked section
+// raised in FPSR (GAOL v5)
+#if !GAOL_POW_MASKS_MXCSR && defined(__aarch64__) && (defined(__GNUC__) || defined(__clang__))
+#  define GAOL_POW_MASKS_FPSR 1
+#else
+#  define GAOL_POW_MASKS_FPSR 0
+#endif
 
 // The FMA instructions on two doubles at once, for the integer powers, where
 // the build has them (GAOL v5, see pown_products()): SSE2 with FMA on x86
@@ -703,6 +713,21 @@ namespace gaol_core {
     _mm_setcsr(csr | 0x1f80u);
     const double power = upward::nthroot_up(x, y);
     _mm_setcsr(csr);
+    return power;
+#elif GAOL_POW_MASKS_FPSR
+    // On 64-bit ARM the flags are in FPSR, and the trap enables in FPCR (IOE,
+    // DZE, OFE, UFE, IXE and IDE, bits 8 to 12 and 15): with the traps
+    // cleared, the power is computed, then both registers are written back as
+    // they were, the power going through rnd_keep() first so that it is
+    // computed before they are written back (the feholdexcept() of mingw-w64
+    // from before March 2025 did not clear the trap enables either)
+    unsigned long long fpcr, fpsr;
+    __asm__ __volatile__ ("mrs %0, fpcr" : "=r" (fpcr));
+    __asm__ __volatile__ ("mrs %0, fpsr" : "=r" (fpsr));
+    __asm__ __volatile__ ("msr fpcr, %0" : : "r" (fpcr & ~0x9f00ull) : "memory");
+    const double power = rnd_keep(upward::nthroot_up(x, y));
+    __asm__ __volatile__ ("msr fpcr, %0" : : "r" (fpcr) : "memory");
+    __asm__ __volatile__ ("msr fpsr, %0" : : "r" (fpsr) : "memory");
     return power;
 #else
     std::fenv_t environment;
