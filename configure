@@ -21439,7 +21439,7 @@ else
 fi
 
 
-# The tools that compile the manuals (make -C manual pdf)
+# The tools that compile the manual of GAOL v5 (make -C manual pdf)
 # Extract the first word of "pdflatex", so it can be a program name with args.
 set dummy pdflatex; ac_word=$2
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5

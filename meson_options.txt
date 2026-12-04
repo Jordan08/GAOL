@@ -10,15 +10,15 @@
 #
 # The options of the user, the same with the three builds (GAOL v5):
 # enable-preserve-rounding, enable-simd, enable-coverage, with-tests,
-# with-examples (and with-doc, which builds the manuals), with the options of
-# meson itself: buildtype for CMAKE_BUILD_TYPE (release, the default, or debug),
-# default_library for BUILD_SHARED_LIBS (static, the default, or shared) and
-# b_staticpic for CMAKE_POSITION_INDEPENDENT_CODE. The rest of the
-# configuration -- the fused multiply-add instructions, the AVX-512 path, the
-# debugging, the memory the intervals need -- is decided by checks of the
-# compiler and of the machine (compiled, linked and run: GAOL assumes that the
-# compiler, the architecture and the system that configure and compile it are
-# those of the code using it), and is told in the summary of meson setup.
+# with-examples (and with-doc, which builds the manual of GAOL v5), with the
+# options of meson itself: buildtype for CMAKE_BUILD_TYPE (release, the
+# default, or debug), default_library for BUILD_SHARED_LIBS (static, the
+# default, or shared) and b_staticpic for CMAKE_POSITION_INDEPENDENT_CODE. The
+# rest of the configuration -- the fused multiply-add instructions, the AVX-512
+# path, the debugging, the memory the intervals need -- is decided by checks of
+# the compiler and of the machine (compiled, linked and run: GAOL assumes that
+# the compiler, the architecture and the system that configure and compile it
+# are those of the code using it), and is told in the summary of meson setup.
 # The options marked [developers] are settings the checks decide by themselves,
 # which a developer gives to run a path the machine would not take; meson lists
 # every option, and cannot leave them out of that list.
@@ -37,7 +37,7 @@ option('enable-preserve-rounding', type : 'boolean', value : false, description 
 option('enable-coverage', type : 'boolean', value : false, description : 'Compile GAOL and its tests with the counters of gcov, and add the target gaol-coverage, which runs the tests (with-tests) and writes the report in coverage/; GCC and Clang, with --buildtype=debug [default=no, as GAOL_COVERAGE of CMake and --enable-coverage of configure]')
 option('with-tests', type : 'boolean', value : false, description : 'Build the unit tests of tests/, which meson test (make test) and ninja check (make check) run [default=no, as WITH_TESTS of CMake and --with-tests of configure]')
 option('with-examples', type : 'boolean', value : false, description : 'Build the examples of examples/, which ninja check (make check) runs [default=no, as WITH_EXAMPLES of CMake and --with-examples of configure]')
-option('with-doc', type : 'boolean', value : false, description : 'Build the manuals (ninja pdf)')
+option('with-doc', type : 'boolean', value : false, description : 'Build the manual of GAOL v5 (ninja pdf)')
 option('enable-fma', type : 'boolean', value : true, description : '[developers] The fused multiply-add instructions of the processor are taken whenever the machine runs a program compiled with them; false leaves them out, for a library for any processor of the architecture [as GAOL_FMA of CMake and --disable-fma of configure]')
 option('enable-prefer-avx512', type : 'combo', choices : ['auto', 'true', 'false'], value : 'auto', description : '[developers] The AVX-512 path of +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 within the range of their kernel (doc/using.md), whose instructions carry the rounding direction in themselves, which spares the store of the direction: auto follows enable-preserve-rounding, where the compiler takes the path and the machine runs it, true asks for it without, false refuses it with [as GAOL_PREFER_AVX512 of CMake and --enable-prefer-avx512 of configure]')
 option('enable-debug', type: 'boolean', value: false, description: '[developers] Build GAOL and CORE-MATH for debugging, without optimization and with GAOL_DEBUGGING, whatever the build type, a subproject included [as GAOL_DEBUG of CMake; with configure, --enable-debug is the build for debugging]')
