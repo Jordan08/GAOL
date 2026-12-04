@@ -765,12 +765,20 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
     sont exactement ces sous-normaux ; rsqrt y perdait 19 contrôles (4 866 au
     lieu de 4 885). GAOL efface FZ et FIZ lui-même (`gaol/gaol_fpu.h`), d'où
     ses bornes justes. Sur la réponse du mainteneur (« Corriger GAOL »,
-    `TODO_DONE.md` 3.91), #476 (ouverte) écrit ces fonctions sur FPSR dans
+    `TODO_DONE.md` 3.91), #476 écrit ces fonctions sur FPSR dans
     `gaol/math/gaol_core_math_port.h`, pour CORE-MATH ; son test, poussé seul,
     a échoué sur le vrai job (FPCR 0x400000 puis 0x400001 après `asinpi(2)`).
-    *Après sa fusion* : le code propre de GAOL appelle aussi ces fonctions
-    (`check_upward_rounding()`, la section masquée de `pow`), et y laisse
-    des drapeaux levés dans FPSR (une question ouverte de #476).
+    Sur la réponse suivante (« Dans #476 », 3.92), le code propre de GAOL lit
+    et écrit aussi FPSR directement sur arm64 avec GCC et Clang
+    (`check_upward_rounding()`, la section masquée de `pow`). *Fait* : #476
+    fusionnée le 4 décembre à 23 h 35 UTC (`4ff1478f`). Remarqué en route, *à
+    décider* (une question ouverte de #476) : avec `GAOL_PRESERVE_ROUNDING`,
+    là où `round_upward_if_needed()` sonde le processeur (1 + (2^-1060 + 0)),
+    `gaol::init()` laisse levés l'inexact et l'opérande dénormale (x86-64 sans
+    FMA ou avec les intervalles FPU : MXCSR 0x1fa2 après lui ; IXC sur arm64
+    avec les intervalles FPU), comme les opérations de ces builds
+    (`doc/using.md`) ; `init()` pourrait garder les drapeaux avant
+    `GAOL_RND_ENTER()` et les remettre après `GAOL_RND_LEAVE()`.
 
 ## 5. Une limite connue, documentée, sans décision de la lever
 

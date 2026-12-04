@@ -14,8 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 4 décembre 2026, au commit `53628688` de `dev` (la
-fusion de #475, hors des points), après `0136c01b` (la fusion de #472 : VJ.8
+Dernière mise à jour : 5 décembre 2026, au commit `4ff1478f` de `dev` (la
+fusion de #476, hors des points), après `53628688` (la fusion de #475, hors
+des points), après `0136c01b` (la fusion de #472 : VJ.8
 et VJ.9), après `56343246` (la fusion de #473, après
 celles de #466 et de #465, hors des points), après
 `9e9bde4f` (la fusion de #474 : VF.22), après `7f83f6b1` (la fusion de #471,
@@ -1277,7 +1278,8 @@ git ls-remote --heads origin
   (hors des points ; 2.3 et 7.107) à 14 h 47, 14 h 47 et 14 h 48 UTC
   (`56343246`), et #472 (VJ.8 et VJ.9 ; 2.3, 3.86 et 7.108) à 14 h 49 UTC
   (`0136c01b`), et #475 (hors des points ; 2.3 et 7.111) à 18 h 18 UTC
-  (`53628688`) ;
+  (`53628688`), et #476 (hors des points ; 2.3, 3.91, 3.92 et 7.112) à 23 h 35
+  UTC (`4ff1478f`), fusionnée par la session sur l'autorisation du mainteneur ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
 - **En cours** : la tâche VH est faite (`TODO_DONE.md` 3.77 et 3.85) : ses 29
@@ -1294,9 +1296,10 @@ git ls-remote --heads origin
   job llvm-mingw arm64 écrit la sortie du test `core_math` quand il échoue)
   sont fusionnées (`56343246`), les registres faits (`TODO_DONE.md` 2.3) ;
   #475 (quatre autres sorties cachées de la CI, et `setvbuf` dans le test
-  `core_math` : 3.88) aussi (`53628688`) ; #476 (les drapeaux de CORE-MATH
-  dans FPSR avec un mingw-w64 d'avant mars 2025 sur arm64, la cause des échecs
-  du job llvm-mingw : 3.91) est ouverte. #458
+  `core_math` : 3.88) aussi (`53628688`), et #476 (les drapeaux dans FPSR
+  avec un mingw-w64 d'avant mars 2025 sur arm64, la cause des échecs du job
+  llvm-mingw : 3.91 et 3.92 ; `4ff1478f`) ; une pull request est à faire pour
+  un job llvm-mingw 20250305 (3.92). #458
   (`is_entire()` avec tous les compilateurs : la CI de `dev` était rouge avec
   Clang 14 depuis la fusion de #451, par #449 et #451 ensemble), puis #453 et
   #454 (deux remarques faites pendant VK : les avertissements d'automake, les

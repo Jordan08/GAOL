@@ -1,7 +1,9 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `53628688` de `dev` (la fusion
-de #475 le 4 décembre à 18 h 18 UTC, hors des points), et avant au commit
+Ce qui reste à faire sur GAOL v5 au commit `4ff1478f` de `dev` (la fusion
+de #476 le 4 décembre à 23 h 35 UTC, hors des points), et avant au commit
+`53628688` (la fusion de #475 le 4 décembre à 18 h 18 UTC, hors des points),
+et avant au commit
 `0136c01b` (la fusion de #472 le 4 décembre à 14 h 49 UTC, VJ.8 et VJ.9), et
 avant au commit
 `56343246` (la fusion de #473 le 4 décembre à 14 h 48 UTC, après celles de
@@ -209,7 +211,11 @@ fusionnée à 18 h 18 UTC ; #476 (hors des points, sur la réponse du
 mainteneur : avec un mingw-w64 d'avant mars 2025 sur arm64, les drapeaux de
 CORE-MATH dans FPSR et non dans FPCR, la cause des échecs du job llvm-mingw
 arm64, `TODO_AFTER.md` 4.16 ; et le plus grand sous-normal du test
-`core_math` : `TODO_DONE.md` 3.91) est ouverte le soir. VJ et VM
+`core_math` : `TODO_DONE.md` 3.91) est ouverte le soir ; sur ses réponses de
+la nuit, elle corrige aussi le code propre de GAOL (3.92), et la session la
+fusionne à 23 h 35 UTC, sur son autorisation, sa CI toute verte. Une pull
+request est à faire pour un job llvm-mingw 20250305 (mingw-w64 13 d'avant la
+correction de `<fenv.h>` : 3.92). VJ et VM
 sont revues le 2 décembre, au code de `c329cf86`, après la tâche VK ; le 3, le
 mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement documenter
 VM (`TODO_DONE.md` 3.78), puis, après la relecture de #464, de refuser aussi les
@@ -487,7 +493,11 @@ dans `doc/differences.md`, et le PDF du manuel (les chapitres 2 et 14, changés
 par #440, #441 et #443), et celle de VK avec elle (*décidé le 1er décembre* :
 les puces des descriptions de #448 et de #449, et les lignes de
 `doc/differences.md`, vers 2474 et 2784, qui disent encore que `gaol.pc` donne
-les options de l'arithmétique d'intervalles : une question de #470), où la
+les options de l'arithmétique d'intervalles : une question de #470 ; et les
+phrases de `doc/three-builds.md`, vers la ligne 666, et de
+`doc/continuous-integration.md`, vers 182, qui disent que les llvm-mingw après
+20230320 se disent mingw-w64 12, celles de 20240606 à 20250305 se disant 13 :
+*décidé le 5 décembre*, 3.92), où la
 version qui portera VK se
 décide aussi : #448 retire de la bibliothèque `gaol_core::gaol_pown()` et
 `gaol_uipow()`, comme #447, et un programme de 5.0.x qui calcule une puissance

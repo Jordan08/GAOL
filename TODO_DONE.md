@@ -1,7 +1,8 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 4 décembre 2026
-(le commit `53628688` de `dev`, la fusion de #475, hors des points ; avant,
+(le commit `4ff1478f` de `dev`, la fusion de #476, hors des points ; avant,
+`53628688`, la fusion de #475, hors des points ; avant,
 `0136c01b`, la fusion de #472 : VJ.8 et VJ.9 ; avant,
 `56343246`, la fusion de #473, après celles de #466 et de
 #465, hors des points ; avant, `9e9bde4f`, la fusion de #474 : VF.22 ; avant,
@@ -158,7 +159,10 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   qui vide les sous-normaux (`TODO_AFTER.md` 4.16). #475 est fusionnée à 18 h
   18 UTC (`53628688`). Le soir, la cause de ces échecs est trouvée : les
   fonctions de `<fenv.h>` de mingw-w64 d'avant mars 2025 prennent FPCR pour
-  les drapeaux ; sur sa réponse (3.91), #476 (ouverte) le corrige dans GAOL.
+  les drapeaux ; sur sa réponse (3.91), #476 le corrige dans GAOL, puis,
+  sur ses réponses de la nuit (3.92), le code propre de GAOL aussi. La
+  session la fusionne à 23 h 35 UTC (`4ff1478f`), sur son autorisation, une
+  fois toute sa CI verte.
 - **Décidé le 3 décembre** (3.75), sur deux questions de la session : la
   synthèse de VK et de VF portera la version 5.1.0, le soname `libgaol.so.5`
   gardé malgré la rupture d'ABI (un programme de 5.0.x qui calcule une
@@ -6618,6 +6622,33 @@ tournait au moment des registres.
   la deuxième tentative (`exec format error`) et trois jobs macOS 26 annulés
   faute de runner, relancés.
 
+- #476 (hors des points ; `mingw-arm64-fenv`, vers `dev`, 3.91 et 3.92) : les
+  fonctions de `<fenv.h>` de mingw-w64 pour arm64 d'avant son commit
+  `5c5973cf5f` (11 mars 2025) prennent FPCR pour les drapeaux d'exception.
+  `gaol/math/gaol_core_math_port.h` les écrit sur FPSR pour CORE-MATH
+  (`feraiseexcept`, `feclearexcept`, `fetestexcept`, `fegetexceptflag`,
+  `fesetexceptflag`, `feholdexcept`, `feupdateenv`, et `fenv_t` par une macro ;
+  `fegetenv`, `fesetenv` et `FE_DFL_ENV` refusés), les toolchains en cause
+  reconnues à leurs valeurs `FE_*` (`FE_INVALID` 0x01), non à leur version ;
+  `check_upward_rounding()` et la section masquée de `pow` lisent et écrivent
+  FPSR et FPCR directement sur arm64 avec GCC et Clang. `tests/core_math.cpp`
+  : CORE-MATH lève ses drapeaux dans FPSR et laisse FPCR tel quel
+  (`asinpi(2)`, `rsqrt(-1)`, `pow(-2, 0.5)`, `pow(0, -1)`), ses contrôles de
+  drapeaux lisent FPSR sur arm64, le drapeau inexact est clair au début de
+  `main()` (sans `GAOL_PRESERVE_ROUNDING`), `pow_rel()` près du plus grand
+  double ne laisse aucun drapeau de dépassement ; le plus grand sous-normal
+  écrit `0x0.fffffffffffffp-1022` dans `core_math.cpp` et `compoundm1.cpp` ;
+  `doc/tests.md` et `3rd/README.md`. Les tests, poussés seuls et lancés sur le
+  workflow Windows, ont échoué sur le vrai job llvm-mingw arm64 (FPCR 0x400000
+  puis 0x400001 après `asinpi(2)` ; inexact levé au début de `main()` ; 12
+  dépassements sur 15). Relue par trois passes de relecteurs indépendants :
+  un point bloquant (une condition sur `__MINGW64_VERSION_MAJOR < 13`, que les
+  llvm-mingw 20240606 à 20250305 déjouaient), corrigé. Fusionnée par la
+  session, sur l'autorisation du mainteneur, le 4 décembre à 23 h 35 UTC
+  (`4ff1478f`, tête `ac1528a9`), sa CI toute verte (84 contrôles) ; la CI de
+  la tête d'avant (`b7cfec4d`) était verte après la relance du job armhf de
+  Performance (`exec format error`).
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -11681,6 +11712,30 @@ sur les points de VF qui restent. Ses réponses :
     `0x0.fffffffffffffp-1022`). Les autres choix étaient une pull request à
     part, laisser, ou une issue.
 
+### 3.92 La nuit du 4 au 5 décembre : la suite de #476
+
+- **Décidé** (ses réponses à la session VI) :
+  - « Je t'autorise exceptionnellement à fusionner la PR #476 quand toute sa
+    CI sera verte » : pour #476 seule ; la règle de ne jamais fusionner reste
+    pour les autres ;
+  - le code propre de GAOL qui appelle ces fonctions de `<fenv.h>`
+    (`check_upward_rounding()`, la section masquée de `pow`) : « Dans #476 ».
+    Les autres choix étaient une pull request à part, laisser documenté, ou
+    une issue ;
+  - le même littéral dans `tests/compoundm1.cpp` : « Avec la PR du code GAOL
+    » (#476). Les autres choix étaient une pull request à part, laisser, ou
+    une issue ;
+  - les phrases de `doc/three-builds.md` et de `doc/continuous-integration.md`
+    sur les llvm-mingw qui se disent 12 : « À la synthèse » (celle de VK et de
+    VF, `TODO.md`). Les autres choix étaient la pull request suivante,
+    laisser, ou une issue ;
+  - un job llvm-mingw 20250305 (mingw-w64 13 d'avant la correction de
+    `<fenv.h>`), que la condition de #476 sur les valeurs `FE_*` couvre et
+    qu'aucun job n'essayait : « Oui », dans une pull request après #476 ;
+    l'action `windows-llvm-mingw` exige aujourd'hui `GAOL_MINGW_OWN_MATH` à 1,
+    qu'un mingw-w64 13 avec l'UCRT n'a pas. Les autres choix étaient non
+    (20230320 suffit), remplacer 20230320, ou une issue.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -15063,6 +15118,17 @@ leurs registres n'étaient pas faits :
   l'issue #179 ; `TODO_AFTER.md` et `process.md` ne changent pas.
 - La CI de `dev` à `53628688` (la fusion de #475) est toute verte, le job
   llvm-mingw arm64 compris, cette fois.
+
+### 7.112 Le 5 décembre (#476 fusionnée par la session : les registres)
+
+- Directement sur `dev`, depuis un clone du scratchpad : `TODO.md` (l'en-tête,
+  #476 fusionnée, le job llvm-mingw 20250305 à faire, les phrases de
+  llvm-mingw pour la synthèse), ce fichier (l'en-tête, 1, 2.3, 3.92 et
+  7.112), `TODO_AFTER.md` (4.16 : fait, et les drapeaux de la sonde de
+  `init()` avec `GAOL_PRESERVE_ROUNDING`, à décider), `process.md` (l'en-tête
+  et §12) et les issues #179 et #178. La branche de #476 a été supprimée par
+  GitHub à la fusion.
+- La CI de `dev` à `4ff1478f` tournait au moment des registres.
 
 ### 7.111 Le 4 décembre au soir (#475, l'échec de llvm-mingw : les registres)
 
