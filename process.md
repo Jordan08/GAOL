@@ -14,8 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 4 décembre 2026, au commit `72ffa75e` de `dev` (la
-fusion de #470 : la synthèse de VI), après `ae87a599` (la fusion de #468 :
+Dernière mise à jour : 4 décembre 2026, au commit `9e9bde4f` de `dev` (la
+fusion de #474 : VF.22), après `72ffa75e` (la fusion de #470 : la synthèse
+de VI), après `ae87a599` (la fusion de #468 :
 VF.21), après `f2058399` (la fusion de #457, après celles
 de #456 et de #455 : la tâche VI est faite), après `e25e55b0` (la fusion
 de #454, après celle de #453, hors des points : les deux dernières
@@ -1263,7 +1264,8 @@ git ls-remote --heads origin
   #455 à #457 (la tâche VI, avec VF.20 et VJ.3 ; 2.3, 3.80 et 7.97) à 18 h 04,
   18 h 07 et 18 h 08 UTC (`f2058399`), et #468 (VF.21 ; 2.3, 3.81 et 7.98)
   à 19 h 34 UTC (`ae87a599`), et #470 (la synthèse de VI ; 2.3, 3.80 et
-  7.105) à 19 h 55 UTC (`72ffa75e`) ;
+  7.105) à 19 h 55 UTC (`72ffa75e`), puis, le 4 décembre, #474 (VF.22 ;
+  2.3, 3.89 et 7.106) à 14 h 46 UTC (`9e9bde4f`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
 - **En cours** : au 3 décembre, la tâche VH (`TODO_DONE.md` 3.77) : ses 29

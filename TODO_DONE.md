@@ -1,7 +1,8 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 3 décembre 2026
-(le commit `72ffa75e` de `dev`, la fusion de #470 : la synthèse de VI ;
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 4 décembre 2026
+(le commit `9e9bde4f` de `dev`, la fusion de #474 : VF.22 ; avant,
+`72ffa75e`, la fusion de #470 : la synthèse de VI ;
 avant, `ae87a599`, la fusion de #468 : VF.21 ; avant,
 `f2058399`, la fusion de #457, après celles de #456 et de #455 : la tâche VI
 est faite ; avant, `e25e55b0`, la fusion de #454, après
@@ -104,6 +105,14 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   (les tests), #467 (`tests/tools/`) et #471 (la suite de #462) sont ouvertes,
   avec les réponses du mainteneur du 3 décembre au soir (3.85) ; la synthèse de
   VH se fera seule, après leurs fusions.
+- **VF.22 est fait** (2.3 et 3.89) : #474 ajoute aux boucles de relations de
+  `rounding_direction` une sixième famille d'opérandes, à bornes infinies
+  (`[-∞, d]`, `[d, +∞]` et l'univers), où `strictly_less()` et
+  `set_strictly_contains()` décident par `==`, et, sur la réponse du
+  mainteneur du 4 décembre, vérifie chaque boucle famille par famille, un
+  échec nommant la famille. Fusionnée par le mainteneur le 4 décembre à 14 h
+  46 UTC (`9e9bde4f`). Sur ses réponses du même jour : VF.23 clos sans code
+  (3.87), la synthèse de VK, de VF et de VM attend toute la tâche VF.
 - **VF.21 est fait** (2.3 et 3.81) : #468 ajoute à `rounding_direction` des
   boucles de choix de doubles faits sur `strictly_less()` et
   `set_strictly_contains()`, et sur leurs négations, sans changer ces deux
@@ -6398,10 +6407,28 @@ tournait au moment des registres.
   `reverse` (`TODO_AFTER.md` 4.8). Celle de `dev` à `72ffa75e` est verte,
   sauf le job « Debian 13 armhf and arm64 rounding direction » d'Autotools and
   meson, relancé par une autre session (`exec format error`, VF.23 clos :
-  3.87) et encore
-  en cours au moment des registres. Sa question ouverte, les lignes de
+  3.87), qui passe à la relance : la CI de `72ffa75e` est toute verte. Sa
+  question ouverte, les lignes de
   `doc/differences.md` vers 2474 et 2784 qui disent encore ce que `gaol.pc`
   donnait avant #449, va à la synthèse de VK (`TODO.md`).
+
+- #474 (VF.22 ; `todo-vf22-infinite-operands`, vers `dev`, 3.89) :
+  `loop_operands()` (`tests/rounding_direction.cpp`) gagne une famille 5 : x
+  et y parmi `[-∞, d]`, `[d, +∞]` et l'univers, dans les neuf paires de ces
+  genres, la borne finie de y une demi-unité sous celle de x, égale ou
+  au-dessus ; 29 paires ont deux bornes inférieures à −∞, 28 deux bornes
+  supérieures à +∞, 7 l'univers des deux côtés. Les cinq autres familles ne
+  changent pas ; une constante `loop_families` (6) sert aux boucles de
+  relations et aux choix faits sur `is_empty()`, et les messages ne disent
+  plus « with empty operands ». Un second commit, sur la réponse du
+  mainteneur du 4 décembre, vérifie chaque boucle famille par famille, dans
+  la passe du drapeau et dans celle où l'exception est activée (un processus
+  fils par boucle et par famille, 468 au lieu de 78) : un échec nomme la
+  famille (`in_family()`). `doc/tests.md` dit les six ensembles. Aucun
+  compilateur ne fait échouer la famille 5 ; ses dents par une mutation
+  (3.89). Relue par deux relecteurs indépendants, un par commit : rien de
+  bloquant. Fusionnée par le mainteneur le 4 décembre à 14 h 46 UTC
+  (`9e9bde4f`, tête `383aeaa0`) ; la CI de sa tête est verte (62 contrôles).
 
 ### 2.4 Fermées sans fusion
 
@@ -11358,6 +11385,54 @@ Le mainteneur répond aux questions ouvertes des pull requests de VH
     première sous macOS 26 : « Relancer seulement », la décision du 2 décembre
     gardée en attendant le diagnostic de #465 (`TODO_AFTER.md` 4.8).
 
+### 3.89 Le 4 décembre : VF.22 (#474) et ses suites
+
+Sur la question ouverte de #468 (3.81), le mainteneur décide le 3 décembre une
+sixième famille d'opérandes, à bornes infinies, dans une autre pull request
+(VF.22), puis : « fais la PR de VF.22 ». C'est #474, ouverte le 3 décembre au
+soir, relue par un relecteur indépendant (rien de bloquant, quatre remarques
+corrigées), complétée le 4 par un second commit sur sa réponse, relu à part, et
+fusionnée le 4 à 14 h 46 UTC (2.3).
+
+- **Les dents**, aucun compilateur ne faisant échouer la famille 5, par une
+  mutation de `gaol_interval_core.h`, hors de la branche : les `==` sur les
+  bornes infinies de `strictly_less()` et de `set_strictly_contains()`
+  remplacés par le NaN d'une soustraction (`l - I.l != l - I.l`), qui donne
+  le même résultat pour tout intervalle non vide et lève « invalid » quand
+  les deux bornes sont le même infini. Sur `dev`, aucun échec ; sur la
+  branche, 14 (7 boucles, chacune dans ses deux passes : `strictly_less()`,
+  `set_strictly_contains()`, leurs quatre choix de doubles et `set_le()`),
+  avec GCC 15, Clang 14 et Clang 21, SSE2 et FPU ; avec le second commit,
+  les mêmes 14, tous nommés « family 5 ».
+- **Décidé** (ses réponses aux trois questions de la session, « as-tu des
+  questions? », le 4 décembre) :
+  - la question ouverte de #474 (un échec ne disait pas dans quelle famille il
+    était apparu, le drapeau étant lu une fois après les six) : « Dans #474 ».
+    Le second commit lit le drapeau, et lance le processus fils de la passe où
+    l'exception est activée, famille par famille. Mesuré : `rounding_direction`
+    en 0,78 s au lieu de 0,73 s (GCC 15, SSE2), 1 442 514 vérifications au
+    lieu de 1 441 344. Une limite gardée, dite dans #474 : le test n'écrit que
+    5 échecs par message, et un échec compte une paire de boucle et de
+    famille (`GAOL_TESTS_FAILURES_SHOWN=100` les écrit tous). Les autres
+    choix étaient une autre pull request après #474, laisser, ou une issue ;
+  - VF.23, le conteneur armhf qui ne démarre pas : « Laisser, relancer à la
+    main », la réponse déjà donnée à une autre session (3.87). Les autres
+    choix étaient un essai du conteneur avec QEMU en secours pour les jobs de
+    justesse, un essai avec un message clair seulement, ou une issue ;
+  - la synthèse de VK, de VF et de VM : « Attendre toute la tâche VF », la
+    décision du 29 novembre gardée (3.72), alors que neuf points de VF
+    restaient à décider. Les autres choix étaient après les fusions de #464,
+    #472 et #474, tout de suite avec un complément plus tard, ou une issue.
+- **Le conteneur armhf, constaté** : les cinq échecs vus par la session
+  (`exec /usr/bin/sh: exec format error`, image `ubuntu-24.04-arm`
+  20261129.199.1) sont dans les régions Azure centralus (#468), westus2 (#468
+  et `72ffa75e`) et southcentralus (#472, à la deuxième tentative, et
+  `0136c01b`) : la région ne décide pas, contrairement à ce que laissaient
+  croire les dix jobs de 3.87. Les relances de `72ffa75e` et de #472 ont
+  passé.
+- **La synthèse** : rien pour `doc/differences.md` ni pour le `ChangeLog` :
+  le code de GAOL ne change pas.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -11643,6 +11718,10 @@ dite ici ou dans la section 5.
   choix de doubles dans `rounding_direction`, sans changer les deux
   fonctions (*décidé le 3 décembre*), fusionnées le 3 décembre par #468 ; voir
   3.81. Rien pour la synthèse.
+- [x] **VF.22** (une sixième famille d'opérandes, à bornes infinies, pour les
+  boucles de `rounding_direction`, la question ouverte de #468) : faite par
+  #474, fusionnée le 4 décembre, avec, sur la réponse du mainteneur, chaque
+  boucle vérifiée famille par famille ; voir 3.89. Rien pour la synthèse.
 
 ### Trouvé par la relecture de `configure-clean` du 14 octobre (62dad3a) : ce qui est fait
 
@@ -14658,6 +14737,19 @@ leurs registres n'étaient pas faits :
   les issues #179 et #178. La branche `todo-vi-synthesis` était déjà
   supprimée.
 
+### 7.106 Le 4 décembre (#474, VF.22 : les registres)
+
+- Directement sur `dev`, après la fusion de #474 (`9e9bde4f`), depuis un clone
+  du scratchpad : `TODO.md` (l'en-tête, les pull requests, le tableau des
+  tâches, VF.22 retiré), ce fichier (l'en-tête, 1, 2.3, 3.89, 4, 7.106 et
+  8.1), `process.md` (l'en-tête et §12) et l'issue #179 ; `TODO_AFTER.md` ne
+  change pas.
+- La CI de `0136c01b` (la fusion de #472, la dernière du 4 décembre) avait
+  trois workflows rouges au moment des registres, relancés : le job armhf
+  (`exec format error`), le job llvm-mingw arm64 (le test `core_math`, sur
+  `asinpi` de sous-normaux), et un job macOS annulé sans avoir eu de runner.
+  Ce commit ne change que des notes : il ne lance aucun workflow.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -15056,6 +15148,9 @@ leurs registres n'étaient pas faits :
 - [x] Celle de #468 (`todo-vf21-strict-relation-choices`), supprimée à la
   fusion le 3 décembre ; elle n'a été faite que dans un clone du scratchpad, sa
   pointe étant dans `dev`.
+- [x] Celle de #474 (`todo-vf22-infinite-operands`), supprimée à la fusion le
+  4 décembre ; elle n'a été faite que dans un clone du scratchpad, sa pointe
+  étant dans `dev`.
 
 ### 8.2 Les branches inachevées
 
