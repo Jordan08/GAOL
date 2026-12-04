@@ -103,6 +103,11 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 3 décembre 2026
 
+- **Les points de VF à décider sont tranchés** (3.90), le 4 décembre au soir :
+  VF.6, VF.7 et VF.8 sont laissés, clos sans code ; deux pull requests, dans
+  cet ordre et chacune sur son « fais la PR » : VF.1 à VF.5 avec VF.9 (les
+  expressions de l'archive de CMake élargies), VF.18 et VF.19, puis VF.17 avec
+  VF.16. La synthèse de VK, de VF et de VM attend toute la tâche VF (3.89).
 - **La tâche VH est faite** (2.3, 3.77 et 3.85) : #462 (VH.22 et VH.23, le
   manuel et `doc/differences.md`) est fusionnée le 3 décembre à 16 h 45 UTC
   (`24063575`), puis, le 4 décembre, #459 (VH.1 à VH.9, les builds), #460
@@ -11597,6 +11602,45 @@ fusionnée le 4 à 14 h 46 UTC (2.3).
 - **La synthèse** : rien pour `doc/differences.md` ni pour le `ChangeLog` :
   le code de GAOL ne change pas.
 
+### 3.90 Le 4 décembre au soir : les points de VF à décider
+
+La synthèse de VK, de VF et de VM attendant toute la tâche VF (3.89), la session
+de VF.22 pose, sur « as-tu des questions? », sept questions, en deux séries,
+sur les points de VF qui restent. Ses réponses :
+
+- **VF.1 à VF.5 et VF.17** : « Deux PR, dans cet ordre », chacune sur son
+  « fais la PR » : VF.1 à VF.5, puis VF.17. Les autres choix étaient une seule
+  pull request pour les six, attendre, ou une issue.
+- **VF.18** (des textes sur les drapeaux oublient le chemin AVX-512 ou
+  l'ensemble vide) : « Avec la PR de VF.1 à VF.5 ». Les autres choix étaient
+  une branche à part, laisser, ou une issue.
+- **VF.7 et VF.8** (la recette « à la main » du PDF, dont l'index est fait sur
+  le `.idx` du premier passage ; `manual/v5/Manual_GAOLv5.lot` que `make
+  distclean` laisse) : « Laisser les deux » ; clos sans code. Les autres choix
+  étaient les deux dans une pull request `manual*` qui refait le PDF, VF.8
+  seulement, ou une issue.
+- **VF.19** (`/arch:AVX2` donné à clang-cl pour arm64) : pour une cible x86
+  seulement, dans la pull request de VF.1 à VF.5 (`meson.build` vérifié
+  aussi). Les autres choix étaient une pull request à part, laisser, ou une
+  issue.
+- **VF.6** (le zéro signé hors de `exact_string()` : `[-0, 1]`, et `[-0, 4]`
+  pour `sqr([-1, 2])` avec les intervalles SSE2 et NEON, `[0, 4]` avec les
+  FPU) : « Laisser » ; clos sans code. IEEE 1788-2015 n'exige rien : la sortie
+  n'a qu'à contenir l'intervalle (13.3), et le signe d'une borne nulle ne
+  porte aucune information sur l'intervalle (la note sur les représentations
+  d'échange). Les autres choix étaient d'écrire une borne nulle sans signe
+  partout, dans une pull request à part ou dans celle de VF.1 à VF.5, ou une
+  issue.
+- **VF.9** (l'archive de CMake n'écarte pas, plus profond, ce que git ignore
+  à toute profondeur) : « Élargir les expressions » : celles des motifs sans
+  barre oblique prennent toute profondeur, comme git, et le test de #410 écrit
+  aussi un fichier plus profond par motif ; dans la pull request de VF.1 à
+  VF.5. Les autres choix étaient de corriger les deux phrases qui disent « ce
+  que git ignore », laisser, ou une issue.
+- **VF.16** (trois étapes de la CI qui passeraient sans aucun test) :
+  « Compter, dans la PR de VF.17 », comme VF.13 pour deux autres étapes. Les
+  autres choix étaient une pull request à part, laisser, ou une issue.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -14970,6 +15014,15 @@ leurs registres n'étaient pas faits :
   la même nuit, sur `todo-vi-synthesis` et `todo-vi2-core-math-patches`
   aussi) ; le job « macOS 26 arm64 » de Performance de #463 a été annulé après
   dix heures sans runner.
+
+### 7.110 Le 4 décembre au soir (les points de VF à décider : les registres)
+
+- Directement sur `dev`, depuis un clone du scratchpad : `TODO.md` (VF.6 à
+  VF.8 retirés, clos ; VF.9, VF.16, VF.18 et VF.19 décidés ; les deux pull
+  requests de VF ; le tableau des tâches), ce fichier (1, 3.90 et 7.110) et
+  l'issue #179 ; `TODO_AFTER.md` et `process.md` ne changent pas.
+- La CI de `dev` à `53628688` (la fusion de #475) est toute verte, le job
+  llvm-mingw arm64 compris, cette fois.
 
 ## 8. Le ménage fait
 

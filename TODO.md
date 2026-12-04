@@ -501,7 +501,7 @@ du `ChangeLog` est à remplacer à ce moment-là.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
-| VF | Les restes des corrections de la relecture | VF.1 à VF.9, VF.16 à VF.19 | S |
+| VF | Les restes des corrections de la relecture | VF.1 à VF.5, VF.9, VF.16 à VF.19 | S |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.4, VJ.6 | S |
 | VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1 | S |
 
@@ -533,6 +533,11 @@ novembre (`e6b58d1`).
 
 ## VF. Les restes des corrections de la relecture [S]
 
+*Décidé le 4 décembre* (`TODO_DONE.md` 3.90) : deux pull requests, dans cet
+ordre, chacune sur le « fais la PR » du mainteneur : VF.1 à VF.5, avec VF.9,
+VF.18 et VF.19 ; puis VF.17, avec VF.16. La synthèse de VK, de VF et de VM
+attend toute la tâche VF (3.89).
+
 1. **Le test de meson « honours the rounding direction » échoue sur tout
    avertissement** (`meson.build`, `compiles()` avec `-Werror`), comme celui de
    configure que #399 corrige (R46) : chercher le message plutôt (un
@@ -547,30 +552,9 @@ novembre (`e6b58d1`).
    `doc/building.md` et `doc/continuous-integration.md`, ligne 14, disent
    « RUN_TESTS with Visual Studio » ; le manuel cite les deux.
 5. **`doc/continuous-integration.md`, ligne 175**, passe 80 colonnes.
-6. **Le zéro signé hors de la forme exacte** (à décider ; remarqué par #413, qui
-   écrit `0x0p+0` pour une borne nulle de `exact_string()`, R17) : le format
-   `bounds` avec `std::hexfloat` sur le flux écrit encore `[-0x0p+0, 0x1p+0]`
-   pour `interval(-0.0, 1.0)`, et le décimal (`bounds`, `intervalToText()`)
-   `[-0, 1]`, et `[-0, 4]` pour `sqr([-1, 2])` avec les intervalles SSE2 et
-   NEON, `[0, 4]` avec les FPU. Aucun texte ne promet autre chose. À traiter
-   comme `exact_string()`, ou à laisser.
-7. **La recette « à la main » du manuel donne un index faux** (à décider ;
-   remarqué par #415) : `doc/building.md` et
-   `manual/v5/chapters/02_installation.tex` (« compiled by hand in
-   `manual/v5` ») disent `pdflatex`, `bibtex`, `makeindex`, puis `pdflatex` deux
-   fois ; l'index y est fait sur le `.idx` du premier passage. Suivie dans une
-   copie neuve de `manual/v5`, elle donne un `.ind` qui diffère de 389 lignes de
-   l'index stabilisé, la plupart des entrées à deux pages près (`-Ofast` 107 au
-   lieu de 109, `abs` 180 au lieu de 182). Renvoyer à `sh manual/build-pdf.sh`,
-   ou donner la suite complète, dans une pull request `manual*` qui refait le
-   PDF.
-8. **`make distclean` laisse `manual/v5/Manual_GAOLv5.lot`** (à décider ;
-   remarqué par #415) après un `make -C manual pdf` d'autotools dans l'arbre :
-   `LATEX_BUILT` (`manual/Makefile.am`) n'a pas `v5/*.lot` ; `.gitignore` et
-   `CPACK_SOURCE_IGNORE_FILES` l'ont. Ajouter `v5/*.lot`, et `Makefile.in`
-   régénéré.
-9. **L'archive de CMake n'écarte pas ce que git ignore plus profond** (à
-   décider ; remarqué par le relecteur de #422, depuis #410 ; le VF.9 du 28
+9. **L'archive de CMake n'écarte pas ce que git ignore plus profond** (*décidé
+   le 4 décembre* : élargir les expressions, avec VF.1 à VF.5 ; `TODO_DONE.md`
+   3.90 ; remarqué par le relecteur de #422, depuis #410 ; le VF.9 du 28
    novembre, `TEST_EQ4`, est clos : `TODO_DONE.md` 3.69). Un motif sans barre
    oblique vaut à toute profondeur pour git, une expression de
    `CPACK_SOURCE_IGNORE_FILES` à l'endroit qu'elle dit : git ignore
@@ -584,18 +568,21 @@ novembre (`e6b58d1`).
 VF.10 à VF.14 sont faits, par #440, #443, #441, #444 et #446, dans cet ordre, et
 VF.15 (les délais de `numbers`) est clos (`TODO_DONE.md` 3.72 et 3.73), comme
 VF.23 (le conteneur armhf qui ne démarre pas sur certains runners arm64 : le
-seul job se relance à la main, 3.87) ; les
+seul job se relance à la main, 3.87), et VF.6, VF.7 et VF.8 (le zéro signé hors
+de `exact_string()`, la recette « à la main » du PDF, le `.lot` que `make
+distclean` laisse : laissés tels quels, 3.90) ; les
 numéros des autres ne changent pas.
 
-16. **Trois autres étapes passent sans aucun test** (à décider ; question
-    ouverte de #444, qui compte les exemples de deux étapes, VF.13 ; antérieur à
-    elle) : « Tests and examples » de `buildsystems-meson-oldest` (`meson test`
-    seul), `make distcheck` de `buildsystems-dist`, dont les tests et les
-    exemples tiennent à `AM_DISTCHECK_CONFIGURE_FLAGS` (`Makefile.am`, 24), et
-    les étapes `cmake --build build-find-package --target test`, qui lancent les
-    tests avec le GAOL installé. Aucun effet aujourd'hui : la CI de #444 compte
-    16 exemples dans l'archive des sources, et 50 tests et exemples avec meson
-    0.53.2. Compter là aussi, ou laisser.
+16. **Trois autres étapes passent sans aucun test** (*décidé le 4 décembre* :
+    les compter, avec VF.17 ; `TODO_DONE.md` 3.90 ; question ouverte de #444,
+    qui compte les exemples de deux étapes, VF.13 ; antérieur à elle) : « Tests
+    and examples » de `buildsystems-meson-oldest` (`meson test` seul), `make
+    distcheck` de `buildsystems-dist`, dont les tests et les exemples tiennent
+    à `AM_DISTCHECK_CONFIGURE_FLAGS` (`Makefile.am`, 24), et les étapes `cmake
+    --build build-find-package --target test`, qui lancent les tests avec le
+    GAOL installé. Aucun effet aujourd'hui : la CI de #444 compte 16 exemples
+    dans l'archive des sources, et 50 tests et exemples avec meson 0.53.2.
+    Compter là aussi, ou laisser.
 17. **Des téléchargements de la CI n'ont qu'un essai** (*décidé le 1er
     décembre* : en une seule pull request, avec la tâche VF ; questions ouvertes
     de #445, qui donne quatre essais au `choco install` de MinGW-w64, et de
@@ -607,7 +594,8 @@ numéros des autres ne changent pas.
     (`.github/actions/linux-cmake-3-14`, ligne 33, de même) ; et llvm-mingw
     (`.github/actions/windows-llvm-mingw`, ligne 59, `Invoke-WebRequest`).
 18. **Des textes sur les drapeaux oublient le chemin AVX-512 ou l'ensemble
-    vide** (à décider ; question ouverte de #446, antérieur à elle) :
+    vide** (*décidé le 4 décembre* : les corriger, avec VF.1 à VF.5 ;
+    `TODO_DONE.md` 3.90 ; question ouverte de #446, antérieur à elle) :
     `doc/using.md` (vers 1968) dit que `[1e308]*10` lève « overflow », ce qui
     est faux sur ce chemin (le manuel le dit, `04_rounding.tex`, 1222) ; la
     liste des opérations après lesquelles « inexact » n'est pas toujours levé
@@ -618,16 +606,18 @@ numéros des autres ne changent pas.
     `GAOL_PRESERVE_ROUNDING`, la vérification de la direction étant une
     addition (aucun drapeau avec elle et FMA). Corriger ces textes dans une
     branche, ou laisser.
-19. **`/arch:AVX2` est donné à clang-cl pour arm64** (à décider ; question
-    ouverte de #448, antérieur à elle) : `CMakeLists.txt` (vers la ligne 640)
-    le prend pour Visual C++ et clang-cl hors de x86 32 bits sur la foi de
-    `check_cxx_compiler_flag()`, que clang-cl pour arm64 passe : il ignore
-    l'option avec un avertissement (« argument unused during compilation »)
-    que le contrôle ne compte pas (`meson.build`, vers 758, n'est pas essayé).
-    Sans effet sur le code : depuis #448, `GAOL_USING_FMA_INSTRUCTIONS` se
-    décide par un contrôle compilé avec les options de la bibliothèque (cible
-    x86, et `__FMA__` ou `__AVX2__`). Mais c'est une option fausse parmi
-    celles de la bibliothèque. Ne la donner que pour une cible x86, ou laisser.
+19. **`/arch:AVX2` est donné à clang-cl pour arm64** (*décidé le 4 décembre* :
+    pour une cible x86 seulement, avec VF.1 à VF.5 ; `TODO_DONE.md` 3.90 ;
+    question ouverte de #448, antérieur à elle) : `CMakeLists.txt` (vers la
+    ligne 640) le prend pour Visual C++ et clang-cl hors de x86 32 bits sur la
+    foi de `check_cxx_compiler_flag()`, que clang-cl pour arm64 passe : il
+    ignore l'option avec un avertissement (« argument unused during
+    compilation ») que le contrôle ne compte pas (`meson.build`, vers 758,
+    n'est pas essayé). Sans effet sur le code : depuis #448,
+    `GAOL_USING_FMA_INSTRUCTIONS` se décide par un contrôle compilé avec les
+    options de la bibliothèque (cible x86, et `__FMA__` ou `__AVX2__`). Mais
+    c'est une option fausse parmi celles de la bibliothèque. Ne la donner que
+    pour une cible x86, ou laisser.
 
 ## VJ. Les restes de l'issue #400 [S]
 
