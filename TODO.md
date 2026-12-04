@@ -1,7 +1,9 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `9e9bde4f` de `dev` (la fusion
-de #474 le 4 décembre à 14 h 46 UTC, VF.22 : une sixième famille d'opérandes,
+Ce qui reste à faire sur GAOL v5 au commit `56343246` de `dev` (la fusion
+de #473 le 4 décembre à 14 h 48 UTC, après celles de #466 et de #465 à 14 h
+47, hors des points), et avant au commit `9e9bde4f` (la fusion de #474 le 4
+décembre à 14 h 46 UTC, VF.22 : une sixième famille d'opérandes,
 à bornes infinies, pour les boucles de `rounding_direction`), et avant au
 commit `72ffa75e` (la fusion de #470 le 3 décembre à 19 h 55 UTC, la synthèse
 de VI), et avant au commit
@@ -190,8 +192,9 @@ log(2) des boules de `compoundm1`, mesurée, une question de #455), et #472
 (VJ.8 et VJ.9), ouverte le soir ; #469 (VM.2), ouverte avant, est fermée sans
 fusion le soir. Le 4 décembre, #473 (hors des points, sur la demande du
 mainteneur : le job llvm-mingw arm64 écrit la sortie du test `core_math` quand
-il échoue) est ouverte ; une autre pull request est à faire pour quatre autres
-sorties cachées de la CI (`TODO_DONE.md` 3.88). VJ et VM sont revues
+il échoue) est ouverte, puis fusionnée à 14 h 48 UTC, après #465 et #466 à 14
+h 47 ; #475 (quatre autres sorties cachées de la CI, et `setvbuf` dans le test
+`core_math` : `TODO_DONE.md` 3.88) est ouverte. VJ et VM sont revues
 le 2 décembre, au code de `c329cf86`, après la tâche VK ; le 3, le mainteneur
 clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement documenter VM
 (`TODO_DONE.md` 3.78), puis, après la relecture de #464, de refuser aussi les

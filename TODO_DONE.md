@@ -1,7 +1,8 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 4 décembre 2026
-(le commit `9e9bde4f` de `dev`, la fusion de #474 : VF.22 ; avant,
+(le commit `56343246` de `dev`, la fusion de #473, après celles de #466 et de
+#465, hors des points ; avant, `9e9bde4f`, la fusion de #474 : VF.22 ; avant,
 `72ffa75e`, la fusion de #470 : la synthèse de VI ;
 avant, `ae87a599`, la fusion de #468 : VF.21 ; avant,
 `f2058399`, la fusion de #457, après celles de #456 et de #455 : la tâche VI
@@ -132,7 +133,12 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   décembre, sur sa demande après un échec sur #466, #473 est ouverte (le job
   llvm-mingw arm64 écrit la sortie du test `core_math` quand il échoue) ; ses
   réponses du jour (3.88) : `setvbuf` dans #473, une pull request de plus pour
-  quatre autres sorties cachées de la CI, la relance seule sous Rosetta.
+  quatre autres sorties cachées de la CI, la relance seule sous Rosetta. #465,
+  #466 et #473 sont fusionnées le 4 décembre à 14 h 47, 14 h 47 et 14 h 48 UTC
+  (`56343246`), #473 sans `setvbuf`, que #475 reprend avec les quatre sorties
+  cachées. La sortie que #473 fait écrire a aussitôt montré la cause des échecs
+  du job llvm-mingw arm64 : la référence de `asinpi` faite sous un processeur
+  qui vide les sous-normaux (`TODO_AFTER.md` 4.16).
 - **Décidé le 3 décembre** (3.75), sur deux questions de la session : la
   synthèse de VK et de VF portera la version 5.1.0, le soname `libgaol.so.5`
   gardé malgré la rupture d'ABI (un programme de 5.0.x qui calcule une
@@ -6429,6 +6435,41 @@ tournait au moment des registres.
   (3.89). Relue par deux relecteurs indépendants, un par commit : rien de
   bloquant. Fusionnée par le mainteneur le 4 décembre à 14 h 46 UTC
   (`9e9bde4f`, tête `383aeaa0`) ; la CI de sa tête est verte (62 contrôles).
+
+- #465 (hors des points ; `reverse-undecided-diagnostic`, vers `dev`, 3.80) :
+  le contrôle d'`atan2_rel` de `tests/reverse.cpp` écrit, pour les quatre
+  premiers points non décidés, la boîte, le point, l'atan2 vu, l'état du
+  processeur lu juste après lui (le sens de `<cfenv>`, les bits de vidage,
+  MXCSR, et deux sondes, rangées dans des `volatile` : 1 + 2^-60 arrondi vers
+  le haut, 2^-1060 + 0 gardé) et l'atan2 recalculé ; les tirages et le nombre
+  de contrôles ne changent pas. Relue trois fois par un relecteur
+  indépendant : l'état était d'abord lu trop tard (après l'atan2 recalculé,
+  puis après `next_double()`). Fusionnée par le mainteneur le 4 décembre à 14
+  h 47 UTC (`8353c455`, tête `c2a68ca3`) ; la CI de sa tête est verte (62
+  contrôles).
+
+- #466 (hors des points ; `vi1-log2-bound`, vers `dev`, 3.80) : dans
+  `gaol/math/gaol_compoundm1.h`, l'en-tête (« 2^-9 ») et le commentaire de
+  `reduce()` (« 10^-9 ») donnent la même borne, calculée : le multiple de
+  log(2) des boules est l'entier le plus proche d'une valeur à moins de 2^-39
+  de t / log(2) (1,36·10^-12 par l'analyse, plus 2^-42 pour `kd ± 0,5`, soit
+  1,59·10^-12 ; 8,2·10^-13 mesuré contre MPFR, 8,24·10^-13 par le relecteur
+  sur le vrai `reduce()`) ; l'étape 2 dit k = 0, |y0| < log(2)/2 = 0,34657.
+  Seuls des commentaires changent. Relue par un relecteur indépendant : rien
+  de bloquant, quatre remarques reprises. Fusionnée par le mainteneur le 4
+  décembre à 14 h 47 UTC (`d988a1f7`, tête `b5136352`) ; la CI de sa tête est
+  verte après une relance du job llvm-mingw arm64 (`TODO_AFTER.md` 4.16).
+
+- #473 (hors des points ; `ci-llvm-mingw-core-math-log`, vers `dev`, 3.88) :
+  dans le job llvm-mingw arm64, l'étape du `fma()` écrit le statut de
+  `gaol_test_core_math.exe` et toute sa sortie quand il échoue, ou quand sa
+  ligne du `fma()` de la bibliothèque C manque ou compte des échecs (deux
+  messages d'erreur). Relue par un relecteur indépendant : rien de bloquant,
+  trois remarques reprises. Fusionnée par le mainteneur le 4 décembre à 14 h
+  48 UTC (`56343246`, tête `1add5b97`), sans le commit `setvbuf`, pas encore
+  poussé, que #475 reprend. La CI de sa tête est verte à la deuxième
+  tentative : la première avait échoué sur `asinpi`, que sa sortie montrait
+  déjà (`TODO_AFTER.md` 4.16).
 
 ### 2.4 Fermées sans fusion
 
@@ -14749,6 +14790,18 @@ leurs registres n'étaient pas faits :
   (`exec format error`), le job llvm-mingw arm64 (le test `core_math`, sur
   `asinpi` de sous-normaux), et un job macOS annulé sans avoir eu de runner.
   Ce commit ne change que des notes : il ne lance aucun workflow.
+
+### 7.107 Le 4 décembre (#465, #466 et #473 : les registres)
+
+- Directement sur `dev`, depuis un clone du scratchpad : `TODO.md` (l'en-tête,
+  les pull requests), ce fichier (l'en-tête, 1, 2.3 et 7.107),
+  `TODO_AFTER.md` (4.16, nouveau : le test `core_math` du job llvm-mingw
+  arm64, la référence de `asinpi` sous un processeur qui vide les
+  sous-normaux), `process.md` (l'en-tête et §12) et les issues #179 et #178.
+  Les branches de #465, #466 et #473 étaient déjà supprimées.
+- Les deux relances de `0136c01b` (7.106) ont échoué de nouveau : le job armhf
+  (`exec format error`, westus2) et le job llvm-mingw arm64 (les mêmes quatre
+  contrôles d'`asinpi`, westus2).
 
 ## 8. Le ménage fait
 
