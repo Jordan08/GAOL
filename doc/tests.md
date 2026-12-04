@@ -376,9 +376,10 @@ which `numbers` checks there too.
   `pow_rel` and `pow_exponent_rel` that have to contain the base and the
   exponent they were made from: CORE-MATH's `pow` computed ∞ − ∞ there
   (GAOL v5); and 74 loops of 64 relations (`overlap()` among them, GAOL v5),
-  constructions, intersections or `floor()`, each run on five sets of operands
-  (every third x and every fifth y empty, then every x, every y, both, and
-  none, with the bounds in every order and equal), and 4 loops that count the
+  constructions, intersections or `floor()`, each run on six sets of operands
+  (every third x and every fifth y empty, then every x, every y, both, then
+  none, with the bounds in every order and equal, and last x and y among
+  `[-∞, d]`, `[d, +∞]` and the universe, GAOL v5), and 4 loops that count the
   pairs for which a relation holds, which a compiler vectorizes or if-converts
   (with the FPU intervals, GCC 9.4 and 13 at `-O3` with `-mfma`, GCC 13 to 15
   for 32-bit x86, GCC 14 for POWER8 and GCC 11 to 15 for 64-bit ARM made some
@@ -404,7 +405,14 @@ which `numbers` checks there too.
   compare bounds with −∞ and +∞ by `==`, as `is_entire()` did, and the loops
   would see a compiler that makes those comparisons signaling ones (GAOL v5:
   none of them raises the exception with GCC 15, or Clang 14, 17 and 21, for
-  x86-64, with the SSE2 or the FPU intervals).
+  x86-64, with the SSE2 or the FPU intervals). The sixth set of operands is
+  where these `==` decide, x and y having an infinite bound of the same sign
+  (`[-∞, 1]` strictly less than `[-∞, 2]`, the universe interior to itself):
+  it has no NaN bound, and a signaling comparison raises nothing there, but a
+  loop that decided these cases otherwise than the relation computed on its
+  own, or computed ∞ − ∞ on the way, would fail. Each loop is checked set by
+  set, and a failure names the set, from `family 0` to `family 5` in the
+  order above.
   Choices made on `is_empty()`, of intervals and of
   several of them at once (`x.is_empty() ? y : x`, four of them or-ed or
   counted), raise nothing either and are the right ones (GAOL v5): Clang 21 for

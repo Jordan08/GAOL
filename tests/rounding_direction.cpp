@@ -2970,9 +2970,12 @@ namespace
     invalid-operation exception on their NaN bounds, as GCC 9.4 at -O3 made
     for the FPU intervals the constructor raise it (and with -mavx2,
     certainly_positive(), less() and others). Every third x and every fifth y
-    is empty, then all the x, all the y, and all of both, and last none, the
-    bounds being in every order and equal; each result is compared with the
-    relation computed on its own, outside the loop.
+    is empty, then all the x, all the y, and all of both, then none, the
+    bounds being in every order and equal, and last x and y with infinite
+    bounds, for the relations that decide by == on them (GAOL v5); each result
+    is compared with the relation computed on its own, outside the loop, and
+    the flag read, then the loop run again with the exception enabled, family
+    by family, so that a failure names the family.
 
     Clang 18 and 20 did the same for the relations of the FPU intervals, and
     Clang 21 for those of the SSE2 and NEON ones too, as soon as -frounding-math
@@ -3225,10 +3228,20 @@ namespace
     { "the number of pairs for which certainly_geq() is true", count_certainly_geq, count_certainly_geq_at },
   };
 
+  // [-oo, d], [d, +oo] or the universe, for the kind 0, 1 or 2
+  interval with_infinite_bound(std::size_t kind, double d)
+  {
+    return kind == 0 ? make(-GAOL_INFINITY, d) : kind == 1 ? make(d, GAOL_INFINITY)
+                     : make(-GAOL_INFINITY, GAOL_INFINITY);
+  }
+
   // The operands of the loops, from operands the compiler does not know: with family 0, every third x and every fifth y
   // is empty, and x[1], x[8] and others the universe; with 1, every x is empty; with 2, every y; with 3, both; with 4,
   // none, the bounds being multiples of 1/2 from -10 to 12.5, so that x is before y, after it, or has a bound equal to
-  // one of y or to the constants of the loops
+  // one of y or to the constants of the loops; with 5, x and y are [-oo, d], [d, +oo] or the universe, in the nine
+  // pairs of these kinds, the finite bound of y half a unit below that of x, equal to it or above it, so that
+  // strictly_less() and set_strictly_contains() decide by == on two infinite bounds, which no other family gives
+  // (GAOL v5)
   void loop_operands(std::vector<interval>& x, std::vector<interval>& y, int family)
   {
     x.resize(loop_size);
@@ -3252,6 +3265,14 @@ namespace
           x[i] = E();
           y[i] = E();
           break;
+        case 5:
+          {
+            const double lx = 0.5*static_cast<double>((7*i) % 40) - 10.0;
+            const double ly = lx + 0.5*static_cast<double>((i/9) % 3) - 0.5;
+            x[i] = with_infinite_bound(i % 3, lx);
+            y[i] = with_infinite_bound((i/3) % 3, ly);
+          }
+          break;
         default:
           {
             const double lx = 0.5*static_cast<double>(i % 40) - 10.0, ly = 0.5*static_cast<double>((7*i) % 40) - 10.0;
@@ -3263,32 +3284,40 @@ namespace
     }
   }
 
-  // Runs loop on the operands of each family, and compares its results with at(): result[i] with at() of the pair i,
+  // The number of the families of loop_operands()
+  const int loop_families = 6;
+
+  // Runs loop on the operands of the family, and compares its results with at(): result[i] with at() of the pair i,
   // or, for a loop that counts, result[0] with the sum of them and the other results with 0
-  bool relation_loop_is_right(const RelationLoop& r, bool counts = false)
+  bool relation_loop_is_right(const RelationLoop& r, int family, bool counts = false)
   {
+    std::vector<interval> x, y;
+    loop_operands(x, y, family);
+    const double c = gaol_core::rnd_keep(3.5);
+    unsigned char result[loop_size];
+    r.loop(x.data(), y.data(), result, c);
     bool right = true;
-    for (int family = 0; family < 5; ++family) {
-      std::vector<interval> x, y;
-      loop_operands(x, y, family);
-      const double c = gaol_core::rnd_keep(3.5);
-      unsigned char result[loop_size];
-      r.loop(x.data(), y.data(), result, c);
-      unsigned sum = 0;
-      for (std::size_t i = 0; i < x.size(); ++i) {
-        const unsigned char expected = r.at(opaque(x[i]), opaque(y[i]), c);
-        if (counts) {
-          sum += expected;
-          right = right && (i == 0 || result[i] == 0);
-        } else {
-          right = right && result[i] == expected;
-        }
-      }
+    unsigned sum = 0;
+    for (std::size_t i = 0; i < x.size(); ++i) {
+      const unsigned char expected = r.at(opaque(x[i]), opaque(y[i]), c);
       if (counts) {
-        right = right && result[0] == sum;
+        sum += expected;
+        right = right && (i == 0 || result[i] == 0);
+      } else {
+        right = right && result[i] == expected;
       }
     }
+    if (counts) {
+      right = right && result[0] == sum;
+    }
     return right;
+  }
+
+  // The name of a loop, or of a choice made on is_empty(), and the family of loop_operands() it was run on, for the
+  // message of a failure
+  std::string in_family(const char *name, int family)
+  {
+    return std::string(name) + ", family " + std::to_string(family);
   }
 
   // check_integer_zero() (above) in a loop, which the compiler vectorizes: with another conversion, then, and another
@@ -5320,35 +5349,40 @@ int main()
           [&] { return std::string((flags & FE_OVERFLOW) != 0 ? "overflow" : "division by zero"); });
   }
   for (const RelationLoop& r : relation_loops) {
-    std::feclearexcept(FE_ALL_EXCEPT);
-    const volatile bool right = relation_loop_is_right(r);
-    const int raised = std::fetestexcept(FE_INVALID);
-    check("a loop of relations with empty operands raises no invalid-operation flag", raised == 0, [&] { return std::string(r.name); });
-    check("a loop of relations with empty operands gives the relations", right, [&] { return std::string(r.name); });
+    for (int family = 0; family < loop_families; ++family) {
+      std::feclearexcept(FE_ALL_EXCEPT);
+      const volatile bool right = relation_loop_is_right(r, family);
+      const int raised = std::fetestexcept(FE_INVALID);
+      check("a loop of relations raises no invalid-operation flag", raised == 0,
+            [&] { return in_family(r.name, family); });
+      check("a loop of relations gives the relations", right, [&] { return in_family(r.name, family); });
+    }
   }
   for (const RelationLoop& r : relation_counts) {
-    std::feclearexcept(FE_ALL_EXCEPT);
-    const volatile bool right = relation_loop_is_right(r, true);
-    const int raised = std::fetestexcept(FE_INVALID);
-    check("a loop that counts relations with empty operands raises no invalid-operation flag", raised == 0,
-          [&] { return std::string(r.name); });
-    check("a loop that counts relations with empty operands gives the count", right, [&] { return std::string(r.name); });
+    for (int family = 0; family < loop_families; ++family) {
+      std::feclearexcept(FE_ALL_EXCEPT);
+      const volatile bool right = relation_loop_is_right(r, family, true);
+      const int raised = std::fetestexcept(FE_INVALID);
+      check("a loop that counts relations raises no invalid-operation flag", raised == 0,
+            [&] { return in_family(r.name, family); });
+      check("a loop that counts relations gives the count", right, [&] { return in_family(r.name, family); });
+    }
   }
   check_choices_of_reals<float>("float");
   check_choices_of_reals<double>("double");
   check_choices_of_reals<long double>("long double");
   for (const EmptyChoice& c : empty_choices) {
-    for (int family = 0; family < 5; ++family) {
+    for (int family = 0; family < loop_families; ++family) {
       std::vector<interval> x, y;
       loop_operands(x, y, family);
       std::feclearexcept(FE_ALL_EXCEPT);
       const interval chosen = opaque(c.run(x.data(), y.data()));
       const int raised = std::fetestexcept(FE_INVALID);
       const interval wanted = opaque(c.expected(x.data(), y.data()));
-      check("a choice made on is_empty() of empty operands raises no invalid-operation flag", raised == 0,
-            [&] { return std::string(c.name) + ", family " + std::to_string(family); });
-      check("a choice made on is_empty() of empty operands is the right one", same_bits(chosen, wanted),
-            [&] { return std::string(c.name) + ", family " + std::to_string(family) + ": " + hex(chosen) + " rather than " + hex(wanted); });
+      check("a choice made on is_empty() raises no invalid-operation flag", raised == 0,
+            [&] { return in_family(c.name, family); });
+      check("a choice made on is_empty() is the right one", same_bits(chosen, wanted),
+            [&] { return in_family(c.name, family) + ": " + hex(chosen) + " rather than " + hex(wanted); });
     }
   }
 #if GAOL_USING_NEON_INSTRUCTIONS
@@ -5484,14 +5518,22 @@ int main()
     check("cancel_minus([DBL_MAX], [1]), FE_INVALID enabled", oc == returned_true,
           [&] { return outcome_text(oc); });
     for (const RelationLoop& r : relation_loops) {
-      const Outcome ol = run_with_exceptions_enabled(FE_INVALID, [&r] { return relation_loop_is_right(r); });
-      check("a loop of relations with empty operands, FE_INVALID enabled", ol == returned_true,
-            [&] { return std::string(r.name) + ": " + outcome_text(ol); });
+      for (int family = 0; family < loop_families; ++family) {
+        const Outcome ol = run_with_exceptions_enabled(FE_INVALID, [&r, family] {
+          return relation_loop_is_right(r, family);
+        });
+        check("a loop of relations, FE_INVALID enabled", ol == returned_true,
+              [&] { return in_family(r.name, family) + ": " + outcome_text(ol); });
+      }
     }
     for (const RelationLoop& r : relation_counts) {
-      const Outcome ol = run_with_exceptions_enabled(FE_INVALID, [&r] { return relation_loop_is_right(r, true); });
-      check("a loop that counts relations with empty operands, FE_INVALID enabled", ol == returned_true,
-            [&] { return std::string(r.name) + ": " + outcome_text(ol); });
+      for (int family = 0; family < loop_families; ++family) {
+        const Outcome ol = run_with_exceptions_enabled(FE_INVALID, [&r, family] {
+          return relation_loop_is_right(r, family, true);
+        });
+        check("a loop that counts relations, FE_INVALID enabled", ol == returned_true,
+              [&] { return in_family(r.name, family) + ": " + outcome_text(ol); });
+      }
     }
     // The exception the program enabled stays enabled after each operation
     // (GAOL v5): with GAOL_PRESERVE_ROUNDING, the SSE2 operations
