@@ -75,16 +75,16 @@ FILE = 'gaol/core/gaol_interval_core.cpp'
 POW = 'gaol/core/gaol_interval_pow.cpp'
 INTERNAL = 'gaol/core/gaol_interval_internal.h'
 
-# The mutants of the code of configure-clean on 2026-10-04 (after #61 and
-# #63), their texts brought to the code of the pull requests of B: the
+# The mutants of the code of 2026-10-04 (after #61 and #63), their texts
+# brought to the code of #117, #118 and #121: the
 # integer powers in pown_upward(), the bounds in pow_rounded_dn() and
 # pow_rounded_up(), the corners of every box, the limits of x^y where the
 # base is 0 or +oo or the exponent infinite (pow_is_limit(), pow_limit()).
 # Each edit replaces a text that has to be once in the file; survives says
-# why the bounds of an equivalent mutant are those of the sources. B.1 of
-# README.md removed the code that std-beyond-no-one-upper edited, an
+# why the bounds of an equivalent mutant are those of the sources. #117 (see
+# README.md) removed the code that std-beyond-no-one-upper edited, an
 # equivalent mutant, and kept the guard of [+oo] and [-oo], which an exponent
-# built from an SSE2 register reaches; B.2 removed the conditions of the
+# built from an SSE2 register reaches; #118 removed the conditions of the
 # corners, their branch of a base from 0 and exp(y*log(base)), whose
 # mutants (std-corners-*, std-corner-from-zero-upper, std-exp-log-of-x) went
 # with them, and added the limits, whose mutants are corner-lower-no-limit,
