@@ -1,7 +1,9 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `ae87a599` de `dev` (la fusion
-de #468 le 3 décembre à 19 h 34 UTC, VF.21 : des boucles de choix de doubles
+Ce qui reste à faire sur GAOL v5 au commit `72ffa75e` de `dev` (la fusion
+de #470 le 3 décembre à 19 h 55 UTC, la synthèse de VI), et avant au commit
+`ae87a599` (la fusion de #468 le 3 décembre à 19 h 34 UTC, VF.21 : des
+boucles de choix de doubles
 faits sur `strictly_less()` et `set_strictly_contains()`), et avant au commit
 `f2058399` (la fusion de #457 le 3 décembre à 18 h 08 UTC, VI.2, après celles
 de #456 à 18 h 07,
@@ -173,7 +175,8 @@ et 16 h 43, et six pull requests sont ouvertes : #455 à #457 (la tâche VI :
 VI.1, VI.3 et VI.2) et #459 à #461 (la tâche VH) ; #464 (VM.1) est ouverte
 ensuite. #455 à #457 sont fusionnées à 18 h 04, 18 h 07 et 18 h 08 UTC : la
 tâche VI est faite, avec VF.20 et VJ.3 (#456 ; `TODO_DONE.md` 3.80). VF.21
-est fait par #468, fusionnée à 19 h 34 UTC (`TODO_DONE.md` 3.81). Sont
+est fait par #468, fusionnée à 19 h 34 UTC (`TODO_DONE.md` 3.81), et la
+synthèse de VI par #470, fusionnée à 19 h 55 UTC (3.80). Sont
 ouvertes au soir du 3 décembre : #459 à #461, #463, #467 et #471 (la tâche VH ;
 #462 est fusionnée à 16 h 45 UTC), #464
 (VM.1), #465 (hors des points, sur la réponse du mainteneur : le contrôle
@@ -181,7 +184,10 @@ d'`atan2_rel` de `tests/reverse.cpp` écrit ses points non décidés,
 `TODO_AFTER.md` 4.8) et #466 (hors des points : la borne du multiple de
 log(2) des boules de `compoundm1`, mesurée, une question de #455), et #472
 (VJ.8 et VJ.9), ouverte le soir ; #469 (VM.2), ouverte avant, est fermée sans
-fusion le soir. VJ et VM sont revues
+fusion le soir. Le 4 décembre, #473 (hors des points, sur la demande du
+mainteneur : le job llvm-mingw arm64 écrit la sortie du test `core_math` quand
+il échoue) est ouverte ; une autre pull request est à faire pour quatre autres
+sorties cachées de la CI (`TODO_DONE.md` 3.88). VJ et VM sont revues
 le 2 décembre, au code de `c329cf86`, après la tâche VK ; le 3, le mainteneur
 clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement documenter VM
 (`TODO_DONE.md` 3.78), puis, après la relecture de #464, de refuser aussi les
@@ -447,16 +453,15 @@ elle, est retirée le 2 décembre : 3.76), que le mainteneur donne une à une : 
 commence rien sans lui. La synthèse de VA, de VB et de VC est faite par #422
 (*décidé le 28 novembre*, `TODO_DONE.md` 3.69), celle de VD par #437 (*décidé le
 29 novembre*, 3.70) et celle de VE, seule, par #442 (*décidé le 29 novembre*,
-3.71) ; celle de VI est à faire, seule ou avec celle de VF (*à décider*) :
-rien dans `doc/differences.md` ni dans le `ChangeLog` pour #455 et #457 ;
-pour #456, le banc de `make perf`, qui reçoit de nouveau les options de
-l'arithmétique d'intervalles (`doc/differences.md`, vers la ligne 2870, et le
-`ChangeLog`) ; et le PDF du manuel (les chapitres 2, 11, 12 et 14). Celle de
-VF.10 à VF.14 se fera avec toute la tâche VF (*décidé le 29
+3.71), et celle de VI, seule, par #470 (*décidé le 3 décembre*, 3.80).
+Celle de VF.10 à VF.14 se fera avec toute la tâche VF (*décidé le 29
 novembre*, 3.72) : les lignes du `ChangeLog` de #440 et de #443 à #446, rien
 dans `doc/differences.md`, et le PDF du manuel (les chapitres 2 et 14, changés
 par #440, #441 et #443), et celle de VK avec elle (*décidé le 1er décembre* :
-les puces des descriptions de #448 et de #449), où la version qui portera VK se
+les puces des descriptions de #448 et de #449, et les lignes de
+`doc/differences.md`, vers 2474 et 2784, qui disent encore que `gaol.pc` donne
+les options de l'arithmétique d'intervalles : une question de #470), où la
+version qui portera VK se
 décide aussi : #448 retire de la bibliothèque `gaol_core::gaol_pown()` et
 `gaol_uipow()`, comme #447, et un programme de 5.0.x qui calcule une puissance
 entière est à recompiler ; le soname se décide là (*décidé le 2 décembre*,

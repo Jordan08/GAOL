@@ -321,7 +321,11 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
      refaisant (*décidé le 3 décembre*, commentaire du 3 décembre de #125 ;
      `TODO_DONE.md` 3.80). La copie de GAOL du 7
      (`3rd/math-core/src/binary64/pow/pow.c`, lignes 1228 à 1234) garde un
-     commentaire qui ne nomme que GCC (une remarque de #457).
+     commentaire qui ne nommait que GCC (une remarque de #457) : #470 le
+     remplace par celui du correctif 7. L'item 7 de « What differs from
+     upstream » de `3rd/README.md` ne parle encore que de GCC et d'ARM (« GCC
+     calls `__aeabi_l2d` ») : c'est juste pour la copie de GAOL, que GCC
+     compile dans la CI armhf (une remarque de #470).
    - #126 GCC : deux commentaires sur les bogues 91861 et 118541 de Bugzilla,
      un troisième, facultatif, sur le 52258 ; le texte du rapport pour GCC 12.2
      sur aarch64 est dans #374.
@@ -673,6 +677,14 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
    `<cfenv>`, les bits de vidage, MXCSR, et deux sondes : 1 + 2^-60 arrondi
    vers le haut, 2^-1060 + 0 gardé) et l'atan2 recalculé. *À reprendre si
    cela revient* : lire ce message dans le journal du job.
+   Revenu le 4 décembre à 00 h 21 UTC, une cinquième fois, la première sous
+   macOS 26 : CI de #470 (tête `eda5731e`, qui ne touche ni la bibliothèque ni
+   ce test), run 47190107637, job 144552938989, « macOS 26 universal, CMake
+   and meson, and Rosetta », tranche x86_64 de la configuration universelle,
+   image macos-26-arm64 20261130.0538.1, « 1 points undecided » ; sans le
+   diagnostic, #465 n'étant pas fusionnée. La relance a passé (job
+   144875680446). Le mainteneur garde la relance seule en attendant le
+   diagnostic (*décidé le 4 décembre*, `TODO_DONE.md` 3.88).
 9. **Un délai de test juste pour un exécuteur lent** (#215) :
    `automatic_configuration` (600 s) a dépassé son délai le 28 octobre dans le
    job « macOS 26 Xcode generator, universal (arm64 and x86_64) » de #215, sur

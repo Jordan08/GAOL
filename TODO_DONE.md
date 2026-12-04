@@ -1,7 +1,8 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 3 décembre 2026
-(le commit `ae87a599` de `dev`, la fusion de #468 : VF.21 ; avant,
+(le commit `72ffa75e` de `dev`, la fusion de #470 : la synthèse de VI ;
+avant, `ae87a599`, la fusion de #468 : VF.21 ; avant,
 `f2058399`, la fusion de #457, après celles de #456 et de #455 : la tâche VI
 est faite ; avant, `e25e55b0`, la fusion de #454, après
 celle de #453, hors
@@ -117,7 +118,12 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   18 h 07 UTC. Sur ses réponses, deux pull requests de plus sont ouvertes :
   #465 (le contrôle d'`atan2_rel` de `tests/reverse.cpp` écrit ses points non
   décidés, l'échec sous Rosetta revenu une quatrième fois) et #466 (la borne
-  du multiple de log(2) des boules de `compoundm1`, mesurée).
+  du multiple de log(2) des boules de `compoundm1`, mesurée). Sa synthèse,
+  #470, seule sur sa réponse, est fusionnée à 19 h 55 UTC (`72ffa75e`). Le 4
+  décembre, sur sa demande après un échec sur #466, #473 est ouverte (le job
+  llvm-mingw arm64 écrit la sortie du test `core_math` quand il échoue) ; ses
+  réponses du jour (3.88) : `setvbuf` dans #473, une pull request de plus pour
+  quatre autres sorties cachées de la CI, la relance seule sous Rosetta.
 - **Décidé le 3 décembre** (3.75), sur deux questions de la session : la
   synthèse de VK et de VF portera la version 5.1.0, le soname `libgaol.so.5`
   gardé malgré la rupture d'ABI (un programme de 5.0.x qui calcule une
@@ -6375,6 +6381,28 @@ tournait au moment des registres.
   ensuite sur sa branche (les chiffres des relations périodiques au chapitre 11
   et dans `doc/differences.md`), que #471 reprend.
 
+- #470 (la synthèse de VI ; `todo-vi-synthesis`, vers `dev`, 3.80) : le
+  `ChangeLog` (l'en-tête de l'entrée « After GAOL 5.0.2 », daté du 3
+  décembre, et quatre puces : #455, #457, #456 et le PDF) et
+  `doc/differences.md` (deux phrases sur le banc de `make perf`, qui reçoit de
+  nouveau les options de l'arithmétique d'intervalles et de FMA du build) ; le
+  PDF du manuel refait (401 pages, les 7 « Overfull » d'avant), avec les
+  textes de #440, #441, #443, #448, #449, #451, #452, #454 à #456, #458, #462
+  et #468 ; et, sur la réponse du mainteneur, le commentaire « GAOL: » de
+  `i64_to_double()` (`3rd/math-core/src/binary64/pow/pow.c`), repris du
+  correctif 7 de `3rd/README.md`. Relue par un relecteur indépendant : rien de
+  bloquant, quatre faits du `ChangeLog` corrigés. Fusionnée par le mainteneur
+  le 3 décembre à 19 h 55 UTC (`72ffa75e`, tête `eda5731e`) ; la CI de sa tête
+  est verte après une relance, le job « macOS 26 universal, CMake and meson,
+  and Rosetta » ayant échoué une fois sur le contrôle d'`atan2_rel` de
+  `reverse` (`TODO_AFTER.md` 4.8). Celle de `dev` à `72ffa75e` est verte,
+  sauf le job « Debian 13 armhf and arm64 rounding direction » d'Autotools and
+  meson, relancé par une autre session (`exec format error`, VF.23 clos :
+  3.87) et encore
+  en cours au moment des registres. Sa question ouverte, les lignes de
+  `doc/differences.md` vers 2474 et 2784 qui disent encore ce que `gaol.pc`
+  donnait avant #449, va à la synthèse de VK (`TODO.md`).
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -11130,6 +11158,10 @@ en avait vu deux de plus en passant.
   - le corps de #125, qui disait que les correctifs 7 et 8 de la série ne sont
     pas dans `3rd/README.md` : « Corriger le corps » (ce sont le 9 et le 10 ;
     la copie de GAOL vient aussi de l'import de `4531625f`).
+- **Décidé** (ses réponses plus tard le soir du 3 décembre) :
+  - la synthèse de VI : « Seule, maintenant » (#470) ;
+  - le commentaire de `pow.c` qui ne nommait que GCC (une remarque de #457) :
+    « Dans la synthèse de VI » (#470).
 
 ### 3.81 Le 3 décembre : VF.21 (#468) et ses suites
 
@@ -11304,6 +11336,27 @@ Le mainteneur répond aux questions ouvertes des pull requests de VH
     commencé ; après les fusions de #464 et de #472, les registres. Les
     autres choix étaient VF.1 à VF.5 et VF.17, trancher d'abord les points à
     décider de VF, ou une issue.
+
+### 3.88 Le 4 décembre : les questions après #466 et #473
+
+- **Décidé** (ses réponses à la session VI, le 4 décembre) :
+  - l'échec du job « llvm-mingw 20230320 arm64, mingw-w64 11 » sur #466 (run
+    47175121157, tentative 1 : `gaol_test_core_math.exe` a rendu un statut non
+    nul, ou sa ligne du `fma()` manquait, sa sortie restant dans
+    `build/core_math.log` ; la relance a passé) : « fais la PR pour afficher
+    core_math.log » (#473) ;
+  - les registres de #470 : « Tout de suite, seuls » (7.105) ; les autres
+    choix étaient après la CI de `dev`, avec ceux de #465, #466 et #473,
+    attendre son signal, ou une issue ;
+  - la fin de la sortie du test, perdue dans le tampon de `stdout` après un
+    plantage : « Oui, dans #473 » (`setvbuf` dans `tests/core_math.cpp`) ;
+  - quatre autres sorties cachées de la CI, trouvées par le relecteur de #473
+    (`gaol_performance` dans `containers-container` et
+    `buildsystems-container`, `configure` dans `manual.yml`, le plan de `ninja
+    -n` dans `linux-build-types`) : « Une PR pour les quatre » ;
+  - le contrôle de `reverse` sous Rosetta, revenu une cinquième fois, la
+    première sous macOS 26 : « Relancer seulement », la décision du 2 décembre
+    gardée en attendant le diagnostic de #465 (`TODO_AFTER.md` 4.8).
 
 ## 4. Les points faits, par lettre
 
@@ -14593,6 +14646,17 @@ leurs registres n'étaient pas faits :
 
 - Directement sur `dev` : `TODO.md` (VF.23 retiré, clos), ce fichier (3.87 et
   7.104) et l'issue #179 ; `TODO_AFTER.md` et `process.md` ne changent pas.
+
+### 7.105 Le 4 décembre (#470, la synthèse de VI : les registres)
+
+- Directement sur `dev`, depuis un clone du scratchpad, sur la réponse du
+  mainteneur (« Tout de suite, seuls », 3.88) : `TODO.md` (l'en-tête, la
+  synthèse de VI faite, la question de #470 pour celle de VK, #473 ouverte),
+  ce fichier (l'en-tête, 1, 2.3, 3.80, 3.88 et 7.105), `TODO_AFTER.md` (2.6 :
+  le commentaire de `pow.c` et l'item 7 de `3rd/README.md` ; 4.8 : l'échec
+  sous Rosetta revenu une cinquième fois), `process.md` (l'en-tête et §12) et
+  les issues #179 et #178. La branche `todo-vi-synthesis` était déjà
+  supprimée.
 
 ## 8. Le ménage fait
 

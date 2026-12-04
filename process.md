@@ -14,8 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 3 décembre 2026, au commit `ae87a599` de `dev` (la
-fusion de #468 : VF.21), après `f2058399` (la fusion de #457, après celles
+Dernière mise à jour : 4 décembre 2026, au commit `72ffa75e` de `dev` (la
+fusion de #470 : la synthèse de VI), après `ae87a599` (la fusion de #468 :
+VF.21), après `f2058399` (la fusion de #457, après celles
 de #456 et de #455 : la tâche VI est faite), après `e25e55b0` (la fusion
 de #454, après celle de #453, hors des points : les deux dernières
 remarques faites pendant VK), après `8f991fb6` (la fusion de #458, hors des
@@ -1261,7 +1262,8 @@ git ls-remote --heads origin
   pendant VK ; 2.3, 3.75 et 7.94) à 16 h 42 et 16 h 43 UTC (`e25e55b0`), et
   #455 à #457 (la tâche VI, avec VF.20 et VJ.3 ; 2.3, 3.80 et 7.97) à 18 h 04,
   18 h 07 et 18 h 08 UTC (`f2058399`), et #468 (VF.21 ; 2.3, 3.81 et 7.98)
-  à 19 h 34 UTC (`ae87a599`) ;
+  à 19 h 34 UTC (`ae87a599`), et #470 (la synthèse de VI ; 2.3, 3.80 et
+  7.105) à 19 h 55 UTC (`72ffa75e`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
 - **En cours** : au 3 décembre, la tâche VH (`TODO_DONE.md` 3.77) : ses 29
@@ -1269,10 +1271,13 @@ git ls-remote --heads origin
   deux vus en passant, sont VH.1 à VH.23, en cinq pull requests par thème, et
   quatre corrections des registres, faites. #455 à #457 (la tâche VI, avec
   VF.20 et VJ.3) sont fusionnées (`19daa45a`, `032fd390` et `f2058399`), les
-  registres faits (`TODO_DONE.md` 2.3 et 3.80), la synthèse de VI à faire ;
-  #465 et #466 (hors des points, sur les réponses du mainteneur : le contrôle
-  d'`atan2_rel` de `reverse` écrit ses points non décidés ; la borne du
-  multiple de log(2) des boules de `compoundm1`) sont ouvertes. #458
+  registres faits (`TODO_DONE.md` 2.3 et 3.80), et leur synthèse par #470
+  (`72ffa75e`) ; #465 et #466 (hors des points, sur les réponses du
+  mainteneur : le contrôle d'`atan2_rel` de `reverse` écrit ses points non
+  décidés ; la borne du multiple de log(2) des boules de `compoundm1`) et
+  #473 (hors des points : le job llvm-mingw arm64 écrit la sortie du test
+  `core_math` quand il échoue) sont ouvertes, et une pull request est à faire
+  pour quatre autres sorties cachées de la CI (`TODO_DONE.md` 3.88). #458
   (`is_entire()` avec tous les compilateurs : la CI de `dev` était rouge avec
   Clang 14 depuis la fusion de #451, par #449 et #451 ensemble), puis #453 et
   #454 (deux remarques faites pendant VK : les avertissements d'automake, les
@@ -1431,7 +1436,7 @@ git ls-remote --heads origin
   : GitHub borne le corps d'une issue à 262 144 octets et le texte joint en fait
   plus de 270 000 (voir `TODO_DONE.md` 7.8).
 - **À faire** : les tâches VF (avec la synthèse de VF.10 à VF.14, de #450 et de
-  VK), VH, VJ et VM de `TODO.md`, la synthèse de VI, que le mainteneur donne
+  VK), VH, VJ et VM de `TODO.md`, que le mainteneur donne
   une à une. VJ et VM
   sont revues le 2 décembre, après VK (`TODO_DONE.md` 7.90) ; le 3, le
   mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement
