@@ -1,7 +1,8 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 4 décembre 2026
-(le commit `0136c01b` de `dev`, la fusion de #472 : VJ.8 et VJ.9 ; avant,
+(le commit `53628688` de `dev`, la fusion de #475, hors des points ; avant,
+`0136c01b`, la fusion de #472 : VJ.8 et VJ.9 ; avant,
 `56343246`, la fusion de #473, après celles de #466 et de
 #465, hors des points ; avant, `9e9bde4f`, la fusion de #474 : VF.22 ; avant,
 `7f83f6b1`, la fusion de #471, après celles de #467, #463, #461, #460 et
@@ -154,7 +155,10 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   (`56343246`), #473 sans `setvbuf`, que #475 reprend avec les quatre sorties
   cachées. La sortie que #473 fait écrire a aussitôt montré la cause des échecs
   du job llvm-mingw arm64 : la référence de `asinpi` faite sous un processeur
-  qui vide les sous-normaux (`TODO_AFTER.md` 4.16).
+  qui vide les sous-normaux (`TODO_AFTER.md` 4.16). #475 est fusionnée à 18 h
+  18 UTC (`53628688`). Le soir, la cause de ces échecs est trouvée : les
+  fonctions de `<fenv.h>` de mingw-w64 d'avant mars 2025 prennent FPCR pour
+  les drapeaux ; sur sa réponse (3.91), #476 (ouverte) le corrige dans GAOL.
 - **Décidé le 3 décembre** (3.75), sur deux questions de la session : la
   synthèse de VK et de VF portera la version 5.1.0, le soname `libgaol.so.5`
   gardé malgré la rupture d'ABI (un programme de 5.0.x qui calcule une
@@ -6599,6 +6603,21 @@ tournait au moment des registres.
   décembre à 14 h 45 UTC (`7f83f6b1`, tête `9b97dfba`) ; la CI de sa tête est
   verte.
 
+- #475 (hors des points ; `ci-show-hidden-output`, vers `dev`, 3.88) : quatre
+  sorties cachées de la CI écrites quand leur étape échoue
+  (`gaol_performance` dans `containers-container` et `buildsystems-container`,
+  `configure` et `config.log`, groupé, dans `manual.yml`, le plan de `ninja
+  -n` dans `linux-build-types`), le message d'erreur avant la sortie et le
+  statut du programme gardé ; et `setvbuf(stdout, nullptr, _IONBF, 0)` en tête
+  de `tests/core_math.cpp`, que #473 n'avait pas pris (un plantage perdait les
+  lignes FAILED du dernier bloc de 4 Kio ; sous Windows, environ 30 ms de
+  plus). Relue par deux relecteurs indépendants, un par commit : rien de
+  bloquant, l'ordre du message et de la sortie, le statut et `cat config.log
+  || true` corrigés. Fusionnée par le mainteneur le 4 décembre à 18 h 18 UTC
+  (`53628688`, tête `0c1766e9`) ; la CI de sa tête est verte, le job armhf à
+  la deuxième tentative (`exec format error`) et trois jobs macOS 26 annulés
+  faute de runner, relancés.
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -11641,6 +11660,27 @@ sur les points de VF qui restent. Ses réponses :
   « Compter, dans la PR de VF.17 », comme VF.13 pour deux autres étapes. Les
   autres choix étaient une pull request à part, laisser, ou une issue.
 
+### 3.91 Le 4 décembre au soir : la cause des échecs du job llvm-mingw arm64
+
+- **Décidé** (ses réponses à la session VI) :
+  - « fais la PR de diagnostic » (`TODO_AFTER.md` 4.16) : la branche écrivait
+    le registre de contrôle et trois sondes des sous-normaux sur un échec de
+    référence. Son relecteur a trouvé la cause : les fonctions de `<fenv.h>`
+    de mingw-w64 pour arm64 d'avant son commit `5c5973cf5f` (11 mars 2025)
+    prennent FPCR pour les drapeaux, et `FE_INVALID` y est FIZ sur un
+    processeur à FEAT_AFP ; la branche n'a pas été poussée ;
+  - « Corriger GAOL » : #476 écrit ces fonctions sur FPSR dans
+    `gaol/math/gaol_core_math_port.h`, pour CORE-MATH, et le test vérifie que
+    CORE-MATH lève ses drapeaux dans FPSR et laisse FPCR tel quel ; les
+    toolchains en cause sont reconnues à leurs valeurs `FE_*` (`FE_INVALID`
+    0x01), non à leur version, les llvm-mingw de juin 2024 à mars 2025 se
+    disant déjà 13. Les autres choix étaient de corriger le test seul (effacer
+    FZ et FIZ dans `tightest()`), le diagnostic seul, ou une issue ;
+  - le plus grand sous-normal de `tests/core_math.cpp`, écrit
+    `0x1.fffffffffffffp-1023`, qui vaut 2^-1022 : « Dans la même PR » (#476 :
+    `0x0.fffffffffffffp-1022`). Les autres choix étaient une pull request à
+    part, laisser, ou une issue.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -15023,6 +15063,14 @@ leurs registres n'étaient pas faits :
   l'issue #179 ; `TODO_AFTER.md` et `process.md` ne changent pas.
 - La CI de `dev` à `53628688` (la fusion de #475) est toute verte, le job
   llvm-mingw arm64 compris, cette fois.
+
+### 7.111 Le 4 décembre au soir (#475, l'échec de llvm-mingw : les registres)
+
+- Directement sur `dev`, depuis un clone du scratchpad : `TODO.md` (l'en-tête,
+  #475 fusionnée, #476 ouverte), ce fichier (l'en-tête, 1, 2.3, 3.91 et
+  7.111), `TODO_AFTER.md` (4.16 : la cause trouvée, #476), `process.md`
+  (l'en-tête et §12) et les issues #179 et #178. La branche de #475 était
+  déjà supprimée.
 
 ## 8. Le ménage fait
 

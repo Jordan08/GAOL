@@ -1,7 +1,9 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `0136c01b` de `dev` (la fusion
-de #472 le 4 décembre à 14 h 49 UTC, VJ.8 et VJ.9), et avant au commit
+Ce qui reste à faire sur GAOL v5 au commit `53628688` de `dev` (la fusion
+de #475 le 4 décembre à 18 h 18 UTC, hors des points), et avant au commit
+`0136c01b` (la fusion de #472 le 4 décembre à 14 h 49 UTC, VJ.8 et VJ.9), et
+avant au commit
 `56343246` (la fusion de #473 le 4 décembre à 14 h 48 UTC, après celles de
 #466 et de #465 à 14 h 47, hors des points), et avant au commit `9e9bde4f`
 (la fusion de #474 le 4 décembre à 14 h 46 UTC, VF.22 : une sixième famille
@@ -202,7 +204,12 @@ avant, est fermée sans fusion le soir. Le 4 décembre, #459 à #461, #463,
 la demande du mainteneur : le job llvm-mingw arm64 écrit la sortie du test
 `core_math` quand il échoue) est ouverte, puis fusionnée à 14 h 48 UTC, après
 #465 et #466 à 14 h 47 ; #475 (quatre autres sorties cachées de la CI, et
-`setvbuf` dans le test `core_math` : `TODO_DONE.md` 3.88) est ouverte. VJ et VM
+`setvbuf` dans le test `core_math` : `TODO_DONE.md` 3.88) est ouverte, puis
+fusionnée à 18 h 18 UTC ; #476 (hors des points, sur la réponse du
+mainteneur : avec un mingw-w64 d'avant mars 2025 sur arm64, les drapeaux de
+CORE-MATH dans FPSR et non dans FPCR, la cause des échecs du job llvm-mingw
+arm64, `TODO_AFTER.md` 4.16 ; et le plus grand sous-normal du test
+`core_math` : `TODO_DONE.md` 3.91) est ouverte le soir. VJ et VM
 sont revues le 2 décembre, au code de `c329cf86`, après la tâche VK ; le 3, le
 mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement documenter
 VM (`TODO_DONE.md` 3.78), puis, après la relecture de #464, de refuser aussi les

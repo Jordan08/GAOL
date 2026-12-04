@@ -754,6 +754,23 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
     et pourquoi seul `asinpi` le montre. *À décider* : faire écrire au test
     l'état du processeur (FPCR et le processeur) sur un échec de référence,
     comme #465 ; la relance suffit en attendant.
+    Expliqué le 4 décembre (le relecteur de la pull request de diagnostic
+    demandée ce jour-là ; vérifié dans les sources) : les fonctions de
+    `<fenv.h>` de mingw-w64 pour arm64 prennent FPCR pour les drapeaux
+    d'exception jusqu'à son commit `5c5973cf5f` du 11 mars 2025 (la version
+    12 et avant, et llvm-mingw 20240606 à 20250305, qui se disent 13).
+    `feraiseexcept(FE_INVALID)`, que CORE-MATH appelle pour asinpi de |x| > 1,
+    y met FIZ (bit 0) sur un processeur à FEAT_AFP ; la référence de `asinpi`
+    au sous-normal qui suit dans la liste est alors x. Les quatre x en échec
+    sont exactement ces sous-normaux ; rsqrt y perdait 19 contrôles (4 866 au
+    lieu de 4 885). GAOL efface FZ et FIZ lui-même (`gaol/gaol_fpu.h`), d'où
+    ses bornes justes. Sur la réponse du mainteneur (« Corriger GAOL »,
+    `TODO_DONE.md` 3.91), #476 (ouverte) écrit ces fonctions sur FPSR dans
+    `gaol/math/gaol_core_math_port.h`, pour CORE-MATH ; son test, poussé seul,
+    a échoué sur le vrai job (FPCR 0x400000 puis 0x400001 après `asinpi(2)`).
+    *Après sa fusion* : le code propre de GAOL appelle aussi ces fonctions
+    (`check_upward_rounding()`, la section masquée de `pow`), et y laisse
+    des drapeaux levés dans FPSR (une question ouverte de #476).
 
 ## 5. Une limite connue, documentée, sans décision de la lever
 
