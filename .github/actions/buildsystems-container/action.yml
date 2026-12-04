@@ -60,6 +60,8 @@ runs:
             sh .github/scripts/comma-locale.sh check build-meson/meson-logs/testlog.txt
             sh .github/scripts/tests.sh /tmp/gaol static
           fi
-          ./performance > /gaol/performance.md
+          # Its exit status and what it wrote to performance.md, the table of
+          # the summary of the job, are shown when it fails (GAOL v5)
+          ./performance > /gaol/performance.md || { status=\$?; echo \"::error::performance exited with status \$status; its output:\"; cat /gaol/performance.md; exit \$status; }
           cat /gaol/performance.md"
         cat performance.md >> "$GITHUB_STEP_SUMMARY"

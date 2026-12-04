@@ -82,7 +82,9 @@ jobs:
           # writes nothing fails at the mv below instead of moving the old one
           rm -f manual/Manual_GAOLv5.pdf
           mkdir build-autotools && cd build-autotools
-          ../configure > configure.log
+          # Its output stays out of the log when it succeeds; when it fails, the
+          # log shows it, and config.log in a group (GAOL v5)
+          ../configure > configure.log || { status=$?; echo "::error::configure exited with status $status; its output:"; cat configure.log; echo; echo "::group::config.log"; cat config.log || true; echo; echo "::endgroup::"; exit $status; }
           make -C manual pdf
           cd ..
           mv manual/Manual_GAOLv5.pdf Manual_GAOLv5-autotools.pdf
