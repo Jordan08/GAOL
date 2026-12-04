@@ -1287,11 +1287,19 @@ which `numbers` checks there too.
   and at 20 000 random pairs, three in four of them giving subnormals
   (GAOL v5). Seven exact results of `hypot` and `pow` (`hypot(3, 4)`,
   `pow(9, 0.5)`, `pow(1.125, 5)`...) have to raise no exception flag in the
-  four directions, read in MXCSR on x86: on a 32-bit x86 Windows the
-  `fesetexceptflag()` of `gaol/math/gaol_core_math_port.h` took the `FE_*`
-  values of the UCRT for bits of MXCSR, and left inexact raised (GAOL v5);
+  four directions, read in MXCSR on x86 and in FPSR on 64-bit ARM: on a
+  32-bit x86 Windows the `fesetexceptflag()` of
+  `gaol/math/gaol_core_math_port.h` took the `FE_*` values of the UCRT for
+  bits of MXCSR, and left inexact raised (GAOL v5);
   `cbrt(27)` with MinGW-w64 for 32-bit x86, and `pow(2, -1074)` on 32-bit ARM,
   leave it raised whatever the port, CORE-MATH not finding them exact there.
+  On 64-bit ARM, `asinpi(2)`, `rsqrt(-1)`, `pow(-2, 0.5)` and `pow(0, -1)`
+  have to raise their flag (invalid, or divide-by-zero for the last) in FPSR
+  and leave FPCR as it was: the functions of `<fenv.h>` of mingw-w64 from
+  before March 2025 take FPCR for the flags, where the invalid one is FIZ on a
+  processor with FEAT_AFP, and the reference of `asinpi` at a subnormal
+  computed next was the subnormal itself, on some runners of the llvm-mingw
+  job; the port header writes those functions on FPSR (GAOL v5).
   `cbrt` is checked in the four rounding directions, and
   `nth_root(x, 3)` and `rootn` have to be the tightest enclosures, at the
   seven arguments `cbrt.c` rounds apart (its `wlist`), scaled by powers of 8
