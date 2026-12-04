@@ -737,6 +737,24 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
     ces deux versions et les textes de `doc/using.md`, de `doc/three-builds.md`
     et du manuel.
 
+16. **Le test `core_math` du job llvm-mingw arm64 sur certains runners**
+    (#473). La sortie que #473 fait écrire a montré trois échecs les 3 et 4
+    décembre (#473 à sa première tentative, `dev` à `0136c01b` deux fois, dans
+    les régions westus2 et southcentralus ; d'autres jobs passent à westus2),
+    et sans doute celui de #466 le 3 décembre (la même étape, la même durée).
+    Ce sont toujours les quatre mêmes contrôles : la référence de `asinpi`,
+    `tightest(gaol_cr_asinpi, x)`, vaut [x, x] pour quatre x sous-normaux,
+    alors que GAOL rend bien x/π. Le `if (x == 0) return x;` de
+    `asinpi_tiny()` (CORE-MATH) est vrai pour un x sous-normal quand le
+    processeur vide les entrées sous-normales : reproduit sur x86 avec FTZ et
+    DAZ dans MXCSR. FPCR.FZ, ou FPCR.FIZ des processeurs à FEAT_AFP, était donc
+    à 1 pendant ces appels ; le test ne le met jamais sur ARM, et les jobs de
+    MSVC, de clang-cl et de MSYS2 passent sur les mêmes runners. Non expliqué :
+    qui le met (le `fesetround()` de mingw-w64 11 sur certains processeurs ?)
+    et pourquoi seul `asinpi` le montre. *À décider* : faire écrire au test
+    l'état du processeur (FPCR et le processeur) sur un échec de référence,
+    comme #465 ; la relance suffit en attendant.
+
 ## 5. Une limite connue, documentée, sans décision de la lever
 
 1. **`[l, u]` ne départage pas** pi et un autre nombre de même encadrement

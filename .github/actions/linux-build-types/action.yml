@@ -84,6 +84,8 @@ runs:
       run: |
         cmake -G "Ninja Multi-Config" -S . -B build-multi
         grep '^CMAKE_CONFIGURATION_TYPES:' build-multi/CMakeCache.txt
-        ninja -C build-multi -n > plan.txt
-        grep -q 'CMakeFiles/gaol.dir/Release/' plan.txt
-        if grep -q 'CMakeFiles/gaol.dir/Debug/' plan.txt; then echo "Debug built by default"; exit 1; fi
+        # The plan of ninja, or its lines of Debug, are shown when the check
+        # fails (GAOL v5)
+        ninja -C build-multi -n > plan.txt || { status=$?; echo "::error::ninja -n exited with status $status; what it wrote of the plan:"; cat plan.txt; exit $status; }
+        if ! grep -q 'CMakeFiles/gaol.dir/Release/' plan.txt; then echo "::error::Release not built by default; the plan of ninja:"; cat plan.txt; exit 1; fi
+        if grep -q 'CMakeFiles/gaol.dir/Debug/' plan.txt; then echo "::error::Debug built by default; its lines of the plan of ninja:"; grep 'CMakeFiles/gaol.dir/Debug/' plan.txt; exit 1; fi
