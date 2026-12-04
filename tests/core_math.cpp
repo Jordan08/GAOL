@@ -68,7 +68,7 @@
 
 // FPSR and FPCR of 64-bit ARM processors, read and written directly: the
 // exception flags are in the first, the controls in the second. The functions
-// of <fenv.h> of mingw-w64 up to 12 take FPCR for both
+// of <fenv.h> of mingw-w64 from before March 2025 take FPCR for both
 // (gaol/math/gaol_core_math_port.h), which is why the flags of CORE-MATH are
 // read here in FPSR (GAOL v5)
 #if (defined(__aarch64__) && (defined(__GNUC__) || defined(__clang__))) || GAOL_TESTS_FPCR_MSVC
@@ -1378,7 +1378,9 @@ namespace
   void fpsr_write(unsigned long long fpsr)
   {
 #  if GAOL_TESTS_FPCR_MSVC
+    _ReadWriteBarrier();
     _WriteStatusReg(ARM64_FPSR, static_cast<__int64>(fpsr));
+    _ReadWriteBarrier();
 #  else
     __asm__ __volatile__ ("msr fpsr, %0" : : "r" (fpsr) : "memory");
 #  endif
@@ -1398,7 +1400,9 @@ namespace
   void fpcr_write(unsigned long long fpcr)
   {
 #  if GAOL_TESTS_FPCR_MSVC
+    _ReadWriteBarrier();
     _WriteStatusReg(ARM64_FPCR, static_cast<__int64>(fpcr));
+    _ReadWriteBarrier();
 #  else
     __asm__ __volatile__ ("msr fpcr, %0" : : "r" (fpcr) : "memory");
 #  endif
@@ -1431,16 +1435,17 @@ namespace
     return b;
   }
 
-  /* CORE-MATH raises the invalid and the divide-by-zero exceptions of a few
-     arguments with feraiseexcept(): asinpi of |x| > 1, rsqrt of x < 0, pow
-     of a negative number to a non-integer power and of a zero to a negative
-     one. On 64-bit ARM the flag goes to FPSR, and FPCR, which holds the
-     controls, is left as it is. With mingw-w64 up to 12, feraiseexcept()
-     wrote the flag into FPCR, where the invalid one is FIZ (bit 0, from
-     Armv8.7 on), which reads the subnormal operands as zeros, and the
-     divide-by-zero one AH (bit 1), and FPSR stayed clear: the reference of
-     asinpi at a subnormal computed after asinpi(100) was the subnormal itself
-     on some runners (GAOL v5) */
+  /* CORE-MATH raises some exceptions with feraiseexcept(), among them the
+     invalid one for asinpi of |x| > 1, rsqrt of x < 0 and pow of a negative
+     number to a non-integer power, and the divide-by-zero one for pow of a
+     zero to a negative power: the four cases here. On 64-bit ARM the flag
+     goes to FPSR, and FPCR, which holds the controls, is left as it is. With
+     mingw-w64 from before March 2025, feraiseexcept() wrote the flag into
+     FPCR, where the invalid one is FIZ (bit 0, from Armv8.7 on), which reads
+     the subnormal operands as zeros, and the divide-by-zero one AH (bit 1),
+     and FPSR stayed clear: the reference of asinpi at a subnormal computed
+     after asinpi of a value above 1 was the subnormal itself, on some runners
+     (GAOL v5) */
   void exceptions_of_core_math_in_fpsr()
   {
     struct Raising { const char* name; int f; double x, y; unsigned int flag; };
@@ -1480,8 +1485,11 @@ namespace
     of MXCSR, it restored other flags than these, and left inexact raised after
     hypot(3, 4) (simulated on Linux with the values of the UCRT). On x86 the
     flags read are those of MXCSR, where the doubles are computed, not those of
-    the x87 unit, which a C library may use. CORE-MATH restores the flags only
-    where its own test finds the result exact, which it does not everywhere:
+    the x87 unit, which a C library may use; on 64-bit ARM, those of FPSR,
+    which the functions of <fenv.h> of mingw-w64 from before March 2025 do not
+    read, and which the port header writes there: with them, hypot and pow left
+    inexact raised in FPSR, restoring it in FPCR. CORE-MATH restores the flags
+    only where its own test finds the result exact, which it does not everywhere:
     cbrt(27) left inexact raised with MinGW-w64 for 32-bit x86, and pow(2,
     -1074) on 32-bit ARM: CORE-MATH rounds them right, but does not promise to
     raise no flag for them, and they are not among the cases.
@@ -1530,7 +1538,8 @@ namespace
     the four rounding directions (GAOL v5): its bounds there are the limits of
     x^y, which no call of CORE-MATH computes, where exp(y*log(x)) took log(0),
     and CORE-MATH's pow(+0, n) for n < 0, with the divide-by-zero exception.
-    The flags read are those of MXCSR on x86, as above.
+    The flags read are those of MXCSR on x86 and of FPSR on 64-bit ARM, as
+    above.
   */
   void pow_limits_raise_no_flag()
   {
@@ -1548,10 +1557,12 @@ namespace
     for (const Box& b : boxes) {
       for (int d = 0; d < 4; ++d) {
         std::fesetround(directions[d]);
-        std::feclearexcept(FE_ALL_EXCEPT);
+        clear_exception_flags();
         const interval r = gaol_core::rnd_keep(gaol_ieee1788::pow(b.x, b.y));
 #if defined(GAOL_TESTS_HAVE_MXCSR)
         const unsigned int raised = _mm_getcsr() & 0x5u; // IE and ZE
+#elif defined(GAOL_TESTS_HAVE_FPSR)
+        const unsigned int raised = static_cast<unsigned int>(fpsr_read()) & fpsr_flags(FE_DIVBYZERO | FE_INVALID);
 #else
         const unsigned int raised = static_cast<unsigned int>(std::fetestexcept(FE_DIVBYZERO | FE_INVALID));
 #endif
@@ -1580,17 +1591,19 @@ namespace
     first exponents to raise it were 0x1.fffffc00002c9p+9 to 0x1.fffffc00002ccp+9,
     according to the rounding direction, and a RHO2 one double too high
     leaves the exception raised for them, which 128 consecutive exponents from
-    0x1.fffffc00002a0p+9 tell. The flags read are those of MXCSR on x86, as
-    above. The bounds of the powers below are the two doubles around the
-    power, computed with mpmath at 6000 bits apart from CORE-MATH and from
-    GAOL, and so is the nearer of the two: CORE-MATH's values in each
-    direction have to be them, for a negative base with an odd exponent too.
+    0x1.fffffc00002a0p+9 tell. The flags read are those of MXCSR on x86 and of
+    FPSR on 64-bit ARM, as above. The bounds of the powers below are the two
+    doubles around the power, computed with mpmath at 6000 bits apart from
+    CORE-MATH and from GAOL, and so is the nearer of the two: CORE-MATH's
+    values in each direction have to be them, for a negative base with an odd
+    exponent too.
   */
   void pow_near_overflow_raises_no_flag()
   {
     const int directions[] = {FE_TONEAREST, FE_UPWARD, FE_DOWNWARD, FE_TOWARDZERO};
     const char* const names[] = {"to nearest", "upward", "downward", "toward zero"};
-    // The invalid-operation flag raised by the call, read in MXCSR on x86
+    // The invalid-operation flag raised by the call, read in MXCSR on x86 and
+    // in FPSR on 64-bit ARM
     const auto power_raising_invalid = [&](int d, double x0, double y0, double& r) {
       volatile double x = x0, y = y0;
       std::fesetround(directions[d]);
