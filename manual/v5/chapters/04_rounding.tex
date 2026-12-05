@@ -1243,12 +1243,14 @@ What the operations raise:
   and \code{x + y} no inexact one. Their check of the flush modes,
   $2^{-1060}+0$, is exact, but where flush-to-zero alone is set: the sum,
   flushed to zero, then raises the underflow and the inexact exceptions, as the
-  check of the other operations does. An empty operand takes \code{sqrt()},
-  \code{pow(x, 3)} and \code{pow(x, -3)} off the path, and they then raise
+  check of the other operations does. An empty operand takes \code{sqrt()}
+  and the integer powers but the square off the path, and they then raise
   the inexact exception as the other operations do: without
   \option{GAOL\_PRESERVE\_ROUNDING}, where the rounding direction is checked
   with an addition, and with it when the fused multiply-add instructions are
-  left out (measured with GCC~15.2 on an Intel i7-1185G7; with
+  left out, where it is checked so too and these powers are never on the
+  path (measured with GCC~15.2 on an Intel i7-1185G7 for \code{sqrt()},
+  \code{pow(x, 3)} and \code{pow(x, -3)} of the empty set; with
   \option{GAOL\_PRESERVE\_ROUNDING} and these instructions, they raise
   none).\newinvfive
 \item Reading a number above the largest double (\code{1e400}, \code{1.8e308},

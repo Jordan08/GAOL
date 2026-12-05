@@ -1459,7 +1459,8 @@ the AVX-512 instructions (`GAOL_AVX512_ARITHMETIC` in
 `gaol_configuration.h`), GAOL has `x + y`, `x - y`, `x * y`, `x / y`,
 `sqrt(x)` and `sqr(x)`, and the operations of `+`, `-`, `*` and `/` with a
 double, computed by the rounding
-direction the instructions carry in themselves, and so are `pown(x, n)` and
+direction the instructions carry in themselves, and so are, with the fused
+multiply-add instructions, `pown(x, n)` and
 `pow(x, n)` for an integer n of 2 or more (n = 2 is `sqr(x)`), or of -2 or
 less where x has no zero, whose two corners are within the range of the exact products of their
 kernel (the exponents 0, 1 and -1, and the powers beyond the range, which a
@@ -2045,13 +2046,15 @@ bounds.
   `x + y` no inexact one (GAOL v5). Their check of the flush modes,
   2^-1060 + 0, is exact, but where flush-to-zero alone is set: the sum,
   flushed to zero, then raises the underflow and the inexact exceptions, as
-  the check of the other operations does. An empty operand takes `sqrt()`,
-  `pow(x, 3)` and `pow(x, -3)` off the path, and they then raise the inexact
-  exception as the other operations do: without `GAOL_PRESERVE_ROUNDING`,
-  where the rounding direction is checked with an addition, and with it when
-  the fused multiply-add instructions are left out (measured with GCC 15.2 on
-  an Intel i7-1185G7; with `GAOL_PRESERVE_ROUNDING` and these instructions,
-  they raise none).
+  the check of the other operations does. An empty operand takes `sqrt()`
+  and the integer powers but the square off the path, and they then raise
+  the inexact exception as the other operations do: without
+  `GAOL_PRESERVE_ROUNDING`, where the rounding direction is checked with an
+  addition, and with it when the fused multiply-add instructions are left
+  out, where it is checked so too and these powers are never on the path
+  (measured with GCC 15.2 on an Intel i7-1185G7 for `sqrt()`,
+  `pow(x, 3)` and `pow(x, -3)` of the empty set; with
+  `GAOL_PRESERVE_ROUNDING` and these instructions, they raise none).
 - Reading a number above the largest double (`1e400`, `1.8e308`, `0x1p1024`)
   raises no overflow exception (GAOL v5): the reader gave it to `strtod()`,
   which computes +oo and raises it, so that `1e400*0`, which is `[0]`, raised
@@ -2070,8 +2073,8 @@ bounds.
   exception: most bounds are rounded results, and where GAOL checks the
   rounding direction with an addition, 1 + 2^-60 or 1 + (2^-1060 + 0), whose
   result is inexact (see [The rounding direction](#the-rounding-direction)),
-  even an operation whose bounds are exact raises it. On x86-64, the addition of the subnormal 2^-1060
-  also raises the denormal-operand flag of the SSE instructions, which is none
+  even an operation whose bounds are exact raises it. On x86-64, the addition
+  of the subnormal 2^-1060 also raises the denormal-operand flag of the SSE instructions, which is none
   of the five flags of IEEE 754 (not in `FE_ALL_EXCEPT`), and its exception
   stops the program where the program enabled it; and with flush-to-zero set,
   the sum 2^-1060 + 0, flushed to zero, raises the underflow exception

@@ -710,7 +710,8 @@ no division-by-zero exception for a divisor with a zero bound
 of $2^{1023}$ or more in magnitude telling the case of the sum of the halves
 before the bounds are added. What stays: the inexact exception is raised by
 almost every operation, and \code{log([0, 1])} and \code{[1e308] * 10}, whose
-bounds are infinite, still raise the division-by-zero and the overflow ones.
+bounds are infinite, still raise the division-by-zero and the overflow ones,
+but for \code{[1e308] * 10} on the AVX-512 path, which raises no flag.
 A program that enables an exception has to disable it while GAOL computes
 (\pxref{sec:fp-exceptions}).
 

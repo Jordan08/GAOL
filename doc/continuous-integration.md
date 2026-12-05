@@ -246,7 +246,9 @@ Windows (`.github/scripts/version-file.sh`), and that meson reads it with
 no Python on `PATH` (Linux); check that `make distclean` gives the source tree
 back as git has it, after the autotools have built, installed and tested GAOL
 in it (Ubuntu, macOS); check that the builds
-refuse Clang on 32-bit ARM and Clang 14 on 64-bit ARM, that
+refuse Clang on 32-bit ARM and Clang 14 on 64-bit ARM, even with
+`-frounding-math` in the flags of the user, and accept GCC with a warning in
+them (`-fprofile-use`: GAOL v5, meson refused it), that
 `gaol/gaol_config.h` refuses `-ffinite-math-only` and `-ffast-math` with GCC and Clang (the tests
 `refused_*` of the three builds, see [Tests](tests.md)), and the sources of GAOL
 Visual C++ and clang-cl without `/fp:strict`. Jobs of each build

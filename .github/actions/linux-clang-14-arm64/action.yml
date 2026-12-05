@@ -54,6 +54,15 @@ runs:
           refused "configure with $1 and $2" sh -c "cd build-ac && CC=$1 CXX=$2 ../configure"
           refused "meson with $1 and $2" env CC="$1" CXX="$2" meson setup build-meson
         done
+        # With -frounding-math in the flags of the user too, which every check
+        # of meson compiles with (GAOL v5: the check of the warning group,
+        # asked for as an error, failed on the warning, and meson let Clang 14
+        # pass)
+        rm -rf build build-ac build-meson && mkdir build-ac
+        export CC=clang-14 CXX=clang++-14 CFLAGS=-frounding-math CXXFLAGS=-frounding-math
+        refused "CMake with -frounding-math" cmake -S . -B build
+        refused "configure with -frounding-math" sh -c "cd build-ac && ../configure"
+        refused "meson with -frounding-math" meson setup build-meson
     # A warning that the flags of the user give does not refuse a compiler
     # that honours the rounding direction: GCC with -fprofile-use and no
     # profile ("profile count data file not found"), in the three builds

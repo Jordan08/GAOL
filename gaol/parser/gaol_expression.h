@@ -870,7 +870,7 @@ namespace gaol_core {
     GAOL_NODISCARD extern GAOL_PUBLIC const expression log(const expression& e);
     /* The functions GAOL v5 adds. The reader of intervals written as text
     (gaol/parser/gaol_interval_parser.ypp) knows them too, and computes them
-    on intervals: it builds no node. There is no cbrt(e): cbrt(x) is
+    on intervals: it builds no node of them. There is no cbrt(e): cbrt(x) is
     nth_root(x, 3), as sqrt(x) is nth_root(x, 2), so it needs no node of its
     own */
     GAOL_NODISCARD extern GAOL_PUBLIC const expression exp2(const expression& e);

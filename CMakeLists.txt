@@ -813,8 +813,9 @@ endif()
 # instruction in an asm statement of the code using GAOL (GAOL v5). Not where
 # the compiler gives them by itself, GAOL_FMA=OFF being asked: gaol_fma() is a
 # call there, which is right too. Checked with the flags of the library, as
-# gaol/core/gaol_interval_core.cpp checks it: clang-cl for 64-bit ARM takes
-# /arch:AVX2 and ignores it
+# gaol/core/gaol_interval_core.cpp checks it: a flag a compiler takes may still
+# give it no instruction, as /arch:AVX2 did not to clang-cl for 64-bit ARM,
+# which no longer gets it (see above)
 set(GAOL_USING_FMA_INSTRUCTIONS OFF)
 if("-mfma" IN_LIST GAOL_FMA_FLAGS OR "/arch:AVX2" IN_LIST GAOL_FMA_FLAGS)
   string(MAKE_C_IDENTIFIER "GAOL_LIBRARY_HAS_X86_FMA ${GAOL_FMA_FLAGS_STRING}" _gaol_x86_fma_variable)

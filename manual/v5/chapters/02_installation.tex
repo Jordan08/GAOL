@@ -668,9 +668,12 @@ earlier versions of GAOL v5, the Debug build of CMake did not define it, and
 meson defined it with its option \code{enable-debug}.\newinvfive{} \option{GAOL\_DEBUG} of CMake and
 \code{enable-debug} of meson build the libraries of GAOL and CORE-MATH so
 whatever the build type or the configuration, a project bringing GAOL in
-included, as \cmd{configure --enable-debug} does for a \cmd{configure} calling
-GAOL's: the code of that project, and the tests and the examples, keep their
-own.
+included: the code of that project, and the tests and the examples of GAOL,
+keep their own build type. \cmd{configure} has no such option:
+\loption{enable-debug} builds the libraries, the tests and the examples of
+GAOL for debugging, and a \cmd{configure} calling GAOL's
+(\code{AC\_CONFIG\_SUBDIRS}) passes it its own options: its
+\loption{enable-debug} is GAOL's too.
 
 \medskip
 The directory \file{.github/audit} configures the three builds and compares
