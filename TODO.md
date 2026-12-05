@@ -2,6 +2,8 @@
 
 Ce qui reste à faire sur GAOL v5 au commit `4ff1478f` de `dev` (la fusion
 de #476 le 4 décembre à 23 h 35 UTC, hors des points), et avant au commit
+`13ee6028` (la fusion de #464 le 4 décembre à 21 h 41 UTC, VM.1 : la tâche VM
+est faite), et avant au commit
 `53628688` (la fusion de #475 le 4 décembre à 18 h 18 UTC, hors des points),
 et avant au commit
 `0136c01b` (la fusion de #472 le 4 décembre à 14 h 49 UTC, VJ.8 et VJ.9), et
@@ -175,10 +177,10 @@ des points, de #307 et de #306, hors des points, de #305, hors des points, de
 #302, la tâche PP, de #304 et de #303, les registres de la tâche PT, de #301, la
 tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #295, de #294, le manuel dans le style de la thèse, et de #292, de #293, #291,
-#290 et #289), il reste les tâches VF, VJ et VM (« Les tâches
+#290 et #289), il reste les tâches VF et VJ (« Les tâches
 restantes », plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX,
-PY, PZ, VA à VE, VH, VI et VK sont faites, PK et PM sont closes sans code, VG
-est close, VL est retirée : voir `TODO_DONE.md`). Au 2 décembre, #448 et #449
+PY, PZ, VA à VE, VH, VI, VK et VM sont faites, PK et PM sont closes sans code,
+VG est close, VL est retirée : voir `TODO_DONE.md`). Au 2 décembre, #448 et #449
 (la tâche VK) et #451 et #452 (deux remarques faites pendant VK, hors des
 points) sont fusionnées ; #450 (hors des points : CORE-MATH importé) est
 fusionnée le 1er. Au 3 décembre, #458 (`is_entire()` avec tous les
@@ -207,7 +209,8 @@ la demande du mainteneur : le job llvm-mingw arm64 écrit la sortie du test
 `core_math` quand il échoue) est ouverte, puis fusionnée à 14 h 48 UTC, après
 #465 et #466 à 14 h 47 ; #475 (quatre autres sorties cachées de la CI, et
 `setvbuf` dans le test `core_math` : `TODO_DONE.md` 3.88) est ouverte, puis
-fusionnée à 18 h 18 UTC ; #476 (hors des points, sur la réponse du
+fusionnée à 18 h 18 UTC ; #464 (VM.1) est fusionnée à 21 h 41 UTC : la tâche VM
+est faite (`TODO_DONE.md` 2.3) ; #476 (hors des points, sur la réponse du
 mainteneur : avec un mingw-w64 d'avant mars 2025 sur arm64, les drapeaux de
 CORE-MATH dans FPSR et non dans FPCR, la cause des échecs du job llvm-mingw
 arm64, `TODO_AFTER.md` 4.16 ; et le plus grand sous-normal du test
@@ -474,11 +477,11 @@ VF de la relecture (VA est faite par #412 et #413 : `TODO_DONE.md`
 #430 : 3.70 ; VE par #431 à #433 : 3.71 ; VF.10 à VF.12 par #440, #443 et #441 :
 3.72 ; VF.13 et VF.14 par #444 et #446 : 3.73 ; VI, avec VF.20 et VJ.3, par
 #455 à #457 : 3.80 ; VH par #459 à #463, #467 et #471 : 3.77 et 3.85 ; VG
-est close : 3.66), la tâche
-VJ et la tâche VM, ajoutée le 1er décembre à la demande du mainteneur (VK,
-ajoutée le 26 novembre, est faite par #448 et #449 : 3.75 ; VL, ajoutée avec
-elle, est retirée le 2 décembre : 3.76), que le mainteneur donne une à une : ne
-commence rien sans lui. La synthèse de VA, de VB et de VC est faite par #422
+est close : 3.66) et la tâche VJ (VK, ajoutée le 26 novembre, est faite par #448
+et #449 : 3.75 ; VL, ajoutée avec elle, est retirée le 2 décembre : 3.76 ; VM,
+ajoutée le 1er décembre à la demande du mainteneur, est faite par #464,
+fusionnée le 4 décembre : 3.83), que le mainteneur donne une à une : ne commence
+rien sans lui. La synthèse de VA, de VB et de VC est faite par #422
 (*décidé le 28 novembre*, `TODO_DONE.md` 3.69), celle de VD par #437 (*décidé le
 29 novembre*, 3.70) et celle de VE, seule, par #442 (*décidé le 29 novembre*,
 3.71), et celle de VI, seule, par #470 (*décidé le 3 décembre*, 3.80).
@@ -503,9 +506,10 @@ décide aussi : #448 retire de la bibliothèque `gaol_core::gaol_pown()` et
 `gaol_uipow()`, comme #447, et un programme de 5.0.x qui calcule une puissance
 entière est à recompiler ; le soname se décide là (*décidé le 2 décembre*,
 3.75) : la version 5.1.0, le soname `libgaol.so.5` gardé malgré cette rupture
-(*décidé le 3 décembre*, 3.75). Celle de VM (#464 : les lignes du `ChangeLog` et
-de `doc/differences.md` de sa description, et le PDF du manuel) s'y fait aussi,
-VM revenant sur une partie de VK (*décidé le 3 décembre*, 3.84), comme VJ.4
+(*décidé le 3 décembre*, 3.75). Celle de VM (#464, fusionnée le 4 décembre : les
+lignes du `ChangeLog` et de `doc/differences.md` de sa description, et le PDF du
+manuel) s'y fait aussi, VM revenant sur une partie de VK (*décidé le 3
+décembre*, 3.84), comme VJ.4
 (la couverture) et VJ.6 (le coût de `gaol::pow`), et celle de #472 (VJ.8 et
 VJ.9 : la puce de sa description pour `doc/differences.md` et le `ChangeLog`).
 Celle de #450, hors des
@@ -520,7 +524,6 @@ du `ChangeLog` est à remplacer à ce moment-là.
 | --- | --- | --- | --- |
 | VF | Les restes des corrections de la relecture | VF.1 à VF.5, VF.9, VF.16 à VF.19 | S |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.4, VJ.6 | S |
-| VM | Les options de l'utilisateur qu'aucune macro ne montre | VM.1 | S |
 
 Les tâches VA à VI viennent de la relecture complète des 19 et 20 novembre,
 faite avant l'étiquette `v5.0.0` sur la demande du mainteneur (`TODO_DONE.md`
@@ -673,107 +676,6 @@ et demande de le documenter (4.4 c) 12) ; `TODO_DONE.md` 3.86.
    `pow_rel` de 327 à 1 377 ns, `pow_exponent_rel` de 94 à 982 ns pour un
    exposant qui contient deux entiers ; celui des bases positives ne change pas.
    À mesurer avec `performance-ab.sh` (pas fait au 2 décembre).
-
-## VM. Les options de l'utilisateur qu'aucune macro ne montre [S]
-
-Ajoutée le 1er décembre à la demande du mainteneur, qui répond ainsi à une
-question ouverte de #449 (VK) : `gaol::gaol`, les deux `gaol.pc` et `gaol_dep`
-doivent-ils garder `-fno-fast-math` ? #449 le leur retire, avec les autres
-options, et le documente ; elle est fusionnée le 2 décembre. *Décidé le 3
-décembre* (`TODO_DONE.md` 3.78) : documenter seulement ; puis, le soir,
-*décidé le 3 décembre* (3.83), au contraire : `gaol::gaol`, les deux
-`gaol.pc` et `gaol_dep` redonnent `-fno-fast-math`, avec GCC et Clang, après
-les options du projet, pour que le code qui utilise GAOL n'ait ni erreur ni
-résultat faux ; #464 est refaite pour cela, et VM.2, le refus des deux options
-de Clang par un en-tête à part (#469), est abandonné.
-
-1. **Ce que `-fno-fast-math` annulait sans le dire** : `gaol/gaol_config.h`
-   refuse par un `#error` `-ffast-math` et `-ffinite-math-only`, mais rien ne
-   montre au code `-fno-honor-nans` ou `-fno-honor-infinities` seule avec Clang,
-   ni, avec Clang et avec GCC avant 12, `-fno-signed-zeros`,
-   `-fno-trapping-math` et `-funsafe-math-optimizations`. Données par un projet,
-   elles arrivent depuis #449 aux fonctions en ligne de GAOL : avec Clang 21 et
-   `-fno-honor-nans`, `([vide] + [1, 2]).is_empty()` est faux (vu en exécutant).
-   Le remède est de donner `-fno-fast-math` après (`doc/using.md`,
-   `doc/three-builds.md` et le manuel le disent).
-
-   **Mesuré le 2 décembre**, sur une question du mainteneur (« après la tâche
-   VK, est-ce que la tâche VM a encore du sens ? »), au code de `c329cf86`,
-   avant #458 (fusionnée le 3 décembre, qui change `is_entire()` : avec Clang
-   21 et `-fno-honor-infinities`, `universe().is_entire()` est depuis vrai avec
-   les intervalles SSE2, et reste faux avec les FPU ; des bornes que le
-   compilateur ne connaît pas le rendent toujours faux) : un programme lié au GAOL
-   installé de `dev`, comme un projet (`gaol.pc` : `-I`, `-L` et `-lgaol`
-   seulement), écrit 2 634 résultats de 43 fonctions et opérateurs
-   d'`interval` (les bits des bornes, les booléens et le drapeau « invalid »)
-   sur 12 intervalles, dont le vide, [-∞, +∞], [0], [-0], [-∞, 5] et [5, +∞],
-   lus en mémoire ; il est compilé à `-O0`, `-O2` et `-O3`, avec et sans chaque
-   option, et les sorties sont comparées :
-   - GCC 11 avec `-fno-signed-zeros`, `-fno-trapping-math`,
-     `-fassociative-math`, `-freciprocal-math` ou
-     `-funsafe-math-optimizations`, Clang 18 et Clang 21 avec les mêmes ou
-     avec `-ffast-math -fno-finite-math-only` : aucun résultat ne change ;
-   - Clang 21 avec `-fno-honor-nans` : 294 résultats changent à `-O2` et à
-     `-O3`, aucun à `-O0` ; `interval::emptyset().is_empty()` est faux,
-     `[vide] + [1, 2]` vaut [1, 2] et `[1, 2] & [3, 4]` a pour bornes [3, 2] ;
-   - Clang 21 avec `-fno-honor-infinities` : 521 résultats changent à `-O2` et
-     à `-O3`, aucun à `-O0` ; `universe().is_entire()` est faux, et `1/[0, 1]`
-     et `1/[-1, -0]` rendent le vide au lieu de [1, +∞] et de [-∞, -1] : des
-     solutions perdues (`process.md` §4.1) ;
-   - Clang 18 : 23 et 7 résultats changent avec ces deux options ;
-   - `clang -dM -E` donne les mêmes macros avec et sans elles : `gaol_config.h`
-     ne peut pas les refuser ;
-   - `-fno-fast-math`, ou `-fhonor-nans` et `-fhonor-infinities`, donnée après
-     elles : aucun résultat ne change (Clang 18 et 21, `-O2`) ;
-   - `#pragma float_control(precise, on, push)` autour de `#include
-     <gaol/gaol>` : les mêmes 294 et 521 résultats changent.
-
-   VM ne tient donc plus qu'à ces deux options de Clang. Les choix étaient de
-   documenter seulement, comme #449, de rendre `-fno-fast-math` à `gaol::gaol`,
-   aux deux `gaol.pc` et à `gaol_dep` (que la session conseillait), une cible
-   CMake facultative qui la donne, ou une issue ; le mainteneur a choisi le
-   premier (3.78), puis le deuxième (3.83). La première forme de #464 devait
-   écrire, dans `doc/using.md`, `doc/three-builds.md`, les chapitres 2 et 3 du
-   manuel et le commentaire de `gaol/gaol_config.h` (gardé par la seconde) :
-   - `-fno-honor-nans` et `-fno-honor-infinities` de Clang parmi les options à
-     ne jamais donner au code qui inclut GAOL, ou à faire suivre de
-     `-fno-fast-math`, avec ce qu'elles font : l'ensemble vide qui n'est plus
-     vide, et une solution perdue (`1/[0, 1]` rend le vide), que les textes ne
-     disent pas ;
-   - `doc/using.md` (ligne 88) et le chapitre 3 (ligne 286) disent encore
-     « [-oo, 5] is empty » sans la précision « with the FPU intervals » que
-     #458 a mise dans les autres textes : avec les intervalles SSE2, [-∞, 5]
-     n'était pas vide le 2 décembre ;
-   - les autres options sans macro (GCC avant 12, Clang) ne changent aucun des
-     2 634 résultats mesurés, alors que les textes les mettent au même rang
-     que ces deux-là ; le conseil de donner `-fno-fast-math` après elles reste.
-
-   Les programmes de mesure sont gardés hors du dépôt, dans
-   `.git/claude-vj-vm-2026-12-02/` de l'arbre `GAOL_V8` (`probe.cpp`, `one.sh`
-   et un `README.txt` pour les refaire). La relecture indépendante de #464 a
-   trouvé pire que ce qui précède : avec Clang 21 et `-fno-honor-infinities`,
-   `interval(x)`, le constructeur d'un double, rend le vide pour tout x (son
-   test d'un x infini est replié), et donc `1.0 / I` pour tout I ; avec Clang
-   20, les programmes plantent (un « double free », une faute de segmentation).
-
-   Fait par #464, refaite le 3 décembre au soir (3.83) : `-fno-fast-math` dans
-   `GAOL_USER_FLAGS` (CMake : `gaol::gaol` et son `gaol.pc`),
-   `GAOL_PC_CFLAGS` (configure) et `pc_cflags` (meson : `gaol_dep` et
-   `gaol.pc`), là où le compilateur le prend ; `tests/project_options.cpp`,
-   compilé dans les trois builds avec `-ffast-math`, `-ffinite-math-only`,
-   `-fno-honor-nans` ou `-fno-honor-infinities` avant les drapeaux de GAOL (il
-   ne compile pas ou calcule faux sans `-fno-fast-math` : vu dans les trois) ;
-   les contrôles de `tests/find_package`, `tests/fetch_content`,
-   `tests/meson_subproject` et `.github/scripts/tests.sh`, qui exigeaient
-   qu'aucun drapeau ne soit donné ; les textes. CMake met `-fno-fast-math`
-   après les options de la cible et `CMAKE_CXX_FLAGS` ; meson après
-   `add_project_arguments()`, l'option `cpp_args` et `CXXFLAGS`, mais avant
-   les `cpp_args` d'une cible (vérifié : une option donnée là n'est pas
-   annulée, les textes le disent). `gaol::gaol` la donne aux sources de tous
-   les langages d'une cible, CUDA et Fortran compris, comme GAOL 5.0 donnait
-   ses drapeaux (*décidé le 3 décembre*, 3.84 : « Laisser comme 5.0.2 » ; les
-   textes le disent). La synthèse de VM se fera avec celle de VK et de VF
-   (3.84).
 
 ## Annexe 1. Le constat de la relecture qui reste, en entier
 

@@ -2,6 +2,7 @@
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 4 décembre 2026
 (le commit `4ff1478f` de `dev`, la fusion de #476, hors des points ; avant,
+`13ee6028`, la fusion de #464 : VM.1, la tâche VM est faite ; avant,
 `53628688`, la fusion de #475, hors des points ; avant,
 `0136c01b`, la fusion de #472 : VJ.8 et VJ.9 ; avant,
 `56343246`, la fusion de #473, après celles de #466 et de
@@ -105,6 +106,14 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 3 décembre 2026
 
+- **La tâche VM est faite** (2.3, 3.78, 3.83, 3.84 et 3.86) : #464 rend
+  `-fno-fast-math` à `gaol::gaol`, aux deux `gaol.pc` et à `gaol_dep`, avec GCC
+  et Clang, après les options du projet, pour que `-ffast-math`,
+  `-ffinite-math-only` et `-fno-honor-nans` et `-fno-honor-infinities` de Clang,
+  qu'aucune macro ne montre, ne cassent plus les fonctions en ligne du code qui
+  utilise GAOL ; les tests `project_options_*` le vérifient dans les trois
+  builds. Fusionnée par le mainteneur le 4 décembre à 21 h 41 UTC (`13ee6028`).
+  Sa synthèse se fera avec celle de VK et de VF (3.84).
 - **Les points de VF à décider sont tranchés** (3.90), le 4 décembre au soir :
   VF.6, VF.7 et VF.8 sont laissés, clos sans code ; deux pull requests, dans
   cet ordre et chacune sur son « fais la PR » : VF.1 à VF.5 avec VF.9 (les
@@ -123,7 +132,8 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   exposant, et `extreme_integers()` déplace chaque bout une fois, le second
   déplacement ne changeant aucun résultat. Fusionnée par le mainteneur le 4
   décembre à 14 h 49 UTC (`0136c01b`). VJ.4 (la couverture) et VJ.6 (le coût)
-  restent pour la synthèse de VK et de VF ; #464 (VM.1) est ouverte.
+  restent pour la synthèse de VK et de VF ; #464 (VM.1) est fusionnée le
+  même jour, à 21 h 41 UTC.
 - **VF.22 est fait** (2.3 et 3.89) : #474 ajoute aux boucles de relations de
   `rounding_direction` une sixième famille d'opérandes, à bornes infinies
   (`[-∞, d]`, `[d, +∞]` et l'univers), où `strictly_less()` et
@@ -6622,6 +6632,78 @@ tournait au moment des registres.
   la deuxième tentative (`exec format error`) et trois jobs macOS 26 annulés
   faute de runner, relancés.
 
+- #464 (VM.1 ; `todo-vm-clang-honor-options`, vers `dev`, 3.78, 3.83, 3.84 et
+  3.86) : `gaol::gaol`, les deux `gaol.pc` et `gaol_dep` redonnent
+  `-fno-fast-math` au code qui utilise GAOL, avec GCC et Clang, après les
+  options du projet ; #449 le leur avait retiré avec les autres drapeaux. Il
+  entre dans `GAOL_USER_FLAGS` (CMake : les options `INTERFACE` de `gaol::gaol`
+  et le `Cflags` de son `gaol.pc`), `GAOL_PC_CFLAGS` (configure) et `pc_cflags`
+  (meson : `gaol_dep` et son `gaol.pc`), là où le compilateur le prend (pas
+  Visual C++ ni clang-cl). Il annule `-ffast-math`, `-Ofast` et
+  `-ffinite-math-only`, que `gaol/gaol_config.h` refuse sinon, et
+  `-fno-honor-nans` et `-fno-honor-infinities` de Clang, qu'aucune macro ne
+  montre : avec Clang 21, la somme du vide et de [1, 2] n'était pas vide, et
+  `interval(x)` d'un double était vide pour tout x, donc `1.0 / I` pour tout I ;
+  avec Clang 20, les programmes plantaient. CMake le met après les options de la
+  cible et `CMAKE_CXX_FLAGS` ; meson après `add_project_arguments()`, l'option
+  `cpp_args` et `CXXFLAGS`, mais avant les `cpp_args` d'une cible, que rien ne
+  change du côté de GAOL (laissé documenté : 3.86) ; avec pkg-config, c'est au
+  projet de mettre `pkg-config --cflags gaol` après ses drapeaux ; autotools
+  compile ses tests et ses exemples comme le code d'un projet
+  (`CXXFLAGS = @GAOL_USER_CXXFLAGS@ @GAOL_PC_CFLAGS@`). L'option `INTERFACE` n'a
+  pas de garde de langage, comme en 5.0.2 (3.84). Avec GCC, `-fno-fast-math`
+  rallume `-fmath-errno` ; avec Clang 21, il annule `-fcx-limited-range` et
+  `-fcomplex-arithmetic=` : les textes le disent. Tests :
+  `tests/project_options.cpp`, compilé dans les trois builds avec `-ffast-math`,
+  `-ffinite-math-only`, `-fno-honor-nans` ou `-fno-honor-infinities` avant les
+  drapeaux de GAOL (`project_options_*` ; sans `-fno-fast-math`, les deux
+  premiers ne compilent pas et les deux autres échouent, avec Clang 17, 18, 20
+  et 21) ; les contrôles de `tests/find_package`, `tests/fetch_content`,
+  `tests/meson_subproject` (`check_flags.py`) et `.github/scripts/tests.sh`, qui
+  exigeaient qu'aucun drapeau ne soit donné, exigent `-fno-fast-math` avec GCC
+  et Clang. Textes : `doc/using.md`, `doc/three-builds.md`, `doc/tests.md`,
+  `doc/continuous-integration.md`, `doc/tools.md`, `README.md`,
+  `examples/examples.md`, les chapitres 2, 3, 14 et 15 du manuel, et les
+  commentaires des trois builds, des deux `gaol.pc.in` et de
+  `gaol/gaol_config.h`. Sa première forme, le 3 décembre, documentait seulement
+  (3.78) ; elle est refaite le soir (3.83), et #469 (VM.2, le refus des deux
+  options de Clang par un en-tête installé à part : 3.79 et 3.82) est fermée
+  sans fusion. Ce que `TODO.md` disait des mesures de VM du 2 décembre, au code
+  de `c329cf86`, avant #458 (qui rend depuis `universe().is_entire()` vrai avec
+  les intervalles SSE2 sous `-fno-honor-infinities` de Clang 21, et le laisse
+  faux avec les FPU) : un programme lié au GAOL installé de `dev` comme un
+  projet (`gaol.pc` : `-I`, `-L` et `-lgaol` seulement) écrit 2 634 résultats de
+  43 fonctions et opérateurs d'`interval` (les bits des bornes, les booléens et
+  le drapeau « invalid ») sur 12 intervalles lus en mémoire, dont le vide,
+  [-∞, +∞], [0], [-0], [-∞, 5] et [5, +∞], compilé à `-O0`, `-O2` et `-O3`, avec
+  et sans chaque option. GCC 11 avec `-fno-signed-zeros`, `-fno-trapping-math`,
+  `-fassociative-math`, `-freciprocal-math` ou `-funsafe-math-optimizations`, et
+  Clang 18 et 21 avec les mêmes ou avec `-ffast-math -fno-finite-math-only` :
+  aucun résultat ne change. Clang 21 avec `-fno-honor-nans` : 294 résultats
+  changent à `-O2` et à `-O3`, aucun à `-O0` (`interval::emptyset().is_empty()`
+  est faux, `[vide] + [1, 2]` vaut [1, 2], `[1, 2] & [3, 4]` a pour bornes
+  [3, 2]) ; avec `-fno-honor-infinities` : 521 (`universe().is_entire()` est
+  faux, `1/[0, 1]` et `1/[-1, -0]` rendent le vide) ; Clang 18 : 23 et 7.
+  `clang -dM -E` donne les mêmes macros avec et sans ces deux options :
+  `gaol_config.h` ne peut pas les refuser. `-fno-fast-math`, ou `-fhonor-nans`
+  et `-fhonor-infinities`, donnée après elles : aucun résultat ne change ;
+  `#pragma float_control(precise, on, push)` autour de `#include <gaol/gaol>` ne
+  change rien aux 294 et 521. Les programmes de mesure sont hors du dépôt, dans
+  `.git/claude-vj-vm-2026-12-02/` de l'arbre `GAOL_V8` (`probe.cpp`, `one.sh` et
+  un `README.txt` pour les refaire). Relue par un relecteur indépendant, qui a
+  refait l'ordre des options avec CMake 4.2, meson 1.10.1 et meson 0.53.2 : rien
+  de bloquant ; des textes qui disaient encore « aucun drapeau, sauf sur x86 32
+  bits », des renvois à la tâche VK, l'ordre d'autotools pour ses propres tests
+  (avec `CXXFLAGS="-O2 -fno-honor-infinities"`, quatre vérifications échouaient)
+  et les dents de `project_options_no_honor_nans` avec Clang 17 et 18 corrigés.
+  Fusionnée par le mainteneur le 4 décembre à 21 h 41 UTC (`13ee6028`, tête
+  `840dc296`) ; `dev` y avait été fusionnée deux fois ce jour-là (`c7a418ee` et
+  `840dc296`). La CI de sa tête est verte (88 contrôles, 2 sautés) après la
+  relance de deux jobs macOS 26 annulés faute de runner ; celle de `c7a418ee`
+  l'était après la relance de trois échecs de l'infrastructure (le conteneur
+  armhf, `exec format error` ; la clé de MSYS2, « unknown trust » ; un job macOS
+  sans runner).
+
 - #476 (hors des points ; `mingw-arm64-fenv`, vers `dev`, 3.91 et 3.92) : les
   fonctions de `<fenv.h>` de mingw-w64 pour arm64 d'avant son commit
   `5c5973cf5f` (11 mars 2025) prennent FPCR pour les drapeaux d'exception.
@@ -12039,6 +12121,13 @@ dite ici ou dans la section 5.
   d'une base `[+∞]` de registre) : faits par #472, fusionnée le 4 décembre ;
   voir 3.84 et 3.86. La puce de sa description pour `doc/differences.md` et
   le `ChangeLog` est pour la synthèse de VK et de VF, avec VJ.4 et VJ.6.
+- [x] **VM** (les options de l'utilisateur qu'aucune macro ne montre ; ajoutée
+  le 1er décembre) : `-fno-fast-math` rendu à `gaol::gaol`, aux deux `gaol.pc`
+  et à `gaol_dep`, après les options du projet, par #464, fusionnée le 4
+  décembre ; VM.2 (le refus de deux options de Clang, #469) est abandonné ; voir
+  3.78, 3.83, 3.84 et 3.86. Les lignes de sa description pour
+  `doc/differences.md` et le `ChangeLog`, et le PDF du manuel (les chapitres 2,
+  3, 14 et 15), sont pour la synthèse de VK et de VF.
 
 ### Trouvé par la relecture de `configure-clean` du 14 octobre (62dad3a) : ce qui est fait
 
@@ -15138,6 +15227,20 @@ leurs registres n'étaient pas faits :
   (l'en-tête et §12) et les issues #179 et #178. La branche de #475 était
   déjà supprimée.
 
+### 7.113 Le 5 décembre (#464, VM.1 : la tâche VM faite, les registres)
+
+- Directement sur `dev`, depuis un clone du scratchpad : `TODO.md` (l'en-tête,
+  les tâches restantes, la synthèse, le tableau des tâches, la tâche VM
+  retirée), ce fichier (l'en-tête, 1, 2.3, 4, 7.113 et 8.1), `process.md`
+  (l'en-tête et §12) et l'issue #179 ; `TODO_AFTER.md` ne change pas. Les
+  mesures de VM que disait `TODO.md` sont dans 2.3, à #464.
+- La CI de `dev` à `13ee6028` (la fusion de #464) est verte sauf le job
+  llvm-mingw 20230320 arm64 de Windows (les drapeaux dans FPCR, que #476 corrige
+  : 3.91) ; à `4ff1478f` (la fusion de #476), elle est toute verte.
+- La session de VK et de VF fait les deux dernières pull requests de VF, puis la
+  synthèse de VK, de VF et de VM, sur la parole du mainteneur du 5 décembre ;
+  cette session n'y touche pas.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -15547,6 +15650,9 @@ leurs registres n'étaient pas faits :
 - [x] Celle de #472 (`todo-vj-pow-extreme-integers`), supprimée à la fusion le
   4 décembre ; elle n'a été faite que dans un clone du scratchpad, sa pointe
   étant dans `dev`.
+- [x] Celle de #464 (`todo-vm-clang-honor-options`), supprimée sur GitHub à la
+  fusion le 4 décembre ; elle n'a été faite que dans un clone du scratchpad, sa
+  pointe étant dans `dev`.
 
 ### 8.2 Les branches inachevées
 

@@ -15,8 +15,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
 Dernière mise à jour : 5 décembre 2026, au commit `4ff1478f` de `dev` (la
-fusion de #476, hors des points), après `53628688` (la fusion de #475, hors
-des points), après `0136c01b` (la fusion de #472 : VJ.8
+fusion de #476, hors des points), après `13ee6028` (la fusion de #464 : VM.1, la
+tâche VM est faite), après `53628688` (la fusion de #475, hors des points),
+après `0136c01b` (la fusion de #472 : VJ.8
 et VJ.9), après `56343246` (la fusion de #473, après
 celles de #466 et de #465, hors des points), après
 `9e9bde4f` (la fusion de #474 : VF.22), après `7f83f6b1` (la fusion de #471,
@@ -1053,8 +1054,9 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
 Les tâches de `TODO.md` (l'issue #179) sont, depuis la version, celles de la
 relecture des 19 et 20 novembre (VF ; VA à VE, VH et VI sont faites, VG
 close), les restes de l'issue #400 (VJ), la tâche VK, ajoutée le 26 novembre
-et faite le 2 décembre, et la tâche VM, ajoutée le 1er décembre (VL, ajoutée
-avec VK, est retirée le 2 décembre) ; ce qui est fait et décidé (pull requests
+et faite le 2 décembre, et la tâche VM, ajoutée le 1er décembre et faite le 4
+(VL, ajoutée avec VK, est retirée le 2 décembre) ; ce qui est fait et décidé
+(pull requests
 fusionnées, décisions, mesures) est dans `TODO_DONE.md` (l'issue #177 n'est
 plus mise à jour) ; ce qui
 est reporté est dans `TODO_AFTER.md` et l'issue #178. L'état qui suit est daté :
@@ -1278,8 +1280,10 @@ git ls-remote --heads origin
   (hors des points ; 2.3 et 7.107) à 14 h 47, 14 h 47 et 14 h 48 UTC
   (`56343246`), et #472 (VJ.8 et VJ.9 ; 2.3, 3.86 et 7.108) à 14 h 49 UTC
   (`0136c01b`), et #475 (hors des points ; 2.3 et 7.111) à 18 h 18 UTC
-  (`53628688`), et #476 (hors des points ; 2.3, 3.91, 3.92 et 7.112) à 23 h 35
-  UTC (`4ff1478f`), fusionnée par la session sur l'autorisation du mainteneur ;
+  (`53628688`), et #464 (VM.1, la tâche VM ; 2.3, 3.83, 3.84, 3.86 et 7.113) à
+  21 h 41 UTC (`13ee6028`), et #476 (hors des points ; 2.3, 3.91, 3.92 et 7.112)
+  à 23 h 35 UTC (`4ff1478f`), fusionnée par la session sur l'autorisation du
+  mainteneur ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
 - **En cours** : la tâche VH est faite (`TODO_DONE.md` 3.77 et 3.85) : ses 29
@@ -1457,15 +1461,15 @@ git ls-remote --heads origin
   L'issue #177 (`TODO_DONE.md`) n'est plus mise à jour (*décidé le 28 octobre*)
   : GitHub borne le corps d'une issue à 262 144 octets et le texte joint en fait
   plus de 270 000 (voir `TODO_DONE.md` 7.8).
-- **À faire** : la synthèse de VH, seule (`TODO.md`), et les tâches VF (avec
-  la synthèse de VF.10 à VF.14, de #450 et de VK), VJ et VM de `TODO.md`,
-  que le mainteneur donne
-  une à une. VJ et VM
+- **À faire** : la synthèse de VH, seule (`TODO.md`), et les tâches VF (avec la
+  synthèse de VF.10 à VF.14, de #450, de VK et de VM) et VJ de `TODO.md`, que le
+  mainteneur donne une à une. VJ et VM
   sont revues le 2 décembre, après VK (`TODO_DONE.md` 7.90) ; le 3, le
   mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement
   documenter VM (3.78), puis, le soir, de rendre `-fno-fast-math` à
   `gaol::gaol`, aux deux `gaol.pc` et à `gaol_dep` (3.83) : #464 est refaite
-  pour cela, et VM.2, le refus des deux options de Clang par un en-tête à part
+  pour cela (fusionnée le 4 décembre : la tâche VM est faite), et VM.2, le refus
+  des deux options de Clang par un en-tête à part
   (#469, 3.79 et 3.82), est abandonné, #469 fermée et sa branche supprimée ;
   pour VJ, une branche pour VJ.8 et VJ.9 (#472, fusionnée le 4 décembre ;
   `pown` sur un `[+∞]` de registre est laissé tel quel et documenté : 3.86),
