@@ -64,7 +64,8 @@ what each platform showed are described in Chapter~\ref{chap:tests}
   arm64, with Visual C++ and with clang-cl, and Clang with the target of
   Visual C++; MinGW-w64 GCC 11 to 15 on x64 and x86; MSYS2 (UCRT64, MINGW64
   and MINGW32 with GCC, MINGW64, CLANG64 and CLANGARM64 with Clang);
-  llvm-mingw 20230320 (Clang~16) on arm64; Cygwin (GCC, x64).
+  llvm-mingw 20230320 (Clang~16) and 20250305 (Clang~20) on arm64; Cygwin
+  (GCC, x64).
 \end{itemize}
 
 \noindent
@@ -160,7 +161,8 @@ crashed rather than give wrong bounds.
   which checks the logic of the refusal and not a real toolchain for ARM.
   mingw-w64 for 64-bit ARM before version 12 is accepted: llvm-mingw 20230320
   (Clang~16, mingw-w64~11) is built and tested, with the instruction and
-  \code{gaol\_round()}, and so is MSYS2 CLANGARM64, which links the UCRT.
+  \code{gaol\_round()}, and so are MSYS2 CLANGARM64 and llvm-mingw 20250305,
+  which link the UCRT.
 \item[$\bullet$] \textbf{\option{-ffast-math}, \option{-Ofast} and
   \option{/fp:fast}.} The compiler then rounds to nearest and drops the checks
   of NaN and infinities. \option{-Ofast} is not refused where

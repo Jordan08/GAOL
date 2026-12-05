@@ -1407,8 +1407,9 @@ the platforms GAOL supports is in the chapter on the installation
       Debug); clang-cl; MinGW-w64 15, 14, 13, 12 and 11 (x86, x64);
       MSYS2 UCRT64 (GCC), MINGW64 (GCC, Clang), CLANG64 and CLANGARM64
       (Clang), MINGW32 (GCC; autotools, meson); llvm-mingw 20230320
-      (Clang 16, arm64); Cygwin (GCC, x86-64); Clang with the target of
-      Visual C++ and the driver of GCC; meson with Visual Studio\\
+      and 20250305 (Clang 16 and 20, arm64); Cygwin (GCC, x86-64); Clang
+      with the target of Visual C++ and the driver of GCC; meson with
+      Visual Studio\\
     \hline
   \end{tabular}
 
@@ -1501,7 +1502,16 @@ with \option{GAOL\_FMA=OFF}, where \code{gaol\_fma()} computes \code{fma()}.
 llvm-mingw 20230320 (Clang~16, mingw-w64~11) is built and tested on the arm64
 runners, whose \code{libmingwex} holds its own \code{fma()} and \code{round()}:
 GAOL calls \code{gaol\_round()} and the instruction, which a script reads in the
-code of the library (\file{.github/scripts/check-arm64-fma.sh}). MSYS2 builds
+code of the library (\file{.github/scripts/check-arm64-fma.sh}). llvm-mingw
+20250305 (Clang~20, a mingw-w64 that calls itself 13) is built and tested
+too, whose \code{fma()} and \code{round()} are those of \file{ucrtbase.dll}:
+the functions of \file{<fenv.h>} of both releases take FPCR for the
+exception flags (mingw-w64 before March 2025), and the job requires the
+check of \code{core\_math} where CORE-MATH raises its exceptions in FPSR,
+with the functions that \file{gaol/math/gaol\_core\_math\_port.h} writes on
+it. 20250305 is one of the releases (20240606 to 20250305) that call
+themselves 13, which a test of \code{\_\_MINGW64\_VERSION\_MAJOR}, rather than
+of the \code{FE\_*} values, would miss. MSYS2 builds
 UCRT64 (GCC, and GCC again with
 \option{GAOL\_PRESERVE\_ROUNDING}, with and without \option{GAOL\_FMA}: with
 \option{-mfma}, the rounding direction goes through MXCSR alone, which

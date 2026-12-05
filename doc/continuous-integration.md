@@ -179,8 +179,9 @@ GAOL v5). The badges of
     and CLANGARM64 on the arm64 runners (Clang, the NEON intervals, and Clang
     again with `GAOL_PRESERVE_ROUNDING`);
   - llvm-mingw 20230320 on the arm64 runners (GAOL v5): Clang 16 and mingw-w64
-    11 (the releases of llvm-mingw from June 2023 on call themselves
-    mingw-w64 12), whose `libmingwex` holds its own `fma()` and `round()`
+    11 (20230427 is the last release of llvm-mingw that calls itself 11; those
+    of 20230504 to 20240518 call themselves 12, and those of 20240606 to
+    20250305 13), whose `libmingwex` holds its own `fma()` and `round()`
     (`GAOL_MINGW_OWN_MATH`). The toolchain is the archive of its release,
     checked against its SHA-256. GAOL calls its own `gaol_round()` and the
     instruction for `fma()`, which the job reads in the code
@@ -189,6 +190,20 @@ GAOL v5). The badges of
     `fma()` or `round()`); `tests/core_math.cpp` calls that `fma()` as a function
     against exact values; the NEON intervals, the tests, the installed GAOL and
     the tests built again with it follow;
+  - llvm-mingw 20250305 in the same job (GAOL v5): Clang 20 and a mingw-w64
+    built from its development branch, which calls itself 13 (alpha), whose
+    `fma()` and `round()` are those of `ucrtbase.dll` (`GAOL_MINGW_OWN_MATH` is
+    0, and the job checks that `libmingwex` defines neither). The functions of
+    `<fenv.h>` of both releases take FPCR for the exception flags (mingw-w64
+    before its commit `5c5973cf5f` of March 2025): the job reads that their
+    `FE_*` values are the bits of FPSR and that the `feraiseexcept()` of
+    `libmingwex` writes FPCR, and requires the line of `tests/core_math.cpp`
+    where CORE-MATH raises its exceptions in FPSR, with the functions that
+    `gaol/math/gaol_core_math_port.h` writes on it. 20250305 is one of the
+    releases (20240606 to 20250305) that call themselves 13, which a test of
+    `__MINGW64_VERSION_MAJOR`, rather than of the `FE_*` values, would miss;
+    the NEON intervals, the tests, the installed GAOL and the tests built
+    again with it follow, as for 20230320;
   - Cygwin, GCC for x86-64, Release and Debug (GAOL v5): `-mfma
     -mprefer-vector-width=128` in the flags, the objects read as below, all the
     tests passing but those that are skipped (`intervalf`, `interval2f`, and
@@ -405,6 +420,9 @@ means such a configuration.
   it removes; the MinGW-w64 of Chocolatey replaces the previous one, each
   configuration installing its own, with up to four tries (the site answers 503
   or 504 at times, GAOL v5), and checking that its `g++` is the first in PATH;
+  the llvm-mingw of a configuration stays in PATH behind that of the next
+  one, which checks that its compilers are the first there, from the
+  directory of its release;
   MSYS2 is installed once for the group, the configurations choosing their
   environment with `MSYSTEM` (the action refuses a second installation); meson
   is installed with `pipx install --force`, so that 0.53.2 and the latest follow
