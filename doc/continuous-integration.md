@@ -415,6 +415,12 @@ means such a configuration.
   error of the server (GAOL v5: one try for all but MinGW-w64, and without
   `-f` an error page was saved as the archive of Ninja, which `unzip` refused,
   three times).
+- A step that runs tests fails where none passed. `ctest` does with
+  `--no-tests=error`, which `tests/find_package` and `tests/fetch_content`
+  give to their target `test` (CMake 3.17 and later); `make check` and `meson
+  test` pass without a test, and the steps count the tests that passed there:
+  the examples with autotools and meson, the unit tests and the examples with
+  meson 0.53.2, and the tests and the examples of `make distcheck` (GAOL v5).
 - The groups are of about fifteen minutes of work. The configurations that
   change the machine come last in their group, and the ones that need it as it
   is come first (the meson of Ubuntu before any `pipx install meson`, the

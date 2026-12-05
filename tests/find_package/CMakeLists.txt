@@ -59,6 +59,9 @@ if(_gaol_given)
   message(FATAL_ERROR "gaol::gaol gives the code using GAOL more than its headers and its library: ${_gaol_given}")
 endif()
 
+# make test (the target test) without a test is a success: --no-tests=error
+# makes it an error, with CMake 3.17 and later (GAOL v5)
+set(CMAKE_CTEST_ARGUMENTS --no-tests=error)
 enable_testing()
 
 # -Wno-psabi where the compiler takes it, as tests/CMakeLists.txt gives it
