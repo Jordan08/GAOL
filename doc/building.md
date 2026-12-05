@@ -303,8 +303,8 @@ git clone https://github.com/Jordan08/GAOL.git gaol && cd gaol
 cmake -S . -B build && cmake --build build --target dist
 # autotools: make dist, and make distcheck to build and test the archive
 ./configure && make dist
-# meson: the commit, built and tested (--no-tests leaves that out)
-meson setup build-meson && meson dist -C build-meson --formats gztar
+# meson: the commit, built and its unit tests run (--no-tests leaves them out)
+meson setup build-meson -Dwith-tests=true && meson dist -C build-meson --formats gztar
 ```
 
 Each takes its files its own way. CPack takes the source tree less what git
@@ -322,11 +322,13 @@ archive is not the one of the other two; without `--formats gztar` it makes
 `gaol-<version>.tar.xz`, as `ninja dist` of meson does. The job *Archives of
 the sources* of the continuous integration makes the three and checks that
 they hold the same files, the archive of CPack being made after a file was
-written in the tree for each pattern of the `.gitignore` files (GAOL v5: the
-lock files of `gcore` went into it). The archives are not the same bytes: the order and
-the dates of the entries are those of each tool, and `make dist` writes
-`README`, a symbolic link to `README.md` in the repository, as a copy of the
-file, where the other two keep the link.
+written in the tree for each pattern of the `.gitignore` files, and one in a
+directory below for a pattern that holds at any depth, as `perf.data` in
+`3rd/math-core/` (GAOL v5: the lock files of `gcore`, and a `perf.data` below
+`3rd/math-core/`, went into it). The archives are not the same bytes: the
+order and the dates of the entries are those of each tool, and `make dist`
+writes `README`, a symbolic link to `README.md` in the repository, as a copy
+of the file, where the other two keep the link.
 
 The packages are CPack's, from the CMake build:
 
@@ -556,7 +558,7 @@ The three builds have the same targets:
 
 | | CMake | configure | meson |
 |---|---|---|---|
-| The unit tests of `tests/` | `make test` (`cmake --build <build> --target test`; `RUN_TESTS` with Visual Studio), with `WITH_TESTS` | `make test`, with `--with-tests` | `meson test` or `ninja test`, with `with-tests` |
+| The unit tests of `tests/` | `make test` (`cmake --build <build> --target test`; `RUN_TESTS` with Visual Studio and Xcode), with `WITH_TESTS` | `make test`, with `--with-tests` | `meson test` or `ninja test`, with `with-tests` |
 | The unit tests and the examples of `examples/` | `make check` (`--target check`), with `WITH_TESTS` and `WITH_EXAMPLES` | `make check`, with `--with-tests` and `--with-examples` | `ninja check` (`meson test --setup check`), with `with-tests` and `with-examples` |
 | GAOL v5 measured on the benchmark of [performance.md](compare/performance.md) | `make perf` | `make perf` | `ninja perf` |
 | The lexer and the parser regenerated with flex and bison | `make parser` | `make parser` | `ninja parser` |

@@ -2343,7 +2343,11 @@ double (`x / d`, the one row that divides by a double: `fast_div_by()` of the
 AVX-512 path, GAOL v5), of the constructor
 `interval(a, b)`, `floor()`, `x &= y`, `x | y`, `max()`, `min()`, `x % y`, `x.inverse()`, `midpoint()`, `nth_root(x, -2)` (the
 inverse of the square root, GAOL v5), `nth_root(x, 3)`, the cube root, and `asinpi()` (the
-functions of CORE-MATH that read the rounding direction at each call, GAOL v5)
+functions of CORE-MATH that read the rounding direction at each call, GAOL v5),
+`pow_rel()` and `pow_exponent_rel()`, the reverses of `gaol::pow`, on a base
+with a negative part and on a positive one, for an exponent that holds two
+integers (GAOL v5: the negative part goes through the extreme integers of each
+parity, which the positive base does not),
 and two relations, which
 compare bounds with the quiet comparisons of `<cmath>` (one instruction each
 with GCC and Clang on x86, perhaps a call with Visual C++) and, where two
@@ -2353,7 +2357,9 @@ subtractions, 7 products, 7 quotients and 13 operations of the four kinds
 between 8 and 16 intervals (GAOL v5). Its title names the intervals
 GAOL computes with, NEON, SSE2 or FPU (GAOL v5), and four rows give the
 product, the quotient, the square and `pow(x, 2)` (GAOL v5) of operands of
-random signs, the other rows having positive operands only, which a processor
+random signs, the other rows having positive operands only (but `asinpi()`,
+within [-0.9, 0.9], and the negative bases of `pow_rel()` and
+`pow_exponent_rel()`), which a processor
 predicts: the product, the quotient and the square chose a branch by the signs
 of the bounds in GAOL 4 and in the FPU intervals before GAOL v5 gave them
 kernels with none (the operands are 1 024 intervals that the predictor of a

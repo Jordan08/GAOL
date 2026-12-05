@@ -18964,10 +18964,11 @@ rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: ${has_rounding_math_opt}" >&5
 printf "%s\n" "${has_rounding_math_opt}" >&6; }
 if test "${has_rounding_math_opt}" = yes; then
-    # The message of the compiler, as CMake and meson look for it, rather than
-    # any warning made an error: a warning the flags of the user give (an option
-    # of the link with Clang, "argument unused during compilation") refused the
-    # compiler with this message (GAOL v5)
+    # The message of the compiler, as CMake looks for it, and meson for the
+    # group of the warning that gives it, rather than any warning made an
+    # error: a warning the flags of the user give (an option of the link with
+    # Clang, "argument unused during compilation") refused the compiler with
+    # this message (GAOL v5)
     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the C++ compiler honours the rounding direction on this target" >&5
 printf %s "checking whether the C++ compiler honours the rounding direction on this target... " >&6; }
     cat confdefs.h - <<_ACEOF >conftest.$ac_ext
@@ -19072,10 +19073,11 @@ rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: ${has_rounding_math_opt}" >&5
 printf "%s\n" "${has_rounding_math_opt}" >&6; }
 if test "${has_rounding_math_opt}" = yes; then
-    # The message of the compiler, as CMake and meson look for it, rather than
-    # any warning made an error: a warning the flags of the user give (an option
-    # of the link with Clang, "argument unused during compilation") refused the
-    # compiler with this message (GAOL v5)
+    # The message of the compiler, as CMake looks for it, and meson for the
+    # group of the warning that gives it, rather than any warning made an
+    # error: a warning the flags of the user give (an option of the link with
+    # Clang, "argument unused during compilation") refused the compiler with
+    # this message (GAOL v5)
     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the C compiler honours the rounding direction on this target" >&5
 printf %s "checking whether the C compiler honours the rounding direction on this target... " >&6; }
     cat confdefs.h - <<_ACEOF >conftest.$ac_ext

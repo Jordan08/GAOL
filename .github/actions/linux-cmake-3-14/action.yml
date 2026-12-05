@@ -26,11 +26,23 @@ runs:
         git reset --hard -q
         for name in gaol gaol_installed.lib configure.log no-python build-no-python audit multi multi.log; do rm -rf "${RUNNER_TEMP:?}/$name"; done
         test -z "$(git status --porcelain --ignored)"
+    # The download fails on an error of the server (curl -f), and is tried
+    # four times, 30, 60 and 120 s apart, before tar reads it (GAOL v5: one
+    # try, piped into tar, which would have read an error page)
     - name: CMake 3.14.7, from Kitware's releases
       shell: bash -e {0}
       run: |
         export PATH="$RUNNER_TEMP/cmake-3.14.7-Linux-x86_64/bin:$PATH"
-        curl -sSL https://github.com/Kitware/CMake/releases/download/v3.14.7/cmake-3.14.7-Linux-x86_64.tar.gz | tar xz -C "$RUNNER_TEMP"
+        for delay in 30 60 120 0; do
+          curl -fsSL -o "$RUNNER_TEMP/cmake-3.14.7.tar.gz" https://github.com/Kitware/CMake/releases/download/v3.14.7/cmake-3.14.7-Linux-x86_64.tar.gz && break
+          if [ "$delay" = 0 ]; then
+            exit 1
+          fi
+          echo "The download of CMake 3.14.7 failed: again in $delay s"
+          sleep "$delay"
+        done
+        tar xzf "$RUNNER_TEMP/cmake-3.14.7.tar.gz" -C "$RUNNER_TEMP"
+        rm "$RUNNER_TEMP/cmake-3.14.7.tar.gz"
         # The cmake that runs is the one that was downloaded, not the machine's
         test "$(command -v cmake)" = "$RUNNER_TEMP/cmake-3.14.7-Linux-x86_64/bin/cmake"
         test "$(cmake --version | sed -n 1p)" = "cmake version 3.14.7"

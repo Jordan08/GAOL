@@ -190,9 +190,12 @@ GAOL's assertions (`GAOL_ASSERT`) in GAOL 4, adding `-g
 `--enable-optimize`; the Debug build of CMake did not define it, and meson
 defined it with its option `enable-debug` (GAOL v5). `GAOL_DEBUG` of CMake and
 `enable-debug` of meson build the libraries of GAOL and CORE-MATH so whatever
-the build type or the configuration, a project bringing GAOL in included, as
-`configure --enable-debug` does for a configure calling GAOL's: the code of
-that project, and the tests and the examples, keep their own (GAOL v5).
+the build type or the configuration, a project bringing GAOL in included: the
+code of that project, and the tests and the examples of GAOL, keep their own
+build type (GAOL v5). configure has no such option: `--enable-debug` builds
+the libraries, the tests and the examples of GAOL for debugging, and a
+configure calling GAOL's (`AC_CONFIG_SUBDIRS`) passes it its own options:
+its `--enable-debug` is GAOL's too.
 
 `.github/audit/` configures the three builds and compares the macros GAOL
 sees, the macros each writes into `gaol/gaol_configuration.h`, and the flags
@@ -708,8 +711,11 @@ values of `tests/fma_values.py` in the four rounding directions, which a
 product and a sum each rounded fails (the error-free products, the halfway
 cases, the cancellations); and a job of `windows.yml` builds and tests GAOL with
 that toolchain on the arm64 runners. The releases of llvm-mingw from June 2023
-on call themselves mingw-w64 12, and the `libmingwex` of 20231128 and 20240130
-has neither `fma.o` nor `round.o`: they take those of `ucrtbase.dll`. A toolchain
+to May 2024 call themselves mingw-w64 12, and those from 20240606 to 20250305,
+built from the development branch of mingw-w64 before its version 13.0.0,
+already call themselves 13 (`gaol/math/gaol_core_math_port.h`); the
+`libmingwex` of 20231128 and 20240130 has neither `fma.o` nor `round.o`: they
+take those of `ucrtbase.dll`. A toolchain
 for 32-bit ARM, and one for 64-bit ARM of version 12 or later linking
 `msvcrt.dll`, which no job builds, stay refused. The refusal is tested with the
 macros of such a toolchain defined by hand on an x86 system

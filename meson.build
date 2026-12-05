@@ -288,7 +288,22 @@ int main(void) { return 0; }
       + 'Build GAOL with GCC, which honours the rounding direction on 32-bit ARM processors: CXX=g++ CC=gcc meson setup ...')
   endif
   if lang_comp.has_argument('-frounding-math')
-    if not lang_comp.compiles('int main(void) { return 0; }', args: ['-frounding-math', '-Werror'],
+    # The warning of the compiler alone made an error, as CMake and configure
+    # look for its message ("unsupported rounding mode"), which compiles()
+    # cannot read: Clang gives it in the group -Wunsupported-floating-point-opt
+    # (Clang 11 to 15 for 64-bit ARM processors, 11 to 21 for 32-bit ones),
+    # which a compiler that does not give it, as GCC, does not know. The group
+    # is asked for as a warning, not as an error: the flags of the user, which
+    # every check of meson compiles with, may hold -frounding-math, and the
+    # warning would then have made the error refuse the group, and let the
+    # compiler pass. -Werror made any warning an error, and a warning the flags
+    # of the user give (-fprofile-use with GCC 15, "profile count data file not
+    # found") refused the compiler with this message (GAOL v5)
+    honours_args = ['-frounding-math']
+    if lang_comp.has_argument('-Wunsupported-floating-point-opt')
+      honours_args += ['-Werror=unsupported-floating-point-opt']
+    endif
+    if not lang_comp.compiles('int main(void) { return 0; }', args: honours_args,
                               name: 'the ' + lang_name + ' compiler honours the rounding direction on this target')
       error('GAOL cannot be built with the ' + lang_name + ' compiler ' + lang_comp_name + ' for this target.\n'
         + 'This compiler does not honour the rounding direction on this target, and says so of -frounding-math (overriding currently unsupported rounding mode on this target). GAOL computes with the rounding direction set upward, so that the intervals it computes would not enclose the values they should (built by Clang 14 for 64-bit ARM processors, bounds of pow() and nth_root() did not). The C compiler builds CORE-MATH and the C++ compiler the rest of GAOL: neither may be such a compiler.\n'
@@ -727,7 +742,8 @@ if prefer_avx512
 endif
 # enable-fma: the fused multiply-add instructions of the processor, as
 # CMakeLists.txt and configure take them (see CMakeLists.txt): /arch:AVX2 with
-# Visual C++ but for 32-bit x86, where it breaks the rounding direction; -mfma
+# Visual C++ for x64 alone, not for 32-bit x86, where it breaks the rounding
+# direction, nor for 64-bit ARM, where clang-cl takes it and ignores it; -mfma
 # on x86, where it defines __FMA__, but with GCC for Windows (MinGW, Cygwin),
 # which does not align the stack for the 256-bit registers of the AVX that
 # -mfma turns on (GCC bug 54412): -mfma -mprefer-vector-width=128 there, for
@@ -751,13 +767,13 @@ if get_option('enable-fma') and universal
   message('Fused multiply-add instructions left out: universal build of macOS, -mfma fails for its arm64 part, which has them without a flag')
 elif get_option('enable-fma')
   if msvc
-    msvc_x86_32 = cpp_comp.compiles('''
-    #if !defined(_M_IX86)
-    #error not 32-bit x86
+    msvc_x64 = cpp_comp.compiles('''
+    #if !defined(_M_X64) || defined(_M_ARM64EC)
+    #error not x64
     #endif
     int main() { return 0; }
-    ''', name: 'the target is 32-bit x86 (Visual C++)')
-    if not msvc_x86_32 and cpp_comp.has_argument('/arch:AVX2') and c_comp.has_argument('/arch:AVX2')
+    ''', name: 'the target is x64 (Visual C++)')
+    if msvc_x64 and cpp_comp.has_argument('/arch:AVX2') and c_comp.has_argument('/arch:AVX2')
       fma_args = ['/arch:AVX2']
     endif
   else
@@ -846,7 +862,8 @@ message('Fused multiply-add flags: ' + ' '.join(fma_args))
 # /arch:AVX2 runs only on a processor that has the instructions, and gaol_fma()
 # of gaol/core/gaol_interval_core.h is then the instruction in an asm statement
 # of the code using GAOL (GAOL v5; see CMakeLists.txt, which checks it the same
-# way: clang-cl for 64-bit ARM takes /arch:AVX2 and ignores it)
+# way: a flag a compiler takes may still give it no instruction, as
+# /arch:AVX2 did not to clang-cl for 64-bit ARM, which no longer gets it)
 if (fma_args.contains('-mfma') or fma_args.contains('/arch:AVX2')) and cpp_comp.compiles('''
     #if !(defined(__x86_64__) || defined(__i386__) || defined(_M_X64) || defined(_M_IX86)) || !(defined(__FMA__) || defined(__AVX2__))
     #error the library is not compiled for x86 with the fused multiply-add instructions

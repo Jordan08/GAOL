@@ -12,8 +12,8 @@ The workflows of `.github/workflows/` build GAOL with CMake and run the tests
 (a job is a group of configurations: see
 [Jobs and configurations](#jobs-and-configurations)),
 with `make test` (`cmake --build <build> --target test`, `RUN_TESTS` with
-Visual Studio). They run for each pull request, and for each push to the
-branches `master` and `dev` only: a push to another branch
+Visual Studio and Xcode). They run for each pull request, and for each push to
+the branches `master` and `dev` only: a push to another branch
 runs nothing until it is proposed, which halves the jobs of a pull request (GAOL
 v5), and neither does a push to `dev` that changes only the notes of the work on
 GAOL v5 (`TODO*.md`, `process.md` and `STEP.md`: `paths-ignore` of the five
@@ -164,8 +164,8 @@ GAOL v5). The badges of
   - MSYS2 MINGW64 (GCC and Clang) and MINGW32, which link `msvcrt.dll` and so
     have the `fma()` and `round()` of mingw-w64's own math library: built and
     tested with `-mfma` (MINGW32 with autotools and meson only, in
-    `build-systems.yml`) and, for MINGW64 (GCC) and MINGW32, with `GAOL_FMA=OFF`,
-    where `gaol_fma_upward()` computes `fma()` (GAOL v5);
+    `build-systems.yml`) and, for MINGW64 (GCC) and MINGW32, with
+    `GAOL_FMA=OFF`, where `gaol_fma_upward()` computes `fma()` (GAOL v5);
   - MSYS2 UCRT64 (GCC, and GCC again with `GAOL_PRESERVE_ROUNDING`, with and
     without `GAOL_FMA`: with `-mfma`, `__FMA__` is defined, so that the rounding
     direction goes through MXCSR alone, which Linux, clang-cl and Visual C++
@@ -179,8 +179,9 @@ GAOL v5). The badges of
     and CLANGARM64 on the arm64 runners (Clang, the NEON intervals, and Clang
     again with `GAOL_PRESERVE_ROUNDING`);
   - llvm-mingw 20230320 on the arm64 runners (GAOL v5): Clang 16 and mingw-w64
-    11 (the releases of llvm-mingw from June 2023 on call themselves
-    mingw-w64 12), whose `libmingwex` holds its own `fma()` and `round()`
+    11 (the releases of llvm-mingw from June 2023 to May 2024 call themselves
+    mingw-w64 12, and those from 20240606 to 20250305 already call themselves
+    13), whose `libmingwex` holds its own `fma()` and `round()`
     (`GAOL_MINGW_OWN_MATH`). The toolchain is the archive of its release,
     checked against its SHA-256. GAOL calls its own `gaol_round()` and the
     instruction for `fma()`, which the job reads in the code
@@ -246,7 +247,9 @@ Windows (`.github/scripts/version-file.sh`), and that meson reads it with
 no Python on `PATH` (Linux); check that `make distclean` gives the source tree
 back as git has it, after the autotools have built, installed and tested GAOL
 in it (Ubuntu, macOS); check that the builds
-refuse Clang on 32-bit ARM and Clang 14 on 64-bit ARM, that
+refuse Clang on 32-bit ARM and Clang 14 on 64-bit ARM, even with
+`-frounding-math` in the flags of the user, and accept GCC with a warning in
+them (`-fprofile-use`: GAOL v5, meson refused it), that
 `gaol/gaol_config.h` refuses `-ffinite-math-only` and `-ffast-math` with GCC and Clang (the tests
 `refused_*` of the three builds, see [Tests](tests.md)), and the sources of GAOL
 Visual C++ and clang-cl without `/fp:strict`. Jobs of each build
@@ -409,6 +412,21 @@ means such a configuration.
   environment with `MSYSTEM` (the action refuses a second installation); meson
   is installed with `pipx install --force`, so that 0.53.2 and the latest follow
   each other; the macOS sanitizers set `CC` and `CXX` for every compiler.
+- These downloads have up to four tries, 30, 60 and 120 s apart, as the
+  MinGW-w64 of Chocolatey above: the NSIS of Chocolatey (`release.yml`), and
+  Ninja, CMake 3.14.7 and llvm-mingw from the releases of their repositories,
+  where `curl -f` fails on an error of the server (GAOL v5: one try, and
+  without `-f` an error page was saved as the archive of Ninja, which `unzip`
+  refused, three times).
+- These steps that run tests fail where none ran (GAOL v5). `ctest` does with
+  `--no-tests=error`, which `release.yml` gives, and which the build of GAOL,
+  `tests/find_package` and `tests/fetch_content` give to their target `test`
+  (`RUN_TESTS` with Visual Studio; CMake 3.17 and later, not the CMake 3.14.7
+  of `cmake-3-14`). `make check` and `meson test` pass without a test, and the
+  steps count the tests that passed there: the examples with autotools and
+  meson, the unit tests and the examples with meson 0.53.2, the tests and the
+  examples of `make distcheck`, and the unit tests of `meson dist`, which its
+  `meson setup` gives `with-tests` (it built its archive without any test).
 - The groups are of about fifteen minutes of work. The configurations that
   change the machine come last in their group, and the ones that need it as it
   is come first (the meson of Ubuntu before any `pipx install meson`, the
