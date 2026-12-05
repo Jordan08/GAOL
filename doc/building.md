@@ -303,8 +303,8 @@ git clone https://github.com/Jordan08/GAOL.git gaol && cd gaol
 cmake -S . -B build && cmake --build build --target dist
 # autotools: make dist, and make distcheck to build and test the archive
 ./configure && make dist
-# meson: the commit, built and tested (--no-tests leaves that out)
-meson setup build-meson && meson dist -C build-meson --formats gztar
+# meson: the commit, built and its unit tests run (--no-tests leaves them out)
+meson setup build-meson -Dwith-tests=true && meson dist -C build-meson --formats gztar
 ```
 
 Each takes its files its own way. CPack takes the source tree less what git

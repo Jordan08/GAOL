@@ -409,6 +409,21 @@ means such a configuration.
   environment with `MSYSTEM` (the action refuses a second installation); meson
   is installed with `pipx install --force`, so that 0.53.2 and the latest follow
   each other; the macOS sanitizers set `CC` and `CXX` for every compiler.
+- These downloads have up to four tries, 30, 60 and 120 s apart, as the
+  MinGW-w64 of Chocolatey above: the NSIS of Chocolatey (`release.yml`), and
+  Ninja, CMake 3.14.7 and llvm-mingw from the releases of their repositories,
+  where `curl -f` fails on an error of the server (GAOL v5: one try, and
+  without `-f` an error page was saved as the archive of Ninja, which `unzip`
+  refused, three times).
+- These steps that run tests fail where none ran (GAOL v5). `ctest` does with
+  `--no-tests=error`, which `release.yml` gives, and which the build of GAOL,
+  `tests/find_package` and `tests/fetch_content` give to their target `test`
+  (`RUN_TESTS` with Visual Studio; CMake 3.17 and later, not the CMake 3.14.7
+  of `cmake-3-14`). `make check` and `meson test` pass without a test, and the
+  steps count the tests that passed there: the examples with autotools and
+  meson, the unit tests and the examples with meson 0.53.2, the tests and the
+  examples of `make distcheck`, and the unit tests of `meson dist`, which its
+  `meson setup` gives `with-tests` (it built its archive without any test).
 - The groups are of about fifteen minutes of work. The configurations that
   change the machine come last in their group, and the ones that need it as it
   is come first (the meson of Ubuntu before any `pipx install meson`, the

@@ -31,12 +31,22 @@ runs:
         git reset --hard -q
         for name in gaol gaol_installed.lib configure.log no-python build-no-python audit multi multi.log; do rm -rf "${RUNNER_TEMP:?}/$name"; done
         test -z "$(git status --porcelain --ignored)"
+    # The download fails on an error of the server (curl -f), and is tried
+    # four times, 30, 60 and 120 s apart (GAOL v5: one try, and without -f an
+    # error page was saved as the archive, which unzip refused, three times)
     - name: ccache, and Ninja outside PATH
       shell: bash -e {0}
       run: |
         sudo apt-get update -q
         sudo apt-get install -y -q ccache
-        curl -sSL -o "$RUNNER_TEMP/ninja-linux.zip" https://github.com/ninja-build/ninja/releases/download/v1.12.1/ninja-linux.zip
+        for delay in 30 60 120 0; do
+          curl -fsSL -o "$RUNNER_TEMP/ninja-linux.zip" https://github.com/ninja-build/ninja/releases/download/v1.12.1/ninja-linux.zip && break
+          if [ "$delay" = 0 ]; then
+            exit 1
+          fi
+          echo "The download of Ninja failed: again in $delay s"
+          sleep "$delay"
+        done
         unzip -q "$RUNNER_TEMP/ninja-linux.zip" -d "$RUNNER_TEMP/ninja"
         # A Ninja of the image, under the names CMake looks for in PATH
         for name in ninja-build ninja samu; do
