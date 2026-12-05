@@ -2039,6 +2039,19 @@ bounds.
 
 - `log([0, 1])`, which is `[-oo, 0]`, raises the divide-by-zero exception;
   `[1e308]*10`, which is `[DBL_MAX, +oo]`, raises the overflow exception.
+- With the AVX-512 path (see [The AVX-512 path](#the-avx-512-path)), `+`,
+  `-`, `*`, `/`, `sqr()`, `sqrt()` and the integer powers it takes raise no
+  flag of IEEE 754: `[1e308]*10` raises no overflow exception there, and
+  `x + y` no inexact one (GAOL v5). Their check of the flush modes,
+  2^-1060 + 0, is exact, but where flush-to-zero alone is set: the sum,
+  flushed to zero, then raises the underflow and the inexact exceptions, as
+  the check of the other operations does. An empty operand takes `sqrt()`,
+  `pow(x, 3)` and `pow(x, -3)` off the path, and they then raise the inexact
+  exception as the other operations do: without `GAOL_PRESERVE_ROUNDING`,
+  where the rounding direction is checked with an addition, and with it when
+  the fused multiply-add instructions are left out (measured with GCC 15.2 on
+  an Intel i7-1185G7; with `GAOL_PRESERVE_ROUNDING` and these instructions,
+  they raise none).
 - Reading a number above the largest double (`1e400`, `1.8e308`, `0x1p1024`)
   raises no overflow exception (GAOL v5): the reader gave it to `strtod()`,
   which computes +oo and raises it, so that `1e400*0`, which is `[0]`, raised
@@ -2053,11 +2066,11 @@ bounds.
   optimization (`-O0`, or `-fno-inline`), returns a subnormal: it is in a
   register of the x87 unit, whose store signals every subnormal, in any program
   (GAOL v5).
-- Almost every operation raises the inexact exception: most bounds are rounded
-  results, and where GAOL checks the rounding direction with an addition,
-  1 + 2^-60 or 1 + (2^-1060 + 0), whose result is inexact (see
-  [The rounding direction](#the-rounding-direction)), even an operation whose
-  bounds are exact raises it. On x86-64, the addition of the subnormal 2^-1060
+- Almost every operation, but those of the AVX-512 path, raises the inexact
+  exception: most bounds are rounded results, and where GAOL checks the
+  rounding direction with an addition, 1 + 2^-60 or 1 + (2^-1060 + 0), whose
+  result is inexact (see [The rounding direction](#the-rounding-direction)),
+  even an operation whose bounds are exact raises it. On x86-64, the addition of the subnormal 2^-1060
   also raises the denormal-operand flag of the SSE instructions, which is none
   of the five flags of IEEE 754 (not in `FE_ALL_EXCEPT`), and its exception
   stops the program where the program enabled it; and with flush-to-zero set,
@@ -2189,7 +2202,8 @@ The flags tell nothing of the results: after most operations of GAOL,
 `fetestexcept(FE_INEXACT)` is raised whatever the result (not after `-x`,
 `abs()`, `&`, `|`, `floor()`, `max()` or `min()`, which round nothing and
 check no rounding direction, nor after `+`, `-`, `/` and `sqrt()` with the
-NEON intervals when their bounds are exact), and `FE_OVERFLOW` or `FE_DIVBYZERO` stands for
+NEON intervals when their bounds are exact, nor after the operations of the
+AVX-512 path), and `FE_OVERFLOW` or `FE_DIVBYZERO` stands for
 an infinite bound of the interval, or for the infinite width of a finite one
 (`interval(-DBL_MAX, DBL_MAX).width()`), not for an infinite number the program
 computed, and an infinite bound does not always raise them (`interval(1, 2) /
