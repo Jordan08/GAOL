@@ -4,7 +4,8 @@
  * Performance of GAOL v5, which the continuous integration prints.
  *
  * The time per operation of GAOL's arithmetic and elementary functions, of
- * the constructor, the intersection and some relations, and of the same
+ * the constructor, the intersection and some relations, of the reverses of
+ * gaol::pow (pow_rel() and pow_exponent_rel(), GAOL v5), and of the same
  * operations on doubles, in nanoseconds: the median of 5 measures, each made
  * over 1024 operands, as many times as it takes to last 20 ms. The table is
  * written in Markdown. This is not a test: it always succeeds.
@@ -243,6 +244,18 @@ int main()
                nanoseconds_per_operation([&](std::size_t i) { sink = sa[i] * sa[i]; }, n) },
     { "pow(x, 3)", nanoseconds_per_operation([&](std::size_t i) { const interval z = pow(X[i], 3); sink = z.left(); sink = z.right(); }, n),
                nanoseconds_per_operation([&](std::size_t i) { sink = a[i] * a[i] * a[i]; }, n) },
+    // The reverses of gaol::pow (GAOL v5), on a base with a negative part and on a positive one, for an
+    // exponent that holds two integers, 2 and 3: pow_rel(K, J, I) the base, pow_exponent_rel(K, H, I) the
+    // exponent, K = [1, 8]. The negative part goes through the extreme integers of each parity, which the
+    // positive base does not; the column of doubles is a power with a real exponent
+    { "pow_rel(K, J, [-x, x])", nanoseconds_per_operation([&](std::size_t i) { const interval z = pow_rel(interval(1.0, 8.0), interval(1.5, 3.5), interval(-c[i], c[i])); sink = z.left(); sink = z.right(); }, n),
+               nanoseconds_per_operation([&](std::size_t i) { sink = std::pow(a[i], 2.5); }, n) },
+    { "pow_rel(K, J, x)", nanoseconds_per_operation([&](std::size_t i) { const interval z = pow_rel(interval(1.0, 8.0), interval(1.5, 3.5), X[i]); sink = z.left(); sink = z.right(); }, n),
+               nanoseconds_per_operation([&](std::size_t i) { sink = std::pow(a[i], 2.5); }, n) },
+    { "pow_exponent_rel(K, -x, I)", nanoseconds_per_operation([&](std::size_t i) { const interval z = pow_exponent_rel(interval(1.0, 8.0), interval(-c[i], -a[i]), interval(1.5, 3.5)); sink = z.left(); sink = z.right(); }, n),
+               nanoseconds_per_operation([&](std::size_t i) { sink = std::pow(a[i], 2.5); }, n) },
+    { "pow_exponent_rel(K, x, I)", nanoseconds_per_operation([&](std::size_t i) { const interval z = pow_exponent_rel(interval(1.0, 8.0), X[i], interval(1.5, 3.5)); sink = z.left(); sink = z.right(); }, n),
+               nanoseconds_per_operation([&](std::size_t i) { sink = std::pow(a[i], 2.5); }, n) },
     { "sqrt(x)", nanoseconds_per_operation([&](std::size_t i) { const interval z = sqrt(X[i]); sink = z.left(); sink = z.right(); }, n),
                nanoseconds_per_operation([&](std::size_t i) { sink = std::sqrt(a[i]); }, n) },
     { "exp(x)", nanoseconds_per_operation([&](std::size_t i) { const interval z = exp(X[i]); sink = z.left(); sink = z.right(); }, n),
