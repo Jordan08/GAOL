@@ -179,8 +179,9 @@ GAOL v5). The badges of
     and CLANGARM64 on the arm64 runners (Clang, the NEON intervals, and Clang
     again with `GAOL_PRESERVE_ROUNDING`);
   - llvm-mingw 20230320 on the arm64 runners (GAOL v5): Clang 16 and mingw-w64
-    11 (the releases of llvm-mingw from June 2023 on call themselves
-    mingw-w64 12), whose `libmingwex` holds its own `fma()` and `round()`
+    11 (20230427 is the last release of llvm-mingw that calls itself 11; those
+    of 20230504 to 20240518 call themselves 12, and those of 20240606 to
+    20250305 13), whose `libmingwex` holds its own `fma()` and `round()`
     (`GAOL_MINGW_OWN_MATH`). The toolchain is the archive of its release,
     checked against its SHA-256. GAOL calls its own `gaol_round()` and the
     instruction for `fma()`, which the job reads in the code

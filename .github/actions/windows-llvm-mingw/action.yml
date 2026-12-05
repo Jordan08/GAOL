@@ -5,10 +5,13 @@
 # for the exception flags, which gaol/math/gaol_core_math_port.h replaces with
 # functions written on FPSR:
 #  - 20230320 says 11, the mingw-w64 whose fma() and round() are its own
-#    (GAOL_MINGW_OWN_MATH of gaol/gaol_config.h): the releases of June 2023 to
-#    May 2024 say 12 (the libmingwex of 20231128 and 20240130 has neither
-#    fma.o nor round.o, those two taking the ones of ucrtbase.dll as MSYS2
-#    CLANGARM64 does, which the other jobs of arm64 build);
+#    (GAOL_MINGW_OWN_MATH of gaol/gaol_config.h), as 20230427 does; the
+#    releases of 20230504 to 20240518 say 12, and from 20231031 on their
+#    libmingwex has neither fma.o nor round.o, those two taking the ones of
+#    ucrtbase.dll as MSYS2 CLANGARM64 does, which the other jobs of arm64
+#    build (the Makefile.am of the commit of mingw-w64 each release names in
+#    its build-mingw-w64.sh: those of 20230504 to 20231017 still build
+#    mingw-w64's own into libmingwex, which GAOL_MINGW_OWN_MATH does not see);
 #  - 20250305, the last release before that commit, says 13, as those from
 #    20240606 on, built from the development branch of mingw-w64: its fma()
 #    and round() are those of ucrtbase.dll, and its functions of <fenv.h> are
