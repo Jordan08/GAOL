@@ -48,7 +48,15 @@ runs:
         mkdir build-autotools && cd build-autotools
         ../configure
         make dist
-        make -j4 distcheck
+        set -o pipefail
+        make -j4 distcheck | tee distcheck.log
+        # make distcheck runs make check with the tests and the examples that
+        # AM_DISTCHECK_CONFIGURE_FLAGS of Makefile.am asks for, and make check
+        # without a test is a success, where --no-tests=error of ctest makes it
+        # an error: the two summaries, of the tests and of the examples, each
+        # with a test passed (GAOL v5)
+        test "$(grep -cE '^# PASS: +[1-9]' distcheck.log)" -ge 2 || {
+          echo "::error::make distcheck passed no test, or no example"; exit 1; }
     - name: meson dist
       shell: bash -e {0}
       run: |
