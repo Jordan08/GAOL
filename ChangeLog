@@ -616,6 +616,14 @@
 	on it, and the same times on the positive base (152 and 144 ns, 145
 	and 138 before).  doc/tests.md, doc/differences.md,
 	manual/v5/chapters (14_tests_ci).
+	* coverage/README.md, coverage/coverage.html: the coverage of the
+	tests measured again at efa575f0 (dev on 5 December), the runs of the
+	SSE2 intervals, of the AVX-512 path and of the FPU intervals (GCC
+	15.2, Intel i7-1185G7: 77, 77 and 74 tests) and of the NEON intervals
+	(Apple clang 21.0.0, Apple M2: 66 tests) merged by gcovr 7.2: 97.6 %
+	of the 8180 lines of gaol/, where it was 97.6 % of 8077 on 19
+	November, 73.0 % of its branches taken both ways, and 82.6 % of the
+	8200 lines of CORE-MATH.  manual/v5/chapters (14_tests_ci).
 
 2026-11-24  Jordan Ninin  <jordan.ninin@ensta.fr>
 
