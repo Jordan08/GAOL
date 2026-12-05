@@ -409,6 +409,12 @@ means such a configuration.
   environment with `MSYSTEM` (the action refuses a second installation); meson
   is installed with `pipx install --force`, so that 0.53.2 and the latest follow
   each other; the macOS sanitizers set `CC` and `CXX` for every compiler.
+- The downloads of the actions, the MinGW-w64 and the NSIS of Chocolatey, and
+  Ninja, CMake 3.14.7 and llvm-mingw from the releases of their repositories,
+  have up to four tries, 30, 60 and 120 s apart, and `curl -f` fails on an
+  error of the server (GAOL v5: one try for all but MinGW-w64, and without
+  `-f` an error page was saved as the archive of Ninja, which `unzip` refused,
+  three times).
 - The groups are of about fifteen minutes of work. The configurations that
   change the machine come last in their group, and the ones that need it as it
   is come first (the meson of Ubuntu before any `pipx install meson`, the

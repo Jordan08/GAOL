@@ -143,8 +143,18 @@ jobs:
             DEB) g++ --version | head -1; dpkg --print-architecture ;;
             productbuild) c++ --version | head -1; xcodebuild -version | sed -n 1p; command -v productbuild ;;
             NSIS)
+              # community.chocolatey.org answers 503 or 504 at times: four
+              # tries, 30, 60 and 120 s apart, as for MinGW-w64
+              # (.github/actions/windows-mingw; GAOL v5: it was one try)
               if ! command -v makensis > /dev/null && [ ! -x "/c/Program Files (x86)/NSIS/makensis.exe" ]; then
-                choco install nsis -y --no-progress
+                for delay in 30 60 120 0; do
+                  choco install nsis -y --no-progress && break
+                  if [ "$delay" = 0 ]; then
+                    exit 1
+                  fi
+                  echo "choco install failed: again in $delay s"
+                  sleep "$delay"
+                done
               fi ;;
           esac
       - name: Configure
