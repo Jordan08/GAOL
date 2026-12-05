@@ -2357,7 +2357,9 @@ subtractions, 7 products, 7 quotients and 13 operations of the four kinds
 between 8 and 16 intervals (GAOL v5). Its title names the intervals
 GAOL computes with, NEON, SSE2 or FPU (GAOL v5), and four rows give the
 product, the quotient, the square and `pow(x, 2)` (GAOL v5) of operands of
-random signs, the other rows having positive operands only, which a processor
+random signs, the other rows having positive operands only (but `asinpi()`,
+within [-0.9, 0.9], and the negative bases of `pow_rel()` and
+`pow_exponent_rel()`), which a processor
 predicts: the product, the quotient and the square chose a branch by the signs
 of the bounds in GAOL 4 and in the FPU intervals before GAOL v5 gave them
 kernels with none (the operands are 1 024 intervals that the predictor of a

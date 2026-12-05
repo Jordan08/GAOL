@@ -500,16 +500,22 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     and the SSE2 `div_rel([2, +oo], [-oo, 2], I)` divided an infinite bound by
     an infinite one in the half of a register it throws away.
   - **Now.** The bounds of an empty operand are compared with quiet
-    comparisons, one instruction, as `<=` is: asm statements or intrinsics of
-    `ucomisd` on x86 with SSE2 and of `fcmp` on 64-bit ARM with Clang, and the
-    quiet comparisons of `<cmath>` (`std::islessequal()`...) elsewhere
-    (`gaol/gaol_port.h`), as is the first comparison of the constructor, which gives the empty set for NaN bounds, so that `floor()`,
-    `ceil()` and `split()` hand it the bounds of an empty operand as they are:
+    comparisons: asm statements or intrinsics of `ucomisd` on x86 with SSE2
+    and of `fcmp` on 64-bit ARM with Clang, one instruction each, as `<=` is,
+    and elsewhere the quiet comparisons of `<cmath>` (`std::islessequal()`...)
+    or the bits of the bounds compared as integers (`GAOL_QUIET_KEYS`,
+    `gaol/gaol_port.h`), as is the first comparison of the constructor, which
+    gives the empty set for NaN bounds, so that `floor()`, `ceil()` and
+    `split()` hand it the bounds of an empty operand as they are:
     every operation, relation, function and output takes the empty set without
     the exception, and so does a NaN the program gives (`interval(NAN)`,
     `x += NAN`, `x <= NAN`, `pow(x, NAN)`). `x &= y` of the SSE2 and FPU
     intervals tells an empty operand with one `std::isunordered()`, that of
-    the NEON ones from the bits of the bounds. The SSE2 product and `div_rel`
+    the NEON ones from the bits of the bounds. `is_entire()` compares the bits
+    of its bounds with every compiler: GCC 12 to 15 with the FPU intervals, in
+    a loop, and Clang 14 with the SSE2 ones made its comparisons with the
+    infinities signaling, and raised the exception for an empty `x` (up to
+    5.0.2). The SSE2 product and `div_rel`
     compute no `0 * oo` nor `oo / oo`, even in the half of a register they
     discard, and `pow` raises no invalid-operation exception for an exponent
     of extreme magnitude (`pow([1, 2], [1e-300])`). The SSE2 divisions, `%`,
@@ -741,7 +747,11 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   than x86 and ARM, and ARM with the FPU intervals of Visual C++), `operator<<`
   writes a subnormal bound outward, as 2^-1022 away from zero and 0 toward it
   (see [Flush-to-zero and
-  denormals-are-zero](using.md#flush-to-zero-and-denormals-are-zero)).
+  denormals-are-zero](using.md#flush-to-zero-and-denormals-are-zero)). The
+  comparisons are asm statements, which the compiler does not decide for a
+  constant bound of the program: up to 5.0.2, GCC and Visual C++ for arm64
+  decided them as rounding to nearest, without the modes, and
+  `x | interval(0x32p-1074, 0x64p-1074)` lost the constant under DAZ.
 - **`bisect(ratio)` and `is_bisectable()` give the same results whatever the
   flush-to-zero modes of the program.** With denormals-are-zero set (DAZ of
   MXCSR on x86, FZ of FPCR on ARM), as a program linked with `-Ofast` has it,
@@ -1308,7 +1318,8 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   empty set. The cost of a base with a negative part increases, the reverses
   of the `pow` of the standard giving up on it: with K = [1, 8] and an
   exponent [1.5, 3.5], which holds two integers, `pow_rel(K, J, [-x, x])`
-  takes 651 ns rather than 150, and `pow_exponent_rel(K, [-x], I)` 360 ns
+  takes 651 ns rather than 150, and `pow_exponent_rel()` on the base
+  `[-x', -x]` 360 ns
   rather than 5.2, which gave the empty set; that of a positive base does not
   change (152 and 144 ns, 145 and 138 before, within the spread of the runs).
   Measured with Clang 21.1 on an Intel i7-1185G7 by `performance-ab.sh`, the
@@ -2669,6 +2680,20 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   which would be ambiguous with `std::fma` for a program with
   `using namespace gaol;` and `using namespace std;`; `fma` stays the function
   of the intervals.
+- **The functions that round are in the library, and the headers are right
+  without the flags of GAOL** (after 5.0.2). `width()`, `mid_rad()`, `rad()`,
+  `floor()`, `ceil()`, `integer()`, `trunc()`, `round_ties_to_away()` and
+  `is_an_int()` are functions of the library, where they were inline: compiled
+  in a program without `-frounding-math`, `round_ties_to_away([-1.5])` was
+  `[-1]` with Clang and SSE4.1. `interval(n)` of the integer 0 is `[+0, +0]`
+  in every rounding direction, where Clang for x86 without `-frounding-math`
+  and Visual C++ for 32-bit x86 gave -0 with the direction downward. A program
+  compiled with the headers of 5.0.0 to 5.0.2 is to be compiled again: its
+  integer powers call `gaol_core::gaol_pown()` or `gaol_uipow()`, which the
+  library no longer has, and under Windows its copies of the functions that
+  went into the library may clash with them at the link of the static library.
+  The version that brings these changes is 5.1.0, whose shared library keeps
+  the soname `libgaol.so.5`.
 - **What `fma()` computed by GAOL costs, against GAOL 4 and against the
   instruction** (i7-1185G7, GCC 15, `-O3`; ns per operation on the interval
   [x, 1.001 x], operands drawn at random, median of 6 alternating runs on one
@@ -2833,12 +2858,14 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   was built without them, with no word of it, 15 of its 56 unit tests failing.
   meson gives these flags to the libraries of GAOL and CORE-MATH and to the
   four tests compiled as the library (`compoundm1`, `core_math`,
-  `extended_precision` and `misc`) after `cpp_args` and `c_args` too, as CMake and configure put them after
-  the flags of the user: a `-ffp-contract=fast` of `cpp_args` undid the
-  `-ffp-contract=off` of GAOL. configure checks that the compiler honours the
-  rounding direction by its message, as CMake does, rather than by failing on
-  any warning of the flags of the user. With meson, `enable-debug` leaves out
-  the optimizations of the release build type, as `GAOL_DEBUG` of CMake does,
+  `extended_precision` and `misc`) after `cpp_args` and `c_args` too, as CMake
+  and configure put them after the flags of the user: a `-ffp-contract=fast`
+  of `cpp_args` undid the `-ffp-contract=off` of GAOL. configure checks
+  that the compiler honours the rounding direction by its message, as CMake
+  does, and meson by the group of the warning that gives it (after 5.0.2),
+  rather than by failing on any warning of the flags of the user. With meson,
+  `enable-debug` leaves out the optimizations of the release build type, as
+  `GAOL_DEBUG` of CMake does,
   and `machine-runs-fma` and `machine-runs-avx512` are read in a native build
   too, as by CMake and configure. `-DGAOL_FMA=OFF` warns where the compiler
   gives the fused multiply-add instructions without a flag (a default target of

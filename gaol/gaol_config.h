@@ -262,7 +262,8 @@
    command line, and does nothing when the option comes after it, where the
    compilation stops here. gaol::gaol, gaol.pc and gaol_dep give it to the code
    using GAOL after the flags of the project, but for the cpp_args of a target
-   of meson, which come after it (GAOL v5). With
+   of meson, which come after it, and with pkg-config, whose cflags come where
+   the project puts them (GAOL v5). With
    Clang, -ffast-math and -Ofast turn -frounding-math off too, which
    -fno-fast-math does not turn on again: the builds of GAOL put all its flags
    after those of the user, with -frounding-math alone, without which Clang 18

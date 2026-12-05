@@ -1078,7 +1078,9 @@ additions and subtractions, 7 products, 7 quotients and 13 operations of the
 four kinds between 8 and 16 intervals.\newinvfive{} Its title names the
 intervals GAOL computes with, NEON, SSE2 or FPU, and four rows give the
 product, the quotient, the square and \code{pow(x, 2)} of operands of random
-signs, the other rows having positive operands only, which a processor
+signs, the other rows having positive operands only (but \code{asinpi()},
+within $[-0.9, 0.9]$, and the negative bases of \code{pow\_rel()} and
+\code{pow\_exponent\_rel()}), which a processor
 predicts: the operands are 1\,024 intervals that the predictor learns by
 heart, and the product of random signs of the FPU intervals before their
 kernels, which chose a branch by the signs as GAOL~4 did, took 6.4~ns on them

@@ -11,7 +11,7 @@
 	to CORE-MATH and doc/compare; what the code using GAOL is given, the
 	rounding done in the library rather than in its headers, CORE-MATH
 	updated, and the continuous integration (pull requests #408 to #413,
-	#415 to #421, #423 to #436, #438 to #441, #443 to #451, #453 to #460,
+	#415 to #421, #423 to #436, #438 to #440, #443 to #451, #453 to #460,
 	#463 to #466, #468, #472 to #476, #479 and #480).
 
 	* gaol/core/gaol_interval_relational.cpp (root_of_power_near): the
@@ -393,9 +393,8 @@
 	long long beyond the ints.  The library no longer exports gaol_pown()
 	nor gaol_uipow(), which the inline functions of the headers of 5.0.0
 	to 5.0.2 call: a program compiled with these headers that computes an
-	integer power is to be compiled again.  The next version is therefore
-	5.1.0, whose shared library keeps the soname libgaol.so.5 all the
-	same.  tests/arithmetic.cpp, tests/misc.cpp,
+	integer power is to be compiled again (see #454).
+	tests/arithmetic.cpp, tests/misc.cpp,
 	tests/rounding_direction.cpp (#447).
 	* gaol/core/gaol_interval_core.cpp, gaol/core/gaol_interval_core.h,
 	gaol/math/gaol_double_op.h: width(), mid_rad(), rad(), floor(),
@@ -406,10 +405,11 @@
 	without the flags of GAOL, round_ties_to_away([-1.5]) was [-1] with
 	Clang and SSE4.1.  The installed headers are right without these
 	flags, which #449 then stops giving to the code using GAOL.
-	gaol_fma() is the instruction in a volatile asm statement of the
-	program where the library has it, whatever the flags of the program,
-	and a call of fma_exact() of the library elsewhere: the new macro
-	GAOL_USING_FMA_INSTRUCTIONS of gaol/gaol_configuration.h is 1 where
+	With GCC and Clang, gaol_fma() is the instruction in a volatile asm
+	statement of the program where the library has it, whatever the flags
+	of the program, and a call of fma_exact() of the library elsewhere:
+	the new macro GAOL_USING_FMA_INSTRUCTIONS of
+	gaol/gaol_configuration.h is 1 where
 	the library is compiled for x86 with -mfma or /arch:AVX2
 	(CMakeLists.txt, configure.ac, configure, meson.build and the three
 	templates).  gaol_fma() was __builtin_fma() where the program had
@@ -429,10 +429,8 @@
 	lost the constant.  interval(n) of the integer 0 is [+0, +0] in every
 	direction (Clang for x86 without -frounding-math, Visual C++ for
 	32-bit x86).  gaol_core::gaol_pown() and gaol_uipow(), which #447
-	removed, stay out of the library: a program compiled with the headers
-	of 5.0.0 to 5.0.2 that computes an integer power is to be compiled
-	again, for the version 5.1.0, whose shared library keeps the soname
-	libgaol.so.5.  tests/rounding_direction.cpp,
+	removed, stay out of the library (see #454).
+	tests/rounding_direction.cpp,
 	tests/other_functions.cpp (functions_of_constants()),
 	tests/tools/asm-order/check_inline.py, which replaces inline.cpp,
 	.github/scripts/tests.sh (four tests compiled without any flag),
@@ -628,6 +626,9 @@
 	of the 8180 lines of gaol/, where it was 97.6 % of 8077 on 19
 	November, 73.0 % of its branches taken both ways, and 82.6 % of the
 	8200 lines of CORE-MATH.  manual/v5/chapters (14_tests_ci).
+	* manual/Manual_GAOLv5.pdf: rebuilt again (403 pages), with the texts
+	of #479 and those of this synthesis (the coverage, the rows of
+	gaol_performance).
 
 2026-11-24  Jordan Ninin  <jordan.ninin@ensta.fr>
 
