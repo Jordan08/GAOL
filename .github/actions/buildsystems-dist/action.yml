@@ -60,9 +60,16 @@ runs:
     - name: meson dist
       shell: bash -e {0}
       run: |
-        meson setup build-meson
-        # meson dist builds the archive with meson and runs its tests too
-        meson dist -C build-meson --formats gztar
+        # meson dist builds the archive with the options of meson setup, and
+        # runs its tests: with-tests, so that it has some, the default setup
+        # of the tests running the unit tests (GAOL v5: it had none, and said
+        # the archive tested). meson test without a test is a success, where
+        # --no-tests=error of ctest makes it an error: a test has to pass
+        meson setup build-meson -Dwith-tests=true
+        set -o pipefail
+        meson dist -C build-meson --formats gztar | tee build-meson/dist.log
+        grep -E '^Ok: +[1-9]' build-meson/dist.log || {
+          echo "::error::meson dist passed no test"; exit 1; }
     # CPack archives the files of the tree, git's or not, less those that
     # CPACK_SOURCE_IGNORE_FILES leaves out, which follow the .gitignore files
     # of the repository: a file is made in the tree for each of their
