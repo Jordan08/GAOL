@@ -12,8 +12,8 @@ The workflows of `.github/workflows/` build GAOL with CMake and run the tests
 (a job is a group of configurations: see
 [Jobs and configurations](#jobs-and-configurations)),
 with `make test` (`cmake --build <build> --target test`, `RUN_TESTS` with
-Visual Studio). They run for each pull request, and for each push to the
-branches `master` and `dev` only: a push to another branch
+Visual Studio and Xcode). They run for each pull request, and for each push to
+the branches `master` and `dev` only: a push to another branch
 runs nothing until it is proposed, which halves the jobs of a pull request (GAOL
 v5), and neither does a push to `dev` that changes only the notes of the work on
 GAOL v5 (`TODO*.md`, `process.md` and `STEP.md`: `paths-ignore` of the five
@@ -164,8 +164,8 @@ GAOL v5). The badges of
   - MSYS2 MINGW64 (GCC and Clang) and MINGW32, which link `msvcrt.dll` and so
     have the `fma()` and `round()` of mingw-w64's own math library: built and
     tested with `-mfma` (MINGW32 with autotools and meson only, in
-    `build-systems.yml`) and, for MINGW64 (GCC) and MINGW32, with `GAOL_FMA=OFF`,
-    where `gaol_fma_upward()` computes `fma()` (GAOL v5);
+    `build-systems.yml`) and, for MINGW64 (GCC) and MINGW32, with
+    `GAOL_FMA=OFF`, where `gaol_fma_upward()` computes `fma()` (GAOL v5);
   - MSYS2 UCRT64 (GCC, and GCC again with `GAOL_PRESERVE_ROUNDING`, with and
     without `GAOL_FMA`: with `-mfma`, `__FMA__` is defined, so that the rounding
     direction goes through MXCSR alone, which Linux, clang-cl and Visual C++

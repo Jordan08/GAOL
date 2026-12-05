@@ -1897,9 +1897,9 @@ endif()
 #
 # WITH_TESTS builds the unit tests of tests/ and WITH_EXAMPLES the examples of
 # examples/, which check what they print. ctest runs both; make test (the test
-# target of CMake: RUN_TESTS with Visual Studio) runs the unit tests only, and
-# make check (the target check) builds and runs the tests and the examples, as
-# with configure and meson (GAOL v5):
+# target of CMake: RUN_TESTS with Visual Studio and Xcode) runs the unit tests
+# only, and make check (the target check) builds and runs the tests and the
+# examples, as with configure and meson (GAOL v5):
 #
 #   cmake -S . -B build -DWITH_TESTS=ON -DWITH_EXAMPLES=ON
 #   cmake --build build
