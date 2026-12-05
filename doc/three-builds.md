@@ -190,9 +190,12 @@ GAOL's assertions (`GAOL_ASSERT`) in GAOL 4, adding `-g
 `--enable-optimize`; the Debug build of CMake did not define it, and meson
 defined it with its option `enable-debug` (GAOL v5). `GAOL_DEBUG` of CMake and
 `enable-debug` of meson build the libraries of GAOL and CORE-MATH so whatever
-the build type or the configuration, a project bringing GAOL in included, as
-`configure --enable-debug` does for a configure calling GAOL's: the code of
-that project, and the tests and the examples, keep their own (GAOL v5).
+the build type or the configuration, a project bringing GAOL in included: the
+code of that project, and the tests and the examples of GAOL, keep their own
+build type (GAOL v5). configure has no such option: `--enable-debug` builds
+the libraries, the tests and the examples of GAOL for debugging, and a
+configure calling GAOL's (`AC_CONFIG_SUBDIRS`) passes it its own options:
+its `--enable-debug` is GAOL's too.
 
 `.github/audit/` configures the three builds and compares the macros GAOL
 sees, the macros each writes into `gaol/gaol_configuration.h`, and the flags
