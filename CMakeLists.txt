@@ -580,7 +580,11 @@ string(REPLACE ";" " " GAOL_INTERVAL_FLAGS_STRING "${GAOL_INTERVAL_FLAGS}")
 #  - Visual C++ for x64: /arch:AVX2, which implies them. Not for 32-bit x86:
 #    there, Visual C++ with /arch:AVX2 reused a product rounded upward after
 #    the rounding direction had changed, in spite of /fp:strict (in Codac,
-#    with Visual Studio 2022 and 2026).
+#    with Visual Studio 2022 and 2026). Nor for 64-bit ARM, which has them
+#    without a flag: clang-cl takes /arch:AVX2 there and ignores it, with a
+#    warning (argument unused during compilation) that
+#    check_cxx_compiler_flag() does not count (GAOL v5: the flags of the
+#    library held it there).
 #  - GCC for Windows (MinGW-w64, MSYS2, Cygwin) for x86-64 and 32-bit x86: -mfma
 #    -mprefer-vector-width=128 (GAOL v5). -mfma turns AVX
 #    on, and GCC then vectorizes with the 256-bit registers (ymm), which it may
@@ -656,12 +660,12 @@ endif()
 if(_gaol_fma_wanted)
   if(MSVC)
     check_cxx_source_compiles("
-      #if defined(_M_IX86)
-      #error /arch:AVX2 breaks the rounding direction with Visual C++ for 32-bit x86
+      #if !defined(_M_X64) || defined(_M_ARM64EC)
+      #error /arch:AVX2 for x64 alone: it breaks the rounding direction with Visual C++ for 32-bit x86, and clang-cl ignores it for 64-bit ARM
       #endif
       int main() { return 0; }"
-      GAOL_MSVC_TARGET_KEEPS_ROUNDING_WITH_AVX2)
-    if(GAOL_MSVC_TARGET_KEEPS_ROUNDING_WITH_AVX2)
+      GAOL_MSVC_TARGET_IS_X64)
+    if(GAOL_MSVC_TARGET_IS_X64)
       check_cxx_compiler_flag(/arch:AVX2 GAOL_COMPILER_SUPPORTS_ARCH_AVX2)
       if(GAOL_COMPILER_SUPPORTS_ARCH_AVX2)
         list(APPEND GAOL_FMA_FLAGS /arch:AVX2)
@@ -809,8 +813,9 @@ endif()
 # instruction in an asm statement of the code using GAOL (GAOL v5). Not where
 # the compiler gives them by itself, GAOL_FMA=OFF being asked: gaol_fma() is a
 # call there, which is right too. Checked with the flags of the library, as
-# gaol/core/gaol_interval_core.cpp checks it: clang-cl for 64-bit ARM takes
-# /arch:AVX2 and ignores it
+# gaol/core/gaol_interval_core.cpp checks it: a flag a compiler takes may still
+# give it no instruction, as /arch:AVX2 did not to clang-cl for 64-bit ARM,
+# which no longer gets it (see above)
 set(GAOL_USING_FMA_INSTRUCTIONS OFF)
 if("-mfma" IN_LIST GAOL_FMA_FLAGS OR "/arch:AVX2" IN_LIST GAOL_FMA_FLAGS)
   string(MAKE_C_IDENTIFIER "GAOL_LIBRARY_HAS_X86_FMA ${GAOL_FMA_FLAGS_STRING}" _gaol_x86_fma_variable)
@@ -1811,10 +1816,16 @@ if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
   # in manual/v5/build/, the lock files of gcore (.github/corelocks/), the
   # *.loTAGS of libtool, a manual_gaolv5.dvi, a file x/y/build (*/*/build,
   # which git ignores as it does a directory) and a directory x/y.libs/
-  # (*/*.libs/) (GAOL v5). The job Archives of the sources of the continuous
-  # integration makes in the tree a file for each pattern of these .gitignore
-  # files before the archive of CPack, and checks that the archive holds the
-  # files of git archive alone (.github/actions/buildsystems-dist). The
+  # (*/*.libs/) (GAOL v5). A pattern without a slash, but at its end, holds
+  # at any depth below its .gitignore for git, and so does its expression
+  # (GAOL v5: those of perf.data in 3rd/math-core/ and of work/ and work*/ in
+  # doc/compare/*/ held at the top of their directory alone, and a
+  # 3rd/math-core/src/binary64/perf.data went into the archive). The job
+  # Archives of the sources of the continuous integration makes in the tree a
+  # file for each pattern of these .gitignore files, and one in a directory
+  # below for a pattern that holds at any depth, before the archive of CPack,
+  # and checks that the archive holds the files of git archive alone
+  # (.github/actions/buildsystems-dist). The
   # expression of the directories *.libs/ starts at the sources, whose path
   # could match it too (a directory my.libs/ above them would leave every file
   # out). The cache of clangd, .cache/, and the compile_commands.json that an
@@ -1824,13 +1835,13 @@ if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
     "/\\.git/" "/\\.git$" "/\\.claude/" "/\\.vscode/" "/\\.idea/" "/\\.cache/" "/\\.continue/"
     "/compile_commands\\.json$"
     "\\.swp$" "~$" "/#" "/\\.#" "/__pycache__/"
-    "/autom4te\\.cache/" "/doc/compare/code/work[^/]*/" "/doc/compare/itf1788/work/"
-    "/doc/compare/tang2021/work[^/]*/" "/tests/meson_subproject/subprojects/"
+    "/autom4te\\.cache/" "/doc/compare/code/(.*/)?work[^/]*/" "/doc/compare/itf1788/(.*/)?work/"
+    "/doc/compare/tang2021/(.*/)?work[^/]*/" "/tests/meson_subproject/subprojects/"
     "/coverage/[^/]*\\.(css|js)$" "/coverage/coverage\\.json$"
     "\\.o$" "\\.lo$" "\\.a$" "\\.so$" "\\.la$" "^${_gaol_source_regex}/.*\\.libs/" "/\\.deps/" "\\.dirstamp$"
     "\\.loTAGS(\\.tmp)?$"
     "/check/performances_result\\.txt$"
-    "/3rd/math-core/perf\\.data$" "/3rd/math-core/src/[^/]+/[^/]+/(check_exhaustive|check_worst|check_special|check_internal|perf)$"
+    "/3rd/math-core/(.*/)?perf\\.data$" "/3rd/math-core/src/[^/]+/[^/]+/(check_exhaustive|check_worst|check_special|check_internal|perf)$"
     "^${_gaol_source_regex}/build[^/]*/" "^${_gaol_source_regex}/[^/]+/[^/]+/build(/|$)" "/_CPack_Packages/"
     # Every manual_gaolv5.* but manual_gaolv5.tex, as .gitignore says with a
     # negation, which an expression of CMake has not: the names that differ
@@ -1897,9 +1908,9 @@ endif()
 #
 # WITH_TESTS builds the unit tests of tests/ and WITH_EXAMPLES the examples of
 # examples/, which check what they print. ctest runs both; make test (the test
-# target of CMake: RUN_TESTS with Visual Studio) runs the unit tests only, and
-# make check (the target check) builds and runs the tests and the examples, as
-# with configure and meson (GAOL v5):
+# target of CMake: RUN_TESTS with Visual Studio and Xcode) runs the unit tests
+# only, and make check (the target check) builds and runs the tests and the
+# examples, as with configure and meson (GAOL v5):
 #
 #   cmake -S . -B build -DWITH_TESTS=ON -DWITH_EXAMPLES=ON
 #   cmake --build build

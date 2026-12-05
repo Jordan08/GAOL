@@ -1358,9 +1358,9 @@ changes one of the outputs shows.
 
 The workflows of \file{.github/workflows/} build GAOL with CMake and run the
 tests, with \cmd{make test} (\cmd{cmake -{}-build <build> -{}-target test},
-\cmd{RUN\_TESTS} with Visual Studio). They run for each pull request, and
-for each push to the branches \code{master} and \code{dev} only: a push to
-another branch runs nothing until it
+\cmd{RUN\_TESTS} with Visual Studio and Xcode). They run for each pull
+request, and for each push to the branches \code{master} and \code{dev} only: a
+push to another branch runs nothing until it
 is proposed, which halves the jobs of a pull request;\newinvfive{}
 \code{workflow\_dispatch} runs them on any branch. \file{performance.yml},
 \file{manual.yml} and \file{release.yml} are the exceptions: the first runs for
