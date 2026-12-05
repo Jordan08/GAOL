@@ -1811,10 +1811,16 @@ if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
   # in manual/v5/build/, the lock files of gcore (.github/corelocks/), the
   # *.loTAGS of libtool, a manual_gaolv5.dvi, a file x/y/build (*/*/build,
   # which git ignores as it does a directory) and a directory x/y.libs/
-  # (*/*.libs/) (GAOL v5). The job Archives of the sources of the continuous
-  # integration makes in the tree a file for each pattern of these .gitignore
-  # files before the archive of CPack, and checks that the archive holds the
-  # files of git archive alone (.github/actions/buildsystems-dist). The
+  # (*/*.libs/) (GAOL v5). A pattern without a slash, but at its end, holds
+  # at any depth below its .gitignore for git, and so does its expression
+  # (GAOL v5: those of perf.data in 3rd/math-core/ and of work/ and work*/ in
+  # doc/compare/*/ held at the top of their directory alone, and a
+  # 3rd/math-core/src/binary64/perf.data went into the archive). The job
+  # Archives of the sources of the continuous integration makes in the tree a
+  # file for each pattern of these .gitignore files, and one in a directory
+  # below for a pattern that holds at any depth, before the archive of CPack,
+  # and checks that the archive holds the files of git archive alone
+  # (.github/actions/buildsystems-dist). The
   # expression of the directories *.libs/ starts at the sources, whose path
   # could match it too (a directory my.libs/ above them would leave every file
   # out). The cache of clangd, .cache/, and the compile_commands.json that an
@@ -1824,13 +1830,13 @@ if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
     "/\\.git/" "/\\.git$" "/\\.claude/" "/\\.vscode/" "/\\.idea/" "/\\.cache/" "/\\.continue/"
     "/compile_commands\\.json$"
     "\\.swp$" "~$" "/#" "/\\.#" "/__pycache__/"
-    "/autom4te\\.cache/" "/doc/compare/code/work[^/]*/" "/doc/compare/itf1788/work/"
-    "/doc/compare/tang2021/work[^/]*/" "/tests/meson_subproject/subprojects/"
+    "/autom4te\\.cache/" "/doc/compare/code/(.*/)?work[^/]*/" "/doc/compare/itf1788/(.*/)?work/"
+    "/doc/compare/tang2021/(.*/)?work[^/]*/" "/tests/meson_subproject/subprojects/"
     "/coverage/[^/]*\\.(css|js)$" "/coverage/coverage\\.json$"
     "\\.o$" "\\.lo$" "\\.a$" "\\.so$" "\\.la$" "^${_gaol_source_regex}/.*\\.libs/" "/\\.deps/" "\\.dirstamp$"
     "\\.loTAGS(\\.tmp)?$"
     "/check/performances_result\\.txt$"
-    "/3rd/math-core/perf\\.data$" "/3rd/math-core/src/[^/]+/[^/]+/(check_exhaustive|check_worst|check_special|check_internal|perf)$"
+    "/3rd/math-core/(.*/)?perf\\.data$" "/3rd/math-core/src/[^/]+/[^/]+/(check_exhaustive|check_worst|check_special|check_internal|perf)$"
     "^${_gaol_source_regex}/build[^/]*/" "^${_gaol_source_regex}/[^/]+/[^/]+/build(/|$)" "/_CPack_Packages/"
     # Every manual_gaolv5.* but manual_gaolv5.tex, as .gitignore says with a
     # negation, which an expression of CMake has not: the names that differ
