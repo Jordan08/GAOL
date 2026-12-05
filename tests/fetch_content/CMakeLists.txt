@@ -91,8 +91,9 @@ double gaol_shared_sin_upper(double x)
 add_library(gaol_test_shared SHARED "${CMAKE_CURRENT_BINARY_DIR}/gaol_shared.cpp")
 target_link_libraries(gaol_test_shared PRIVATE gaol::gaol)
 
-# make test (the target test) without a test is a success: --no-tests=error
-# makes it an error, with CMake 3.17 and later (GAOL v5)
+# make test (the target test, RUN_TESTS with Visual Studio) without a test is a
+# success: --no-tests=error makes it an error, with CMake 3.17 and later (GAOL
+# v5)
 set(CMAKE_CTEST_ARGUMENTS --no-tests=error)
 enable_testing()
 

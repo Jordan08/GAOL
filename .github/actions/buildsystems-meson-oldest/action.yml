@@ -58,7 +58,9 @@ runs:
         meson test -C build-meson --print-errorlogs | tee build-meson/tests.log
         # meson test without a test is a success, where --no-tests=error of
         # ctest makes it an error: a test of each suite, the unit tests and the
-        # examples, has to pass (GAOL v5)
+        # examples, has to pass (GAOL v5). meson 0.53.2 writes the suite before
+        # the name of a test only where the run has two suites or more: with
+        # one suite alone, the message names both
         for suite in unit examples; do
           grep -E "^ *[0-9]+/[0-9]+ gaol:$suite / .* OK " build-meson/tests.log > /dev/null || {
             echo "::error::meson test passed no test of the suite $suite"; exit 1; }
