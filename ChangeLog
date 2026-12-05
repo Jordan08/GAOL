@@ -12,7 +12,7 @@
 	rounding done in the library rather than in its headers, CORE-MATH
 	updated, and the continuous integration (pull requests #408 to #413,
 	#415 to #421, #423 to #436, #438 to #441, #443 to #451, #453 to #460,
-	#463, #464, #468, #472, #474, #479 and #480).
+	#463 to #466, #468, #472 to #476, #479 and #480).
 
 	* gaol/core/gaol_interval_relational.cpp (root_of_power_near): the
 	step of Newton's method toward c^(1/y) is left out where it would
@@ -539,6 +539,40 @@
 	where strictly_less() and set_strictly_contains() decide by ==; each
 	loop is checked family by family, and a failure names its family
 	(#474).
+	* tests/reverse.cpp: the check that the angle of a sampled point of
+	atan2_rel_y() and atan2_rel_x() is always decided writes, for a point
+	it does not decide, its box, the atan2 it saw and the atan2 computed
+	again, to find the cause of its intermittent failure under Rosetta
+	(#465).
+	* gaol/math/gaol_compoundm1.h (comments): the multiple of log(2) of
+	the balls is computed within 2^-39 of t / log(2), the bound measured,
+	where the header said 2^-9 and reduce() 10^-9 (#466).
+	* .github/actions (windows-llvm-mingw, containers-container,
+	buildsystems-container, linux-build-types),
+	.github/workflows/manual.yml: a step that sends the output of a
+	program to a file writes it where the program fails (the test
+	core_math, gaol_performance, configure and the plan of ninja), where
+	the log ended on the status alone.  tests/core_math.cpp: its output
+	is not buffered, so that a crash keeps the lines written before it
+	(#473, #475).
+	* gaol/math/gaol_core_math_port.h: on 64-bit ARM, with a mingw-w64
+	from before March 2025 (version 12 and before, and llvm-mingw
+	20240606 to 20250305, which call themselves 13), whose <fenv.h> takes
+	FPCR for the exception flags, the flag functions of CORE-MATH read and
+	write FPSR.  The invalid-operation flag that CORE-MATH raised set
+	FPCR.FIZ on the processors with FEAT_AFP, and the next computation
+	read the subnormals as zeros: asinpi() of a subnormal after asinpi(2)
+	was x itself.  The toolchains are told by their values of FE_*, which
+	that version of mingw-w64 changed, not by their version.
+	gaol/gaol_common.cpp (check_upward_rounding()),
+	gaol/core/gaol_interval_internal.h (the masked section of pow): with
+	GCC and Clang on 64-bit ARM, GAOL reads and writes FPSR and FPCR
+	itself, where those functions left inexact, or the flags of the
+	section, raised in FPSR.  tests/core_math.cpp: CORE-MATH raises its
+	flags in FPSR and leaves FPCR as it is, init() leaves inexact clear,
+	and the largest subnormal is written 0x0.fffffffffffffp-1022, which
+	0x1.fffffffffffffp-1023 was not (tests/compoundm1.cpp too).
+	doc/tests.md, 3rd/README.md (#476).
 	* meson.build: the check that the compiler honours the rounding
 	direction makes an error of the warning of Clang alone
 	(-Werror=unsupported-floating-point-opt, where the compiler has the
