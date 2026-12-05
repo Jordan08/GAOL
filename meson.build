@@ -739,7 +739,8 @@ if prefer_avx512
 endif
 # enable-fma: the fused multiply-add instructions of the processor, as
 # CMakeLists.txt and configure take them (see CMakeLists.txt): /arch:AVX2 with
-# Visual C++ but for 32-bit x86, where it breaks the rounding direction; -mfma
+# Visual C++ for x64 alone, not for 32-bit x86, where it breaks the rounding
+# direction, nor for 64-bit ARM, where clang-cl takes it and ignores it; -mfma
 # on x86, where it defines __FMA__, but with GCC for Windows (MinGW, Cygwin),
 # which does not align the stack for the 256-bit registers of the AVX that
 # -mfma turns on (GCC bug 54412): -mfma -mprefer-vector-width=128 there, for
@@ -763,13 +764,13 @@ if get_option('enable-fma') and universal
   message('Fused multiply-add instructions left out: universal build of macOS, -mfma fails for its arm64 part, which has them without a flag')
 elif get_option('enable-fma')
   if msvc
-    msvc_x86_32 = cpp_comp.compiles('''
-    #if !defined(_M_IX86)
-    #error not 32-bit x86
+    msvc_x64 = cpp_comp.compiles('''
+    #if !defined(_M_X64) || defined(_M_ARM64EC)
+    #error not x64
     #endif
     int main() { return 0; }
-    ''', name: 'the target is 32-bit x86 (Visual C++)')
-    if not msvc_x86_32 and cpp_comp.has_argument('/arch:AVX2') and c_comp.has_argument('/arch:AVX2')
+    ''', name: 'the target is x64 (Visual C++)')
+    if msvc_x64 and cpp_comp.has_argument('/arch:AVX2') and c_comp.has_argument('/arch:AVX2')
       fma_args = ['/arch:AVX2']
     endif
   else

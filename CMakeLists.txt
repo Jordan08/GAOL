@@ -580,7 +580,11 @@ string(REPLACE ";" " " GAOL_INTERVAL_FLAGS_STRING "${GAOL_INTERVAL_FLAGS}")
 #  - Visual C++ for x64: /arch:AVX2, which implies them. Not for 32-bit x86:
 #    there, Visual C++ with /arch:AVX2 reused a product rounded upward after
 #    the rounding direction had changed, in spite of /fp:strict (in Codac,
-#    with Visual Studio 2022 and 2026).
+#    with Visual Studio 2022 and 2026). Nor for 64-bit ARM, which has them
+#    without a flag: clang-cl takes /arch:AVX2 there and ignores it, with a
+#    warning (argument unused during compilation) that
+#    check_cxx_compiler_flag() does not count (GAOL v5: the flags of the
+#    library held it there).
 #  - GCC for Windows (MinGW-w64, MSYS2, Cygwin) for x86-64 and 32-bit x86: -mfma
 #    -mprefer-vector-width=128 (GAOL v5). -mfma turns AVX
 #    on, and GCC then vectorizes with the 256-bit registers (ymm), which it may
@@ -656,12 +660,12 @@ endif()
 if(_gaol_fma_wanted)
   if(MSVC)
     check_cxx_source_compiles("
-      #if defined(_M_IX86)
-      #error /arch:AVX2 breaks the rounding direction with Visual C++ for 32-bit x86
+      #if !defined(_M_X64) || defined(_M_ARM64EC)
+      #error /arch:AVX2 for x64 alone: it breaks the rounding direction with Visual C++ for 32-bit x86, and clang-cl ignores it for 64-bit ARM
       #endif
       int main() { return 0; }"
-      GAOL_MSVC_TARGET_KEEPS_ROUNDING_WITH_AVX2)
-    if(GAOL_MSVC_TARGET_KEEPS_ROUNDING_WITH_AVX2)
+      GAOL_MSVC_TARGET_IS_X64)
+    if(GAOL_MSVC_TARGET_IS_X64)
       check_cxx_compiler_flag(/arch:AVX2 GAOL_COMPILER_SUPPORTS_ARCH_AVX2)
       if(GAOL_COMPILER_SUPPORTS_ARCH_AVX2)
         list(APPEND GAOL_FMA_FLAGS /arch:AVX2)
