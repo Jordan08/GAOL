@@ -1907,10 +1907,12 @@ endif()
 #   cmake --build build --target check    # make check: the tests and the examples
 #
 # The examples carry the label example, which make test leaves out
-# (CMAKE_CTEST_ARGUMENTS, CMake 3.17 and later: an earlier CMake runs them too).
+# (CMAKE_CTEST_ARGUMENTS, CMake 3.17 and later: an earlier CMake runs them too),
+# and make test without a test is an error, not a success (--no-tests=error,
+# GAOL v5).
 
 if(GAOL_IS_TOP_LEVEL AND (WITH_TESTS OR WITH_EXAMPLES))
-  set(CMAKE_CTEST_ARGUMENTS --label-exclude example)
+  set(CMAKE_CTEST_ARGUMENTS --label-exclude example --no-tests=error)
   enable_testing()
   set(GAOL_CHECK_TARGETS "")
   if(WITH_TESTS)
