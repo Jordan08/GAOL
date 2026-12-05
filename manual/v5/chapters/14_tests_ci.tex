@@ -1407,8 +1407,9 @@ the platforms GAOL supports is in the chapter on the installation
       Debug); clang-cl; MinGW-w64 15, 14, 13, 12 and 11 (x86, x64);
       MSYS2 UCRT64 (GCC), MINGW64 (GCC, Clang), CLANG64 and CLANGARM64
       (Clang), MINGW32 (GCC; autotools, meson); llvm-mingw 20230320
-      and 20250305 (Clang 16 and 20, arm64); Cygwin (GCC, x86-64); Clang with the target of
-      Visual C++ and the driver of GCC; meson with Visual Studio\\
+      and 20250305 (Clang 16 and 20, arm64); Cygwin (GCC, x86-64); Clang
+      with the target of Visual C++ and the driver of GCC; meson with
+      Visual Studio\\
     \hline
   \end{tabular}
 
@@ -1508,8 +1509,9 @@ the functions of \file{<fenv.h>} of both releases take FPCR for the
 exception flags (mingw-w64 before March 2025), and the job requires the
 check of \code{core\_math} where CORE-MATH raises its exceptions in FPSR,
 with the functions that \file{gaol/math/gaol\_core\_math\_port.h} writes on
-it; 20250305 is the release where a test of the version of mingw-w64,
-rather than of the \code{FE\_*} values, would not take them. MSYS2 builds
+it. 20250305 is one of the releases (20240606 to 20250305) that call
+themselves 13, which a test of \code{\_\_MINGW64\_VERSION\_MAJOR}, rather than
+of the \code{FE\_*} values, would miss. MSYS2 builds
 UCRT64 (GCC, and GCC again with
 \option{GAOL\_PRESERVE\_ROUNDING}, with and without \option{GAOL\_FMA}: with
 \option{-mfma}, the rounding direction goes through MXCSR alone, which
@@ -1805,8 +1807,8 @@ September 2026, building it past its refusal.
     the logic of the refusal, not a real toolchain for ARM, which no job
     builds. mingw-w64 for 64-bit ARM before version 12 is accepted:
     llvm-mingw 20230320 (Clang~16, mingw-w64~11) is built and tested, with the
-    instruction and \code{gaol\_round()}; MSYS2 CLANGARM64 and llvm-mingw
-    20250305, which link the UCRT, are built and tested too. On x86 the same toolchains are built and
+    instruction and \code{gaol\_round()}; MSYS2 CLANGARM64, which links the
+    UCRT, is built and tested too. On x86 the same toolchains are built and
     tested, with the instruction and with \code{gaol\_fma()}.\\
   GAOL itself built by Visual C++, or by clang-cl from Clang 16, without
     \option{/fp:strict}

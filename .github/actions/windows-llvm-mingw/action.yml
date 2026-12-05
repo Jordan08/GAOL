@@ -84,15 +84,24 @@ runs:
         Add-Content -Path $env:GITHUB_ENV -Value "LLVM_MINGW=$root"
         Add-Content -Path $env:GITHUB_PATH -Value "$root\bin"
         Add-Content -Path $env:GITHUB_PATH -Value "$root\aarch64-w64-mingw32\bin"
-    # The toolchain of this configuration is the one of PATH, and its mingw-w64
-    # is the version asked for (the headers say it)
+    # The toolchain of this configuration is the one of PATH, the first there,
+    # from the directory of its release (a previous configuration of the job
+    # leaves its own behind it), and its mingw-w64 is the version asked for
+    # (the headers say it)
     - name: The llvm-mingw asked for is the one of PATH
       shell: bash
       env:
+        LLVM_MINGW_VERSION: ${{ inputs.version }}
         MINGW_MAJOR: ${{ inputs.mingw_major }}
       run: |
         aarch64-w64-mingw32-clang++ --version
         which aarch64-w64-mingw32-clang aarch64-w64-mingw32-clang++ cmake ninja
+        for tool in aarch64-w64-mingw32-clang aarch64-w64-mingw32-clang++; do
+          case "$(command -v "$tool")" in
+            */llvm-mingw-"$LLVM_MINGW_VERSION"-ucrt-aarch64/bin/*) ;;
+            *) echo "::error::$tool is not the one of llvm-mingw $LLVM_MINGW_VERSION"; exit 1 ;;
+          esac
+        done
         machine=$(aarch64-w64-mingw32-clang++ -dumpmachine)
         echo "machine: $machine"
         case "$machine" in aarch64-*) ;; *) echo "not 64-bit ARM"; exit 1 ;; esac
@@ -125,9 +134,14 @@ runs:
           exit 1
         fi
         (cd "$work" && llvm-ar x "$lib" "$member")
-        llvm-objdump -d --no-show-raw-insn "$work/$member" | awk '/^[0-9a-f]+ <feraiseexcept>:/ { inside = 1; next } inside && /^$/ { exit } inside { print }' > "$work/feraiseexcept"
+        llvm-objdump -d --no-show-raw-insn "$work/$member" > "$work/disassembly"
+        awk '/^[0-9a-f]+ <feraiseexcept>:/ { inside = 1; next } inside && /^$/ { exit } inside { print }' "$work/disassembly" > "$work/feraiseexcept"
         echo "feraiseexcept() of $lib, member $member:"
         cat "$work/feraiseexcept"
+        if [ ! -s "$work/feraiseexcept" ]; then
+          echo "::error::no instruction of feraiseexcept() in the disassembly of $member"
+          exit 1
+        fi
         if ! grep -q -i -E '[[:space:]]msr[[:space:]]+fpcr,' "$work/feraiseexcept" || grep -q -i -E '[[:space:]]msr[[:space:]]+fpsr,' "$work/feraiseexcept"; then
           echo "::error::the feraiseexcept() of $lib does not write FPCR alone: this mingw-w64 has the functions of <fenv.h> of March 2025 on"
           exit 1
@@ -188,7 +202,7 @@ runs:
           fi
         fi
     # The test core_math ran (ctest shows the output of a test that passes
-    # nowhere) and passed, and two of its lines are there, their checks
+    # nowhere) and passed, and one or two of its lines are there, their checks
     # counted and none failed (GAOL v5): on 64-bit ARM, CORE-MATH raises its
     # exceptions in FPSR and leaves FPCR as it is, with the functions of
     # <fenv.h> of the port header; and, where the fma() of the library is

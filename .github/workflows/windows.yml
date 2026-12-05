@@ -1386,7 +1386,8 @@ jobs:
           done
           exit $status
 
-  # mingw-w64 for 64-bit ARM before version 12 (GAOL v5): llvm-mingw 20230320,
+  # llvm-mingw for 64-bit ARM, two releases whose mingw-w64 is before its
+  # commit 5c5973cf5f (GAOL v5). First 20230320, mingw-w64 before version 12:
   # Clang 16 and mingw-w64 11, whose libmingwex holds its own fma() and round()
   # as that of x86 does (GAOL_MINGW_OWN_MATH of gaol/gaol_config.h). On 64-bit ARM
   # that fma() is the instruction fmadd, and GAOL takes the instruction and its
@@ -1405,10 +1406,10 @@ jobs:
   # are the bits of FPSR and that the feraiseexcept() of libmingwex writes FPCR,
   # and tests/core_math.cpp that CORE-MATH raises its exceptions in FPSR with
   # the functions that gaol/math/gaol_core_math_port.h writes on it. 20250305 is
-  # the release where a test of the version of mingw-w64, rather than of the
-  # FE_* values, would not take them. The second configuration starts from the
-  # tree as git has it, and takes the toolchain of its release first in PATH,
-  # which the action checks
+  # one of the releases (20240606 to 20250305) that call themselves 13, which a
+  # test of __MINGW64_VERSION_MAJOR, rather than of the FE_* values, would
+  # miss. The second configuration starts from the tree as git has it, and
+  # takes the toolchain of its release first in PATH, which the action checks
   w17:
     name: 'llvm-mingw 20230320 and 20250305 arm64 (2 configurations)'
     runs-on: windows-11-vs2026-arm
