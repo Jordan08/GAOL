@@ -2842,7 +2842,12 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     where the operations take 20 % longer; see [SIMD, FMA and the rounding
     direction](simd.md#when-the-build-takes-the-avx-512-path)), by
     `gaol/math/gaol_u128.h`, which a check compiles, for the 128-bit integer,
-    and by the build type for the debugging.
+    and by the build type for the debugging. The AVX-512 path is left out with
+    the x32 ABI (`-mx32`, 32-bit pointers on x86-64), as CMake does, where
+    configure and meson took it up to 5.0.2. Where Python 3 is missing,
+    `GAOL_COVERAGE` stops the configuration of CMake, as the option of
+    configure and of meson does (up to 5.0.2 the target `coverage` failed at
+    its end).
     `GAOL_FMA`, `GAOL_PREFER_AVX512`, `GAOL_U128_EMULATION`, `GAOL_DEBUG`,
     `GAOL_EXCEPTIONS_ENABLED` and `GAOL_VERBOSE_MODE`, and the options of
     configure and meson that matched them (`--enable-fma`,
@@ -2932,10 +2937,14 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     GAOL 4, which were in `check/` and needed CppUnit, are in `tests/`, and
     run without it (see [Tests](tests.md)). `make check` of configure passes
     with `--enable-shared --disable-static` (`automatic_cleanup` and
-    `bad_snprintf` are built with a static library only, as with CMake and
-    meson), and gives each test 300 s where the system has `timeout`
-    (`make check GAOL_TEST_TIMEOUT=900` gives a slower build more); it had no
-    limit, and meson gave the examples 30 s, and 300 s now like the tests.
+    `bad_snprintf` are built with a static library only, and not for Android,
+    as with CMake and meson; configure built them for Android up to 5.0.2),
+    except with MinGW-w64, whose tests, linked with `-static`, take the import
+    library and do not find `libgaol-5.dll` (`--enable-shared` alone builds the
+    static library too, which they take), and gives each test 300 s where the
+    system has `timeout` (`make check GAOL_TEST_TIMEOUT=900` gives a slower
+    build more); it had no limit, and meson gave the examples 30 s, and 300 s
+    now like the tests.
   - **`make perf`** measures GAOL v5 on the benchmark of
     [performance.md](compare/performance.md) and writes its times into the
     tables, the other libraries keeping theirs; it ran the benchmark of GAOL
@@ -2958,16 +2967,28 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     one when asked (`BUILD_SHARED_LIBS=ON`, `--enable-shared`,
     `-Ddefault_library=shared`); configure and meson made both, so that
     `make install` and `meson install` put `libgaol.a` alone under the prefix
-    unless asked. A shared `libgaol` exports the classes and
-    functions of the expressions (`gaol/parser/gaol_expression.h`), which it did not,
-    for the tests of GAOL (`tests/expressions.cpp`): the header is not installed.
+    unless asked. The sources of CORE-MATH are position-independent code as
+    GAOL's own are: in the static library as `CMAKE_POSITION_INDEPENDENT_CODE`,
+    `--enable-pic` and `b_staticpic` say, and always in a shared library (up to
+    5.0.2 CMake and meson compiled them so whatever the setting, and CMake 3.14
+    to 3.18 compiled GAOL's own sources of a shared library without `-fPIC`
+    where `CMAKE_POSITION_INDEPENDENT_CODE` was `OFF`); configure refuses
+    `--enable-shared` with `--disable-pic`, which libtool would follow in the
+    shared library too (up to 5.0.2 configure built such a library). A shared
+    `libgaol` exports the classes and functions of the expressions
+    (`gaol/parser/gaol_expression.h`), which it did not, for the tests of GAOL
+    (`tests/expressions.cpp`): the header is not installed.
     On macOS the three builds make `libgaol.5.dylib` (CMake keeps the file
     `libgaol.5.0.0.dylib` and links to it), but its Mach-O versions differ, as
     `otool -L` shows on an Apple M2 with macOS 27 and Apple clang 21:
     compatibility and current version 5.0.0 with CMake and meson, 6.0.0 with
     configure, where libtool adds 1 to the current version of `-version-info`
     on Darwin; it matters only to a program linked with the dylib of one build
-    and run with the dylib of another (not tried).
+    and run with the dylib of another (not tried). With MinGW-w64 and MSYS2 the
+    three builds make the DLL `libgaol-5.dll`, installed in `bin`, and its
+    import library `libgaol.dll.a`: up to 5.0.2 CMake named the DLL
+    `libgaol.dll`, and configure made none, libtool making no DLL of a library
+    linked without `-no-undefined`.
   - **meson with Visual C++** installs `gaol/gaol_configuration.h` in the
     directory of the headers (in `include/gaol` under the prefix before,
     whatever `includedir`), and builds a static

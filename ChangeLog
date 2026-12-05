@@ -1,14 +1,15 @@
-2026-12-03  Jordan Ninin  <jordan.ninin@ensta.fr>
+2026-12-05  Jordan Ninin  <jordan.ninin@ensta.fr>
 
 	After GAOL 5.0.2: findings of the review of 19 and 20 November in the
 	code, the CMake build, the tests, the examples and the continuous
 	integration, the examples run by the continuous integration, what the
 	texts say of the rounding direction and of the AVX-512 path, the index
-	of the manual, a time limit of the continuous integration, and what
-	the review had only skimmed or not read: the proof of the fast phase of
-	compoundm1, the patches proposed to CORE-MATH and doc/compare (pull
-	requests #408 to #413, #415 to #421, #423 to #436, #438, #439 and #455
-	to #457).
+	of the manual, a time limit of the continuous integration, what the
+	review had seen in the three builds, the continuous integration and
+	the tests without reporting it, and what it had only skimmed or not
+	read: the proof of the fast phase of compoundm1, the patches proposed
+	to CORE-MATH and doc/compare (pull requests #408 to #413, #415 to
+	#421, #423 to #436, #438, #439, #455 to #457, #459, #460 and #463).
 
 	* gaol/core/gaol_interval_relational.cpp (root_of_power_near): the
 	step of Newton's method toward c^(1/y) is left out where it would
@@ -269,6 +270,79 @@
 	* manual/Manual_GAOLv5.pdf: rebuilt, with the texts of #440, #441,
 	#443, #448, #449, #451, #452, #454 to #456, #458, #462 and #468 (the
 	changes of those of VF and VK come with their synthesis).
+	* CMakeLists.txt, gaol/meson.build: the sources of CORE-MATH are
+	compiled as position-independent code as those of GAOL are: in the
+	static library where CMAKE_POSITION_INDEPENDENT_CODE (CMake) or
+	b_staticpic (meson) asks for it, as configure compiles them, and
+	always in a shared library.  CMake and meson compiled them so whatever
+	the setting.  CMake 3.14 to 3.18 compiled GAOL's own sources of a
+	shared libgaol without -fPIC where CMAKE_POSITION_INDEPENDENT_CODE was
+	OFF: they are position-independent code with these versions too.
+	tests/automatic_configuration.cmake,
+	.github/actions/buildsystems-meson/action.yml: the flags of three
+	configurations are read in compile_commands.json.
+	doc/three-builds.md, doc/building.md, doc/tests.md, doc/differences.md
+	(#459).
+	* CMakeLists.txt: with MinGW-w64 and MSYS2, the shared library is the
+	DLL libgaol-5.dll, as meson names it, where it was libgaol.dll; its
+	import library is still libgaol.dll.a.  gaol/Makefile.am: libgaol is
+	linked with -no-undefined, so that configure --enable-shared builds
+	that DLL with MinGW-w64 (cyggaol-5.dll with Cygwin, not tried), where
+	libtool made no DLL.  configure.ac:
+	--enable-shared with --disable-pic (or --without-pic) is refused,
+	since the shared library needs position-independent code, which CMake
+	and meson always give it.  .github/workflows/build-systems.yml,
+	.github/actions/buildsystems-msys2/action.yml,
+	.github/scripts/tests.sh: a configuration of autotools with MSYS2
+	UCRT64 builds the DLL, which the tests built with the installed GAOL
+	link (make test links the static library there, as everywhere): no
+	job ran a test with a DLL.
+	.github/actions/buildsystems-autotools/action.yml checks the refusal.
+	doc/building.md, doc/three-builds.md, doc/continuous-integration.md,
+	doc/differences.md, manual/v5/chapters (02_installation) (#459).
+	* CMakeLists.txt: GAOL_COVERAGE=ON stops the configuration where
+	Python 3 is missing, as configure and meson do; the target coverage
+	failed at its end (tests/automatic_configuration.cmake,
+	doc/tests.md).  configure.ac, meson.build: the AVX-512 path is left
+	out with the x32 ABI (-mx32), as CMake leaves it out
+	(doc/building.md).  configure.ac: automatic_cleanup and bad_snprintf
+	are not built for Android, as with CMake and meson.
+	manual/v4/meson.build, which nothing read, is removed
+	(manual/Makefile.am, manual/meson.build).  doc/differences.md (#459).
+	* .github/actions/windows-warnings/action.yml: the configurations
+	/W4 /WX of Windows check that the flags of CMakeCache.txt have /W4,
+	and not /W3.  .github/actions/buildsystems-meson/action.yml: the check
+	that enable-prefer-avx512=false refuses the AVX-512 path runs on
+	x86-64 alone, against a configuration that takes the path; it ran on
+	macOS arm64 too, where it could not fail.  .github/audit/compare.py:
+	the audit of the three builds fails where a build wrote no
+	gaol_configuration.h, whose macros it compared only where the three
+	had one (.github/audit/test_compare.py).  .github/scripts/tests.sh
+	fails where gaol.pc is installed and pkg-config is missing, where it
+	said so and passed; .github/actions/buildsystems-container/action.yml
+	installs pkgconf in the containers of Debian 12 and 13, which had
+	none.  .github/workflows/windows.yml: the comments of the jobs of
+	MinGW-w64.  .github/audit/README.md, doc/tests.md, doc/tools.md
+	(#460).
+	* tests/ieee1788.cpp: nth_root() of an unsigned long long up to
+	UINT_MAX, which takes the root of the unsigned int, and of an
+	__int128 beyond 64 bits (2^100 + 1 and 2^100 + 2) are checked; the
+	program says where the standard library takes no __int128 for an
+	integer type, where it left these checks out without a word.
+	.github/workflows/linux.yml, .github/actions/linux-cmake/action.yml:
+	a configuration with Clang 18 and libc++ on Ubuntu 24.04 x86-64,
+	where these checks run, as on macOS, and no configuration of Linux
+	ran them.  tests/other_functions.cpp, doc/tests.md, doc/accuracy.md:
+	the relations of the periodic functions are checked for |x| from 1
+	to 2^51, x of either sign, as they were, where the texts said from 1
+	to 2^50; doc/accuracy.md gives 3, 2 and 1 doubles found for asin_rel,
+	acos_rel and atan_rel, where it gave 4, 5 and 3.
+	gaol/core/gaol_interval_core.h (comments),
+	doc/continuous-integration.md, manual/v5/chapters (14_tests_ci)
+	(#463).
+	* manual/Manual_GAOLv5.pdf: rebuilt again, with the texts of #459,
+	#463, #464 and #471 (the changes of #464 come with the synthesis of
+	VF and VK).
 
 2026-11-24  Jordan Ninin  <jordan.ninin@ensta.fr>
 
