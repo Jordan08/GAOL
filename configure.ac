@@ -350,10 +350,11 @@ AC_MSG_CHECKING([whether the $1 compiler accepts -frounding-math])
 AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],[has_rounding_math_opt=yes],[has_rounding_math_opt=no])
 AC_MSG_RESULT(${has_rounding_math_opt})
 if test "${has_rounding_math_opt}" = yes; then
-    # The message of the compiler, as CMake and meson look for it, rather than
-    # any warning made an error: a warning the flags of the user give (an option
-    # of the link with Clang, "argument unused during compilation") refused the
-    # compiler with this message (GAOL v5)
+    # The message of the compiler, as CMake looks for it, and meson for the
+    # group of the warning that gives it, rather than any warning made an
+    # error: a warning the flags of the user give (an option of the link with
+    # Clang, "argument unused during compilation") refused the compiler with
+    # this message (GAOL v5)
     AC_MSG_CHECKING([whether the $1 compiler honours the rounding direction on this target])
     AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
       [AS_IF([grep "unsupported rounding mode" conftest.err >/dev/null 2>&1],
