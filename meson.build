@@ -288,7 +288,19 @@ int main(void) { return 0; }
       + 'Build GAOL with GCC, which honours the rounding direction on 32-bit ARM processors: CXX=g++ CC=gcc meson setup ...')
   endif
   if lang_comp.has_argument('-frounding-math')
-    if not lang_comp.compiles('int main(void) { return 0; }', args: ['-frounding-math', '-Werror'],
+    # The warning of the compiler alone made an error, as CMake and configure
+    # look for its message ("unsupported rounding mode"), which compiles()
+    # cannot read: Clang gives it in the group -Wunsupported-floating-point-opt
+    # (Clang 11 to 21, for 64-bit and 32-bit ARM processors), which a compiler
+    # that does not give it, as GCC, does not know. -Werror made any warning an
+    # error, and a warning the flags of the user give (-fprofile-use with GCC
+    # 15, "profile count data file not found") refused the compiler with this
+    # message (GAOL v5)
+    honours_args = ['-frounding-math']
+    if lang_comp.has_argument('-Werror=unsupported-floating-point-opt')
+      honours_args += ['-Werror=unsupported-floating-point-opt']
+    endif
+    if not lang_comp.compiles('int main(void) { return 0; }', args: honours_args,
                               name: 'the ' + lang_name + ' compiler honours the rounding direction on this target')
       error('GAOL cannot be built with the ' + lang_name + ' compiler ' + lang_comp_name + ' for this target.\n'
         + 'This compiler does not honour the rounding direction on this target, and says so of -frounding-math (overriding currently unsupported rounding mode on this target). GAOL computes with the rounding direction set upward, so that the intervals it computes would not enclose the values they should (built by Clang 14 for 64-bit ARM processors, bounds of pow() and nth_root() did not). The C compiler builds CORE-MATH and the C++ compiler the rest of GAOL: neither may be such a compiler.\n'
