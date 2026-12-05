@@ -594,8 +594,9 @@
 	sqrt() and the integer powers but the square off.  RUN_TESTS with
 	Xcode too, the --enable-debug of a configure calling GAOL's, and a
 	comment of gaol/parser/gaol_expression.h.  doc/three-builds.md,
-	doc/building.md, doc/continuous-integration.md, manual/v5/chapters
-	(02_installation, 14_tests_ci) (#479).
+	doc/building.md, doc/continuous-integration.md, configure.ac and
+	configure (comment), manual/v5/chapters (02_installation,
+	14_tests_ci) (#479).
 	* .github/workflows/release.yml, .github/actions
 	(linux-launcher-ninja, linux-cmake-3-14, windows-llvm-mingw): the
 	downloads of NSIS, Ninja, CMake 3.14.7 and llvm-mingw are tried up to
@@ -604,8 +605,11 @@
 	.github/actions/buildsystems-meson-oldest/action.yml,
 	.github/actions/buildsystems-dist/action.yml: the steps of meson
 	0.53.2 and of make distcheck fail where no test, or no example,
-	passed; tests/find_package and tests/fetch_content give
-	--no-tests=error to their target test, and release.yml to its ctest.
+	passed, and meson dist, which built its archive without any test,
+	runs its unit tests (with-tests) and fails where none passed.
+	CMakeLists.txt, tests/find_package, tests/fetch_content: their target
+	test fails without a test (--no-tests=error), and so does the ctest
+	of release.yml.  Makefile.am (comment), doc/building.md,
 	doc/continuous-integration.md (#480).
 	* tests/performance.cpp: gaol_performance measures pow_rel() and
 	pow_exponent_rel(), the reverses of gaol::pow, on a base with a
