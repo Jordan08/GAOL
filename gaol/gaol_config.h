@@ -260,9 +260,9 @@
    -frounding-math leave it undefined, and __FINITE_MATH_ONLY__ at 1.
    -fno-fast-math turns the option off when the option comes before it on the
    command line, and does nothing when the option comes after it, where the
-   compilation stops here. gaol.pc and gaol::gaol gave it to the code using GAOL,
-   which is given no flag any longer: a project that has -ffast-math in its flags
-   puts -fno-fast-math after it for its sources that include GAOL (GAOL v5). With
+   compilation stops here. gaol::gaol, gaol.pc and gaol_dep give it to the code
+   using GAOL after the flags of the project, but for the cpp_args of a target
+   of meson, which come after it (GAOL v5). With
    Clang, -ffast-math and -Ofast turn -frounding-math off too, which
    -fno-fast-math does not turn on again: the builds of GAOL put all its flags
    after those of the user, with -frounding-math alone, without which Clang 18

@@ -486,10 +486,11 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     product computed `0 * oo` and cleared the NaN afterwards (`[0] * [1, +oo]`),
     and the SSE2 `div_rel([2, +oo], [-oo, 2], I)` divided an infinite bound by
     an infinite one in the half of a register it throws away.
-  - **Now.** The bounds of an empty operand are compared with the quiet
-    comparisons of `<cmath>` (`std::islessequal()`...), one instruction, as `<=`
-    is, with GCC and Clang on x86-64, as is the first comparison of the
-    constructor, which gives the empty set for NaN bounds, so that `floor()`,
+  - **Now.** The bounds of an empty operand are compared with quiet
+    comparisons, one instruction, as `<=` is: asm statements or intrinsics of
+    `ucomisd` on x86 with SSE2 and of `fcmp` on 64-bit ARM with Clang, and the
+    quiet comparisons of `<cmath>` (`std::islessequal()`...) elsewhere
+    (`gaol/gaol_port.h`), as is the first comparison of the constructor, which gives the empty set for NaN bounds, so that `floor()`,
     `ceil()` and `split()` hand it the bounds of an empty operand as they are:
     every operation, relation, function and output takes the empty set without
     the exception, and so does a NaN the program gives (`interval(NAN)`,
@@ -508,8 +509,9 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     bounds are added.
   - **What stays.** The inexact exception is raised by almost every operation,
     and `log([0, 1])` and `[1e308] * 10`, whose bounds are infinite, still
-    raise the division-by-zero and the overflow ones: a program that enables
-    an exception has to disable it while GAOL computes.
+    raise the division-by-zero and the overflow ones, but for `[1e308] * 10`
+    on the AVX-512 path, which raises no flag: a program that enables an
+    exception has to disable it while GAOL computes.
     `tests/rounding_direction.cpp` checks the cases above with the exceptions
     enabled, in a child process (glibc).
 - **A result with no infinite bound raises no overflow nor division-by-zero
@@ -532,7 +534,8 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   where it would overflow, for a root just above the largest double (up to 5.0.2
   `pow_rel([2^-1022, 0.5], [-0.998046875], [1, 10])`, one of whose roots is
   2^1024, raised the exception). `log([0, 1])` and
-  `[1e308] * 10`, whose bounds are infinite, still raise them. A probe of 131
+  `[1e308] * 10`, whose bounds are infinite, still raise them, but for
+  `[1e308] * 10` on the AVX-512 path, which raises no flag. A probe of 131
   functions and forms on operands next to the limits of the format found 34 that
   raised them for a finite result; none does with the SSE2 intervals, the FPU
   intervals and the AVX-512 path. The bounds are the same, bit for bit, up to
@@ -1388,12 +1391,14 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   rounding direction**, as `sqr` does, and leaves the direction, and the modes
   that flush the subnormals to zero (DAZ, FTZ), as the program had them: in
   `pow(x, 2)` in all its forms, which is `sqr(x)`, in the forms with a real
-  exponent or an interval exponent (an empty exponent included) and with a
-  `long long` beyond the `unsigned` ints, and in `gaol_ieee1788::pow`. The
-  powers whose exponent, of an integer type, is within the ints or the
-  `unsigned` ints, other than 2, check the direction and the modes first, as the
-  operations that set the direction do, and leave the direction upward and the
-  modes cleared, or both as the program had them with `GAOL_PRESERVE_ROUNDING`.
+  exponent or an interval exponent (an empty exponent included) and with an
+  integer exponent beyond the ints, as an `unsigned` or a `long long` may be
+  (an `unsigned` above `INT_MAX` checked the direction first up to 5.0.2), and
+  in `gaol_ieee1788::pow`. The powers whose exponent, of an integer type, is
+  within the ints, other than 2, check the direction and the modes first, as
+  the operations that set the direction do, and leave the direction upward and
+  the modes cleared, or both as the program had them with
+  `GAOL_PRESERVE_ROUNDING`.
   A program does not count on the direction after an operation that computes no
   bound (see [The rounding direction](using.md#the-rounding-direction)).
 - **`nth_root(I, n)`** is the `rootn` of IEEE 1788-2015 (Table 10.5): for an
@@ -2809,7 +2814,8 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   the other language (`-Wstrict-prototypes` in `CXXFLAGS`) failed them, and GAOL
   was built without them, with no word of it, 15 of its 56 unit tests failing.
   meson gives these flags to the libraries of GAOL and CORE-MATH and to the
-  tests after `cpp_args` and `c_args` too, as CMake and configure put them after
+  four tests compiled as the library (`compoundm1`, `core_math`,
+  `extended_precision` and `misc`) after `cpp_args` and `c_args` too, as CMake and configure put them after
   the flags of the user: a `-ffp-contract=fast` of `cpp_args` undid the
   `-ffp-contract=off` of GAOL. configure checks that the compiler honours the
   rounding direction by its message, as CMake does, rather than by failing on
