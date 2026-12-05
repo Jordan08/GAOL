@@ -607,6 +607,15 @@
 	passed; tests/find_package and tests/fetch_content give
 	--no-tests=error to their target test, and release.yml to its ctest.
 	doc/continuous-integration.md (#480).
+	* tests/performance.cpp: gaol_performance measures pow_rel() and
+	pow_exponent_rel(), the reverses of gaol::pow, on a base with a
+	negative part and on a positive one, for an exponent that holds two
+	integers.  With Clang 21.1 on an Intel i7-1185G7, performance-ab.sh
+	(the median of 5 runs of each build in turn) gives 651 and 360 ns on
+	the negative base, against 150 and 5.2 ns before #401, which gave up
+	on it, and the same times on the positive base (152 and 144 ns, 145
+	and 138 before).  doc/tests.md, doc/differences.md,
+	manual/v5/chapters (14_tests_ci).
 
 2026-11-24  Jordan Ninin  <jordan.ninin@ensta.fr>
 

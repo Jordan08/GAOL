@@ -1305,10 +1305,15 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   `pow_standard_rel()` and `pow_standard_exponent_rel()` in `gaol_core`, which
   `gaol_ieee1788::powRev1` and `powRev2` call: they stay the reverses of the
   `pow` of the standard, and `powRev1([0.5, 3], [-1], [-2, 2])` is still the
-  empty set. The cost of a base with a negative part increases (`pow_rel`
-  from 327 to 1,377 ns and `pow_exponent_rel` from 94 to 982 ns for an exponent
-  that holds two integers, measured once, not by `performance-ab.sh`); that of
-  a positive base does not change.
+  empty set. The cost of a base with a negative part increases, the reverses
+  of the `pow` of the standard giving up on it: with K = [1, 8] and an
+  exponent [1.5, 3.5], which holds two integers, `pow_rel(K, J, [-x, x])`
+  takes 651 ns rather than 150, and `pow_exponent_rel(K, [-x], I)` 360 ns
+  rather than 5.2, which gave the empty set; that of a positive base does not
+  change (152 and 144 ns, 145 and 138 before, within the spread of the runs).
+  Measured with Clang 21.1 on an Intel i7-1185G7 by `performance-ab.sh`, the
+  median of 5 runs of each build in turn, on the rows of `gaol_performance`
+  that measure these functions.
 - **`pow(I, J)` takes the tightest bounds at the corners of the box**
   ([issue #8](https://github.com/Jordan08/GAOL/issues/8)). x^y increases with y
   for x > 1 and decreases for x < 1, increases with x for y > 0 and decreases
