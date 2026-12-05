@@ -222,6 +222,19 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     just above 2^-1075 was rounded to 0 to nearest rather than to 2^-1074 (up
     to 5.0.2); `pow_beyond_the_doubles()` of `tests/core_math.cpp` checks
     twenty such powers against mpmath.
+  - **CORE-MATH raises its exception flags in FPSR on 64-bit ARM.** The
+    functions of `<fenv.h>` of mingw-w64 for arm64 from before March 2025
+    (version 12 and before, and llvm-mingw 20240606 to 20250305, which call
+    themselves 13) take FPCR for the exception flags: the invalid-operation
+    flag that CORE-MATH raised for `asinpi(2)` set FPCR.FIZ on a processor
+    with FEAT_AFP, and the next computation read the subnormal numbers as
+    zeros, `asinpi()` of a subnormal x giving x (up to 5.0.2).
+    `gaol/math/gaol_core_math_port.h` writes these functions on FPSR for the
+    sources of CORE-MATH there, those toolchains being told by their values of
+    `FE_*`, and GAOL reads and writes FPSR itself where it keeps a flag
+    (`check_upward_rounding()`, the masked section of `pow`), with GCC and
+    Clang; `tests/core_math.cpp` checks that CORE-MATH raises its flags in FPSR
+    and leaves FPCR as it is.
   - **`pow` of a result next to the largest double raises no invalid-operation
     exception.** For y*log(x) from 709.78263 to 709.78267, a power between
     1.7975e308 and 1.7976e308, the first phase of CORE-MATH's `pow` scaled its
