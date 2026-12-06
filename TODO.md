@@ -229,8 +229,9 @@ décembre, la synthèse de VH est faite par #477, fusionnée à 18 h 31 UTC
 (`TODO_DONE.md` 2.3). #478 (hors des points, sur sa réponse : un job
 llvm-mingw 20250305, un mingw-w64 13 d'avant la correction de `<fenv.h>`, 3.92
 et 3.93) est ouverte le 5 décembre au soir et fusionnée le 6 à 9 h 20 UTC ; sa
-question sur les llvm-mingw 20230504 à 20231017 est à décider (`TODO_AFTER.md`
-4.17). #479 (VF.1 à VF.5, VF.9, VF.18 et VF.19) est fusionnée le 6 décembre à
+question sur les llvm-mingw 20230504 à 20231017 est fermée le 6, telle quelle
+(`TODO_AFTER.md` 5.22). #479 (VF.1 à VF.5, VF.9, VF.18 et VF.19) est fusionnée
+le 6 décembre à
 1 h 51 UTC, #480 (VF.16 et VF.17) à 9 h 23 et la synthèse de VK, de VF et de
 VM, #481, avec VJ.4 et VJ.6, à 9 h 32 (`TODO_DONE.md` 2.3 et 3.94) : la tâche
 VJ est faite, et de VF ne reste que VF.24. VJ et VM

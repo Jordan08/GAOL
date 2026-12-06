@@ -826,23 +826,6 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
     décembre* (`TODO_DONE.md` 3.93, « Laisser tel quel ») : ni le code ni la
     documentation ne changent.
 
-17. **Les llvm-mingw 20230504 à 20231017** (#478, une question ouverte, sans
-    réponse). Ils se disent mingw-w64 12 et définissent `_UCRT` :
-    `GAOL_MINGW_OWN_MATH` y vaut 0. Mais leur `libmingwex` contient encore le
-    `fma()` et le `round()` de mingw-w64 (`math/fma.c` et `math/round.c` dans
-    la liste de `libmingwex` du `mingw-w64-crt/Makefile.am` de leur commit ;
-    à partir de 20231031, dans la bibliothèque de `msvcrt.dll` seulement).
-    C'est la seconde limite que dit déjà `gaol/gaol_config.h` (« a git
-    snapshot of mingw-w64 that calls itself 12 but predates the move of fma.c
-    and round.c out of libmingwex »), avec ces versions-là. Aucun job ne les
-    essaie : sur arm64, le `fma()` est l'instruction `fmadd`, donc juste ; le
-    `round()` de mingw-w64 dépend du sens d'arrondi, mais Clang peut le
-    remplacer par `frinta` (le même fichier le dit de Clang 18). *À décider* :
-    une configuration 20231017 de plus dans le job llvm-mingw arm64, pour voir.
-    Une troisième configuration, d'un mingw-w64 corrigé, n'est pas proposée :
-    MSYS2 CLANGARM64 (mingw-w64 14.0.0.r598) la fait déjà, contrôle de FPSR
-    compris (l'autre question de #478).
-
 ## 5. Une limite connue, documentée, sans décision de la lever
 
 1. **`[l, u]` ne départage pas** pi et un autre nombre de même encadrement
@@ -996,3 +979,23 @@ qu'elle a relevées sont inscrites ici, en une fois, sans rien changer au code
     macos-26, et ses objets sont en minos 15.0, mesuré sur un Mac M2 ; aucun Mac
     en macOS 15 ne l'a exécuté, ni `nm -u` lu. *À rouvrir* si un utilisateur d'un
     processeur sans FMA ou d'un macOS 15 le demande ou s'en plaint.
+
+22. **Les llvm-mingw 20230504 à 20231017** (#478, Clang 16.0.3 à 17.0.3 ;
+    l'ancien article 4.17, fermé tel quel le 6 décembre : `TODO_DONE.md` 3.95).
+    Ils se disent mingw-w64 12 et définissent `_UCRT` : `GAOL_MINGW_OWN_MATH`
+    y vaut 0. Mais leur `libmingwex` contient encore le `fma()` et le
+    `round()` de mingw-w64 (`math/fma.c` et `math/round.c` dans la liste de
+    `libmingwex` du `mingw-w64-crt/Makefile.am` de leur commit ; à partir de
+    20231031, dans la bibliothèque de `msvcrt.dll` seulement). C'est la
+    seconde limite que dit `gaol/gaol_config.h` (« a git snapshot of mingw-w64
+    that calls itself 12 but predates the move of fma.c and round.c out of
+    libmingwex »), avec ces versions-là. Aucun job ne les essaie, et rien ne
+    l'a vérifié ; l'effet attendu sur arm64 est nul : le `fma()` de mingw-w64
+    y est l'instruction `fmadd`, comme `__builtin_fma()` ; son `round()`
+    dépend du sens d'arrondi, mais Clang 18 calcule `round()` par `frinta`
+    sans appeler la bibliothèque (le même fichier), ce que Clang 16 et 17
+    font sans doute aussi. Une troisième configuration, d'un mingw-w64
+    corrigé, n'est pas ajoutée au job llvm-mingw arm64 : MSYS2 CLANGARM64
+    (mingw-w64 14.0.0.r598) la fait déjà, contrôle de FPSR compris (l'autre
+    question de #478). *À rouvrir* si un utilisateur d'une de ces versions
+    s'en plaint.

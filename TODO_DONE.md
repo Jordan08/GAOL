@@ -198,7 +198,8 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   fois toute sa CI verte. Sur sa réponse (3.92), #478 ajoute au job
   llvm-mingw arm64 une configuration 20250305, un mingw-w64 13 d'avant la
   correction de `<fenv.h>` ; le mainteneur la fusionne le 6 décembre à 9 h 20
-  UTC (`b1053c47`), après ses réponses du 5 au soir (3.93).
+  UTC (`b1053c47`), après ses réponses du 5 au soir (3.93). Le 6, il ferme
+  telle quelle sa question sur les llvm-mingw 20230504 à 20231017 (3.95).
 - **Décidé le 3 décembre** (3.75), sur deux questions de la session : la
   synthèse de VK et de VF portera la version 5.1.0, le soname `libgaol.so.5`
   gardé malgré la rupture d'ABI (un programme de 5.0.x qui calcule une
@@ -6817,7 +6818,8 @@ tournait au moment des registres.
   mingw-w64 13.0.0 et avec un `feraiseexcept()` qui écrit FPSR. Relue par un
   relecteur indépendant : aucun point bloquant ; le contrôle des compilateurs
   par leur répertoire, le cas d'un désassemblage vide et des textes corrigés.
-  Ses deux questions ouvertes sont dans `TODO_AFTER.md` 4.17. Fusionnée par
+  Ses deux questions ouvertes sont dans `TODO_AFTER.md` 5.22 (d'abord 4.17,
+  fermé tel quel le 6 décembre : 3.95). Fusionnée par
   le mainteneur le 6 décembre à 9 h 20 UTC (`b1053c47`, tête `edb292ce`), sa
   CI toute verte (63 contrôles, sans relance).
 
@@ -12050,6 +12052,17 @@ sur les points de VF qui restent. Ses réponses :
     choix conseillé par la session), avec la prochaine pull request qui régénère
     configure, ou une issue.
 
+### 3.95 Le 6 décembre : les llvm-mingw 20230504 à 20231017 (#478)
+
+- **Décidé** (sa réponse à la session VI, après « pourquoi faire ? » et
+  l'explication de la session) : « ferme 4.17 tel quel ». Ni une
+  configuration 20231017 dans le job llvm-mingw arm64, ni la vérification
+  unique proposée (compiler en croisé GAOL et CORE-MATH avec llvm-mingw
+  20231017 pour arm64, et lire par `llvm-nm -u` s'il reste un appel à `round`
+  ou à `fma`). L'article devient une limite connue et documentée
+  (`gaol/gaol_config.h`), `TODO_AFTER.md` 5.22. La session conseillait de le
+  fermer ainsi ; l'autre choix était cette vérification d'abord.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -15548,6 +15561,14 @@ leurs registres n'étaient pas faits :
   trois relances l'ont fait passer, sauf à `77008d18`.
 - La CI de `dev` à `4452fcb2` (la fusion de #481) tournait au moment des
   registres.
+
+### 7.117 Le 6 décembre (4.17 fermé tel quel : les registres)
+
+- Directement sur `dev`, depuis un clone du scratchpad : `TODO_AFTER.md`
+  (4.17 retiré du §4, devenu 5.22), ce fichier (1, 2.3 à #478, 3.95 et
+  7.117), `TODO.md` (la phrase de #478), `process.md` (§12) et les issues
+  #179 et #178. Les en-têtes ne changent pas : la fusion qui a suivi celle
+  de #481, #482 (VF.24, `111fef6c`), est à la session de VK.
 
 ## 8. Le ménage fait
 

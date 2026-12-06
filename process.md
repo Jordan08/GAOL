@@ -1328,8 +1328,8 @@ git ls-remote --heads origin
   avec un mingw-w64 d'avant mars 2025 sur arm64, la cause des échecs du job
   llvm-mingw : 3.91 et 3.92 ; `4ff1478f`), et #478 (une configuration
   llvm-mingw 20250305 dans ce job : 3.92 et 3.93 ; `b1053c47`), sa synthèse
-  prise par #481 et sa question sur les llvm-mingw 20230504 à 20231017 à
-  décider (`TODO_AFTER.md` 4.17). #458
+  prise par #481 et sa question sur les llvm-mingw 20230504 à 20231017 fermée
+  telle quelle (`TODO_AFTER.md` 5.22 ; 3.95). #458
   (`is_entire()` avec tous les compilateurs : la CI de `dev` était rouge avec
   Clang 14 depuis la fusion de #451, par #449 et #451 ensemble), puis #453 et
   #454 (deux remarques faites pendant VK : les avertissements d'automake, les
