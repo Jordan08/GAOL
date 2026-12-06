@@ -1063,7 +1063,7 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
   est passé sur `master` le 17 novembre), fais les registres dans un clone du
   scratchpad, dont tu pousses `origin` vers GitHub par SSH, sans le toucher.
 
-## 12. Où en est le travail (3 décembre 2026)
+## 12. Où en est le travail (6 décembre 2026)
 
 Les tâches de `TODO.md` (l'issue #179) sont, depuis la version, celles de la
 relecture des 19 et 20 novembre (VF ; VA à VE, VH et VI sont faites, VG
