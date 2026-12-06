@@ -43,9 +43,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# make test (the target test of CMake, RUN_TESTS with Visual Studio) runs
-# ctest, which reads these: four tests at a time, and the output of those that
-# fail (GAOL v5)
+# make test (the target test of CMake, RUN_TESTS with Visual Studio and Xcode)
+# runs ctest, which reads these: four tests at a time, and the output of those
+# that fail (GAOL v5)
 env:
   # actions/checkout runs git init, whose hint about the name of the initial
   # branch was in the log of every job

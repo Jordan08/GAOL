@@ -68,9 +68,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# make test (the target test of CMake, RUN_TESTS with Visual Studio) runs
-# ctest, which reads these: four tests at a time, and the output of those that
-# fail (GAOL v5)
+# make test (the target test of CMake, RUN_TESTS with Visual Studio and Xcode)
+# runs ctest, which reads these: four tests at a time, and the output of those
+# that fail (GAOL v5)
 env:
   # actions/checkout runs git init, whose hint about the name of the initial
   # branch was in the log of every job
@@ -663,12 +663,12 @@ jobs:
           cxx: 'clang++'
           opts: '-DGAOL_SIMD=OFF -DGAOL_PRESERVE_ROUNDING=ON'
       - id: c5
-        name: 'Ubuntu 24.04 arm64 Clang 14, refused'
+        name: 'Ubuntu 24.04 arm64 Clang 14 refused, GCC accepted'
         if: ${{ !cancelled() }}
         uses: ./.github/actions/linux-clang-14-arm64
         timeout-minutes: 30
         with:
-          desc: 'Ubuntu 24.04 arm64 Clang 14, refused'
+          desc: 'Ubuntu 24.04 arm64 Clang 14 refused, GCC accepted'
       - name: Results of the configurations
         if: ${{ always() }}
         shell: bash
@@ -684,7 +684,7 @@ jobs:
               c2) name='Ubuntu 24.04 arm64 Clang, rounding direction preserved' ;;
               c3) name='Ubuntu 24.04 arm64 Clang, FPU intervals' ;;
               c4) name='Ubuntu 24.04 arm64 Clang, FPU intervals, rounding direction preserved' ;;
-              c5) name='Ubuntu 24.04 arm64 Clang 14, refused' ;;
+              c5) name='Ubuntu 24.04 arm64 Clang 14 refused, GCC accepted' ;;
             esac
             printf '| %s | %s |\n' "$name" "${kv#*=}" >> "$GITHUB_STEP_SUMMARY"
             [ "${kv#*=}" = success ] || status=1
