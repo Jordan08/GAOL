@@ -63,12 +63,13 @@ l'ancien `TODO.md` et dans `TODO_mistral.md`, avec les réponses du mainteneur
 des 22 et 23 octobre. #49 et #142 sont fermées le 24 octobre, `TODO_mistral.md`
 est supprimé. Le reste du travail est dans deux autres registres :
 
-- `TODO.md` (issue #179) : ce qu'il reste à faire (rien depuis le 6 décembre :
-  PJ, la version, est faite le 18 novembre, VA le 27, VB et VC le 28, VD et VE
-  le 29, VK le 2 décembre, VI le 3, VH et VM le 4, VF et VJ le 6, VG est close
-  le 28 et VL retirée le 2 décembre) ;
+- `TODO.md` (issue #179) : ce qu'il reste à faire (la tâche VN, ajoutée le 6
+  décembre, 3.98 ; PJ, la version, est faite le 18 novembre, VA le 27, VB et
+  VC le 28, VD et VE le 29, VK le 2 décembre, VI le 3, VH et VM le 4, VF et VJ
+  le 6, VG est close le 28 et VL retirée le 2 décembre) ;
 - `TODO_AFTER.md` (issue #178) : ce qui est reporté, après la version, jusqu'à
-  une décision ou jusqu'à du matériel.
+  une décision ou jusqu'à du matériel, et les limites connues (nettoyé le 6
+  décembre, 3.98).
 
 ## Comment lire ce fichier
 
@@ -105,13 +106,21 @@ est supprimé. Le reste du travail est dans deux autres registres :
   `todo-notes/2026-09-30/`) ; la procédure suivie pour chaque point est dans
   `process.md`.
 
-Sommaire : 1. L'état au 3 décembre ; 2. Les pull requests ; 3. Les décisions,
+Sommaire : 1. L'état au 6 décembre ; 2. Les pull requests ; 3. Les décisions,
 par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 3 décembre 2026
+## 1. L'état au 6 décembre 2026
 
+- **`TODO_AFTER.md` est nettoyé, ses questions tranchées, et la tâche VN
+  ajoutée à `TODO.md`** (3.98) : les articles faits ou sans objet en sont
+  retirés (1.6, 3.5, 3.13, 4.13 et 4.16), ses renvois au code et aux documents
+  sont vérifiés et corrigés, et les quinze questions qui y restaient sont
+  tranchées (1.4, 1.5, 1.6, 2.6, 4.8 et 5.21). VN réunit ce que ces réponses
+  demandent de faire : le diagnostic de `reverse` sous Rosetta, les textes de
+  `-DGAOL_FMA=OFF`, la Table 10.7 dans les textes d'ITF1788 et le test de la
+  pull request de Boost.Interval.
 - **VF.24 est fait : `TODO.md` n'a plus de tâche** (2.3 et 3.96) : #482 écrit
   « CMake 3.14 to 3.18 », et non « 3.14 and 3.18 », dans le commentaire de
   `CMakeLists.txt` et dans `doc/three-builds.md`, la plage mesurée avec les
@@ -12113,6 +12122,79 @@ sur les points de VF qui restent. Ses réponses :
   `e733f87`, qui a servi à VH et à VI). L'ancien texte se lit par `git show
   bc203c00:TODO.md`.
 
+### 3.98 Le 6 décembre : `TODO_AFTER.md` nettoyé, ses questions tranchées
+
+- **Demandé** : « nettoie et corrige TODO_AFTER.md ; pose moi les questions
+  qu'il reste avec des explications et des détails dessus en proposant 4
+  réponses ».
+- **Retiré de `TODO_AFTER.md`**, fait ou sans objet : 1.6 (le ménage de la
+  fin, voir plus bas) ; 3.5 (mingw-w64 11 sans FMA, close par #393 : 3.59) ;
+  3.13 et 4.13 (`-mno-daz-ftz` avec les Clang de macOS, et avec Clang 19 :
+  depuis #449, `gaol::gaol` ne donne plus cette option, et aucun build ne
+  l'essaie) ; 4.16 (le test `core_math` du job llvm-mingw arm64 : fait par
+  #476 et #478, les drapeaux d'`init()` écartés, 3.91 à 3.93). 3.5 et 4.13,
+  au milieu de leur section, y laissent une ligne, pour que les numéros que
+  citent les registres restent justes. L'en-tête est récrit (le 6 décembre,
+  5.0.2), et 4.8 (les échecs sous Rosetta) en une liste par contrôle et par
+  échec, sans rien perdre de ses faits.
+- **Vérifié et corrigé** : le reste de PW.10 (3.12) est fait :
+  `tests/pow_rel_values.py` et `tests/reverse_values.py` n'échouaient
+  (`IndexError`) que faute du fichier de cas que leur en-tête nomme ; avec lui
+  (`pow_rev.itl` d'ITF1788, le test des réciproques de libieeep1788
+  `1f10b89`), ils écrivent `tests/pow_rel_values.h` et `tests/reverse_values.h`
+  octet pour octet, à `8738d261`. Le Rosetta de macOS 26 exécute FMA (3.4 :
+  `GAOL_MACHINE_RUNS_FMA` réussit dans « macOS 26 x86_64 (Rosetta) », run
+  47639464467). Les jobs autotools de macOS installent coreutils (4.14). Le
+  job « macOS 27 x86_64 (Rosetta) », en commentaire dans `macos.yml`, a été
+  retiré par #336 (4.8). L'image Docker `i386/debian:trixie` n'est plus sur la
+  machine (1.6). Des renvois périmés : `mul_finite()` est dans
+  `gaol/core/gaol_interval_fpu_impl.h` (3.1), `GAOL_RND_OUT_OF_LINE` aux lignes
+  124 à 139 de `gaol/gaol_fpu.h` (4.11), les tests à plusieurs threads en
+  commentaire aux lignes 431 à 437 de `tests/CMakeLists.txt` (5.4), `pow`
+  passe par `gaol_pown_ll()` et `tests/other_functions.cpp` le teste (5.6),
+  les lignes de `doc/using.md` et de `doc/building.md` (5.9), de `meson.build`
+  et de `configure.ac` (5.18), de `doc/building.md` et du manuel (5.21).
+- **Décidé** (ses réponses aux quinze questions, quatre options chacune) :
+  - 4.8, `reverse` sous Rosetta : « Diagnostic de plus » (VN.1). Les autres
+    choix étaient comparer par les bits (le choix conseillé), relancer
+    seulement, ou une issue ;
+  - 1.6, le ménage de la fin : « Garder tout tel quel » : les trois registres
+    restent, l'article est retiré, et les issues #177 à #179 restent ouvertes
+    avec leurs titres. Les autres choix étaient garder en fermant #177 (le
+    choix conseillé), vider à la version 5.1.0, ou une issue ;
+  - 5.21, `-DGAOL_FMA=OFF` « for any processor » : une pull request `manual*`
+    qui corrige `doc/building.md` et le manuel et refait le PDF (VN.2). Les
+    autres choix étaient `doc/building.md` seul, laisser, ou une issue ;
+  - 2.6, la mention d'un outil d'IA dans les signalements : « laisser comme
+    ça », à voir projet par projet à l'envoi. Les choix proposés étaient une
+    phrase partout (le choix conseillé), selon chaque projet, aucune mention,
+    ou décider à chaque envoi ;
+  - 2.6, les liens vers GAOL : l'étiquette de la dernière version publiée, à
+    mettre dans les textes avant chaque envoi. Les autres choix étaient des
+    permaliens au commit (le choix conseillé), la branche `dev`, ou décider à
+    chaque envoi ;
+  - 2.6, #129 : l'ambiguïté de la Table 10.7 d'`overlap` ajoutée aux textes
+    d'ITF1788 (VN.3). Les autres choix étaient ne rien envoyer (le choix
+    conseillé), écrire aux responsables de la norme, ou décider à l'envoi ;
+  - 2.6, #130 : écrire le test, puis la pull request de Boost.Interval (VN.4).
+    Les autres choix étaient l'issue seule d'abord (le choix conseillé), rien à
+    Boost, ou décider à l'envoi ;
+  - 1.4, les exceptions d'IEEE 1788 : un gestionnaire que le programme
+    installe (le choix conseillé était un indicateur local au thread) ; `gaol`
+    garde `std::invalid_argument` et signale aussi (le choix conseillé) ;
+    `interval(l, u)` de `gaol_core` signale aussi, les appels internes passant
+    par une variante muette (le choix conseillé était les seuls constructeurs
+    de la norme) ; `InvalidOperand` par un mode à l'exécution (le choix
+    conseillé était une option des trois builds, éteinte par défaut) ;
+  - 1.5, les réductions (PO) : un pointeur et une longueur dans la
+    bibliothèque, avec une surcharge en ligne pour `std::vector<double>` (le
+    choix conseillé était le pointeur et la longueur seuls) ; le sens courant
+    et les quatre sens fixes (le choix conseillé) ; des transformations exactes
+    (le choix conseillé était un accumulateur exact en entiers) ; les
+    indicateurs de 9.4 d'IEEE 754-2008, levés exactement (le choix conseillé).
+- **Ajouté** : la tâche VN de `TODO.md`, VN.1 à VN.4, pour ce que ces
+  réponses demandent de faire ; chaque point attend le mot du mainteneur.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -15645,6 +15727,14 @@ leurs registres n'étaient pas faits :
   (3.97), ce fichier (3.97 et 7.119), `process.md` (§12 : l'annexe 2 de
   `TODO.md` se lit à `bc203c00`) et l'issue #179 ; `TODO_AFTER.md` ne change
   pas.
+
+### 7.120 Le 6 décembre (`TODO_AFTER.md` nettoyé : les registres)
+
+- Directement sur `dev` : `TODO_AFTER.md` (3.98), `TODO.md` (la tâche VN ;
+  l'article 1.6 n'y est plus cité), ce fichier (la liste des registres, le
+  sommaire, 1, 3.98 et 7.120), `process.md` (§12) et les issues #178 et #179,
+  leurs titres inchangés (3.98). Aucune fusion depuis `111fef6c` : les en-têtes
+  qui citent ce commit ne changent pas.
 
 ## 8. Le ménage fait
 

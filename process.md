@@ -1065,12 +1065,13 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
 
 ## 12. Où en est le travail (6 décembre 2026)
 
-Les tâches de `TODO.md` (l'issue #179) sont, depuis la version, celles de la
-relecture des 19 et 20 novembre (VF ; VA à VE, VH et VI sont faites, VG
-close), les restes de l'issue #400 (VJ), la tâche VK, ajoutée le 26 novembre
-et faite le 2 décembre, et la tâche VM, ajoutée le 1er décembre et faite le 4
-(VL, ajoutée avec VK, est retirée le 2 décembre) ; ce qui est fait et décidé
-(pull requests
+Les tâches de `TODO.md` (l'issue #179) ont été, depuis la version, celles de
+la relecture des 19 et 20 novembre (VA à VF, VH et VI sont faites, VG close),
+les restes de l'issue #400 (VJ, faite le 6 décembre), la tâche VK, ajoutée le
+26 novembre et faite le 2 décembre, et la tâche VM, ajoutée le 1er décembre et
+faite le 4 (VL, ajoutée avec VK, est retirée le 2 décembre) ; il reste la
+tâche VN, ajoutée le 6 décembre (`TODO_DONE.md` 3.98) ; ce qui est fait et
+décidé (pull requests
 fusionnées, décisions, mesures) est dans `TODO_DONE.md` (l'issue #177 n'est
 plus mise à jour) ; ce qui
 est reporté est dans `TODO_AFTER.md` et l'issue #178. L'état qui suit est daté :
@@ -1491,8 +1492,12 @@ git ls-remote --heads origin
   L'issue #177 (`TODO_DONE.md`) n'est plus mise à jour (*décidé le 28 octobre*)
   : GitHub borne le corps d'une issue à 262 144 octets et le texte joint en fait
   plus de 270 000 (voir `TODO_DONE.md` 7.8).
-- **À faire** : rien dans `TODO.md` depuis le 6 décembre (VF.24, son dernier
-  point, est fait par #482) ; une nouvelle tâche ne vient que du mainteneur.
+- **À faire** : la tâche VN de `TODO.md`, ajoutée le 6 décembre sur les
+  réponses du mainteneur aux questions de `TODO_AFTER.md`, nettoyé ce jour-là
+  (`TODO_DONE.md` 3.98) : le diagnostic de `reverse` sous Rosetta, les textes
+  de `-DGAOL_FMA=OFF`, la Table 10.7 dans les textes d'ITF1788 et le test de la
+  pull request de Boost.Interval, chaque point sur son mot ; une nouvelle tâche
+  ne vient que du mainteneur.
   VJ et VM
   sont revues le 2 décembre, après VK (`TODO_DONE.md` 7.90) ; le 3, le
   mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement
@@ -1520,12 +1525,13 @@ git ls-remote --heads origin
   et 3.57). La couverture (97,6 % des 8 077 lignes, `TODO_DONE.md` 7.62) et le
   PDF du manuel (395 pages, 7.61) sont refaits le 19 novembre, au code de la
   version ; les temps de PJ.2 ne sont pas remesurés (*décidé le 17 novembre*).
-  Après la version : le ménage de la fin, dont les registres à vider
-  (`TODO_AFTER.md` 1.6) ; l'annonce à Frédéric Goualard (l'issue #389, fermée le
-  23 novembre) et la licence des cas d'IBEX et de Codac, que la version n'a pas
-  attendue (*décidé le 17 novembre* : 3.55), n'y sont plus (1.7 et 1.8, retirés
-  par le mainteneur le 29 novembre : `TODO_DONE.md` 7.77). Ce qui
-  est reporté (le 113, le site, les traits pour YalAA et VNODE-LP, les
+  Après la version, les registres sont gardés : l'article 1.6 de
+  `TODO_AFTER.md` (le ménage de la fin, les vider) est retiré le 6 décembre
+  (*décidé* : `TODO_DONE.md` 3.98) ; l'annonce à Frédéric Goualard (l'issue
+  #389, fermée le 23 novembre) et la licence des cas d'IBEX et de Codac, que la
+  version n'a pas attendue (*décidé le 17 novembre* : 3.55), n'y sont plus (1.7
+  et 1.8, retirés par le mainteneur le 29 novembre : `TODO_DONE.md` 7.77).
+  Ce qui est reporté (le 113, le site, les traits pour YalAA et VNODE-LP, les
   décorations, ce qui attend du matériel) est dans `TODO_AFTER.md`. Les
   dépendances entre points sont écrites dans chaque tâche. Le mainteneur donne
   les tâches ou les points un par un (« traite la tâche PF », « traite le point

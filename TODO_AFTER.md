@@ -1,33 +1,32 @@
 # Reporté
 
-Tout ce qui est reporté sur GAOL v5 au 3 décembre 2026 (v5.0.0 est publiée :
-`TODO_DONE.md` 3.57, 3.60 et 3.61) : ce qui vient après la version v5.0.0, ce que le
-mainteneur a reporté indéfiniment, ce qu'il a écarté en laissant une porte
-ouverte, et ce qui attend du matériel. Ce fichier et l'issue #178 ont le même
-contenu. Ce qui restait à faire avant la version était dans `TODO.md` (issue
-#179, vide depuis la version), ce qui est fait et décidé dans `TODO_DONE.md`
-(l'issue #177 n'est plus mise à jour). Ce que la relecture du 4 novembre a
-relevé sans suite dans aucun registre est réparti, depuis le 8 novembre, entre
-les trois registres (`TODO_DONE.md` 3.25 ; `TODO_fin.md`, qui le contenait, est
-supprimé), et ce qui sortait d'ici, fait, est dans `TODO_DONE.md` (3.19).
+Tout ce qui est reporté sur GAOL v5 au 6 décembre 2026 (la dernière version
+publiée est 5.0.2 : `TODO_DONE.md` 3.64) : ce qui vient après la version, ce
+que le mainteneur a reporté indéfiniment, ce qu'il a écarté en laissant une
+porte ouverte, ce qui attend du matériel, et les limites connues. Ce fichier et
+l'issue #178 ont le même contenu. Ce qui reste à faire est dans `TODO.md`
+(issue #179 ; aucune tâche depuis le 6 décembre), ce qui est fait et décidé
+dans `TODO_DONE.md` (l'issue #177 n'est plus mise à jour). Ce fichier est
+nettoyé le 6 décembre (`TODO_DONE.md` 3.98) : ce qui était fait ou sans objet
+en est retiré.
 
-Rien de ce fichier n'était à faire avant v5.0.0, et rien ne l'est sans
-l'accord du mainteneur.
-Après v5.0.0, le développement continue dans `dev` (*décidé le 12 novembre*,
-`process.md` §13) : `master` ne reçoit que les versions de `dev`
-(*décidé le 17 novembre* : `configure-clean` est supprimée). La
-GitHub Release que `release.yml` fait à l'étiquette remplace le « pas de GitHub
-Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* :
-`TODO_DONE.md` 3.36). Les points gardent leur lettre et leur ancien numéro
-(voir `TODO_DONE.md`, « Comment lire ce fichier »).
+Rien de ce fichier ne se fait sans l'accord du mainteneur. Le développement
+continue dans `dev` (*décidé le 12 novembre*, `process.md` §13) : `master` ne
+reçoit que les versions de `dev` (*décidé le 17 novembre*), et chaque version a
+sa GitHub Release, que `release.yml` fait à l'étiquette (*décidé le 12 novembre
+au soir* : `TODO_DONE.md` 3.36). Les points gardent leur lettre et leur ancien
+numéro (voir `TODO_DONE.md`, « Comment lire ce fichier »). Un article retiré du
+milieu d'une section y laisse une ligne, pour que les numéros que citent les
+autres registres restent justes.
 
 ## 1. Après la version
 
 1. **113 (AJ)** [L] : se passer du changement du sens d'arrondi. *Reporté après
    la version le 22 octobre (Q7)* : l'étude peut changer ce que la bibliothèque
    promet (le sens d'arrondi du programme entre `gaol::init()` et
-   `gaol::cleanup()`) et les noyaux, donc les temps de la tâche PJ (point 33) ;
-   le comportement actuel, documenté, reste celui de v5.0.0. Question du
+   `gaol::cleanup()`) et les noyaux, donc les temps publiés
+   (`doc/compare/performance.md`) ; le comportement actuel, documenté, reste
+   celui des versions 5.0.x. Question du
    mainteneur, le 18 octobre : avec les algorithmes de base d'aujourd'hui, le
    changement du sens d'arrondi est-il toujours nécessaire, les calculs ne
    seraient-ils pas valables sans lui, et dans quels opérateurs ou fonctions
@@ -89,10 +88,8 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
 2. **70 (AK)** [M] : un site de documentation sur GitHub Pages, *décidé le 3
    octobre* : un site généré depuis `doc/*.md`, avec le PDF du manuel, publié
    par un workflow, sans la référence HTML de Doxygen (supprimée par le commit
-   `29f280b`). Sorti du point I le 18 octobre, à la demande du mainteneur : le
-   site vient après les textes de I, qu'il publie et qui sont fusionnés (#140).
-   Sans dépendance, mais l'annonce étant privée, rien ne l'exige pour la
-   version.
+   `29f280b`). Sans dépendance : les textes qu'il publierait sont fusionnés
+   (#140).
 3. **28 (X)** [L] : des en-têtes optionnels au-dessus du cœur scalaire pour
    YalAA et VNODE-LP. *Décidé le 3 octobre* : des traits GAOL pour YalAA et un
    backend intervalle pour VNODE-LP, et non la promotion en `gaol/box.h`,
@@ -134,24 +131,32 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
    exporté par `using` dans `gaol` (`gaol/gaol_interval.h`) et dans
    `gaol_ieee1788` (`gaol/gaol_ieee1788.h`), comme les autres fonctions ; les
    constructeurs de `gaol_core` et le lecteur (`gaol_literal()`,
-   `gaol/parser/gaol_interval_parser.ypp`) le déclenchent. *À décider* avant le
-   code :
-   - la forme : un indicateur collant, local au thread, qu'on lit et efface
-     comme `fetestexcept()` et `feclearexcept()`, un gestionnaire que le
-     programme installe, ou les deux ; pas un `throw` dans `gaol_ieee1788`, qui
-     doit rendre l'ensemble vide (12.1.3) ; un indicateur marche aussi sans les
-     exceptions C++ ; la forme est à documenter (questionnaire de 4.4, c.5) ;
-   - `gaol` : garder `std::invalid_argument` (#285) en levant l'indicateur en
-     plus, ou non ;
-   - ce qui lève `UndefinedOperation` : les seuls constructeurs de la norme, ou
-     aussi `interval(l, u)` de `gaol_core`, dont GAOL se sert lui-même (aucun
-     appel interne ne doit lever l'indicateur) ;
-   - `InvalidOperand` : un test de chaque opérande à l'entrée de chaque
-     opération coûte sur le chemin rapide : une option de compilation,
-     désactivée par défaut, ou un mode à l'exécution ;
-   - le coût : `interval(l, r)` est dans `gaol_performance` ; `thread_local`
-     sert déjà (`gaol/parser/gaol_expression.cpp`), mais son coût dépend de la
-     plateforme (le TLS émulé de GCC pour MinGW-w64, à vérifier).
+   `gaol/parser/gaol_interval_parser.ypp`) le déclenchent. *Décidé le 6
+   décembre* (`TODO_DONE.md` 3.98), sur ses réponses à quatre questions :
+   - la forme : **un gestionnaire que le programme installe**, appelé à chaque
+     signal ; sans gestionnaire, rien n'est appelé. Pas un `throw` dans
+     `gaol_ieee1788`, qui rend l'ensemble vide (12.1.3). Les autres choix
+     étaient un indicateur collant, local au thread, qu'on lit et efface comme
+     `fetestexcept()` et `feclearexcept()` (le choix conseillé), ou les deux ;
+   - `gaol` **garde `std::invalid_argument`** (#285) et signale aussi, pour
+     que les deux espaces de noms signalent la même chose ;
+   - `UndefinedOperation` et `PossiblyUndefinedOperation` sont signalées par
+     les constructeurs de la norme et le lecteur, **et aussi par `interval(l,
+     u)` de `gaol_core`** : les appels internes de GAOL passent par une
+     variante muette (aucun ne doit signaler), et le coût sur `interval(l, r)`,
+     qui est dans `gaol_performance`, se mesure ;
+   - `InvalidOperand` : **un mode à l'exécution**, que le programme active,
+     lu à chaque opération (une lecture et un saut prévisible de plus partout,
+     même éteint ; le coût se mesure). Les autres choix étaient une option des
+     trois builds, éteinte par défaut (le choix conseillé), ou ne pas le
+     fournir.
+
+   À préciser au lancement : un gestionnaire par thread ou pour tout le
+   programme, sa signature, et où vit le mode d'`InvalidOperand` (local au
+   thread ou global ; `thread_local` sert déjà dans
+   `gaol/parser/gaol_expression.cpp`, mais son coût dépend de la plateforme :
+   le TLS émulé de GCC pour MinGW-w64, à vérifier). La forme est à documenter
+   (questionnaire de 4.4, c.5).
 
    Les tests : les 33 cas d'ITF1788 (`EXCEPTIONS` de
    `doc/compare/itf1788/itf1788.py`, qui vérifierait alors le signal) ; pour
@@ -173,7 +178,7 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
    « What is not provided » du manuel), et les 15 cas de
    `libieeep1788_reduction.itl` du banc ITF1788 sont comptés non fournis
    (`doc/compare/itf1788.md`, `NOT_PROVIDED` de
-   `doc/compare/itf1788/itf1788.py`) : v5.0.0 sort sans elles.
+   `doc/compare/itf1788/itf1788.py`) : les versions 5.0.x sortent sans elles.
 
    Ce ne sont pas des opérations d'intervalles, mais celles de 9.4 d'IEEE
    754-2008 sur des vecteurs de nombres du format parent (des `double`),
@@ -189,30 +194,39 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
      et reste à lire ; `Inexact` est levé sauf si le résultat est exact ;
    - la norme recommande de les fonder sur un accumulateur exact (12.13.5).
 
-   *À décider* avant le code :
-   - **l'interface** : les noms de la norme dans `gaol_ieee1788`, et les noms et
-     la présence dans `gaol` ; les arguments (un pointeur et une longueur, comme
-     9.4, ou des itérateurs ; GAOL est en C++11, sans `std::span`) ; le code
-     dans `gaol_core`, exporté par les deux espaces de noms comme le reste (et
-     comme les exceptions, en 1.4) ;
-   - **le sens d'arrondi** : le sens courant est vers le haut entre
-     `gaol::init()` et `gaol::cleanup()` dans le build par défaut, et celui du
-     programme avec `GAOL_PRESERVE_ROUNDING` (`doc/using.md`) : lire le sens à
-     l'appel, comme la norme le dit, et fournir ou non aussi les quatre sens
-     fixes que le banc ITF1788 nomme (`sum_nearest`, `sum_up`, `sum_down`,
-     `sum_zero`, et de même pour `dot`, `sum_abs` et `sum_sqr` ; ses 15 cas
-     sont tous au plus proche) ;
-   - **l'algorithme** : un accumulateur exact en entiers (environ 2 100 bits
-     pour `sum` et `sumAbs`, 4 200 pour `dot` et `sumSquare`, plus les
-     retenues), qui ne dépend ni du sens d'arrondi ni du `fma()` de la
-     plateforme (ceux de msvcrt et de Cygwin sont mal arrondis, #127, #175), et
-     que `gaol/math/gaol_u128.h` aide (`gaol_u128_mul64()`) ; ou des
-     transformations exactes (le `two_sum()` de
+   *Décidé le 6 décembre* (`TODO_DONE.md` 3.98), sur ses réponses à quatre
+   questions :
+   - **l'interface** : un pointeur et une longueur dans la bibliothèque, comme
+     9.4 (`sum(const double* x, std::size_t n)`, `dot(x, y, n)`, et de même
+     pour les deux autres ; GAOL est en C++11, sans `std::span`), **et une
+     surcharge en ligne pour `std::vector<double>`** qui l'appelle ; les noms
+     de la norme dans `gaol_ieee1788` ; le code dans `gaol_core`, exporté par
+     les deux espaces de noms comme le reste (et comme les exceptions, en
+     1.4). Les noms de `gaol` sont à préciser au lancement (`sum`, `dot`,
+     `sum_square` et `sum_abs` proposés). Les autres choix étaient le pointeur
+     et la longueur seuls (le choix conseillé), ou des gabarits sur des
+     itérateurs ;
+   - **le sens d'arrondi** : le sens courant, lu à l'appel, comme la norme le
+     dit (vers le haut entre `gaol::init()` et `gaol::cleanup()` dans le build
+     par défaut, celui du programme avec `GAOL_PRESERVE_ROUNDING` :
+     `doc/using.md`), **et les quatre sens fixes** que le banc ITF1788 nomme
+     (`sum_nearest`, `sum_up`, `sum_down`, `sum_zero`, et de même pour `dot`,
+     `sum_abs` et `sum_sqr` ; ses 15 cas sont tous au plus proche) ;
+   - **l'algorithme** : **des transformations exactes** (le `two_sum()` de
      `gaol/core/gaol_interval_core.cpp`, des produits exacts par `fma`) avec un
-     arrondi final correct dans les quatre sens, plus rapides mais plus
-     difficiles à prouver près du débordement et des sous-normaux ;
-   - **les indicateurs** : `Inexact` (12.12.12) et ce que 9.4 d'IEEE 754-2008
-     dit d'`Overflow`, d'`Underflow` et d'`Invalid` (∞ − ∞, ∞ × 0) ; la règle
+     arrondi final correct dans les quatre sens ; plus rapides qu'un
+     accumulateur exact, mais leur justesse près du débordement et des
+     sous-normaux est à prouver et à tester, et elles demandent un `fma()`
+     juste (ceux de msvcrt et de Cygwin sont mal arrondis, #127, #175 :
+     `gaol_fma()` là). Les autres choix étaient un accumulateur exact en
+     entiers (environ 2 100 bits pour `sum` et `sumAbs`, 4 200 pour `dot` et
+     `sumSquare`, que la norme recommande en 12.13.5 : le choix conseillé), ou
+     un hybride ;
+   - **les indicateurs** : ceux de 9.4 d'IEEE 754-2008, levés exactement :
+     `Inexact` (12.12.12), `Overflow`, `Underflow` et `Invalid` (∞ − ∞, ∞ × 0)
+     par `feraiseexcept()` d'après le résultat exact, et rien d'autre : les
+     drapeaux du calcul interne ne fuient pas, ceux que le programme avait
+     restent ; testés dans un processus fils sous `feenableexcept()`. La règle
      de process.md §4.4 (aucun `FE_INVALID` sur un opérande vide) vise les
      intervalles, pas ces opérations sur des nombres.
 
@@ -225,14 +239,6 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
    programme rendu tel quel. À mettre à jour avec : la liste « Not provided »
    de `gaol/gaol_ieee1788.h`, la section « What is not provided » du manuel,
    `doc/compare/itf1788.md` et l'article 2.3.
-6. **Le ménage de la fin** : l'image Docker `i386/debian:trixie` de #111 reste
-   sur la machine (`debian:trixie` et `ubuntu:24.04` ont été supprimées le 31
-   octobre : `TODO_DONE.md`, 8.1) ; les registres `TODO.md`, `TODO_DONE.md` et
-   `TODO_AFTER.md` sont à vider après la version (publiée), et
-   leurs issues #177 à #179 à fermer ou à garder alors. `todo-notes/` (ramené de
-   la branche `todo-status`, supprimée) est retiré du dépôt le 17 novembre par
-   #387 : ses rapports restent au commit `16a2f60` et le reste, la synthèse
-   comprise, au commit `5d07c3a2` (`git show 5d07c3a2:todo-notes/synthese.md`).
 
 ## 2. Reporté indéfiniment
 
@@ -333,41 +339,52 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
      correctif de `round()` et de `roundf()` à la liste mingw-w64-public de
      lists.sourceforge.net (abonnement à la liste).
    - #129 ITF1788 : deux issues sur github.com/oheim/ITF1788 (dépôt inactif
-     depuis 2018) ; la Table 10.7 d'`overlap` est à décider.
-   - #130 Boost.Interval : une issue sur github.com/boostorg/interval ; la
-     pull request, dont le test manque, est à décider.
+     depuis 2018). *Décidé le 6 décembre* : un paragraphe sur l'ambiguïté de
+     la Table 10.7 d'`overlap` (10.6.4 : les spécifications de `meets` et de
+     `metBy` vraies aussi pour un point sur une borne de l'autre intervalle,
+     que la phrase et la colonne des bornes excluent) s'ajoute à leurs textes,
+     à écrire dans #129 (`TODO.md`, VN.3). Les autres choix étaient ne rien
+     envoyer (le choix conseillé), ou un texte pour les responsables de la
+     norme.
+   - #130 Boost.Interval : une issue sur github.com/boostorg/interval, puis la
+     pull request du correctif. *Décidé le 6 décembre* : écrire d'abord le
+     test que le README de Boost demande (Boost.Test, licence BSL, les
+     fonctions de `rounded_transc_opp` contre MPFR), mis prêt dans #130 avec la
+     pull request avant l'envoi (`TODO.md`, VN.4). Les autres choix étaient
+     l'issue seule d'abord, la pull request seulement si Boost la demande (le
+     choix conseillé), ou rien à Boost.
    - #131 Microsoft : trois rapports sur la Developer Community (compte
      Microsoft), un quatrième facultatif.
-   - #132 Apple : rien ; un Feedback facultatif (Feedback Assistant, Apple ID) ;
-     issue fermée le 17 novembre.
-   - #133 LLVM : rien ; une demande facultative (github.com/llvm/llvm-project) ;
-     issue fermée le 17 novembre.
    - #134 gmpy2 : rien à l'amont ; un bogue Launchpad facultatif.
-   - #135 musl et #137 libieeep1788 : rien ; issues fermées le 17 novembre.
    - #136 Tang et al. : une issue sur github.com/geometryprocessing/intervals
      (dépôt inactif depuis 2023).
-   - #138 glibc : rien, ou `asin` seul (Bugzilla de sourceware) ; issue fermée
-     le 17 novembre.
    - #175 newlib et Cygwin : un correctif et une remarque sur `fma()` à
      newlib@sourceware.org, un e-mail à cygwin@cygwin.com (`llistxattr()`, la
      cause du défaut du lien `README` de CPack) ; rien à CMake.
-   - #389 (l'annonce à Frédéric Goualard, suite de #128) : fermée par le
-     mainteneur le 23 novembre ; son article, 1.7, est retiré le 29 (`e6b58d1`).
+   - Rien à envoyer, issues fermées le 17 novembre : #132 Apple (un Feedback
+     facultatif), #133 LLVM (une demande facultative), #135 musl, #137
+     libieeep1788 et #138 glibc (`asin` seul, facultatif, sur le Bugzilla de
+     sourceware).
 
-   Décisions communes, à prendre d'abord : (1) *la mention d'un outil d'IA* :
-   les textes ont été préparés par une session Claude et sont envoyés sous le
-   nom du mainteneur ; LLVM demande de le signaler pour une issue dont une part
+   Décisions communes : (1) *la mention d'un outil d'IA* : les textes ont été
+   préparés par des sessions Claude et sont envoyés sous le nom du
+   mainteneur ; LLVM demande de le signaler pour une issue dont une part
    substantielle est générée (une ligne `Assisted-by:` ou une phrase dans la
    description, sa politique d'outils d'IA), CORE-MATH accepte de tels
    correctifs et l'écrit dans ses commits (`7f098788`) ; aucune politique
-   trouvée chez GCC, la glibc, musl, Boost, mingw-w64, newlib ni Cygwin ; les
-   textes n'ont aucune mention : à voir projet par projet ; (2) *l'adresse
-   d'auteur des correctifs* : celle du compte personnel du mainteneur, sans
-   `Signed-off-by`, remplacée dans les issues par `<adresse-de-l-auteur>` : la
-   mettre dans les lignes `From:` des fichiers `.patch` avant l'envoi ; (3) *les
-   liens vers GAOL* des textes visent la branche `dev` (`configure-clean`,
-   qu'ils visaient, est supprimée le 17 novembre) ; après la version,
-   l'étiquette `v5.0.0` est un autre choix.
+   trouvée chez GCC, la glibc, musl, Boost, mingw-w64, newlib ni Cygwin (le 17
+   novembre) ; les textes n'ont aucune mention. *Décidé le 6 décembre* :
+   « laisser comme ça », à voir projet par projet au moment de l'envoi ; (2)
+   *l'adresse d'auteur des correctifs* : celle du compte personnel du
+   mainteneur, sans `Signed-off-by`, remplacée dans les issues par
+   `<adresse-de-l-auteur>` : la mettre dans les lignes `From:` des fichiers
+   `.patch` avant l'envoi ; (3) *les liens vers GAOL* : *décidé le 6
+   décembre*, l'étiquette de la dernière version publiée (`v5.0.2`
+   aujourd'hui) ; les textes visent encore la branche `dev`
+   (`configure-clean`, qu'ils visaient, est supprimée le 17 novembre) : leurs
+   liens sont à récrire sur l'étiquette avant chaque envoi, en vérifiant que
+   les lignes citées y disent la même chose (ce que `dev` a changé depuis
+   l'étiquette, #476 par exemple, n'y est pas).
 
 7. **La prochaine mesure des temps de `doc/compare`** (reportée par le
    mainteneur le 25 octobre ; les chiffres publiés sont ceux du 12 novembre,
@@ -389,8 +406,10 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
 1. **Le noyau mixte du produit des intervalles FPU** (#168, fermée sans fusion
    le 23 octobre). Un noyau qui garde le chemin à une branche quand les deux
    opérandes ont le même signe (deux produits) et le noyau à huit produits sinon
-   : l'essai est un changement de `mul_finite()` dans
-   `gaol/core/gaol_interval_fpu.cpp` (commit `f86ada7`, lisible dans #168). En
+   : l'essai est un changement de `mul_finite()`, alors dans
+   `gaol/core/gaol_interval_fpu.cpp`, aujourd'hui dans
+   `gaol/core/gaol_interval_fpu_impl.h` (commit `f86ada7`, lisible dans #168).
+   En
    local (i7-1185G7, médianes de 5 passes alternées) la ligne de 7 `*` gagne
    1,44 fois avec GCC 15.2 mais `x * y` de signes aléatoires, `mul8` et
    `mix_tree` perdent 11 à 24 %, et avec Clang 21 rien ne gagne. Le banc A/B de
@@ -433,21 +452,15 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
    `-Xarch_x86_64`). *À rouvrir* si les builds universels deviennent courants
    ou si la perte, mesurée sur un Mac Intel, est grande. Le Rosetta de macOS 14
    n'avait pas AVX : une tranche compilée avec `-mfma` s'y arrêtait sur une
-   instruction illégale. macOS 14 a quitté la CI (#276) ; le Rosetta de macOS
-   15 et 26, où tournent les jobs universels, n'est pas vérifié sur ce point.
-5. **mingw-w64 11 lié à `msvcrt.dll`, sans FMA, sur x86 32 bits** (#205) :
-   **close par #393** (19 novembre) : GAOL ne l'appelle plus, il calcule `fma()`
-   avec `gaol_fma()` sans l'instruction (le `fma()` x87 de la 11 compris), et les
-   mingw-w64 d'avant 12 sont acceptés avec ou sans `-mfma` (`TODO_DONE.md` 2.3 et
-   3.59). Ce qui suit est l'ancien état. Son
-   `fma()` est le même code (`math/fma.c`, inchangé de la version 9 à la 13) que
-   celui que `gaol_config.h` refuse depuis #205 pour la version 12 ou plus ; la
-   11 reste acceptée sans FMA parce que le job « MinGW-w64 13.2.0 x86 Release,
-   no FMA » de `windows.yml` (#172) la teste, avec la mesure : 125 résultats sur
-   400 000 à un double près (`TODO_DONE.md`, section 3, réponse 6). C'est la
-   question ouverte de #205, fusionnée sans réponse écrite. *À rouvrir* si le
-   mainteneur veut la même règle pour la 11 : la condition de `gaol_config.h`
-   vaut alors pour la 11 et plus, et le job « no FMA » est retiré.
+   instruction illégale. macOS 14 a quitté la CI (#276). Celui de macOS 26
+   exécute les instructions FMA : la configuration « macOS 26 x86_64
+   (Rosetta) », un build x86_64 seul, prend `-mfma` (son essai
+   `GAOL_MACHINE_RUNS_FMA` réussit sous Rosetta) et passe ses tests (run
+   47639464467 de `dev` à `111fef6c`, le 6 décembre) ; celui de macOS 15 n'est
+   pas vérifié.
+5. *Retiré le 6 décembre* : mingw-w64 11 lié à `msvcrt.dll`, sans FMA, sur x86
+   32 bits (#205), close par #393 le 19 novembre (`TODO_DONE.md` 2.3, 3.59 et
+   3.98).
 6. **105 (AH), `-mbranches-within-32B-boundaries` pour les builds de GAOL**
    (*décidé le 28 octobre* : non adopté). L'erratum des sauts des processeurs
    Skylake à Comet Lake déplace une opération jusqu'à 1 ns selon le seul
@@ -504,22 +517,17 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
     avec le même compilateur, contrôlent la locale et reconstruisent les tests.
     *À rouvrir* si un défaut de la locale ou de l'installation n'apparaît que
     sous SDE.
-12. **`GAOL_PREFER_AVX512=ON` et les tables de `pow_rel` et de `reverse`**
-    (restes de PW.6 et de PW.10, #342 et #346). L'audit des trois builds ne
-    configure pas `GAOL_PREFER_AVX512=ON` sans `GAOL_PRESERVE_ROUNDING` : c'est
-    une erreur là où aucun compilateur ne prend le chemin AVX-512.
-    `tests/pow_rel_values.py` et `tests/reverse_values.py` ont échoué sans
-    argument (`IndexError`) : leurs tables n'ont pas été comparées à leur
-    générateur. *À reprendre* si l'on veut ces deux contrôles.
-13. **`-mno-daz-ftz` avec les Clang de macOS** (remarqué en relisant #408,
-    *décidé le 26 novembre* : « Ne rien faire », `TODO_DONE.md` 3.67). L'essai
-    de CMake, sans `-Werror`, prend l'option avec AppleClang 17 et 21 et le
-    clang 23 de Homebrew (logs du run 45373789666), alors que Clang 21 pour une
-    cible macOS avertit qu'elle ne sert pas (`argument unused during
-    compilation`) ; ce que donnent configure, qui essaie avec `-Werror`, et
-    meson sur macOS n'est pas vérifié, et les trois builds peuvent y différer.
-    Aucune borne n'en dépend. *À rouvrir* si une édition de liens de macOS avec
-    `-Werror` s'y arrête.
+12. **`GAOL_PREFER_AVX512=ON` dans l'audit des trois builds** (reste de PW.6,
+    #342). L'audit ne configure pas `GAOL_PREFER_AVX512=ON` sans
+    `GAOL_PRESERVE_ROUNDING` : c'est une erreur là où aucun compilateur ne
+    prend le chemin AVX-512. *À reprendre* si l'on veut ce contrôle. Le reste
+    de PW.10 (#346) est fait le 6 décembre : `tests/pow_rel_values.py` et
+    `tests/reverse_values.py` n'échouaient (`IndexError`) que faute de leur
+    argument, le fichier de cas que leur en-tête nomme ; avec lui
+    (`doc/compare/itf1788/work/ITF1788/itl/pow_rev.itl` d'ITF1788, et
+    `test_mpfr_bin_ieee754_flavor_rev_func.cpp` de libieeep1788 `1f10b89`,
+    que `doc/compare` télécharge), ils écrivent `tests/pow_rel_values.h` et
+    `tests/reverse_values.h` octet pour octet, à `8738d261`.
 
 ## 4. En attente de matériel ou d'un environnement qui manque
 
@@ -594,138 +602,115 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
    compile et lie sans l'exécuter, et que la CI exécute sous Rosetta sans la
    mesurer (depuis #205, sept jobs universels : CMake, autotools et meson sur
    macOS 15 et 26, et le générateur d'Xcode sur macOS 26).
-8. **Un échec de CI sous Rosetta, non reproduit** (#189, #208) : le job « macOS
-   14 x86_64 (Rosetta) » a échoué une fois sur `arithmetic`
-   (`gaol_ieee1788::pow(x, [2]) is sqr(x & [0, +oo]), [0] for [0], the same
-   bits`, avec x = [-0x1.0d8146092a4f3p+345, 0x1.d324166d86984p+204], « the
-   caller's direction downward, flush modes 0 » : GAOL a rendu [0,
-   0x1.aa365774f4ea3p+409] et le calcul de référence, `sqr(x & [0, +oo])`, le
-   vide) et est passé à la relance, sans lien visible avec le diff de #189. Non
-   reproduit en local ni dans les autres jobs de #186 à #190. Deux échecs plus
-   anciens du même job n'étaient pas notés ici : celui d'un job Rosetta de
-   `configure-clean` le 20 octobre (run 39487538926, sans message de test dans
-   son journal), et celui du 22 octobre sur #162, `cancel_minus` dans
-   `arithmetic`, dont les bornes affichées des deux côtés étaient identiques,
-   passé à la relance (commentaire de #162). Un échec du même genre est revenu
-   le 28 octobre sur #208 (`007c1f3`, run 40668659623, job 122750002962, « macOS
-   26 universal (arm64 and x86_64), meson », tranche x86_64 sous Rosetta) :
-   `ieee1788` a écrit « FAILED pown(x, n) beyond the long longs: x^(2^64 - 1) as
-   x^(2^63 - 1), x^(2^64 - 2) as x^(2^63 - 2) ». Ce contrôle de
-   `tests/ieee1788.cpp` relie quatre sous-vérifications par `&&` et n'affiche
-   que le résultat de la première, conforme à l'attendu : on ne sait pas
-   laquelle a échoué. Le job est repassé à la relance, sans changement de code,
-   et #208 ne touche ni `pown` ni ce test. La session MACarm3 (Apple M2, macOS
-   27.0.1) a fait tourner `ieee1788` 16000 fois sans un échec, sur
-   `configure-clean` 2100eb5 avec un diagnostic qui affiche les quatre
-   résultats : Release `-O3` (5000 passages), Debug (5000), Release `-O0` (3000)
-   et Release `-O2` (3000), sous `arch -x86_64` et en arm64 natif, seul et avec
-   quatre boucles en parallèle (charge de 4 à 5). Cette machine n'imite pas le
-   runner de GitHub (autre macOS, autre Rosetta, exécuteur lent) : l'échec n'est
-   ni expliqué ni écarté. *À reprendre si cela revient* : mettre ce diagnostic
-   dans `tests/ieee1788.cpp` (calculer les quatre intervalles avant le `check`
-   et les afficher tous les quatre dans son détail), pour que le journal dise
-   laquelle des quatre sous-vérifications diffère, puis voir si Rosetta lit le
-   sens d'arrondi ou les modes de MXCSR comme un processeur. Le job « macOS 14
-   x86_64 (Rosetta) » n'existe plus (#276 l'a passé sur `macos-27`, sans
-   exécuteur, et il est en commentaire dans `macos.yml`) ; Rosetta reste dans la
-   CI (« macOS 26 x86_64 (Rosetta) » et la tranche x86_64 des jobs universels).
-   Le premier échec (`pow(x, [2])`) est revenu le 15 novembre sur #358 (run
-   43695097045, job « macOS 15 universal (arm64 and x86_64), autotools and
-   meson », étape meson, tranche x86_64 sous Rosetta) : x = le point
-   [0x1.1b57d9687ef1p+162], « the caller's direction downward, flush modes 64 »,
-   GAOL rendant [0x1.399b58d286516p+324, 0x1.399b58d286517p+324] (juste) et la
-   référence vide ; un contrôle sur 7 365 351, passé à la relance, sur une pull
-   request qui ne change que deux documents. #373 (deux commits ; sa pull
-   request, restée ouverte sans être marquée fusionnée, est fermée le 16
-   novembre, mais son contenu est dans `dev` : `TODO_DONE.md` 2.4) ajoute à
-   `tests/arithmetic.cpp` le diagnostic prévu : sur un échec,
-   le texte dit ce que valaient `x & [0, +oo]` et son carré à l'origine,
-   recalculés dans l'état d'alors, dans l'état d'après et avec l'arrondi au plus
-   proche sans mode de vidage, l'état du processeur (direction, bits de vidage,
-   `MXCSR`) avant et après, et ce que répondent les comparaisons
-   d'`operator&=()` ; un échec forcé le montre, et rien n'a encore échoué avec
-   lui. Le mainteneur a décidé (15 novembre) de ne rien ajouter au contrôle de
-   `pown` de `tests/ieee1788.cpp` ni à `cancel_minus` tant que l'échec ne
-   revient pas. *À reprendre si cela revient* : lire ce texte dans le journal du
-   job, relancer le job échoué une fois et le noter ici.
-   Un autre contrôle a échoué trois fois de même dans la CI de #449, le 2
-   décembre, toujours sous Rosetta : `reverse`, « atan2_rel_y and atan2_rel_x:
-   whether the angle of a sampled point is in c is always decided: 1 points
-   undecided » (2 487 913 contrôles, 1 échec ; `angle_in()` de
-   `tests/reverse.cpp` demande que l'atan2 d'un point tiré soit un double ou
-   deux doubles voisins). À `10ebe7e6`, deux jobs au premier passage (macOS 15,
-   meson universel, tranche x86_64 ; macOS 26, CMake x86_64) ; à `0798617f`, un
-   au deuxième (macOS 26, meson universel, tranche x86_64, run 46908771638) ;
-   chacun a passé à la relance, avec la même image de runner (20261123.0526) et
-   le même Apple Clang 21. Les tirages ont une graine fixe : l'aléa vient de
-   l'exécution. Depuis le 28 novembre, `reverse` a tourné environ 80 fois sous
-   Rosetta pour #449 (3 échecs, tous le 2 décembre) et environ 280 fois pour
-   #448, `dev` et les autres branches (aucun) ; la session MACarm5 (Apple M2,
-   macOS 27.0.1) l'a fait tourner 40 fois à `0798617f` sous Rosetta, sans échec.
-   Le mainteneur a décidé (2 décembre) de relancer seulement. *À reprendre si
-   cela revient* : faire écrire au contrôle, sur un échec, le point non décidé
-   (sa boîte, l'atan2 qu'il a vu et l'atan2 recalculé), ce qu'un diagnostic
-   préparé ce jour-là faisait, sans être poussé.
-   Revenu le 3 décembre, une quatrième fois : CI de #456 (tête `eba18487`, qui
-   ne touche ni la bibliothèque ni ce test), run 47060019722, job 144092890289,
-   « macOS 15 arm64 », tranche x86_64 de la configuration universelle, image
-   20261130.0572.1, la tranche arm64 du même build ayant passé ; la relance a
-   été annulée par le push suivant (la fusion de `dev` dans la branche). Sur
-   la réponse du mainteneur (« Diagnostic, PR à part »), #465 (ouverte) fait
-   écrire au contrôle, pour les quatre premiers points non décidés, la boîte,
-   le point, l'atan2 vu, l'état du processeur lu juste après lui (le sens de
-   `<cfenv>`, les bits de vidage, MXCSR, et deux sondes : 1 + 2^-60 arrondi
-   vers le haut, 2^-1060 + 0 gardé) et l'atan2 recalculé. *À reprendre si
-   cela revient* : lire ce message dans le journal du job.
-   Revenu le 4 décembre à 00 h 21 UTC, une cinquième fois, la première sous
-   macOS 26 : CI de #470 (tête `eda5731e`, qui ne touche ni la bibliothèque ni
-   ce test), run 47190107637, job 144552938989, « macOS 26 universal, CMake
-   and meson, and Rosetta », tranche x86_64 de la configuration universelle,
-   image macos-26-arm64 20261130.0538.1, « 1 points undecided » ; sans le
-   diagnostic, #465 n'étant pas fusionnée. La relance a passé (job
-   144875680446). Le mainteneur garde la relance seule en attendant le
-   diagnostic (*décidé le 4 décembre*, `TODO_DONE.md` 3.88).
-   Revenu le 5 décembre à 18 h 07 UTC, une sixième fois, la première avec le
-   diagnostic de #465 : CI de #477 (tête `b24c39d1`, la synthèse de VH, qui ne
-   touche que le `ChangeLog`, `doc/differences.md` et le PDF du manuel), run
-   47551080235, job 145770710150, « macOS 15 universal, autotools and meson »,
-   étape autotools, programme lancé par `arch -x86_64`, image macos-15-arm64
-   20261130.0572.1. Le message : c = [-0x1.921fb54442d18p+1] (un double), y =
-   x = [-∞, 0], le point (x, y) = (-0x1.7f56904e65d84p+84,
-   -0x1.a6d8aea1dc058p+31), l'atan2 vu [-0x1.921fb54442d19p+1,
-   -0x1.921fb54442d18p+1], puis le sens vers le haut, les bits de vidage à 0,
-   MXCSR 0x5fbf, les deux sondes justes, et l'atan2 recalculé le même. L'atan2
-   vu est donc deux doubles voisins, ce qu'`angle_in()` accepte, dans un état
-   du processeur normal : le -1 ne vient pas de l'atan2 de GAOL, mais de
-   `next_double()` de `tests/gaol_tests.h` (`std::nextafter` sous
-   `RoundingToNearest`), appelée après la lecture de l'état, ou de la
-   comparaison de son résultat à la borne supérieure. La relance a passé (job
-   145780998256). Rien n'est changé. *À décider* : faire écrire au diagnostic
-   ce que `next_double()` rend pour la borne inférieure, ou reconnaître deux
-   doubles voisins sans `std::nextafter` (par leurs bits), ou continuer de
-   relancer seulement.
-   Revenu le 5 décembre à 21 h 14 UTC, une septième fois, la deuxième avec le
-   diagnostic : CI de #480 (tête `79d83711`, qui ne touche ni la bibliothèque ni
-   ce test), run 47555884528, job 145786032630, « macOS 26 universal, CMake and
-   meson, and Rosetta », étape « Tests of the x86_64 part (Rosetta) », image
-   macos-26-arm64 20261130.0538.1. Le message : c = [-0x1.921fb54442d19p+0,
-   -0x1.921fb54442d18p+0], y = [-0, 3], x = [-0, -0], le point (x, y) =
-   (-0x0p+0, -0x0p+0), l'atan2 vu vide, puis le sens vers le haut, les bits de
-   vidage à 0, MXCSR 0x5fbe, les deux sondes justes, et l'atan2 recalculé vide.
-   L'atan2 de l'origine est bien vide (IEEE 1788-2015) ; mais `sample()` écarte
-   l'origine avant d'appeler `angle_in()` (`if (p.first == 0.0 && p.second ==
-   0.0) continue;`, `tests/reverse.cpp`, ligne 1172), et -0 == 0 est vrai. Les
-   points voisins de l'origine viennent des `nextafter` autour de la droite de
-   l'angle, sans tirage : ils sont là à chaque exécution, et ce test les a
-   écartés à toutes les autres. Avec la sixième, le même constat : une
-   comparaison de doubles du test (`==` ici ; là, celles d'`angle_in()` ou le
-   `std::nextafter` de `next_double()`) a donné un résultat faux, une fois, sous
-   Rosetta, dans un état du processeur normal et avec un atan2 de GAOL juste. La
-   relance a passé (job 145834892620) ; le journal du job reste sur GitHub. *À
-   décider*, avec la sixième : rendre ces comparaisons du test insensibles à
-   l'émulateur (`std::fpclassify() == FP_ZERO` pour l'origine, les bits pour
-   deux doubles voisins), ou continuer de relancer seulement (le choix que
-   conseille la session de VK : GAOL n'est pas en cause).
+8. **Des échecs de CI sous Rosetta, non reproduits** (#189, #208, #358, #449
+   et #465). Un contrôle échoue une fois, dans la tranche x86_64 d'un job de
+   macOS exécutée sous Rosetta, et passe à la relance, sans changement de code
+   ni lien avec le diff de la pull request ; jamais en arm64 natif, ni sur un
+   Apple M2 (la session MACarm3 a fait tourner `ieee1788` 16 000 fois, en
+   Release `-O3`, `-O2` et `-O0` et en Debug, sous `arch -x86_64` et en natif,
+   seul et en quatre boucles parallèles ; MACarm5, `reverse` 40 fois sous
+   Rosetta ; macOS 27.0.1, qui n'imite pas le runner de GitHub). Les tirages
+   des tests ont une graine fixe : l'aléa vient de l'exécution. Rosetta reste
+   dans la CI (« macOS 26 x86_64 (Rosetta) » et la tranche x86_64 des sept
+   builds universels) ; le job « macOS 14 x86_64 (Rosetta) », où les premiers
+   échecs sont arrivés, n'existe plus (#276 l'a passé sur `macos-27`, sans
+   exécuteur, et #336 l'a retiré de `macos.yml`).
+   - **`arithmetic`**, `gaol_ieee1788::pow(x, [2]) is sqr(x & [0, +oo]), [0]
+     for [0], the same bits` : pendant #189 (x = [-0x1.0d8146092a4f3p+345,
+     0x1.d324166d86984p+204], « the caller's direction downward, flush modes
+     0 », GAOL rendant [0, 0x1.aa365774f4ea3p+409] et la référence le vide),
+     puis le 15 novembre sur #358 (run 43695097045, « macOS 15 universal (arm64
+     and x86_64), autotools and meson », étape meson : x = le point
+     [0x1.1b57d9687ef1p+162], « flush modes 64 », GAOL rendant
+     [0x1.399b58d286516p+324, 0x1.399b58d286517p+324], juste, et la référence
+     le vide ; un contrôle sur 7 365 351, sur une pull request qui ne change
+     que deux documents). Avant, sans message de test : un job Rosetta de
+     `configure-clean` le 20 octobre (run 39487538926) ; le 22 octobre sur
+     #162, `cancel_minus`, les bornes affichées des deux côtés identiques. #373
+     (fermée sans fusion, son contenu dans `dev` : `TODO_DONE.md` 2.4) fait
+     écrire à `tests/arithmetic.cpp`, sur un échec, `x & [0, +oo]` et son carré
+     recalculés dans l'état d'alors, dans l'état d'après et au plus proche sans
+     mode de vidage, l'état du processeur (direction, bits de vidage, `MXCSR`)
+     avant et après, et les réponses des comparaisons d'`operator&=()` ; rien
+     n'a échoué avec lui. *Décidé le 15 novembre* : rien de plus à
+     `cancel_minus` ni au contrôle de `pown` tant que l'échec ne revient pas.
+     *À reprendre si cela revient* : lire ce texte dans le journal, relancer
+     une fois et le noter ici.
+   - **`ieee1788`**, « FAILED pown(x, n) beyond the long longs: x^(2^64 - 1) as
+     x^(2^63 - 1), x^(2^64 - 2) as x^(2^63 - 2) », le 28 octobre sur #208
+     (`007c1f3`, run 40668659623, job 122750002962, « macOS 26 universal (arm64
+     and x86_64), meson ») ; #208 ne touche ni `pown` ni ce test. Le contrôle
+     relie quatre sous-vérifications par `&&` et n'affiche que la première,
+     juste : on ne sait pas laquelle a échoué. *À reprendre si cela revient* :
+     calculer les quatre intervalles avant le `check` et les afficher tous les
+     quatre (le diagnostic que MACarm3 a essayé sur `configure-clean`
+     `2100eb5`), puis voir si Rosetta lit le sens d'arrondi ou MXCSR comme un
+     processeur.
+   - **`reverse`**, « atan2_rel_y and atan2_rel_x: whether the angle of a
+     sampled point is in c is always decided: 1 points undecided » (2 487 913
+     contrôles, 1 échec ; `angle_in()` de `tests/reverse.cpp` demande que
+     l'atan2 d'un point soit un double ou deux doubles voisins), sept fois du
+     2 au 5 décembre :
+     - **1 à 3**, le 2 décembre, CI de #449 : à `10ebe7e6`, deux jobs au premier
+        passage (macOS 15, meson universel ; macOS 26, CMake x86_64), et à
+        `0798617f` un au deuxième (macOS 26, meson universel, run
+        46908771638), image 20261123.0526, Apple Clang 21 ; depuis le 28
+        novembre, `reverse` avait tourné environ 80 fois sous Rosetta pour #449
+        et 280 fois pour #448, `dev` et les autres branches, sans autre échec.
+        *Décidé le 2 décembre* : relancer seulement ;
+     - **4**, le 3 décembre, CI de #456 (`eba18487`, run 47060019722, job
+        144092890289, « macOS 15 arm64 », tranche x86_64 de la configuration
+        universelle, image 20261130.0572.1, la tranche arm64 passant) ; sur la
+        réponse du mainteneur (« Diagnostic, PR à part »), #465, fusionnée le 4
+        décembre, fait écrire au contrôle, pour les quatre premiers points non
+        décidés, la boîte, le point, l'atan2 vu, l'état du processeur lu juste
+        après lui (le sens de `<cfenv>`, les bits de vidage, MXCSR, et deux
+        sondes : 1 + 2^-60 arrondi vers le haut, 2^-1060 + 0 gardé) et l'atan2
+        recalculé ;
+     - **5**, le 4 décembre à 00 h 21 UTC, la première sous macOS 26, sans le
+        diagnostic : CI de #470 (`eda5731e`, run 47190107637, job
+        144552938989, « macOS 26 universal, CMake and meson, and Rosetta »,
+        image macos-26-arm64 20261130.0538.1 ; relance passée, job
+        144875680446). *Décidé le 4 décembre* (`TODO_DONE.md` 3.88) : la
+        relance seule en attendant le diagnostic ;
+     - **6**, le 5 décembre à 18 h 07 UTC, la première avec le diagnostic : CI
+        de #477 (`b24c39d1`, run 47551080235, job 145770710150, « macOS 15
+        universal, autotools and meson », étape autotools, `arch -x86_64`,
+        image macos-15-arm64 20261130.0572.1 ; relance passée, job
+        145780998256). c = [-0x1.921fb54442d18p+1], y = x = [-∞, 0], le point
+        (x, y) = (-0x1.7f56904e65d84p+84, -0x1.a6d8aea1dc058p+31), l'atan2 vu
+        [-0x1.921fb54442d19p+1, -0x1.921fb54442d18p+1], le sens vers le haut,
+        les bits de vidage à 0, MXCSR 0x5fbf, les sondes justes, l'atan2
+        recalculé le même : deux doubles voisins, qu'`angle_in()` accepte. Le
+        -1 vient de `next_double()` de `tests/gaol_tests.h` (`std::nextafter`
+        sous `RoundingToNearest`), appelée après la lecture de l'état, ou de la
+        comparaison de son résultat à la borne supérieure ;
+     - **7**, le 5 décembre à 21 h 14 UTC : CI de #480 (`79d83711`, run
+        47555884528, job 145786032630, « macOS 26 universal, CMake and meson,
+        and Rosetta », étape « Tests of the x86_64 part (Rosetta) », image
+        macos-26-arm64 20261130.0538.1 ; relance passée, job 145834892620). c =
+        [-0x1.921fb54442d19p+0, -0x1.921fb54442d18p+0], y = [-0, 3], x = [-0,
+        -0], le point (-0, -0), l'atan2 vu vide, le sens vers le haut, les bits
+        de vidage à 0, MXCSR 0x5fbe, les sondes justes, l'atan2 recalculé vide.
+        L'atan2 de l'origine est bien vide (IEEE 1788-2015), mais `sample()`
+        écarte l'origine avant `angle_in()` (`if (p.first == 0.0 && p.second
+        == 0.0)`, ligne 1172 de `tests/reverse.cpp`), et -0 == 0 est vrai ; ce
+        point, qui vient des `nextafter` autour de la droite de l'angle, sans
+        tirage, est là à chaque exécution et a été écarté à toutes les autres.
+
+     Les deux derniers disent la même chose : une comparaison de doubles du test
+     (`==` ici ; là, celles d'`angle_in()` ou le `std::nextafter` de
+     `next_double()`) a donné un résultat faux, une fois, sous Rosetta, dans un
+     état du processeur normal et avec un atan2 de GAOL juste. *Décidé le 6
+     décembre* (`TODO_DONE.md` 3.98) : un diagnostic de plus (`TODO.md`, VN.1) :
+     sur un échec, le contrôle écrit aussi ce que `next_double()` rend pour la
+     borne inférieure de l'atan2 vu, et le résultat de chaque comparaison
+     d'`angle_in()` et du test de l'origine de `sample()`, refaites, pour savoir
+     quelle instruction Rosetta exécute mal ; on relance en attendant. Les
+     autres choix étaient de comparer par les bits (`std::fpclassify()` pour
+     l'origine, les motifs de deux doubles voisins : le choix conseillé), de
+     relancer seulement, ou une issue. *À reprendre si cela revient* : lire le
+     message dans le journal du job, relancer une fois et le noter ici.
 9. **Un délai de test juste pour un exécuteur lent** (#215) :
    `automatic_configuration` (600 s) a dépassé son délai le 28 octobre dans le
    job « macOS 26 Xcode generator, universal (arm64 and x86_64) » de #215, sur
@@ -743,7 +728,7 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
     de `/GS` pourrait faire le même tort que le canari de GCC, que #230 a
     écarté en mettant les écritures de registres hors ligne ;
     `GAOL_RND_OUT_OF_LINE` est vide pour Visual C++ (`gaol/gaol_fpu.h`, lignes
-    138 à 144, « no measure showed this »), et #230 ne l'a pas étendu sans
+    124 à 139, « no measure showed this »), et #230 ne l'a pas étendu sans
     mesure. À mesurer, avec un Visual C++ qu'on peut désassembler (`dumpbin
     /disasm`) : `add_bounds()` de `cl` x64, avec et sans `/GS-`. *À reprendre*
     si le cookie y est sur le chemin rapide.
@@ -751,20 +736,19 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
     sur une machine sans FMA ni AVX-512 (l'i7-1185G7 a les deux : la CI couvre
     le reste), et les cibles `make coverage` et `ninja gaol-coverage` sous macOS
     et sous Windows.
-13. **Clang 19 et `-mno-daz-ftz`** (PW.8, #344). `gaol::gaol` donne l'option à
-    un programme compilé par Clang 20 et plus (essayés : 20 et 21 ; 18 la
-    refuse). L'option est entrée dans LLVM le 25 avril 2024 (PR #80475) : Clang
-    19 l'a sans doute, mais il n'est pas sur la machine. *À reprendre* avec un
-    Clang 19 : essayer `clang++-19 -mno-daz-ftz`, puis abaisser le seuil de
-    l'expression exportée de `CMakeLists.txt` à 19.
-14. **`timeout` de `make check` sous Windows et sur le macOS de la CI**
-    (PW.7, #343). `configure` prend le premier `timeout` du `PATH` : un shell de
-    Windows qui aurait le `timeout.exe` de Windows avant celui de coreutils le
-    prendrait à tort (les shells de MSYS2 et de Cygwin des jobs ont `/usr/bin`
-    en tête : non vérifié), et les jobs autotools de macOS installent coreutils
-    pour avoir `gtimeout` (la CI de `ebf2efd` le dira). `numbers` a pris de 146
-    à plus de 400 s sur le macOS Intel : si une limite de 300 s y échoue,
-    relancer, puis relever `GAOL_TEST_TIMEOUT`. *À surveiller.*
+13. *Retiré le 6 décembre* : Clang 19 et `-mno-daz-ftz` (PW.8, #344), sans
+    objet depuis #449 (VK), `gaol::gaol` ne donnant plus cette option
+    (`TODO_DONE.md` 3.98).
+14. **`timeout` de `make check` sous Windows** (PW.7, #343). `configure` prend
+    le premier `timeout` du `PATH` (`AC_CHECK_PROGS`, `timeout` avant
+    `gtimeout`) : un shell de Windows qui aurait le `timeout.exe` de Windows
+    avant celui de coreutils le prendrait à tort (les shells de MSYS2 et de
+    Cygwin des jobs ont `/usr/bin` en tête : non vérifié). Les jobs autotools
+    de macOS installent coreutils pour avoir `gtimeout`
+    (`buildsystems-autotools` et `macos-universal-autotools`, `brew install
+    coreutils`). `numbers` a pris de 146 à plus de 400 s sur le macOS Intel :
+    si une limite de 300 s y échoue, relancer, puis relever
+    `GAOL_TEST_TIMEOUT`. *À surveiller.*
 
 15. **GCC 13.1 et 13.2 sur aarch64** (PX.3, #353). Avec `-frounding-math`, GCC
     12.2 écrit `denorm_min()` sur 16 octets dans une liste de doubles (issue
@@ -777,54 +761,6 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
     -frounding-math`) ; s'il se trompe, étendre la condition des trois builds à
     ces deux versions et les textes de `doc/using.md`, de `doc/three-builds.md`
     et du manuel.
-
-16. **Le test `core_math` du job llvm-mingw arm64 sur certains runners**
-    (#473). La sortie que #473 fait écrire a montré trois échecs les 3 et 4
-    décembre (#473 à sa première tentative, `dev` à `0136c01b` deux fois, dans
-    les régions westus2 et southcentralus ; d'autres jobs passent à westus2),
-    et sans doute celui de #466 le 3 décembre (la même étape, la même durée).
-    Ce sont toujours les quatre mêmes contrôles : la référence de `asinpi`,
-    `tightest(gaol_cr_asinpi, x)`, vaut [x, x] pour quatre x sous-normaux,
-    alors que GAOL rend bien x/π. Le `if (x == 0) return x;` de
-    `asinpi_tiny()` (CORE-MATH) est vrai pour un x sous-normal quand le
-    processeur vide les entrées sous-normales : reproduit sur x86 avec FTZ et
-    DAZ dans MXCSR. FPCR.FZ, ou FPCR.FIZ des processeurs à FEAT_AFP, était donc
-    à 1 pendant ces appels ; le test ne le met jamais sur ARM, et les jobs de
-    MSVC, de clang-cl et de MSYS2 passent sur les mêmes runners. Non expliqué :
-    qui le met (le `fesetround()` de mingw-w64 11 sur certains processeurs ?)
-    et pourquoi seul `asinpi` le montre. *À décider* : faire écrire au test
-    l'état du processeur (FPCR et le processeur) sur un échec de référence,
-    comme #465 ; la relance suffit en attendant.
-    Expliqué le 4 décembre (le relecteur de la pull request de diagnostic
-    demandée ce jour-là ; vérifié dans les sources) : les fonctions de
-    `<fenv.h>` de mingw-w64 pour arm64 prennent FPCR pour les drapeaux
-    d'exception jusqu'à son commit `5c5973cf5f` du 11 mars 2025 (la version
-    12 et avant, et llvm-mingw 20240606 à 20250305, qui se disent 13).
-    `feraiseexcept(FE_INVALID)`, que CORE-MATH appelle pour asinpi de |x| > 1,
-    y met FIZ (bit 0) sur un processeur à FEAT_AFP ; la référence de `asinpi`
-    au sous-normal qui suit dans la liste est alors x. Les quatre x en échec
-    sont exactement ces sous-normaux ; rsqrt y perdait 19 contrôles (4 866 au
-    lieu de 4 885). GAOL efface FZ et FIZ lui-même (`gaol/gaol_fpu.h`), d'où
-    ses bornes justes. Sur la réponse du mainteneur (« Corriger GAOL »,
-    `TODO_DONE.md` 3.91), #476 écrit ces fonctions sur FPSR dans
-    `gaol/math/gaol_core_math_port.h`, pour CORE-MATH ; son test, poussé seul,
-    a échoué sur le vrai job (FPCR 0x400000 puis 0x400001 après `asinpi(2)`).
-    Sur la réponse suivante (« Dans #476 », 3.92), le code propre de GAOL lit
-    et écrit aussi FPSR directement sur arm64 avec GCC et Clang
-    (`check_upward_rounding()`, la section masquée de `pow`). *Fait* : #476
-    fusionnée le 4 décembre à 23 h 35 UTC (`4ff1478f`) ; #478 (fusionnée le 6
-    décembre à 9 h 20 UTC, `b1053c47`) ajoute au job llvm-mingw arm64 la
-    configuration 20250305 (mingw-w64 13 « alpha », d'avant la correction),
-    que #476 reconnaît à ses valeurs `FE_*`. Remarqué en route (une question
-    ouverte de #476) : avec `GAOL_PRESERVE_ROUNDING`,
-    là où `round_upward_if_needed()` sonde le processeur (1 + (2^-1060 + 0)),
-    `gaol::init()` laisse levés l'inexact et l'opérande dénormale (x86-64 sans
-    FMA ou avec les intervalles FPU : MXCSR 0x1fa2 après lui ; IXC sur arm64
-    avec les intervalles FPU), comme les opérations de ces builds
-    (`doc/using.md`) ; `init()` pourrait garder les drapeaux avant
-    `GAOL_RND_ENTER()` et les remettre après `GAOL_RND_LEAVE()`. *Écarté le 5
-    décembre* (`TODO_DONE.md` 3.93, « Laisser tel quel ») : ni le code ni la
-    documentation ne changent.
 
 ## 5. Une limite connue, documentée, sans décision de la lever
 
@@ -875,7 +811,7 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
    commentaire (la lecture de chaînes par quatre threads à la fois,
    `tests/expressions.cpp` ; l'écriture d'intervalles par un second thread
    pendant `intervalToExact()`, `tests/ieee1788.cpp` ;
-   `tests/CMakeLists.txt:300-306`), ce que dit `doc/tests.md`. `doc/using.md`
+   `tests/CMakeLists.txt:431-437`), ce que dit `doc/tests.md`. `doc/using.md`
    (« Common errors », « Threads and the global settings ») dit que plusieurs
    threads écrivent des intervalles et lisent des chaînes sans risque
    (« checked with ThreadSanitizer ») : vérifié une fois, aucun test de `ctest`
@@ -894,8 +830,8 @@ qu'elle a relevées sont inscrites ici, en une fois, sans rien changer au code
    d'`outward_text()` (quatre appels avant #335).
 6. **`pow(y, -1)` sur un état brut** (#245). Il échouait déjà sur la base pour
    la voie stockée `[-0, NaN]` ; noté en fait dans `TODO_DONE.md` 2.3 (#245),
-   sans test (`tests/other_functions.cpp` ne teste pas `pow`, qui passe par
-   `gaol_pown()`, `gaol/gaol_interval.h`). États bruts, hors de l'interface.
+   sans test (aucun test ne donne un état brut à `pow`, qui passe par
+   `gaol_pown_ll()`, `gaol/gaol_interval.h`). États bruts, hors de l'interface.
 7. **766 drapeaux d'invalidité avec GCC 12** (#248), tous avec un NaN
    signalant, les mêmes dans la bibliothèque de base : non étudiés ; l'outil
    `maxdiff_neon` n'est pas dans le dépôt. États bruts.
@@ -907,8 +843,9 @@ qu'elle a relevées sont inscrites ici, en une fois, sans rien changer au code
    `GAOL_RND_X86_DIRECT` et de `GAOL_RND_X86_64_DIRECT`).
 9. **meson ancien** (#95) : avant meson 0.63, GAOL en sous-projet prend la
    norme C++ du projet parent ; de meson 0.53 à 0.56 avec Visual C++,
-   `enable-debug` ne donne pas `/Zi`. `doc/using.md` (lignes 205 à 225) et
-   `doc/building.md` (ligne 204) n'en disent rien.
+   `enable-debug` ne donne pas `/Zi`. `doc/using.md` (le sous-projet de meson,
+   lignes 275 à 296) et `doc/building.md` (`-Dgaol:enable-debug=true`, ligne
+   245) n'en disent rien.
 10. **Une clause d'`atanh()` sans test** (#92) : retirer `J.right() == -1.0`
     (`atanh_upward()`, `gaol/core/gaol_interval_internal.h` depuis #308) ne
     fait échouer aucun test ; la synthèse des rapports, retirée par #387
@@ -936,9 +873,9 @@ qu'elle a relevées sont inscrites ici, en une fois, sans rien changer au code
     (`INTERPROCEDURAL_OPTIMIZATION OFF` de la cible `gaol_core_math`,
     `CMakeLists.txt`) et par meson (`b_lto=false`, `core_math_overrides` de
     `gaol/meson.build`, depuis le 20 septembre) ; l'audit des trois builds ne
-    compare pas ce réglage (#201). Aucun job avec `-flto` : *décidé le 23 octobre*
-    (`TODO_DONE.md` 3.6) ; puis, *décidé le 13 novembre* (PU.4, 3.39), un job
-    GCC de `linux.yml` prend l'IPO de CMake
+    compare pas ce réglage (#201). Aucun job avec `-flto` : *décidé le 23
+    octobre* (`TODO_DONE.md` 3.6) ; puis, *décidé le 13 novembre* (PU.4,
+    3.39), un job GCC de `linux.yml` prend l'IPO de CMake
     (`-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON`, la direction préservée, #333),
     et un second le chemin SSE2 (#336), sans atteindre CORE-MATH.
 16. **Les macros qui appellent les gabarits** (#210) : aucun test ne voit si
@@ -948,37 +885,43 @@ qu'elle a relevées sont inscrites ici, en une fois, sans rien changer au code
     (#316, le 12 novembre) donne 40,5 ns, après l'import de CORE-MATH du 27
     octobre (54,0 avant) : l'écart de #100 n'a pas été cherché de nouveau.
 18. **Des noms de MinGW qui couvrent Cygwin** (#167) : `mingw_gcc`
-    (`meson.build`, ligne 681) et `gaol_mingw_gcc` (`configure.ac`, ligne 640).
+    (`meson.build`, ligne 780) et `gaol_mingw_gcc` (`configure.ac`, ligne 694).
     Cosmétique.
 19. **Le coût de `round_ties_to_even()` hors ligne** (#283) : la fonction est
     définie dans `gaol/core/gaol_interval_core.cpp` depuis #283, et le coût de
     l'appel n'est mesuré par aucun banc de `tests/performance.cpp`. Mineur.
     *À rouvrir* si un programme réel l'appelle dans une boucle chaude.
 20. **Les chemins rapides de `gaol_fma_upward()` pour x86 32 bits** (#393) : les
-    trois chemins rapides (l'erreur d'un produit, `c` loin au-dessus du produit, `c`
-    de la taille du produit ou en dessous) ont besoin de `unsigned __int128`, que
-    MSYS2 MINGW32 et les mingw-w64 32 bits n'ont pas : ils restent au chemin
-    général, 21 ns par appel (`tan` d'un intervalle à environ 480 ns avec lui seul).
-    Un chemin en deux moitiés de 64 bits est possible, avec ses tests. *À rouvrir*
-    si une mesure sur un x86 32 bits sans FMA montre que le coût gêne ; la mesure du
-    Xeon de la session Boulot6 (`TODO_DONE.md` 3.59) est celle de l'x86-64.
+    trois chemins rapides (l'erreur d'un produit, `c` loin au-dessus du produit,
+    `c` de la taille du produit ou en dessous) ont besoin de `unsigned
+    __int128`, que MSYS2 MINGW32 et les mingw-w64 32 bits n'ont pas : ils
+    restent au chemin général, 21 ns par appel (`tan` d'un intervalle à environ
+    480 ns avec lui seul). Un chemin en deux moitiés de 64 bits est possible,
+    avec ses tests. *À rouvrir* si une mesure sur un x86 32 bits sans FMA montre
+    que le coût gêne ; la mesure du Xeon de la session Boulot6 (`TODO_DONE.md`
+    3.59) est celle de l'x86-64.
 21. **Des paquets pour tout processeur, et l'exécution du `.pkg` sur macOS 15**
     (#397) : le `.deb` et le `.exe` de la Release sont construits avec les
-    instructions FMA (`-mfma`, `/arch:AVX2`) et ne tournent que sur les processeurs
-    qui les ont, et AVX2 : Intel Haswell et AMD Excavator, 2013-2015, et plus (le GCC
-    du runner ubuntu-26.04 vise x86-64-v3, et `/arch:AVX2` prend AVX2 aussi) : un
-    `.deb` et un `.exe` pour les autres processeurs seraient deux paquets de plus
-    (`-DGAOL_FMA=OFF`, et `-march=x86-64` pour le `.deb`, sans quoi le GCC du runner
-    garde l'AVX2 et le BMI ; `gaol_fma()` : `pow(x, 3)` 37,6 ns contre 10,7). Le
-    manuel (`02_installation.tex`, lignes 1034 et 1173) et `doc/building.md`
-    (lignes 224 et 377) disent que `-DGAOL_FMA=OFF` fait un paquet pour tout
-    processeur : c'est faux avec un compilateur qui vise plus haut par défaut, à
-    compléter avec ce `-march` (le PDF est à refaire alors) ; la section des
-    paquets de `doc/building.md` le dit depuis #398 (lignes 349 et 350). Le
-    `.pkg` est construit pour macOS 15 et plus (`-DCMAKE_OSX_DEPLOYMENT_TARGET=15.0`) sur
+    instructions FMA (`-mfma`, `/arch:AVX2`) et ne tournent que sur les
+    processeurs qui les ont, et AVX2 : Intel Haswell et AMD Excavator,
+    2013-2015, et plus (le GCC du runner ubuntu-26.04 vise x86-64-v3, et
+    `/arch:AVX2` prend AVX2 aussi) : un `.deb` et un `.exe` pour les autres
+    processeurs seraient deux paquets de plus (`-DGAOL_FMA=OFF`, et
+    `-march=x86-64` pour le `.deb`, sans quoi le GCC du runner garde l'AVX2 et
+    le BMI ; `gaol_fma()` : `pow(x, 3)` 37,6 ns contre 10,7). Le `.pkg` est
+    construit pour macOS 15 et plus (`-DCMAKE_OSX_DEPLOYMENT_TARGET=15.0`) sur
     macos-26, et ses objets sont en minos 15.0, mesuré sur un Mac M2 ; aucun Mac
-    en macOS 15 ne l'a exécuté, ni `nm -u` lu. *À rouvrir* si un utilisateur d'un
-    processeur sans FMA ou d'un macOS 15 le demande ou s'en plaint.
+    en macOS 15 ne l'a exécuté, ni `nm -u` lu. *À rouvrir* si un utilisateur
+    d'un processeur sans FMA ou d'un macOS 15 le demande ou s'en plaint. Les
+    textes : la section des paquets de `doc/building.md` (lignes 368 et 369,
+    depuis #398) dit qu'un paquet pour tout processeur demande aussi
+    `-march=x86-64` là où le compilateur vise plus haut par défaut ; le tableau
+    des réglages de `doc/building.md` (lignes 241 et 244 : « a library for any
+    processor of the architecture »), sa phrase de la ligne 396 et le manuel
+    (`02_installation.tex`, lignes 238, 1093, 1107 et 1232) disent
+    `-DGAOL_FMA=OFF` seul, ce qui est faux avec un tel compilateur. *Décidé le 6
+    décembre* (`TODO_DONE.md` 3.98) : les corriger dans une pull request
+    `manual*`, qui refait le PDF (`TODO.md`, VN.2).
 
 22. **Les llvm-mingw 20230504 à 20231017** (#478, Clang 16.0.3 à 17.0.3 ;
     l'ancien article 4.17, fermé tel quel le 6 décembre : `TODO_DONE.md` 3.95).

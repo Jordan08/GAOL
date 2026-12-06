@@ -1,20 +1,58 @@
 # À faire
 
 Ce qui reste à faire sur GAOL v5 au commit `111fef6c` de `dev` (la fusion de
-#482 le 6 décembre 2026 à 10 h 37 UTC, VF.24) : aucune tâche. Les tâches de ce
-fichier, de PA à VM, sont toutes faites, closes ou retirées (`TODO_DONE.md`),
-sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était dit, fait, est
-retiré de ce fichier le 6 décembre, sur la demande du mainteneur (`TODO_DONE.md`
-3.97) ; l'ancien texte se lit par `git show bc203c00:TODO.md`, avec ses deux
-annexes : la relecture complète des 19 et 20 novembre, sur l'arbre `e733f87`
-(l'annexe 1, ses constats en entier, vide depuis #479 ; tous sont dans `git show
-cf27dff:TODO.md`) et ce que chacun de ses 17 relecteurs a lu (l'annexe 2).
+#482 le 6 décembre 2026 à 10 h 37 UTC, VF.24) : la tâche VN, ajoutée le 6
+décembre après le nettoyage de `TODO_AFTER.md` (`TODO_DONE.md` 3.98). Les tâches
+de ce fichier, de PA à VM, sont toutes faites, closes ou retirées
+(`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
+dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
+(`TODO_DONE.md` 3.97) ; l'ancien texte se lit par `git show bc203c00:TODO.md`,
+avec ses deux annexes : la relecture complète des 19 et 20 novembre, sur l'arbre
+`e733f87` (l'annexe 1, ses constats en entier, vide depuis #479 ; tous sont dans
+`git show cf27dff:TODO.md`) et ce que chacun de ses 17 relecteurs a lu (l'annexe
+2).
 
 Ce fichier et l'issue #179 ont le même contenu. Ce qui est fait et décidé est
 dans `TODO_DONE.md` (l'issue #177 n'est plus mise à jour), ce qui est reporté
-dans `TODO_AFTER.md` (issue #178), dont le ménage de la fin, avec ces registres
-à vider (1.6), et les signalements à d'autres projets, dans leurs issues (#125
-à #138 sauf #128, et #175 : 2.6).
+dans `TODO_AFTER.md` (issue #178), dont les signalements à d'autres projets,
+dans leurs issues (#125 à #138 sauf #128, et #175 : 2.6). Ces registres sont
+gardés après la version (*décidé le 6 décembre*, `TODO_DONE.md` 3.98).
+
+## La tâche VN : les suites du nettoyage de `TODO_AFTER.md`
+
+Ajoutée le 6 décembre, sur les réponses du mainteneur aux questions qui
+restaient dans `TODO_AFTER.md` (`TODO_DONE.md` 3.98). Quatre points sans lien
+entre eux : chacun est une pull request ou un texte à part, et ne commence que
+sur le mot du mainteneur. Les deux derniers préparent des signalements : rien
+n'est envoyé à un autre projet sans son accord.
+
+- **VN.1** [S] : le diagnostic de `reverse` sous Rosetta (`TODO_AFTER.md`
+  4.8). Sur un point non décidé, le contrôle « atan2_rel_y and atan2_rel_x:
+  whether the angle of a sampled point is in c is always decided » de
+  `tests/reverse.cpp` écrit aussi ce que `next_double()` rend pour la borne
+  inférieure de l'atan2 vu, et le résultat de chaque comparaison
+  d'`angle_in()` et du test de l'origine de `sample()` (ligne 1172), refaites,
+  pour savoir quelle instruction Rosetta exécute mal ; on relance en
+  attendant. Une pull request ; un échec forcé montre le message.
+- **VN.2** [S] : `-DGAOL_FMA=OFF` et les paquets pour tout processeur
+  (`TODO_AFTER.md` 5.21). Le tableau des réglages de `doc/building.md`
+  (lignes 241 et 244), sa phrase de la ligne 396 et le manuel
+  (`02_installation.tex`, lignes 238, 1093, 1107 et 1232) disent que
+  `-DGAOL_FMA=OFF` seul fait une bibliothèque pour tout processeur : les
+  compléter de `-march=x86-64` là où le compilateur vise plus haut par défaut,
+  comme la section des paquets de `doc/building.md` (lignes 368 et 369). Une
+  pull request `manual*`, qui refait le PDF.
+- **VN.3** [S] : la Table 10.7 d'`overlap` dans les textes d'ITF1788
+  (`TODO_AFTER.md` 2.6, issue #129). Un paragraphe en anglais, ajouté aux
+  textes de #129, sur l'ambiguïté de 10.6.4 : les spécifications de `meets` et
+  de `metBy` de la Table 10.7 sont vraies aussi pour un point sur une borne de
+  l'autre intervalle ([2] et [1, 2]), que la phrase de 10.6.4 et la colonne
+  des bornes excluent ; GAOL suit la phrase (`TODO_DONE.md` 3.22). Relu sur la
+  norme avant d'être écrit.
+- **VN.4** [M] : le test de la pull request de Boost.Interval (`TODO_AFTER.md`
+  2.6, issue #130). Le test que le README de Boost demande (Boost.Test,
+  licence BSL : les fonctions de `rounded_transc_opp` contre MPFR, qui échoue
+  sans le correctif), et la pull request du correctif, mis prêts dans #130.
 
 ## Pour la prochaine version
 
