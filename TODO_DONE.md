@@ -1,7 +1,8 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 6 décembre 2026
-(le commit `4452fcb2` de `dev`, la fusion de #481 : la synthèse de VK, de VF
+(le commit `111fef6c` de `dev`, la fusion de #482 : VF.24, la tâche VF est
+faite ; avant, `4452fcb2`, la fusion de #481 : la synthèse de VK, de VF
 et de VM, avec VJ.4 et VJ.6 ; avant, `2e6c982a`, la fusion de #480 : VF.16 et
 VF.17 ; avant, `b1053c47`, la fusion de #478, hors des points ; avant,
 `d6ab37ed`, la fusion de #479 : VF.1 à VF.5, VF.9, VF.18 et VF.19 ; avant,
@@ -62,10 +63,10 @@ l'ancien `TODO.md` et dans `TODO_mistral.md`, avec les réponses du mainteneur
 des 22 et 23 octobre. #49 et #142 sont fermées le 24 octobre, `TODO_mistral.md`
 est supprimé. Le reste du travail est dans deux autres registres :
 
-- `TODO.md` (issue #179) : ce qu'il reste à faire (VF.24, le dernier point de la
-  tâche VF ; PJ, la version, est faite le 18 novembre, VA le 27, VB et VC le 28,
-  VD et VE le 29, VK le 2 décembre, VI le 3, VH et VM le 4, VJ et le reste de VF
-  le 6, VG est close le 28 et VL retirée le 2 décembre) ;
+- `TODO.md` (issue #179) : ce qu'il reste à faire (rien depuis le 6 décembre :
+  PJ, la version, est faite le 18 novembre, VA le 27, VB et VC le 28, VD et VE
+  le 29, VK le 2 décembre, VI le 3, VH et VM le 4, VF et VJ le 6, VG est close
+  le 28 et VL retirée le 2 décembre) ;
 - `TODO_AFTER.md` (issue #178) : ce qui est reporté, après la version, jusqu'à
   une décision ou jusqu'à du matériel.
 
@@ -111,6 +112,13 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 3 décembre 2026
 
+- **VF.24 est fait : `TODO.md` n'a plus de tâche** (2.3 et 3.96) : #482 écrit
+  « CMake 3.14 to 3.18 », et non « 3.14 and 3.18 », dans le commentaire de
+  `CMakeLists.txt` et dans `doc/three-builds.md`, la plage mesurée avec les
+  binaires de Kitware (3.14.7, 3.16.9 et 3.18.6 compilent une bibliothèque
+  partagée sans `-fPIC` avec `CMAKE_POSITION_INDEPENDENT_CODE=OFF`, 3.19.8 et
+  4.2.3 avec). Fusionnée par le mainteneur le 6 décembre à 10 h 37 UTC
+  (`111fef6c`) : la tâche VF est faite.
 - **La synthèse de VK, de VF et de VM est faite** (2.3 et 3.94) : #481 porte au
   `ChangeLog` (une puce par pull request de #440 à #480, dont #465, #466, #473,
   #475, #476 et #478, de la session VI) et à `doc/differences.md` ce que VK, VF,
@@ -122,13 +130,13 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 - **VF.1 à VF.5, VF.9 et VF.16 à VF.19 sont faits** (2.3, 3.90 et 3.94) : par
   #479 (VF.1 à VF.5, VF.9, VF.18 et VF.19), fusionnée le 6 décembre à 1 h 51 UTC
   (`d6ab37ed`), et par #480 (VF.16 et VF.17), fusionnée à 9 h 23 UTC
-  (`2e6c982a`). De la tâche VF ne reste que VF.24, à décider (`TODO.md`).
+  (`2e6c982a`). VF.24, le dernier point, est fait ensuite par #482.
 - **La synthèse de VH est faite** (2.3 et 3.85) : #477 porte au `ChangeLog` et
   à `doc/differences.md` ce que #459, #460 et #463 changent pour
   l'utilisateur, et refait le PDF du manuel (403 pages), avec les textes de
   #459, #463, #464 et #471. Fusionnée par le mainteneur le 5 décembre à 18 h 31
   UTC (`77008d18`). Sa remarque, « CMake 3.14 and 3.18 » dans un commentaire
-  et un texte de #459, est VF.24, à décider (`TODO.md`).
+  et un texte de #459, est VF.24, fait par #482 le 6 décembre.
 - **La tâche VM est faite** (2.3, 3.78, 3.83, 3.84 et 3.86) : #464 rend
   `-fno-fast-math` à `gaol::gaol`, aux deux `gaol.pc` et à `gaol_dep`, avec GCC
   et Clang, après les options du projet, pour que `-ffast-math`,
@@ -6787,7 +6795,7 @@ tournait au moment des registres.
   d'`atan2_rel` de `reverse`, une sixième fois, la première avec le diagnostic
   de #465 : `TODO_AFTER.md` 4.8). Sa remarque, le commentaire de
   `CMakeLists.txt` et `doc/three-builds.md`, venus de #459, qui disent « CMake
-  3.14 and 3.18 », est VF.24, à décider (`TODO.md`).
+  3.14 and 3.18 », est VF.24, fait par #482 le 6 décembre.
 
 - #478 (hors des points ; `ci-llvm-mingw-20250305`, vers `dev`, 3.92 et
   3.93) : le job llvm-mingw arm64 de `windows.yml` a deux configurations,
@@ -6905,6 +6913,24 @@ tournait au moment des registres.
   UTC (`4452fcb2`, tête `b4bf4749`), la CI de sa tête en cours ; celle de sa
   tête d'avant (`71e34953`) était toute verte (88 contrôles) après une relance
   du job armhf.
+
+- #482 (VF.24 ; `todo-vf24-cmake-pic-versions`, vers `dev`, 3.96) : un commit.
+  Le commentaire de `CMakeLists.txt` qui dit pourquoi la bibliothèque partagée
+  et les sources de CORE-MATH sont toujours compilées en code indépendant de la
+  position (#459), et `doc/three-builds.md`, disent « CMake 3.14 to 3.18 » où
+  ils disaient « CMake 3.14 and 3.18 », comme le `ChangeLog` et
+  `doc/differences.md` ; le commentaire nomme les versions essayées et dit
+  « CMake 3.19.8 to 4.2.3 keep it » où il disait « CMake 4.2 ». Mesuré sur un
+  projet minimal (`cmake_minimum_required(VERSION 3.14...3.25)`, une
+  bibliothèque partagée, `-DCMAKE_POSITION_INDEPENDENT_CODE=OFF`,
+  `compile_commands.json`) avec les binaires de Kitware : 3.14.7, 3.16.9 et
+  3.18.6 sans `-fPIC`, 3.19.8 et 4.2.3 avec. Ni le manuel ni la synthèse : le
+  manuel n'a pas la phrase, et le `ChangeLog` et `doc/differences.md` disaient
+  déjà la plage. Relue par un relecteur indépendant : rien de bloquant ; laissé,
+  que les plages couvrent des versions non essayées une à une (le commentaire
+  dit lesquelles l'ont été). Fusionnée par le mainteneur le 6 décembre à 10 h 37
+  UTC (`111fef6c`, tête `463f391e`), sa CI en cours (57 contrôles réussis, 31 en
+  attente, aucun échec).
 
 ### 2.4 Fermées sans fusion
 
@@ -12063,6 +12089,15 @@ sur les points de VF qui restent. Ses réponses :
   (`gaol/gaol_config.h`), `TODO_AFTER.md` 5.22. La session conseillait de le
   fermer ainsi ; l'autre choix était cette vérification d'abord.
 
+### 3.96 Le 6 décembre : VF.24
+
+- **Décidé** : « Écrire « 3.14 to 3.18 ». fais la PR de VF.24 », après
+  l'explication du point par la session de VK : la plage dans le commentaire de
+  `CMakeLists.txt` et dans `doc/three-builds.md`, comme dans le `ChangeLog` et
+  `doc/differences.md`, par une pull request (#482). L'autre choix était de
+  laisser, le texte n'étant pas faux et la correction de #459 valant pour toutes
+  les versions ; la session conseillait d'écrire la plage.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -12378,7 +12413,7 @@ dite ici ou dans la section 5.
   relecture, décidés le 4 décembre : 3.90) : deux pull requests, fusionnées le 6
   décembre : VF.1 à VF.5, VF.9, VF.18 et VF.19 par #479, VF.16 et VF.17 par
   #480 ; voir 3.94. Ce qu'elles laissent au `ChangeLog` et au PDF du manuel est
-  porté par #481. De la tâche VF ne reste que VF.24 (`TODO.md`).
+  porté par #481. VF.24 est fait par #482 (3.96).
 - [x] **VJ.4 et VJ.6** (la couverture refaite ; le coût de `pow_rel` et de
   `pow_exponent_rel` mesuré par `performance-ab.sh`) : faits par la synthèse de
   VK, de VF et de VM, #481, fusionnée le 6 décembre ; voir 3.84 et 3.94. La
@@ -12387,6 +12422,10 @@ dite ici ou dans la section 5.
   #447, de #450, de #472 et des pull requests de la session VI hors des points,
   #465, #466, #473, #475, #476 et #478) : faite par #481, fusionnée le 6
   décembre ; voir 2.3, 3.72, 3.74, 3.75, 3.84 et 3.94.
+- [x] **VF.24** (« CMake 3.14 and 3.18 », la remarque de #477 sur un texte de
+  #459) : « 3.14 to 3.18 » écrit par #482, fusionnée le 6 décembre ; voir 3.96.
+  Rien pour la synthèse : le `ChangeLog` et `doc/differences.md` disaient déjà
+  la plage. La tâche VF est faite, et `TODO.md` n'a plus de tâche.
 
 ### Trouvé par la relecture de `configure-clean` du 14 octobre (62dad3a) : ce qui est fait
 
@@ -15570,6 +15609,21 @@ leurs registres n'étaient pas faits :
   #179 et #178. Les en-têtes ne changent pas : la fusion qui a suivi celle
   de #481, #482 (VF.24, `111fef6c`), est à la session de VK.
 
+### 7.118 Le 6 décembre (#482, VF.24 : la tâche VF faite, les registres)
+
+- Directement sur `dev`, depuis un clone du scratchpad : `TODO.md` (l'en-tête,
+  la fusion de #482, la tâche VF et le tableau des tâches retirés : il n'a plus
+  de tâche), ce fichier (l'en-tête, la liste des tâches restantes, 1, 2.3, 3.96,
+  4, 7.118 et 8.1), `process.md` (l'en-tête et §12) et l'issue #179.
+- La CI de `dev` à `4452fcb2` (la fusion de #481) : Autotools and meson, son job
+  armhf compris, Linux, Windows et Manual verts ; « Containers armhf » de Linux
+  containers en échec sur `exec format error` (VF.23), non relancé : le garde de
+  la session refusait une relance dès que la branche avait avancé, et `ac47db5e`
+  (les registres, qui ne lancent aucun run) l'avait fait avancer ; il regarde
+  maintenant s'il y a un run plus récent du même workflow sur la branche. macOS
+  est annulé par les runs de `111fef6c` (la fusion de #482), qui remplacent ceux
+  de `4452fcb2` et tournaient au moment des registres.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -15993,6 +16047,9 @@ leurs registres n'étaient pas faits :
   (`todo-vf17-ci-downloads`) et de #481 (`synthese-vk-vf-vm`), supprimées sur
   GitHub à la fusion le 6 décembre ; elles n'ont été faites que dans des clones
   du scratchpad, leurs pointes étant dans `dev`.
+- [x] Celle de #482 (`todo-vf24-cmake-pic-versions`), supprimée sur GitHub à la
+  fusion le 6 décembre ; elle n'a été faite que dans un clone du scratchpad, sa
+  pointe étant dans `dev`.
 
 ### 8.2 Les branches inachevées
 

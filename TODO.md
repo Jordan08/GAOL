@@ -1,8 +1,10 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `4452fcb2` de `dev` (la fusion
-de #481 le 6 décembre à 9 h 32 UTC, la synthèse de VK, de VF et de VM), et
-avant au commit `2e6c982a` (la fusion de #480 le 6 décembre à 9 h 23 UTC, VF.16
+Ce qui reste à faire sur GAOL v5 au commit `111fef6c` de `dev` (la fusion
+de #482 le 6 décembre à 10 h 37 UTC, VF.24 : la tâche VF est faite, et ce
+fichier n'a plus de tâche), et avant au commit `4452fcb2` (la fusion de #481
+le 6 décembre à 9 h 32 UTC, la synthèse de VK, de VF et de VM), et avant au
+commit `2e6c982a` (la fusion de #480 le 6 décembre à 9 h 23 UTC, VF.16
 et VF.17), et avant au commit `b1053c47` (la fusion de #478 le 6 décembre à 9 h
 20 UTC, hors des points), et avant au commit `d6ab37ed` (la fusion de #479 le 6
 décembre à 1 h 51 UTC, VF.1 à VF.5, VF.9, VF.18 et VF.19), et avant au commit
@@ -185,9 +187,9 @@ des points, de #307 et de #306, hors des points, de #305, hors des points, de
 #302, la tâche PP, de #304 et de #303, les registres de la tâche PT, de #301, la
 tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #295, de #294, le manuel dans le style de la thèse, et de #292, de #293, #291,
-#290 et #289), il reste VF.24, le dernier point de la tâche VF (« Les tâches
+#290 et #289), il ne reste aucune tâche (« Les tâches
 restantes », plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX,
-PY, PZ, VA à VE, VH à VK et VM sont faites, PK et PM sont closes sans code,
+PY, PZ, VA à VF, VH à VK et VM sont faites, PK et PM sont closes sans code,
 VG est close, VL est retirée : voir `TODO_DONE.md`). Au 2 décembre, #448 et #449
 (la tâche VK) et #451 et #452 (deux remarques faites pendant VK, hors des
 points) sont fusionnées ; #450 (hors des points : CORE-MATH importé) est
@@ -234,7 +236,8 @@ question sur les llvm-mingw 20230504 à 20231017 est fermée le 6, telle quelle
 le 6 décembre à
 1 h 51 UTC, #480 (VF.16 et VF.17) à 9 h 23 et la synthèse de VK, de VF et de
 VM, #481, avec VJ.4 et VJ.6, à 9 h 32 (`TODO_DONE.md` 2.3 et 3.94) : la tâche
-VJ est faite, et de VF ne reste que VF.24. VJ et VM
+VJ est faite ; VF.24, le dernier point de VF, est fait par #482, fusionnée à
+10 h 37 UTC (`TODO_DONE.md` 2.3 et 3.96) : la tâche VF est faite. VJ et VM
 sont revues le 2 décembre, au code de `c329cf86`, après la tâche VK ; le 3, le
 mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement documenter
 VM (`TODO_DONE.md` 3.78), puis, après la relecture de #464, de refuser aussi les
@@ -488,23 +491,23 @@ corrections de la relecture complète par #399, puis l'étiquette `v5.0.0` :
 `TODO_DONE.md` 3.56, 3.57, 3.60 et 3.61). Le texte de son point 34 est dans
 `TODO_DONE.md` (section 5, point Y). La version 5.0.1 (l'issue #400, #401 et
 #402 : `TODO_DONE.md` 3.62) laissait la tâche VJ, faite le 6 décembre (VJ.4 et
-VJ.6 par #481 : `TODO_DONE.md` 3.94). Reste, pour `dev`, VF.24, le dernier point
-de la tâche VF de la relecture (VA est faite par #412 et #413 : `TODO_DONE.md`
+VJ.6 par #481 : `TODO_DONE.md` 3.94). Aucune tâche ne reste pour `dev` depuis le
+6 décembre : VF.24, le dernier point de la tâche VF de la relecture, est fait
+par #482 (`TODO_DONE.md` 3.96 ; VA est faite par #412 et #413 : `TODO_DONE.md`
 3.65 ; VB par #408 à #411 : 3.67 ; VC par #416 à #421 : 3.68 ; VD par #423 à
 #430 : 3.70 ; VE par #431 à #433 : 3.71 ; VF.10 à VF.12 par #440, #443 et #441 :
-3.72 ; VF.13 et VF.14 par #444 et #446 : 3.73 ; VI, avec VF.20 et VJ.3, par
-#455 à #457 : 3.80 ; VH par #459 à #463, #467 et #471 : 3.77 et 3.85 ; VF.1 à
-VF.5, VF.9 et VF.16 à VF.19 par #479 et #480 : 3.90 et 3.94 ; VG est close :
-3.66 ; VK, ajoutée le 26 novembre, est faite par #448
-et #449 : 3.75 ; VL, ajoutée avec elle, est retirée le 2 décembre : 3.76 ; VM,
-ajoutée le 1er décembre à la demande du mainteneur, est faite par #464,
-fusionnée le 4 décembre : 3.83), à décider par le mainteneur : ne commence
-rien sans lui. La synthèse de VA, de VB et de VC est faite par #422
-(*décidé le 28 novembre*, `TODO_DONE.md` 3.69), celle de VD par #437 (*décidé le
-29 novembre*, 3.70) et celle de VE, seule, par #442 (*décidé le 29 novembre*,
-3.71), et celle de VI, seule, par #470 (*décidé le 3 décembre*, 3.80), et
-celle de VH, seule, par #477 (*décidé le 3 décembre*, 3.85 ; fusionnée le 5
-décembre : `TODO_DONE.md` 2.3).
+3.72 ; VF.13 et VF.14 par #444 et #446 : 3.73 ; VI, avec VF.20 et VJ.3, par #455
+à #457 : 3.80 ; VH par #459 à #463, #467 et #471 : 3.77 et 3.85 ; VF.1 à VF.5,
+VF.9 et VF.16 à VF.19 par #479 et #480 : 3.90 et 3.94 ; VG est close : 3.66 ;
+VK, ajoutée le 26 novembre, est faite par #448 et #449 : 3.75 ; VL, ajoutée avec
+elle, est retirée le 2 décembre : 3.76 ; VM, ajoutée le 1er décembre à la
+demande du mainteneur, est faite par #464, fusionnée le 4 décembre : 3.83). Une
+nouvelle tâche ne vient que du mainteneur : ne commence rien sans lui. La
+synthèse de VA, de VB et de VC est faite par #422 (*décidé le 28 novembre*,
+`TODO_DONE.md` 3.69), celle de VD par #437 (*décidé le 29 novembre*, 3.70) et
+celle de VE, seule, par #442 (*décidé le 29 novembre*, 3.71), et celle de VI,
+seule, par #470 (*décidé le 3 décembre*, 3.80), et celle de VH, seule, par #477
+(*décidé le 3 décembre*, 3.85 ; fusionnée le 5 décembre : `TODO_DONE.md` 2.3).
 Celle de toute la tâche VF (*décidé le 29 novembre*, 3.72), de VK (*décidé le
 1er décembre*), de VM (3.84), de #447, de #450 (3.74) et de #472, avec VJ.4 (la
 couverture) et VJ.6 (le coût de `gaol::pow`), et celle des pull requests de la
@@ -515,10 +518,6 @@ décembre*, 3.94 ; et #478), est faite par #481, fusionnée le 6 décembre
 La version qui portera VA.2, un changement du texte écrit (5.0.x ou 5.1.0), se
 décide à la version (*décidé le 26 novembre*, 3.65), et l'intitulé « After GAOL
 5.0.2 » de l'entrée du `ChangeLog` est à remplacer à ce moment-là.
-
-| Tâche | Contenu | Points | Taille |
-| --- | --- | --- | --- |
-| VF | Les restes des corrections de la relecture | VF.24 | S |
 
 Les tâches VA à VI viennent de la relecture complète des 19 et 20 novembre,
 faite avant l'étiquette `v5.0.0` sur la demande du mainteneur (`TODO_DONE.md`
@@ -545,28 +544,6 @@ ménage de la fin, avec ces registres à vider (1.6). L'annonce à Frédéric
 Goualard (1.7, issue #389, fermée le 23 novembre) et la licence des cas d'IBEX
 et de Codac (1.8, #281) n'y sont plus : le mainteneur les a retirées le 29
 novembre (`e6b58d1`).
-
-## VF. Les restes des corrections de la relecture [S]
-
-VF.1 à VF.5, VF.9, VF.18 et VF.19 sont faits par #479, et VF.16 et VF.17 par
-#480, fusionnées le 6 décembre (*décidé le 4 décembre*, `TODO_DONE.md` 3.90 ;
-leurs questions, 3.94), et la synthèse de VK, de VF et de VM par #481. VF.10 à
-VF.14 sont faits, par #440, #443, #441, #444 et #446, dans cet ordre, et VF.15
-(les délais de `numbers`) est clos (`TODO_DONE.md` 3.72 et 3.73), comme VF.23
-(le conteneur armhf qui ne démarre pas sur certains runners arm64 : le seul job
-se relance à la main, 3.87), et VF.6, VF.7 et VF.8 (le zéro signé hors de
-`exact_string()`, la recette « à la main » du PDF, le `.lot` que `make
-distclean` laisse : laissés tels quels, 3.90) ; VF.20 à VF.22 sont faits (3.80,
-3.81 et 3.89). Le numéro de VF.24 ne change pas.
-
-24. **« CMake 3.14 and 3.18 »** (à décider ; remarque de #477, la synthèse de
-    VH, sur un texte de #459) : le commentaire de `CMakeLists.txt` (ligne
-    1454) et `doc/three-builds.md` (lignes 179 et 180) nomment les deux
-    versions de la CI qui appliquent `CMAKE_POSITION_INDEPENDENT_CODE=OFF` à
-    une bibliothèque partagée (3.14.7 et 3.18.4) ; le relecteur de #477 a vu
-    3.18.6 faire de même, et 3.19.8 à 4.2.3 garder `-fPIC`. Incomplet, non
-    faux ; le `ChangeLog` et `doc/differences.md` disent « 3.14 to 3.18 ».
-    Écrire « 3.14 to 3.18 » là aussi, ou laisser.
 
 ## Annexe 1. Le constat de la relecture qui reste, en entier
 
