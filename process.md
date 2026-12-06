@@ -14,8 +14,11 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 6 décembre 2026, au commit `b1053c47` de `dev` (la
-fusion de #478, hors des points), après `77008d18` (la fusion de #477 : la
+Dernière mise à jour : 6 décembre 2026, au commit `4452fcb2` de `dev` (la
+fusion de #481 : la synthèse de VK, de VF et de VM), après `2e6c982a` (la
+fusion de #480 : VF.16 et VF.17), après `b1053c47` (la fusion de #478, hors des
+points), après `d6ab37ed` (la fusion de #479 : VF.1 à VF.5, VF.9, VF.18 et
+VF.19), après `77008d18` (la fusion de #477 : la
 synthèse de VH), après `4ff1478f` (la fusion de #476, hors
 des points), après `13ee6028` (la fusion de #464 : VM.1, la
 tâche VM est faite), après `53628688` (la fusion de #475, hors des points),
@@ -1294,11 +1297,19 @@ git ls-remote --heads origin
   21 h 41 UTC (`13ee6028`), et #476 (hors des points ; 2.3, 3.91, 3.92 et 7.112)
   à 23 h 35 UTC (`4ff1478f`), fusionnée par la session sur l'autorisation du
   mainteneur, puis, le 5 décembre, #477 (la synthèse de VH ; 2.3 et 7.114) à
-  18 h 31 UTC (`77008d18`), et, le 6 décembre, #478 (hors des points ; 2.3,
-  3.93 et 7.115) à 9 h 20 UTC (`b1053c47`) ;
+  18 h 31 UTC (`77008d18`), et, le 6 décembre, #479 (VF.1 à VF.5, VF.9, VF.18
+  et VF.19 ; 2.3, 3.94 et 7.116) à 1 h 51 UTC (`d6ab37ed`), #478 (hors des
+  points ; 2.3, 3.93 et 7.115) à 9 h 20 UTC (`b1053c47`), #480 (VF.16 et VF.17 ;
+  2.3, 3.94 et 7.116) à 9 h 23 UTC (`2e6c982a`) et #481 (la synthèse de VK, de
+  VF et de VM, avec VJ.4 et VJ.6 ; 2.3, 3.94 et 7.116) à 9 h 32 UTC
+  (`4452fcb2`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : la tâche VH est faite (`TODO_DONE.md` 3.77 et 3.85) : ses 29
+- **En cours** : #479 et #480 (VF.1 à VF.5, VF.9 et VF.16 à VF.19) et #481
+  (la synthèse de VK, de VF et de VM, avec VJ.4 et VJ.6) sont fusionnées le 6
+  décembre (`d6ab37ed`, `2e6c982a` et `4452fcb2`), les registres faits
+  (`TODO_DONE.md` 2.3 et 3.94) : la tâche VJ est faite, et de VF ne reste que
+  VF.24, à décider. La tâche VH est faite (`TODO_DONE.md` 3.77 et 3.85) : ses 29
   constats sont dans l'annexe 2 de `TODO.md` ; les 25 qui tenaient encore, et
   deux vus en passant, VH.1 à VH.23, sont faits par #459 à #463, #467 et #471,
   fusionnées le 3 et le 4 décembre (`7f83f6b1`), les registres faits
@@ -1326,15 +1337,15 @@ git ls-remote --heads origin
   `e25e55b0`), les registres faits (`TODO_DONE.md` 2.3 et 3.75). #448 et #449
   (la tâche VK) et #451 et #452 sont fusionnées (`6e886a0b`, `d5670fdd` et
   `dae160ae`), les registres faits (`TODO_DONE.md` 2.3 et 3.75), la synthèse de
-  VK à faire avec toute la tâche VF. #450 (hors des points : CORE-MATH
+  VK faite par #481. #450 (hors des points : CORE-MATH
   importé à l'amont `4531625f`) est fusionnée
   (`7dc5789f`), les registres faits (`TODO_DONE.md` 2.3 et 3.74), sa synthèse
-  à faire avec toute la tâche VF. #447 (hors des
+  faite par #481. #447 (hors des
   points : `gaol_pown_ll()` seule pour les puissances entières) est fusionnée
   (`75f38b16`), les registres faits (`TODO_DONE.md` 2.3). #444 à #446
   (VF.13, VF.14 et les essais de Chocolatey) sont fusionnées, les registres
   faits (`TODO_DONE.md` 3.73), comme #440, #441 et #443 (VF.10, VF.12 et VF.11 ;
-  3.72), leur synthèse à faire avec toute la tâche VF (*décidé le 29 novembre*).
+  3.72), leur synthèse faite par #481 (*décidé le 29 novembre*).
   #431 à #433 (la tâche VE) et leurs suites, #435, #436, #438
   et #439, sont fusionnées, et leur synthèse par #442 (`82c3434`), les registres
   faits (`TODO_DONE.md` 3.71). #423 à #430 (la tâche VD)
@@ -1476,8 +1487,8 @@ git ls-remote --heads origin
   L'issue #177 (`TODO_DONE.md`) n'est plus mise à jour (*décidé le 28 octobre*)
   : GitHub borne le corps d'une issue à 262 144 octets et le texte joint en fait
   plus de 270 000 (voir `TODO_DONE.md` 7.8).
-- **À faire** : les tâches VF (avec la synthèse de VF.10 à VF.14, de #450, de
-  VK et de VM) et VJ de `TODO.md`, que le mainteneur donne une à une. VJ et VM
+- **À faire** : VF.24, le dernier point de la tâche VF de `TODO.md`, à décider
+  par le mainteneur. VJ et VM
   sont revues le 2 décembre, après VK (`TODO_DONE.md` 7.90) ; le 3, le
   mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement
   documenter VM (3.78), puis, le soir, de rendre `-fno-fast-math` à
@@ -1487,7 +1498,8 @@ git ls-remote --heads origin
   (#469, 3.79 et 3.82), est abandonné, #469 fermée et sa branche supprimée ;
   pour VJ, une branche pour VJ.8 et VJ.9 (#472, fusionnée le 4 décembre ;
   `pown` sur un `[+∞]` de registre est laissé tel quel et documenté : 3.86),
-  et VJ.4, VJ.6 et la synthèse de VM avec celle de VK et de VF (3.84). Les
+  et VJ.4, VJ.6 et la synthèse de VM avec celle de VK et de VF (3.84 ; faites
+  par #481, fusionnée le 6 décembre). Les
   constats
   de la relecture du
   13 novembre sont faits (PU à PZ), PH est

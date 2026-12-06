@@ -1,7 +1,11 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `b1053c47` de `dev` (la fusion
-de #478 le 6 décembre à 9 h 20 UTC, hors des points), et avant au commit
+Ce qui reste à faire sur GAOL v5 au commit `4452fcb2` de `dev` (la fusion
+de #481 le 6 décembre à 9 h 32 UTC, la synthèse de VK, de VF et de VM), et
+avant au commit `2e6c982a` (la fusion de #480 le 6 décembre à 9 h 23 UTC, VF.16
+et VF.17), et avant au commit `b1053c47` (la fusion de #478 le 6 décembre à 9 h
+20 UTC, hors des points), et avant au commit `d6ab37ed` (la fusion de #479 le 6
+décembre à 1 h 51 UTC, VF.1 à VF.5, VF.9, VF.18 et VF.19), et avant au commit
 `77008d18` (la fusion de #477 le 5 décembre à 18 h 31 UTC, la synthèse de VH),
 et avant au commit
 `4ff1478f` (la fusion de #476 le 4 décembre à 23 h 35 UTC, hors des points), et
@@ -181,9 +185,9 @@ des points, de #307 et de #306, hors des points, de #305, hors des points, de
 #302, la tâche PP, de #304 et de #303, les registres de la tâche PT, de #301, la
 tâche PT, de #300, hors des points, de #298, de #299, de #297, de #296 et de
 #295, de #294, le manuel dans le style de la thèse, et de #292, de #293, #291,
-#290 et #289), il reste les tâches VF et VJ (« Les tâches
+#290 et #289), il reste VF.24, le dernier point de la tâche VF (« Les tâches
 restantes », plus bas ; PA à PH, PI, PJ, PL, PP, PQ, PS, PT, PU, PV, PW, PX,
-PY, PZ, VA à VE, VH, VI, VK et VM sont faites, PK et PM sont closes sans code,
+PY, PZ, VA à VE, VH à VK et VM sont faites, PK et PM sont closes sans code,
 VG est close, VL est retirée : voir `TODO_DONE.md`). Au 2 décembre, #448 et #449
 (la tâche VK) et #451 et #452 (deux remarques faites pendant VK, hors des
 points) sont fusionnées ; #450 (hors des points : CORE-MATH importé) est
@@ -226,7 +230,10 @@ décembre, la synthèse de VH est faite par #477, fusionnée à 18 h 31 UTC
 llvm-mingw 20250305, un mingw-w64 13 d'avant la correction de `<fenv.h>`, 3.92
 et 3.93) est ouverte le 5 décembre au soir et fusionnée le 6 à 9 h 20 UTC ; sa
 question sur les llvm-mingw 20230504 à 20231017 est à décider (`TODO_AFTER.md`
-4.17). VJ et VM
+4.17). #479 (VF.1 à VF.5, VF.9, VF.18 et VF.19) est fusionnée le 6 décembre à
+1 h 51 UTC, #480 (VF.16 et VF.17) à 9 h 23 et la synthèse de VK, de VF et de
+VM, #481, avec VJ.4 et VJ.6, à 9 h 32 (`TODO_DONE.md` 2.3 et 3.94) : la tâche
+VJ est faite, et de VF ne reste que VF.24. VJ et VM
 sont revues le 2 décembre, au code de `c329cf86`, après la tâche VK ; le 3, le
 mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement documenter
 VM (`TODO_DONE.md` 3.78), puis, après la relecture de #464, de refuser aussi les
@@ -479,75 +486,58 @@ registres par #391, les paquets avec FMA par #397 et leurs textes par #398, les
 corrections de la relecture complète par #399, puis l'étiquette `v5.0.0` :
 `TODO_DONE.md` 3.56, 3.57, 3.60 et 3.61). Le texte de son point 34 est dans
 `TODO_DONE.md` (section 5, point Y). La version 5.0.1 (l'issue #400, #401 et
-#402 : `TODO_DONE.md` 3.62) laisse la tâche VJ. Restent, pour `dev`, la tâche
-VF de la relecture (VA est faite par #412 et #413 : `TODO_DONE.md`
+#402 : `TODO_DONE.md` 3.62) laissait la tâche VJ, faite le 6 décembre (VJ.4 et
+VJ.6 par #481 : `TODO_DONE.md` 3.94). Reste, pour `dev`, VF.24, le dernier point
+de la tâche VF de la relecture (VA est faite par #412 et #413 : `TODO_DONE.md`
 3.65 ; VB par #408 à #411 : 3.67 ; VC par #416 à #421 : 3.68 ; VD par #423 à
 #430 : 3.70 ; VE par #431 à #433 : 3.71 ; VF.10 à VF.12 par #440, #443 et #441 :
 3.72 ; VF.13 et VF.14 par #444 et #446 : 3.73 ; VI, avec VF.20 et VJ.3, par
-#455 à #457 : 3.80 ; VH par #459 à #463, #467 et #471 : 3.77 et 3.85 ; VG
-est close : 3.66) et la tâche VJ (VK, ajoutée le 26 novembre, est faite par #448
+#455 à #457 : 3.80 ; VH par #459 à #463, #467 et #471 : 3.77 et 3.85 ; VF.1 à
+VF.5, VF.9 et VF.16 à VF.19 par #479 et #480 : 3.90 et 3.94 ; VG est close :
+3.66 ; VK, ajoutée le 26 novembre, est faite par #448
 et #449 : 3.75 ; VL, ajoutée avec elle, est retirée le 2 décembre : 3.76 ; VM,
 ajoutée le 1er décembre à la demande du mainteneur, est faite par #464,
-fusionnée le 4 décembre : 3.83), que le mainteneur donne une à une : ne commence
+fusionnée le 4 décembre : 3.83), à décider par le mainteneur : ne commence
 rien sans lui. La synthèse de VA, de VB et de VC est faite par #422
 (*décidé le 28 novembre*, `TODO_DONE.md` 3.69), celle de VD par #437 (*décidé le
 29 novembre*, 3.70) et celle de VE, seule, par #442 (*décidé le 29 novembre*,
 3.71), et celle de VI, seule, par #470 (*décidé le 3 décembre*, 3.80), et
 celle de VH, seule, par #477 (*décidé le 3 décembre*, 3.85 ; fusionnée le 5
 décembre : `TODO_DONE.md` 2.3).
-Celle de VF.10 à VF.14 se fera avec toute la tâche VF (*décidé le 29
-novembre*, 3.72) : les lignes du `ChangeLog` de #440 et de #443 à #446, rien
-dans `doc/differences.md`, et le PDF du manuel (les chapitres 2 et 14, changés
-par #440, #441 et #443), et celle de VK avec elle (*décidé le 1er décembre* :
-les puces des descriptions de #448 et de #449, et les lignes de
-`doc/differences.md`, vers 2474 et 2784, qui disent encore que `gaol.pc` donne
-les options de l'arithmétique d'intervalles : une question de #470 ; les
-phrases de `doc/three-builds.md` et de `doc/continuous-integration.md` sur les
-llvm-mingw qui se disent mingw-w64 12, prévues ici le 5 décembre (3.92), sont
-corrigées par #478 sur sa réponse suivante, 3.93), où la
-version qui portera VK se
-décide aussi : #448 retire de la bibliothèque `gaol_core::gaol_pown()` et
-`gaol_uipow()`, comme #447, et un programme de 5.0.x qui calcule une puissance
-entière est à recompiler ; le soname se décide là (*décidé le 2 décembre*,
-3.75) : la version 5.1.0, le soname `libgaol.so.5` gardé malgré cette rupture
-(*décidé le 3 décembre*, 3.75). Celle de VM (#464, fusionnée le 4 décembre : les
-lignes du `ChangeLog` et de `doc/differences.md` de sa description, et le PDF du
-manuel) s'y fait aussi, VM revenant sur une partie de VK (*décidé le 3
-décembre*, 3.84), comme VJ.4
-(la couverture) et VJ.6 (le coût de `gaol::pow`), et celle de #472 (VJ.8 et
-VJ.9 : la puce de sa description pour `doc/differences.md` et le `ChangeLog`).
-Celle de #450, hors des
-points, est à faire de même (3.74) : les puces de sa description pour le
-`ChangeLog` et, si
-`doc/differences.md` décrit ce `pow`, pour ce fichier. La version qui portera
-VA.2, un changement du texte écrit (5.0.x ou 5.1.0), se décide à la version
-(*décidé le 26 novembre*, 3.65), et l'intitulé « After GAOL 5.0.2 » de l'entrée
-du `ChangeLog` est à remplacer à ce moment-là.
+Celle de toute la tâche VF (*décidé le 29 novembre*, 3.72), de VK (*décidé le
+1er décembre*), de VM (3.84), de #447, de #450 (3.74) et de #472, avec VJ.4 (la
+couverture) et VJ.6 (le coût de `gaol::pow`), et celle des pull requests de la
+session VI hors des points (#465, #466, #473, #475 et #476 : *décidé le 5
+décembre*, 3.94 ; et #478), est faite par #481, fusionnée le 6 décembre
+(`TODO_DONE.md` 2.3) ; la version qui portera VK est 5.1.0, le soname
+`libgaol.so.5` gardé malgré la rupture de #448 (*décidé le 3 décembre*, 3.75).
+La version qui portera VA.2, un changement du texte écrit (5.0.x ou 5.1.0), se
+décide à la version (*décidé le 26 novembre*, 3.65), et l'intitulé « After GAOL
+5.0.2 » de l'entrée du `ChangeLog` est à remplacer à ce moment-là.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
-| VF | Les restes des corrections de la relecture | VF.1 à VF.5, VF.9, VF.16 à VF.19, VF.24 | S |
-| VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.4, VJ.6 | S |
+| VF | Les restes des corrections de la relecture | VF.24 | S |
 
 Les tâches VA à VI viennent de la relecture complète des 19 et 20 novembre,
 faite avant l'étiquette `v5.0.0` sur la demande du mainteneur (`TODO_DONE.md`
 3.61) : 17 relecteurs, un par dimension, sur l'arbre de `master` à `e733f87`
-(tree `4376a4c`), chaque constat vérifié par un ou deux sceptiques, 130
-constats confirmés, aucun bloquant. #399 en corrige 108 (les licences, les
-flags d'intervalles perdus en silence, la parité de meson et d'autotools, les
-88 constats de texte et les registres) ; le mainteneur a demandé de réunir les
-22 autres en une dizaine de tâches, pour `dev`, après la version. Chaque
-constat qui reste est recopié en entier à la fin de ce fichier (annexe 1) : le
-constat, sa conséquence, la correction que le relecteur propose, la preuve,
-ce que la session a vu en l'exécutant et l'avis de chaque sceptique ; l'annexe 2
-dit ce que chaque relecteur a lu. Le rapport et ses programmes de preuve
-étaient dans un dossier temporaire, hors du dépôt : ces deux annexes suffisent.
-« R46 » est le constat 46 de la relecture. Les numéros de ligne sont ceux de
-l'arbre relu, `e733f87` (`git show e733f87:<fichier>`) ; l'annexe 1 donne aussi
-celui de l'arbre de #399 quand la ligne s'y retrouve. « Démontré » : un
-programme le montre (annexe 1, « Vu en exécutant ») ; sinon, vérifié en lisant.
-Chaque point est une pull request vers `dev`, avec un test qui a des dents
-(process.md §5).
+(tree `4376a4c`), chaque constat vérifié par un ou deux sceptiques, 130 constats
+confirmés, aucun bloquant. #399 en corrige 108 (les licences, les flags
+d'intervalles perdus en silence, la parité de meson et d'autotools, les 88
+constats de texte et les registres) ; le mainteneur a demandé de réunir les 22
+autres en une dizaine de tâches, pour `dev`, après la version. Chaque constat
+qui restait était recopié en entier à la fin de ce fichier (l'annexe 1, vide
+depuis que #479 corrige le dernier, le 6 décembre) : le constat, sa conséquence,
+la correction que le relecteur propose, la preuve, ce que la session a vu en
+l'exécutant et l'avis de chaque sceptique ; l'annexe 2 dit ce que chaque
+relecteur a lu. Le rapport et ses programmes de preuve étaient dans un dossier
+temporaire, hors du dépôt : ces deux annexes suffisaient. « R46 » est le constat
+46 de la relecture. Les numéros de ligne sont ceux de l'arbre relu, `e733f87`
+(`git show e733f87:<fichier>`) ; l'annexe 1 donnait aussi celui de l'arbre de
+#399 quand la ligne s'y retrouvait. « Démontré » : un programme le montrait
+(annexe 1, « Vu en exécutant ») ; sinon, vérifié en lisant. Chaque point est une
+pull request vers `dev`, avec un test qui a des dents (process.md §5).
 
 Ce qui vient après la version est dans `TODO_AFTER.md` (issue #178), dont le
 ménage de la fin, avec ces registres à vider (1.6). L'annonce à Frédéric
@@ -557,91 +547,17 @@ novembre (`e6b58d1`).
 
 ## VF. Les restes des corrections de la relecture [S]
 
-*Décidé le 4 décembre* (`TODO_DONE.md` 3.90) : deux pull requests, dans cet
-ordre, chacune sur le « fais la PR » du mainteneur : VF.1 à VF.5, avec VF.9,
-VF.18 et VF.19 ; puis VF.17, avec VF.16. La synthèse de VK, de VF et de VM
-attend toute la tâche VF (3.89).
+VF.1 à VF.5, VF.9, VF.18 et VF.19 sont faits par #479, et VF.16 et VF.17 par
+#480, fusionnées le 6 décembre (*décidé le 4 décembre*, `TODO_DONE.md` 3.90 ;
+leurs questions, 3.94), et la synthèse de VK, de VF et de VM par #481. VF.10 à
+VF.14 sont faits, par #440, #443, #441, #444 et #446, dans cet ordre, et VF.15
+(les délais de `numbers`) est clos (`TODO_DONE.md` 3.72 et 3.73), comme VF.23
+(le conteneur armhf qui ne démarre pas sur certains runners arm64 : le seul job
+se relance à la main, 3.87), et VF.6, VF.7 et VF.8 (le zéro signé hors de
+`exact_string()`, la recette « à la main » du PDF, le `.lot` que `make
+distclean` laisse : laissés tels quels, 3.90) ; VF.20 à VF.22 sont faits (3.80,
+3.81 et 3.89). Le numéro de VF.24 ne change pas.
 
-1. **Le test de meson « honours the rounding direction » échoue sur tout
-   avertissement** (`meson.build`, `compiles()` avec `-Werror`), comme celui de
-   configure que #399 corrige (R46) : chercher le message plutôt (un
-   `run_command()` du compilateur).
-2. **Le commentaire de `gaol/parser/gaol_expression.h`, lignes 871 à 873**
-   (« which the reader of strings builds too »), semble périmé : le lecteur
-   calcule les fonctions sur des intervalles et ne construit pas d'`exp2_node`
-   (`gaol_interval_parser.ypp`, ligne 586).
-3. **`doc/three-builds.md`, lignes 168 à 171**, reste ambigu : avec configure,
-   le `--enable-debug` du projet parent passe à GAOL et touche ses tests.
-4. **`RUN_TESTS` sans Xcode** : `CMakeLists.txt` (le commentaire des tests),
-   `doc/building.md` et `doc/continuous-integration.md`, ligne 14, disent
-   « RUN_TESTS with Visual Studio » ; le manuel cite les deux.
-5. **`doc/continuous-integration.md`, ligne 175**, passe 80 colonnes.
-9. **L'archive de CMake n'écarte pas ce que git ignore plus profond** (*décidé
-   le 4 décembre* : élargir les expressions, avec VF.1 à VF.5 ; `TODO_DONE.md`
-   3.90 ; remarqué par le relecteur de #422, depuis #410 ; le VF.9 du 28
-   novembre, `TEST_EQ4`, est clos : `TODO_DONE.md` 3.69). Un motif sans barre
-   oblique vaut à toute profondeur pour git, une expression de
-   `CPACK_SOURCE_IGNORE_FILES` à l'endroit qu'elle dit : git ignore
-   `3rd/math-core/src/binary64/perf.data`, `doc/compare/code/sub/work/x` et
-   `doc/compare/itf1788/sub/work/x` (`git check-ignore`), et aucune expression
-   ne les prend (`cmake -P`, le relecteur). Le test de #410 n'écrit qu'un
-   fichier par motif. Ces fichiers sont peu probables ; `doc/building.md` et le
-   commentaire de `CMakeLists.txt` disent « ce que git ignore ». Élargir les
-   expressions, ou corriger ces deux phrases.
-
-VF.10 à VF.14 sont faits, par #440, #443, #441, #444 et #446, dans cet ordre, et
-VF.15 (les délais de `numbers`) est clos (`TODO_DONE.md` 3.72 et 3.73), comme
-VF.23 (le conteneur armhf qui ne démarre pas sur certains runners arm64 : le
-seul job se relance à la main, 3.87), et VF.6, VF.7 et VF.8 (le zéro signé hors
-de `exact_string()`, la recette « à la main » du PDF, le `.lot` que `make
-distclean` laisse : laissés tels quels, 3.90) ; les
-numéros des autres ne changent pas.
-
-16. **Trois autres étapes passent sans aucun test** (*décidé le 4 décembre* :
-    les compter, avec VF.17 ; `TODO_DONE.md` 3.90 ; question ouverte de #444,
-    qui compte les exemples de deux étapes, VF.13 ; antérieur à elle) : « Tests
-    and examples » de `buildsystems-meson-oldest` (`meson test` seul), `make
-    distcheck` de `buildsystems-dist`, dont les tests et les exemples tiennent
-    à `AM_DISTCHECK_CONFIGURE_FLAGS` (`Makefile.am`, 24), et les étapes `cmake
-    --build build-find-package --target test`, qui lancent les tests avec le
-    GAOL installé. Aucun effet aujourd'hui : la CI de #444 compte 16 exemples
-    dans l'archive des sources, et 50 tests et exemples avec meson 0.53.2.
-    Compter là aussi, ou laisser.
-17. **Des téléchargements de la CI n'ont qu'un essai** (*décidé le 1er
-    décembre* : en une seule pull request, avec la tâche VF ; questions ouvertes
-    de #445, qui donne quatre essais au `choco install` de MinGW-w64, et de
-    #448) : `choco install nsis` (`release.yml`, ligne 147, quand le runner n'a
-    pas `makensis`) ; ninja (`.github/actions/linux-launcher-ninja`, ligne 39),
-    par `curl -sSL` sans `-f`, qui a pris trois fois une page d'erreur pour
-    l'archive (`unzip` échoue ; deux fois dans la CI de #448 et de #449, puis
-    sur `dev` à `7dc5789f`) ; CMake 3.14.7
-    (`.github/actions/linux-cmake-3-14`, ligne 33, de même) ; et llvm-mingw
-    (`.github/actions/windows-llvm-mingw`, ligne 59, `Invoke-WebRequest`).
-18. **Des textes sur les drapeaux oublient le chemin AVX-512 ou l'ensemble
-    vide** (*décidé le 4 décembre* : les corriger, avec VF.1 à VF.5 ;
-    `TODO_DONE.md` 3.90 ; question ouverte de #446, antérieur à elle) :
-    `doc/using.md` (vers 1968) dit que `[1e308]*10` lève « overflow », ce qui
-    est faux sur ce chemin (le manuel le dit, `04_rounding.tex`, 1222) ; la
-    liste des opérations après lesquelles « inexact » n'est pas toujours levé
-    (`doc/using.md`, vers 2097, et `04_rounding.tex`, vers 1386) n'a pas ce
-    chemin ; et le manuel (1222) dit que `sqrt()` et les puissances entières du
-    noyau n'y lèvent aucun drapeau, où `sqrt()`, `pow(x, 3)` et `pow(x, -3)` de
-    l'ensemble vide, qui quittent le chemin, lèvent « inexact » sans
-    `GAOL_PRESERVE_ROUNDING`, la vérification de la direction étant une
-    addition (aucun drapeau avec elle et FMA). Corriger ces textes dans une
-    branche, ou laisser.
-19. **`/arch:AVX2` est donné à clang-cl pour arm64** (*décidé le 4 décembre* :
-    pour une cible x86 seulement, avec VF.1 à VF.5 ; `TODO_DONE.md` 3.90 ;
-    question ouverte de #448, antérieur à elle) : `CMakeLists.txt` (vers la
-    ligne 640) le prend pour Visual C++ et clang-cl hors de x86 32 bits sur la
-    foi de `check_cxx_compiler_flag()`, que clang-cl pour arm64 passe : il
-    ignore l'option avec un avertissement (« argument unused during
-    compilation ») que le contrôle ne compte pas (`meson.build`, vers 758,
-    n'est pas essayé). Sans effet sur le code : depuis #448,
-    `GAOL_USING_FMA_INSTRUCTIONS` se décide par un contrôle compilé avec les
-    options de la bibliothèque (cible x86, et `__FMA__` ou `__AVX2__`). Mais
-    c'est une option fausse parmi celles de la bibliothèque. Ne la donner que
-    pour une cible x86, ou laisser.
 24. **« CMake 3.14 and 3.18 »** (à décider ; remarque de #477, la synthèse de
     VH, sur un texte de #459) : le commentaire de `CMakeLists.txt` (ligne
     1454) et `doc/three-builds.md` (lignes 179 et 180) nomment les deux
@@ -651,134 +567,14 @@ numéros des autres ne changent pas.
     faux ; le `ChangeLog` et `doc/differences.md` disent « 3.14 to 3.18 ».
     Écrire « 3.14 to 3.18 » là aussi, ou laisser.
 
-## VJ. Les restes de l'issue #400 [S]
-
-`gaol::pow` est l'enveloppe de `pown` et de `pow`, `pow_rel` et
-`pow_exponent_rel` en sont les réciproques (#401, `TODO_DONE.md` 3.62). Ce que
-la pull request a laissé, et que le mainteneur n'a pas encore tranché ou donné
-(VJ.1, l'issue #400 à fermer, est fait : le mainteneur l'a fermée le 23 novembre
-à 20 h 30 UTC, avec un renvoi à #401 et à la version 5.0.1).
-
-Chaque point est revu le 2 décembre au code de `c329cf86`, après la tâche VK,
-sur une question du mainteneur (« est-ce que la tâche VJ est encore
-d'actualité ? ») : tous restaient ouverts. Le 3 décembre, le mainteneur clôt
-sans code VJ.2 (les noms `pow_standard_rel` et `pow_standard_exponent_rel`
-sont gardés), VJ.5 (le commentaire du cas 323 de `codac_cases.py` suffit) et
-VJ.7 (la marge de 2^-51 du test est gardée) : *décidé le 3 décembre*,
-`TODO_DONE.md` 3.78. VJ.3 (les colonnes de GAOL de
-`doc/compare/special_cases.md`) est fait par #456 (VI.3, sur sa réponse du 3
-décembre : 3.80). Pour les autres (*décidé le 3 décembre*, 3.84) : une
-branche pour VJ.8 et VJ.9, et VJ.4 et VJ.6 avec la synthèse de VK et de VF, où
-la couverture et les temps se refont. VJ.8 et VJ.9 sont faits par #472,
-ouverte le 3 décembre au soir et fusionnée le 4 à 14 h 49 UTC (`TODO_DONE.md`
-2.3). Le 4 décembre, le mainteneur décide aussi de laisser tels quels
-`pown` et `pow(x, n)` d'un `n` entier sur un `[+∞]` ou un `[−∞]` de registre,
-le choix étant documenté dans #472 : IEEE 1788-2015 laisse à l'implémentation
-le résultat d'une opération sur un objet qui n'est pas un intervalle (14.3),
-et demande de le documenter (4.4 c) 12) ; `TODO_DONE.md` 3.86.
-
-4. **La couverture** (`TODO_DONE.md` 7.62) est à refaire pour le code nouveau
-   de #401. Le manuel est fait : les chapitres `03_using`, `07_arithmetic`,
-   `11_accuracy`, `14_tests_ci` et `15_migration`, corrigés par #401, sont dans
-   le PDF refait pour 5.0.2 par #405 (`a6f399b`). Au 2 décembre, la dernière
-   couverture reste celle du 19 novembre : #447, #450 et la tâche VK ont depuis
-   changé le code aussi.
-6. **Le coût** des bases avec une partie négative augmente : mesure ad hoc,
-   non `performance-ab.sh` (GCC 13.3, `-O2`, le meilleur de 7 passages) :
-   `pow_rel` de 327 à 1 377 ns, `pow_exponent_rel` de 94 à 982 ns pour un
-   exposant qui contient deux entiers ; celui des bases positives ne change pas.
-   À mesurer avec `performance-ab.sh` (pas fait au 2 décembre).
-
 ## Annexe 1. Le constat de la relecture qui reste, en entier
 
-Les 22 constats de la relecture des 19 et 20 novembre que #399 ne corrige pas,
-et les deux qu'il ne corrige qu'en partie (R46, R102), tels que les relecteurs
-et leurs sceptiques les ont écrits ; le point VF.1 en est le résumé (en
-sont retirés R12 et R17, VA.1 et VA.2, corrigés par #412 et #413, le 27
-novembre, et, le 28, R32, R34, R108 et R6, VB.1 à VB.4, corrigés par #408 à
-#411, et R66, R67, R20, R68, R69 et R71, VC.1 à VC.6, corrigés par #416 à #421,
-et, le 29, R52, R54, R55, R53, R56, R57, R58 et R59, VD.1 à VD.8, corrigés par
-#423 à #430, R55 à l'inverse de ce qu'il propose, puis R94, R95 et R102, VE.1 à
-VE.3, corrigés par #431 à #433 : `git show cf27dff:TODO.md`). Le
-rapport, ses données et ses programmes de preuve étaient dans un dossier
-temporaire, hors du dépôt : ce qu'il faut pour faire ce point est ici. « R46 »
-est le numéro du constat dans la relecture, qui en a 130 ; les 106 autres sont
-corrigés par #399 (`TODO_DONE.md` 3.61 et 7.65). Les numéros de ligne sont ceux
-de l'arbre relu, `e733f87` (`git show e733f87:<fichier>`), et, quand la ligne se
-retrouve telle quelle, celui de l'arbre de #399. « Le relecteur » propose, « les
-sceptiques » ont été chargés de réfuter le constat et l'ont confirmé (leur
-gravité peut différer de la sienne). « Vu en exécutant » est ce que la session a
-lancé elle-même le 20 novembre ; ailleurs, la preuve est une lecture du code, ou
-une commande à lancer. Dans les textes des relecteurs et des sceptiques, « SRC »
-est cet arbre relu.
-
-### R46 (VF.1). configure refuse à tort un compilateur dont les drapeaux de l'utilisateur produisent un avertissement : le test « honours the rounding direction » ajoute -Werror aux CXXFLAGS de l'utilisateur, alors que CMake ne cherche que « unsupported rounding mode »
-
-`configure.ac`, ligne 327 de `e733f87`. Dimension : les builds autotools et
-meson. Gravité : mineur pour le relecteur, mineur pour le sceptique.
-
-**Ce que #399 en fait.** Il corrige configure, qui cherche « unsupported
-rounding mode » dans `conftest.err` au lieu d'ajouter `-Werror` aux drapeaux de
-l'utilisateur ; le test analogue de meson, `compiles()` avec `-Werror`, reste
-(VF.1).
-
-**Constat.** GAOL_REFUSE_COMPILER garde les drapeaux de l'utilisateur et compile
-avec `$3="$gaol_save_flags -Werror -frounding-math"` (l. 327-329). Tout
-avertissement d'un programme vide devient une erreur, et AC_MSG_ERROR annonce « This
-compiler does not honour the rounding direction on this target ... (overriding
-currently unsupported rounding mode on this target) » (l. 332-334). CMake fait
-ce test avec FAIL_REGEX "unsupported rounding mode" et sans -Werror
-(CMakeLists.txt:479-482, 491-494). Avec Clang, une option d'édition de liens
-dans CXXFLAGS (-Wl,--as-needed, -fuse-ld=lld) donne « argument unused during
-compilation » ou « 'linker' input unused » à la compilation seule, ce qui suffit
-au refus. meson.build:288 fait le même test (compiles avec '-Werror', les
-cpp_args compris). Mais avec Clang, meson échoue plus tôt sur has_argument (voir
-le premier constat).
-
-**Conséquence.** Un utilisateur de Clang qui met une option de liaison dans
-CXXFLAGS voit configure refuser son compilateur avec un diagnostic faux : il lui
-est dit d'utiliser GCC ou un Clang plus récent. CMake accepte le même
-compilateur avec les mêmes drapeaux.
-
-**Correction proposée.** Tester le message plutôt que le code de retour :
-compiler avec -frounding-math sans -Werror et chercher « unsupported rounding
-mode » dans conftest.err (via ac_compile et grep), comme le FAIL_REGEX de CMake.
-Ou faire ce test avec CXXFLAGS réduit à -frounding-math, comme
-GAOL_CHECK_CXX_FLAG.
-
-**Preuve.**
-
-```bash
-CC=clang CXX=clang++ ./configure CFLAGS=-Wl,--as-needed CXXFLAGS=-Wl,--as-needed   # attendu : « configure: error: GAOL cannot be built with the C++ compiler clang++ for this target » ; cmake -S . -B /tmp/gaol-r -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_FLAGS=-Wl,--as-needed configure sans erreur
-```
-
-**Sceptique (confirmé, mineur).** J'ai vérifié la preuve dans les fichiers. Dans
-configure.ac, GAOL_REFUSE_COMPILER est l. 309-341 (la l. 327 citée tombe dans
-l'en-tête de la macro). Le test « honours the rounding direction » ajoute
-`-Werror -frounding-math` aux drapeaux de l'utilisateur (`$3="$gaol_save_flags
--Werror -frounding-math"`). Il ne juge que le code de retour
-d'AC_COMPILE_IFELSE, puis AC_MSG_ERROR affiche « overriding currently
-unsupported rounding mode ». Dans CMakeLists.txt (l. 479-494), le même test
-passe par CMAKE_REQUIRED_FLAGS="-frounding-math", avec FAIL_REGEX "unsupported
-rounding mode" et sans -Werror : il ne réagit qu'à ce seul message.
-
-GAOL_CHECK_CXX_FLAG (l. 236-244) remplace bien CXXFLAGS par "-Werror $1", comme
-le dit le correctif proposé. Le choix de garder les drapeaux de l'utilisateur
-est voulu (#145 dans TODO_DONE.md : un --target ou un -m32 change la réponse).
-En revanche, rien dans TODO_DONE.md ni dans TODO_AFTER.md ne parle de l'effet de
--Werror sur les avertissements que ces drapeaux produisent. Le point n'est donc
-ni connu ni accepté.
-
-Sous Clang, un -Wl,... ou un -fuse-ld=... compilé avec -c donne
--Wunused-command-line-argument, que -Werror change en erreur. Le refus et son
-diagnostic sont alors faux. Le même effet vient de tout drapeau de l'utilisateur
-qui produit un avertissement sur un programme vide. Je n'ai rien exécuté pour le
-confirmer.
-
-Je garde la gravité « mineur » : il faut des drapeaux peu orthodoxes (des
-options de liaison devraient être dans LDFLAGS), mais le message est trompeur et
-le comportement diffère de CMake. Côté meson, l. 288 : compiles() reçoit bien
-args ['-frounding-math', '-Werror'], et l'argument du constat tient.
+Aucun depuis le 6 décembre. Les 22 constats de la relecture des 19 et 20
+novembre que #399 ne corrigeait pas, et les deux qu'il ne corrigeait qu'en
+partie (R46, R102), étaient recopiés ici en entier, tels que les relecteurs et
+leurs sceptiques les avaient écrits, et retirés un à un, corrigés ; le dernier,
+R46 (VF.1), est corrigé par #479, fusionnée le 6 décembre. R46 est dans `git
+show 875f9080:TODO.md`, et tous dans `git show cf27dff:TODO.md`.
 
 ## Annexe 2. Ce que chaque relecteur a lu
 

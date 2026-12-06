@@ -704,6 +704,28 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
    ce que `next_double()` rend pour la borne inférieure, ou reconnaître deux
    doubles voisins sans `std::nextafter` (par leurs bits), ou continuer de
    relancer seulement.
+   Revenu le 5 décembre à 21 h 14 UTC, une septième fois, la deuxième avec le
+   diagnostic : CI de #480 (tête `79d83711`, qui ne touche ni la bibliothèque ni
+   ce test), run 47555884528, job 145786032630, « macOS 26 universal, CMake and
+   meson, and Rosetta », étape « Tests of the x86_64 part (Rosetta) », image
+   macos-26-arm64 20261130.0538.1. Le message : c = [-0x1.921fb54442d19p+0,
+   -0x1.921fb54442d18p+0], y = [-0, 3], x = [-0, -0], le point (x, y) =
+   (-0x0p+0, -0x0p+0), l'atan2 vu vide, puis le sens vers le haut, les bits de
+   vidage à 0, MXCSR 0x5fbe, les deux sondes justes, et l'atan2 recalculé vide.
+   L'atan2 de l'origine est bien vide (IEEE 1788-2015) ; mais `sample()` écarte
+   l'origine avant d'appeler `angle_in()` (`if (p.first == 0.0 && p.second ==
+   0.0) continue;`, `tests/reverse.cpp`, ligne 1172), et -0 == 0 est vrai. Les
+   points voisins de l'origine viennent des `nextafter` autour de la droite de
+   l'angle, sans tirage : ils sont là à chaque exécution, et ce test les a
+   écartés à toutes les autres. Avec la sixième, le même constat : une
+   comparaison de doubles du test (`==` ici ; là, celles d'`angle_in()` ou le
+   `std::nextafter` de `next_double()`) a donné un résultat faux, une fois, sous
+   Rosetta, dans un état du processeur normal et avec un atan2 de GAOL juste. La
+   relance a passé (job 145834892620) ; le journal du job reste sur GitHub. *À
+   décider*, avec la sixième : rendre ces comparaisons du test insensibles à
+   l'émulateur (`std::fpclassify() == FP_ZERO` pour l'origine, les bits pour
+   deux doubles voisins), ou continuer de relancer seulement (le choix que
+   conseille la session de VK : GAOL n'est pas en cause).
 9. **Un délai de test juste pour un exécuteur lent** (#215) :
    `automatic_configuration` (600 s) a dépassé son délai le 28 octobre dans le
    job « macOS 26 Xcode generator, universal (arm64 and x86_64) » de #215, sur

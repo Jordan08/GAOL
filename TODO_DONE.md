@@ -1,7 +1,10 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 6 décembre 2026
-(le commit `b1053c47` de `dev`, la fusion de #478, hors des points ; avant,
+(le commit `4452fcb2` de `dev`, la fusion de #481 : la synthèse de VK, de VF
+et de VM, avec VJ.4 et VJ.6 ; avant, `2e6c982a`, la fusion de #480 : VF.16 et
+VF.17 ; avant, `b1053c47`, la fusion de #478, hors des points ; avant,
+`d6ab37ed`, la fusion de #479 : VF.1 à VF.5, VF.9, VF.18 et VF.19 ; avant,
 `77008d18`, la fusion de #477 : la synthèse de VH ; avant,
 `4ff1478f`, la fusion de #476, hors des points ; avant,
 `13ee6028`, la fusion de #464 : VM.1, la tâche VM est faite ; avant,
@@ -59,10 +62,10 @@ l'ancien `TODO.md` et dans `TODO_mistral.md`, avec les réponses du mainteneur
 des 22 et 23 octobre. #49 et #142 sont fermées le 24 octobre, `TODO_mistral.md`
 est supprimé. Le reste du travail est dans deux autres registres :
 
-- `TODO.md` (issue #179) : ce qu'il reste à faire (les tâches VF et VJ ; PJ,
-  la version, est faite le 18 novembre, VA le 27, VB et VC le 28, VD et VE le
-  29, VK le 2 décembre, VI le 3, VH et VM le 4, VG est close le 28 et VL
-  retirée le 2 décembre) ;
+- `TODO.md` (issue #179) : ce qu'il reste à faire (VF.24, le dernier point de la
+  tâche VF ; PJ, la version, est faite le 18 novembre, VA le 27, VB et VC le 28,
+  VD et VE le 29, VK le 2 décembre, VI le 3, VH et VM le 4, VJ et le reste de VF
+  le 6, VG est close le 28 et VL retirée le 2 décembre) ;
 - `TODO_AFTER.md` (issue #178) : ce qui est reporté, après la version, jusqu'à
   une décision ou jusqu'à du matériel.
 
@@ -108,6 +111,18 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 3 décembre 2026
 
+- **La synthèse de VK, de VF et de VM est faite** (2.3 et 3.94) : #481 porte au
+  `ChangeLog` (une puce par pull request de #440 à #480, dont #465, #466, #473,
+  #475, #476 et #478, de la session VI) et à `doc/differences.md` ce que VK, VF,
+  VM, #447, #450 à #454, #458 et #472 changent pour l'utilisateur, refait la
+  couverture (VJ.4 : 97,6 % des 8 180 lignes de `gaol/`), mesure le coût de
+  `pow_rel` et de `pow_exponent_rel` (VJ.6 : quatre lignes gardées dans
+  `gaol_performance`) et refait le PDF du manuel (403 pages). Fusionnée par le
+  mainteneur le 6 décembre à 9 h 32 UTC (`4452fcb2`) : la tâche VJ est faite.
+- **VF.1 à VF.5, VF.9 et VF.16 à VF.19 sont faits** (2.3, 3.90 et 3.94) : par
+  #479 (VF.1 à VF.5, VF.9, VF.18 et VF.19), fusionnée le 6 décembre à 1 h 51 UTC
+  (`d6ab37ed`), et par #480 (VF.16 et VF.17), fusionnée à 9 h 23 UTC
+  (`2e6c982a`). De la tâche VF ne reste que VF.24, à décider (`TODO.md`).
 - **La synthèse de VH est faite** (2.3 et 3.85) : #477 porte au `ChangeLog` et
   à `doc/differences.md` ce que #459, #460 et #463 changent pour
   l'utilisateur, et refait le PDF du manuel (403 pages), avec les textes de
@@ -6806,6 +6821,89 @@ tournait au moment des registres.
   le mainteneur le 6 décembre à 9 h 20 UTC (`b1053c47`, tête `edb292ce`), sa
   CI toute verte (63 contrôles, sans relance).
 
+- #479 (VF.1 à VF.5, VF.9, VF.18 et VF.19 ; `todo-vf-review-leftovers`, vers
+  `dev`, 3.90 et 3.94) : neuf commits. VF.1 : le contrôle de meson « honours the
+  rounding direction » ne fait plus une erreur de tout avertissement, mais du
+  seul groupe de Clang (`-Werror=unsupported-floating-point-opt`, là où le
+  compilateur a le groupe) ; l'action `linux-clang-14-arm64` refuse Clang 14
+  pour arm64 avec `-frounding-math` dans les options de l'utilisateur et accepte
+  GCC avec `-fprofile-use` (la configuration « Ubuntu 24.04 arm64 Clang 14
+  refused, GCC accepted ») ; le commentaire de `configure.ac`, `configure`
+  régénéré (le commentaire seul). VF.2 : le commentaire de
+  `gaol/parser/gaol_expression.h`. VF.3 : le `--enable-debug` d'un configure qui
+  appelle celui de GAOL (`doc/three-builds.md`, le chapitre 2). VF.4 et VF.5 :
+  `RUN_TESTS` avec Xcode aussi (`CMakeLists.txt`, `doc/building.md`,
+  `doc/continuous-integration.md`, les chapitres 2 et 14, quatre commentaires de
+  workflow), et une ligne de 80 colonnes. VF.9 : les expressions de
+  `CPACK_SOURCE_IGNORE_FILES` des motifs sans barre oblique prennent toute
+  profondeur (`(.*/)?`), et l'action `buildsystems-dist` écrit un fichier de
+  plus, un répertoire plus bas, par motif. VF.18 : les drapeaux du chemin
+  AVX-512 (`[1e308]*10` n'y lève pas « overflow »), et l'ensemble vide qui le
+  quitte (`doc/using.md`, les chapitres 4 et 15). VF.19 : `/arch:AVX2` pour une
+  cible x64 seulement (`GAOL_MSVC_TARGET_IS_X64` dans `CMakeLists.txt`,
+  `msvc_x64` dans `meson.build`), plus pour clang-cl arm64. Relue par un
+  relecteur indépendant : un point bloquant corrigé (meson passait
+  `-Werror=unsupported-floating-point-opt` sans savoir si le compilateur a le
+  groupe : il le sonde maintenant comme un avertissement, meson compilant avec
+  les options de l'utilisateur), et le contrôle de Clang 14 avec
+  `-frounding-math` ajouté à la CI. Sur sa réponse du 5 décembre (3.94), le
+  commentaire de `configure.ac` corrigé. Fusionnée par le mainteneur le 6
+  décembre à 1 h 51 UTC (`d6ab37ed`, tête `a0d82776`), sa CI toute verte (88
+  contrôles) après une relance du job armhf (`exec format error`, VF.23).
+
+- #480 (VF.16 et VF.17 ; `todo-vf17-ci-downloads`, vers `dev`, 3.90 et 3.94) :
+  cinq commits. VF.17 : les téléchargements de NSIS (`release.yml`), de Ninja
+  (`linux-launcher-ninja`), de CMake 3.14.7 (`linux-cmake-3-14`) et de
+  llvm-mingw (`windows-llvm-mingw`) sont essayés jusqu'à quatre fois, à 30, 60
+  et 120 s d'intervalle, et `curl` échoue sur une erreur du serveur (`-f`), où
+  il avait pris une page d'erreur pour l'archive de Ninja. VF.16 : l'étape de
+  meson 0.53.2 compte ses tests réussis, suite par suite ; `make distcheck` doit
+  compter des tests et des exemples réussis ; `meson dist` lance les tests
+  unitaires de son archive (`-Dwith-tests=true`) et doit en compter un réussi ;
+  la cible `test` de `tests/find_package`, de `tests/fetch_content` et du
+  `CMakeLists.txt` principal échoue sans aucun test (`--no-tests=error` dans
+  `CMAKE_CTEST_ARGUMENTS`), comme le `ctest` de `release.yml`. Textes :
+  `Makefile.am` (commentaire ; `Makefile.in` par automake 1.18.1),
+  `doc/building.md`, `doc/continuous-integration.md`. Relue par un relecteur
+  indépendant ; ses deux questions ouvertes (`meson dist` sans test, la
+  configuration Cygwin sans FMA sans test), tranchées le 5 décembre, sont faites
+  dans la pull request (3.94). Fusionnée par le mainteneur le 6 décembre à 9 h
+  23 UTC (`2e6c982a`, tête `79d83711`), sa CI toute verte (88 contrôles) après
+  trois relances du job armhf (`exec format error`) et une de « macOS 26
+  universal, CMake and meson, and Rosetta » (le contrôle d'`atan2_rel` de
+  `reverse` sous Rosetta, une septième fois : `TODO_AFTER.md` 4.8).
+
+- #481 (la synthèse de VK, de VF et de VM ; `synthese-vk-vf-vm`, vers `dev`,
+  3.72, 3.74, 3.75, 3.84 et 3.94) : le `ChangeLog` (l'entrée « After GAOL
+  5.0.2 », datée du 5 décembre : une puce par pull request de #440 à #480, #441
+  étant dans celle du PDF de #470 et #452 sans puce, dont #465, #466, #473, #475
+  et #476, que sa réponse du 5 décembre y met, et #478, fusionnée juste avant
+  elle ; une puce pour VJ.6, une pour la couverture et une pour le PDF),
+  `doc/differences.md` (VK : les fonctions qui arrondissent dans la
+  bibliothèque, aucune option pour le code qui utilise GAOL,
+  `gaol_core::gaol_pown()` et `gaol_uipow()` retirées, un programme de 5.0.x à
+  recompiler pour 5.1.0, le soname `libgaol.so.5` gardé ; VM : `-fno-fast-math`
+  rendu ; `is_entire()`, `[1e308]*10` sur le chemin AVX-512, les drapeaux de
+  CORE-MATH dans FPSR, et les passages que #448 et #449 rendaient faux), les
+  commentaires de `gaol/gaol_config.h` et de `gaol/meson.build`, la couverture
+  refaite (VJ.4 : 97,6 % des 8 180 lignes de `gaol/`, 73,0 % des branches, 82,6
+  % des 8 200 lignes de CORE-MATH ; SSE2, AVX-512 et FPU par la session, NEON
+  par la session MACarm5 sur l'Apple M2 avec Apple clang 21.0.0, sur sa
+  réponse), quatre lignes de `gaol_performance` pour `pow_rel` et
+  `pow_exponent_rel` (VJ.6, gardées sur sa réponse : `performance-ab.sh` donne
+  651 et 360 ns sur une base négative, contre 150 et 5,2 ns avant #401, et 152
+  et 144 ns sur une base positive, contre 145 et 138), `doc/tests.md` et le
+  chapitre 14, et le PDF du manuel refait (403 pages, 7 « Overfull »). Relue par
+  un relecteur indépendant : des passages de `doc/differences.md` corrigés
+  (#448, #451, #454, #458), des textes. Refusionnée avec `dev` le 6 décembre
+  après les fusions de #478, #479 et #480 : deux conflits, dans
+  `doc/three-builds.md` et `doc/continuous-integration.md`, résolus par le texte
+  de #478 (3.93), la puce de #478 et une phrase de `doc/differences.md`
+  ajoutées, le PDF refait. Fusionnée par le mainteneur le 6 décembre à 9 h 32
+  UTC (`4452fcb2`, tête `b4bf4749`), la CI de sa tête en cours ; celle de sa
+  tête d'avant (`71e34953`) était toute verte (88 contrôles) après une relance
+  du job armhf.
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -11914,6 +12012,44 @@ sur les points de VF qui restent. Ses réponses :
     (§11). Les autres choix étaient tout le workflow, comme pour #476, au cas
     par cas sans l'écrire, ou une issue.
 
+### 3.94 Le 5 décembre : les pull requests de VF, la synthèse de VK, de VF et de VM
+
+- **Demandé** : « fini les PR de VF et fait la PR de synthese » : les deux pull
+  requests de VF décidées le 4 décembre (3.90), #479 et #480, puis la synthèse
+  de VK, de VF et de VM, #481.
+- **Décidé** (ses réponses à la session de VK, sur « as-tu des questions? ») :
+  - `meson dist` (le job « Archives of the sources »), qui ne lançait aucun test
+    alors que trois textes disaient qu'il teste son archive : « Tests + compte,
+    dans #480 » : `-Dwith-tests=true` à son `meson setup` et un compte des tests
+    réussis. Les autres choix étaient corriger les textes seulement, laisser, ou
+    une issue ;
+  - la configuration Cygwin sans FMA de `windows.yml`, qui passait aussi sans
+    aucun test : « --no-tests=error partout, #480 », dans le
+    `CMAKE_CTEST_ARGUMENTS` du `CMakeLists.txt` principal. Les autres choix
+    étaient un contrôle de `numbers` après l'étape, laisser, ou une issue ;
+  - #465, #466, #473, #475 et #476 (hors des points, de la session VI,
+    fusionnées après la synthèse de VI), qu'aucune synthèse ne prenait : « Oui,
+    dans ma synthèse » (une puce chacune au `ChangeLog`, et `doc/differences.md`
+    pour #476). Les autres choix étaient #476 seule, laisser à la session VI, ou
+    une issue ;
+  - la passe NEON de la couverture (VJ.4), que la session faisait avec GCC 12.2
+    pour aarch64 sous qemu, MACarm5 ne répondant pas : « Attendre MACarm5 », qui
+    l'a faite avec Apple clang sur l'Apple M2, comme le 19 novembre ; la passe
+    sous qemu n'est pas utilisée. Les autres choix étaient GCC croisé sous qemu
+    (le choix conseillé par la session), sans NEON, ou une issue ;
+  - VJ.6 (le coût de `pow_rel` et de `pow_exponent_rel` sur une base négative) :
+    « Lignes gardées » : les quatre lignes ajoutées à `tests/performance.cpp`
+    pour la mesure restent dans `gaol_performance`, et `doc/tests.md` et le
+    manuel les citent. Les autres choix étaient les quatre lignes pour la mesure
+    seulement (le choix conseillé par la session), un programme à part, ou une
+    issue ;
+  - le commentaire de `configure.ac` qui disait que configure cherche le message
+    « as CMake and meson look for it », meson cherchant maintenant le groupe de
+    l'avertissement : « Corriger dans #479 », `configure` régénéré par autoconf
+    2.72, son diff limité au commentaire. Les autres choix étaient laisser (le
+    choix conseillé par la session), avec la prochaine pull request qui régénère
+    configure, ou une issue.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -12169,14 +12305,14 @@ dite ici ou dans la section 5.
   fusionnées le 29 novembre : VF.10 (la clé du cache de `performance.yml`) par
   #440, VF.11 (`numbers` sous couverture) par #443 et VF.12 (les machines de
   l'audit des trois builds) par #441 ; voir 3.72. Ce qu'elles laissent au
-  `ChangeLog` et au PDF du manuel est pour la synthèse de toute la tâche VF
-  (`TODO.md`, « Les tâches restantes »). VF.15 (les délais de `numbers`) est
+  `ChangeLog` et au PDF du manuel est porté par la synthèse de VK, de VF et de
+  VM, #481, fusionnée le 6 décembre (2.3). VF.15 (les délais de `numbers`) est
   clos sans changement : voir 3.72.
 - [x] **VF.13 et VF.14** (deux restes de plus, les questions que #438 et #442
   laissaient ; les autres points de VF sont dans `TODO.md`) : fusionnées le
   30 novembre : VF.13 (les étapes « The examples » d'autotools et de meson) par
   #444 et VF.14 (« inexact » sur le chemin AVX-512) par #446 ; voir 3.73. Ce
-  qu'elles laissent au `ChangeLog` est pour la synthèse de toute la tâche VF.
+  qu'elles laissent au `ChangeLog` est porté par #481, fusionnée le 6 décembre.
 - [x] **VK** (aucune option pour le code qui utilise GAOL ; ajoutée le 26
   novembre) : deux pull requests, fusionnées le 2 décembre : VK.1 (les
   fonctions qui arrondissent dans la bibliothèque) par #448, qui rend aussi les
@@ -12184,8 +12320,8 @@ dite ici ou dans la section 5.
   6 supposaient, et VK.2 à VK.10 (les options retirées des trois builds, les
   tests compilés sans elles, les textes) par #449 ; VK.5 garde les options de
   x86 32 bits et VK.10 est documenté seulement (*décidés le 30 novembre*) ; voir
-  3.75. Ce qu'elles laissent à `doc/differences.md` et au `ChangeLog` est pour
-  la synthèse de VK, avec toute la tâche VF.
+  3.75. Ce qu'elles laissent à `doc/differences.md` et au `ChangeLog` est porté
+  par la synthèse de VK, de VF et de VM, #481, fusionnée le 6 décembre.
 - [x] **VI** (ce que la relecture des 19 et 20 novembre n'avait pas lu) : une
   pull request par point, fusionnées le 3 décembre : VI.1 (la preuve de la
   phase rapide de `compoundm1`) par #455, VI.2 (les correctifs proposés à
@@ -12216,14 +12352,28 @@ dite ici ou dans la section 5.
 - [x] **VJ.8 et VJ.9** (le second déplacement de `extreme_integers()` ; `pow`
   d'une base `[+∞]` de registre) : faits par #472, fusionnée le 4 décembre ;
   voir 3.84 et 3.86. La puce de sa description pour `doc/differences.md` et
-  le `ChangeLog` est pour la synthèse de VK et de VF, avec VJ.4 et VJ.6.
+  le `ChangeLog` est portée par #481, fusionnée le 6 décembre, avec VJ.4 et
+  VJ.6.
 - [x] **VM** (les options de l'utilisateur qu'aucune macro ne montre ; ajoutée
   le 1er décembre) : `-fno-fast-math` rendu à `gaol::gaol`, aux deux `gaol.pc`
   et à `gaol_dep`, après les options du projet, par #464, fusionnée le 4
   décembre ; VM.2 (le refus de deux options de Clang, #469) est abandonné ; voir
   3.78, 3.83, 3.84 et 3.86. Les lignes de sa description pour
   `doc/differences.md` et le `ChangeLog`, et le PDF du manuel (les chapitres 2,
-  3, 14 et 15), sont pour la synthèse de VK et de VF.
+  3, 14 et 15), sont portés par #481, fusionnée le 6 décembre.
+- [x] **VF.1 à VF.5, VF.9 et VF.16 à VF.19** (les restes des corrections de la
+  relecture, décidés le 4 décembre : 3.90) : deux pull requests, fusionnées le 6
+  décembre : VF.1 à VF.5, VF.9, VF.18 et VF.19 par #479, VF.16 et VF.17 par
+  #480 ; voir 3.94. Ce qu'elles laissent au `ChangeLog` et au PDF du manuel est
+  porté par #481. De la tâche VF ne reste que VF.24 (`TODO.md`).
+- [x] **VJ.4 et VJ.6** (la couverture refaite ; le coût de `pow_rel` et de
+  `pow_exponent_rel` mesuré par `performance-ab.sh`) : faits par la synthèse de
+  VK, de VF et de VM, #481, fusionnée le 6 décembre ; voir 3.84 et 3.94. La
+  tâche VJ est faite.
+- [x] **La synthèse de VK, de VF et de VM** (avec celles de VF.10 à VF.14, de
+  #447, de #450, de #472 et des pull requests de la session VI hors des points,
+  #465, #466, #473, #475, #476 et #478) : faite par #481, fusionnée le 6
+  décembre ; voir 2.3, 3.72, 3.74, 3.75, 3.84 et 3.94.
 
 ### Trouvé par la relecture de `configure-clean` du 14 octobre (62dad3a) : ce qui est fait
 
@@ -15373,6 +15523,32 @@ leurs registres n'étaient pas faits :
   autres ont été annulés par la fusion de #481 ; la CI de `dev` à `4452fcb2`
   tournait au moment des registres.
 
+### 7.116 Le 6 décembre (#479, #480 et #481 : VF, VJ et la synthèse, les registres)
+
+- Directement sur `dev`, depuis un clone du scratchpad : `TODO.md` (l'en-tête,
+  les fusions, la tâche VF réduite à VF.24, la tâche VJ retirée, l'annexe 1
+  vidée, R46 étant corrigé par #479), ce fichier (l'en-tête, la liste des tâches
+  restantes, 1, 2.3, 3.94, 4, 7.116 et 8.1), `TODO_AFTER.md` (4.8 : l'échec sous
+  Rosetta revenu une septième fois), `process.md` (l'en-tête et §12) et les
+  issues #179 et #178.
+- Le 6 décembre vers 1 h 52 UTC, sur la demande du mainteneur (« relance le job
+  armhf de dev et de #478 ») : le job armhf de #478 a passé à sa troisième
+  tentative ; celui d'« Autotools and meson » à `77008d18` (la fusion de #477) a
+  échoué de nouveau (`exec format error`). Sa relance, à 1 h 53 UTC, a annulé le
+  run du même workflow à `d6ab37ed` (la fusion de #479), parti deux minutes
+  avant : la `concurrency` de `dev` (7.115). La session a relancé ce run en
+  entier à 2 h 07 UTC, l'ancien fini, sans relancer l'ancien de nouveau : la CI
+  de `dev` à `d6ab37ed` est toute verte (six workflows). « Containers armhf » de
+  « Linux containers » à `77008d18`, en échec de même, n'a pas été relancé, pour
+  ne pas annuler le run de `d6ab37ed`, qui l'a passé. La session ne relance plus
+  un run dont la branche a avancé.
+- Le job armhf de « Debian 13 armhf and arm64 rounding direction » a échoué sur
+  `exec format error` (VF.23) au premier passage de #477, #478, #479, #480 et
+  #481 et de `dev` à `77008d18`, le 5 décembre à partir de 18 h UTC ; une à
+  trois relances l'ont fait passer, sauf à `77008d18`.
+- La CI de `dev` à `4452fcb2` (la fusion de #481) tournait au moment des
+  registres.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -15792,6 +15968,10 @@ leurs registres n'étaient pas faits :
   pointe étant dans `dev`. Les branches jetables de ses dents
   (`ci-llvm-mingw-20250305-pos` et `ci-llvm-mingw-20250305-teeth`), supprimées
   le 5 décembre après leurs runs.
+- [x] Celles de #479 (`todo-vf-review-leftovers`), de #480
+  (`todo-vf17-ci-downloads`) et de #481 (`synthese-vk-vf-vm`), supprimées sur
+  GitHub à la fusion le 6 décembre ; elles n'ont été faites que dans des clones
+  du scratchpad, leurs pointes étant dans `dev`.
 
 ### 8.2 Les branches inachevées
 
