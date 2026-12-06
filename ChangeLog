@@ -1,6 +1,6 @@
-2026-12-05  Jordan Ninin  <jordan.ninin@ensta.fr>
+2026-12-06  Jordan Ninin  <jordan.ninin@ensta.fr>
 
-	After GAOL 5.0.2: findings of the review of 19 and 20 November in the
+	GAOL 5.1.0: findings of the review of 19 and 20 November in the
 	code, the CMake build, the tests, the examples and the continuous
 	integration, the examples run by the continuous integration, what the
 	texts say of the rounding direction and of the AVX-512 path, the index
@@ -643,6 +643,26 @@
 	* manual/Manual_GAOLv5.pdf: rebuilt again (403 pages), with the texts
 	of #478 and #479 and those of this synthesis (the coverage, the
 	rows of gaol_performance).
+
+	* VERSION.txt, configure: the version is 5.1.0.  The shared library
+	keeps the soname libgaol.so.5 (see #448 above).
+	* configure.ac, CMakeLists.txt, manual/meson.build: the manual of
+	GAOL v5 is its edition 5.1, of 6 December 2026 (5.0, of 12 November,
+	for 5.0.0 to 5.0.2).
+	* doc/building.md, doc/three-builds.md, doc/differences.md,
+	manual/v5/chapters (02_installation, 15_migration), and the comments
+	of CMakeLists.txt, configure.ac, gaol/Makefile.am, gaol/meson.build and
+	linux.yml: the shared library is libgaol.so.<major>.<minor>.<micro>,
+	libgaol.so.5.1.0 for 5.1.0, where they named libgaol.so.5.0.0 since
+	5.0.0; the Mach-O versions that otool -L gave on macOS are said to be
+	those of 5.0.0.
+	* .gitattributes, CMakeLists.txt, the workflows, doc/building.md,
+	doc/differences.md, manual/v5/chapters (02_installation): the notes of
+	the work on GAOL v5 (TODO.md, TODO_AFTER.md, TODO_DONE.md, process.md
+	and STEP.md) are no longer in master, which receives the versions;
+	the development branch dev keeps them.  No archive of the sources held
+	them.
+	* manual/Manual_GAOLv5.pdf: rebuilt for 5.1.0.
 
 2026-11-24  Jordan Ninin  <jordan.ninin@ensta.fr>
 
