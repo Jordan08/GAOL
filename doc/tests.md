@@ -1316,7 +1316,10 @@ which `numbers` checks there too.
   before March 2025 take FPCR for the flags, where the invalid one is FIZ on a
   processor with FEAT_AFP, and the reference of `asinpi` at a subnormal
   computed next was the subnormal itself, on some runners of the llvm-mingw
-  job; the port header writes those functions on FPSR (GAOL v5). GAOL's own
+  job; the port header writes those functions on FPSR, for the toolchains
+  whose `FE_*` values are the bits of FPSR, llvm-mingw 20250305 among them,
+  which calls itself mingw-w64 13 and which the job builds too, requiring this
+  check (GAOL v5). GAOL's own
   flags are checked too: the inexact flag is clear at the start of `main()`,
   `gaol::init()` setting back the one of its check of the rounding direction
   (not with `GAOL_PRESERVE_ROUNDING`, whose `init()` keeps the flags of its

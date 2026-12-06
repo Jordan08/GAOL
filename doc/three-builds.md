@@ -710,12 +710,17 @@ library as a function, through a pointer read at run time, against the exact
 values of `tests/fma_values.py` in the four rounding directions, which a
 product and a sum each rounded fails (the error-free products, the halfway
 cases, the cancellations); and a job of `windows.yml` builds and tests GAOL with
-that toolchain on the arm64 runners. The releases of llvm-mingw from June 2023
-to May 2024 call themselves mingw-w64 12, and those from 20240606 to 20250305,
-built from the development branch of mingw-w64 before its version 13.0.0,
-already call themselves 13 (`gaol/math/gaol_core_math_port.h`); the
-`libmingwex` of 20231128 and 20240130 has neither `fma.o` nor `round.o`: they
-take those of `ucrtbase.dll`. A toolchain
+that toolchain on the arm64 runners. The releases of llvm-mingw of 20230504 to
+20240518 call themselves mingw-w64 12, and those of 20240606 to 20250305 13
+(built from the development branch of mingw-w64; one of them, 20250305, is built
+and tested too). From 20231031 on, their `libmingwex` has neither `fma.o` nor
+`round.o` (that of 20231128, 20240130 and 20250305 was read): they take those of
+`ucrtbase.dll`. Those of 20230504 to 20231017 call themselves 12 but still build
+mingw-w64's own `fma()` and `round()` into `libmingwex` (the `Makefile.am` of the
+commit of mingw-w64 that each release names), which `GAOL_MINGW_OWN_MATH` does
+not see (`gaol/gaol_mingw_own_math.h` takes a mingw-w64 that calls itself 12
+and links the UCRT to have the `fma()` and `round()` of `ucrtbase.dll`); no job
+builds them. A toolchain
 for 32-bit ARM, and one for 64-bit ARM of version 12 or later linking
 `msvcrt.dll`, which no job builds, stay refused. The refusal is tested with the
 macros of such a toolchain defined by hand on an x86 system
