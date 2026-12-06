@@ -1451,9 +1451,10 @@ get_target_property(_gaol_library_type gaol TYPE)
 if(_gaol_library_type STREQUAL "SHARED_LIBRARY")
   # The shared library, and the sources of CORE-MATH it holds,
   # position-independent whatever CMAKE_POSITION_INDEPENDENT_CODE says, as meson
-  # builds it: CMake 3.14 and 3.18 (the jobs of CMake 3.14 and of Debian 11)
-  # take CMAKE_POSITION_INDEPENDENT_CODE=OFF for a shared library too, where
-  # CMake 4.2 keeps it position-independent (GAOL v5)
+  # builds it: CMake 3.14 to 3.18 (3.14.7, 3.16.9 and 3.18.6 tried, and the jobs
+  # of CMake 3.14 and of Debian 11) take CMAKE_POSITION_INDEPENDENT_CODE=OFF for
+  # a shared library too, where CMake 3.19.8 to 4.2.3 keep it
+  # position-independent (GAOL v5)
   set_target_properties(gaol gaol_core_math PROPERTIES POSITION_INDEPENDENT_CODE ON)
   # On Windows, where the shared library is that of MinGW-w64 and MSYS2 (GCC
   # and Clang; Visual C++ and clang-cl build the static one), the DLL
