@@ -1798,7 +1798,7 @@ if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
   # The archive of the sources: the files of the repository, without what git
   # ignores (.gitignore), the builds within the sources, the packages, and the
   # notes of the work on GAOL v5 that the development branch dev holds, and
-  # master once a version of dev is merged into it (TODO.md, TODO_AFTER.md,
+  # master no longer since GAOL 5.1.0 (TODO.md, TODO_AFTER.md,
   # TODO_DONE.md, STEP.md, process.md, and .gitattributes, which marks them
   # export-ignore for meson dist), which serve its maintainers, not the users
   # of a version: the EXTRA_DIST of make dist do not list them, so that the
