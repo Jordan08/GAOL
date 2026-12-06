@@ -14,8 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 5 décembre 2026, au commit `4ff1478f` de `dev` (la
-fusion de #476, hors des points), après `13ee6028` (la fusion de #464 : VM.1, la
+Dernière mise à jour : 6 décembre 2026, au commit `77008d18` de `dev` (la
+fusion de #477 : la synthèse de VH), après `4ff1478f` (la fusion de #476, hors
+des points), après `13ee6028` (la fusion de #464 : VM.1, la
 tâche VM est faite), après `53628688` (la fusion de #475, hors des points),
 après `0136c01b` (la fusion de #472 : VJ.8
 et VJ.9), après `56343246` (la fusion de #473, après
@@ -1283,14 +1284,16 @@ git ls-remote --heads origin
   (`53628688`), et #464 (VM.1, la tâche VM ; 2.3, 3.83, 3.84, 3.86 et 7.113) à
   21 h 41 UTC (`13ee6028`), et #476 (hors des points ; 2.3, 3.91, 3.92 et 7.112)
   à 23 h 35 UTC (`4ff1478f`), fusionnée par la session sur l'autorisation du
-  mainteneur ;
+  mainteneur, puis, le 5 décembre, #477 (la synthèse de VH ; 2.3 et 7.114) à
+  18 h 31 UTC (`77008d18`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
 - **En cours** : la tâche VH est faite (`TODO_DONE.md` 3.77 et 3.85) : ses 29
   constats sont dans l'annexe 2 de `TODO.md` ; les 25 qui tenaient encore, et
   deux vus en passant, VH.1 à VH.23, sont faits par #459 à #463, #467 et #471,
   fusionnées le 3 et le 4 décembre (`7f83f6b1`), les registres faits
-  (`TODO_DONE.md` 2.3) ; sa synthèse, seule, est à faire. #455 à #457 (la
+  (`TODO_DONE.md` 2.3) ; sa synthèse, seule, est faite par #477
+  (`77008d18`), sa remarque étant VF.24, à décider. #455 à #457 (la
   tâche VI, avec
   VF.20 et VJ.3) sont fusionnées (`19daa45a`, `032fd390` et `f2058399`), les
   registres faits (`TODO_DONE.md` 2.3 et 3.80), et leur synthèse par #470
@@ -1461,9 +1464,8 @@ git ls-remote --heads origin
   L'issue #177 (`TODO_DONE.md`) n'est plus mise à jour (*décidé le 28 octobre*)
   : GitHub borne le corps d'une issue à 262 144 octets et le texte joint en fait
   plus de 270 000 (voir `TODO_DONE.md` 7.8).
-- **À faire** : la synthèse de VH, seule (`TODO.md`), et les tâches VF (avec la
-  synthèse de VF.10 à VF.14, de #450, de VK et de VM) et VJ de `TODO.md`, que le
-  mainteneur donne une à une. VJ et VM
+- **À faire** : les tâches VF (avec la synthèse de VF.10 à VF.14, de #450, de
+  VK et de VM) et VJ de `TODO.md`, que le mainteneur donne une à une. VJ et VM
   sont revues le 2 décembre, après VK (`TODO_DONE.md` 7.90) ; le 3, le
   mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement
   documenter VM (3.78), puis, le soir, de rendre `-fno-fast-math` à

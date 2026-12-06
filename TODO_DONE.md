@@ -1,7 +1,8 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 4 décembre 2026
-(le commit `4ff1478f` de `dev`, la fusion de #476, hors des points ; avant,
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 5 décembre 2026
+(le commit `77008d18` de `dev`, la fusion de #477 : la synthèse de VH ; avant,
+`4ff1478f`, la fusion de #476, hors des points ; avant,
 `13ee6028`, la fusion de #464 : VM.1, la tâche VM est faite ; avant,
 `53628688`, la fusion de #475, hors des points ; avant,
 `0136c01b`, la fusion de #472 : VJ.8 et VJ.9 ; avant,
@@ -57,10 +58,10 @@ l'ancien `TODO.md` et dans `TODO_mistral.md`, avec les réponses du mainteneur
 des 22 et 23 octobre. #49 et #142 sont fermées le 24 octobre, `TODO_mistral.md`
 est supprimé. Le reste du travail est dans deux autres registres :
 
-- `TODO.md` (issue #179) : ce qu'il reste à faire (les tâches VF, VH à VJ et
-  VM ; PJ, la version, est faite le 18 novembre, VA le 27, VB et VC le 28, VD
-  et VE le 29, VK le 2 décembre, VG est close le 28 et VL retirée le 2
-  décembre) ;
+- `TODO.md` (issue #179) : ce qu'il reste à faire (les tâches VF et VJ ; PJ,
+  la version, est faite le 18 novembre, VA le 27, VB et VC le 28, VD et VE le
+  29, VK le 2 décembre, VI le 3, VH et VM le 4, VG est close le 28 et VL
+  retirée le 2 décembre) ;
 - `TODO_AFTER.md` (issue #178) : ce qui est reporté, après la version, jusqu'à
   une décision ou jusqu'à du matériel.
 
@@ -106,6 +107,12 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 3 décembre 2026
 
+- **La synthèse de VH est faite** (2.3 et 3.85) : #477 porte au `ChangeLog` et
+  à `doc/differences.md` ce que #459, #460 et #463 changent pour
+  l'utilisateur, et refait le PDF du manuel (403 pages), avec les textes de
+  #459, #463, #464 et #471. Fusionnée par le mainteneur le 5 décembre à 18 h 31
+  UTC (`77008d18`). Sa remarque, « CMake 3.14 and 3.18 » dans un commentaire
+  et un texte de #459, est VF.24, à décider (`TODO.md`).
 - **La tâche VM est faite** (2.3, 3.78, 3.83, 3.84 et 3.86) : #464 rend
   `-fno-fast-math` à `gaol::gaol`, aux deux `gaol.pc` et à `gaol_dep`, avec GCC
   et Clang, après les options du projet, pour que `-ffast-math`,
@@ -125,8 +132,8 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   (VH.10 à VH.14, la CI), #461 (VH.17 à VH.21, les textes), #463 (VH.15 et
   VH.16, les tests), #467 (les renvois de `tests/tools/`) et #471 (la suite de
   #462), de 14 h 38 à 14 h 45 UTC (`7f83f6b1`), avec les réponses du
-  mainteneur du 3 décembre au soir (3.85). La synthèse de VH, seule, est à
-  faire (`TODO.md`).
+  mainteneur du 3 décembre au soir (3.85). Sa synthèse, seule, est faite par
+  #477, fusionnée le 5 décembre.
 - **VJ.8 et VJ.9 sont faits** (2.3, 3.84 et 3.86) : #472 rend l'ensemble
   vide pour `pow` d'une base `[+∞]` ou `[−∞]` de registre, comme pour un tel
   exposant, et `extreme_integers()` déplace chaque bout une fois, le second
@@ -6731,6 +6738,37 @@ tournait au moment des registres.
   la tête d'avant (`b7cfec4d`) était verte après la relance du job armhf de
   Performance (`exec format error`).
 
+- #477 (la synthèse de VH ; `todo-vh-synthesis`, vers `dev`, 3.85) : le
+  `ChangeLog` (l'en-tête de l'entrée « After GAOL 5.0.2 », daté du 5 décembre,
+  et six puces : trois pour #459, une pour #460, une pour #463 et le PDF) et
+  `doc/differences.md` (ce que #459 change pour l'utilisateur : le code
+  indépendant de la position de CORE-MATH, et celui des sources de GAOL d'une
+  bibliothèque partagée avec CMake 3.14 à 3.18 ; le refus de `--enable-shared`
+  avec `--disable-pic` ; la DLL `libgaol-5.dll` des trois builds ; x32 ;
+  `GAOL_COVERAGE` sans Python 3 ; Android ; et la phrase sur `make check` avec
+  `--enable-shared --disable-static`, que #459 avait rendue fausse avec
+  MinGW-w64, où les tests, liés en `-static`, prennent la bibliothèque
+  d'importation sans trouver la DLL) ; rien pour #461, #462, #467 et #471, qui
+  corrigent des textes, ni dans `doc/differences.md` pour la CI de #460 et de
+  #463. Le PDF du manuel refait (403 pages, 401 avant, les 7 « Overfull »
+  d'avant), avec les textes de #459, #463, #464 et #471 (ceux de #464, VM,
+  auront leurs lignes du `ChangeLog` avec la synthèse de VK, de VF et de VM).
+  Relue par un relecteur indépendant : rien de bloquant ; « CMake 3.14 et
+  3.18 » devenu « 3.14 à 3.18 » (il a vu CMake 3.18.6 ne pas donner `-fPIC` à
+  une bibliothèque partagée avec `CMAKE_POSITION_INDEPENDENT_CODE=OFF`, et
+  3.19.8 à 4.2.3 le donner), la configuration MSYS2, dont `make test` lie la
+  bibliothèque statique et non la DLL, la phrase sur `make check` et l'en-tête
+  du `ChangeLog` corrigés, des fichiers et des faits ajoutés. Fusionnée par le
+  mainteneur le 5 décembre à 18 h 31 UTC (`77008d18`, tête `b24c39d1`), sa CI
+  encore en cours ; celle de sa tête est toute verte (63 contrôles) depuis 19 h
+  55 UTC, après la relance de deux jobs : le job armhf de « Debian 13 armhf and
+  arm64 rounding direction » (`exec format error`, VF.23) et « macOS 15
+  universal, autotools and meson », tranche x86_64 sous Rosetta (le contrôle
+  d'`atan2_rel` de `reverse`, une sixième fois, la première avec le diagnostic
+  de #465 : `TODO_AFTER.md` 4.8). Sa remarque, le commentaire de
+  `CMakeLists.txt` et `doc/three-builds.md`, venus de #459, qui disent « CMake
+  3.14 and 3.18 », est VF.24, à décider (`TODO.md`).
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -11599,7 +11637,8 @@ Le mainteneur répond aux questions ouvertes des pull requests de VH
   `tests/tools/` aux points B.1 et B.2 et à `configure-clean` récrits, dans une
   pull request à part (#467).
 - **Le second tour** : la synthèse de VH se fait seule, après les fusions de
-  ses pull requests (le `ChangeLog`, `doc/differences.md`, le PDF du manuel) ;
+  ses pull requests (le `ChangeLog`, `doc/differences.md`, le PDF du manuel ;
+  faite par #477, fusionnée le 5 décembre) ;
   pas de configuration de plus pour les DLL de meson et de CMake, celle
   d'autotools suffit ; `doc/differences.md`, dans l'entrée de l'issue #6, dit
   aussi 2, 3 et 1 (#471).
@@ -12115,8 +12154,8 @@ dite ici ou dans la section 5.
   par #463, VH.17 à VH.21 (les textes) par #461, VH.22 et VH.23 (le manuel et
   `doc/differences.md`) par #462, et leurs suites par #467 (`tests/tools/`) et
   #471 ; décidé pendant le travail : voir 3.77 et 3.85. Ce qu'elles laissent au
-  `ChangeLog`, à `doc/differences.md` et au PDF du manuel est pour la synthèse
-  de VH (`TODO.md`).
+  `ChangeLog`, à `doc/differences.md` et au PDF du manuel est porté par la
+  synthèse de VH, #477, fusionnée le 5 décembre (2.3).
 - [x] **VJ.8 et VJ.9** (le second déplacement de `extreme_integers()` ; `pow`
   d'une base `[+∞]` de registre) : faits par #472, fusionnée le 4 décembre ;
   voir 3.84 et 3.86. La puce de sa description pour `doc/differences.md` et
@@ -15241,6 +15280,21 @@ leurs registres n'étaient pas faits :
   synthèse de VK, de VF et de VM, sur la parole du mainteneur du 5 décembre ;
   cette session n'y touche pas.
 
+### 7.114 Le 6 décembre (#477, la synthèse de VH : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, la synthèse de VH faite, VF.24
+  à décider), ce fichier (l'en-tête et la liste des tâches restantes de
+  `TODO.md`, qui disait encore VH, VI et VM ; 1, 2.3, 3.85, 4, 7.114 et 8.1),
+  `TODO_AFTER.md` (4.8 : l'échec sous Rosetta revenu une sixième fois, avec le
+  diagnostic), `process.md` (l'en-tête et §12) et les issues #179 et #178.
+- La CI de `dev` à `77008d18` (la fusion de #477) est verte, sauf deux jobs
+  armhf sur `exec format error` (VF.23) : « Containers armhf » de Linux
+  containers et « Debian 13 armhf and arm64 rounding direction » d'Autotools
+  and meson, ce dernier relancé une fois le 6 décembre à 1 h 54 UTC, sans
+  succès ; la session les relance (le premier a échoué de même à 9 h 28 UTC),
+  en cours au moment des registres. La branche `todo-vh-synthesis` était
+  supprimée sur GitHub à la fusion ; elle l'est dans GAOL_V8.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -15653,6 +15707,8 @@ leurs registres n'étaient pas faits :
 - [x] Celle de #464 (`todo-vm-clang-honor-options`), supprimée sur GitHub à la
   fusion le 4 décembre ; elle n'a été faite que dans un clone du scratchpad, sa
   pointe étant dans `dev`.
+- [x] Celle de #477 (`todo-vh-synthesis`), supprimée sur GitHub à la fusion le
+  5 décembre et dans GAOL_V8, sa pointe étant dans `dev`.
 
 ### 8.2 Les branches inachevées
 

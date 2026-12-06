@@ -685,6 +685,25 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
    diagnostic, #465 n'étant pas fusionnée. La relance a passé (job
    144875680446). Le mainteneur garde la relance seule en attendant le
    diagnostic (*décidé le 4 décembre*, `TODO_DONE.md` 3.88).
+   Revenu le 5 décembre à 18 h 07 UTC, une sixième fois, la première avec le
+   diagnostic de #465 : CI de #477 (tête `b24c39d1`, la synthèse de VH, qui ne
+   touche que le `ChangeLog`, `doc/differences.md` et le PDF du manuel), run
+   47551080235, job 145770710150, « macOS 15 universal, autotools and meson »,
+   étape autotools, programme lancé par `arch -x86_64`, image macos-15-arm64
+   20261130.0572.1. Le message : c = [-0x1.921fb54442d18p+1] (un double), y =
+   x = [-∞, 0], le point (x, y) = (-0x1.7f56904e65d84p+84,
+   -0x1.a6d8aea1dc058p+31), l'atan2 vu [-0x1.921fb54442d19p+1,
+   -0x1.921fb54442d18p+1], puis le sens vers le haut, les bits de vidage à 0,
+   MXCSR 0x5fbf, les deux sondes justes, et l'atan2 recalculé le même. L'atan2
+   vu est donc deux doubles voisins, ce qu'`angle_in()` accepte, dans un état
+   du processeur normal : le -1 ne vient pas de l'atan2 de GAOL, mais de
+   `next_double()` de `tests/gaol_tests.h` (`std::nextafter` sous
+   `RoundingToNearest`), appelée après la lecture de l'état, ou de la
+   comparaison de son résultat à la borne supérieure. La relance a passé (job
+   145780998256). Rien n'est changé. *À décider* : faire écrire au diagnostic
+   ce que `next_double()` rend pour la borne inférieure, ou reconnaître deux
+   doubles voisins sans `std::nextafter` (par leurs bits), ou continuer de
+   relancer seulement.
 9. **Un délai de test juste pour un exécuteur lent** (#215) :
    `automatic_configuration` (600 s) a dépassé son délai le 28 octobre dans le
    job « macOS 26 Xcode generator, universal (arm64 and x86_64) » de #215, sur

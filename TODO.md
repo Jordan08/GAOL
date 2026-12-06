@@ -1,7 +1,9 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `4ff1478f` de `dev` (la fusion
-de #476 le 4 décembre à 23 h 35 UTC, hors des points), et avant au commit
+Ce qui reste à faire sur GAOL v5 au commit `77008d18` de `dev` (la fusion
+de #477 le 5 décembre à 18 h 31 UTC, la synthèse de VH), et avant au commit
+`4ff1478f` (la fusion de #476 le 4 décembre à 23 h 35 UTC, hors des points), et
+avant au commit
 `13ee6028` (la fusion de #464 le 4 décembre à 21 h 41 UTC, VM.1 : la tâche VM
 est faite), et avant au commit
 `53628688` (la fusion de #475 le 4 décembre à 18 h 18 UTC, hors des points),
@@ -218,7 +220,8 @@ arm64, `TODO_AFTER.md` 4.16 ; et le plus grand sous-normal du test
 la nuit, elle corrige aussi le code propre de GAOL (3.92), et la session la
 fusionne à 23 h 35 UTC, sur son autorisation, sa CI toute verte. Une pull
 request est à faire pour un job llvm-mingw 20250305 (mingw-w64 13 d'avant la
-correction de `<fenv.h>` : 3.92). VJ et VM
+correction de `<fenv.h>` : 3.92). Le 5 décembre, la synthèse de VH est faite
+par #477, fusionnée à 18 h 31 UTC (`TODO_DONE.md` 2.3). VJ et VM
 sont revues le 2 décembre, au code de `c329cf86`, après la tâche VK ; le 3, le
 mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement documenter
 VM (`TODO_DONE.md` 3.78), puis, après la relecture de #464, de refuser aussi les
@@ -484,12 +487,9 @@ fusionnée le 4 décembre : 3.83), que le mainteneur donne une à une : ne comme
 rien sans lui. La synthèse de VA, de VB et de VC est faite par #422
 (*décidé le 28 novembre*, `TODO_DONE.md` 3.69), celle de VD par #437 (*décidé le
 29 novembre*, 3.70) et celle de VE, seule, par #442 (*décidé le 29 novembre*,
-3.71), et celle de VI, seule, par #470 (*décidé le 3 décembre*, 3.80).
-Celle de VH, seule, est à faire (*décidé le 3 décembre*, 3.85) : les puces de
-#459, #460 et #463 pour le `ChangeLog` et `doc/differences.md` (rien pour #461,
-#462, #467 et #471, qui corrigent des textes ; #462 et #471 changent
-`doc/differences.md` eux-mêmes), et le PDF du manuel (les chapitres 2, 11, 14
-et 15, changés par #459, #462, #463 et #471).
+3.71), et celle de VI, seule, par #470 (*décidé le 3 décembre*, 3.80), et
+celle de VH, seule, par #477 (*décidé le 3 décembre*, 3.85 ; fusionnée le 5
+décembre : `TODO_DONE.md` 2.3).
 Celle de VF.10 à VF.14 se fera avec toute la tâche VF (*décidé le 29
 novembre*, 3.72) : les lignes du `ChangeLog` de #440 et de #443 à #446, rien
 dans `doc/differences.md`, et le PDF du manuel (les chapitres 2 et 14, changés
@@ -522,7 +522,7 @@ du `ChangeLog` est à remplacer à ce moment-là.
 
 | Tâche | Contenu | Points | Taille |
 | --- | --- | --- | --- |
-| VF | Les restes des corrections de la relecture | VF.1 à VF.5, VF.9, VF.16 à VF.19 | S |
+| VF | Les restes des corrections de la relecture | VF.1 à VF.5, VF.9, VF.16 à VF.19, VF.24 | S |
 | VJ | Les restes de l'issue #400 (`gaol::pow`) | VJ.4, VJ.6 | S |
 
 Les tâches VA à VI viennent de la relecture complète des 19 et 20 novembre,
@@ -638,6 +638,14 @@ numéros des autres ne changent pas.
     options de la bibliothèque (cible x86, et `__FMA__` ou `__AVX2__`). Mais
     c'est une option fausse parmi celles de la bibliothèque. Ne la donner que
     pour une cible x86, ou laisser.
+24. **« CMake 3.14 and 3.18 »** (à décider ; remarque de #477, la synthèse de
+    VH, sur un texte de #459) : le commentaire de `CMakeLists.txt` (ligne
+    1454) et `doc/three-builds.md` (lignes 179 et 180) nomment les deux
+    versions de la CI qui appliquent `CMAKE_POSITION_INDEPENDENT_CODE=OFF` à
+    une bibliothèque partagée (3.14.7 et 3.18.4) ; le relecteur de #477 a vu
+    3.18.6 faire de même, et 3.19.8 à 4.2.3 garder `-fPIC`. Incomplet, non
+    faux ; le `ChangeLog` et `doc/differences.md` disent « 3.14 to 3.18 ».
+    Écrire « 3.14 to 3.18 » là aussi, ou laisser.
 
 ## VJ. Les restes de l'issue #400 [S]
 
