@@ -134,8 +134,10 @@ et de #294, de #217 à #220, #222 à #225, #227 à #232, #234 à #239, #242, #24
 à #293).
 
 Ce fichier, comme les autres notes de travail (`TODO.md`, `TODO_DONE.md`,
-`TODO_AFTER.md`, `STEP.md`), est dans la branche `dev` et, depuis #390, dans
-`master` ; les archives des sources ne les ont pas (`export-ignore`, section 1).
+`TODO_AFTER.md`, `STEP.md`), est dans la branche `dev` seule : `master` les a
+eus de #390 à 5.0.2, et ne les a plus depuis 5.1.0 (*décidé le 6 décembre*,
+§13) ; les archives des sources ne les ont jamais eus (`export-ignore`,
+section 1).
 
 ## 1. Le contexte
 
@@ -156,8 +158,8 @@ Ce fichier, comme les autres notes de travail (`TODO.md`, `TODO_DONE.md`,
     `TODO_DONE.md`, `TODO_AFTER.md`, `process.md` et `STEP.md`, que
     `.gitattributes` marque `export-ignore` : les archives des sources,
     celles de la GitHub Release comprises (`git archive`), ne les ont pas, et
-    la CI le contrôle (`buildsystems-dist`). `master` les a dans son arbre
-    depuis #390.
+    la CI le contrôle (`buildsystems-dist`). `master` les a eus dans son
+    arbre de #390 à 5.0.2 ; depuis 5.1.0 il ne les a plus (§13).
   - `configure-clean` : supprimée le 17 novembre (sa pointe était `83e2f69`,
     la fusion de #321). C'était la branche des versions, sans les notes de
     travail (#321, le 13 novembre) ; ses seuls commits absents de `dev`
@@ -1492,6 +1494,10 @@ git ls-remote --heads origin
   L'issue #177 (`TODO_DONE.md`) n'est plus mise à jour (*décidé le 28 octobre*)
   : GitHub borne le corps d'une issue à 262 144 octets et le texte joint en fait
   plus de 270 000 (voir `TODO_DONE.md` 7.8).
+- **La version 5.1.0** est proposée le 6 décembre, sur la demande du
+  mainteneur, par #483 (`version-5.1.0` → `dev`) et #484 (`release-5.1.0` →
+  `master`, la même branche sans les notes de travail) : à fusionner par lui,
+  puis l'étiquette `v5.1.0` sur son mot (§13, `TODO_DONE.md` 3.99).
 - **À faire** : la tâche VN de `TODO.md`, ajoutée le 6 décembre sur les
   réponses du mainteneur aux questions de `TODO_AFTER.md`, nettoyé ce jour-là
   (`TODO_DONE.md` 3.98) : le diagnostic de `reverse` sous Rosetta, les textes
@@ -1543,6 +1549,30 @@ git ls-remote --heads origin
 qui retirait les notes, est supprimée). La première, v5.0.0, est publiée après
 les tâches PU à PZ et la relecture complète des 19 et 20 novembre (*décidé le 13 novembre*).
 
+**Depuis 5.1.0, `master` n'a plus les notes de travail** (`TODO.md`,
+`TODO_AFTER.md`, `TODO_DONE.md`, `process.md`, `STEP.md`), que `dev` garde
+(*décidé le 6 décembre*, `TODO_DONE.md` 3.99). Une version passe par deux pull
+requests aux mêmes commits :
+
+- `version-<version>` → `dev` : les commits de la version (`VERSION.txt`,
+  `configure` régénéré, l'édition du manuel s'il y a lieu, le `ChangeLog`, les
+  textes, le PDF du manuel en dernier) ;
+- `release-<version>` → `master` : la même branche, plus un dernier commit qui
+  supprime les cinq notes (`git rm TODO.md TODO_AFTER.md TODO_DONE.md
+  process.md STEP.md`). `master` les ayant déjà supprimées, la suppression des
+  deux côtés fusionne sans conflit, même si `dev` les a changées depuis.
+
+Le mainteneur fusionne les deux, dans n'importe quel ordre. **Ne fusionne
+jamais `master` dans `dev`**, et n'ouvre aucune pull request de `master` vers
+`dev` (comme #406 après 5.0.2, #403 après 5.0.1) : la fusion supprimerait les
+notes de `dev`, sans conflit si `dev` ne les a pas changées depuis la base
+commune. `dev` reçoit la version par la première pull request ; les registres
+de la version se font sur `dev` seul, après les fusions (§9). Pour 5.1.0 :
+#483 (vers `dev`) et #484 (vers `master`), ouvertes le 6 décembre. Les points
+qui suivent, écrits pour 5.0.0 à 5.0.2, valent avec cette règle : là où ils
+disent qu'une pull request vers `master` porte les registres ou que `dev`
+reçoit `master` ensuite, c'est l'ancienne façon.
+
 1. **Quand.** Le mainteneur le dit. Les tâches de `TODO.md` qui précèdent la
    version sont faites, et la CI de `dev` est verte.
 2. **L'essai de la fusion**, sans rien pousser :
@@ -1557,7 +1587,11 @@ les tâches PU à PZ et la relecture complète des 19 et 20 novembre (*décidé 
    Essai du 17 novembre à `fc8b9ac` : sans conflit, et l'arbre est celui de
    `dev` (`54ed853`) ; `master` a quatre commits de plus : les deux de
    `.claude/CLAUDE.md`, que `dev` avait aussi, leur retrait et la fusion de la
-   pull request #384 (9 h 42 UTC), qui les a retirés de `master`.
+   pull request #384 (9 h 42 UTC), qui les a retirés de `master`. Depuis
+   5.1.0, l'essai se fait avec la branche de la version :
+   `git merge-tree --write-tree origin/master release-<version>` doit donner,
+   sans conflit, l'arbre de `release-<version>` (essai du 6 décembre :
+   `acdc402f`).
 3. **La vérification.** La CI de `dev` est verte. Les trois archives (`cmake
    --build <build> --target dist`, `make dist`, `meson dist --formats gztar`)
    donnent exactement les fichiers de `git archive HEAD`, que `.gitattributes`
@@ -1584,7 +1618,8 @@ les tâches PU à PZ et la relecture complète des 19 et 20 novembre (*décidé 
    3.57), pour que `master` n'ait rien à rattraper après elle. Les notes sont
    alors dans l'arbre de `master`, non dans ses archives.
 5. **Après la version**, le développement continue dans `dev`, que `master`
-   rattrape à chaque version.
+   rattrape à chaque version, par une branche `release-<version>` qui supprime
+   les notes (ci-dessus).
 
 6. **Pour v5.0.1** (23 novembre, l'issue #400 : `TODO_DONE.md` 3.62). Un
    correctif de `dev` (#401), puis la version : `VERSION.txt` et les chaînes de

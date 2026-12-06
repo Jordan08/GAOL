@@ -56,12 +56,12 @@ n'est envoyé à un autre projet sans son accord.
 
 ## Pour la prochaine version
 
-- La version qui portera VK est 5.1.0, le soname `libgaol.so.5` gardé malgré la
-  rupture de #448 (*décidé le 3 décembre*, `TODO_DONE.md` 3.75).
-- La version qui portera VA.2, un changement du texte écrit (5.0.x ou 5.1.0), se
-  décide à la version (*décidé le 26 novembre*, `TODO_DONE.md` 3.65), et
-  l'intitulé « After GAOL 5.0.2 » de l'entrée du `ChangeLog` est à remplacer à
-  ce moment-là.
+- La version 5.1.0, qui porte VK (le soname `libgaol.so.5` gardé malgré la
+  rupture de #448, *décidé le 3 décembre*, `TODO_DONE.md` 3.75) et VA.2, est
+  proposée le 6 décembre par #483 (vers `dev`) et #484 (vers `master`, sans les
+  notes de travail), l'intitulé « After GAOL 5.0.2 » du `ChangeLog` devenu
+  « GAOL 5.1.0 » (`TODO_DONE.md` 3.99). Restent la fusion des deux par le
+  mainteneur, puis l'étiquette annotée `v5.1.0` sur son mot.
 
 ## Comment tenir ce fichier
 

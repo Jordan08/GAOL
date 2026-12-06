@@ -113,6 +113,12 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 6 décembre 2026
 
+- **La version 5.1.0 est proposée, sans les notes dans `master`** (3.99) :
+  #483 (`version-5.1.0` → `dev`) et #484 (`release-5.1.0` → `master`, la même
+  branche plus la suppression de `TODO.md`, `TODO_AFTER.md`, `TODO_DONE.md`,
+  `process.md` et `STEP.md`), ouvertes le 6 décembre, à fusionner par le
+  mainteneur ; puis l'étiquette `v5.1.0` sur son mot. `master` ne se fusionne
+  plus jamais dans `dev` (`process.md` §13).
 - **`TODO_AFTER.md` est nettoyé, ses questions tranchées, et la tâche VN
   ajoutée à `TODO.md`** (3.98) : les articles faits ou sans objet en sont
   retirés (1.6, 3.5, 3.13, 4.13 et 4.16), ses renvois au code et aux documents
@@ -12195,6 +12201,41 @@ sur les points de VF qui restent. Ses réponses :
 - **Ajouté** : la tâche VN de `TODO.md`, VN.1 à VN.4, pour ce que ces
   réponses demandent de faire ; chaque point attend le mot du mainteneur.
 
+### 3.99 Le 6 décembre : la version 5.1.0, sans les notes dans `master` (#483 et #484)
+
+- **Demandé** : « fais un PR de dev vers master et passe à la v5.1.0.
+  Attention dans master, je ne veux plus qu'il y ait les fichier process.md ni
+  les TODO*.md ni STEP.md ».
+- **Décidé** (ses réponses aux trois questions de la session) :
+  - comment `dev` garde les notes et reçoit la version : « Deux PR, mêmes
+    commits » : `version-5.1.0` → `dev` (#483), et `release-5.1.0` → `master`
+    (#484), la même branche plus un commit qui supprime les cinq notes ; ne
+    plus jamais fusionner `master` dans `dev`, chaque version suivante
+    supprimant de nouveau les notes dans sa branche (`process.md` §13). Les
+    autres choix étaient une pull request vers `master` seule et `dev` avancé à
+    la main, une fusion de `master` dans `dev` où les notes sont remises, ou
+    les notes hors du dépôt ;
+  - l'édition du manuel : « 5.1 », datée du « 6 December 2026 » (5.1.0 n'est
+    pas une version corrective). Les autres choix étaient l'édition seule, la
+    date seule, ou garder « 5.0 » et le 12 novembre ;
+  - les textes qui nommaient `libgaol.so.5.0.0` (faux depuis 5.0.1) : la forme
+    générale `libgaol.so.<major>.<minor>.<micro>`, `libgaol.so.5.1.0` pour
+    5.1.0, mesuré avec les trois builds ; les versions Mach-O dites « pour GAOL
+    5.0.0 », faute d'un Mac. Les autres choix étaient écrire 5.1.0 partout,
+    laisser, ou une issue.
+- **Fait** : #483 et #484, ouvertes le 6 décembre. Les commits de la version
+  (`51362ca4` à `bd589bdd`) : `VERSION.txt` et `configure` ; l'édition 5.1 dans
+  `configure.ac`, `CMakeLists.txt`, `manual/meson.build` et
+  `manual/v5/manual_gaolv5.tex` ; les noms de la bibliothèque partagée ; les
+  textes qui disaient que `master` a les notes ; l'entrée « GAOL 5.1.0 » du
+  `ChangeLog` (« After GAOL 5.0.2 » avant) ; le PDF (403 pages). #484 y ajoute
+  `b3ccb81a`, qui supprime les notes. Un relecteur indépendant a trouvé quatre
+  points bloquants, corrigés (l'édition du manuel compilé à la main, #454 et
+  non #448 dans le `ChangeLog`, « This version », le PDF). Vérifié : CMake 75
+  tests sur 75, autotools 36 et 16, meson 34, les trois en bibliothèque
+  partagée, `libgaol.so.5.1.0` de soname `libgaol.so.5` ; le PDF avec les 7
+  lignes trop larges de `dev`.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -15735,6 +15776,14 @@ leurs registres n'étaient pas faits :
   sommaire, 1, 3.98 et 7.120), `process.md` (§12) et les issues #178 et #179,
   leurs titres inchangés (3.98). Aucune fusion depuis `111fef6c` : les en-têtes
   qui citent ce commit ne changent pas.
+
+### 7.121 Le 6 décembre (la version 5.1.0 proposée : les registres)
+
+- Directement sur `dev` : `process.md` (§1, §12 et §13 : la version par deux
+  pull requests, `master` sans les notes), `TODO.md` (la version proposée), ce
+  fichier (1, 3.99 et 7.121) et l'issue #179. Les branches `version-5.1.0` et
+  `release-5.1.0` sont faites dans un clone du scratchpad, poussées par SSH
+  (des workflows changent).
 
 ## 8. Le ménage fait
 
