@@ -70,7 +70,17 @@ runs:
         $zip = Join-Path $env:RUNNER_TEMP "$name.zip"
         $root = Join-Path $dir $name
         if (-not (Test-Path $root)) {
-          Invoke-WebRequest -Uri "https://github.com/mstorsjo/llvm-mingw/releases/download/$env:LLVM_MINGW_VERSION/$name.zip" -OutFile $zip
+          # Four tries, 30, 60 and 120 s apart (GAOL v5: one try)
+          foreach ($delay in 30, 60, 120, 0) {
+            try {
+              Invoke-WebRequest -Uri "https://github.com/mstorsjo/llvm-mingw/releases/download/$env:LLVM_MINGW_VERSION/$name.zip" -OutFile $zip
+              break
+            } catch {
+              if ($delay -eq 0) { throw }
+              Write-Output "The download of $name.zip failed: again in $delay s ($_)"
+              Start-Sleep -Seconds $delay
+            }
+          }
           $hash = (Get-FileHash -Algorithm SHA256 -Path $zip).Hash.ToLower()
           if ($hash -ne $env:LLVM_MINGW_SHA256) {
             throw "The SHA-256 of $name.zip is $hash, not $env:LLVM_MINGW_SHA256"

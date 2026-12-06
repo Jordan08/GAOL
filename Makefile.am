@@ -20,7 +20,8 @@ SUBDIRS = 3rd gaol tests examples
 DIST_SUBDIRS = 3rd gaol tests examples manual
 ACLOCAL_AMFLAGS = -I m4
 # make distcheck builds the archive with the unit tests and the examples, and
-# runs them (make check), as meson dist builds and tests its archive (GAOL v5)
+# runs them (make check), as meson dist builds its archive and runs its unit
+# tests, given with-tests (GAOL v5)
 AM_DISTCHECK_CONFIGURE_FLAGS = --with-tests --with-examples
 # configure reads the version of GAOL from VERSION.txt: make runs it again
 # (config.status --recheck) when VERSION.txt changes, as CMake and meson

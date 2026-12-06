@@ -48,13 +48,28 @@ runs:
         mkdir build-autotools && cd build-autotools
         ../configure
         make dist
-        make -j4 distcheck
+        set -o pipefail
+        make -j4 distcheck | tee distcheck.log
+        # make distcheck runs make check with the tests and the examples that
+        # AM_DISTCHECK_CONFIGURE_FLAGS of Makefile.am asks for, and make check
+        # without a test is a success, where --no-tests=error of ctest makes it
+        # an error: the two summaries, of the tests and of the examples, each
+        # with a test passed (GAOL v5)
+        test "$(grep -cE '^# PASS: +[1-9]' distcheck.log)" -ge 2 || {
+          echo "::error::make distcheck passed no test, or no example"; exit 1; }
     - name: meson dist
       shell: bash -e {0}
       run: |
-        meson setup build-meson
-        # meson dist builds the archive with meson and runs its tests too
-        meson dist -C build-meson --formats gztar
+        # meson dist builds the archive with the options of meson setup, and
+        # runs its tests: with-tests, so that it has some, the default setup
+        # of the tests running the unit tests (GAOL v5: it had none, and said
+        # the archive tested). meson test without a test is a success, where
+        # --no-tests=error of ctest makes it an error: a test has to pass
+        meson setup build-meson -Dwith-tests=true
+        set -o pipefail
+        meson dist -C build-meson --formats gztar | tee build-meson/dist.log
+        grep -E '^Ok: +[1-9]' build-meson/dist.log || {
+          echo "::error::meson dist passed no test"; exit 1; }
     # CPack archives the files of the tree, git's or not, less those that
     # CPACK_SOURCE_IGNORE_FILES leaves out, which follow the .gitignore files
     # of the repository: a file is made in the tree for each of their
