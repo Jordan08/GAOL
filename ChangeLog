@@ -12,7 +12,7 @@
 	rounding done in the library rather than in its headers, CORE-MATH
 	updated, and the continuous integration (pull requests #408 to #413,
 	#415 to #421, #423 to #436, #438 to #440, #443 to #451, #453 to #460,
-	#463 to #466, #468, #472 to #476 and #478 to #480).
+	#463 to #466, #468, #472 to #476, #478 to #480 and #482).
 
 	* gaol/core/gaol_interval_relational.cpp (root_of_power_near): the
 	step of Newton's method toward c^(1/y) is left out where it would
@@ -494,7 +494,7 @@
 	its integer powers call gaol_core::gaol_pown() or gaol_uipow(), which
 	the library no longer has (#447, #448), and, under Windows, its copies
 	of the functions that went into the library (#448) may clash with
-	them at the link of the static library.  The next version is
+	them at the link of the static library.  This version is
 	therefore 5.1.0, whose shared library keeps the soname libgaol.so.5
 	(#454).
 	* CMakeLists.txt, cmake/gaolConfig.cmake.in, cmake/gaol.pc.in,
@@ -645,10 +645,10 @@
 	rows of gaol_performance).
 
 	* VERSION.txt, configure: the version is 5.1.0.  The shared library
-	keeps the soname libgaol.so.5 (see #448 above).
-	* configure.ac, CMakeLists.txt, manual/meson.build: the manual of
-	GAOL v5 is its edition 5.1, of 6 December 2026 (5.0, of 12 November,
-	for 5.0.0 to 5.0.2).
+	keeps the soname libgaol.so.5 (see #454 above).
+	* configure.ac, CMakeLists.txt, manual/meson.build,
+	manual/v5/manual_gaolv5.tex: the manual of GAOL v5 is its edition 5.1,
+	of 6 December 2026 (5.0, of 12 November, for 5.0.0 to 5.0.2).
 	* doc/building.md, doc/three-builds.md, doc/differences.md,
 	manual/v5/chapters (02_installation, 15_migration), and the comments
 	of CMakeLists.txt, configure.ac, gaol/Makefile.am, gaol/meson.build and

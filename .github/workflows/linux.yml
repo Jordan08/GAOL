@@ -120,8 +120,9 @@ jobs:
           cc: 'gcc'
           cxx: 'g++'
           opts: '-DGAOL_PRESERVE_ROUNDING=ON'
-      # libgaol.so.<major>.<minor>.<micro>, as configure and meson build it: the tests link
-      # with it, the expressions included, which it did not export (GAOL v5)
+      # libgaol.so.<major>.<minor>.<micro>, as configure and meson build it:
+      # the tests link with it, the expressions included, which it did not
+      # export (GAOL v5)
       - id: c4
         name: 'Ubuntu 24.04 x86_64 GCC, shared library'
         if: ${{ !cancelled() }}

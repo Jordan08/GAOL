@@ -201,14 +201,13 @@ fi
 AC_PROG_CC
 AC_PROG_CXX
 # A static library by default, compiled as position-independent code, as CMake
-# builds it (BUILD_SHARED_LIBS=OFF, CMAKE_POSITION_INDEPENDENT_CODE=ON) and meson
-# (default_library=static, b_staticpic=true): --enable-shared builds the shared
-# library libgaol.so.<major>.<minor>.<micro> as well (--enable-shared
-# --disable-static: it alone),
-# --without-pic the code that is not position-independent (GAOL v5: both
-# libraries by default). ./configure --help says "[default=use both]" of
-# --enable-pic all the same: the text is libtool's, which pic-only does not
-# change (doc/building.md)
+# builds it (BUILD_SHARED_LIBS=OFF, CMAKE_POSITION_INDEPENDENT_CODE=ON) and
+# meson (default_library=static, b_staticpic=true): --enable-shared builds the
+# shared library libgaol.so.<major>.<minor>.<micro> as well (--enable-shared
+# --disable-static: it alone), --without-pic the code that is not
+# position-independent (GAOL v5: both libraries by default). ./configure --help
+# says "[default=use both]" of --enable-pic all the same: the text is libtool's,
+# which pic-only does not change (doc/building.md)
 LT_INIT([disable-shared pic-only])
 # A shared library of code that is not position-independent is refused: libtool
 # would compile libgaol.so without -fPIC with --disable-pic (or --without-pic),

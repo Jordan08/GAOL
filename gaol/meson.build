@@ -194,15 +194,14 @@ EXTRA_DIST = [
 
 # The static library libgaol.a, or with -Ddefault_library=shared the shared one,
 # libgaol.so.<major>.<minor>.<micro>, whose soname is libgaol.so.<major>, and
-# with
-# -Ddefault_library=both the two, as CMake (BUILD_SHARED_LIBS) and configure
-# (--enable-shared) name them (GAOL v5: both libraries by default; the static
-# one, compiled as position-independent code, b_staticpic being true, is the
-# default of the three builds). With Visual C++, the static library alone, as
-# with CMake: GAOL's declarations carry no __declspec(dllexport) nor dllimport
-# there (GAOL_PUBLIC is empty, gaol/gaol_config.h), and gaol_dep and gaol.pc no
-# longer give the code using GAOL __GAOL_PUBLIC__ defined empty (GAOL v5).
-# gaollib_static is the library that the tests and the benchmark link: the
+# with -Ddefault_library=both the two, as CMake (BUILD_SHARED_LIBS) and
+# configure (--enable-shared) name them (GAOL v5: both libraries by default; the
+# static one, compiled as position-independent code, b_staticpic being true, is
+# the default of the three builds). With Visual C++, the static library alone,
+# as with CMake: GAOL's declarations carry no __declspec(dllexport) nor
+# dllimport there (GAOL_PUBLIC is empty, gaol/gaol_config.h), and gaol_dep and
+# gaol.pc no longer give the code using GAOL __GAOL_PUBLIC__ defined empty (GAOL
+# v5). gaollib_static is the library that the tests and the benchmark link: the
 # static one, or the shared one where there is no other.
 gaol_default_library = get_option('default_library')
 if msvc or clang_msvc

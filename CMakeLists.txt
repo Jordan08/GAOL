@@ -1446,8 +1446,8 @@ else()
   add_library(gaol ${GAOL_SOURCES} $<TARGET_OBJECTS:gaol_core_math>)
 endif()
 # The shared library libgaol.so.<major>.<minor>.<micro>, whose soname is
-# libgaol.so.<major>, and the
-# link libgaol.so, as configure (libtool) and meson name it (GAOL v5)
+# libgaol.so.<major>, and the link libgaol.so, as configure (libtool) and meson
+# name it (GAOL v5)
 set_target_properties(gaol PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION ${PROJECT_VERSION_MAJOR})
 get_target_property(_gaol_library_type gaol TYPE)
 if(_gaol_library_type STREQUAL "SHARED_LIBRARY")
@@ -1797,8 +1797,8 @@ if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
 
   # The archive of the sources: the files of the repository, without what git
   # ignores (.gitignore), the builds within the sources, the packages, and the
-  # notes of the work on GAOL v5 that the development branch dev holds, and
-  # master no longer since GAOL 5.1.0 (TODO.md, TODO_AFTER.md,
+  # notes of the work on GAOL v5 that the development branch dev holds (master
+  # no longer holds them since GAOL 5.1.0: TODO.md, TODO_AFTER.md,
   # TODO_DONE.md, STEP.md, process.md, and .gitattributes, which marks them
   # export-ignore for meson dist), which serve its maintainers, not the users
   # of a version: the EXTRA_DIST of make dist do not list them, so that the
@@ -1958,11 +1958,13 @@ endif()
 #   cmake --build build --target pdf
 #
 # The manual of GAOL 4 is not built: its PDF, manual/v4/Manual_GAOLv4.pdf, was
-# built once (see manual/build-pdf.sh). The edition and the date of the manual of
-# GAOL v5 are its own, those of configure.ac (GAOL_V5_EDITION, GAOL_V5_UPDATED)
-# and of manual/meson.build: change the three together. Its gaol_version.tex is
-# made from manual/v5/gaol_version.tex.in, and the version is the one of the
-# project. The target is not part of all: no build runs LaTeX unless asked to.
+# built once (see manual/build-pdf.sh). The edition and the date of the manual
+# of GAOL v5 are its own, those of configure.ac (GAOL_V5_EDITION,
+# GAOL_V5_UPDATED) and of manual/meson.build, and the edition that
+# manual/v5/manual_gaolv5.tex gives a manual compiled by hand: change the four
+# together. Its gaol_version.tex is made from manual/v5/gaol_version.tex.in, and
+# the version is the one of the project. The target is not part of all: no build
+# runs LaTeX unless asked to.
 
 if(GAOL_IS_TOP_LEVEL AND WITH_DOC)
   find_program(GAOL_PDFLATEX pdflatex)

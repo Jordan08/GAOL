@@ -294,8 +294,8 @@ CMake that are not GAOL's: `CMAKE_BUILD_TYPE`, `CMAKE_INSTALL_PREFIX`,
 
 The three builds make the archive of the sources, `gaol-<version>.tar.gz`,
 with the same files: those of the repository but the notes of the work on
-GAOL v5 that the development branch `dev` holds (`master`, which receives its
-versions, no longer holds them since GAOL 5.1.0) (GAOL v5):
+GAOL v5 that the development branch `dev` holds (GAOL v5; `master`, which
+receives its versions, no longer holds them since GAOL 5.1.0):
 
 ```bash
 git clone https://github.com/Jordan08/GAOL.git gaol && cd gaol
@@ -607,7 +607,7 @@ The three builds have the same targets:
   manual_gaolv5.tex`, then `bibtex manual_gaolv5`, `makeindex manual_gaolv5.idx
   -o manual_gaolv5.ind` and `pdflatex` twice. Without `gaol_version.tex`, which
   the builds write, the title page takes the version of `VERSION.txt`, the
-  edition 5.0 and today's date; git ignores the files LaTeX writes there.
+  edition 5.1 and today's date; git ignores the files LaTeX writes there.
 
 ## The configuration of GAOL
 

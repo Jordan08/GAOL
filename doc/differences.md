@@ -2794,8 +2794,7 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   with the same files, those of the repository less the notes of the work on
   GAOL v5 that the development branch `dev` holds (`master`, which receives
   its versions, no longer holds them since 5.1.0): they are `export-ignore`,
-  which `meson dist`
-  reads, as it archives the commit with
+  which `meson dist` reads, as it archives the commit with
   `git archive`; CMake leaves them out with
   `CPACK_SOURCE_IGNORE_FILES`, and `make dist` does not list them in the
   `EXTRA_DIST` of its `Makefile.am`. `--target package` makes an archive of

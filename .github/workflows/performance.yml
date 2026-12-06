@@ -10,8 +10,8 @@
 #
 # Only for a pull request into dev, the branch of the development, that changes
 # what is measured (the paths below): master receives the versions only, as
-# a pull request from a branch of dev, whose changes the pull
-# requests into dev have measured one by one, so that its jobs would measure
+# a pull request from a branch of dev, whose changes the pull requests into
+# dev have measured one by one, so that its jobs would measure
 # them a second time at each push to dev.
 # With the CMake build alone, for gaol_performance and, on Linux, macOS and
 # with Visual C++, the ten long lines of doc/compare/code/run_lines.sh

@@ -805,7 +805,8 @@ save it as UTF-8 or ASCII}. The test \code{version\_file}
 (\cmd{ctest -R version\_file}) checks the reading of CMake, and a script of
 the continuous integration those of \cmd{configure}, meson and autoconf
 (\pxref{sec:scripts}). The edition of this manual is its own, set in
-\file{configure.ac}, \file{manual/meson.build} and \file{CMakeLists.txt}.
+\file{configure.ac}, \file{manual/meson.build} and \file{CMakeLists.txt},
+and in \file{manual/v5/manual\_gaolv5.tex} for a manual compiled by hand.
 
 A program compiled with the headers of the released GAOL 5.0.0 to 5.0.2 is to
 be compiled again with those of this library, shared or static: the inline
@@ -1914,7 +1915,7 @@ builds have the same targets (Table~\ref{tab:install-targets}).
   \cmd{pdflatex manual\_gaolv5.tex}, then \cmd{bibtex manual\_gaolv5},
   \cmd{makeindex manual\_gaolv5.idx -o manual\_gaolv5.ind} and \cmd{pdflatex}
   twice; without \file{gaol\_version.tex}, which the builds write, the title
-  page takes the version of \file{VERSION.txt}, the edition 5.0 and today's
+  page takes the version of \file{VERSION.txt}, the edition 5.1 and today's
   date.
 \end{itemize}
 
