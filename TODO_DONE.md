@@ -1,7 +1,8 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 5 décembre 2026
-(le commit `77008d18` de `dev`, la fusion de #477 : la synthèse de VH ; avant,
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 6 décembre 2026
+(le commit `b1053c47` de `dev`, la fusion de #478, hors des points ; avant,
+`77008d18`, la fusion de #477 : la synthèse de VH ; avant,
 `4ff1478f`, la fusion de #476, hors des points ; avant,
 `13ee6028`, la fusion de #464 : VM.1, la tâche VM est faite ; avant,
 `53628688`, la fusion de #475, hors des points ; avant,
@@ -179,7 +180,10 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   les drapeaux ; sur sa réponse (3.91), #476 le corrige dans GAOL, puis,
   sur ses réponses de la nuit (3.92), le code propre de GAOL aussi. La
   session la fusionne à 23 h 35 UTC (`4ff1478f`), sur son autorisation, une
-  fois toute sa CI verte.
+  fois toute sa CI verte. Sur sa réponse (3.92), #478 ajoute au job
+  llvm-mingw arm64 une configuration 20250305, un mingw-w64 13 d'avant la
+  correction de `<fenv.h>` ; le mainteneur la fusionne le 6 décembre à 9 h 20
+  UTC (`b1053c47`), après ses réponses du 5 au soir (3.93).
 - **Décidé le 3 décembre** (3.75), sur deux questions de la session : la
   synthèse de VK et de VF portera la version 5.1.0, le soname `libgaol.so.5`
   gardé malgré la rupture d'ABI (un programme de 5.0.x qui calcule une
@@ -6769,6 +6773,39 @@ tournait au moment des registres.
   `CMakeLists.txt` et `doc/three-builds.md`, venus de #459, qui disent « CMake
   3.14 and 3.18 », est VF.24, à décider (`TODO.md`).
 
+- #478 (hors des points ; `ci-llvm-mingw-20250305`, vers `dev`, 3.92 et
+  3.93) : le job llvm-mingw arm64 de `windows.yml` a deux configurations,
+  20230320 (Clang 16, mingw-w64 11) et 20250305 (Clang 20.1.0, mingw-w64 13
+  « alpha », l'UCRT), la dernière version de llvm-mingw d'avant le commit
+  `5c5973cf5f` de mingw-w64 : elle se dit 13, et seule la porte de #476 sur
+  les valeurs `FE_*` la couvre. L'action `windows-llvm-mingw` prend une
+  entrée `own_math`, ce que `GAOL_MINGW_OWN_MATH` doit valoir (1, puis 0 :
+  le `fma()` et le `round()` viennent alors de `ucrtbase.dll`) ; elle vérifie
+  que les compilateurs viennent du répertoire de la version demandée, que
+  `FE_INVALID` et `FE_INEXACT` valent 0x01 et 0x10 et que le
+  `feraiseexcept()` de `libmingwex`, désassemblé, écrit FPCR et non FPSR (une
+  version corrigée ferait échouer le job là), et elle exige la ligne du
+  contrôle de FPSR du test `core_math`. `doc/continuous-integration.md`,
+  `doc/three-builds.md`, `doc/tests.md`, les chapitres 2 et 14 du manuel ;
+  et, sur la réponse du 5 décembre au soir (3.93), les versions de
+  llvm-mingw qui se disent 11, 12 et 13, lues dans le `build-mingw-w64.sh` de
+  chaque version et dans les sources de mingw-w64 : 20230320 et 20230427 se
+  disent 11, 20230504 à 20240518 se disent 12, 20240606 à 20250305 se disent
+  13 ; `fma.c` et `round.c` sont dans `libmingwex` jusqu'à 20231017. Les
+  dents, sur des branches jetables dont `windows.yml` ne garde que ce job,
+  lancées par `workflow_dispatch` puis supprimées : sans mutation, les deux
+  configurations passent (run 47550310654) ; avec la porte de #476 remplacée
+  par un test de la version (`__MINGW64_VERSION_MAJOR < 13`), 20250305 échoue
+  à l'étape de `core_math` (les 4 contrôles de FPSR, et 24 des 28 contrôles
+  d'un résultat exact sans drapeau : run 47550313381) et 20230320 passe ;
+  l'étape de `<fenv.h>`, rejouée en local, échoue avec les en-têtes de
+  mingw-w64 13.0.0 et avec un `feraiseexcept()` qui écrit FPSR. Relue par un
+  relecteur indépendant : aucun point bloquant ; le contrôle des compilateurs
+  par leur répertoire, le cas d'un désassemblage vide et des textes corrigés.
+  Ses deux questions ouvertes sont dans `TODO_AFTER.md` 4.17. Fusionnée par
+  le mainteneur le 6 décembre à 9 h 20 UTC (`b1053c47`, tête `edb292ce`), sa
+  CI toute verte (63 contrôles, sans relance).
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -11857,6 +11894,26 @@ sur les points de VF qui restent. Ses réponses :
     qu'un mingw-w64 13 avec l'UCRT n'a pas. Les autres choix étaient non
     (20230320 suffit), remplacer 20230320, ou une issue.
 
+### 3.93 Le 5 décembre au soir : les questions de la session VI pendant #478
+
+- **Décidé** (ses réponses à la session VI) :
+  - les phrases de `doc/three-builds.md` et de `doc/continuous-integration.md`
+    qui disaient que les llvm-mingw « from June 2023 on » se disent mingw-w64
+    12, et que #478 contredisait jusqu'à la synthèse : « Dans #478 », avec le
+    commentaire de l'action `windows-llvm-mingw`, au lieu de la synthèse
+    (3.92). Les autres choix étaient la synthèse, comme décidé, une pull
+    request à part, ou une issue ;
+  - les drapeaux que `gaol::init()` laisse levés avec `GAOL_PRESERVE_ROUNDING`
+    (une question ouverte de #476, `TODO_AFTER.md` 4.16) : « Laisser tel
+    quel », le point clos sans rien changer ni documenter. Les autres choix
+    étaient documenter seulement (le choix conseillé par la session), corriger
+    `init()`, ou une issue ;
+  - les dents d'un job de CI, montrées par `workflow_dispatch` sur une branche
+    jetable dont le workflow ne garde que le job testé, à l'identique, la
+    branche supprimée ensuite, comme pour #478 : « Oui, dans process.md »
+    (§11). Les autres choix étaient tout le workflow, comme pour #476, au cas
+    par cas sans l'écrire, ou une issue.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -15295,6 +15352,27 @@ leurs registres n'étaient pas faits :
   en cours au moment des registres. La branche `todo-vh-synthesis` était
   supprimée sur GitHub à la fusion ; elle l'est dans GAOL_V8.
 
+### 7.115 Le 6 décembre (#478, le job llvm-mingw 20250305 : les registres)
+
+- Directement sur `dev`, depuis un clone du scratchpad : `TODO.md` (l'en-tête,
+  #478 fusionnée, les phrases de llvm-mingw sorties de la synthèse), ce fichier
+  (l'en-tête, 1, 2.3, 3.93, 7.115 et 8.1), `TODO_AFTER.md` (4.16 : #478, et
+  les drapeaux de `init()` écartés ; 4.17, nouveau), `process.md` (l'en-tête,
+  §11 et §12) et les issues #179 et #178.
+- #479, #480 et #481 (la synthèse de VK, de VF et de VM), fusionnées le 6
+  décembre, sont de la session de VK, qui fait leurs registres. #481 a pris
+  `dev`, avec le texte de #478 sur les llvm-mingw (`775cedbe`), et la synthèse
+  de #478 : le `ChangeLog` et `doc/differences.md` (`ea46c70f`), le PDF du
+  manuel (`b4bf4749`) ; elle est fusionnée à 9 h 32 UTC (`4452fcb2`).
+- À `b1053c47`, les runs de `dev` qui construisent GAOL ont été annulés par la
+  fusion de #480, trois minutes plus tard. À `2e6c982a` (la fusion de #480),
+  « Autotools and meson » et « Linux containers » ont été annulés à 9 h 28 UTC
+  par les relances des mêmes workflows à `77008d18` (7.114) : la
+  `concurrency` de `dev` annule le run en cours d'un workflow quand un autre
+  run du même workflow part, une relance d'un run plus ancien comprise. Les
+  autres ont été annulés par la fusion de #481 ; la CI de `dev` à `4452fcb2`
+  tournait au moment des registres.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -15709,6 +15787,11 @@ leurs registres n'étaient pas faits :
   pointe étant dans `dev`.
 - [x] Celle de #477 (`todo-vh-synthesis`), supprimée sur GitHub à la fusion le
   5 décembre et dans GAOL_V8, sa pointe étant dans `dev`.
+- [x] Celle de #478 (`ci-llvm-mingw-20250305`), supprimée sur GitHub à la
+  fusion le 6 décembre ; elle n'a été faite que dans un clone du scratchpad, sa
+  pointe étant dans `dev`. Les branches jetables de ses dents
+  (`ci-llvm-mingw-20250305-pos` et `ci-llvm-mingw-20250305-teeth`), supprimées
+  le 5 décembre après leurs runs.
 
 ### 8.2 Les branches inachevées
 

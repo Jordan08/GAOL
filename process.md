@@ -14,8 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 6 décembre 2026, au commit `77008d18` de `dev` (la
-fusion de #477 : la synthèse de VH), après `4ff1478f` (la fusion de #476, hors
+Dernière mise à jour : 6 décembre 2026, au commit `b1053c47` de `dev` (la
+fusion de #478, hors des points), après `77008d18` (la fusion de #477 : la
+synthèse de VH), après `4ff1478f` (la fusion de #476, hors
 des points), après `13ee6028` (la fusion de #464 : VM.1, la
 tâche VM est faite), après `53628688` (la fusion de #475, hors des points),
 après `0136c01b` (la fusion de #472 : VJ.8
@@ -986,6 +987,14 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
   gaol/f.cpp`), jamais `git checkout origin/dev -- .`, qui efface
   aussi les modifications non commitées du test ; garde la correction en patch
   pour la rétablir.
+- Pour montrer les dents d'un changement de la CI (un job, une étape d'une
+  action), pousse-le, avec la mutation ou sans la correction, sur une branche
+  jetable dont le workflow ne garde que le job testé, à l'identique, et
+  lance-le par `gh workflow run <fichier>.yml --ref <branche>` ; une seconde
+  branche jetable, sans mutation, montre qu'il passe. Les autres runners
+  restent libres. Supprime ensuite les branches jetables (`git push origin
+  --delete <branche>`). Ainsi fait pour #478 (*décidé le 5 décembre*,
+  `TODO_DONE.md` 3.93).
 - Un changement de signature d'un en-tête installé touche beaucoup de lignes :
   cherche les usages internes avec le compilateur (marque la fonction
   `[[deprecated]]` provisoirement et compile avec chaque configuration : SSE2,
@@ -1285,7 +1294,8 @@ git ls-remote --heads origin
   21 h 41 UTC (`13ee6028`), et #476 (hors des points ; 2.3, 3.91, 3.92 et 7.112)
   à 23 h 35 UTC (`4ff1478f`), fusionnée par la session sur l'autorisation du
   mainteneur, puis, le 5 décembre, #477 (la synthèse de VH ; 2.3 et 7.114) à
-  18 h 31 UTC (`77008d18`) ;
+  18 h 31 UTC (`77008d18`), et, le 6 décembre, #478 (hors des points ; 2.3,
+  3.93 et 7.115) à 9 h 20 UTC (`b1053c47`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
 - **En cours** : la tâche VH est faite (`TODO_DONE.md` 3.77 et 3.85) : ses 29
@@ -1305,8 +1315,10 @@ git ls-remote --heads origin
   #475 (quatre autres sorties cachées de la CI, et `setvbuf` dans le test
   `core_math` : 3.88) aussi (`53628688`), et #476 (les drapeaux dans FPSR
   avec un mingw-w64 d'avant mars 2025 sur arm64, la cause des échecs du job
-  llvm-mingw : 3.91 et 3.92 ; `4ff1478f`) ; une pull request est à faire pour
-  un job llvm-mingw 20250305 (3.92). #458
+  llvm-mingw : 3.91 et 3.92 ; `4ff1478f`), et #478 (une configuration
+  llvm-mingw 20250305 dans ce job : 3.92 et 3.93 ; `b1053c47`), sa synthèse
+  prise par #481 et sa question sur les llvm-mingw 20230504 à 20231017 à
+  décider (`TODO_AFTER.md` 4.17). #458
   (`is_entire()` avec tous les compilateurs : la CI de `dev` était rouge avec
   Clang 14 depuis la fusion de #451, par #449 et #451 ensemble), puis #453 et
   #454 (deux remarques faites pendant VK : les avertissements d'automake, les

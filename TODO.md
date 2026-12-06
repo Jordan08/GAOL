@@ -1,7 +1,9 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `77008d18` de `dev` (la fusion
-de #477 le 5 décembre à 18 h 31 UTC, la synthèse de VH), et avant au commit
+Ce qui reste à faire sur GAOL v5 au commit `b1053c47` de `dev` (la fusion
+de #478 le 6 décembre à 9 h 20 UTC, hors des points), et avant au commit
+`77008d18` (la fusion de #477 le 5 décembre à 18 h 31 UTC, la synthèse de VH),
+et avant au commit
 `4ff1478f` (la fusion de #476 le 4 décembre à 23 h 35 UTC, hors des points), et
 avant au commit
 `13ee6028` (la fusion de #464 le 4 décembre à 21 h 41 UTC, VM.1 : la tâche VM
@@ -218,10 +220,13 @@ CORE-MATH dans FPSR et non dans FPCR, la cause des échecs du job llvm-mingw
 arm64, `TODO_AFTER.md` 4.16 ; et le plus grand sous-normal du test
 `core_math` : `TODO_DONE.md` 3.91) est ouverte le soir ; sur ses réponses de
 la nuit, elle corrige aussi le code propre de GAOL (3.92), et la session la
-fusionne à 23 h 35 UTC, sur son autorisation, sa CI toute verte. Une pull
-request est à faire pour un job llvm-mingw 20250305 (mingw-w64 13 d'avant la
-correction de `<fenv.h>` : 3.92). Le 5 décembre, la synthèse de VH est faite
-par #477, fusionnée à 18 h 31 UTC (`TODO_DONE.md` 2.3). VJ et VM
+fusionne à 23 h 35 UTC, sur son autorisation, sa CI toute verte. Le 5
+décembre, la synthèse de VH est faite par #477, fusionnée à 18 h 31 UTC
+(`TODO_DONE.md` 2.3). #478 (hors des points, sur sa réponse : un job
+llvm-mingw 20250305, un mingw-w64 13 d'avant la correction de `<fenv.h>`, 3.92
+et 3.93) est ouverte le 5 décembre au soir et fusionnée le 6 à 9 h 20 UTC ; sa
+question sur les llvm-mingw 20230504 à 20231017 est à décider (`TODO_AFTER.md`
+4.17). VJ et VM
 sont revues le 2 décembre, au code de `c329cf86`, après la tâche VK ; le 3, le
 mainteneur clôt VJ.2, VJ.5 et VJ.7 sans code et décide de seulement documenter
 VM (`TODO_DONE.md` 3.78), puis, après la relecture de #464, de refuser aussi les
@@ -496,11 +501,10 @@ dans `doc/differences.md`, et le PDF du manuel (les chapitres 2 et 14, changés
 par #440, #441 et #443), et celle de VK avec elle (*décidé le 1er décembre* :
 les puces des descriptions de #448 et de #449, et les lignes de
 `doc/differences.md`, vers 2474 et 2784, qui disent encore que `gaol.pc` donne
-les options de l'arithmétique d'intervalles : une question de #470 ; et les
-phrases de `doc/three-builds.md`, vers la ligne 666, et de
-`doc/continuous-integration.md`, vers 182, qui disent que les llvm-mingw après
-20230320 se disent mingw-w64 12, celles de 20240606 à 20250305 se disant 13 :
-*décidé le 5 décembre*, 3.92), où la
+les options de l'arithmétique d'intervalles : une question de #470 ; les
+phrases de `doc/three-builds.md` et de `doc/continuous-integration.md` sur les
+llvm-mingw qui se disent mingw-w64 12, prévues ici le 5 décembre (3.92), sont
+corrigées par #478 sur sa réponse suivante, 3.93), où la
 version qui portera VK se
 décide aussi : #448 retire de la bibliothèque `gaol_core::gaol_pown()` et
 `gaol_uipow()`, comme #447, et un programme de 5.0.x qui calcule une puissance

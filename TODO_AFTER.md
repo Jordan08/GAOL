@@ -790,14 +790,36 @@ Release, l'étiquette suffit » du 3 octobre (*décidé le 12 novembre au soir* 
     Sur la réponse suivante (« Dans #476 », 3.92), le code propre de GAOL lit
     et écrit aussi FPSR directement sur arm64 avec GCC et Clang
     (`check_upward_rounding()`, la section masquée de `pow`). *Fait* : #476
-    fusionnée le 4 décembre à 23 h 35 UTC (`4ff1478f`). Remarqué en route, *à
-    décider* (une question ouverte de #476) : avec `GAOL_PRESERVE_ROUNDING`,
+    fusionnée le 4 décembre à 23 h 35 UTC (`4ff1478f`) ; #478 (fusionnée le 6
+    décembre à 9 h 20 UTC, `b1053c47`) ajoute au job llvm-mingw arm64 la
+    configuration 20250305 (mingw-w64 13 « alpha », d'avant la correction),
+    que #476 reconnaît à ses valeurs `FE_*`. Remarqué en route (une question
+    ouverte de #476) : avec `GAOL_PRESERVE_ROUNDING`,
     là où `round_upward_if_needed()` sonde le processeur (1 + (2^-1060 + 0)),
     `gaol::init()` laisse levés l'inexact et l'opérande dénormale (x86-64 sans
     FMA ou avec les intervalles FPU : MXCSR 0x1fa2 après lui ; IXC sur arm64
     avec les intervalles FPU), comme les opérations de ces builds
     (`doc/using.md`) ; `init()` pourrait garder les drapeaux avant
-    `GAOL_RND_ENTER()` et les remettre après `GAOL_RND_LEAVE()`.
+    `GAOL_RND_ENTER()` et les remettre après `GAOL_RND_LEAVE()`. *Écarté le 5
+    décembre* (`TODO_DONE.md` 3.93, « Laisser tel quel ») : ni le code ni la
+    documentation ne changent.
+
+17. **Les llvm-mingw 20230504 à 20231017** (#478, une question ouverte, sans
+    réponse). Ils se disent mingw-w64 12 et définissent `_UCRT` :
+    `GAOL_MINGW_OWN_MATH` y vaut 0. Mais leur `libmingwex` contient encore le
+    `fma()` et le `round()` de mingw-w64 (`math/fma.c` et `math/round.c` dans
+    la liste de `libmingwex` du `mingw-w64-crt/Makefile.am` de leur commit ;
+    à partir de 20231031, dans la bibliothèque de `msvcrt.dll` seulement).
+    C'est la seconde limite que dit déjà `gaol/gaol_config.h` (« a git
+    snapshot of mingw-w64 that calls itself 12 but predates the move of fma.c
+    and round.c out of libmingwex »), avec ces versions-là. Aucun job ne les
+    essaie : sur arm64, le `fma()` est l'instruction `fmadd`, donc juste ; le
+    `round()` de mingw-w64 dépend du sens d'arrondi, mais Clang peut le
+    remplacer par `frinta` (le même fichier le dit de Clang 18). *À décider* :
+    une configuration 20231017 de plus dans le job llvm-mingw arm64, pour voir.
+    Une troisième configuration, d'un mingw-w64 corrigé, n'est pas proposée :
+    MSYS2 CLANGARM64 (mingw-w64 14.0.0.r598) la fait déjà, contrôle de FPSR
+    compris (l'autre question de #478).
 
 ## 5. Une limite connue, documentée, sans décision de la lever
 
