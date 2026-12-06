@@ -143,7 +143,8 @@ option(WITH_EXAMPLES "Build the examples of examples/, which make check runs" OF
 # and of meson (with-doc) (GAOL v5)
 option(WITH_DOC "Add the target pdf, which builds the manual of GAOL v5 in manual/Manual_GAOLv5.pdf (pdflatex, bibtex and makeindex)" OFF)
 # libgaol is a static library, or with BUILD_SHARED_LIBS=ON, the variable of
-# CMake, a shared one, libgaol.so.5.0.0 as with configure and meson (GAOL v5).
+# CMake, a shared one, libgaol.so.<major>.<minor>.<micro> as with configure and
+# meson (GAOL v5).
 # Always static with Visual C++, whose declarations of GAOL carry no
 # __declspec(dllexport).
 # GAOL_SIMD (--enable-simd of configure, enable-simd of meson): the intervals
@@ -1444,7 +1445,8 @@ if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
 else()
   add_library(gaol ${GAOL_SOURCES} $<TARGET_OBJECTS:gaol_core_math>)
 endif()
-# The shared library libgaol.so.5.0.0, whose soname is libgaol.so.5, and the
+# The shared library libgaol.so.<major>.<minor>.<micro>, whose soname is
+# libgaol.so.<major>, and the
 # link libgaol.so, as configure (libtool) and meson name it (GAOL v5)
 set_target_properties(gaol PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION ${PROJECT_VERSION_MAJOR})
 get_target_property(_gaol_library_type gaol TYPE)

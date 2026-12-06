@@ -157,21 +157,22 @@ build, and the CMake build follows them, apart from the errors corrected (see
 - the three read the version of GAOL from the file `VERSION.txt`, the only one
   to change for a new version, by the same rules (see
   [Building GAOL](building.md#the-version-of-gaol)) (GAOL v5);
-- the shared library is `libgaol.so.5.0.0`, whose soname is `libgaol.so.5`,
-  where the build makes one (configure, meson, CMake with
-  `BUILD_SHARED_LIBS`); it was `libgaol-5.0.so.0` with configure, and meson
-  gave no version (GAOL v5). On macOS the three builds make `libgaol.5.dylib`
-  (CMake keeps the file `libgaol.5.0.0.dylib` and links to it), but its
-  Mach-O versions differ, as `otool -L` shows on an Apple M2 with macOS 27 and
-  Apple clang 21: compatibility and current version 5.0.0 with CMake and
+- the shared library is `libgaol.so.<major>.<minor>.<micro>` (`libgaol.so.5.1.0`
+  for GAOL 5.1.0), whose soname is `libgaol.so.5`, where the build makes one
+  (configure, meson, CMake with `BUILD_SHARED_LIBS`); it was `libgaol-5.0.so.0`
+  with configure, and meson gave no version (GAOL v5). On macOS the three builds
+  make `libgaol.5.dylib` (CMake keeps the file
+  `libgaol.<major>.<minor>.<micro>.dylib` and links to it), but its Mach-O
+  versions differ, as `otool -L` showed for GAOL 5.0.0 on an Apple M2 with macOS
+  27 and Apple clang 21: compatibility and current version 5.0.0 with CMake and
   meson, 6.0.0 with configure, where libtool adds 1 to the current version of
   `-version-info` on Darwin (`ltmain.sh`, "Darwin ld doesn't like 0 for these
-  options"). It matters only to a program linked with the dylib of one build
-  and run with the dylib of another (not tried). With MinGW-w64 and MSYS2 the
-  three make the DLL `libgaol-5.dll`, installed in `bin`, and its import
-  library `libgaol.dll.a` (GAOL v5: `libgaol.dll` with CMake, and none with
-  configure, libtool making no DLL of a library linked without
-  `-no-undefined`); Visual C++ and clang-cl build the static library alone;
+  options"). It matters only to a program linked with the dylib of one build and
+  run with the dylib of another (not tried). With MinGW-w64 and MSYS2 the three
+  make the DLL `libgaol-5.dll`, installed in `bin`, and its import library
+  `libgaol.dll.a` (GAOL v5: `libgaol.dll` with CMake, and none with configure,
+  libtool making no DLL of a library linked without `-no-undefined`); Visual C++
+  and clang-cl build the static library alone;
 - the static library compiled as position-independent code by default
   (`CMAKE_POSITION_INDEPENDENT_CODE`, `--enable-pic`, `b_staticpic`), the
   sources of CORE-MATH as GAOL's own (GAOL v5: CMake and meson compiled them so

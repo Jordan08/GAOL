@@ -643,18 +643,19 @@ its meson build, and the CMake build gives the same, apart from the errors corre
   of GAOL from the file \file{VERSION.txt}, the only one to change for a new
   version, by the same rules (\pxref{sec:install-version}).\newinvfive
 \item[$\bullet$] \textbf{The same shared library.} The shared library is
-  \file{libgaol.so.5.0.0}, whose soname is \file{libgaol.so.5}, where the
-  build makes one (\cmd{configure}, meson, CMake with
-  \option{BUILD\_SHARED\_LIBS}); it was \file{libgaol-5.0.so.0} with
-  \cmd{configure} in the earlier versions of GAOL v5, and meson gave no
-  version. On macOS the three builds make \file{libgaol.5.dylib} (CMake keeps
-  the file \file{libgaol.5.0.0.dylib} and links to it), but its Mach-O
-  versions differ, as \cmd{otool -L} shows on an Apple M2 with macOS 27 and
-  Apple clang 21: compatibility and current version 5.0.0 with CMake and
-  meson, 6.0.0 with \cmd{configure}, where libtool adds 1 to the current
-  version of \option{-version-info} on Darwin. It matters only to a program
-  linked with the dylib of one build and run with the dylib of another (not
-  tried).\newinvfive
+  \file{libgaol.so.\var{major}.\var{minor}.\var{micro}} (\file{libgaol.so.5.1.0}
+  for GAOL 5.1.0), whose soname is \file{libgaol.so.5}, where the build makes
+  one (\cmd{configure}, meson, CMake with \option{BUILD\_SHARED\_LIBS}); it was
+  \file{libgaol-5.0.so.0} with \cmd{configure} in the earlier versions of GAOL
+  v5, and meson gave no version. On macOS the three builds make
+  \file{libgaol.5.dylib} (CMake keeps the file
+  \file{libgaol.\var{major}.\var{minor}.\var{micro}.dylib} and links to it), but
+  its Mach-O versions differ, as \cmd{otool -L} showed for GAOL 5.0.0 on an
+  Apple M2 with macOS 27 and Apple clang 21: compatibility and current version
+  5.0.0 with CMake and meson, 6.0.0 with \cmd{configure}, where libtool adds 1
+  to the current version of \option{-version-info} on Darwin. It matters only to
+  a program linked with the dylib of one build and run with the dylib of another
+  (not tried).\newinvfive
 \cindex{soname}%
 \end{itemize}
 
@@ -889,17 +890,16 @@ options under their three names, with their defaults.
   \cmd{cmake --install} puts GAOL.
 \item[$\bullet$] \textbf{\option{BUILD\_SHARED\_LIBS}.} \code{OFF} by default:
   a static library \file{libgaol.a}; \code{ON} builds the shared library
-  \file{libgaol.so.5.0.0}, whose soname is \file{libgaol.so.5}, as
-  \cmd{configure} and meson do (always a static library with Visual C++).
-  Installed in a \var{prefix} that the dynamic loader does not search, the
-  shared library is found on Linux by a program run with \env{LD\_LIBRARY\_PATH}
-  naming the library directory, \file{\var{prefix}/lib} (or \file{lib64} or
-  \file{lib/\var{multiarch}} on the systems whose libraries go there), or linked
-  with \option{-Wl,-rpath,} and that directory.
-  With \cmd{configure} the static library is built too unless
-  \loption{disable-static}, as with \option{-Ddefault\_library=both} of
-  meson; \cmd{configure} and meson built both by default in
-  GAOL~4.\newinvfive
+  \file{libgaol.so.\var{major}.\var{minor}.\var{micro}}, whose soname is
+  \file{libgaol.so.5}, as \cmd{configure} and meson do (always a static library
+  with Visual C++). Installed in a \var{prefix} that the dynamic loader does not
+  search, the shared library is found on Linux by a program run with
+  \env{LD\_LIBRARY\_PATH} naming the library directory, \file{\var{prefix}/lib}
+  (or \file{lib64} or \file{lib/\var{multiarch}} on the systems whose libraries
+  go there), or linked with \option{-Wl,-rpath,} and that directory. With
+  \cmd{configure} the static library is built too unless
+  \loption{disable-static}, as with \option{-Ddefault\_library=both} of meson;
+  \cmd{configure} and meson built both by default in GAOL~4.\newinvfive
 \item[$\bullet$] \textbf{\option{CMAKE\_POSITION\_INDEPENDENT\_CODE}.}
   \code{ON} by default: GAOL is compiled as position-independent code
   (\option{-fPIC}), so that it can be linked into a shared library, as
@@ -1338,17 +1338,17 @@ builds (Table~\ref{tab:install-options}):
 \item[$\bullet$] \textbf{\loption{enable-shared[=\var{yes/no}]},
   \loption{enable-static[=\var{yes/no}]}.} The static library
   \file{libgaol.a}, which is all that is built by default, as with CMake;
-  \loption{enable-shared} builds the shared library \file{libgaol.so.5.0.0}
-  too, whose soname is \file{libgaol.so.5}, as CMake
-  (\option{BUILD\_SHARED\_LIBS}) and meson name it (it was
-  \file{libgaol-5.0.so.0} in the earlier versions of GAOL v5, and it was built
-  by default before them), with MinGW-w64 the DLL \file{libgaol-5.dll}, as
-  CMake and meson name it, and its import library \file{libgaol.dll.a} (no
-  DLL was built before: \file{libgaol} was linked without
-  \option{-no-undefined}); \loption{enable-pic} (the default, though
-  \cmd{configure --help} says \emph{use both}) compiles the code as
-  position-independent code, and \loption{disable-pic}, for the static
-  library alone, is refused with \loption{enable-shared}.\newinvfive
+  \loption{enable-shared} builds the shared library
+  \file{libgaol.so.\var{major}.\var{minor}.\var{micro}} too, whose soname is
+  \file{libgaol.so.5}, as CMake (\option{BUILD\_SHARED\_LIBS}) and meson name it
+  (it was \file{libgaol-5.0.so.0} in the earlier versions of GAOL v5, and it was
+  built by default before them), with MinGW-w64 the DLL \file{libgaol-5.dll}, as
+  CMake and meson name it, and its import library \file{libgaol.dll.a} (no DLL
+  was built before: \file{libgaol} was linked without \option{-no-undefined});
+  \loption{enable-pic} (the default, though \cmd{configure --help} says
+  \emph{use both}) compiles the code as position-independent code, and
+  \loption{disable-pic}, for the static library alone, is refused with
+  \loption{enable-shared}.\newinvfive
 \item[$\bullet$] \textbf{\loption{with-tests[=\var{yes/no}]}.} Builds the unit
   tests of \file{tests}, which \cmd{make test} and \cmd{make check} run, as
   \option{WITH\_TESTS}. This option defaults to \code{no}.
@@ -1386,25 +1386,25 @@ the dependency tracking of automake, which the compilers do not take with
 several \option{-arch}, is turned off then.\newinvfive
 
 \medskip
-The targets of the \file{Makefile} in the root directory are \code{all},
-which builds \file{libgaol.a} (and the shared library \file{libgaol.so.5.0.0}
-with \loption{enable-shared}), \code{test}, \code{check}, \code{perf} and
-\code{parser}, those of the three builds (\pxref{sec:tests}),
-\code{install}, \code{clean}, \code{distclean} and, with
-\loption{enable-coverage}, \cmd{coverage}. \code{clean} erases what
-\cmd{make} built, and keeps what \cmd{configure} made, so that \cmd{make}
-builds again without it: the \file{Makefile}, \file{config.status},
-\file{config.log}, \file{libtool}, \file{gaol.pc},
-\file{gaol/gaol\_configuration.h}, the \file{manual/v*/gaol\_version.tex},
-the \file{.deps} directories of the dependencies and the \file{.dirstamp} of
-the directories of CORE-MATH. \code{distclean} erases them too, the
-\file{.deps} directories included, which it left empty in GAOL~4, and gives
-the source tree back as git has it, \cmd{configure} to be run again; the
-continuous integration checks it.\newinvfive{} \cmd{make -C manual pdf}
-builds this manual; no build makes the manual of GAOL~4 again.
-\cmd{configure --help} ends with
-the address for the bug reports, \code{jordan.ninin@ensta.fr}, and the page of
-GAOL v5, \code{https://github.com/Jordan08/GAOL}.
+The targets of the \file{Makefile} in the root directory are \code{all}, which
+builds \file{libgaol.a} (and the shared library
+\file{libgaol.so.\var{major}.\var{minor}.\var{micro}} with
+\loption{enable-shared}), \code{test}, \code{check}, \code{perf} and
+\code{parser}, those of the three builds (\pxref{sec:tests}), \code{install},
+\code{clean}, \code{distclean} and, with \loption{enable-coverage},
+\cmd{coverage}. \code{clean} erases what \cmd{make} built, and keeps what
+\cmd{configure} made, so that \cmd{make} builds again without it: the
+\file{Makefile}, \file{config.status}, \file{config.log}, \file{libtool},
+\file{gaol.pc}, \file{gaol/gaol\_configuration.h}, the
+\file{manual/v*/gaol\_version.tex}, the \file{.deps} directories of the
+dependencies and the \file{.dirstamp} of the directories of CORE-MATH.
+\code{distclean} erases them too, the \file{.deps} directories included, which
+it left empty in GAOL~4, and gives the source tree back as git has it,
+\cmd{configure} to be run again; the continuous integration checks
+it.\newinvfive{} \cmd{make -C manual pdf} builds this manual; no build makes the
+manual of GAOL~4 again. \cmd{configure --help} ends with the address for the bug
+reports, \code{jordan.ninin@ensta.fr}, and the page of GAOL v5,
+\code{https://github.com/Jordan08/GAOL}.
 
 \section{Building and installing with meson}\label{sec:install-meson}
 \cindex{meson}%
@@ -1422,16 +1422,16 @@ meson compiles the thirty-eight sources of CORE-MATH into \file{libgaol}
 the parser committed with the sources: neither flex nor bison is needed.
 \cmd{meson compile} needs meson 0.54; with an older one, as the meson 0.53 of
 Ubuntu 20.04, \cmd{ninja -C build} builds GAOL as well. It builds
-\file{libgaol.a}, and \file{libgaol.so.5.0.0} with
+\file{libgaol.a}, and \file{libgaol.so.\var{major}.\var{minor}.\var{micro}} with
 \option{-Ddefault\_library=shared} (\code{both} for the two), whose soname is
-\file{libgaol.so.5}, as \cmd{configure} with \loption{enable-shared} and
-CMake name it; with Visual C++, the static library alone, as CMake, and
+\file{libgaol.so.5}, as \cmd{configure} with \loption{enable-shared} and CMake
+name it; with Visual C++, the static library alone, as CMake, and
 \code{gaol\_dep} and \file{gaol.pc} no longer give the code using GAOL
 \code{\_\_GAOL\_PUBLIC\_\_} defined empty (\pxref{sec:compiling}).\newinvfive{}
 The options are given to \cmd{meson setup}, as
-\option{-D\var{option}=\var{value}}; the build type gives the optimizations
-and the debugging facilities, as with CMake (\loption{buildtype=debug} for
-the \code{Debug} build), and the others are those of \cmd{configure}
+\option{-D\var{option}=\var{value}}; the build type gives the optimizations and
+the debugging facilities, as with CMake (\loption{buildtype=debug} for the
+\code{Debug} build), and the others are those of \cmd{configure}
 (Table~\ref{tab:install-meson}).
 
 \begin{table}[htbp]
@@ -1935,8 +1935,8 @@ Each build installs:
   \option{BUILD\_SHARED\_LIBS},
   \loption{enable-shared} of \cmd{configure} and
   \option{-Ddefault\_library=shared} of meson (static only with Visual C++).
-  The shared library is \file{libgaol.so.5.0.0}, whose soname is
-  \file{libgaol.so.5}, with the three builds;
+  The shared library is \file{libgaol.so.\var{major}.\var{minor}.\var{micro}},
+  whose soname is \file{libgaol.so.5}, with the three builds;
 \item[$\bullet$] \textbf{\file{gaol.pc}}, for pkg-config, in the
   \file{pkgconfig} directory of the library directory (except the CMake build
   with Visual C++);

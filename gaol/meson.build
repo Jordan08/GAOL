@@ -193,7 +193,8 @@ EXTRA_DIST = [
 
 
 # The static library libgaol.a, or with -Ddefault_library=shared the shared one,
-# libgaol.so.5.0.0, whose soname is libgaol.so.5, and with
+# libgaol.so.<major>.<minor>.<micro>, whose soname is libgaol.so.<major>, and
+# with
 # -Ddefault_library=both the two, as CMake (BUILD_SHARED_LIBS) and configure
 # (--enable-shared) name them (GAOL v5: both libraries by default; the static
 # one, compiled as position-independent code, b_staticpic being true, is the
