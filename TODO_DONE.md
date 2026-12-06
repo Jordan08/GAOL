@@ -12098,6 +12098,21 @@ sur les points de VF qui restent. Ses réponses :
   laisser, le texte n'étant pas faux et la correction de #459 valant pour toutes
   les versions ; la session conseillait d'écrire la plage.
 
+### 3.97 Le 6 décembre : `TODO.md` nettoyé
+
+- **Décidé** (sa demande à la session VI) : « nettoie TODO.md de tout ce qui a
+  été fait ». `TODO.md` passe de 1 400 à 49 lignes : il ne garde que son
+  en-tête (aucune tâche, où lire l'ancien texte, les autres registres), ce qui
+  reste pour la prochaine version (5.1.0 et le soname gardé, 3.75 ; la version
+  de VA.2 et l'intitulé « After GAOL 5.0.2 » du `ChangeLog`, 3.65) et la façon
+  de le tenir. Retirés, tous faits et dits dans ce fichier : la chaîne des
+  commits de fusion, le récit des pull requests de #289 à #482, les tâches
+  restantes et l'origine des tâches VA à VI, les tâches PJ et ses suites dans
+  « Comment lire ce fichier », l'annexe 1 (vide depuis #479) et l'annexe 2 (ce
+  que chacun des 17 relecteurs des 19 et 20 novembre a lu de l'arbre
+  `e733f87`, qui a servi à VH et à VI). L'ancien texte se lit par `git show
+  bc203c00:TODO.md`.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -15623,6 +15638,13 @@ leurs registres n'étaient pas faits :
   maintenant s'il y a un run plus récent du même workflow sur la branche. macOS
   est annulé par les runs de `111fef6c` (la fusion de #482), qui remplacent ceux
   de `4452fcb2` et tournaient au moment des registres.
+
+### 7.119 Le 6 décembre (`TODO.md` nettoyé : les registres)
+
+- Directement sur `dev`, depuis un clone du scratchpad : `TODO.md` récrit
+  (3.97), ce fichier (3.97 et 7.119), `process.md` (§12 : l'annexe 2 de
+  `TODO.md` se lit à `bc203c00`) et l'issue #179 ; `TODO_AFTER.md` ne change
+  pas.
 
 ## 8. Le ménage fait
 

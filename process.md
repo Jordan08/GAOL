@@ -1313,7 +1313,8 @@ git ls-remote --heads origin
   (`TODO_DONE.md` 2.3 et 3.94) : la tâche VJ est faite ; VF.24, le dernier
   point de VF, est fait par #482 (`111fef6c` ; 3.96) : la tâche VF est faite.
   La tâche VH est faite (`TODO_DONE.md` 3.77 et 3.85) : ses 29
-  constats sont dans l'annexe 2 de `TODO.md` ; les 25 qui tenaient encore, et
+  constats sont dans l'annexe 2 de `TODO.md`, retirée le 6 décembre (`git show
+  bc203c00:TODO.md` ; 3.97) ; les 25 qui tenaient encore, et
   deux vus en passant, VH.1 à VH.23, sont faits par #459 à #463, #467 et #471,
   fusionnées le 3 et le 4 décembre (`7f83f6b1`), les registres faits
   (`TODO_DONE.md` 2.3) ; sa synthèse, seule, est faite par #477
