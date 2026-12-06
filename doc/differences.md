@@ -234,7 +234,8 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     `FE_*`, and GAOL reads and writes FPSR itself where it keeps a flag
     (`check_upward_rounding()`, the masked section of `pow`), with GCC and
     Clang; `tests/core_math.cpp` checks that CORE-MATH raises its flags in FPSR
-    and leaves FPCR as it is.
+    and leaves FPCR as it is, and the continuous integration builds and tests
+    llvm-mingw 20250305 (Clang 20), one of those toolchains.
   - **`pow` of a result next to the largest double raises no invalid-operation
     exception.** For y*log(x) from 709.78263 to 709.78267, a power between
     1.7975e308 and 1.7976e308, the first phase of CORE-MATH's `pow` scaled its

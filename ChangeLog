@@ -12,7 +12,7 @@
 	rounding done in the library rather than in its headers, CORE-MATH
 	updated, and the continuous integration (pull requests #408 to #413,
 	#415 to #421, #423 to #436, #438 to #440, #443 to #451, #453 to #460,
-	#463 to #466, #468, #472 to #476, #479 and #480).
+	#463 to #466, #468, #472 to #476 and #478 to #480).
 
 	* gaol/core/gaol_interval_relational.cpp (root_of_power_near): the
 	step of Newton's method toward c^(1/y) is left out where it would
@@ -571,6 +571,20 @@
 	and the largest subnormal is written 0x0.fffffffffffffp-1022, which
 	0x1.fffffffffffffp-1023 was not (tests/compoundm1.cpp too).
 	doc/tests.md, 3rd/README.md (#476).
+	* .github/workflows/windows.yml, .github/actions/windows-llvm-mingw:
+	the job llvm-mingw builds and tests llvm-mingw 20250305 (Clang 20.1,
+	a mingw-w64 that calls itself 13 and whose functions of <fenv.h> take
+	FPCR) beside 20230320, which no job tested: a step checks that the
+	values of FE_* are those of FPSR and that feraiseexcept() of
+	libmingwex writes FPCR, another that its libmingwex has neither fma()
+	nor round() (GAOL_MINGW_OWN_MATH 0), and the test core_math has to
+	say that CORE-MATH raises its flags in FPSR; the compilers are taken
+	from the directory of the release.  doc/three-builds.md,
+	doc/continuous-integration.md: the releases of llvm-mingw that call
+	themselves mingw-w64 11 (up to 20230427), 12 (20230504 to 20240518)
+	and 13 (20240606 to 20250305), read in the commits of mingw-w64 they
+	name.  doc/tests.md, manual/v5/chapters (02_installation,
+	14_tests_ci) (#478).
 	* meson.build: the check that the compiler honours the rounding
 	direction makes an error of the warning of Clang alone
 	(-Werror=unsupported-floating-point-opt, where the compiler has the
@@ -627,8 +641,8 @@
 	November, 73.0 % of its branches taken both ways, and 82.6 % of the
 	8200 lines of CORE-MATH.  manual/v5/chapters (14_tests_ci).
 	* manual/Manual_GAOLv5.pdf: rebuilt again (403 pages), with the texts
-	of #479 and those of this synthesis (the coverage, the rows of
-	gaol_performance).
+	of #478 and #479 and those of this synthesis (the coverage, the
+	rows of gaol_performance).
 
 2026-11-24  Jordan Ninin  <jordan.ninin@ensta.fr>
 
