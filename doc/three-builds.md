@@ -176,7 +176,7 @@ build, and the CMake build follows them, apart from the errors corrected (see
   (`CMAKE_POSITION_INDEPENDENT_CODE`, `--enable-pic`, `b_staticpic`), the
   sources of CORE-MATH as GAOL's own (GAOL v5: CMake and meson compiled them so
   whatever the setting). CMake and meson compile a shared library as
-  position-independent code whatever the setting (GAOL v5: CMake 3.14 and
+  position-independent code whatever the setting (GAOL v5: CMake 3.14 to
   3.18 followed `CMAKE_POSITION_INDEPENDENT_CODE=OFF` there too), and configure
   refuses `--enable-shared` with `--disable-pic`, which libtool would follow
   there too (GAOL v5: it built such a library).
