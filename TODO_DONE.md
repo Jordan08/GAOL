@@ -15875,6 +15875,10 @@ leurs registres n'étaient pas faits :
 - Directement sur `dev` : `process.md` (§12), `TODO.md` (la version faite), ce
   fichier (1, 3.99 et 7.125) et l'issue #179.
 
+### 7.126 Le 7 décembre (le dossier parent nettoyé : les registres)
+
+- Directement sur `dev` : ce fichier (7.126 et 8.1).
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -16080,7 +16084,9 @@ leurs registres n'étaient pas faits :
   la branche du clone de travail du manuel (`GAOL_manual/gaol`) et celle de
   GAOL_V9, supprimées le 7 novembre (`git branch -d`, fusionnée), GAOL_V9 étant
   déjà revenu sur `configure-clean` (`1e23540`) ; le clone de travail du manuel
-  (`GAOL_manual/`, avec ses rapports de relecture et ses mesures) reste.
+  (`GAOL_manual/`, avec ses rapports de relecture et ses mesures) reste. Son
+  clone, ses builds et ses mesures sont mis à la corbeille le 7 décembre ; ses
+  rapports restent (le dernier article de cette section).
 - [x] Celles de #295 (`manual-neon-pown-text`), de #296 (`manual-case-b-text`)
   et de #297 (`todo-ps-stale-texts`), sur GitHub (supprimées à la fusion,
   vérifié le 8 novembre par `git ls-remote --heads origin`) ; en local, la
@@ -16304,6 +16310,27 @@ leurs registres n'étaient pas faits :
 - [x] Celles de #483 (`version-5.1.0`) et de #484 (`release-5.1.0`),
   supprimées sur GitHub à la fusion le 7 décembre ; elles n'ont été faites que
   dans un clone du scratchpad, leurs pointes étant dans `dev` et `master`.
+- [x] Le dossier parent des arbres, `/home/jninin/Documents/WORK/DEV/GAOL/`,
+  nettoyé le 7 décembre sur la demande du mainteneur (« nettoie le dossier »,
+  ses réponses aux quatre questions de la session), de 14 Go à 3,6 Go, tout
+  mis à la corbeille (`gio trash`) : les 13 brouillons `pr-*.md` de la racine
+  (PE, VH, VJ, VM, fusionnées) ; `GAOL_PU/` (la tâche PU, son clone sans
+  commit non poussé) ; `GAOL_review_2026-11-19/pr/` (le clone de #399, 4,7
+  Go) ; `GAOL_PH/libs/src/tang` (4,3 Go) et `GAOL_PH/exp-clone/`, que
+  `A_FAIRE.md` § 4 donnait supprimables (3.48 ; les onze fichiers de ses deux
+  commits non poussés sont les mêmes que ceux de `GAOL_PH/platforms/`) ; dans
+  `GAOL_manual/`, son clone `gaol/`, `build/` et les dossiers `scratch`,
+  `build*` et `perf` de `work/` ; la copie de `doc/compare/code/work` de
+  `GAOL_V9/GAOL`. Restent les rapports des relectures
+  (`GAOL_review_2026-11-13/`, le reste de `GAOL_review_2026-11-19/`),
+  `GAOL_V9/GAOL_CI_regroupement/`, le reste de `GAOL_PH/` (dont
+  `core-math/upstream`, dont la branche `gaol-fixes` a 8 commits qui ne sont
+  que là), les builds de `GAOL_V8` et les dossiers de mesure de son
+  `doc/compare/`. `GAOL_V9/GAOL`, détaché sur `9b8afdfc`, est remis sur `dev`
+  (`0b91a3e9`). Les autres choix étaient, pour les builds de V8 et V9 et pour
+  l'archive téléchargée de v5.1.0, les supprimer ; pour les rapports, les
+  archiver avant de les supprimer (le choix conseillé) ; pour `doc/compare`,
+  tout supprimer ou garder tout.
 
 ### 8.2 Les branches inachevées
 
