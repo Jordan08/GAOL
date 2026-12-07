@@ -1500,12 +1500,12 @@ git ls-remote --heads origin
 - **La version 5.1.0** est proposée le 6 décembre, sur la demande du
   mainteneur, par #483 (`version-5.1.0` → `dev`) et #484 (`release-5.1.0` →
   `master`, la même branche sans les notes de travail), qu'il a fusionnées le
-  7 décembre (`9ee8feb1` et `29490de2`). Ensuite (*décidé le 7 décembre*,
-  `TODO_DONE.md` 3.99) : la session pose l'étiquette annotée `v5.1.0` sur
-  `29490de2` dès que la CI de `master` est verte, suit `release.yml`, puis
-  remplace les notes de la Release par un résumé en anglais tiré du
-  `ChangeLog`, suivi de la liste que GitHub engendre, le texte montré au
-  mainteneur avant (§13).
+  7 décembre (`9ee8feb1` et `29490de2`). La session a posé l'étiquette
+  annotée `v5.1.0` sur `29490de2`, la CI de `master` verte, et `release.yml` a
+  publié la Release « GAOL 5.1.0 » avec ses trois paquets. Reste (*décidé le 7
+  décembre*, `TODO_DONE.md` 3.99) : remplacer ses notes par un résumé en
+  anglais tiré du `ChangeLog`, suivi de la liste que GitHub engendre, après
+  l'accord du mainteneur sur le texte (§13).
 - **À faire** : la tâche VN de `TODO.md`, ajoutée le 6 décembre sur les
   réponses du mainteneur aux questions de `TODO_AFTER.md`, nettoyé ce jour-là
   (`TODO_DONE.md` 3.98) : le diagnostic de `reverse` sous Rosetta, les textes
@@ -1577,7 +1577,8 @@ notes de `dev`, sans conflit si `dev` ne les a pas changées depuis la base
 commune. `dev` reçoit la version par la première pull request ; les registres
 de la version se font sur `dev` seul, après les fusions (§9). Pour 5.1.0 :
 #483 (vers `dev`) et #484 (vers `master`), ouvertes le 6 décembre et
-fusionnées le 7 (`9ee8feb1` et `29490de2`). Après la
+fusionnées le 7 (`9ee8feb1` et `29490de2`), l'étiquette `v5.1.0` posée le 7
+sur `29490de2`. Après la
 fusion vers `master`, la session pose l'étiquette annotée sur son commit de
 fusion dès que la CI de `master` est verte, et suit `release.yml`, qui crée la
 Release avec les notes que GitHub engendre (les titres des pull requests, en

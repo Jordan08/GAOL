@@ -60,12 +60,13 @@ n'est envoyé à un autre projet sans son accord.
   rupture de #448, *décidé le 3 décembre*, `TODO_DONE.md` 3.75) et VA.2, est
   fusionnée le 7 décembre par #483 (vers `dev`) et #484 (vers `master`, sans
   les notes de travail, `29490de2`), l'intitulé « After GAOL 5.0.2 » du
-  `ChangeLog` devenu « GAOL 5.1.0 » (`TODO_DONE.md` 3.99). Restent (*décidé le
-  7 décembre*) : la session pose l'étiquette annotée `v5.1.0` sur `29490de2`
-  dès que la CI de `master` est verte, suit `release.yml`, et remplace les
-  notes de la Release par un résumé en anglais tiré du `ChangeLog`, suivi de la
-  liste que GitHub engendre, le texte montré au mainteneur avant. Après la
-  version, aucune tâche ne commence sans son mot (VN comprise).
+  `ChangeLog` devenu « GAOL 5.1.0 » (`TODO_DONE.md` 3.99). L'étiquette
+  annotée `v5.1.0` est posée sur `29490de2` le 7 décembre, la CI de `master`
+  verte, et la Release « GAOL 5.1.0 » publiée avec ses trois paquets. Reste
+  (*décidé le 7 décembre*) : ses notes, un résumé en anglais tiré du
+  `ChangeLog` suivi de la liste que GitHub engendre, posé après l'accord du
+  mainteneur sur le texte. Après la version, aucune tâche ne commence sans son
+  mot (VN comprise).
 
 ## Comment tenir ce fichier
 

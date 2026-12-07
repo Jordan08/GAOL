@@ -118,10 +118,12 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   3.99) : #483 (`version-5.1.0` → `dev`) et #484 (`release-5.1.0` → `master`,
   la même branche plus la suppression de `TODO.md`, `TODO_AFTER.md`,
   `TODO_DONE.md`, `process.md` et `STEP.md`), fusionnées par le mainteneur le
-  7 décembre à 1 h 33 et 1 h 38 UTC (`9ee8feb1` et `29490de2`). Restent
-  l'étiquette `v5.1.0`, que la session pose sur `29490de2` quand la CI de
-  `master` est verte, et les notes de la Release (*décidé le 7 décembre*).
-  `master` ne se fusionne plus jamais dans `dev` (`process.md` §13).
+  7 décembre à 1 h 33 et 1 h 38 UTC (`9ee8feb1` et `29490de2`). La session a
+  posé l'étiquette `v5.1.0` sur `29490de2`, la CI de `master` verte, et
+  `release.yml` a publié la Release « GAOL 5.1.0 » avec ses trois paquets
+  (3.99). Restent ses notes : le résumé en anglais attend l'accord du
+  mainteneur (*décidé le 7 décembre*). `master` ne se fusionne plus jamais
+  dans `dev` (`process.md` §13).
 - **`TODO_AFTER.md` est nettoyé, ses questions tranchées, et la tâche VN
   ajoutée à `TODO.md`** (3.98) : les articles faits ou sans objet en sont
   retirés (1.6, 3.5, 3.13, 4.13 et 4.16), ses renvois au code et aux documents
@@ -12263,7 +12265,17 @@ sur les points de VF qui restent. Ses réponses :
   lignes trop larges de `dev`. La CI de leurs têtes est toute verte (88
   contrôles pour #483, 66 pour #484, deux sautés chacune). Les deux sont
   fusionnées le 7 décembre (2.3) ; l'arbre de `master` est celui de
-  `release-5.1.0` (`acdc402f`), sans les cinq notes.
+  `release-5.1.0` (`acdc402f`), sans les cinq notes. La CI de `master` sur
+  `29490de2` est toute verte (six workflows, 63 jobs, sans relance) ; la
+  session y pose l'étiquette annotée `v5.1.0` le 7 décembre à 2 h 37 UTC
+  (objet `6ad29811`, message « GAOL 5.1.0: findings of the November review, no
+  flags for code using GAOL, CORE-MATH updated »). `release.yml` (run
+  47736866061) réussit tous ses jobs et publie à 2 h 41 UTC la Release « GAOL
+  5.1.0 » (la dernière), avec `gaol-5.1.0-macos-arm64.pkg`,
+  `gaol-5.1.0-windows-x64.exe` et `libgaol-dev_5.1.0_amd64.deb`, et les notes
+  que GitHub engendre (les pull requests de #406 à #484). Le résumé en anglais
+  qui doit les précéder est montré au mainteneur le 7 décembre ; il attend son
+  accord.
 - **Décidé le 7 décembre** (ses réponses aux quatre questions de la session,
   sur « as-tu des questions? ») :
   - l'étiquette `v5.1.0` : la session la pose, annotée, sur le commit de
@@ -15848,6 +15860,11 @@ leurs registres n'étaient pas faits :
 
 - Directement sur `dev` : `process.md` (§12 et §13), `TODO.md` (la version),
   ce fichier (1, 2.3, 3.99, 7.123 et 8.1) et l'issue #179.
+
+### 7.124 Le 7 décembre (l'étiquette `v5.1.0` et la Release : les registres)
+
+- Directement sur `dev` : `process.md` (§12 et §13), `TODO.md` (la version),
+  ce fichier (1, 3.99 et 7.124) et l'issue #179.
 
 ## 8. Le ménage fait
 
