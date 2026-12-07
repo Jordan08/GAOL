@@ -9,9 +9,9 @@
 # fails a job: only a large difference means something, and the table says so.
 #
 # Only for a pull request into dev, the branch of the development, that changes
-# what is measured (the paths below): master receives the versions only
-# (process.md section 13), as a pull request from dev, whose changes the pull
-# requests into dev have measured one by one, so that its jobs would measure
+# what is measured (the paths below): master receives the versions only, as
+# a pull request from a branch of dev, whose changes the pull requests into
+# dev have measured one by one, so that its jobs would measure
 # them a second time at each push to dev.
 # With the CMake build alone, for gaol_performance and, on Linux, macOS and
 # with Visual C++, the ten long lines of doc/compare/code/run_lines.sh
@@ -21,10 +21,12 @@
 # with the functions of the C library are in containers.yml, with the same
 # scripts (.github/scripts/performance-ab.sh and compare-performance.py).
 # The build of the base is kept from one run to the next (actions/cache, keyed
-# by the commit of the base, the job and the image of the runner): the base of
-# a pull request is the same for all its pushes, and only the pull request is
-# built again; the programs are kept, not the times, which are measured in turn
-# in each run (GAOL v5).
+# by the commit of the base, the job, the image of the runner and its processor,
+# the versions of the packages on Linux, those of MinGW-w64 with MSYS2, and this
+# workflow and the script that builds, whose options are those of the base too):
+# the base of a pull request is the same for all its pushes, and only the pull
+# request is built again; the programs are kept, not the times, which are
+# measured in turn in each run (GAOL v5).
 # Each job first runs the test of the comparison, which needs Python alone
 # (.github/scripts/test-performance-tools.py). See doc/continuous-integration.md.
 #
@@ -130,23 +132,53 @@ jobs:
         with:
           ref: ${{ steps.base.outputs.sha }}
           path: base
+      - name: Tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q g++ clang cmake make python3-numpy
+      # apt-get may bring a tool newer than that of the image, whose version stays
+      # the same, as with MSYS2 below (no package of the image was upgraded in the
+      # jobs of 26 to 29 November): a digest of the versions of all the packages is
+      # in the key (GAOL v5: the key was written before apt-get)
+      - name: The packages installed
+        id: toolchain
+        if: runner.os == 'Linux'
+        run: |
+          echo "::group::The packages"
+          dpkg-query -W | LC_ALL=C sort | tee toolchain.txt
+          echo "::endgroup::"
+          # An empty list would give every toolchain the same key
+          test -s toolchain.txt
+          echo "digest=$(sha256sum < toolchain.txt | cut -c 1-16)" >> "$GITHUB_OUTPUT"
       # The programs of the build of the base, kept for the next push of the
       # pull request (see the top of this file)
-      # The key of the cache: the job, the image of the runner and the processor
-      # that built, with the commit of the base. The programs of the base and of
-      # the pull request have to come from the same tools, or the difference
-      # would be the compiler's (ImageVersion is a variable of the runner,
-      # which the env context does not hold), and the processor decides the
-      # build (the AVX-512 path and the fused multiply-add instructions are
-      # taken where the machine building runs them: a base built on a runner
-      # with AVX-512 stops on another that has none, and the model of the
-      # processor does not tell: the key has the AVX-512 instructions of the
-      # processor, GAOL v5). A key has no comma
+      # The key of the cache: the job, the image of the runner, the processor that
+      # built, the packages (Linux), this workflow and performance-ab.sh, and the
+      # commit of the base. The programs of the base and of the pull request have
+      # to come from the same tools, or the difference would be the compiler's
+      # (ImageVersion is a variable of the runner, which the env context does not
+      # hold), and the processor decides the build (the AVX-512 path and the fused
+      # multiply-add instructions are taken where the machine building runs them:
+      # a base built on a runner with AVX-512 stops on another that has none, and
+      # the model of the processor does not tell: the key has the AVX-512
+      # instructions of the processor, GAOL v5). macOS and Windows take the tools
+      # of the image, and Linux those that apt-get may have changed. The options of
+      # the base are those of the job (its row of the matrix and its environment,
+      # here) and those that performance-ab.sh gives CMake: a pull request that
+      # changes one of the two files builds its base again, where it would have
+      # read the one that its previous push built otherwise (GAOL v5: the key had
+      # the name of the job, not its options). A key has no comma
       - name: The key of the cache
         id: image
         env:
           DESC: ${{ matrix.cfg.desc }}
+          TOOLCHAIN: ${{ steps.toolchain.outputs.digest }}
+          BUILT_BY: ${{ hashFiles('pr/.github/workflows/performance.yml', 'pr/.github/scripts/performance-ab.sh') }}
         run: |
+          # hashFiles() says nothing of a file that is not there
+          test -f pr/.github/workflows/performance.yml
+          test -f pr/.github/scripts/performance-ab.sh
           # The processors of a runner of one model do not all have the AVX-512 instructions
           # (the same PROCESSOR_IDENTIFIER of the AMD EPYC 9V74 with and without them): the key
           # tells which the processor has, as the build decides on it
@@ -162,17 +194,12 @@ jobs:
               avx=$(pwsh -NoProfile -Command '[System.Runtime.Intrinsics.X86.Avx512F]::IsSupported' 2> /dev/null | tr -d '\r' || true) ;;
           esac
           slug() { printf %s "$1" | tr -c 'A-Za-z0-9._-' _; }
-          echo "key=perf-base-$(slug "$DESC")-$(slug "${ImageVersion:-unknown-image}")-$(slug "${cpu:-unknown-cpu}")-$(slug "${avx:-unknown-avx512}")" >> "$GITHUB_OUTPUT"
+          echo "key=perf-base-$(slug "$DESC")-$(slug "${ImageVersion:-unknown-image}")-$(slug "${cpu:-unknown-cpu}")-$(slug "${avx:-unknown-avx512}")-${TOOLCHAIN:-image}-${BUILT_BY:0:16}" >> "$GITHUB_OUTPUT"
       - name: The programs of the base, kept from an earlier run
         uses: actions/cache@v6
         with:
           path: perf-base-cache
           key: ${{ steps.image.outputs.key }}-${{ steps.base.outputs.sha }}
-      - name: Tools
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q g++ clang cmake make python3-numpy
       - name: Test of the tools that compare
         run: |
           py=python3
@@ -228,16 +255,38 @@ jobs:
         with:
           ref: ${{ steps.base.outputs.sha }}
           path: base
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: ${{ matrix.cfg.msystem }}
+          install: mingw-w64-${{ matrix.cfg.packages }}-toolchain mingw-w64-${{ matrix.cfg.packages }}-cmake mingw-w64-${{ matrix.cfg.packages }}-ninja
+      # The compiler, the C runtime and CMake are packages that pacman installs
+      # at each run, whose versions change while the image of the runner does
+      # not: without them in the key, the programs of the base could come from an
+      # older compiler than those of the pull request (GAOL v5). Their versions
+      # are in the log, their digest in the key
+      - name: The packages of the toolchain
+        id: toolchain
+        shell: msys2 {0}
+        run: |
+          pacman -Q | grep '^mingw-w64-' | LC_ALL=C sort | tee toolchain.txt
+          # An empty list would give every toolchain the same key
+          test -s toolchain.txt
+          echo "digest=$(sha256sum < toolchain.txt | cut -c 1-16)" >> "$GITHUB_OUTPUT"
       - name: The key of the cache
         id: image
         shell: bash
         env:
           DESC: ${{ matrix.cfg.desc }}
+          TOOLCHAIN: ${{ steps.toolchain.outputs.digest }}
+          BUILT_BY: ${{ hashFiles('pr/.github/workflows/performance.yml', 'pr/.github/scripts/performance-ab.sh') }}
         run: |
-          # As in the jobs above: the AVX-512 instructions of the processor are in the key
+          # As in the jobs above: this workflow, the script that builds and the
+          # AVX-512 instructions of the processor are in the key
+          test -f pr/.github/workflows/performance.yml
+          test -f pr/.github/scripts/performance-ab.sh
           avx=$(pwsh -NoProfile -Command '[System.Runtime.Intrinsics.X86.Avx512F]::IsSupported' 2> /dev/null | tr -d '\r' || true)
           slug() { printf %s "$1" | tr -c 'A-Za-z0-9._-' _; }
-          echo "key=perf-base-$(slug "$DESC")-$(slug "${ImageVersion:-unknown-image}")-$(slug "${PROCESSOR_IDENTIFIER:-unknown-cpu}")-$(slug "${avx:-unknown-avx512}")" >> "$GITHUB_OUTPUT"
+          echo "key=perf-base-$(slug "$DESC")-$(slug "${ImageVersion:-unknown-image}")-$(slug "${PROCESSOR_IDENTIFIER:-unknown-cpu}")-$(slug "${avx:-unknown-avx512}")-$TOOLCHAIN-${BUILT_BY:0:16}" >> "$GITHUB_OUTPUT"
       - name: The programs of the base, kept from an earlier run
         uses: actions/cache@v6
         with:
@@ -246,10 +295,6 @@ jobs:
       - name: Test of the tools that compare
         shell: bash
         run: python pr/.github/scripts/test-performance-tools.py
-      - uses: msys2/setup-msys2@v2
-        with:
-          msystem: ${{ matrix.cfg.msystem }}
-          install: mingw-w64-${{ matrix.cfg.packages }}-toolchain mingw-w64-${{ matrix.cfg.packages }}-cmake mingw-w64-${{ matrix.cfg.packages }}-ninja
       - name: Build both, and measure them in turn
         shell: msys2 {0}
         run: sh pr/.github/scripts/performance-ab.sh --before-src base --after-src pr --options "${{ matrix.cfg.opts }}" --before-cache perf-base-cache

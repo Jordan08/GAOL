@@ -77,8 +77,9 @@ the sign of a zero bound differs between the kernels.
 The statements of this chapter hold for GAOL as the three builds of
 Chapter~\ref{chap:installation} make it: with the CORE-MATH of
 \file{3rd/math-core}, compiled as the builds compile it, and with the code
-that includes the headers of GAOL compiled with the flags of interval
-arithmetic (\pxref{sec:compiling}). They hold for the SSE2 intervals, the
+that includes the headers of GAOL compiled with the flags of its project,
+but for the options that GAOL refuses and those it cannot see
+(\pxref{sec:compiling}).\newinvfive{} They hold for the SSE2 intervals, the
 NEON intervals\newinvfive{} and the FPU intervals alike
 (\pxref{sec:kernels}), and for the AVX-512 path (\pxref{sec:avx512}), whose
 bounds are those of the SSE2 path, but for the sign of a zero bound of
@@ -230,7 +231,8 @@ chapter names are those of IEEE 1788-2015.
   Decimal formats: valid, and the tightest with the digits asked for where
   the C library rounds to nearest as it should. \element{width} and
   \element{center}: $\itv{c-w}{c+w}$ contains $x$, $w$ being the smallest radius
-  that does so. \code{exact\_string()}: exact, read back bit for bit\\
+  that does so. \code{exact\_string()}: exact, read back bit for bit, a
+  zero bound as $+0$\\
 \end{longtable}
 \endgroup
 
@@ -280,15 +282,18 @@ each is tightest; the tests find them so.
   product $x\cdot y$ is bilinear, so it ranges over the hull of the
   products of the bounds, and $x\cdot y+z$ ranges from the least product
   plus $\leftBound{z}$ to the greatest plus $\rightBound{z}$. Each corner
-  is rounded once by \code{std::fma}, upward for the upper bound and
+  is rounded once by a fused multiply-add (\code{fma\_once()}:
+  \code{\_\_builtin\_fma} with GCC and Clang, \code{std::fma} with Visual
+  C++ and clang-cl, \code{gaol\_fma\_upward()} where GAOL computes
+  \code{fma()} itself), upward for the upper bound and
   downward for the lower one, computed as $-\mathrm{fma}(-a, b, -c)$. A
   bound $0$ times an infinite one counts as $0$.\newinvfive{} Tightest,
   over 200\,000 boxes against exact rational arithmetic.
 \end{itemize}
 
 \begin{Rem}
-The result of \code{std::fma} goes through \code{rnd\_keep()} before it is
-negated. Without it, GCC folded $-\mathrm{fma}(-a, b, -c)$ into
+The result of the fused multiply-add goes through \code{rnd\_keep()} before
+it is negated. Without it, GCC folded $-\mathrm{fma}(-a, b, -c)$ into
 $\mathrm{fma}(a, b, c)$, a single instruction rounded upward, and the lower
 bound came above the exact value, one double above the tightest lower bound.
 \end{Rem}
@@ -338,8 +343,7 @@ of its box.
 \paragraph{The integer power.}\findex{pow}%
 \code{pow(x, n)} for an integer $n$ of any type, and \code{pow(x, y)} and
 \code{pow(x, d)} for a degenerate integer $y$ or an integer double $d$,
-compute \ieee{pown} (\code{gaol\_pown()}, \code{gaol\_uipow()},
-\code{gaol\_pown\_ll()}), as does \code{gaol\_ieee1788::pown(x, n)}
+compute \ieee{pown} (\code{gaol\_pown\_ll()}), as does \code{gaol\_ieee1788::pown(x, n)}
 (\pxref{sec:powers}). Within the \code{int}s, $n=2$ is \code{sqr(x)}, the
 squares of the bounds rounded outward.\newinvfive{} For any other $n$, the
 powers of the two corners of $x$ where $x^n$ is the least and the greatest
@@ -693,8 +697,9 @@ from $2$ to $4$ and 71\,\% from $4$ to $8$, and none past, nor for
 $|\mathrm{log1p}(x)|$ above $8$, $x<-0.99966$ or $x>2\,980$. The other
 pairs go on to a 128-bit significand in balls, which add the error of each
 operation to a bound of the error. Both phases start from the
-$\mathrm{log1p}(x)$ of CORE-MATH, corrected by one step of Newton's method
-($d=(1+x)\exp(-y_0)-1$, then $y_0+d-d^2/2+d^3/3$), multiply it by $y$,
+$\mathrm{log1p}(x)$ of CORE-MATH, corrected by $d=(1+x)\exp(-y_0)-1$
+($y_0+d$, one step of Newton's method, in the fast phase, and
+$y_0+d-d^2/2+d^3/3$ in the balls), multiply it by $y$,
 then take $\exp-1$ by a series of 27 terms after the reduction by a
 multiple of $\log2$. The ball is no wider than $2^{-111}$ relatively for
 $|y\,\mathrm{log1p}(x)|$ below $746$ ($2^{-118}$ below $10$, $2^{-120}$
@@ -820,9 +825,9 @@ are given, within the numbers of doubles below.
   before the sum is rounded; beyond $2^{52}$ a bound of $x$ is kept, and an
   $x$ of a single double is decided by the image of the function. The tests
   find them accurate but for one double, with the bounds of $x$ beyond
-  $2^{52}$, and within 6 doubles (4, 5 and 3 found) of the value they keep
-  from $1$ to $2^{50}$, away from the points where the inverse function
-  magnifies the width of the image.
+  $2^{52}$, and within 6 doubles (3, 2 and 1 found) of the value they keep
+  for $|x|$ from $1$ to $2^{51}$, away from the points where the inverse
+  function magnifies the width of the image.
 \item[$\bullet$] \textbf{Hyperbolic functions.} \code{acosh\_rel(c, x)}
   (\ieee{coshRev}) is accurate; the tests find it within 16 doubles of the
   value it keeps. \code{asinh\_rel} and \code{atanh\_rel}, named after
@@ -1045,8 +1050,9 @@ their accuracies.
   (\pxref{sec:output-format}). Each bound is written to nearest by the C
   library, compared exactly with the bound, and its last digit moved
   outward when it is on the wrong side. The format \element{hexa} writes
-  the bounds in the hexadecimal-significand form of 13.4.1, \code{[a]} for
-  a point interval and \code{[0x0p+0]} for a zero. The decimal formats are
+  the bounds in the hexadecimal-significand form of 13.4.1, a zero bound
+  \code{0x0p+0} whatever its sign, \code{[a]} for a point interval and
+  \code{[0x0p+0]} for a zero. The decimal formats are
   valid, and the tightest with the digits asked for where the C library
   rounds to nearest as it should; the hexadecimal format is exact. The
   tests find less than one unit of the last digit in decimal and the exact
@@ -1072,10 +1078,11 @@ their accuracies.
   \code{gaol::textToInterval(s)} (\ieee{intervalToExact},
   \ieee{exactToInterval}) meet the recovery requirement of 13.4: an
   interval written in hexadecimal and read again gives the same bounds, bit
-  for bit, the empty set, the infinite bounds, a bound $-0$ and the
-  subnormals included, but for a point interval of zero, written
+  for bit, the empty set, the infinite bounds and the subnormals included,
+  but for a zero bound, written \code{0x0p+0} whatever its sign, the zero
+  of 13.4.1, and read back as $+0$, and a point interval of zero, written
   \code{[0x0p+0]} whatever the signs of its bounds and read back as
-  $\itv{+0}{+0}$, the same set.\newinvfive{} Exact, over 2\,000 random
+  $\itv{+0}{+0}$: the same sets.\newinvfive{} Exact, over 2\,000 random
   intervals and the values written apart.
 \end{itemize}
 

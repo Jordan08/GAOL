@@ -66,6 +66,15 @@
 #  define GAOL_TESTS_HAVE_MXCSR 1
 #endif
 
+// FPSR and FPCR of 64-bit ARM processors, read and written directly: the
+// exception flags are in the first, the controls in the second. The functions
+// of <fenv.h> of mingw-w64 from before March 2025 take FPCR for both
+// (gaol/math/gaol_core_math_port.h), which is why the flags of CORE-MATH are
+// read here in FPSR (GAOL v5)
+#if (defined(__aarch64__) && (defined(__GNUC__) || defined(__clang__))) || GAOL_TESTS_FPCR_MSVC
+#  define GAOL_TESTS_HAVE_FPSR 1
+#endif
+
 /*
   What the sources of CORE-MATH get for __builtin_round() from
   gaol/math/gaol_core_math_port.h, which they take with `-include`, and these
@@ -84,7 +93,10 @@
   build has no instruction, or where GAOL_FMA_FORCE_SOFTWARE says so: the
   test is that of GAOL_SOFT_FMA (gaol/gaol_config.h), which the C sources do not
   include and this one repeats (with the same GAOL_MINGW_OWN_MATH), the next
-  lines checking that the two agree.
+  lines checking that this copy agrees with GAOL_SOFT_FMA. They do not read the
+  header: a change made there alone goes unseen by these tests (see
+  gaol/gaol_config.h), and is to be made here too, as for __builtin_round()
+  above.
 */
 #if (defined(GAOL_FMA_FORCE_SOFTWARE) && GAOL_FMA_FORCE_SOFTWARE \
      && (!defined(_MSC_VER) || defined(__clang__))) \
@@ -163,7 +175,7 @@ namespace
     std::vector<double> v;
     const double specials[] = {
       0.0, -0.0, 1.0, -1.0, 2.0, -2.0, 0.5, -0.5, 3.0, 10.0, 100.0,
-      0x1p-1074, -0x1p-1074, 0x1p-1022, 0x1.fffffffffffffp-1023, // subnormals
+      0x1p-1074, -0x1p-1074, 0x1p-1022, 0x0.fffffffffffffp-1022, // subnormals
       0x1.fffffffffffffp+1023, -0x1.fffffffffffffp+1023,         // MAX
       0x1.921fb54442d18p+0, 0x1.921fb54442d19p+0,                // around pi/2
       0x1.5bf0a8b145769p+1, 0x1.2cd9fc44eb982p+0,                // e, ...
@@ -537,8 +549,8 @@ namespace
 
   // __builtin_round(x) as the sources of CORE-MATH call it: the builtin of the
   // compiler, and gaol_round() where gaol/math/gaol_core_math_port.h replaces
-  // it (the macro defined at the top of this file). Visual C++ has no such
-  // builtin: the header gives it round()
+  // it (the copy of its lines, the macro defined at the top of this file).
+  // Visual C++ has no such builtin: the header gives it round()
   double core_math_round(double x)
   {
 #if defined(__GNUC__) || defined(__clang__)
@@ -549,9 +561,11 @@ namespace
   }
 
   /*
-    The __builtin_round() of the sources of CORE-MATH, with the lines of
-    gaol/math/gaol_core_math_port.h that replace it where the round() of the C
-    library is that of mingw-w64 (GAOL v5). The sources call it in two ways.
+    The __builtin_round() of the sources of CORE-MATH, with the copy of the
+    lines of gaol/math/gaol_core_math_port.h that replace it where the round()
+    of the C library is that of mingw-w64 (GAOL v5), which the check of the
+    expansion below compares with GAOL_MINGW_OWN_MATH, and not the header
+    itself. The sources call it in two ways.
     The roundeven_finite() of thirteen of them (exp.c, sin.c...), where the
     processor has neither AVX nor SSE4.1 nor ARMv8, takes round(x) for any x
     and corrects the halfway values: the test calls it at the values where a
@@ -640,11 +654,31 @@ namespace
     return ((ah * bh - p) + ah * bl + al * bh) + al * bl;
   }
 
-  // A double of exponent in [lo, hi], random sign and significand
+  // A double of exponent e in [lo, hi], random sign and significand: a normal
+  // one from -1022 to 1023, and below a subnormal one in [2^e, 2^(e+1)), of
+  // e + 1075 significant bits, down to 2^-1074 (GAOL v5: the biased exponent of
+  // an e below -1023 spilled into the sign, and -1074 to -1040 gave negative
+  // doubles of exponent 974 to 1008)
   double random_double(std::mt19937_64& gen, int lo, int hi)
   {
-    const std::uint64_t e = static_cast<std::uint64_t>(lo + static_cast<int>(gen() % static_cast<std::uint64_t>(hi - lo + 1)) + 1023);
-    const std::uint64_t u = ((gen() & 1) << 63) | (e << 52) | (gen() & 0x000fffffffffffffull);
+    if (lo < -1074 || hi > 1023 || lo > hi) {
+      std::fprintf(stderr, "random_double: the exponents from %d to %d are not within -1074 to 1023\n", lo, hi);
+      std::abort();
+    }
+    // The exponent, the sign, then the significand, drawn one at a time: the
+    // order in which the operands of an expression are evaluated is
+    // unspecified, so that two calls of gen() in one could draw other doubles
+    // with another compiler (GCC 15, Clang 18 and 21 took the sign first)
+    const int exponent = lo + static_cast<int>(gen() % static_cast<std::uint64_t>(hi - lo + 1));
+    const std::uint64_t sign = gen() & 1;
+    std::uint64_t u;
+    if (exponent >= -1022) {
+      const std::uint64_t e = static_cast<std::uint64_t>(exponent + 1023);
+      u = (sign << 63) | (e << 52) | (gen() & 0x000fffffffffffffull);
+    } else {
+      const std::uint64_t top = static_cast<std::uint64_t>(1) << (exponent + 1074);
+      u = (sign << 63) | top | (gen() & (top - 1));
+    }
     double x;
     std::memcpy(&x, &u, sizeof x);
     return x;
@@ -1119,9 +1153,11 @@ namespace
     that a program calls, in gaol and in gaol_ieee1788 (GAOL v5): a*b + c
     rounded once in the direction in effect, the same on every platform
     whichever fma() the C library has and whether the code has the instruction or
-    not (the instruction with -mfma, fma_exact() of the library otherwise, which
-    is the fma() of the C library where that is right and GAOL's own computation
-    where it is not): at the triples of tests/fma_values.py in the four
+    not (an asm statement of the instruction where the library has it, compiled by
+    GCC and Clang; elsewhere fma_exact() of the library, which the inline one of
+    GAOL 5.0 called without -mfma: the instruction where the library has it, the
+    fma() of the C library where that is right and GAOL's own computation where
+    it is not): at the triples of tests/fma_values.py in the four
     directions, and, against gaol_fma_directed() of gaol/math/gaol_fma.h, the
     function that is right in the four directions whatever the platform, at 40 000
     random triples, the errors of products among them, in each direction.
@@ -1179,9 +1215,10 @@ namespace
     }
   }
 
-  // __builtin_fma(x, y, z) as the sources of CORE-MATH call it, with the lines of
-  // gaol/math/gaol_core_math_port.h that replace it where GAOL_SOFT_FMA says so
-  // (the macro defined at the top of this file): gaol_fma() exactly there
+  // __builtin_fma(x, y, z) as the sources of CORE-MATH call it, with the copy
+  // of the lines of gaol/math/gaol_core_math_port.h that replace it where
+  // GAOL_SOFT_FMA says so (the macro defined at the top of this file):
+  // gaol_fma() exactly there
   void builtin_fma_of_core_math()
   {
     const std::string expansion = GAOL_TEST_TEXT_OF(__builtin_fma(1.0, 2.0, 3.0));
@@ -1273,7 +1310,7 @@ namespace
         pairs.push_back({-x, n});
       }
     }
-    const double tiny[] = {0x1p-1074, 0x1.8p-1073, 0x1.fffffffffffffp-1023, 0x1p-1022, 0x1.0000000000001p-1022};
+    const double tiny[] = {0x1p-1074, 0x1.8p-1073, 0x0.fffffffffffffp-1022, 0x1p-1022, 0x1.0000000000001p-1022};
     for (double x : tiny) {
       for (int n : {-60, -54, -53, -52, -2, -1, 0, 1, 52, 53, 54, 1000, 2000, 2097, 2098, 2100}) {
         pairs.push_back({x, n});
@@ -1326,6 +1363,194 @@ namespace
     }
   }
 
+#if defined(GAOL_TESTS_HAVE_FPSR)
+  unsigned long long fpsr_read()
+  {
+#  if GAOL_TESTS_FPCR_MSVC
+    return static_cast<unsigned long long>(_ReadStatusReg(ARM64_FPSR));
+#  else
+    unsigned long long fpsr;
+    __asm__ __volatile__ ("mrs %0, fpsr" : "=r" (fpsr));
+    return fpsr;
+#  endif
+  }
+
+  void fpsr_write(unsigned long long fpsr)
+  {
+#  if GAOL_TESTS_FPCR_MSVC
+    _ReadWriteBarrier();
+    _WriteStatusReg(ARM64_FPSR, static_cast<__int64>(fpsr));
+    _ReadWriteBarrier();
+#  else
+    __asm__ __volatile__ ("msr fpsr, %0" : : "r" (fpsr) : "memory");
+#  endif
+  }
+
+  unsigned long long fpcr_read()
+  {
+#  if GAOL_TESTS_FPCR_MSVC
+    return static_cast<unsigned long long>(_ReadStatusReg(ARM64_FPCR));
+#  else
+    unsigned long long fpcr;
+    __asm__ __volatile__ ("mrs %0, fpcr" : "=r" (fpcr));
+    return fpcr;
+#  endif
+  }
+
+  void fpcr_write(unsigned long long fpcr)
+  {
+#  if GAOL_TESTS_FPCR_MSVC
+    _ReadWriteBarrier();
+    _WriteStatusReg(ARM64_FPCR, static_cast<__int64>(fpcr));
+    _ReadWriteBarrier();
+#  else
+    __asm__ __volatile__ ("msr fpcr, %0" : : "r" (fpcr) : "memory");
+#  endif
+  }
+
+  // The bits of FPSR of the FE_* flags in excepts: IOC, DZC, OFC, UFC and
+  // IXC, bits 0 to 4 (the values of FE_* differ between the C libraries)
+  unsigned int fpsr_flags(int excepts)
+  {
+    return ((excepts & FE_INVALID) ? 0x01u : 0u) | ((excepts & FE_DIVBYZERO) ? 0x02u : 0u)
+         | ((excepts & FE_OVERFLOW) ? 0x04u : 0u) | ((excepts & FE_UNDERFLOW) ? 0x08u : 0u)
+         | ((excepts & FE_INEXACT) ? 0x10u : 0u);
+  }
+#endif
+
+  // Clears the exception flags, in FPSR too on 64-bit ARM
+  void clear_exception_flags()
+  {
+    std::feclearexcept(FE_ALL_EXCEPT);
+#if defined(GAOL_TESTS_HAVE_FPSR)
+    fpsr_write(fpsr_read() & ~0x9full); // IOC DZC OFC UFC IXC and IDC
+#endif
+  }
+
+  // Whether the inexact flag is raised: PE of MXCSR on x86, IXC of FPSR on
+  // 64-bit ARM, through <cfenv> elsewhere
+  bool inexact_raised()
+  {
+#if defined(GAOL_TESTS_HAVE_MXCSR)
+    return (_mm_getcsr() & 0x20u) != 0;
+#elif defined(GAOL_TESTS_HAVE_FPSR)
+    return (fpsr_read() & 0x10u) != 0;
+#else
+    return std::fetestexcept(FE_INEXACT) != 0;
+#endif
+  }
+
+  // Whether the overflow flag is raised: OE of MXCSR on x86, OFC of FPSR on
+  // 64-bit ARM, through <cfenv> elsewhere
+  bool overflow_raised()
+  {
+#if defined(GAOL_TESTS_HAVE_MXCSR)
+    return (_mm_getcsr() & 0x8u) != 0;
+#elif defined(GAOL_TESTS_HAVE_FPSR)
+    return (fpsr_read() & 0x4u) != 0;
+#else
+    return std::fetestexcept(FE_OVERFLOW) != 0;
+#endif
+  }
+
+#if !GAOL_PRESERVE_ROUNDING
+  /* gaol::init(), which the static object of gaol_common.h runs before
+     main(), sets the default environment, which clears the flags, then the
+     rounding direction upward, and checks it with 1 + 2^-60, whose inexact
+     flag it sets back as it found it: the flags are still clear at the start
+     of main(). With the fegetexceptflag() and fesetexceptflag() of mingw-w64
+     from before March 2025, which take FPCR for the flags, inexact stayed
+     raised in FPSR on 64-bit ARM; init() reads and writes FPSR there. With
+     GAOL_PRESERVE_ROUNDING, init() does not clear the flags, and where
+     round_upward_if_needed() of gaol/gaol_fpu.h probes the processor with
+     1 + (2^-1060 + 0), it leaves inexact raised, and denormal on x86 (x86-64
+     without the fused multiply-add instruction or with the FPU intervals:
+     MXCSR 0x1fa2 after it; 64-bit ARM with the FPU intervals), as the
+     operations of those builds do: the check does not apply there (GAOL v5). */
+  void init_leaves_inexact_clear(bool inexact_at_main)
+  {
+    check("gaol::init(), run before main(), leaves the inexact flag clear", !inexact_at_main,
+          [] { return std::string("the inexact flag was raised at the start of main()"); });
+  }
+#endif
+
+  /* pow_rel() proves its candidates with powers computed by
+     pow_up_without_overflow_exception() of gaol/core/gaol_interval_internal.h,
+     which computes a power whose binary logarithm is within 10^-9 of 1024
+     with the exceptions masked, and gives the program back its flags: for c
+     next to the largest double and y in {-2, 2, 3, 7, 37}, the candidate powers
+     beyond the doubles are computed there, and none is computed elsewhere,
+     so that no overflow flag is raised after pow_rel() (a masked section
+     that did not give the flags back left it raised in 12 of these 15 cases,
+     simulated on x86). With the feholdexcept() and fesetenv()
+     of mingw-w64 from before March 2025, which take FPCR for the flags, it
+     stayed raised in FPSR on 64-bit ARM; GAOL writes FPCR and FPSR there
+     (GAOL v5). */
+  void pow_masked_section_leaves_no_overflow_flag()
+  {
+    const double next_to_the_largest[] = {0x1.fffffffffffffp+1023, 0x1.ffffffffffffep+1023, 0x1.fffffffffffp+1023};
+    for (const double c : next_to_the_largest) {
+      for (const double y : {2.0, 3.0, 7.0, 37.0, -2.0}) {
+        std::fesetround(FE_UPWARD);
+        clear_exception_flags();
+        const interval z = gaol_core::rnd_keep(pow_rel(interval(c), interval(y), interval::universe()));
+        const bool overflow = overflow_raised();
+        check("pow_rel() of a power next to the largest double: no overflow flag after it",
+              !z.is_empty() && !overflow,
+              [&] { return "c = " + show(c) + ", y = " + show(y) + ": " + hex(z) + (overflow ? ", overflow raised" : ""); });
+      }
+    }
+  }
+
+#if defined(GAOL_TESTS_HAVE_FPSR)
+  std::string hex_bits(unsigned long long bits)
+  {
+    char b[32];
+    std::snprintf(b, sizeof b, "%#llx", bits);
+    return b;
+  }
+
+  /* CORE-MATH raises some exceptions with feraiseexcept(), among them the
+     invalid one for asinpi of |x| > 1, rsqrt of x < 0 and pow of a negative
+     number to a non-integer power, and the divide-by-zero one for pow of a
+     zero to a negative power: the four cases here. On 64-bit ARM the flag
+     goes to FPSR, and FPCR, which holds the controls, is left as it is. With
+     mingw-w64 from before March 2025, feraiseexcept() wrote the flag into
+     FPCR, where the invalid one is FIZ (bit 0, from Armv8.7 on), which reads
+     the subnormal operands as zeros, and the divide-by-zero one AH (bit 1),
+     and FPSR stayed clear: the reference of asinpi at a subnormal computed
+     after asinpi of a value above 1 was the subnormal itself, on some runners
+     (GAOL v5) */
+  void exceptions_of_core_math_in_fpsr()
+  {
+    struct Raising { const char* name; int f; double x, y; unsigned int flag; };
+    const Raising cases[] = {
+      {"asinpi(2)", 0, 2.0, 0.0, 0x01u},
+      {"rsqrt(-1)", 1, -1.0, 0.0, 0x01u},
+      {"pow(-2, 0.5)", 2, -2.0, 0.5, 0x01u},
+      {"pow(0, -1)", 2, 0.0, -1.0, 0x02u},
+    };
+    for (const Raising& c : cases) {
+      const unsigned long long fpcr = fpcr_read(), fpsr = fpsr_read();
+      fpsr_write(fpsr & ~0x9full);
+      volatile double x = c.x, y = c.y;
+      volatile double r = gaol_core::rnd_keep(c.f == 0 ? gaol_cr_asinpi(x)
+                                              : c.f == 1 ? gaol_cr_rsqrt(x) : gaol_cr_pow(x, y));
+      (void) r;
+      const unsigned long long fpcr_after = fpcr_read(), fpsr_after = fpsr_read();
+      fpcr_write(fpcr);
+      fpsr_write(fpsr);
+      check("CORE-MATH raises its exceptions in FPSR, and leaves FPCR as it is",
+            (fpsr_after & c.flag) != 0 && fpcr_after == fpcr,
+            [&] {
+              return std::string(c.name) + ": FPCR " + hex_bits(fpcr) + " before, " + hex_bits(fpcr_after)
+                   + " after; the flags of FPSR " + hex_bits(fpsr_after & 0x9fu) + " after, "
+                   + hex_bits(c.flag) + " expected";
+            });
+    }
+  }
+#endif
+
   /*
     Exact results of CORE-MATH's hypot and pow raise no exception flag, in the
     four rounding directions (GAOL v5). Both keep the flags around their work
@@ -1335,8 +1560,11 @@ namespace
     of MXCSR, it restored other flags than these, and left inexact raised after
     hypot(3, 4) (simulated on Linux with the values of the UCRT). On x86 the
     flags read are those of MXCSR, where the doubles are computed, not those of
-    the x87 unit, which a C library may use. CORE-MATH restores the flags only
-    where its own test finds the result exact, which it does not everywhere:
+    the x87 unit, which a C library may use; on 64-bit ARM, those of FPSR,
+    which the functions of <fenv.h> of mingw-w64 from before March 2025 do not
+    read, and which the port header writes there: with them, hypot and pow left
+    inexact raised in FPSR, restoring it in FPCR. CORE-MATH restores the flags
+    only where its own test finds the result exact, which it does not everywhere:
     cbrt(27) left inexact raised with MinGW-w64 for 32-bit x86, and pow(2,
     -1074) on 32-bit ARM: CORE-MATH rounds them right, but does not promise to
     raise no flag for them, and they are not among the cases.
@@ -1359,10 +1587,12 @@ namespace
       for (int d = 0; d < 4; ++d) {
         volatile double x = c.x, y = c.y;
         std::fesetround(directions[d]);
-        std::feclearexcept(FE_ALL_EXCEPT);
+        clear_exception_flags();
         const double r = gaol_core::rnd_keep(c.f == 0 ? gaol_cr_hypot(x, y) : gaol_cr_pow(x, y));
 #if defined(GAOL_TESTS_HAVE_MXCSR)
         const unsigned int raised = _mm_getcsr() & 0x3du; // IE ZE OE UE PE, not DE
+#elif defined(GAOL_TESTS_HAVE_FPSR)
+        const unsigned int raised = static_cast<unsigned int>(fpsr_read()) & fpsr_flags(FE_ALL_EXCEPT);
 #else
         const unsigned int raised = static_cast<unsigned int>(std::fetestexcept(FE_ALL_EXCEPT));
 #endif
@@ -1383,7 +1613,8 @@ namespace
     the four rounding directions (GAOL v5): its bounds there are the limits of
     x^y, which no call of CORE-MATH computes, where exp(y*log(x)) took log(0),
     and CORE-MATH's pow(+0, n) for n < 0, with the divide-by-zero exception.
-    The flags read are those of MXCSR on x86, as above.
+    The flags read are those of MXCSR on x86 and of FPSR on 64-bit ARM, as
+    above.
   */
   void pow_limits_raise_no_flag()
   {
@@ -1401,10 +1632,12 @@ namespace
     for (const Box& b : boxes) {
       for (int d = 0; d < 4; ++d) {
         std::fesetround(directions[d]);
-        std::feclearexcept(FE_ALL_EXCEPT);
+        clear_exception_flags();
         const interval r = gaol_core::rnd_keep(gaol_ieee1788::pow(b.x, b.y));
 #if defined(GAOL_TESTS_HAVE_MXCSR)
         const unsigned int raised = _mm_getcsr() & 0x5u; // IE and ZE
+#elif defined(GAOL_TESTS_HAVE_FPSR)
+        const unsigned int raised = static_cast<unsigned int>(fpsr_read()) & fpsr_flags(FE_DIVBYZERO | FE_INVALID);
 #else
         const unsigned int raised = static_cast<unsigned int>(std::fetestexcept(FE_DIVBYZERO | FE_INVALID));
 #endif
@@ -1433,24 +1666,28 @@ namespace
     first exponents to raise it were 0x1.fffffc00002c9p+9 to 0x1.fffffc00002ccp+9,
     according to the rounding direction, and a RHO2 one double too high
     leaves the exception raised for them, which 128 consecutive exponents from
-    0x1.fffffc00002a0p+9 tell. The flags read are those of MXCSR on x86, as
-    above. The bounds of the powers below are the two doubles around the
-    power, computed with mpmath at 6000 bits apart from CORE-MATH and from
-    GAOL, and so is the nearer of the two: CORE-MATH's values in each
-    direction have to be them, for a negative base with an odd exponent too.
+    0x1.fffffc00002a0p+9 tell. The flags read are those of MXCSR on x86 and of
+    FPSR on 64-bit ARM, as above. The bounds of the powers below are the two
+    doubles around the power, computed with mpmath at 6000 bits apart from
+    CORE-MATH and from GAOL, and so is the nearer of the two: CORE-MATH's
+    values in each direction have to be them, for a negative base with an odd
+    exponent too.
   */
   void pow_near_overflow_raises_no_flag()
   {
     const int directions[] = {FE_TONEAREST, FE_UPWARD, FE_DOWNWARD, FE_TOWARDZERO};
     const char* const names[] = {"to nearest", "upward", "downward", "toward zero"};
-    // The invalid-operation flag raised by the call, read in MXCSR on x86
+    // The invalid-operation flag raised by the call, read in MXCSR on x86 and
+    // in FPSR on 64-bit ARM
     const auto power_raising_invalid = [&](int d, double x0, double y0, double& r) {
       volatile double x = x0, y = y0;
       std::fesetround(directions[d]);
-      std::feclearexcept(FE_ALL_EXCEPT);
+      clear_exception_flags();
       r = gaol_core::rnd_keep(gaol_cr_pow(x, y));
 #if defined(GAOL_TESTS_HAVE_MXCSR)
       const bool raised = (_mm_getcsr() & 0x1u) != 0; // IE
+#elif defined(GAOL_TESTS_HAVE_FPSR)
+      const bool raised = (fpsr_read() & 0x1u) != 0; // IOC
 #else
       const bool raised = std::fetestexcept(FE_INVALID) != 0;
 #endif
@@ -1516,6 +1753,86 @@ namespace
               });
       }
     }
+  }
+
+  /*
+    pow of an exact power of two with a huge exponent, and of powers that
+    overflow or underflow by far or that fall just above 2^-1075 (GAOL v5; the
+    sources of CORE-MATH of 30 November 2026, upstream commits 75519465,
+    6ab02d67, 457b0640 and 4531625f, on reports of Olawale Titiloye).
+    - exact_pow() of pow.c, for a base +-2^E, converted E*y to an int64_t, which
+      is undefined beyond 2^63: the vendored pow before that import returned 1
+      for 2^265 to the power 0x1.5b5e5d4dad97fp+1015, and
+      pow([2^265], [0x1.5b5e5d4dad97fp+1015]) was [0x1.fffffffffffffp-1, 1],
+      which does not enclose the power, beyond the largest double;
+    - the third path of pow shifted by a negative count in qint_toi(), where
+      x^y overflows or underflows by far, and by 64 places in
+      subnormalize_qint(), where x^y is just above 2^-1075 (the exponent
+      -1075): pow to nearest returned 0, not 2^-1074, for the six last rows.
+    The table gives x, y and x^y rounded to nearest, upward, downward and toward
+    zero, which mpmath computes with 3000 bits, the powers beyond the doubles
+    as the largest double or an infinity, those below as 0 or the smallest
+    subnormal. The rows are inputs that upstream added to pow.wc for these
+    defects, and powers of two next to the limits where exact_pow() decides:
+    2^1024 and 2^-1075, which no double reaches, and the powers next to them.
+    tests/tools/pow/beyond_values.py recomputes the table.
+  */
+  void pow_beyond_the_doubles()
+  {
+    const int directions[] = {FE_TONEAREST, FE_UPWARD, FE_DOWNWARD, FE_TOWARDZERO};
+    const char* const names[] = {"to nearest", "upward", "downward", "toward zero"};
+    const double max_double = 0x1.fffffffffffffp+1023;
+    const double tiny = 0x1p-1074;
+    struct Case { double x, y; double value[4]; }; // nearest, upward, downward, toward zero
+    const Case cases[] = {
+      {0x1p+265, 0x1.5b5e5d4dad97fp+1015, {inf, inf, max_double, max_double}},
+      {0x1p+265, -0x1.5b5e5d4dad97fp+1015, {0.0, tiny, 0.0, 0.0}},
+      {0x1p-1060, -0x1.5b5e5d4dad97fp+1014, {inf, inf, max_double, max_double}},
+      {0x1p-1060, 0x1.5b5e5d4dad97fp+1014, {0.0, tiny, 0.0, 0.0}},
+      {-0x1p+265, 0x1.5b5e5d4dad97fp+1015, {inf, inf, max_double, max_double}},
+      {0x1p+778, 0x1.dbe6a5e409b2ep+1014, {inf, inf, max_double, max_double}},
+      {0x1p-1011, -0x1.1127428849747p+1014, {inf, inf, max_double, max_double}},
+      {0x1p+256, 0x1p+2, {inf, inf, max_double, max_double}},
+      {0x1p+255, 0x1p+2, {0x1p+1020, 0x1p+1020, 0x1p+1020, 0x1p+1020}},
+      {0x1p-269, 0x1p+2, {0.0, tiny, 0.0, 0.0}},
+      {0x1p-215, 0x1.4p+2, {0.0, tiny, 0.0, 0.0}},
+      {-0x1p-269, 0x1.4p+2, {-0.0, -0.0, -tiny, -0.0}},
+      {-0x1p+256, 0x1.4p+2, {-inf, -max_double, -inf, -max_double}},
+      {0x1.fb1d1af0700c8p+0, 0x1.644633534dacbp+1023, {inf, inf, max_double, max_double}},
+      {0x1.0658d24e574cep-55, 0x1.38eda50658a72p+4, {tiny, tiny, 0.0, 0.0}},
+      {0x1.24ca38b2adf03p+63, -0x1.102dceb381305p+4, {tiny, tiny, 0.0, 0.0}},
+      {0x1.34d3b1bd97a75p-2, 0x1.36cfafb6a7d83p+9, {tiny, tiny, 0.0, 0.0}},
+      {0x1.ce211011f3268p-64, 0x1.10606cf3218bbp+4, {tiny, tiny, 0.0, 0.0}},
+      {0x1.164b8cff77d8cp+2, -0x1.faf6701d08b6cp+8, {tiny, tiny, 0.0, 0.0}},
+      {0x1.3f5a74a06b22cp+9, -0x1.cd6c2389b113cp+6, {tiny, tiny, 0.0, 0.0}},
+    };
+    for (const Case& c : cases) {
+      for (int d = 0; d < 4; ++d) {
+        if (!direction_is_usable(directions[d])) {
+          continue;
+        }
+        volatile double x = c.x, y = c.y;
+        std::fesetround(directions[d]);
+        const double r = gaol_core::rnd_keep(gaol_cr_pow(x, y));
+        std::fesetround(FE_UPWARD);
+        check("pow of an exact power of two with a huge exponent, and beyond the doubles: the four roundings",
+              r == c.value[d] && std::signbit(r) == std::signbit(c.value[d]),
+              [&] {
+                return "pow(" + show(c.x) + ", " + show(c.y) + ") rounding " + names[d] + " = " + show(r) + ", not "
+                     + show(c.value[d]);
+              });
+      }
+    }
+    // The enclosures: beyond the largest double, and below the smallest subnormal
+    const interval over = pow(interval(0x1p+265), interval(0x1.5b5e5d4dad97fp+1015));
+    check("pow([2^265], [0x1.5b5e5d4dad97fp+1015]) is [the largest double, +oo]",
+          over.left() == max_double && over.right() == inf, [&] { return hex(over); });
+    const interval under = pow(interval(0x1p+265), interval(-0x1.5b5e5d4dad97fp+1015));
+    check("pow([2^265], [-0x1.5b5e5d4dad97fp+1015]) is [0, the smallest subnormal]",
+          under.left() == 0.0 && under.right() == tiny, [&] { return hex(under); });
+    const interval small = pow(interval(0x1p-1060), interval(-0x1.5b5e5d4dad97fp+1014));
+    check("pow([2^-1060], [-0x1.5b5e5d4dad97fp+1014]) is [the largest double, +oo]",
+          small.left() == max_double && small.right() == inf, [&] { return hex(small); });
   }
 
   void elementary_functions()
@@ -2514,7 +2831,9 @@ namespace
      i1 of t1 = i1 pi/64 below, equal to and above 32, the three ways of
      combining cos(z) cos(r) and sin(z) sin(r) (their sum, their difference, and
      their difference changing the sign, next to an odd multiple of pi/2), every
-     range of exponents of the table of 1/(2 pi) beyond 2^31, and the four
+     range of exponents of the table of 1/(2 pi) beyond 2^31 (since the
+     fast path of its own that cos.c has for |x| >= 2^31, cr_cos_large(), 0.8 %
+     of those arguments take the accurate path: the ones kept do), and the four
      arguments whose cosine has 72 to 88 identical bits after the rounding bit,
      which exceptions() rounds apart. The values are the roundings of cos(x)
      computed apart, with mpmath at 4000 bits (tests/tools/cos/), and are also
@@ -2550,23 +2869,23 @@ namespace
       {-0x1.79eb9fbf89bf5p+30, 0x1.d2d131b7d6db4p-46, 0x1.d2d131b7d6db4p-46, 0x1.d2d131b7d6db3p-46, 0x1.d2d131b7d6db3p-46},
       {-0x1.90055582be656p+30, -0x1.90121b4bb34a9p-27, -0x1.90121b4bb34a9p-27, -0x1.90121b4bb34aap-27, -0x1.90121b4bb34a9p-27},
       // beyond 2^31, from the first to the last word of the table of 1/(2 pi)
-      {0x1.6a453bf147a38p+33, 0x1.4112042dbf61ap-5, 0x1.4112042dbf61bp-5, 0x1.4112042dbf61ap-5, 0x1.4112042dbf61ap-5},
-      {-0x1.fe987b8e0facp+52, -0x1.ffce2db7d14b8p-1, -0x1.ffce2db7d14b7p-1, -0x1.ffce2db7d14b8p-1, -0x1.ffce2db7d14b7p-1},
-      {-0x1.851567c53b227p+162, -0x1.54330d65b5e6ep-1, -0x1.54330d65b5e6dp-1, -0x1.54330d65b5e6ep-1, -0x1.54330d65b5e6dp-1},
+      {0x1.dc4d0f3aec6ccp+51, -0x1.9cc3f54d481f4p-9, -0x1.9cc3f54d481f3p-9, -0x1.9cc3f54d481f4p-9, -0x1.9cc3f54d481f3p-9},
+      {-0x1.797fbf6651752p+88, 0x1.d24a990f0b5e3p-2, 0x1.d24a990f0b5e3p-2, 0x1.d24a990f0b5e2p-2, 0x1.d24a990f0b5e2p-2},
+      {-0x1.91aa42609cbdp+177, -0x1.6613f8ffca761p-9, -0x1.6613f8ffca761p-9, -0x1.6613f8ffca762p-9, -0x1.6613f8ffca761p-9},
       {-0x1.8113b456ee14fp+225, 0x1.b4d97fdd9b47dp-13, 0x1.b4d97fdd9b47dp-13, 0x1.b4d97fdd9b47cp-13, 0x1.b4d97fdd9b47cp-13},
       {-0x1.f62d050b41ec8p+298, -0x1.fa07152afe447p-10, -0x1.fa07152afe447p-10, -0x1.fa07152afe448p-10, -0x1.fa07152afe447p-10},
-      {-0x1.4975514fd6701p+308, 0x1.8d8284ab098b5p-2, 0x1.8d8284ab098b5p-2, 0x1.8d8284ab098b4p-2, 0x1.8d8284ab098b4p-2},
-      {-0x1.484817a1d2da6p+399, -0x1.fc395df2caea9p-2, -0x1.fc395df2caea9p-2, -0x1.fc395df2caeaap-2, -0x1.fc395df2caea9p-2},
+      {-0x1.37f23ab16bd13p+368, -0x1.96365aa4d4c18p-4, -0x1.96365aa4d4c17p-4, -0x1.96365aa4d4c18p-4, -0x1.96365aa4d4c17p-4},
+      {-0x1.25f7dd646ba4p+407, 0x1.5fe4ce468a95fp-7, 0x1.5fe4ce468a95fp-7, 0x1.5fe4ce468a95ep-7, 0x1.5fe4ce468a95ep-7},
       {-0x1.963cac186460fp+436, -0x1.f523c973f2df7p-10, -0x1.f523c973f2df6p-10, -0x1.f523c973f2df7p-10, -0x1.f523c973f2df6p-10},
-      {0x1.75c02535479e3p+503, -0x1.f4126ad13ccdp-1, -0x1.f4126ad13cccfp-1, -0x1.f4126ad13ccdp-1, -0x1.f4126ad13cccfp-1},
-      {-0x1.47ceba12a481fp+564, -0x1.af147303624d2p-2, -0x1.af147303624d1p-2, -0x1.af147303624d2p-2, -0x1.af147303624d1p-2},
+      {0x1.28795cd8130e3p+548, -0x1.e521dc6d78facp-5, -0x1.e521dc6d78fabp-5, -0x1.e521dc6d78facp-5, -0x1.e521dc6d78fabp-5},
+      {-0x1.9e3639bca607dp+579, 0x1.da26779fa3e43p-3, 0x1.da26779fa3e43p-3, 0x1.da26779fa3e42p-3, 0x1.da26779fa3e42p-3},
       {0x1.4de60997b73a3p+687, -0x1.d7c8581d9a8f3p-13, -0x1.d7c8581d9a8f3p-13, -0x1.d7c8581d9a8f4p-13, -0x1.d7c8581d9a8f3p-13},
-      {-0x1.3d85363335b71p+692, -0x1.242cd7d96eecbp-5, -0x1.242cd7d96eecap-5, -0x1.242cd7d96eecbp-5, -0x1.242cd7d96eecap-5},
-      {0x1.34789508c7f7p+790, -0x1.a7e5107d4f13cp-1, -0x1.a7e5107d4f13bp-1, -0x1.a7e5107d4f13cp-1, -0x1.a7e5107d4f13bp-1},
-      {-0x1.da63c07ce1e82p+820, 0x1.f5568e9b1acefp-1, 0x1.f5568e9b1acfp-1, 0x1.f5568e9b1acefp-1, 0x1.f5568e9b1acefp-1},
-      {-0x1.c268f810ada3dp+892, 0x1.234e478e8029ap-5, 0x1.234e478e8029bp-5, 0x1.234e478e8029ap-5, 0x1.234e478e8029ap-5},
-      {0x1.81f61c074a6a7p+948, 0x1.7dd82afa1561p-1, 0x1.7dd82afa15611p-1, 0x1.7dd82afa1561p-1, 0x1.7dd82afa1561p-1},
-      {0x1.97351e56837d3p+1017, -0x1.4e14eacd7d5e6p-1, -0x1.4e14eacd7d5e5p-1, -0x1.4e14eacd7d5e6p-1, -0x1.4e14eacd7d5e5p-1},
+      {-0x1.d4d11db3cec28p+709, -0x1.83fa3f76f8217p-8, -0x1.83fa3f76f8216p-8, -0x1.83fa3f76f8217p-8, -0x1.83fa3f76f8216p-8},
+      {0x1.d2288529ac504p+756, 0x1.68cb90ec6e52ep-3, 0x1.68cb90ec6e52fp-3, 0x1.68cb90ec6e52ep-3, 0x1.68cb90ec6e52ep-3},
+      {-0x1.c98b13a1b94bfp+825, -0x1.49605971d2f07p-5, -0x1.49605971d2f06p-5, -0x1.49605971d2f07p-5, -0x1.49605971d2f06p-5},
+      {-0x1.0a70314078c6ap+946, -0x1.577ae798652e9p-6, -0x1.577ae798652e9p-6, -0x1.577ae798652eap-6, -0x1.577ae798652e9p-6},
+      {0x1.c6b0479928f3dp+989, -0x1.fd096ce7b6f4ep-5, -0x1.fd096ce7b6f4dp-5, -0x1.fd096ce7b6f4ep-5, -0x1.fd096ce7b6f4dp-5},
+      {0x1.9497d4602b3e9p+1020, -0x1.825f0c582601ep-9, -0x1.825f0c582601dp-9, -0x1.825f0c582601ep-9, -0x1.825f0c582601dp-9},
       // the four arguments exceptions() rounds apart, with their two signs (2^-23 to 2^-20: the
       // accurate path in the three directed roundings only)
       {0x1.8000000000009p-23, 0x1.fffffffffff7p-1, 0x1.fffffffffff71p-1, 0x1.fffffffffff7p-1, 0x1.fffffffffff7p-1},
@@ -3166,6 +3485,14 @@ namespace
 
 int main()
 {
+  // Read first, before anything computes (init_leaves_inexact_clear())
+  const bool inexact_at_main = inexact_raised();
+  // Each line is written as soon as it is printed: the CI sends this output to
+  // a file (the job llvm-mingw) or to the pipe of ctest, which the C library
+  // would otherwise write in blocks of 4 KiB, so that a crash would lose the
+  // FAILED lines printed just before it (_IOLBF would not do: the C library of
+  // Windows takes it for _IOFBF)
+  std::setvbuf(stdout, nullptr, _IONBF, 0);
   gaol::init();
   c_library_fma_and_round();
   gaol_round_of_the_bits();
@@ -3178,12 +3505,22 @@ int main()
   c_library_fma_function();
 #endif
   ldexp_of_core_math();
+#if defined(GAOL_TESTS_HAVE_FPSR)
+  exceptions_of_core_math_in_fpsr();
+#endif
+#if !GAOL_PRESERVE_ROUNDING
+  init_leaves_inexact_clear(inexact_at_main);
+#else
+  (void) inexact_at_main;
+#endif
+  pow_masked_section_leaves_no_overflow_flag();
 #if !GAOL_SOFT_FMA
   // CORE-MATH and pow in the four rounding directions: see direction_is_usable()
   exact_results_raise_no_flag();
   pow_limits_raise_no_flag();
   pow_near_overflow_raises_no_flag();
 #endif
+  pow_beyond_the_doubles();
   elementary_functions();
   exact_values();
   two_arguments();

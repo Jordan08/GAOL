@@ -330,7 +330,7 @@ namespace gaol_core {
     for equal zeros, bit for bit. Only l*l and r*r are formed: 0 * oo never
     occurs, and [-oo, 3] gives [0, +oo]. The body of gaol_detail::sqr_bounds()
     (gaol_interval_neon_impl.h), which calls it, and the square that x^2 of
-    gaol_pown() takes (upward_access::checked_sqr())
+    gaol_pown_ll() takes (upward_access::checked_sqr())
   */
   GAOL_INLINE float64x2_t sqr_bounds_inline(float64x2_t x)
   {
@@ -421,7 +421,7 @@ namespace gaol_core {
     return interval(neon_detail::sqr_products(I.neonbounds), gaol_detail::unchecked_bounds);
   }
 
-  // sqr() of I, the empty set or not, with its check: x^2 of gaol_pown() (GAOL v5)
+  // sqr() of I, the empty set or not, with its check: x^2 of gaol_pown_ll() (GAOL v5)
   inline interval upward_access::checked_sqr(const interval& I)
   {
     return interval(neon_detail::sqr_bounds_inline(I.neonbounds), gaol_detail::unchecked_bounds);

@@ -98,6 +98,12 @@ runs:
     - name: The test numbers ran under a locale writing a decimal comma
       shell: bash
       run: sh .github/scripts/comma-locale.sh check build
+    # After the check of the locale, which reads the output of the last ctest
+    # (LastTest.log). --timeout: an example that loops ends here (GAOL v5)
+    - name: The examples
+      if: contains(inputs.opts, 'WITH_EXAMPLES=ON')
+      shell: bash
+      run: ctest --test-dir build -C ${{ inputs.config }} -L example --no-tests=error --timeout 300
     # Visual C++ with /arch:AVX2 (GAOL_FMA) and clang-cl write MXCSR alone in the
     # macros of the rounding direction preserved on x64 (GAOL_RND_MXCSR_ONLY,
     # gaol/gaol_fpu.h, GAOL v5): the value of the macro as the compiler gave it,
@@ -132,6 +138,6 @@ runs:
         cmake -S tests/find_package -B build-find-package -G "${{ inputs.generator }}" -A ${{ inputs.arch }} ${{ inputs.toolset }} -DCMAKE_PREFIX_PATH="$PWD/gaol-install"
         cmake --build build-find-package --config ${{ inputs.config }} -j 4
         cmake --build build-find-package --config ${{ inputs.config }} --target RUN_TESTS
-    - name: GAOL's headers refused without /fp:strict
+    - name: GAOL's headers without /fp:strict, its sources refused
       shell: bash
       run: cmake -S tests/fp_strict -B build-fp-strict -G "${{ inputs.generator }}" -A ${{ inputs.arch }} ${{ inputs.toolset }} -DCMAKE_PREFIX_PATH="$PWD/gaol-install"

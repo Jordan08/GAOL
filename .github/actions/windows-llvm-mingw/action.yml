@@ -1,13 +1,24 @@
 # The steps of the job llvm-mingw of windows.yml: GAOL built for 64-bit ARM
 # with llvm-mingw, the Clang of mingw-w64 (GAOL v5). The toolchain is a release
-# of the repository of llvm-mingw whose mingw-w64 is before version 12, the
-# ones whose fma() and round() are mingw-w64's own (GAOL_MINGW_OWN_MATH of
-# gaol/gaol_config.h): 20230320 says 11, and the releases of June 2023 on say
-# 12 (the libmingwex of 20231128 and 20240130 has neither fma.o nor round.o,
-# those two taking the ones of ucrtbase.dll as MSYS2 CLANGARM64 does, which
-# the other jobs of arm64 build).
+# of the repository of llvm-mingw whose mingw-w64 is before its commit
+# 5c5973cf5f of 11 March 2025, the ones whose functions of <fenv.h> take FPCR
+# for the exception flags, which gaol/math/gaol_core_math_port.h replaces with
+# functions written on FPSR:
+#  - 20230320 says 11, the mingw-w64 whose fma() and round() are its own
+#    (GAOL_MINGW_OWN_MATH of gaol/gaol_config.h), as 20230427 does; the
+#    releases of 20230504 to 20240518 say 12, and from 20231031 on their
+#    libmingwex has neither fma.o nor round.o, those two taking the ones of
+#    ucrtbase.dll as MSYS2 CLANGARM64 does, which the other jobs of arm64
+#    build (the Makefile.am of the commit of mingw-w64 each release names in
+#    its build-mingw-w64.sh: those of 20230504 to 20231017 still build
+#    mingw-w64's own into libmingwex, which GAOL_MINGW_OWN_MATH does not see);
+#  - 20250305, the last release before that commit, says 13, as those from
+#    20240606 on, built from the development branch of mingw-w64: its fma()
+#    and round() are those of ucrtbase.dll, and its functions of <fenv.h> are
+#    the old ones, which the port header tells by their FE_* values, a test
+#    of the version not seeing them.
 name: windows-llvm-mingw
-description: GAOL built for 64-bit ARM with llvm-mingw, mingw-w64 before version 12
+description: GAOL built for 64-bit ARM with llvm-mingw, mingw-w64 before March 2025
 inputs:
   desc:
     description: The configuration, for the summary of the job
@@ -17,6 +28,9 @@ inputs:
     default: ''
   opts:
     description: Options of CMake
+    default: ''
+  own_math:
+    description: What GAOL_MINGW_OWN_MATH has to be, 1 where the fma() and round() of the C library are mingw-w64's own (before version 12), 0 where they are those of ucrtbase.dll
     default: ''
   sha256:
     description: The SHA-256 of the archive of llvm-mingw for Windows on arm64
@@ -56,7 +70,17 @@ runs:
         $zip = Join-Path $env:RUNNER_TEMP "$name.zip"
         $root = Join-Path $dir $name
         if (-not (Test-Path $root)) {
-          Invoke-WebRequest -Uri "https://github.com/mstorsjo/llvm-mingw/releases/download/$env:LLVM_MINGW_VERSION/$name.zip" -OutFile $zip
+          # Four tries, 30, 60 and 120 s apart (GAOL v5: one try)
+          foreach ($delay in 30, 60, 120, 0) {
+            try {
+              Invoke-WebRequest -Uri "https://github.com/mstorsjo/llvm-mingw/releases/download/$env:LLVM_MINGW_VERSION/$name.zip" -OutFile $zip
+              break
+            } catch {
+              if ($delay -eq 0) { throw }
+              Write-Output "The download of $name.zip failed: again in $delay s ($_)"
+              Start-Sleep -Seconds $delay
+            }
+          }
           $hash = (Get-FileHash -Algorithm SHA256 -Path $zip).Hash.ToLower()
           if ($hash -ne $env:LLVM_MINGW_SHA256) {
             throw "The SHA-256 of $name.zip is $hash, not $env:LLVM_MINGW_SHA256"
@@ -73,21 +97,68 @@ runs:
         Add-Content -Path $env:GITHUB_ENV -Value "LLVM_MINGW=$root"
         Add-Content -Path $env:GITHUB_PATH -Value "$root\bin"
         Add-Content -Path $env:GITHUB_PATH -Value "$root\aarch64-w64-mingw32\bin"
-    # The toolchain of this configuration is the one of PATH, and its mingw-w64
-    # is the version asked for (the headers say it)
+    # The toolchain of this configuration is the one of PATH, the first there,
+    # from the directory of its release (a previous configuration of the job
+    # leaves its own behind it), and its mingw-w64 is the version asked for
+    # (the headers say it)
     - name: The llvm-mingw asked for is the one of PATH
       shell: bash
       env:
+        LLVM_MINGW_VERSION: ${{ inputs.version }}
         MINGW_MAJOR: ${{ inputs.mingw_major }}
       run: |
         aarch64-w64-mingw32-clang++ --version
         which aarch64-w64-mingw32-clang aarch64-w64-mingw32-clang++ cmake ninja
+        for tool in aarch64-w64-mingw32-clang aarch64-w64-mingw32-clang++; do
+          case "$(command -v "$tool")" in
+            */llvm-mingw-"$LLVM_MINGW_VERSION"-ucrt-aarch64/bin/*) ;;
+            *) echo "::error::$tool is not the one of llvm-mingw $LLVM_MINGW_VERSION"; exit 1 ;;
+          esac
+        done
         machine=$(aarch64-w64-mingw32-clang++ -dumpmachine)
         echo "machine: $machine"
         case "$machine" in aarch64-*) ;; *) echo "not 64-bit ARM"; exit 1 ;; esac
         major=$(printf '#include <stdlib.h>\n__MINGW64_VERSION_MAJOR\n' | aarch64-w64-mingw32-clang++ -E -P -x c++ - | tail -n 1)
         echo "__MINGW64_VERSION_MAJOR: $major, asked for: $MINGW_MAJOR"
         test "$major" = "$MINGW_MAJOR"
+    # The functions of <fenv.h> of this mingw-w64 take FPCR for the exception
+    # flags, which is what the job builds GAOL with: the FE_* values of its
+    # headers are the bits of FPSR (FE_INVALID 0x01, FE_INEXACT 0x10, which
+    # gaol/math/gaol_core_math_port.h tells them by), and the feraiseexcept()
+    # of its libmingwex writes FPCR, read in the code (GAOL v5). A release with
+    # the commit 5c5973cf5f fails here: the job would no longer test the
+    # functions of the port header
+    - name: The functions of <fenv.h> take FPCR for the flags
+      shell: bash
+      run: |
+        values=$(printf '#include <fenv.h>\nFE_INVALID FE_INEXACT\n' | aarch64-w64-mingw32-clang -E -P -x c - | tail -n 1)
+        echo "FE_INVALID FE_INEXACT: $values"
+        if [ "$values" != "0x01 0x10" ]; then
+          echo "::error::FE_INVALID and FE_INEXACT are $values, and 0x01 0x10 were expected: these are not the headers of a mingw-w64 from before March 2025"
+          exit 1
+        fi
+        lib=$(aarch64-w64-mingw32-clang -print-file-name=libmingwex.a)
+        work=$(mktemp -d)
+        trap 'rm -rf "$work"' EXIT
+        llvm-nm --defined-only "$lib" > "$work/symbols"
+        member=$(awk '/^[^ ]+:$/ { member = $0; sub(/:$/, "", member); next } $3 == "feraiseexcept" && $2 ~ /^[Tt]$/ { print member; exit }' "$work/symbols")
+        if [ -z "$member" ]; then
+          echo "::error::$lib defines no feraiseexcept()"
+          exit 1
+        fi
+        (cd "$work" && llvm-ar x "$lib" "$member")
+        llvm-objdump -d --no-show-raw-insn "$work/$member" > "$work/disassembly"
+        awk '/^[0-9a-f]+ <feraiseexcept>:/ { inside = 1; next } inside && /^$/ { exit } inside { print }' "$work/disassembly" > "$work/feraiseexcept"
+        echo "feraiseexcept() of $lib, member $member:"
+        cat "$work/feraiseexcept"
+        if [ ! -s "$work/feraiseexcept" ]; then
+          echo "::error::no instruction of feraiseexcept() in the disassembly of $member"
+          exit 1
+        fi
+        if ! grep -q -i -E '[[:space:]]msr[[:space:]]+fpcr,' "$work/feraiseexcept" || grep -q -i -E '[[:space:]]msr[[:space:]]+fpsr,' "$work/feraiseexcept"; then
+          echo "::error::the feraiseexcept() of $lib does not write FPCR alone: this mingw-w64 has the functions of <fenv.h> of March 2025 on"
+          exit 1
+        fi
     - name: Configure
       shell: bash
       run: |
@@ -99,39 +170,82 @@ runs:
     - name: Build
       shell: bash
       run: cmake --build build -j 4
-    # mingw-w64 before version 12: fma() and round() are those of mingw-w64's own
-    # math library (GAOL_MINGW_OWN_MATH of gaol/gaol_config.h, which the flags of
-    # gaol.pc, the ones the code using GAOL is compiled with, say), and GAOL
-    # takes the instruction, which on 64-bit ARM it does not need a flag
+    # The fma() and round() of the C library (GAOL_MINGW_OWN_MATH of
+    # gaol/gaol_config.h, which the flags of the library say; GAOL v5).
+    # mingw-w64 before version 12: those of mingw-w64's own math library, and
+    # GAOL takes the instruction, which on 64-bit ARM it does not need a flag
     # for, and its own gaol_round(): GAOL_SOFT_FMA is 0 (gaol_fma() is for x86),
     # and what the code is, not what a comment says, is read: the fma() of
     # libmingwex is one fmadd, the objects of the library hold fused
-    # instructions, and none calls fma() or round() (GAOL v5)
-    - name: fma() is the fused instruction, and round() is not called
+    # instructions, and none calls fma() or round(). From version 12 on, with
+    # the UCRT: those of ucrtbase.dll, which libmingwex does not define, and
+    # GAOL_SOFT_FMA is 0 as well
+    - name: The fma() and round() of the C library
       shell: bash
+      env:
+        OWN_MATH: ${{ inputs.own_math }}
       run: |
-        flags=$(sed -n 's/^Cflags: //p' build/gaol.pc | tr ' ' '\n' | grep -E '^-[mf]' | tr '\n' ' ')
+        case "$OWN_MATH" in
+          0|1) ;;
+          *) echo "::error::own_math is '$OWN_MATH', and 0 or 1 was expected"; exit 1 ;;
+        esac
+        flags=$(sh .github/scripts/library-flags.sh build)
         probe() { printf '#include <stdlib.h>\n#include "gaol/gaol_config.h"\n%s\n' "$1" | aarch64-w64-mingw32-clang++ $flags -I. -Ibuild -E -P -x c++ - | tail -n 1; }
         own=$(probe GAOL_MINGW_OWN_MATH)
         soft=$(probe GAOL_SOFT_FMA)
-        echo "GAOL_MINGW_OWN_MATH $own, GAOL_SOFT_FMA $soft, flags of gaol.pc: $flags"
-        if [ "$own" != 1 ]; then
-          echo "GAOL_MINGW_OWN_MATH is $own, and 1 was expected: this mingw-w64 has its own fma() and round()"
+        echo "GAOL_MINGW_OWN_MATH $own, GAOL_SOFT_FMA $soft, flags of the library: $flags"
+        if [ "$own" != "$OWN_MATH" ]; then
+          echo "::error::GAOL_MINGW_OWN_MATH is $own, and $OWN_MATH was expected"
           exit 1
         fi
         if [ "$soft" != 0 ]; then
-          echo "GAOL_SOFT_FMA is $soft, and 0 was expected: gaol_fma() is for x86, the instruction is here"
+          echo "::error::GAOL_SOFT_FMA is $soft, and 0 was expected: gaol_fma() is for x86, the instruction is here"
           exit 1
         fi
         lib=$(aarch64-w64-mingw32-clang++ -print-file-name=libmingwex.a)
         echo "libmingwex: $lib"
-        NM=llvm-nm AR=llvm-ar OBJDUMP=llvm-objdump sh .github/scripts/check-arm64-fma.sh "$lib" build/CMakeFiles/gaol.dir build/CMakeFiles/gaol_core_math.dir
-        # and the test that calls the fma() of the library as a function, against
-        # exact values, ran (tests/core_math.cpp: ctest shows the output of a
-        # test that passes nowhere) and passed, its checks counted and none failed
-        build/tests/gaol_test_core_math.exe > build/core_math.log
-        grep -a -F "the fma() of the C library, called as a function" build/core_math.log
-        grep -a -F "the fma() of the C library, called as a function" build/core_math.log | grep -a -F " 0 failed"
+        if [ "$own" = 1 ]; then
+          NM=llvm-nm AR=llvm-ar OBJDUMP=llvm-objdump sh .github/scripts/check-arm64-fma.sh "$lib" build/CMakeFiles/gaol.dir build/CMakeFiles/gaol_core_math.dir
+        else
+          defined=$(llvm-nm --defined-only "$lib" | awk '$3 == "fma" || $3 == "round"')
+          if [ -n "$defined" ]; then
+            echo "$defined"
+            echo "::error::$lib defines fma() or round(): they are not those of ucrtbase.dll"
+            exit 1
+          fi
+        fi
+    # The test core_math ran (ctest shows the output of a test that passes
+    # nowhere) and passed, and one or two of its lines are there, their checks
+    # counted and none failed (GAOL v5): on 64-bit ARM, CORE-MATH raises its
+    # exceptions in FPSR and leaves FPCR as it is, with the functions of
+    # <fenv.h> of the port header; and, where the fma() of the library is
+    # mingw-w64's own, that fma(), called as a function, gives the exact
+    # values. Its output, but for those lines, stays out of the log when it
+    # passes, and is shown with its exit status when it fails: on 3 December
+    # 2026 the step failed here once, and said nothing of why
+    - name: The test core_math, its checks of the flags and of fma()
+      shell: bash
+      env:
+        OWN_MATH: ${{ inputs.own_math }}
+      run: |
+        status=0
+        build/tests/gaol_test_core_math.exe > build/core_math.log || status=$?
+        if [ "$status" != 0 ]; then
+          echo "::error::gaol_test_core_math.exe exited with status $status; its output:"
+          cat build/core_math.log
+          exit 1
+        fi
+        lines=("CORE-MATH raises its exceptions in FPSR, and leaves FPCR as it is")
+        if [ "$OWN_MATH" = 1 ]; then
+          lines+=("the fma() of the C library, called as a function")
+        fi
+        for line in "${lines[@]}"; do
+          if ! grep -a -F "$line" build/core_math.log | grep -a -F " checks, 0 failed"; then
+            echo "::error::the line \"$line\" is missing or has failed checks; the output of gaol_test_core_math.exe:"
+            cat build/core_math.log
+            exit 1
+          fi
+        done
     - name: Tests (make test)
       shell: bash
       run: cmake --build build --target test

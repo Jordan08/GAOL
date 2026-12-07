@@ -8,86 +8,137 @@
 
 Part of the documentation of [GAOL v5](../README.md#documentation).
 
-GAOL's interval operations are inline: the code that includes GAOL's headers
-has to be compiled with the flags of interval arithmetic, not only GAOL
-itself. With GCC and Clang, each where the compiler takes it:
+The code that includes GAOL's headers is compiled with the flags of its own
+project: `gaol::gaol`, `gaol.pc` and `gaol_dep` give it the include directory
+and the library, `-fno-fast-math` with GCC and Clang (below), and no other flag
+but on 32-bit x86 (GAOL v5; they gave it the flags of interval arithmetic,
+`-frounding-math`, `-ffp-contract=off`, `/fp:strict`, `-mfma`..., and the link
+option `-mno-daz-ftz`). What rounds is in the library,
+which the three builds compile with these flags (see
+[The three builds](three-builds.md)). The inline functions of the headers
+compare, negate and choose bounds, which gives the same result in every rounding
+direction, evaluated when compiling or not; they raise no exception on the empty
+set, and compare the subnormal bounds right under denormals-are-zero, with the
+flags a project usually has (the options that they do not stand are below).
+`gaol_fma()`, which rounds in the direction in effect, is the instruction in a
+volatile asm statement where the library has it, which no compiler evaluates
+nor takes for another, and a call of the library otherwise. The
+tests and the examples are compiled so in the three builds, but a few (see
+[Tests](tests.md)), and the continuous integration reads the code of the inline
+functions (`tests/tools/asm-order/check_inline.py`). Compiled without the flags, the
+headers of GAOL 5.0 gave `round_ties_to_away([-1.5])` = [-1] with Clang and
+SSE4.1, `gaol_fma()` of constants to nearest, and relations that raised the
+invalid-operation exception on the empty set with Clang: the functions are in
+the library, `gaol_fma()` an asm statement, and the comparisons are written so
+that Clang keeps them quiet too (GAOL v5).
 
-- `-frounding-math -fno-fast-math -ffp-contract=off`, so that the compiler
-  rounds each operation in the direction in effect, as written, and neither
-  evaluates it at compile time in the default rounding nor contracts a
-  multiplication and an addition into a fused one;
-- `-msse2 -mfpmath=sse` on 32-bit x86, so that doubles are computed in double
-  precision rather than on the x87 unit;
-- `-msse2 -msse3` on x86 processors with the SSE2 intervals (`GAOL_SIMD`);
-- `-faligned-new=8` with GCC and Clang on 32-bit Windows (MinGW-w64, MSYS2)
-  with the SSE2 intervals, so that the compiler asks for aligned memory for the
-  intervals, which the C runtime would align on 8 bytes instead of 16 (GAOL v5):
-  `gaol::gaol` and `gaol.pc` give it to the code using GAOL, which allocates
-  them, and `gaol/gaol_config.h` checks it. It is an option of C++: GCC warns
-  of a C file compiled with it ("valid for C++/ObjC++ but not for C"), and
-  with `-Werror` the warning is an error. It happens where the flags of
-  `gaol.pc`, or `gaol_dep` of meson, are given to every file of a target
-  (`gaol::gaol` of CMake gives it to the C++ files only): give it to the C++
-  files only, pkg-config having no flag for one language.
-  Visual C++ and clang-cl have no such flag, and need none: their SSE2 intervals
-  on 32-bit Windows keep their two bounds as two doubles, whose alignment is 8
-  (`GAOL_SSE2_UNALIGNED_STORAGE`, `gaol/gaol_config.h`);
-- `-mstackrealign` (or `-mincoming-stack-boundary=2`) with GCC on 32-bit x86,
-  only for code that something calls with the stack aligned on 4 bytes, not on
-  16 as GCC takes it (bug 40838 of GCC): a caller that does not follow the ABI
-  of Linux, a hand-written trampoline or a foreign runtime for instance. A
-  function of the program that keeps intervals in locals then stops on a
-  `movaps` at an address that is not aligned (GAOL v5,
-  `test_stack_entered_aligned_on_4_bytes` of `tests/misc.cpp`, see
-  [Tests](tests.md)). The programs for 32-bit Windows need neither: the system
-  enters its threads and its callbacks with the stack aligned on 4 bytes, and
-  that test passes without them with GCC for MinGW-w64, with Clang and with
-  clang-cl, in the continuous integration;
-- nothing more on 64-bit ARM processors with the NEON intervals
-  (`GAOL_SIMD`, GAOL v5, see [The NEON intervals](#the-neon-intervals)): the
-  first line is all they ask for, and the next one for GCC 12;
-- `-fno-section-anchors` with GCC 12 for a 64-bit ARM target (Debian 12, GCC
-  12.2.0; GAOL v5), because of the defect of that compiler with
-  `std::numeric_limits<double>::denorm_min()` described below: the constants
-  that follow such a value in a constant initializer are read 8 bytes too
-  early. `gaol::gaol` and `gaol.pc` give the flag, and the three builds give it
-  to GAOL, CORE-MATH, the tests and the examples;
-- `-ffloat-store` where doubles are still computed on the x87 unit;
-- `-mfma` on x86, and `-mfpu=neon-vfpv4 -mfloat-abi=hard` on 32-bit ARM, where
-  GAOL is compiled with the fused multiply-add instructions of the processor
-  (`GAOL_FMA`, see [Building GAOL](building.md)): the code using GAOL runs only
-  on a processor with them, as GAOL, and is compiled for it. With GCC for
-  Windows on x86-64 and on 32-bit x86 (GAOL v5), `-mfma
-  -mprefer-vector-width=128`: the second keeps the vectorizer of GCC to the
-  128-bit registers, which it would otherwise spill to a stack that Windows
-  aligns on 16 bytes, not 32 (GCC bug 54412, on x64; the objects of
-  GAOL, CORE-MATH and the tests built so by GCC 16.2 have no instruction on a
-  256-bit register, see [The three builds](three-builds.md#gcc-for-windows)). A
-  program that writes 256-bit intrinsics itself is exposed to that defect, as
-  with `-mavx`, and so is one built with `-mavx512f` or a `-march` that turns on
-  wider registers, which the option may not always undo (same section). Cygwin
-  and MSYS get them as the other GCC for Windows (Cygwin is built and tested by
-  a job of the continuous integration, with `gaol_fma()` in place of them where
-  the build has none).
+What is left to the project:
 
-With Visual C++ and clang-cl, `/fp:strict`, `/arch:AVX2` for x64 with
-`GAOL_FMA`, and `-msse2` with clang-cl for 32-bit x86, which computes doubles
-on the x87 unit with `/arch:SSE2`. Each build installs them with GAOL, in
-`gaol::gaol` and `gaol.pc` (below). `gaol/gaol_config.h` refuses code compiled
-by Visual C++, or by clang-cl from Clang 16, without `/fp:strict`. GCC and Clang do not tell the code whether
-`-frounding-math` and `-ffp-contract=off` were given: there, it only refuses
-what contradicts them, `-ffast-math`, `-ffinite-math-only` and doubles computed
-on the x87 unit (see
-[Compilers and options refused](three-builds.md#compilers-and-options-refused)).
-`-fno-fast-math` turns the first two off when it comes after them on the
-command line, and does nothing when `-ffast-math` or `-ffinite-math-only` comes
-after `-fno-fast-math`, where the compilation stops. `-Ofast`, which turns
-`-ffast-math` on, is refused with it, except with GCC when `-fno-fast-math` is
-anywhere on the command line. With Clang, `-ffast-math` and `-Ofast` also turn
-`-frounding-math` off, which `-fno-fast-math` does not turn on again: they
-have to come before the flags of interval arithmetic, not after them.
+- **`-fno-fast-math`**, with GCC and Clang, which `gaol::gaol`, `gaol.pc` and
+  `gaol_dep` give after the flags of the project (GAOL v5; GAOL 5.0 gave it
+  with the other flags of interval arithmetic, which they no longer give): it
+  turns off the fast-math options that the project may have and that the
+  inline functions of the headers do not stand, `-ffast-math`, `-Ofast` and
+  `-ffinite-math-only`, which `gaol/gaol_config.h` refuses where the compiler
+  shows them, and those that no macro shows (below).
+  - **Where it comes.** CMake puts it after `CMAKE_CXX_FLAGS` and the options
+    of the target (`add_compile_options()`, `target_compile_options()`), but
+    before the options of a source (`COMPILE_OPTIONS` of
+    `set_source_files_properties()`) and those of the libraries linked after
+    `gaol::gaol`; and it keeps one copy of an option given twice, so that a
+    target that gives `-fno-fast-math` itself, before such an option, ends
+    with that option. meson puts it after `add_project_arguments()`, the option
+    `cpp_args` and `CXXFLAGS`, but before the `cpp_args` of a target, which are
+    therefore to hold none of these options. With pkg-config, the project puts
+    `pkg-config --cflags gaol` after its own flags. A project that does not use
+    them, or that gives such an option after them, puts `-fno-fast-math` after
+    it itself for its sources that include GAOL. `tests/project_options.cpp`
+    checks it in the three builds (see [Tests](tests.md)). `gaol::gaol` gives
+    it to every source of a target that links it, as GAOL 5.0 gave its flags:
+    the CUDA, Fortran or assembler sources too, whose compiler may refuse it
+    (nvcc does).
+  - **What else it turns off**: the options of the project that it covers,
+    `-fno-math-errno` with GCC (`std::sqrt()` is then a call again, which sets
+    `errno`), and, with Clang 21, `-fcx-limited-range` and
+    `-fcomplex-arithmetic=`, of which Clang warns (`-Woverriding-option`, an
+    error under `-Werror`).
+- **On 32-bit x86**, flags that `gaol::gaol`, `gaol.pc` and `gaol_dep` still
+  give:
+  - `-msse2 -mfpmath=sse` with GCC and Clang, and `-msse2` with clang-cl, so that
+    doubles are computed in double precision rather than on the x87 unit, which
+    `gaol/gaol_config.h` refuses;
+  - `-faligned-new=8` with GCC and Clang on 32-bit Windows (MinGW-w64, MSYS2)
+    with the SSE2 intervals, so that the compiler asks for aligned memory for the
+    intervals, which the C runtime would align on 8 bytes instead of 16 (GAOL
+    v5): the code using GAOL allocates them, and `gaol/gaol_config.h` checks it.
+    It is an option of C++: GCC warns of a C file compiled with it ("valid for
+    C++/ObjC++ but not for C"), and with `-Werror` the warning is an error. It
+    happens where the flags of `gaol.pc`, or `gaol_dep` of meson, are given to
+    every file of a target (`gaol::gaol` of CMake gives it to the C++ files
+    only): give it to the C++ files only, pkg-config having no flag for one
+    language. Visual C++ and clang-cl have no such flag, and need none: their
+    SSE2 intervals on 32-bit Windows keep their two bounds as two doubles, whose
+    alignment is 8 (`GAOL_SSE2_UNALIGNED_STORAGE`, `gaol/gaol_config.h`);
+  - not given: `-mstackrealign` (or `-mincoming-stack-boundary=2`) with GCC,
+    only for code that something calls with the stack aligned on 4 bytes, not on
+    16 as GCC takes it (bug 40838 of GCC): a caller that does not follow the ABI
+    of Linux, a hand-written trampoline or a foreign runtime for instance. A
+    function of the program that keeps intervals in locals then stops on a
+    `movaps` at an address that is not aligned (GAOL v5,
+    `test_stack_entered_aligned_on_4_bytes` of `tests/misc.cpp`, see
+    [Tests](tests.md)). The programs for 32-bit Windows need neither: the system
+    enters its threads and its callbacks with the stack aligned on 4 bytes, and
+    that test passes without them with GCC for MinGW-w64, with Clang and with
+    clang-cl, in the continuous integration.
+- **The options GAOL refuses**: `-ffast-math`, `-Ofast`, `-ffinite-math-only`,
+  `/fp:fast` and the others of
+  [Compilers and options refused](three-builds.md#compilers-and-options-refused),
+  which `gaol/gaol_config.h` stops the compilation for where the compiler shows
+  them, unless `-fno-fast-math` comes after them: a project that has
+  `-ffast-math` among its flags compiles its sources that include GAOL with the
+  `-fno-fast-math` of `gaol::gaol`, `gaol.pc` or `gaol_dep` after it. That is
+  enough with Clang too, where `-ffast-math` also turns `-frounding-math` off:
+  the tests `rounding_direction` and `elementary` pass so with GCC 15 and Clang
+  18 and 21, where 54 to 126 checks failed. `-Ofast` is to be replaced by
+  `-O3`: with Clang 18, `-fno-fast-math` leaves the compiler free to flush the
+  subnormal constants of the program. With GCC 12 and later,
+  `-fno-signed-zeros`, `-fno-trapping-math`, `-freciprocal-math` and
+  `-funsafe-math-optimizations` are refused, and turned off, in the same way.
+- **The options GAOL cannot see**, which no macro of the compiler shows and
+  nothing refuses. `-fno-honor-nans` and `-fno-honor-infinities` alone with
+  Clang break the inline functions of GAOL: with Clang 21 at `-O2`,
+  `-fno-honor-nans` makes the sum of the empty set and [1, 2] not empty, and
+  `-fno-honor-infinities` makes `interval(x)`, the interval of one double,
+  empty for every x: `interval(0.0)`, `[1, 2] + interval(0.0)` and
+  `1.0 / [0, 1]` are empty, which loses all their solutions; with Clang 20 and
+  `-fno-honor-infinities`, programs crashed. The `-fno-fast-math` of
+  `gaol::gaol`, `gaol.pc` and `gaol_dep` turns them off when it comes after
+  them, and every result is then right (GAOL v5). Where it does not
+  come after them, Clang 18 and later warn about the NaNs and the infinities of
+  GAOL's headers (`-Wnan-infinity-disabled`); Clang 17 does not. The other
+  options that no macro shows (`-fno-signed-zeros`, `-fno-trapping-math`,
+  `-funsafe-math-optimizations` and those it turns on, with Clang and with GCC
+  before 12) changed none of the results of the inline functions measured in
+  [Compilers and options refused](three-builds.md#compilers-and-options-refused),
+  which gives their effects on the sources of GAOL, and are turned off in the
+  same way.
+- **The processor**: where GAOL is compiled with the fused multiply-add
+  instructions (`-mfma` on x86, `/arch:AVX2` with Visual C++ for x64,
+  `-mfpu=neon-vfpv4` on 32-bit ARM; see [Building GAOL](building.md)), a program
+  that links it runs only on a processor with them, but it need not be compiled
+  for that processor (GAOL v5; `gaol::gaol` and `gaol.pc` gave these flags). A
+  program of yours that computes with `std::fma`, and wants the instruction, gives
+  the flag itself.
+- **A program that rounds its own doubles**: one that computes with the
+  direction upward that GAOL leaves, or that changes the direction itself, for
+  bounds of its own, gives its sources the flags that keep the compiler from
+  rewriting such computations, as it would without GAOL: `-frounding-math
+  -ffp-contract=off` with GCC and Clang, `/fp:strict` with Visual C++ and
+  clang-cl (GAOL v5; it had them from `gaol::gaol`). See
+  [What the upward rounding does to the program](#what-the-upward-rounding-does-to-the-program).
 
-With `-frounding-math` on x86, GCC 12.1 to 12.3 and 13.1 to 13.2 (Debian 12
+A program compiled with `-frounding-math` meets a defect of GCC, which GAOL's
+own sources work around. On x86, GCC 12.1 to 12.3 and 13.1 to 13.2 (Debian 12
 has GCC 12.2) initialize wrongly a double member of a static array of
 structures given `std::numeric_limits<double>::denorm_min()`: they store the
 long double 2^-1074 there, whose first eight bytes read -0 and whose last two
@@ -106,19 +157,11 @@ bytes too early (the `int` array `{ 1, 2, 4, 6, 15, 16, 17, 20 }` of another
 function of `tests/numbers.cpp` was read `{ 0, 1074790400, 1, 2, 4, 6, 15, 16
 }`, and the test never ended, writing 10^9 digits in `snprintf`: the job
 `Debian 12 Bookworm arm64` of `containers.yml`). The three builds give GCC 12 for
-64-bit ARM `-fno-section-anchors`, which mends the offsets of the other
+64-bit ARM `-fno-section-anchors` with `-frounding-math`, to the sources of GAOL
+and the tests compiled as they are; it mends the offsets of the other
 constants, not the list itself, which the literal mends. GCC 11.4, 13.3 and 14.2
 for 64-bit ARM are right; GCC 13.1 and 13.2 have not been tried there, and the
 three builds do not give them the option (GAOL v5).
-
-The link of the program takes one option too, where the compiler accepts it
-(GCC 13 and later on x86, from 11.4 and 12.4 in the series 11 and 12, and Clang 20
-and 21, not Clang 18): `-mno-daz-ftz`,
-which keeps out of the link the file that sets the flush-to-zero and
-denormals-are-zero modes when a program is linked with `-Ofast` (see
-[Flush-to-zero and denormals-are-zero](#flush-to-zero-and-denormals-are-zero)).
-`gaol::gaol` and `gaol.pc` carry it too, where the compiler that built GAOL
-accepts it: the three builds test the compiler for it with a link.
 
 ## The headers
 
@@ -171,19 +214,18 @@ find_package(gaol REQUIRED)
 target_link_libraries(my_target PRIVATE gaol::gaol)
 ```
 
-`gaol::gaol` carries the include directory, the flags above, the link option
-above for the code built by GCC 13 or a later one, by Clang 20 or a later one
-(not on Windows), or by the compiler that built GAOL, of its major version and
-not older (another compiler, as Clang 18,
-would stop on it, and so would GCC 12.0 to 12.3 with a GAOL built by GCC 11.4:
-GCC has the option from 11.4 and 12.4 in the series 11 and 12 only), and no
-longer `__GAOL_PUBLIC__=` for Visual C++ (GAOL v5): GAOL is a static library
+`gaol::gaol` carries the include directory and the library, `-fno-fast-math`
+with GCC and Clang, the flags of 32-bit x86 above there, and nothing else:
+neither the other flags of interval arithmetic nor
+the link option `-mno-daz-ftz`, which it carried, nor `__GAOL_PUBLIC__=` for
+Visual C++ (GAOL v5): GAOL is a static library
 there, and its declarations no longer carry the `__declspec(dllimport)` that
 GAOL 4 gave them unless the code using it defined `__GAOL_PUBLIC__` empty; a
 definition left in a project changes nothing. There is no other library to
 link: CORE-MATH is compiled into `libgaol` itself. A library whose headers
 include GAOL's, as Codac's, links `gaol::gaol` `PUBLIC`, so that its own users
-get the flags, and its CMake package finds GAOL again (`find_dependency(gaol)`).
+get the include directory, and its CMake package finds GAOL again
+(`find_dependency(gaol)`).
 `tests/find_package` is a project using an installed GAOL this way.
 
 A project can also build GAOL for itself, with the options it wants:
@@ -214,14 +256,14 @@ followed instead.
 Each build installs `gaol.pc` in the `pkgconfig` directory of its library
 directory (`<prefix>/lib/pkgconfig`, or `lib64` or `lib/<multiarch>` rather than
 `lib` on the systems whose libraries go there), except the CMake build with
-Visual C++. Its `Cflags` carries the flags above with the include directory, and
-`Libs` GAOL itself, CORE-MATH being compiled into `libgaol`, and the link option
-above where the compiler that built GAOL accepts it. It names no math library
+Visual C++. Its `Cflags` carries the include directory, `-fno-fast-math` with
+GCC and Clang, and the flags of 32-bit x86 above there, and `Libs` GAOL itself,
+CORE-MATH being compiled into `libgaol`
+(GAOL v5; they carried the flags of interval arithmetic, and `-mno-daz-ftz`,
+which another compiler could refuse). It names no math library
 (GAOL v5): GAOL still calls functions of the math library of the system (those
 of `<fenv.h>`, `sqrt()`, `floor()`, `fma()` where the processor has no such
-instruction...), which the C++ compiler links itself. `gaol.pc` is written for
-that compiler: a program linked by one that refuses `-mno-daz-ftz` (Clang 18, a
-GCC before 11.4, GCC 12.0 to 12.3) stops on it, and is to be linked without it:
+instruction...), which the C++ compiler links itself:
 
 ```bash
 export PKG_CONFIG_PATH=<prefix>/lib/pkgconfig
@@ -240,8 +282,8 @@ executable('program', 'program.cpp', dependencies: gaol_dep)
 
 `dependency()` takes an installed GAOL where it finds one, and builds the
 subproject otherwise; `subproject('gaol').get_variable('gaol_dep')` always
-builds it. `gaol_dep` carries the include directory, the flags above and the
-link option above, as `gaol.pc` does: the flags GAOL's `meson.build` gives its
+builds it. `gaol_dep` carries what `gaol.pc` does: the flags GAOL's
+`meson.build` gives its
 own targets do not reach those of the project. GAOL is built in `release`,
 as CMake and configure build it brought into another project, where the
 project leaves the build type to its default, `debug`. meson 1.8.4 and later
@@ -416,8 +458,11 @@ base included, and the pow of IEEE 1788-2015 for any other exponent, and is the
 hull of the two over a box (see
 [the powers in the two namespaces](#the-powers-in-the-two-namespaces)). In
 `gaol_core`, the functions computing it are named apart from `pow`:
-`gaol_pown()`, `gaol_uipow()`, `gaol_pown_ll()`, `gaol_pow_real()` and
-`gaol_pow_hybrid()`, which are not in `gaol`.
+`gaol_pown_ll()` for every integer exponent, `gaol_pow_real()` and
+`gaol_pow_hybrid()`, which are not in `gaol`. The headers of GAOL 5.0.0 to 5.0.2
+declared `gaol_pown()` and `gaol_uipow()` too, for the `int` and the `unsigned`
+exponents, which the library no longer has: a program compiled with those
+headers is to be compiled again (GAOL v5).
 
 ## The powers in the two namespaces
 
@@ -493,9 +538,12 @@ holding 0, a zero bound of the other sign (see
 the rounding direction as the program had it, and the modes that flush the
 subnormal numbers to zero as it had them too (GAOL v5); so do the real and
 interval forms of `pow` for any exponent, an empty exponent included, and the
-`long long` form beyond the unsigned ints. The integer powers of an `int` or of
-an `unsigned int` other than 2 check it first and leave it upward: a program
-does not count on the direction after an operation that computes no bound (see
+integer powers whose exponent is beyond the ints, as an `unsigned` or a
+`long long` may be. Those whose exponent is within the ints, other than 2, check
+the direction and the modes first, as the operations that set the direction do, and
+leave the direction upward and the modes cleared, or both as the program had
+them with `GAOL_PRESERVE_ROUNDING`: a program does not count on the direction
+after an operation that computes no bound (see
 [The rounding direction](#the-rounding-direction)).
 
 The rest of GAOL follows the same split:
@@ -974,11 +1022,10 @@ the same code. `interval(n)` is explicit, as its constructor from a double.
 `pow(x, n)` of `gaol` and `pown(x, n)` of `gaol_ieee1788` take an exponent of
 any integer type: `pow(x, 5L)` did not compile, a `long` being as far from an
 `int` as from an `unsigned` and a `double`, and `pown(x, 3000000000u)`
-converted the exponent to a negative `int`. An exponent within the ints is
-taken as an `int`, one within the unsigned ints as an `unsigned`, and one
-beyond them as a `long long` (`gaol_pown_ll()`), whose power comes from the
-`pow` of CORE-MATH at the bounds of x, as for `gaol::pow(x, [n])` (GAOL v5:
-[−∞, +∞] for a nonempty x): `pow(interval(1 + 0x1p-30), 1LL << 33)`, about
+converted the exponent to a negative `int`. The exponent is taken as a
+`long long` (`gaol_pown_ll()`); beyond the ints, the power comes from the `pow`
+of CORE-MATH at the bounds of x, as for `gaol::pow(x, [n])` (GAOL v5:
+[−∞, +∞] for a nonempty x, beyond the unsigned ints): `pow(interval(1 + 0x1p-30), 1LL << 33)`, about
 e^8, is [`0x1.749ea7bd26dc6p+11`, `0x1.749ea7bd26dc7p+11`], which
 `interval::precision(17)` writes [2980.9579759367943, 2980.9579759367949].
 Beyond 64 bits (an
@@ -1221,8 +1268,9 @@ after one of them sets it itself.
   `exact_string()`.
 - Those that return before their check. Some return the empty set at once for
   an empty operand, and some do not: `y * empty` and `exp(empty)` leave the
-  direction, where `empty + y` and `sqrt(empty)` set it upward, so that a
-  program counts on neither. And `hausdorff(x, y)` returns +∞ when a bound is
+  direction, where `empty + y` and `sqrt(empty)` set it upward, and leave it so
+  without `GAOL_PRESERVE_ROUNDING` (`empty + y` not with the AVX-512 path), so
+  that a program counts on neither. And `hausdorff(x, y)` returns +∞ when a bound is
   infinite in one of the two intervals only, where it sets the direction
   upward otherwise.
 - The operations of the AVX-512 path (below), which set none.
@@ -1237,17 +1285,28 @@ initialization, before `main()`, until `gaol::cleanup()`, and again after each
 operation of GAOL that follows it and sets the direction: in a build that takes
 the AVX-512 path (below), which without `GAOL_PRESERVE_ROUNDING` only the
 developers ask for, the arithmetic operations set none, and the direction after
-one of them is the program's. The compiler does not undo it: with the
-flags of `gaol::gaol`, `-frounding-math` in particular, an inexact operation on
-constants written in a function, `1.0 / 3.0`, is not evaluated when compiling,
-to nearest, but when the program runs, in the direction in effect. Only what
-the compiler must evaluate when compiling, a `constexpr` or the constant
-initializer of a static variable, is still rounded to nearest.
+one of them is the program's.
+
+The compiler takes no part in it: without `-frounding-math`, which `gaol::gaol`
+and `gaol.pc` no longer give (GAOL v5), an inexact operation on constants
+written in a function, `1.0 / 3.0`, is evaluated when compiling, to nearest, and
+the same operation on values it does not know when the program runs, upward: the
+two may differ by one double, and an optimization may change which is which. A
+program whose own results have to be the same in both cases gives its sources
+`-frounding-math` (`/fp:strict` with Visual C++ and clang-cl), and
+`-ffp-contract=off`, with which all of them are computed when it runs, in the
+direction in effect, but for what the compiler must evaluate when compiling, a
+`constexpr` or the constant initializer of a static variable, always rounded to
+nearest; or it sets the direction back, with `gaol::cleanup()`,
+`gaol::restore_rounding()` or a GAOL built with `GAOL_PRESERVE_ROUNDING`. The
+bounds of GAOL are the same in every case: an interval built from such a
+constant is that of the double the program computed.
 
 What the program computes, with GCC 9.4 or Clang 18 and the GNU C library 2.31
 on x86-64
 ([examples/13_rounding_environment.cpp](../examples/13_rounding_environment.cpp)
-computes each row and checks it):
+computes each row and checks it, but for `printf("%.2f")` and the stream, which
+it reports; it is compiled with `-frounding-math -ffp-contract=off`):
 
 | The program computes | While GAOL is initialized | After `gaol::cleanup()` |
 |---|---|---|
@@ -1294,16 +1353,28 @@ without optimization is a call of the library, and the `fma()` of Cygwin, and
 that of the MinGW-w64 before version 12 or linked with `msvcrt.dll` (MSYS2
 MINGW64 and MINGW32), are not correctly rounded, where `__builtin_fma` is the
 instruction with `-mfma`: a program of yours that computes with `std::fma` on
-those toolchains needs `-mfma`, which `gaol.pc` and `gaol::gaol` give it where
+those toolchains needs `-mfma`, which it gives itself where
 the processor has the instructions).
 `gaol::gaol_fma(a, b, c)`, which `gaol_ieee1788` has too, spares a program that
 trouble, and is what the example `13_rounding_environment.cpp` computes the
 error of a product with: it is `a*b + c` rounded once in the direction in effect, the same on
-every platform, the instruction where the program has it (`-mfma`, any 64-bit
-ARM), the `fma()` of the C library where that is right, and GAOL's own
+every platform, the instruction where GAOL is compiled with it (`-mfma`, any
+64-bit ARM), the `fma()` of the C library where that is right, and GAOL's own
 computation with integers where it is not (those toolchains, without
-`-mfma`). It is not called `fma`, which would be ambiguous with `std::fma` for a
-program with `using namespace gaol;` and `using namespace std;`.
+`-mfma`). Where GCC or Clang compiles the program and the library has the
+instruction (`GAOL_USING_FMA_INSTRUCTIONS` of `gaol/gaol_configuration.h`, or a
+64-bit ARM), it is the instruction itself, in a volatile asm statement of the
+program, whatever its flags; a call of the library otherwise (GAOL v5). The
+compiler neither computes the statement nor takes one for another:
+`__builtin_fma()`, which it was in GAOL 5.0 where the program had `-mfma`, was
+computed to nearest for three constants in a program compiled without
+`-frounding-math`, and GCC 11 and 15, with `-frounding-math` too, took the product of
+two values rounded downward for the same product rounded upward after
+`fesetround()` (GCC bug 34678). The statement costs what the instruction does;
+a call of the library, 0.5 ns more where the products are independent, 1.3 ns
+through a shared library (i7-1185G7, GCC 15 and Clang 21). It is not
+called `fma`, which would be ambiguous with `std::fma` for a program with
+`using namespace gaol;` and `using namespace std;`.
 Compensated sums, and the
 double-double arithmetic built on such algorithms, lose their accuracy the
 same way. Built with `GAOL_PRESERVE_ROUNDING`, the program computes the right-hand
@@ -1336,8 +1407,9 @@ What to do:
 - **Read and write numbers through GAOL**, not through the C library:
   `gaol::textToInterval("0.3")` encloses 3/10 in every direction, where
   `std::stod("0.3")` does not, and `exact_string()` and `%a` write a number that
-  reads back to the same bits in every direction. GAOL writes its intervals
-  rounded outward whatever the direction.
+  reads back to the same bits in every direction (a zero but for its sign,
+  which `exact_string()` writes `0x0p+0`). GAOL writes its intervals rounded
+  outward whatever the direction.
 - **Compute in a block the doubles that need rounding to nearest** (an
   error-free transformation, `std::lrint()`, a decimal conversion, a call of a
   library written for that): save the direction with `std::fegetround()`, set
@@ -1387,17 +1459,19 @@ the AVX-512 instructions (`GAOL_AVX512_ARITHMETIC` in
 `gaol_configuration.h`), GAOL has `x + y`, `x - y`, `x * y`, `x / y`,
 `sqrt(x)` and `sqr(x)`, and the operations of `+`, `-`, `*` and `/` with a
 double, computed by the rounding
-direction the instructions carry in themselves, and so are `pown(x, n)` and
+direction the instructions carry in themselves, and so are, with the fused
+multiply-add instructions, `pown(x, n)` and
 `pow(x, n)` for an integer n of 2 or more (n = 2 is `sqr(x)`), or of -2 or
 less where x has no zero, whose two corners are within the range of the exact products of their
 kernel (the exponents 0, 1 and -1, and the powers beyond the range, which a
 corner near 0 or a large exponent makes, take the path of the direction) (GAOL v5).
 These operations
-set no rounding direction: the program keeps its own, in the default build
-as with `GAOL_PRESERVE_ROUNDING`, and the other operations — `%`, the
-elementary functions, the reading of a number, the integer powers beyond
-the range — leave it
-upward, as they always do. Their instructions raise no floating-point
+set no rounding direction: the program keeps its own, with or without
+`GAOL_PRESERVE_ROUNDING`, and the other operations — `%`, the elementary
+functions, the reading of a number, the integer powers beyond the range —
+set it upward, and leave it so, or set back the direction of the program with
+`GAOL_PRESERVE_ROUNDING`, as they always do. The instructions of the path
+raise no floating-point
 exception flag, the architecture requiring the exception suppression with
 the embedded rounding; the check of the modes below raises those of the
 other operations (see
@@ -1474,7 +1548,7 @@ and AppleClang under Linux and macOS, clang-cl and the Clang of MinGW-w64 and
 MSYS2, and Visual C++ (GAOL v5), by default (`GAOL_SIMD`
 of CMake, `--enable-simd` of configure, `-Denable-simd` of meson, as for the
 SSE2 intervals of x86; `GAOL_USING_NEON_INSTRUCTIONS` is then 1 in
-`gaol_configuration.h`), and need no flag beyond those of interval arithmetic
+`gaol_configuration.h`), and need no flag beyond those the library is compiled with
 (GAOL v5: `GAOL_ARM64`, `--enable-arm64` and `-Denable-arm64` were an option of
 their own, independent of `GAOL_SIMD`, and are gone). Visual C++ writes the control register
 FPCR through the intrinsics `_ReadStatusReg()` and `_WriteStatusReg()`, where
@@ -1815,8 +1889,8 @@ and on ARM Linux, whose constructor sets them for the whole program. GCC links
 it last, and it runs after GAOL initialized itself; Clang links it first, and
 the initialization of a static GAOL, which follows, clears the modes again,
 unless GAOL is built with `GAOL_PRESERVE_ROUNDING`, or is a shared library,
-initialized before the program. The `-fno-fast-math` of `gaol.pc` and
-`gaol::gaol` does not prevent it: it keeps `crtfastmath.o` out of the link when
+initialized before the program. `-fno-fast-math` does not always prevent it: it
+keeps `crtfastmath.o` out of the link when
 it comes after `-ffast-math`, but not after `-Ofast` (GCC 9.4 and 13 and
 Clang 18 link it all the same, and the `#error` of `gaol/gaol_config.h`
 against `-ffast-math`, which `-Ofast` raises, is silenced) nor, with GCC 9.4
@@ -1827,7 +1901,7 @@ did before version 13.
 
 **Linking a program that uses GAOL with `-Ofast`, `-ffast-math` or
 `-funsafe-math-optimizations`, or loading code built with them, makes the
-bounds wrong**, and GAOL defends itself in two ways:
+bounds wrong**, and GAOL defends itself:
 
 - On x86 processors, and on ARM processors with GCC and Clang and with the NEON
   intervals of Visual C++, each operation
@@ -1850,9 +1924,12 @@ bounds wrong**, and GAOL defends itself in two ways:
   The bounds of every operation that makes the check are then the ones it gives
   with the modes cleared, the tightest ones, and the modes are cleared, or set
   back, after it (GAOL v5, checked for each of them by
-  `tests/rounding_direction.cpp`). This is the only defence against a plug-in,
-  which sets the modes after GAOL initialized itself, and against the compilers
-  and processors that have no `-mno-daz-ftz`. On an Intel Xeon of the Cascade
+  `tests/rounding_direction.cpp`). `gaol.pc` and `gaol::gaol` gave the link
+  `-mno-daz-ftz` too, where the compiler takes it (GCC 13 and Clang 20 for x86),
+  which keeps `crtfastmath.o` out of it; they no longer do (GAOL v5), as this is
+  enough, and the only defence against a plug-in, which sets the modes after GAOL
+  initialized itself, and with the other compilers. A program may give the option
+  to its own link, for its own subnormal numbers. On an Intel Xeon of the Cascade
   Lake generation, with Clang 18, an addition with a subnormal operand and
   result took as long as one of normal numbers (1.2 ns in a chain of dependent
   additions), as on the Intel i7-1185G7 of the review of 2026-09-27, and the
@@ -1873,17 +1950,11 @@ bounds wrong**, and GAOL defends itself in two ways:
   1.38 ns, the two differing by -0.63 to +0.44 ns, either way from one job
   to another: none of these processors took such an assist (GAOL v5). Under qemu
   (ppc64le, riscv64, s390x), both took 25 to 83 ns.
-- `gaol.pc` and `gaol::gaol` give `-mno-daz-ftz` to the link, where the
-  compiler accepts it: GCC 13 and later on x86, from 11.4 and 12.4 in the
-  series 11 and 12, and Clang 20 and later (GCC 9.4, 12.3, GCC for ARM and Clang 18 refuse it, and the
-  builds test the compiler with a link, not with its version). It keeps
-  `crtfastmath.o` out of the link, so that a program linked with `-Ofast` does
-  not get the modes at all, its own code included.
 
 On the other processors (POWER, s390x, RISC-V, MIPS...), whose FPU intervals
 use the generic `round_upward()` of `gaol/gaol_fpu_fenv.h` (a call to
-`fesetround(FE_UPWARD)`, whose return value is not read), neither defence
-exists (GAOL v5): the mode NI (non-IEEE) of the FPSCR of POWER and the bit FS
+`fesetround(FE_UPWARD)`, whose return value is not read), this defence does not
+exist (GAOL v5): the mode NI (non-IEEE) of the FPSCR of POWER and the bit FS
 of the FCSR of MIPS, modes of the kind of FTZ and DAZ that may flush the
 subnormal numbers, are not cleared, and a program that sets them may get
 bounds that miss the exact result for subnormal operands and results. What
@@ -1912,12 +1983,23 @@ the control register, with `GAOL_PRESERVE_ROUNDING` or without. On the Intel
 i7-1185G7, with Clang 18 (`gaol_performance`, medians of 9 interleaved runs),
 this left the constructor as fast as before, and made `x <= y`,
 `x.set_contains(y)`, `x &= y` and `x | y` 0.5 to 0.8 ns slower, and
-`floor()` 1.7 ns. Before, under
+`floor()` 1.7 ns (inline then; a function of the library since, as `ceil()`,
+`integer()`, `trunc()` and the two roundings to the nearest integer: GAOL v5).
+Before, under
 denormals-are-zero, `max()` of `interval(3*2^-1074, 100*2^-1074)` and
 `interval(200*2^-1074)` was the first one, `abs(interval(-1e-309, -1e-310))`
 stayed negative, `interval(2^-1073, 2^-1074)` kept its bounds in the wrong
 order, and the hull `|` of the same two intervals, inline in the headers of
-GAOL, depended on how the compiler of the program arranged its comparisons.
+GAOL, depended on how the compiler of the program arranged its comparisons. With
+a constant bound in the program, a subnormal one or 0, some were still wrong, the
+compiler reading the constant in the place of the bound that the processor finds
+equal to it: `x | interval(0x32p-1074, 0x64p-1074)` was [200, 200]·2^-1074 for x =
+[200]·2^-1074 under denormals-are-zero with GCC 11 to 16, with Clang 17 and 18
+without `-frounding-math`, and with Visual C++ for 64-bit ARM; it is
+[50, 200]·2^-1074 (GAOL v5). The comparisons of doubles of the program itself stay
+those of its compiler, which those of GAOL tell nothing: after a test of the program
+`a < C`, the lower bound of `interval(a, C)` was read as `C` with GCC 15, for a
+subnormal `a` below `C`, `is_empty()` telling it `a <= C` (GAOL v5).
 `midpoint()`, `split()` and `chi()`, which compute, and the writing of an
 interval (`operator<<`, `intervalToText()`) make the check, which clears the
 modes, or sets them back after them with `GAOL_PRESERVE_ROUNDING` (1.3 ns
@@ -1958,6 +2040,21 @@ bounds.
 
 - `log([0, 1])`, which is `[-oo, 0]`, raises the divide-by-zero exception;
   `[1e308]*10`, which is `[DBL_MAX, +oo]`, raises the overflow exception.
+- With the AVX-512 path (see [The AVX-512 path](#the-avx-512-path)), `+`,
+  `-`, `*`, `/`, `sqr()`, `sqrt()` and the integer powers it takes raise no
+  flag of IEEE 754: `[1e308]*10` raises no overflow exception there, and
+  `x + y` no inexact one (GAOL v5). Their check of the flush modes,
+  2^-1060 + 0, is exact, but where flush-to-zero alone is set: the sum,
+  flushed to zero, then raises the underflow and the inexact exceptions, as
+  the check of the other operations does. An empty operand takes `sqrt()`
+  and the integer powers but the square off the path, and they then raise
+  the inexact exception as the other operations do: without
+  `GAOL_PRESERVE_ROUNDING`, where the rounding direction is checked with an
+  addition, and with it when the fused multiply-add instructions are left
+  out, where it is checked so too and these powers are never on the path
+  (measured with GCC 15.2 on an Intel i7-1185G7 for `sqrt()`,
+  `pow(x, 3)` and `pow(x, -3)` of the empty set; with
+  `GAOL_PRESERVE_ROUNDING` and these instructions, they raise none).
 - Reading a number above the largest double (`1e400`, `1.8e308`, `0x1p1024`)
   raises no overflow exception (GAOL v5): the reader gave it to `strtod()`,
   which computes +oo and raises it, so that `1e400*0`, which is `[0]`, raised
@@ -1967,13 +2064,17 @@ bounds.
   `exp(1e400)`), as for any other interval. Nor does the reading of a number
   below the least normal double (`1e-310`, `1e-400`, `0x1p-1075`) raise the
   underflow exception, which `strtod()` raises when it rounds such a number to
-  a subnormal or to 0.
-- Almost every operation raises the inexact exception: most bounds are rounded
-  results, and where GAOL checks the rounding direction with an addition,
-  1 + 2^-60 or 1 + (2^-1060 + 0), whose result is inexact (see
-  [The rounding direction](#the-rounding-direction)), even an operation whose
-  bounds are exact raises it. On x86-64, the addition of the subnormal 2^-1060
-  also raises the denormal-operand flag of the SSE instructions, which is none
+  a subnormal or to 0. A program for 32-bit x86 that enabled that exception may
+  still die where a function that is not inlined, `x.left()` without
+  optimization (`-O0`, or `-fno-inline`), returns a subnormal: it is in a
+  register of the x87 unit, whose store signals every subnormal, in any program
+  (GAOL v5).
+- Almost every operation, but those of the AVX-512 path, raises the inexact
+  exception: most bounds are rounded results, and where GAOL checks the
+  rounding direction with an addition, 1 + 2^-60 or 1 + (2^-1060 + 0), whose
+  result is inexact (see [The rounding direction](#the-rounding-direction)),
+  even an operation whose bounds are exact raises it. On x86-64, the addition
+  of the subnormal 2^-1060 also raises the denormal-operand flag of the SSE instructions, which is none
   of the five flags of IEEE 754 (not in `FE_ALL_EXCEPT`), and its exception
   stops the program where the program enabled it; and with flush-to-zero set,
   the sum 2^-1060 + 0, flushed to zero, raises the underflow exception
@@ -2031,15 +2132,27 @@ bounds.
   x86 with SSE2 alone (MinGW-w64) make the quiet comparisons signaling
   predicates (`vcmpnlepd`, `cmpnlepd`...), GCC 14 for POWER8 uses `xvcmpgedp`,
   and GCC 11 to 15 for 64-bit ARM compute the second and third comparisons of
-  the constructor for an empty element too. With GCC and the FPU or the NEON
+  the constructor for an empty element too. GCC 12 to 15 make a signaling
+  predicate (`cmpnltpd`) of the negation of `x.is_entire()` too, with the FPU
+  intervals, where `left() == -oo` is compared, and Clang 14, without
+  `-frounding-math`, made signaling comparisons with +oo (`cmplesd`) of the
+  tests of both bounds, in a choice of doubles made on `x.is_entire()`, with
+  the SSE2 intervals: `is_entire()` tests the bits of the bounds, with every
+  compiler (GAOL v5). With GCC and the FPU or the NEON
   intervals, on every processor, the bounds `is_empty()` compares, those of the relations
   that do not call it (`straddles_zero()`, `set_contains(d)`...) and the
   doubles given to the constructors go through an empty asm statement, which
   keeps GCC from vectorizing such loops: loops of `x.set_contains(d)` and of
   `x.straddles_zero()` took 0.8 and 1.3 ns per element rather than 0.5 ns with
   GCC 13 on x86-64, about as long as with GCC 9.4, which did not vectorize
-  them and took as long as before. A choice the program makes on a relation,
-  `x.set_contains(y) ? a : b`, and a loop of relations other than those of
+  them and took as long as before. Clang, in a program compiled without
+  `-frounding-math`, as all now are, makes signaling predicates of the quiet
+  comparisons of `<cmath>` too (`cmplesd`, `cmplepd`, and `fcmge` on 64-bit
+  ARM): the comparisons of the headers are the intrinsics of `ucomisd` on x86 and
+  an asm statement of `fcmp` on 64-bit ARM, elsewhere the bits of the two doubles
+  are compared as integers, and `tests/rounding_direction.cpp`, compiled without
+  the flag, passes (GAOL v5). A
+  choice the program makes on a relation, `x.set_contains(y) ? a : b`, and a loop of relations other than those of
   `tests/rounding_direction.cpp` are not known to raise the exception, but
   nothing keeps a compiler from compiling them so.
 - Nonempty operands raised the invalid-operation exception as well, and the
@@ -2073,13 +2186,16 @@ bounds.
   `div_rel([1], [2^-1074, 1], [1, 2])` (the quotient by a divisor next to
   2^-1074), `atan_rel()`, `atan2_rel_x()` and `atan2_rel_y()`, `pow_rel()` and
   `pow_exponent_rel()` (the powers beyond the largest double that their searches
-  try, and the exponents next to 2^-1074), and `atanh_rel()` (atanh at -1 and
-  1). A quotient, a product or a power that would overflow is the infinity, or
-  the largest double, that the operation gives, without being computed, where
-  it is only an intermediate value: the exceptions still tell an infinite
-  bound of the result, as above. This list is not exhaustive either, and the
-  tests check these functions and the others of the same kind on operands next
-  to the limits of the doubles (`tests/rounding_direction.cpp`).
+  try, the exponents next to 2^-1074, and, for `pow_rel()` and `powRev1()`, the
+  step of Newton's method toward a root just above the largest double,
+  `pow_rel([2^-1022, 0.5], [-0.998046875], [1, 10])`), and `atanh_rel()`
+  (atanh at -1 and 1). A quotient, a product or a power that would overflow is
+  the infinity, or the largest double, that the operation gives, without being
+  computed, where it is only an intermediate value: the exceptions still tell
+  an infinite bound of the result, as above. This list is not exhaustive
+  either, and the tests check these functions and the others of the same kind
+  on operands next to the limits of the doubles
+  (`tests/rounding_direction.cpp`).
 
 An empty operand, and the nonempty operands tested, raising no
 invalid-operation exception therefore does not make that exception safe to
@@ -2089,7 +2205,8 @@ The flags tell nothing of the results: after most operations of GAOL,
 `fetestexcept(FE_INEXACT)` is raised whatever the result (not after `-x`,
 `abs()`, `&`, `|`, `floor()`, `max()` or `min()`, which round nothing and
 check no rounding direction, nor after `+`, `-`, `/` and `sqrt()` with the
-NEON intervals when their bounds are exact), and `FE_OVERFLOW` or `FE_DIVBYZERO` stands for
+NEON intervals when their bounds are exact, nor after the operations of the
+AVX-512 path), and `FE_OVERFLOW` or `FE_DIVBYZERO` stands for
 an infinite bound of the interval, or for the infinite width of a finite one
 (`interval(-DBL_MAX, DBL_MAX).width()`), not for an infinite number the program
 computed, and an infinite bound does not always raise them (`interval(1, 2) /

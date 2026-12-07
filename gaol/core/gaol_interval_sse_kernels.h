@@ -95,7 +95,7 @@ namespace gaol_core {
     The square of the stored bounds x of an interval, the empty set or not,
     with its check of the rounding direction: the SSE2 path of
     gaol_detail::sqr_bounds() (gaol_interval_sse_impl.h), which calls it, and
-    the square that x^2 of gaol_pown() takes (upward_access::checked_sqr())
+    the square that x^2 of gaol_pown_ll() takes (upward_access::checked_sqr())
     (GAOL v5)
   */
   GAOL_INLINE __m128d sqr_bounds_inline(__m128d x)
@@ -160,7 +160,7 @@ namespace gaol_core {
   }
 
   /*
-    sqr() of I, the empty set or not, with its check: x^2 of gaol_pown()
+    sqr() of I, the empty set or not, with its check: x^2 of gaol_pown_ll()
     (GAOL v5). The AVX-512 path is gaol_detail::sqr_bounds() itself, which
     has its target (gaol_interval_avx512_impl.h) and is not taken inline into
     a function without it, as when the two were in gaol_interval_core.cpp

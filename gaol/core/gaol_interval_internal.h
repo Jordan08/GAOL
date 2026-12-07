@@ -24,6 +24,10 @@
 #ifndef GAOL_INTERVAL_INTERNAL_H
 #define GAOL_INTERVAL_INTERNAL_H
 
+// The sources that include this header, the first of GAOL's they include, are
+// compiled with the flags of interval arithmetic: see gaol/gaol_port.h (GAOL v5)
+#define GAOL_FLAGS_OF_THE_LIBRARY 1
+
 #include <iostream>
 #include <iomanip>
 #include <ios>
@@ -78,8 +82,8 @@
   there is inline here, and the function of the library is a call of it, so
   that the other sources take it inline too (GAOL v5). Two are called:
   pown_large_upward(), whose kernel is the long switch of pown_large_inline(),
-  and midpoint(), which the output alone calls (through mid_rad(), inline in
-  gaol_interval_core.h), where the writing of the digits costs far more.
+  and mid_rad(), which the output alone calls, where the writing of the digits
+  costs far more.
 */
 // Whether pow_up_without_overflow_exception() writes the control register of
 // the SSE instructions, MXCSR, which compute the doubles on x86 (not with
@@ -92,6 +96,16 @@
 #  define GAOL_POW_MASKS_MXCSR 1
 #else
 #  define GAOL_POW_MASKS_MXCSR 0
+#endif
+// Whether it writes FPCR and FPSR, which hold the trap enables and the
+// exception flags on 64-bit ARM, with GCC and Clang (clang-cl and the Clang of
+// mingw-w64 included): the functions of <cfenv> of mingw-w64 from before
+// March 2025 take FPCR for the flags, and left those of the masked section
+// raised in FPSR (GAOL v5)
+#if !GAOL_POW_MASKS_MXCSR && defined(__aarch64__) && (defined(__GNUC__) || defined(__clang__))
+#  define GAOL_POW_MASKS_FPSR 1
+#else
+#  define GAOL_POW_MASKS_FPSR 0
 #endif
 
 // The FMA instructions on two doubles at once, for the integer powers, where
@@ -373,7 +387,7 @@ namespace gaol_core {
     of this file). No installed header declares them.
   */
   // gaol_interval_core.cpp: the kernel of the integer powers of the kind of
-  // intervals (pown_large_inline()), and gaol_pown() after the test of n = 2
+  // intervals (pown_large_inline()), and gaol_pown_ll() after the test of n = 2
   GAOL_POWN_TARGET interval pown_large_upward(const interval& I, int n);
   GAOL_POWN_TARGET GAOL_POWN_NOINLINE interval pown_checked(const interval& I, int n);
   // gaol_interval_pow.cpp: whether x^y is a double, and the n-th root after
@@ -700,6 +714,21 @@ namespace gaol_core {
     const double power = upward::nthroot_up(x, y);
     _mm_setcsr(csr);
     return power;
+#elif GAOL_POW_MASKS_FPSR
+    // On 64-bit ARM the flags are in FPSR, and the trap enables in FPCR (IOE,
+    // DZE, OFE, UFE, IXE and IDE, bits 8 to 12 and 15): with the traps
+    // cleared, the power is computed, then both registers are written back as
+    // they were, the power going through rnd_keep() first so that it is
+    // computed before they are written back (the feholdexcept() of mingw-w64
+    // from before March 2025 did not clear the trap enables either)
+    unsigned long long fpcr, fpsr;
+    __asm__ __volatile__ ("mrs %0, fpcr" : "=r" (fpcr));
+    __asm__ __volatile__ ("mrs %0, fpsr" : "=r" (fpsr));
+    __asm__ __volatile__ ("msr fpcr, %0" : : "r" (fpcr & ~0x9f00ull) : "memory");
+    const double power = rnd_keep(upward::nthroot_up(x, y));
+    __asm__ __volatile__ ("msr fpcr, %0" : : "r" (fpcr) : "memory");
+    __asm__ __volatile__ ("msr fpsr, %0" : : "r" (fpsr) : "memory");
+    return power;
 #else
     std::fenv_t environment;
     std::feholdexcept(&environment);
@@ -840,7 +869,7 @@ namespace gaol_core {
     q < 0, which check the direction once and take the inverse or the square
     after it, without checking it again as inverse() and sqr() do; and
     checked_sqr() and checked_inverse(), sqr() and inverse() with their check,
-    for x^2 in gaol_pown() and 1/sqrt(x) in nth_root(x, -2) (GAOL v5). A friend of interval (gaol/core/gaol_interval_core.h), for its stored
+    for x^2 in gaol_pown_ll() and 1/sqrt(x) in nth_root(x, -2) (GAOL v5). A friend of interval (gaol/core/gaol_interval_core.h), for its stored
     bounds. Its functions are inline in the header of the kernels of each kind
     of intervals, included below, and the square and the inverse of the
     library call checked_sqr() and checked_inverse(): inverse() and sqr() were inverse_upward() and sqr_upward(), private
@@ -883,10 +912,10 @@ namespace gaol_core {
 namespace gaol_core {
 
   /*
-    I^n for an int n, the rounding direction being upward already: the body
-    of gaol_pown() and gaol_uipow(), which pow_standard(), gaol_pow_hybrid()
-    and gaol_pow_real() call after their own check (GAOL v5: they called
-    gaol_pown(), which checked the direction a second time). The empty set
+    I^n for an int n, the rounding direction being upward already, as
+    gaol_pown_ll() gives it: pow_standard(), gaol_pow_hybrid() and
+    gaol_pow_real() call it after their own check (GAOL v5: they called the
+    integer power, which checked the direction a second time). The empty set
     is given back as it is; x^0 is 1, x^1 x, and x^-1 the inverse, correctly
     rounded, which takes x^-1 at 0 as IEEE 1788-2015 does (recip, Table 9.1)
     and as x^n for n < 0 does: [1/b, +oo] for [0, b], [-oo, +oo] for an x
@@ -922,14 +951,23 @@ namespace gaol_core {
 
   /*
     [+oo] and [-oo] contain no real number: numsToInterval(l, u) of IEEE
-    1788-2015 has no value for l = +oo or u = -oo (10.5.8). The constructors
-    and the operations make none, but the constructors of the registers
-    without a check (gaol_detail::unchecked_bounds) do, as the code of GAOL
-    may use them (the ones of the interface give the empty set). pow gives the empty set for one as an exponent, and
-    pow_rel() and pow_exponent_rel() for one as the power, or as the exponent
-    or the base (GAOL v5: they took it for the limit of x^y). The caller has
-    tested for the empty set, whose NaN bounds this would compare with the
-    signaling comparisons
+    1788-2015 has no value for l = +oo or u = -oo (10.5.8), and they are no
+    valid object of an inf-sup type (14.2). The constructors and the
+    operations make none, but the constructors of the registers without a
+    check (gaol_detail::unchecked_bounds) do, as the code of GAOL may use them
+    (the ones of the interface give the empty set, as a constructor given an
+    invalid input does in 12.1.3). The result of an operation on such an object
+    is left to the implementation, which documents it (14.3, and 4.4 c) 12):
+    pow with an interval exponent gives the empty set for one as an exponent
+    or as a base (GAOL v5: the base [+oo] gave [0, 0] for a negative
+    exponent), and so does compoundm1(), and pow_rel() and pow_exponent_rel()
+    for one as the power, or as the exponent or the base (GAOL v5: they took it
+    for the limit of x^y). The other operations give what their kernels give,
+    which no test checks (decided on 2026-12-04): with the SSE2 intervals,
+    sqr([+oo]) and [+oo] + [1] are [+oo], and pow(x, n) and pown(x, n) of an
+    integer n give [0, 0] for x = [+oo] and n < 0, but the empty set for
+    n >= 3. The caller has tested for the empty set, whose NaN bounds this
+    would compare with the signaling comparisons
   */
   static inline bool holds_no_real(const interval& a)
   {
@@ -983,14 +1021,17 @@ namespace gaol_core {
 #endif
   static inline interval sqrt_upward(const interval& I)
   {
-    const interval Ipos = I & interval::positive();
-
-    if (Ipos.is_empty()) {
+    // The part of I in [0, +oo], none for the NaN bounds of an empty I: the quiet
+    // comparisons, as the check before this function cleared the modes that flush
+    // the subnormals to zero. Not I & interval::positive(), whose comparisons
+    // of bounds the compiler knows nothing of (gaol_port.h): sqrt() took 21% more
+    // with GCC 15 for x86-64 (GAOL v5)
+    const double left = I.left(), right = I.right();
+    if (!gaol_detail::quiet_greater_equal(right, 0.0)) {
       return interval::emptyset();
     }
-
-    const double l = (Ipos.left() == 0.0) ? 0.0 : -gaol_minus_sqrt_down(Ipos.left(), gaol_sqrt_up(Ipos.left()));
-    const double r = gaol_sqrt_up(Ipos.right());
+    const double l = gaol_detail::quiet_greater(left, 0.0) ? -gaol_minus_sqrt_down(left, gaol_sqrt_up(left)) : 0.0;
+    const double r = gaol_sqrt_up(right);
     return interval(l,r);
   }
 
@@ -1022,11 +1063,10 @@ namespace gaol_core {
       return interval(neon_detail::sqrt_bounds(I.get_neoninterval()), gaol_detail::unchecked_bounds);
     }
 #endif
-    // The part of I in [0, +oo], as nth_root() takes it: the intersection
-    // compares the bounds with quiet comparisons, and keeps an empty I as it
-    // is, where the constructor, given its NaN bounds, raised the
-    // invalid-operation exception (GAOL v5). A lower bound -0 is taken as 0
-    // below. The check before the intersection: with denormals-are-zero, a
+    // sqrt_upward() takes the part of I in [0, +oo] with quiet comparisons, and
+    // the empty set for an empty I, where the constructor, given its NaN bounds,
+    // raised the invalid-operation exception (GAOL v5). A lower bound -0 is taken
+    // as 0 there. The check before it: with denormals-are-zero, a
     // lower bound -1e-310 compared equal to 0 and stayed, and its root, once
     // the check had cleared the mode, made the result empty (GAOL v5, see
     // gaol/gaol_fpu.h)

@@ -2,16 +2,19 @@
 #
 # ./configure --with-tests builds them with GAOL (make), and make check and
 # make test run them (see ../Makefile.am). They are compiled as any code using
-# GAOL, with the flags of interval arithmetic configure gives, in C++17 for the
-# hexadecimal floating literals of the tests (those of gaol_tests.h, which all
-# but u128.cpp include, of the *_values.h, and of several of the programs; see
-# CMakeLists.txt), with -Wno-psabi where the compiler takes it
+# GAOL, without the flags of interval arithmetic that configure gives the library
+# (GAOL_USER_CXXFLAGS, for CXXFLAGS, and GAOL_PC_CFLAGS, the flags of gaol.pc,
+# -fno-fast-math and those of 32-bit x86, after them; GAOL v5), but the four
+# that call its sources and its headers
+# that are not installed (GAOL_INTERVAL_CXXFLAGS, see CMakeLists.txt), in C++17
+# for the hexadecimal floating literals of the tests (those of gaol_tests.h,
+# which all but u128.cpp include, of the *_values.h, and of several of the
+# programs; see CMakeLists.txt), with -Wno-psabi where the compiler takes it
 # (GAOL_TESTS_CXXFLAGS, see CMakeLists.txt), and linked with the static
 # libgaol just built (-static: a libtool library not installed, which makes it
 # take the static library where one is built; with --disable-static it links
-# the shared one), and with the link option gaol.pc gives (-mno-daz-ftz, where
-# the compiler takes it), as CMake links them. Exit status 77 is a test skipped
-# (intervalf and interval2f where the intervals of floats are not compiled).
+# the shared one). Exit status 77 is a test skipped (intervalf and interval2f
+# where the intervals of floats are not compiled).
 #
 # make perf measures GAOL v5 on the benchmark of doc/compare/performance.md
 # (doc/compare/code/run_perf.sh).
@@ -24,9 +27,20 @@
 # COPYING.LIB file for information.
 
 AM_CPPFLAGS = -I$(top_builddir) -I$(top_srcdir)
-AM_CXXFLAGS = -std=c++17 $(GAOL_TESTS_CXXFLAGS)
+AM_CXXFLAGS = -std=c++17 $(GAOL_TESTS_CXXFLAGS) @GAOL_PC_CFLAGS@
+# Not the CXXFLAGS of configure, which hold the flags of interval arithmetic:
+# they are there, and not in AM_CXXFLAGS, for the sources of GAOL (as in CFLAGS
+# for those of CORE-MATH), because automake puts CXXFLAGS last, and a flag that
+# the user gives (-ffast-math) has to come before those that cancel it. The
+# flags of gaol.pc come after those of the user too, as gaol::gaol and gaol_dep
+# put them (their -fno-fast-math turns off -ffast-math or -fno-honor-nans of
+# the user), and in AM_CXXFLAGS too, should make be given CXXFLAGS. -Wno-gnu,
+# for this Makefile: automake warns of a user variable that a Makefile.am
+# defines (GAOL v5)
+CXXFLAGS = @GAOL_USER_CXXFLAGS@ @GAOL_PC_CFLAGS@
+AUTOMAKE_OPTIONS = -Wno-gnu
 AM_LDFLAGS = -static
-LDADD = $(top_builddir)/gaol/libgaol.la $(GAOL_PC_LIBS)
+LDADD = $(top_builddir)/gaol/libgaol.la
 AM_DEFAULT_SOURCE_EXT = .cpp
 
 # The same list as tests/CMakeLists.txt
@@ -40,6 +54,18 @@ GAOL_TESTS = interval_ieee_basic arithmetic elementary rounding_direction number
 # includes gaol/math/gaol_u128.h and links nothing of GAOL (GAOL v5)
 u128_select_SOURCES = u128_select.c
 u128_select_LDADD =
+# The tests of the sources of the library, compiled with its flags (GAOL v5; see
+# CMakeLists.txt)
+compoundm1_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
+core_math_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
+extended_precision_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
+misc_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
+# The library has the fused multiply-add instructions, which rounding_direction,
+# compiled without their flag, cannot tell by itself (GAOL v5)
+if GAOL_LIBRARY_FMA
+GAOL_LIBRARY_FMA_CPPFLAGS = -DGAOL_TESTS_LIBRARY_FMA=1
+endif
+rounding_direction_CPPFLAGS = $(AM_CPPFLAGS) $(GAOL_LIBRARY_FMA_CPPFLAGS)
 
 # The rounding direction after the automatic cleanup of GAOL, read by a
 # function registered in a constructor of priority 101, which ELF runs before
@@ -58,14 +84,8 @@ endif
 endif
 
 # fast_math_link: -ffast-math to its link only, its source being compiled as
-# any code using GAOL, and GAOL_TESTS_NO_DAZ_FTZ where its link has
-# -mno-daz-ftz (GAOL v5)
+# any code using GAOL (GAOL v5)
 fast_math_link_LDFLAGS = $(AM_LDFLAGS) -ffast-math
-if GAOL_NO_DAZ_FTZ
-fast_math_link_CPPFLAGS = $(AM_CPPFLAGS) -DGAOL_TESTS_NO_DAZ_FTZ=1
-else
-fast_math_link_CPPFLAGS = $(AM_CPPFLAGS)
-endif
 
 # refused_options.sh: the options gaol/gaol_config.h refuses, which the
 # compile tests refused_* of tests/CMakeLists.txt check in the CMake build
@@ -88,23 +108,45 @@ else
 SH_LOG_COMPILER = $(SHELL)
 endif
 
+# project_options_*: project_options.cpp compiled as the code of a project that
+# gives -ffast-math, -ffinite-math-only, -fno-honor-nans or
+# -fno-honor-infinities, before the flags of gaol.pc, whose -fno-fast-math
+# turns it off (GAOL v5; see CMakeLists.txt): those the C++ compiler takes,
+# which configure tells (GAOL_TAKES_FAST_MATH_OPTIONS, GAOL_TAKES_NO_HONOR_OPTIONS)
+GAOL_PROJECT_OPTIONS_TESTS =
+if GAOL_TAKES_FAST_MATH_OPTIONS
+GAOL_PROJECT_OPTIONS_TESTS += project_options_fast_math project_options_finite_math_only
+endif
+if GAOL_TAKES_NO_HONOR_OPTIONS
+GAOL_PROJECT_OPTIONS_TESTS += project_options_no_honor_nans project_options_no_honor_infinities
+endif
+project_options_fast_math_SOURCES = project_options.cpp
+project_options_fast_math_CXXFLAGS = -ffast-math $(AM_CXXFLAGS)
+project_options_finite_math_only_SOURCES = project_options.cpp
+project_options_finite_math_only_CXXFLAGS = -ffinite-math-only $(AM_CXXFLAGS)
+project_options_no_honor_nans_SOURCES = project_options.cpp
+project_options_no_honor_nans_CXXFLAGS = -fno-honor-nans $(AM_CXXFLAGS)
+project_options_no_honor_infinities_SOURCES = project_options.cpp
+project_options_no_honor_infinities_CXXFLAGS = -fno-honor-infinities $(AM_CXXFLAGS)
+
 if WITH_TESTS
-noinst_PROGRAMS = $(GAOL_TESTS) gaol_performance
-TESTS = $(GAOL_TESTS) refused_options.sh
+noinst_PROGRAMS = $(GAOL_TESTS) gaol_performance $(GAOL_PROJECT_OPTIONS_TESTS)
+TESTS = $(GAOL_TESTS) $(GAOL_PROJECT_OPTIONS_TESTS) refused_options.sh
 else
 check-local:
 	@echo "No unit tests: configure with --with-tests"
 endif
 
 gaol_performance_SOURCES = performance.cpp
-gaol_performance_CXXFLAGS = -std=c++14 $(GAOL_TESTS_CXXFLAGS)
+gaol_performance_CXXFLAGS = -std=c++14 $(GAOL_TESTS_CXXFLAGS) @GAOL_PC_CFLAGS@
 
 # The benchmark of doc/compare/performance.md, compiled as run_bench.sh
-# compiles it (C++11) and linked with the static libgaol, as setup.sh builds
-# GAOL v5 for it
+# compiles it (C++11, with the flags of interval arithmetic and the fused
+# multiply-add instructions, which gaol.pc no longer gives: GAOL v5) and linked
+# with the static libgaol, as setup.sh builds GAOL v5 for it
 gaol_bench$(EXEEXT): $(top_srcdir)/doc/compare/code/bench_gaol.cpp $(top_builddir)/gaol/libgaol.la
 	$(LIBTOOL) --tag=CXX --mode=link $(CXX) $(DEFS) $(AM_CPPFLAGS) $(CPPFLAGS) \
-	  -I$(top_srcdir)/doc/compare/code -DGAOL_BENCH_NAME='"gaol5"' $(GAOL_CXX_STD) $(CXXFLAGS) \
+	  -I$(top_srcdir)/doc/compare/code -DGAOL_BENCH_NAME='"gaol5"' $(GAOL_CXX_STD) @GAOL_PC_CFLAGS@ @GAOL_INTERVAL_CXXFLAGS@ $(CXXFLAGS) \
 	  $(LDFLAGS) -static $(top_srcdir)/doc/compare/code/bench_gaol.cpp $(top_builddir)/gaol/libgaol.la -o $@
 CLEANFILES = gaol_bench$(EXEEXT)
 
@@ -165,8 +207,8 @@ EXTRA_DIST = \
 	tools/arith/diffarith.cpp \
 	tools/arith/diffarith.py \
 	tools/asm-order/README.md \
+	tools/asm-order/check_inline.py \
 	tools/asm-order/check_order.py \
-	tools/asm-order/inline.cpp \
 	tools/cos/README.md \
 	tools/cos/accurate_values.py \
 	tools/cos/mutate.py \
@@ -176,6 +218,7 @@ EXTRA_DIST = \
 	tools/ibex_codac/ibexb_cases.py \
 	tools/pow/README.md \
 	tools/pow/bench.cpp \
+	tools/pow/beyond_values.py \
 	tools/pow/build.py \
 	tools/pow/checkrows.py \
 	tools/pow/diffpow.cpp \

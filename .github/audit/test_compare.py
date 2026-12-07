@@ -1,5 +1,6 @@
 """test_compare.py: compare.py --check on made-up results of the audit: it has to pass for three builds that agree,
-and fail for a build whose probe of the C sources failed (probe_build.py), and for builds that differ."""
+and fail for a build whose probe of the C sources failed (probe_build.py), for a build without gaol_configuration.h,
+and for builds that differ."""
 
 # Copyright (c) 2026 ENSTA, France
 #
@@ -77,8 +78,23 @@ r = result()
 r['cmake']['c']['flags'].remove('-msse2')
 expect('a flag of the C sources that differs', r, 1)
 
+# GCC for Windows: -mfma without -mprefer-vector-width=128, for the C++ sources, then for the C ones
+for title, sources in (('C++', lambda b: b), ('C', lambda b: b['c'])):
+    r = result()
+    for b in ('cmake', 'autotools', 'meson'):
+        sources(r[b])['flags'] += ['-mfma', '-mprefer-vector-width=128']
+    expect('-mfma -mprefer-vector-width=128 for the %s sources with the three builds' % title, r, 0)
+    sources(r['meson'])['flags'].remove('-mprefer-vector-width=128')
+    expect('meson with -mfma alone for the %s sources' % title, r, 1)
+
 r = result()
 r['cmake'] = {'error': 'CMake Error: no compiler'}
 expect('a build that did not configure', r, 1)
+
+# A build that configured, and whose gaol_configuration.h probe_build.py did not
+# find: the comparison of the headers was skipped without a word (GAOL v5)
+r = result()
+del r['meson']['configuration']
+expect('a build without gaol_configuration.h', r, 1)
 
 sys.exit(1 if failures else 0)

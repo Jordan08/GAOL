@@ -595,7 +595,7 @@ GAOL v5 gives its intervals under two namespaces, \code{gaol}, its own
 names, compatible with GAOL~4, and \code{gaol\_ieee1788}, the names of IEEE
 1788-2015 \cite{IEEE1788:2015}. They compute with the same functions, and
 differ mainly in the power: the \code{pow} of \code{gaol} takes the integer
-power for an integer exponent, a negative base included, where the
+power at the integers of the exponent, a negative base included, where the
 \code{pow} of \code{gaol\_ieee1788} is the real power of the standard,
 defined for $x > 0$ only, and \code{pown} the integer power
 (\pxref{sec:pow-namespaces}). The directory \file{doc/compare/code/} holds
@@ -708,10 +708,10 @@ Section~\ref{sec:computing-performance}.
 & \textbf{Boost.\allowbreak Interval} \\
 \hline
 Special cases with IEEE 1788's result & 281 of 281 & 288 of 288 under
-\code{gaol\_ieee1788}; 280 under \code{gaol} & 126 of 245 & 150 of 261
+\code{gaol\_ieee1788}; 276 under \code{gaol} & 126 of 245 & 150 of 261
 & 56 of 223 & 93 of 168 \\
-\ldots\ or an interval enclosing it & 0 & 0; 2 & 50 & 41 & 22 & 9 \\
-\ldots\ or another result & 0 & 0; 6 & 69 & 70 & 145 & 66 \\
+\ldots\ or an interval enclosing it & 0 & 0; 5 & 50 & 41 & 22 & 9 \\
+\ldots\ or another result & 0 & 0; 7 & 69 & 70 & 145 & 66 \\
 Cases it has no operation for & 8 & 0 & 44 & 28 & 65 & 121 \\
 \hline
 Elementary functions at random points: results missing the value & ---
@@ -734,10 +734,10 @@ Shekel 5 & 10.4 $\mu$s & 84.5 ns & 464 ns & 1.9 $\mu$s & 1.2 $\mu$s & 1.0 $\mu$s
 every case it can compute, as tightly as possible, and is 16 to 156 times slower than GAOL.
 \item[$\bullet$] \textbf{GAOL} is the fastest on the arithmetic, the integer power and every formula. Under the names of the standard,
 \code{gaol\_ieee1788}, it gives IEEE 1788's result in every special case;
-under its own, \code{gaol}, in all but 8, all from its hybrid \code{pow},
-which takes \code{pown} for integer exponents, a negative base included. Its
-elementary functions, CORE-MATH's, give the tightest bounds; its \code{exp}
-and \code{log} are faster than filib++'s, its \code{sin} and \code{cos} as fast (42 and 41 ns against 42 and 43).
+under its own, \code{gaol}, in all but 12, all from its hybrid \code{pow},
+which takes \code{pown} at the integers of the exponent, a negative base
+included. Its elementary functions, CORE-MATH's, give the tightest bounds; its
+\code{exp} and \code{log} are faster than filib++'s, its \code{sin} and \code{cos} as fast (42 and 41 ns against 42 and 43).
 \item[$\bullet$] \textbf{filib++} is as fast as GAOL on \code{sin} and 6\,\% slower on \code{cos}, but 6.3 times as slow on $\times$, 4.1 times on $\div$ and 2.5 times on $+$ and $-$, and its bounds
 of elementary functions and real powers are up to 36 doubles wider than the
 tightest. Its extended mode gives other results than IEEE 1788 wherever an
@@ -822,8 +822,8 @@ $t_3 = a^2 + t_2/p$; $t_4 = \exp(t_2) - b^3$; $t_3 t_4 + \sqrt{p}$ \\
 \end{table}
 
 Everything was built with Clang 21.1, \option{-O3 -mfma} and
-the flags of interval arithmetic (\pxref{sec:compiling}), so that one
-compiler answers for every C and C++ library: GAOL v5 (V5.0.0) built by
+the flags of interval arithmetic (\pxref{sec:three-builds}), so that one
+compiler answers for every C and C++ library: GAOL v5 (\code{2b5e4f9}) built by
 CMake in Release with \option{GAOL\_FMA}, the sources of CORE-MATH compiled
 into it and the rounding direction not preserved, its default, and called
 under the names of IEEE 1788-2015, \code{gaol\_ieee1788}, as the other
@@ -1250,17 +1250,20 @@ libieeep1788 gives the result of IEEE 1788 in each of the 281 cases where
 IEEE 1788 defines one and it has the operation; it has no n-th root, no
 operators with doubles and no compound assignments. GAOL under the names of
 the standard gives the result of IEEE 1788 in each of the 288 cases where
-IEEE 1788 defines one.\newinvfive{} Under its own names it gives it in 280
-cases, an interval enclosing it in 2, and something else in 6, all from the
-hybrid \code{pow(x, y)} of \code{gaol}, which takes the integer power for an
-integer exponent, where IEEE 1788's \code{pow} only takes the part of $x$ in
-$\itv{0}{+\infty}$ (\pxref{sec:pow-namespaces}): \code{pow([-2], 2.0)} is
-$\itv{4}{4}$, \code{pow([0], [0])} is $\itv{1}{1}$,
+IEEE 1788 defines one.\newinvfive{} Under its own names it gives it in 276
+cases, an interval enclosing it in 5, and something else in 7, all from the
+hybrid \code{pow(x, y)} of \code{gaol}, which takes the integer power at the
+integers of the exponent, $0^0 = 1$ included, where IEEE 1788's \code{pow}
+only takes the part of $x$ in $\itv{0}{+\infty}$ (\pxref{sec:pow-namespaces}):
+\code{pow([-2], 2.0)} is $\itv{4}{4}$, \code{pow([0], [0])} is $\itv{1}{1}$,
 \code{pow([-1], [2\textasciicircum{}31-1])} is $\itv{-1}{-1}$,
 \code{pow([-2, -1], [1e10])}, an integer beyond the ints, is
-$\itv{1}{+\infty}$, and \code{pow([-2, 0], [-1])} is $\itv{-\infty}{-0.5}$,
-where IEEE 1788 has $\emptyset$; \code{pow([-2, 3], 3)} is $\itv{-8}{27}$,
-wider than $\itv{0}{27}$. In GAOL~4, the integer powers beyond the ints were
+$\itv{1}{+\infty}$, \code{pow([-2, 0], [-1])} is $\itv{-\infty}{-0.5}$ and
+\code{pow([0], [-1, 0])} is $\itv{1}{1}$, where IEEE 1788 has $\emptyset$;
+\code{pow([-2, 3], 3)} is $\itv{-8}{27}$, wider than $\itv{0}{27}$,
+\code{pow([-2, 3], [1, 2])} is $\itv{-2}{9}$, wider than $\itv{0}{9}$, and
+\code{pow([0], [0, 1])} and \code{pow([0], [-1, 1])} are $\itv{0}{1}$, wider
+than $\itv{0}{0}$. In GAOL~4, the integer powers beyond the ints were
 $\itv{-\infty}{+\infty}$, which made three more cases wider.\newinvfive{} GAOL reads a bare number, \code{textToInterval("0.1")},
 as the interval enclosing it, an extension of the literals IEEE 1788 allows
 (\pxref{sec:reading-intervals}). Its \code{sin}, \code{cos}, \code{tan},
@@ -1566,7 +1569,7 @@ and the third are done, and none needs a new path.
 
 \begin{itemize}
 \item[$\bullet$] \textbf{\code{pow(x, 2)} through \code{sqr}} (done).
-\code{gaol\_pown} took 5.2 ns where \code{sqr} takes 1.3 on the M2 (NEON
+The integer power took 5.2 ns where \code{sqr} takes 1.3 on the M2 (NEON
 intervals; 5.2 and 1.8 with the FPU ones, whose \code{sqr} has no branch on
 the signs), and the integer powers are about 40\,\% of Goldstein-Price (6
 million calls). It takes \code{sqr} now, for $n = 2$ in every form of the

@@ -4,7 +4,8 @@
 #
 # Builds the tests of the parent directory with the GAOL that find_package()
 # finds, as a project using GAOL would, which checks that gaol::gaol carries
-# what they need (include directories, compilation flags):
+# what they need (the include directories), and that it gives them no flag but
+# -fno-fast-math, with GCC and Clang, and those of 32-bit x86:
 #
 #   cmake -S tests/find_package -B build-find-package -DCMAKE_PREFIX_PATH=<prefix of GAOL>
 #   cmake --build build-find-package
@@ -24,6 +25,44 @@ project(gaol_tests_find_package CXX)
 find_package(gaol REQUIRED)
 message(STATUS "GAOL found in ${gaol_DIR}")
 
+# What gaol::gaol gives the code using GAOL: its include directory and the
+# library, -fno-fast-math with GCC and Clang, which it has to give (GAOL v5:
+# after the options of the project, it turns off their fast-math options), and
+# no other flag of compilation, definition or option of link (GAOL v5), but on
+# a 32-bit x86 processor, where doubles have to be computed with SSE2 and, on
+# Windows, the memory of the SSE2 intervals to be aligned. The coverage builds
+# (GAOL_COVERAGE, a setting of the developers) give --coverage too
+set(_gaol_given "")
+foreach(_property INTERFACE_COMPILE_OPTIONS INTERFACE_COMPILE_DEFINITIONS INTERFACE_LINK_OPTIONS INTERFACE_COMPILE_FEATURES)
+  get_target_property(_value gaol::gaol ${_property})
+  if(_value)
+    list(APPEND _gaol_given ${_value})
+  endif()
+endforeach()
+# An option given to the link as a library
+get_target_property(_value gaol::gaol INTERFACE_LINK_LIBRARIES)
+if(_value)
+  list(FILTER _value INCLUDE REGEX "(^|[:<,])-")
+  list(APPEND _gaol_given ${_value})
+endif()
+list(REMOVE_ITEM _gaol_given "--coverage" "-fprofile-update=atomic")
+if(NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  if(NOT "-fno-fast-math" IN_LIST _gaol_given)
+    message(FATAL_ERROR "gaol::gaol does not give -fno-fast-math to the code using GAOL")
+  endif()
+  list(REMOVE_ITEM _gaol_given "-fno-fast-math")
+endif()
+if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+  list(FILTER _gaol_given EXCLUDE REGEX "^(-msse2|-mfpmath=sse|.*-faligned-new=8.*)$")
+endif()
+if(_gaol_given)
+  message(FATAL_ERROR "gaol::gaol gives the code using GAOL more than its headers and its library: ${_gaol_given}")
+endif()
+
+# make test (the target test, RUN_TESTS with Visual Studio) without a test is a
+# success: --no-tests=error makes it an error, with CMake 3.17 and later (GAOL
+# v5)
+set(CMAKE_CTEST_ARGUMENTS --no-tests=error)
 enable_testing()
 
 # -Wno-psabi where the compiler takes it, as tests/CMakeLists.txt gives it

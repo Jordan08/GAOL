@@ -99,13 +99,28 @@ runs:
     # enable-preserve-rounding asks for it by default: the option was a
     # boolean, whose false meson could not tell from the default, and a
     # library built so on a runner with the AVX-512 instructions needed them
-    # (GAOL v5)
+    # (GAOL v5). On x86-64 only, where the compiler of the job takes the
+    # path, which the build of this configuration then asks for: the two
+    # headers have to differ (GAOL v5: macOS arm64 ran it too, where there is
+    # no path to refuse and the step could not fail)
     - name: enable-prefer-avx512=false refuses the AVX-512 path
-      if: contains(inputs.options, '-Denable-preserve-rounding=true')
+      if: contains(inputs.options, '-Denable-preserve-rounding=true') && runner.arch == 'X64'
       shell: bash -e {0}
       run: |
+        header=build-meson/gaol/gaol_configuration.h
+        if ! grep -q "^#define GAOL_HAVE_AVX512_TARGET 1" "$header"; then
+          echo "::error::the compiler of this job takes no AVX-512 path: there is nothing to refuse, and the step proves nothing"
+          exit 1
+        fi
+        if ! grep -q "^#define GAOL_PREFER_AVX512 1" "$header"; then
+          echo "::error::-Denable-preserve-rounding=true does not ask for the AVX-512 path"
+          exit 1
+        fi
         meson setup build-no-avx512 -Denable-preserve-rounding=true -Denable-prefer-avx512=false
-        ! grep -E "^#define GAOL_(PREFER_AVX512|AVX512_ARITHMETIC) 1" build-no-avx512/gaol/gaol_configuration.h
+        if grep -E "^#define GAOL_(PREFER_AVX512|AVX512_ARITHMETIC) 1" build-no-avx512/gaol/gaol_configuration.h; then
+          echo "::error::-Denable-prefer-avx512=false does not refuse the AVX-512 path"
+          exit 1
+        fi
     # A flag of cpp_args that GCC says is for C only fails the checks of the
     # flags of interval arithmetic: meson stops and says why, rather than
     # building GAOL without them, as CMake does (tests/automatic_configuration.cmake)
@@ -121,6 +136,31 @@ runs:
         fi
         grep -q "which every GCC and Clang take" refused.log || { cat refused.log; exit 1; }
         rm -rf build-refused refused.log
+    # The sources of CORE-MATH are position-independent code as GAOL's own: as
+    # b_staticpic says, and always in a shared library (GAOL v5: always,
+    # whatever b_staticpic), read in the compile_commands.json of three
+    # configurations: that of the job, and two with -Db_staticpic=false
+    - name: b_staticpic reaches the sources of CORE-MATH
+      if: runner.os == 'Linux' && inputs.options == ''
+      shell: bash -e {0}
+      run: |
+        # pic DIRECTORY SOURCE: yes or no, whether the command that compiles
+        # SOURCE has -fPIC; fails where there is no such command
+        pic() {
+          line=$(grep '"command":' "$1/compile_commands.json" | grep -F "$2\"") || { echo "::error::$1 compiles no $2" >&2; exit 1; }
+          case "$line" in *" -fPIC "*) echo yes ;; *) echo no ;; esac
+        }
+        meson setup build-no-pic -Db_staticpic=false > no-pic.log 2>&1 || { cat no-pic.log; exit 1; }
+        meson setup build-shared-no-pic -Db_staticpic=false -Ddefault_library=shared > shared-no-pic.log 2>&1 || { cat shared-no-pic.log; exit 1; }
+        for source in gaol/gaol_interval.cpp binary64/sin/sin.c; do
+          for check in build-meson:yes build-no-pic:no build-shared-no-pic:yes; do
+            if [ "$(pic "${check%:*}" "$source")" != "${check#*:}" ]; then
+              echo "::error::${check%:*}: -fPIC for $source should be ${check#*:}"
+              exit 1
+            fi
+          done
+        done
+        rm -rf build-no-pic build-shared-no-pic no-pic.log shared-no-pic.log
     - name: Locale writing a decimal comma
       if: runner.os == 'Linux'
       shell: bash -e {0}
@@ -131,7 +171,13 @@ runs:
     - name: The examples
       if: contains(inputs.options, '-Dwith-examples=true')
       shell: bash -e {0}
-      run: meson test -C build-meson --setup check --suite examples --print-errorlogs
+      run: |
+        set -o pipefail
+        meson test -C build-meson --setup check --suite examples --print-errorlogs | tee build-meson/examples.log
+        # meson test without a test is a success, where --no-tests=error of
+        # ctest makes it an error (GAOL v5)
+        grep -E '^Ok: +[1-9]' build-meson/examples.log || {
+          echo "::error::meson test --suite examples ran no example"; exit 1; }
     - name: The test numbers ran under a locale writing a decimal comma
       shell: bash -e {0}
       run: sh .github/scripts/comma-locale.sh check build-meson/meson-logs/testlog.txt

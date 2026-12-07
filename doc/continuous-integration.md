@@ -12,8 +12,8 @@ The workflows of `.github/workflows/` build GAOL with CMake and run the tests
 (a job is a group of configurations: see
 [Jobs and configurations](#jobs-and-configurations)),
 with `make test` (`cmake --build <build> --target test`, `RUN_TESTS` with
-Visual Studio). They run for each pull request, and for each push to the
-branches `master` and `dev` only: a push to another branch
+Visual Studio and Xcode). They run for each pull request, and for each push to
+the branches `master` and `dev` only: a push to another branch
 runs nothing until it is proposed, which halves the jobs of a pull request (GAOL
 v5), and neither does a push to `dev` that changes only the notes of the work on
 GAOL v5 (`TODO*.md`, `process.md` and `STEP.md`: `paths-ignore` of the five
@@ -24,20 +24,26 @@ is an exception: it runs for the pull requests into `dev` that change what it
 measures only (see
 [The speed of a pull request](#the-speed-of-a-pull-request)); so is
 `manual.yml`, which runs for the pushes and the pull requests that change
-`manual/` or itself; and so is `release.yml`, which runs for every tag of a commit of `master`: it builds
-the three packages of the version, tests them installed, and attaches them to
-the GitHub Release of the tag; a pull request that changes it or the files of
+`manual/`, itself, or a file that holds the rules of the target `pdf` outside
+`manual/` (`CMakeLists.txt`, `meson.build`, `meson_options.txt`, `configure.ac`,
+`configure` and `VERSION.txt`); and so is `release.yml`, which runs for every
+tag of a commit of `master`: it builds the three packages of the version, tests
+them installed, and attaches them to the GitHub Release of the tag; a pull request that changes it or the files of
 CPack builds them without a Release (see
 [doc/building.md](building.md#the-archive-of-the-sources-and-the-packages);
 GAOL v5). The badges of
 [README.md](../README.md) show their state on `master`. They build on:
 
 - **Linux:** Ubuntu 24.04 and 26.04 on x86_64 and arm64, with GCC and Clang,
+  with Clang 18 and libc++ on x86_64 (where `__int128` is an integer type in
+  `-std=c++17`, so that `tests/ieee1788.cpp` checks the powers and the roots of
+  an order beyond 64 bits, as on macOS, GAOL v5),
   also with the address and undefined behaviour sanitizers, with `-Wall
   -Wextra -Werror` (see below), with CMake 3.14, with the self-test of
   the check of the assembly (`tests/tools/asm-order/check_order.py --selftest`,
-  Python alone, and the check of the library itself with GCC 13.3 and Clang 18,
-  with and without the rounding direction preserved, GAOL v5),
+  Python alone, the check of the library itself with GCC 13.3 and Clang 18,
+  with and without the rounding direction preserved, and that of the inline
+  functions of the headers it installs, `check_inline.py`, GAOL v5),
   with the compilers of Ubuntu 22.04 (GCC 11 and Clang 14 on x86_64, GCC 11
   on arm64), whose images GitHub retires by April 2027, with GCC 9, which has
   no `__builtin_roundeven()` (see [3rd/README.md](../3rd/README.md)), and as a
@@ -48,7 +54,16 @@ GAOL v5). The badges of
   direction preserved, and again with the arithmetic on the SSE2 path, in a job
   of its own, whatever the runner has), which GAOL neither offers nor refuses (see
   [Three builds](three-builds.md#interprocedural-optimization-is-not-offered),
-  GAOL v5); the test `automatic_configuration` configures GAOL several
+  GAOL v5); the AVX-512 path without the fused multiply-add instructions is
+  built, not run, with `-Wall -Wextra -Werror` (GCC of Ubuntu 24.04, whose
+  default target has no FMA, unlike the x86-64-v3 of the GCC of the runner
+  ubuntu-26.04; the path taken on the word of `-DGAOL_MACHINE_RUNS_AVX512=1`,
+  since a runner may have no AVX-512; GAOL v5); the AVX-512 path, which the
+  configurations above take where the runner has the instructions, is run
+  whatever the runner has by four configurations under Intel SDE (GCC with
+  `GAOL_PREFER_AVX512`, GCC and Clang with `GAOL_PRESERVE_ROUNDING`, GCC again
+  with it and `-flto`), which run the unit tests that compute with intervals
+  on an emulated Skylake-X, as the five of Windows below (GAOL v5); the test `automatic_configuration` configures GAOL several
   times, with the settings of a user and of a developer and in a
   cross-compilation, and holds the header and the messages to what the checks
   found (the fused multiply-add instructions, the AVX-512 path, the 128-bit
@@ -145,12 +160,12 @@ GAOL v5). The badges of
     with `GAOL_PRESERVE_ROUNDING` (with `-mfma`, GAOL v5); for each of them a
     step checks that no object of the library calls the `fma()` of the C
     library (`.github/scripts/check-no-fma-call.sh`) and that `GAOL_SOFT_FMA`
-    is what the flags of `gaol.pc` say;
+    is what the flags of the library say (`.github/scripts/library-flags.sh`);
   - MSYS2 MINGW64 (GCC and Clang) and MINGW32, which link `msvcrt.dll` and so
     have the `fma()` and `round()` of mingw-w64's own math library: built and
     tested with `-mfma` (MINGW32 with autotools and meson only, in
-    `build-systems.yml`) and, for MINGW64 (GCC) and MINGW32, with `GAOL_FMA=OFF`,
-    where `gaol_fma_upward()` computes `fma()` (GAOL v5);
+    `build-systems.yml`) and, for MINGW64 (GCC) and MINGW32, with
+    `GAOL_FMA=OFF`, where `gaol_fma_upward()` computes `fma()` (GAOL v5);
   - MSYS2 UCRT64 (GCC, and GCC again with `GAOL_PRESERVE_ROUNDING`, with and
     without `GAOL_FMA`: with `-mfma`, `__FMA__` is defined, so that the rounding
     direction goes through MXCSR alone, which Linux, clang-cl and Visual C++
@@ -164,8 +179,9 @@ GAOL v5). The badges of
     and CLANGARM64 on the arm64 runners (Clang, the NEON intervals, and Clang
     again with `GAOL_PRESERVE_ROUNDING`);
   - llvm-mingw 20230320 on the arm64 runners (GAOL v5): Clang 16 and mingw-w64
-    11 (the releases of llvm-mingw from June 2023 on call themselves
-    mingw-w64 12), whose `libmingwex` holds its own `fma()` and `round()`
+    11 (20230427 is the last release of llvm-mingw that calls itself 11; those
+    of 20230504 to 20240518 call themselves 12, and those of 20240606 to
+    20250305 13), whose `libmingwex` holds its own `fma()` and `round()`
     (`GAOL_MINGW_OWN_MATH`). The toolchain is the archive of its release,
     checked against its SHA-256. GAOL calls its own `gaol_round()` and the
     instruction for `fma()`, which the job reads in the code
@@ -174,6 +190,20 @@ GAOL v5). The badges of
     `fma()` or `round()`); `tests/core_math.cpp` calls that `fma()` as a function
     against exact values; the NEON intervals, the tests, the installed GAOL and
     the tests built again with it follow;
+  - llvm-mingw 20250305 in the same job (GAOL v5): Clang 20 and a mingw-w64
+    built from its development branch, which calls itself 13 (alpha), whose
+    `fma()` and `round()` are those of `ucrtbase.dll` (`GAOL_MINGW_OWN_MATH` is
+    0, and the job checks that `libmingwex` defines neither). The functions of
+    `<fenv.h>` of both releases take FPCR for the exception flags (mingw-w64
+    before its commit `5c5973cf5f` of March 2025): the job reads that their
+    `FE_*` values are the bits of FPSR and that the `feraiseexcept()` of
+    `libmingwex` writes FPCR, and requires the line of `tests/core_math.cpp`
+    where CORE-MATH raises its exceptions in FPSR, with the functions that
+    `gaol/math/gaol_core_math_port.h` writes on it. 20250305 is one of the
+    releases (20240606 to 20250305) that call themselves 13, which a test of
+    `__MINGW64_VERSION_MAJOR`, rather than of the `FE_*` values, would miss;
+    the NEON intervals, the tests, the installed GAOL and the tests built
+    again with it follow, as for 20230320;
   - Cygwin, GCC for x86-64, Release and Debug (GAOL v5): `-mfma
     -mprefer-vector-width=128` in the flags, the objects read as below, all the
     tests passing but those that are skipped (`intervalf`, `interval2f`, and
@@ -189,7 +219,8 @@ GAOL v5). The badges of
     MSYS2, with `lld` and `llvm-ar`); the library is built in C++14 there, the
     standard library of Visual C++ needing it;
   - With GCC on x64 and on x86, in Release, MinGW-w64 15, 14, 13, 12 and 11,
-    MSYS2 UCRT64 and MINGW64 and Cygwin, a step reads the objects with `objdump`
+    MSYS2 UCRT64 and MINGW64 and Cygwin (with CMake, and with meson on Cygwin), a
+    step reads the objects with `objdump`
     (`.github/scripts/check-gcc-windows-fma.sh`, GAOL v5):
     `gaol_interval_core.cpp` and the `cos` of CORE-MATH have to hold fused
     multiply-add instructions (`GAOL_FMA` gives these compilers `-mfma
@@ -200,7 +231,10 @@ GAOL v5). The badges of
 
 They also build GAOL with autotools and meson on Ubuntu (x86_64, arm64),
 Debian (i386, armhf), macOS (arm64, x86_64), MSYS2 (UCRT64 for x64, MINGW32
-for x86, GAOL v5) and Cygwin, and with meson and
+for x86, GAOL v5; and the DLL `libgaol-5.dll` with autotools on UCRT64, which
+`configure --enable-shared` builds since `-no-undefined`, the tests built with
+the installed GAOL linking it)
+and Cygwin, and with meson and
 Visual Studio 2022 (x64, x86) and 2026 (x64, arm64), and with meson 0.53.2, the oldest the
 meson build takes (Ubuntu x86_64, GAOL v5), run the tests (`make test`,
 `ninja test`), and build them again with the
@@ -212,24 +246,30 @@ installs, and check that GAOL and CORE-MATH are compiled as in Release where
 that project gives no build type (`tests/release_flags.py`, GAOL v5); build
 GAOL as a subproject of a meson project (`tests/meson_subproject`, Ubuntu
 x86_64, with the meson of pipx and the meson 1.3 of Ubuntu), whose code
-compiled with `gaol_dep` has to get the flags of `gaol.pc`, and GAOL to be
-built in release in the default build type of meson (GAOL v5); check that
-`GAOL_DEBUG` and `enable-debug` build GAOL for debugging, alone and brought
-into another project, and that GAOL built alone with Ninja Multi-Config builds
+compiled with `gaol_dep` has to get none of the flags of GAOL but
+`-fno-fast-math`, and GAOL to be built in release in the default build type of
+meson (GAOL v5); check that `GAOL_DEBUG` and `enable-debug` build GAOL for
+debugging, alone and brought into another project, and that GAOL built alone
+with Ninja Multi-Config builds
 Release by default (`linux.yml`, `build-systems.yml`, configured only, GAOL
-v5); check that the three builds agree on each of these machines; check that
+v5); check that the three builds agree on Ubuntu (x86_64 and arm64, GCC and
+Clang), Debian (i386, armhf), macOS (arm64, x86_64), MSYS2 (UCRT64, MINGW32)
+and Cygwin (GAOL v5: the Cygwin one); check that
 configure and meson, and autoconf when it generates configure (Linux), read a
 `VERSION.txt` that starts with a byte order mark or has the line ends of
 Windows (`.github/scripts/version-file.sh`), and that meson reads it with
 no Python on `PATH` (Linux); check that `make distclean` gives the source tree
 back as git has it, after the autotools have built, installed and tested GAOL
 in it (Ubuntu, macOS); check that the builds
-refuse Clang on 32-bit ARM and Clang 14 on 64-bit ARM, that
+refuse Clang on 32-bit ARM and Clang 14 on 64-bit ARM, even with
+`-frounding-math` in the flags of the user, and accept GCC with a warning in
+them (`-fprofile-use`: GAOL v5, meson refused it), that
 `gaol/gaol_config.h` refuses `-ffinite-math-only` and `-ffast-math` with GCC and Clang (the tests
-`refused_*` of the three builds, see [Tests](tests.md)), and Visual C++ and
-clang-cl without `/fp:strict`. Jobs of each build
+`refused_*` of the three builds, see [Tests](tests.md)), and the sources of GAOL
+Visual C++ and clang-cl without `/fp:strict`. Jobs of each build
 restore the rounding direction (`GAOL_PRESERVE_ROUNDING`): Ubuntu x86_64 GCC
-and Clang (which take the AVX-512 path where the runner has it, Clang having
+and Clang (which take the AVX-512 path where the runner has it, and under Intel
+SDE whatever the runner has, Clang having
 computed a difference of that path once flush-to-zero was set back, GAOL v5)
 and arm64 GCC and Clang (GCC too since the NEON intervals, GAOL v5: it does not
 model the direction they write into FPCR), Debian i386 and armhf, macOS arm64,
@@ -286,13 +326,21 @@ build the library, the sources of CORE-MATH included, the tests and the
 examples with `-Wall -Wextra -Werror`, and four of `windows.yml` with `/W4 /WX`,
 with the Visual C++ of Visual Studio 2026: x64 in Release, and again asking for the
 AVX-512 path (compiled where the runner has the instructions), x64 in Debug,
-and x86 in Release. On arm64, the check of the
-installed headers below compiles the header of the NEON intervals, which
-`gaol/core/gaol_interval_core.h` includes, with the warnings of the headers
-(`-Wold-style-cast`, `-Wundef`) that the intrinsics of `<arm_neon.h>` have to
-stay clear of (GAOL v5). The first seven check the headers
-GAOL installs with `.github/scripts/headers.sh` (GAOL v5): each compiles alone
-with `-std=c++11`, the oldest standard GAOL takes, and
+and x86 in Release. Each runs the 16 examples too (`ctest -L example`, GAOL v5),
+which check what they print, as do the six configurations of
+`build-systems.yml` that build them, on Ubuntu 24.04 x86_64 (autotools and meson
+without exceptions, autotools and meson with the rounding direction preserved,
+meson 0.53.2, and `make distcheck`), and two more with the direction preserved,
+which example 13 reports: macOS 15 arm64 in `macos.yml`, and Visual Studio
+2026 x64 Release in `windows.yml`; the `-Werror` configuration of `linux.yml`
+that builds the AVX-512 path on the word of `-DGAOL_MACHINE_RUNS_AVX512=1`
+compiles them only. On arm64, the check of the installed headers below compiles
+the header of the NEON intervals, which `gaol/core/gaol_interval_core.h`
+includes, with the warnings of the headers (`-Wold-style-cast`, `-Wundef`) that
+the intrinsics of `<arm_neon.h>` have to stay clear of (GAOL v5). The first seven,
+those of `linux.yml` and of `macos.yml`, check the headers GAOL installs with
+`.github/scripts/headers.sh` (GAOL v5): each compiles alone with `-std=c++11`, the
+oldest standard GAOL takes, and
 `-Wall -Wextra -Wold-style-cast -Wundef -Werror` (they have no cast of C,
 nor any `#if` on a macro that may be undefined), but the
 three that other headers include in the middle of their code, and the macros they define start with `GAOL_` or `gaol_`. The two jobs
@@ -323,13 +371,25 @@ four jobs of `linux.yml` with the sanitizers, where it took 109 to 287 s and
 once more than 300, 900 in the job of macOS 15 x86_64 GCC with the sanitizers,
 where it took 182 to 577 s in 30 runs, and more than 400 six times, and 600
 in the job of macOS 26 arm64 LLVM Clang with the sanitizers, where it took 162
-to 297 s in 28 runs, and once more than 300.
+to 297 s in 28 runs, and once more than 300; and 600 too in the configuration
+of the coverage of `linux.yml`, where it took 66 to 86 s in 10 runs, 145 in one
+and 244 to 257 s in 13, according to the runner, and once more than 300 (GAOL
+v5). These are the times from before the products of the exact numbers of the
+tests (`tests/gaol_tests.h`) read their digits through pointers. Under the
+coverage, in a `ctest` of four tests at once, as that of the job, `numbers` now
+takes 16 to 19 s on the AMD EPYC 7763 and 9V74 of the runners (66 to 77 before),
+33 to 38 s on the EPYC 9V45 (138 to 154) and 70 to 86 s on the Intel Xeon (256
+to 321): the counters are incremented by locked instructions
+(`-fprofile-update=atomic`), which take 2.0 to 2.4 ns on the first two and 4.4
+to 6.1 ns on the others, and four copies of `numbers` at once took 1.8 to 2.3
+times as long as one on the Xeon, and 1.1 to 1.2 times on the EPYC (12 runners,
+29 November 2026; GAOL v5).
 
 The manual of GAOL v5 (`manual/v5/manual_gaolv5.tex`) is built with the LaTeX of
 Ubuntu 24.04, by the autotools, the CMake and the meson builds, when `manual/`
-changes (`manual.yml`), each build writing `manual/Manual_GAOLv5.pdf` of the
-sources; the PDF is an artifact of the run. The manual of GAOL 4 is not built:
-its PDF, `manual/v4/Manual_GAOLv4.pdf`, was built once. The examples of the manual of GAOL v5 that show
+or a file that holds the rules of the target changes (`manual.yml`), each build
+writing `manual/Manual_GAOLv5.pdf` of the sources; the PDF is an artifact of the
+run. The manual of GAOL 4 is not built: its PDF, `manual/v4/Manual_GAOLv4.pdf`, was built once. The examples of the manual of GAOL v5 that show
 what they print are compiled in C++11 with the GAOL that the job Ubuntu 24.04
 x86_64 GCC of `linux.yml` installs, at each run, so that a change of the
 library that changes one of their outputs shows, and have to print what the
@@ -360,11 +420,30 @@ means such a configuration.
   dealt with where it changes it: the CMake 3.14.7 of `cmake-3-14` is put first
   in the PATH of its own steps only, and `launcher-ninja` puts back the Ninja
   it removes; the MinGW-w64 of Chocolatey replaces the previous one, each
-  configuration installing its own and checking that its `g++` is the first in
-  PATH; MSYS2 is installed once for the group, the configurations choosing their
+  configuration installing its own, with up to four tries (the site answers 503
+  or 504 at times, GAOL v5), and checking that its `g++` is the first in PATH;
+  the llvm-mingw of a configuration stays in PATH behind that of the next
+  one, which checks that its compilers are the first there, from the
+  directory of its release;
+  MSYS2 is installed once for the group, the configurations choosing their
   environment with `MSYSTEM` (the action refuses a second installation); meson
   is installed with `pipx install --force`, so that 0.53.2 and the latest follow
-  each other; the macOS sanitizers set `LDFLAGS` for every compiler.
+  each other; the macOS sanitizers set `CC` and `CXX` for every compiler.
+- These downloads have up to four tries, 30, 60 and 120 s apart, as the
+  MinGW-w64 of Chocolatey above: the NSIS of Chocolatey (`release.yml`), and
+  Ninja, CMake 3.14.7 and llvm-mingw from the releases of their repositories,
+  where `curl -f` fails on an error of the server (GAOL v5: one try, and
+  without `-f` an error page was saved as the archive of Ninja, which `unzip`
+  refused, three times).
+- These steps that run tests fail where none ran (GAOL v5). `ctest` does with
+  `--no-tests=error`, which `release.yml` gives, and which the build of GAOL,
+  `tests/find_package` and `tests/fetch_content` give to their target `test`
+  (`RUN_TESTS` with Visual Studio; CMake 3.17 and later, not the CMake 3.14.7
+  of `cmake-3-14`). `make check` and `meson test` pass without a test, and the
+  steps count the tests that passed there: the examples with autotools and
+  meson, the unit tests and the examples with meson 0.53.2, the tests and the
+  examples of `make distcheck`, and the unit tests of `meson dist`, which its
+  `meson setup` gives `with-tests` (it built its archive without any test).
 - The groups are of about fifteen minutes of work. The configurations that
   change the machine come last in their group, and the ones that need it as it
   is come first (the meson of Ubuntu before any `pipx install meson`, the
@@ -375,8 +454,8 @@ means such a configuration.
   Studio first in PATH, and which a step of the clang configurations checks:
   an x86 one fails if the `clang++` it finds is the one of Visual Studio for
   x64). Intel SDE is set up by each
-  configuration that runs under it: the action extracts it into the tree,
-  which the next configuration cleans.
+  configuration that runs under it, on Windows and on Linux: the action extracts
+  it into the tree, which the next configuration cleans.
 - Each configuration keeps on its step the `timeout-minutes` its job had, and
   the job has their sum (at most the 6 hours GitHub allows): a configuration
   that hangs is stopped as before, and the ones after it still run.
@@ -385,7 +464,7 @@ means such a configuration.
   job is a new action; a configuration longer than the others, or that has to
   start from a machine of its own (Cygwin), is a job of its own.
 - Four configurations of `build-systems.yml` are alone in their job, besides
-  the two of Cygwin. *Meson, Visual Studio 2026 x64* (`windows-2025-vs2026`)
+  the three of Cygwin. *Meson, Visual Studio 2026 x64* (`windows-2025-vs2026`)
   and *Meson, Visual Studio 2026 arm64* (`windows-11-vs2026-arm`), 2.4 minutes
   each, have no other of their image of runner in this workflow. They stay so:
   joining a group of `windows.yml` would put actions of another workflow in it
@@ -418,12 +497,12 @@ which is not measured at the same moment.
 `performance.yml` measures two builds in turn, in the same job, so that what the
 runner does between two moments reaches both. It runs for a pull request into
 `dev` that changes what is measured, not for one that changes the documentation
-and not for the one that brings `dev` into `master`, which receives the versions
-only, and whose changes the pull requests into `dev` have measured one by one:
-`gaol/`, `3rd/` (CORE-MATH), `tests/performance.cpp`, the files of the benchmark
-`doc/compare/code/bench*` and `doc/compare/code/run_perf.sh`, the files
-`CMakeLists.txt` and `cmake/`, and the scripts and the workflow themselves. A
-job:
+and not for the one that brings a version of `dev` into `master`, which receives
+the versions only, and whose changes the pull requests into `dev` have measured
+one by one: `gaol/`, `3rd/` (CORE-MATH), `tests/performance.cpp`, the files of
+the benchmark `doc/compare/code/bench*` and `doc/compare/code/run_perf.sh`, the
+files `CMakeLists.txt` and `cmake/`, and the scripts and the workflow
+themselves. A job:
 
 1. checks out the merge commit of the pull request and its first parent, which
    is the base it is merged into: the difference between the two is the pull
@@ -431,18 +510,23 @@ job:
    was started;
 2. configures both with CMake in Release and builds `gaol_performance` alone,
    with the options of the job; the programs of the base are kept from one run
-   to the next (`actions/cache`, keyed by the job, the image of the runner and
-   the commit of the base, `--before-cache` of `performance-ab.sh`), so that
-   the next push of the same pull request builds only the pull request (GAOL
-   v5). What is kept is the programs, not the times, which are measured in
-   turn in every run; the image of the runner, the model of the processor and
+   to the next (`actions/cache`, `--before-cache` of `performance-ab.sh`), so
+   that the next push of the same pull request builds only the pull request
+   (GAOL v5). What is kept is the programs, not the times, which are measured in
+   turn in every run. The key of the cache has the name of the job, the commit
+   of the base, the image of the runner, the model of the processor and
    whether it has the AVX-512 instructions (processors of one model do not all
-   have them) are in the key so that the two builds come from the same tools
-   and the same choices (the AVX-512 path and the fused multiply-add
-   instructions are taken where the machine building runs them, and a program
-   built on a runner with AVX-512 stops on one that has none); a key has no
-   comma, which the names of
-   the jobs have, so they are written with underscores in it;
+   have them), so that the two builds come from the same tools and the same
+   choices (the AVX-512 path and the fused multiply-add instructions are taken
+   where the machine building runs them, and a program built on a runner with
+   AVX-512 stops on one that has none); a digest of the versions of the packages
+   on Linux, of those of MinGW-w64 with MSYS2, which may change while the image
+   of the runner does not (GAOL v5); and a digest of the workflow and of
+   `performance-ab.sh`, which hold the options, so that a pull request that
+   changes them does not read the base that its previous push built with the
+   former ones (GAOL v5: the key had the name of the job, not its options). A key
+   has no comma, which the names of the jobs have, so they are written with
+   underscores in it;
 3. runs `gaol_performance` three times with each build, the base first in the
    first and third runs and the pull request first in the second
    (`.github/scripts/performance-ab.sh`);
@@ -536,7 +620,7 @@ refusal.
 | Clang for 32-bit ARM processors (Debian armhf) | **Wrong bounds.** Clang does not honour the rounding direction there. Built by Clang 19 (Debian 13) and Clang 21 (Debian sid), GAOL v5 fails `arithmetic`, `elementary`, `reverse`, `other_functions` and `rounding_direction`: bounds of `atan2()`, `sin()`, `cos()`, `pow()`, `nth_root()` and `div_rel()` do not enclose the exact values, and the products are not the tightest ones in any rounding direction. | Refused by the three builds and by `gaol/gaol_config.h`; a job checks that CMake, configure and meson refuse it, for the C compiler alone as for the C++ compiler alone (`containers.yml`). GCC builds the armhf jobs. |
 | Clang 14 on 64-bit ARM (Ubuntu 22.04 arm64, and Clang 14 on Ubuntu 24.04 arm64), and any compiler saying of `-frounding-math` "overriding currently unsupported rounding mode on this target" | **Wrong bounds.** Clang 14 does not honour the rounding direction on 64-bit ARM, and says so. Built by it, GAOL v5 fails `arithmetic`, `elementary`, `reverse` and `other_functions` in Release, bounds of `nth_root()`, `pow()`, `atan2()`, `cos()`, `div_rel()` and `mid()` not enclosing the exact values, and `elementary` in Debug, a bound of `atan2()`. Clang 18 honours the rounding direction there. | Refused by the three builds; a job checks it for the C compiler alone, the C++ compiler alone and both (`linux.yml`). Of the compilers of Ubuntu 22.04, GCC 11 alone is built on 64-bit ARM (on Ubuntu 24.04 arm64); Ubuntu 24.04 and 26.04 arm64 are built with their Clang too. |
 | MinGW-w64 for 32-bit ARM, and for 64-bit ARM of version 12 or later linked with `msvcrt.dll` rather than the UCRT | **Not built.** Its `fma()` and `round()` are those of mingw-w64's own math library, which are wrong on x86 (see [The fma() and round() of mingw-w64](three-builds.md#the-fma-and-round-of-mingw-w64)): the `round()` is computed in doubles and depends on the rounding direction there too, and the `fma()` of 32-bit ARM is not fused (`fmacd`, which is `vmla.f64`, a product and a sum each rounded). On 64-bit ARM the `fma()` is the instruction `fmadd`; no toolchain links `msvcrt.dll` there (llvm-mingw has none), so that the case is not built. | Refused by `gaol/gaol_config.h`. The refusal is tested with the macros of such a toolchain defined by hand on an x86 system that is not Windows (`refused_mingw_arm32` and `refused_mingw_arm64_msvcrt`, with `tests/refused_mingw_arm.cpp`, and the end of `refused_options.sh` for the autotools and meson builds): that checks the logic of the refusal, not a real toolchain for ARM, which no job builds. mingw-w64 for 64-bit ARM before version 12 is accepted: llvm-mingw 20230320 (Clang 16, mingw-w64 11) is built and tested, with the instruction and `gaol_round()`; MSYS2 CLANGARM64, which links the UCRT, is built and tested too. On x86 the same toolchains are built and tested, with the instruction and with `gaol_fma()`. |
-| Visual C++, and clang-cl from Clang 16, without `/fp:strict` (`/fp:precise`, their default) | **Bounds not certified.** They then assume rounding to nearest, and may evaluate or rewrite floating-point operations accordingly, while GAOL computes with the rounding direction set upward. | Refused by `gaol/gaol_config.h`; `gaol::gaol` gives `/fp:strict` to the code linking it, and each Visual Studio job checks the refusal (`tests/fp_strict`), those of clang-cl included (GAOL v5). |
+| GAOL itself built by Visual C++, or by clang-cl from Clang 16, without `/fp:strict` (`/fp:precise`, their default) | **Bounds not certified.** They then assume rounding to nearest, and may evaluate or rewrite floating-point operations accordingly, while GAOL computes with the rounding direction set upward. | Refused by the headers of its sources (`gaol/math/gaol_double_op.h`, `gaol/math/gaol_core_math_port.h`); the code using GAOL is compiled with the model of its project, `/fp:fast` refused, and each Visual Studio job checks both (`tests/fp_strict`), those of clang-cl included (GAOL v5, where the code using GAOL was refused without it, and `gaol::gaol` gave it). |
 | The SSE2 intervals on 32-bit Windows, compiled without aligned `new` | **Crash.** GCC takes the memory of `new` to be aligned on 16 bytes, which the C runtime of 32-bit Windows aligns on 8, and a `std::vector` of SSE2 intervals crashes on its first `movaps`: with MinGW-w64 14.2 and 15.2 for x86, in Release and in Debug, `arithmetic`, `other_functions`, `reverse` and `rounding_direction` crash. With `-faligned-new=8` the tests pass, but the code using GAOL needs that flag too. Visual C++ and clang-cl have no such flag: `/Zc:alignedNew` does nothing in C++14 with `cl` (the warning C4316 stays, and `std::allocator` calls `operator new(size_t)`), and with clang-cl it makes the STL fail to compile (`align_val_t` is not an enumeration there); only `/std:c++17` turns the aligned `new` on (Compiler Explorer, MSVC 19.51 and clang-cl 22 for x86). | CMake, configure and meson take the SSE2 intervals on 32-bit Windows with GCC and Clang (MinGW-w64, MSYS2), with `-faligned-new=8` given to the library and to the code using it (`gaol::gaol`, `gaol.pc`, `gaol_dep`); `gaol/gaol_config.h` refuses them compiled without (the tests `refused_aligned_new*` check it). Visual C++ and clang-cl take them with their two bounds kept as two doubles of alignment 8 (`GAOL_SSE2_UNALIGNED_STORAGE`), which need no aligned memory: `test_intervals_aligned_on_8_bytes` of `tests/misc.cpp` runs a representative set of operations on intervals at an address of 8 modulo 16, and stops the program with an aligned load. A compiler that does not take the flag keeps the FPU intervals. On 64-bit Windows (MinGW-w64, MSYS2, Visual C++, clang-cl) the SSE2 intervals are compiled and pass the tests. |
 | The NEON intervals on 32-bit ARM | **Not offered.** The NEON intervals need the vectors of two doubles of 64-bit ARM, which the NEON of 32-bit ARM does not have, and write the rounding direction into FPCR with `mrs` and `msr` in the inline assembly of GCC and Clang, or through `_ReadStatusReg()` and `_WriteStatusReg()` with Visual C++ (`gaol/gaol_config.h`). | `GAOL_ARM64`, `--enable-arm64` and `-Denable-arm64` are ignored there, and the FPU computes the intervals, as before; `gaol/gaol_config.h` stops the compilation of NEON intervals elsewhere (GAOL v5). The Visual Studio jobs check that Visual C++ and clang-cl take the NEON intervals on arm64, and those of MSYS2 CLANGARM64 too (`windows.yml`), and the armhf jobs the FPU ones (`containers.yml`). |
 | Doubles computed on the x87 unit of 32-bit x86 | **Wrong results rounded to nearest, and wrong bounds.** The x87 unit computes with 64-bit significands and 15-bit exponents, and CORE-MATH assumes every operation on doubles rounded to a double (`FLT_EVAL_METHOD` 0, see `3rd/math-core/README.md`). With GCC 12 on Debian 12 i386, CORE-MATH rounded to nearest gives the other neighbour of the exact value at 175 of the arguments compared with SSE2, its results being rounded twice: `exp(-0x1.74910d52d3051p+9)` is 0 rather than 2^-1074, `tanh(0x1.30fc1931f09c9p+4)` 1 rather than 1 − 2^-53. With GCC 9 on x86-64 (`-mfpmath=387`), which turns into doubles at compile time, rounded to nearest, the constants CORE-MATH rounds in the direction in effect (`0x1p-1074 * 0.5`, `-1.0 + 0x1p-54`), GAOL's bounds of `exp2(-1075)`, `exp10(-400)`, `expm1(-800)` and of `atan2()` of a tiny and a huge number do not enclose the exact values. | Refused by `gaol/gaol_config.h`; the builds compile with `-msse2 -mfpmath=sse` on 32-bit x86. `tests/extended_precision.cpp` checks these arguments, CORE-MATH in the four rounding directions and GAOL's bounds, and fails on the x87 unit. |
@@ -567,7 +651,8 @@ change with its measures.
   - `mid()` on 64-bit ARM with autotools and meson, which did not give
     `-ffp-contract=off`: the compilers fused its multiplications and
     additions, and it returned a single double. The three builds now give
-    the same flags, which the audit jobs check on each kind of machine.
+    the same flags, which the audit jobs check, on 64-bit ARM too (Ubuntu,
+    macOS).
   - Square roots with Visual C++ for 32-bit x86, whose `sqrt` rounds to
     nearest in every rounding direction.
 - **Operations that were slow on some platforms only**, which the table of

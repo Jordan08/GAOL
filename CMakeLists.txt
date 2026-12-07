@@ -111,7 +111,8 @@ endif()
 # R_X86_64_PC32 against symbol ... can not be used when making a shared object;
 # recompile with -fPIC"). On x86_64, where GCC compiles with -fPIE by default,
 # -fPIC changed the times of doc/compare by -5 to +2.4 %, the noise of the
-# measure. The variable is set for this directory and tests/ only.
+# measure. The variable is set in this directory, which tests/ and examples/
+# inherit, and not in a project that brings GAOL in.
 if(NOT DEFINED CMAKE_POSITION_INDEPENDENT_CODE)
   set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 endif()
@@ -142,7 +143,8 @@ option(WITH_EXAMPLES "Build the examples of examples/, which make check runs" OF
 # and of meson (with-doc) (GAOL v5)
 option(WITH_DOC "Add the target pdf, which builds the manual of GAOL v5 in manual/Manual_GAOLv5.pdf (pdflatex, bibtex and makeindex)" OFF)
 # libgaol is a static library, or with BUILD_SHARED_LIBS=ON, the variable of
-# CMake, a shared one, libgaol.so.5.0.0 as with configure and meson (GAOL v5).
+# CMake, a shared one, libgaol.so.<major>.<minor>.<micro> as with configure and
+# meson (GAOL v5).
 # Always static with Visual C++, whose declarations of GAOL carry no
 # __declspec(dllexport).
 # GAOL_SIMD (--enable-simd of configure, enable-simd of meson): the intervals
@@ -268,8 +270,8 @@ set(CMAKE_C_STANDARD 99)
 # every floating-point operation to be rounded in the direction in effect, as
 # it is written: not evaluated at compile time in the default rounding, nor
 # contracted into a fused multiply-add. These flags are given to GAOL and
-# CORE-MATH, and to the targets linking gaol::gaol, GAOL's headers being full of
-# inline interval operations.
+# CORE-MATH alone: no inline function of GAOL's headers rounds (GAOL v5, which
+# gave them to the targets linking gaol::gaol too).
 
 # Clang does not honour the rounding direction on 32-bit ARM processors: it
 # does not support -frounding-math there ("overriding currently unsupported
@@ -365,7 +367,26 @@ endif()
 # 11.2.0 and 13.2.0 on 32-bit x86, MSYS2 MINGW64 (GCC), MSYS2 MINGW32 and Cygwin
 # (.github/workflows/windows.yml).
 
+# GAOL_INTERVAL_FLAGS are the flags of GAOL's own sources and of CORE-MATH, and
+# of the tests that compute in other rounding directions themselves
+# (tests/CMakeLists.txt) and of gaol_bench, the benchmark of make perf, compiled
+# as doc/compare/code/env.sh compiles it (below): the code using GAOL is given
+# none of them but -fno-fast-math (GAOL v5;
+# gaol::gaol and gaol.pc gave them all), as no inline function of the installed
+# headers computes with the rounding direction (tests/tools/asm-order/
+# check_inline.py) nor needs them. GAOL_USER_FLAGS are the flags that the code
+# using GAOL does need: -fno-fast-math with GCC and Clang, after the flags of
+# the project (GAOL v5: given again after #449, which had taken it out with the
+# others), which turns off -ffast-math, -ffinite-math-only, and the options no
+# macro shows, -fno-honor-nans and -fno-honor-infinities alone with Clang,
+# whose results of the inline functions of the headers are wrong (with Clang 21
+# and -fno-honor-infinities, interval(x) of one double was empty for every x;
+# see doc/three-builds.md); and, on a 32-bit x86 processor, doubles computed
+# with SSE2, and on Windows the aligned memory of the SSE2 intervals, whose two
+# bounds are the two lanes of a register (GAOL_ALIGNED_NEW_FLAGS below, for its
+# C++).
 set(GAOL_INTERVAL_FLAGS "")
+set(GAOL_USER_FLAGS "")
 if(MSVC)
   list(APPEND GAOL_INTERVAL_FLAGS /fp:strict)
   # clang-cl for 32-bit x86 computes doubles on the x87 unit, even with
@@ -376,6 +397,7 @@ if(MSVC)
   if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_SIZEOF_VOID_P EQUAL 4
      AND CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "^[Xx]86$")
     list(APPEND GAOL_INTERVAL_FLAGS -msse2)
+    list(APPEND GAOL_USER_FLAGS -msse2)
   endif()
 else()
   # Each flag where the compiler takes it. GCC and Clang take all three: a
@@ -398,6 +420,9 @@ else()
     check_cxx_compiler_flag("${flag}" ${_flag_var})
     if(${_flag_var})
       list(APPEND GAOL_INTERVAL_FLAGS ${flag})
+      if(flag STREQUAL "-fno-fast-math")
+        list(APPEND GAOL_USER_FLAGS ${flag})
+      endif()
     elseif(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
       list(APPEND _gaol_refused_flags ${flag})
       unset(${_flag_var} CACHE)
@@ -433,6 +458,7 @@ else()
     check_cxx_compiler_flag("-msse2 -mfpmath=sse" GAOL_COMPILER_SUPPORTS_MSSE2_MFPMATH_SSE)
     if(GAOL_COMPILER_SUPPORTS_MSSE2_MFPMATH_SSE)
       list(APPEND GAOL_INTERVAL_FLAGS -msse2 -mfpmath=sse)
+      list(APPEND GAOL_USER_FLAGS -msse2 -mfpmath=sse)
     endif()
   endif()
   # GCC 12 for a 64-bit ARM target (Debian 12, 12.2.0): with -frounding-math,
@@ -449,8 +475,8 @@ else()
   # constants of a file, so that any change of it showed the error or hid it.
   # -fno-section-anchors keeps the offsets right, which -O1, -fno-dse,
   # -fno-store-merging and -fstack-reuse=none do not; the initializer is still
-  # wrong, and a program writes the double as a literal. Given to the code
-  # using GAOL too (gaol::gaol), which a constant array of its own may meet
+  # wrong, and a program writes the double as a literal. Not given to the code
+  # using GAOL, which is compiled without -frounding-math (GAOL v5)
   check_cxx_source_compiles("
     #if defined(__clang__) || !defined(__GNUC__) || __GNUC__ != 12 || !defined(__aarch64__)
     #error not GCC 12 for a 64-bit ARM target
@@ -544,10 +570,10 @@ string(REPLACE ";" " " GAOL_INTERVAL_FLAGS_STRING "${GAOL_INTERVAL_FLAGS}")
 # them: GAOL's exact products (fma_once() of gaol/core/gaol_interval_internal.h, for the
 # integer powers and the reduction of sin and cos) and CORE-MATH's functions
 # then compute fma() with one instruction, rather than with a call to the
-# fma() of the math library. The flags are given to the code using GAOL too
-# (gaol::gaol, gaol.pc), as Codac gives its own: that code runs only where
-# GAOL's library runs, on a processor with these instructions, and is compiled
-# for the same processor, the inline operations of GAOL's headers included.
+# fma() of the math library. The flags are given to GAOL and CORE-MATH alone
+# (GAOL v5: gaol::gaol and gaol.pc gave them to the code using GAOL too): that
+# code runs only where GAOL's library runs, on a processor with these
+# instructions, but no inline function of the headers computes with them.
 # -ffp-contract=off stays: no multiplication and addition written apart are
 # contracted into a fused one, which would round them as one operation.
 #  - x86 and x86_64, GCC and Clang: -mfma, where it defines __FMA__ (Clang
@@ -555,7 +581,11 @@ string(REPLACE ";" " " GAOL_INTERVAL_FLAGS_STRING "${GAOL_INTERVAL_FLAGS}")
 #  - Visual C++ for x64: /arch:AVX2, which implies them. Not for 32-bit x86:
 #    there, Visual C++ with /arch:AVX2 reused a product rounded upward after
 #    the rounding direction had changed, in spite of /fp:strict (in Codac,
-#    with Visual Studio 2022 and 2026).
+#    with Visual Studio 2022 and 2026). Nor for 64-bit ARM, which has them
+#    without a flag: clang-cl takes /arch:AVX2 there and ignores it, with a
+#    warning (argument unused during compilation) that
+#    check_cxx_compiler_flag() does not count (GAOL v5: the flags of the
+#    library held it there).
 #  - GCC for Windows (MinGW-w64, MSYS2, Cygwin) for x86-64 and 32-bit x86: -mfma
 #    -mprefer-vector-width=128 (GAOL v5). -mfma turns AVX
 #    on, and GCC then vectorizes with the 256-bit registers (ymm), which it may
@@ -631,12 +661,12 @@ endif()
 if(_gaol_fma_wanted)
   if(MSVC)
     check_cxx_source_compiles("
-      #if defined(_M_IX86)
-      #error /arch:AVX2 breaks the rounding direction with Visual C++ for 32-bit x86
+      #if !defined(_M_X64) || defined(_M_ARM64EC)
+      #error /arch:AVX2 for x64 alone: it breaks the rounding direction with Visual C++ for 32-bit x86, and clang-cl ignores it for 64-bit ARM
       #endif
       int main() { return 0; }"
-      GAOL_MSVC_TARGET_KEEPS_ROUNDING_WITH_AVX2)
-    if(GAOL_MSVC_TARGET_KEEPS_ROUNDING_WITH_AVX2)
+      GAOL_MSVC_TARGET_IS_X64)
+    if(GAOL_MSVC_TARGET_IS_X64)
       check_cxx_compiler_flag(/arch:AVX2 GAOL_COMPILER_SUPPORTS_ARCH_AVX2)
       if(GAOL_COMPILER_SUPPORTS_ARCH_AVX2)
         list(APPEND GAOL_FMA_FLAGS /arch:AVX2)
@@ -778,32 +808,30 @@ if(_gaol_fma_wanted AND NOT _gaol_fma_left_out)
 else()
   set(GAOL_FMA OFF)
 endif()
-
-# The link option -mno-daz-ftz, where the compiler takes it (GCC 13 and later on
-# x86, and from 11.4 and 12.4 in the series 11 and 12, and Clang 20 and later,
-# which keep crtfastmath.o out of the link as GCC does; GCC 9.4, 12.3, GCC for
-# ARM and Clang 18 refuse it, with an error), which the code using GAOL is given
-# (gaol::gaol, gaol.pc)
-# (GAOL v5). GCC links crtfastmath.o into a program linked with -Ofast,
-# -ffast-math or -funsafe-math-optimizations, even when -fno-fast-math follows,
-# and its constructor sets the flush-to-zero and denormals-are-zero modes of the
-# SSE instructions, which make the bounds of every operation with a subnormal
-# operand or result wrong ([1e-300]*[1e-20] is [0, 0]). -mno-daz-ftz keeps that
-# file out of the link. It is no protection against a plug-in built with -Ofast
-# and loaded later, nor against the other compilers and processors: each
-# operation of GAOL clears the modes when it starts (gaol/gaol_fpu.h). Checked
-# by linking, since it is a link option (tests/fast_math_link.cpp).
-set(GAOL_LINK_FLAGS "")
-if(NOT MSVC)
-  set(CMAKE_REQUIRED_LINK_OPTIONS "-mno-daz-ftz")
-  check_cxx_source_compiles("int main() { return 0; }" GAOL_LINKER_TAKES_MNO_DAZ_FTZ)
-  unset(CMAKE_REQUIRED_LINK_OPTIONS)
-  if(GAOL_LINKER_TAKES_MNO_DAZ_FTZ)
-    list(APPEND GAOL_LINK_FLAGS -mno-daz-ftz)
+# GAOL_USING_FMA_INSTRUCTIONS of gaol/gaol_configuration.h: the library compiled
+# for x86 with the instructions, -mfma or /arch:AVX2, runs only on a processor
+# that has them, and gaol_fma() of gaol/core/gaol_interval_core.h is then the
+# instruction in an asm statement of the code using GAOL (GAOL v5). Not where
+# the compiler gives them by itself, GAOL_FMA=OFF being asked: gaol_fma() is a
+# call there, which is right too. Checked with the flags of the library, as
+# gaol/core/gaol_interval_core.cpp checks it: a flag a compiler takes may still
+# give it no instruction, as /arch:AVX2 did not to clang-cl for 64-bit ARM,
+# which no longer gets it (see above)
+set(GAOL_USING_FMA_INSTRUCTIONS OFF)
+if("-mfma" IN_LIST GAOL_FMA_FLAGS OR "/arch:AVX2" IN_LIST GAOL_FMA_FLAGS)
+  string(MAKE_C_IDENTIFIER "GAOL_LIBRARY_HAS_X86_FMA ${GAOL_FMA_FLAGS_STRING}" _gaol_x86_fma_variable)
+  set(CMAKE_REQUIRED_FLAGS "${GAOL_INTERVAL_FLAGS_STRING} ${GAOL_FMA_FLAGS_STRING}")
+  check_cxx_source_compiles("
+    #if !(defined(__x86_64__) || defined(__i386__) || defined(_M_X64) || defined(_M_IX86)) || !(defined(__FMA__) || defined(__AVX2__))
+    #error the library is not compiled for x86 with the fused multiply-add instructions
+    #endif
+    int main() { return 0; }"
+    ${_gaol_x86_fma_variable})
+  unset(CMAKE_REQUIRED_FLAGS)
+  if(${_gaol_x86_fma_variable})
+    set(GAOL_USING_FMA_INSTRUCTIONS ON)
   endif()
 endif()
-string(REPLACE ";" " " GAOL_LINK_FLAGS_STRING "${GAOL_LINK_FLAGS}")
-message(STATUS "Link flags of the code using GAOL: ${GAOL_LINK_FLAGS_STRING}")
 
 
 ################################################################################
@@ -909,8 +937,13 @@ endif()
 # name is overwritten. With a generator of several configurations (Visual
 # Studio, Xcode), whose configurations share gaol/gaol_configuration.h,
 # GAOL_DEBUGGING is given to the sources of GAOL in the Debug configuration
-# below.
-if(CMAKE_BUILD_TYPE STREQUAL "Debug" OR GAOL_DEBUG)
+# below. The name of the build type is compared in capitals, as CMake reads it
+# to choose CMAKE_<LANG>_FLAGS_<CONFIG> and $<CONFIG:...> does (GAOL v5:
+# -DCMAKE_BUILD_TYPE=debug compiled GAOL with -g and without NDEBUG, as Debug,
+# but without GAOL_DEBUGGING, and had the target perf of the builds that do
+# not debug).
+string(TOUPPER "${CMAKE_BUILD_TYPE}" _gaol_build_type)
+if(_gaol_build_type STREQUAL "DEBUG" OR GAOL_DEBUG)
   set(GAOL_DEBUG ON)
   set(GAOL_DEBUGGING ON)
 else()
@@ -1046,6 +1079,9 @@ if(NOT GAOL_USING_SSE2_INSTRUCTIONS)
 endif()
 string(REPLACE ";" " " GAOL_INTERVAL_FLAGS_STRING "${GAOL_INTERVAL_FLAGS}")
 message(STATUS "Interval arithmetic flags: ${GAOL_INTERVAL_FLAGS_STRING}")
+string(REPLACE ";" " " GAOL_USER_FLAGS_STRING "${GAOL_USER_FLAGS};${GAOL_ALIGNED_NEW_FLAGS}")
+string(STRIP "${GAOL_USER_FLAGS_STRING}" GAOL_USER_FLAGS_STRING)
+message(STATUS "Flags of the code using GAOL: ${GAOL_USER_FLAGS_STRING}")
 if(GAOL_UNIVERSAL_MACOS)
   message(STATUS "SSE2 intervals: by architecture, ${GAOL_UNIVERSAL_SSE2} for x86_64")
 else()
@@ -1206,21 +1242,22 @@ elseif(GAOL_USING_SSE2_INSTRUCTIONS AND CMAKE_SIZEOF_VOID_P EQUAL 8)
   endif()
 endif()
 # GAOL_PREFER_AVX512, whether +, -, *, /, sqr, sqrt and, with FMA, the integer
-# powers beyond 1 and -1 take the AVX-512 path, where the compiler takes it and
-# the machine building runs it (GAOL_AVX512_ARITHMETIC below). It is no option
-# (GAOL v5): the build decides, and the rule is that of the measures of
-# doc/simd.md, four builds of one source: the path spares the store of the
-# rounding direction every operation pays with GAOL_PRESERVE_ROUNDING, where
-# every operation gains (2.9 times at the median of + - * / sqr sqrt and pown,
-# 1.9 to 4.6 times on the long lines), and costs where the direction is left
-# upward and written only when it is not, as by default (20 % longer at the
-# median, 72 % longer on the long lines, `sqrt` alone gaining). So it follows
-# GAOL_PRESERVE_ROUNDING. -DGAOL_PREFER_AVX512=ON asks for it without, and
-# =OFF refuses it with: settings of the developers, and of the users who build a
-# package for any processor (-DGAOL_PREFER_AVX512=OFF where the rounding
-# direction is preserved); the value is read at every configure, and a value
-# that no compiler can take is an error (GAOL v5: the entry held the default
-# derived at the last configure, and a record told it from a request).
+# powers beyond 1 and -1 within the range of their kernel (doc/using.md) take
+# the AVX-512 path, where the compiler takes it and the machine building runs
+# it (GAOL_AVX512_ARITHMETIC below). It is no option (GAOL v5): the build
+# decides, and the rule is that of the measures of doc/simd.md, four builds of
+# one source: the path spares the store of the rounding direction every
+# operation pays with GAOL_PRESERVE_ROUNDING, where every operation gains (2.9
+# times at the median of + - * / sqr sqrt and pown, 1.9 to 4.6 times on the
+# long lines), and costs where the direction is left upward and written only
+# when it is not, as by default (20 % longer at the median, 72 % longer on the
+# long lines, `sqrt` alone gaining). So it follows GAOL_PRESERVE_ROUNDING.
+# -DGAOL_PREFER_AVX512=ON asks for it without, and =OFF refuses it with:
+# settings of the developers, and of the users who build a package for any
+# processor (-DGAOL_PREFER_AVX512=OFF where the rounding direction is
+# preserved); the value is read at every configure, and a value that no
+# compiler can take is an error (GAOL v5: the entry held the default derived at
+# the last configure, and a record told it from a request).
 set(GAOL_PREFER_AVX512_ASKED OFF)
 if(DEFINED GAOL_PREFER_AVX512)
   set(GAOL_PREFER_AVX512_ASKED ON)
@@ -1245,11 +1282,12 @@ if(GAOL_PREFER_AVX512 AND NOT GAOL_HAVE_AVX512_TARGET)
   set(GAOL_PREFER_AVX512 OFF)
 endif()
 # GAOL_AVX512_ARITHMETIC: +, -, *, /, sqr, sqrt and, with FMA, the integer
-# powers beyond 1 and -1 take the AVX-512 path, which is decided here:
-# GAOL_PREFER_AVX512 asks for it, the compiler takes the path, and the machine
-# building runs it, as GAOL_FMA checks it for the fused multiply-add (never
-# when cross-compiling). The operations then are that path alone, and the SSE2
-# one otherwise, with no flag to test as they run.
+# powers beyond 1 and -1 within the range of their kernel (doc/using.md) take
+# the AVX-512 path, which is decided here: GAOL_PREFER_AVX512 asks for it, the
+# compiler takes the path, and the machine building runs it, as GAOL_FMA checks
+# it for the fused multiply-add (never when cross-compiling). The operations
+# then are that path alone, and the SSE2 one otherwise, with no flag to test as
+# they run.
 # gaol::init() chose the path, and every operation tested the flag it set,
 # in the default build too, though only GAOL_PREFER_AVX512 could make it
 # true: without the test, the line (a + b) * (a - b) / p of the benchmark of
@@ -1337,6 +1375,8 @@ if(NOT MSVC)
   endforeach()
 endif()
 
+# GAOL_FMA_SOFTWARE (see below), which gaol/gaol_configuration.h holds
+set(GAOL_FMA_FORCE_SOFTWARE ${GAOL_FMA_SOFTWARE})
 configure_file(cmake/gaol_configuration.h.in "${CMAKE_CURRENT_BINARY_DIR}/gaol/gaol_configuration.h")
 
 
@@ -1371,11 +1411,14 @@ list(TRANSFORM GAOL_SOURCES PREPEND "gaol/")
 # reaches the target gaol when it is given, does not reach them: it made sin
 # and cos half as fast again while it made the basic operations twice as fast
 # (GAOL v5, see doc/three-builds.md). A -flto given in CMAKE_C_FLAGS reaches
-# them all the same
+# them all the same. They are position-independent code as GAOL's own sources
+# are: as CMAKE_POSITION_INDEPENDENT_CODE says, as configure (libtool) and meson
+# compile them in the static library, and always in a shared libgaol (below),
+# as CMake and meson compile GAOL's own sources there (GAOL v5: always, so that
+# CMAKE_POSITION_INDEPENDENT_CODE=OFF left them position-independent)
 add_library(gaol_core_math OBJECT ${GAOL_CORE_MATH_SOURCES})
 set_target_properties(gaol_core_math PROPERTIES
-  INTERPROCEDURAL_OPTIMIZATION OFF
-  POSITION_INDEPENDENT_CODE ON)
+  INTERPROCEDURAL_OPTIMIZATION OFF)
 # gaol/math/gaol_core_math_port.h included first in each of them, by the
 # compiler
 target_compile_options(gaol_core_math PRIVATE ${GAOL_CORE_MATH_FLAGS} ${GAOL_INTERVAL_FLAGS} ${GAOL_FMA_FLAGS} ${GAOL_LIBRARY_FLAGS})
@@ -1402,9 +1445,31 @@ if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
 else()
   add_library(gaol ${GAOL_SOURCES} $<TARGET_OBJECTS:gaol_core_math>)
 endif()
-# The shared library libgaol.so.5.0.0, whose soname is libgaol.so.5, and the
-# link libgaol.so, as configure (libtool) and meson name it (GAOL v5)
+# The shared library libgaol.so.<major>.<minor>.<micro>, whose soname is
+# libgaol.so.<major>, and the link libgaol.so, as configure (libtool) and meson
+# name it (GAOL v5)
 set_target_properties(gaol PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION ${PROJECT_VERSION_MAJOR})
+get_target_property(_gaol_library_type gaol TYPE)
+if(_gaol_library_type STREQUAL "SHARED_LIBRARY")
+  # The shared library, and the sources of CORE-MATH it holds,
+  # position-independent whatever CMAKE_POSITION_INDEPENDENT_CODE says, as meson
+  # builds it: CMake 3.14 to 3.18 (3.14.7, 3.16.9 and 3.18.6 tried, and the jobs
+  # of CMake 3.14 and of Debian 11) take CMAKE_POSITION_INDEPENDENT_CODE=OFF for
+  # a shared library too, where CMake 3.19.8 to 4.2.3 keep it
+  # position-independent (GAOL v5)
+  set_target_properties(gaol gaol_core_math PROPERTIES POSITION_INDEPENDENT_CODE ON)
+  # On Windows, where the shared library is that of MinGW-w64 and MSYS2 (GCC
+  # and Clang; Visual C++ and clang-cl build the static one), the DLL
+  # libgaol-5.dll, as meson names it and as libtool names a DLL, and its import
+  # library libgaol.dll.a (GAOL v5: libgaol.dll). CMake puts the SOVERSION into
+  # the name of a DLL only where DLL_NAME_WITH_SOVERSION, of CMake 3.27, asks
+  # for it: off here, which an older CMake does not read, so that a
+  # CMAKE_DLL_NAME_WITH_SOVERSION of the user does not make it libgaol-5-5.dll
+  if(WIN32)
+    set_target_properties(gaol PROPERTIES RUNTIME_OUTPUT_NAME "gaol-${PROJECT_VERSION_MAJOR}"
+      DLL_NAME_WITH_SOVERSION OFF)
+  endif()
+endif()
 if(CMAKE_CONFIGURATION_TYPES)
   target_compile_definitions(gaol PRIVATE $<$<CONFIG:Debug>:GAOL_DEBUGGING=1>)
 endif()
@@ -1445,10 +1510,10 @@ if(GAOL_U128_EMULATION)
 endif()
 # Where the compiler has the type, the halves are asked for with the macro
 # GAOL_U128_FORCE_EMULATION; where it has none, math/gaol_u128.h takes the
-# halves by itself, as configure and meson leave it to, and no definition
-# reaches the code using GAOL (GAOL v5)
+# halves by itself, as configure and meson leave it to. No definition reaches
+# the code using GAOL, whose headers do not include that one (GAOL v5)
 if(_gaol_u128_asked AND GAOL_COMPILER_HAS_U128)
-  target_compile_definitions(gaol PUBLIC GAOL_U128_FORCE_EMULATION=1)
+  target_compile_definitions(gaol PRIVATE GAOL_U128_FORCE_EMULATION=1)
   # The sources of CORE-MATH, which are the ones computing with the 128-bit
   # integer, are compiled in gaol_core_math, which the definitions of gaol do
   # not reach: without this line they took the native type, and the option
@@ -1460,13 +1525,13 @@ endif()
 # CORE-MATH and in the operations of GAOL, gaol_fma() for gaol::gaol_fma()),
 # wherever the build is (but with Visual C++, whose cl has no __builtin_fma()),
 # as it is with the mingw-w64 whose fma() is wrong and the build has no -mfma
-# (GAOL_SOFT_FMA of gaol/gaol_config.h): the macro GAOL_FMA_FORCE_SOFTWARE
-# reaches the code of GAOL, the sources of CORE-MATH, which are in
-# gaol_core_math, and the code using GAOL (GAOL v5). With -DGAOL_FMA=OFF, the
-# instruction is no longer around either
+# (GAOL_SOFT_FMA of gaol/gaol_config.h): the macro GAOL_FMA_FORCE_SOFTWARE is
+# in gaol/gaol_configuration.h, for GAOL and the code using it, and given to the
+# sources of CORE-MATH, which are in gaol_core_math and do not include that
+# header (GAOL v5; gaol::gaol gave it to the code using GAOL). With
+# -DGAOL_FMA=OFF, the instruction is no longer around either
 if(GAOL_FMA_SOFTWARE)
   message(STATUS "fma(): gaol_fma_upward() and gaol_fma() of gaol/math/gaol_fma.h, computed with integers, as with the mingw-w64 whose fma() is wrong and no fused multiply-add instruction")
-  target_compile_definitions(gaol PUBLIC GAOL_FMA_FORCE_SOFTWARE=1)
   target_compile_definitions(gaol_core_math PRIVATE GAOL_FMA_FORCE_SOFTWARE=1)
 endif()
 add_library(gaol::gaol ALIAS gaol)
@@ -1477,7 +1542,11 @@ target_include_directories(gaol PUBLIC
   "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
   "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
 )
-target_compile_options(gaol PUBLIC ${GAOL_INTERVAL_FLAGS} ${GAOL_FMA_FLAGS})
+# The flags of GAOL, for its own sources, and those the code using it needs:
+# -fno-fast-math, and the SSE2 doubles on 32-bit x86 (GAOL v5: gaol::gaol gave
+# all the first to the code using GAOL)
+target_compile_options(gaol PRIVATE ${GAOL_INTERVAL_FLAGS} ${GAOL_FMA_FLAGS})
+target_compile_options(gaol INTERFACE ${GAOL_USER_FLAGS})
 # The aligned memory the SSE2 intervals need on 32-bit Windows, for the code of
 # C++ only (-faligned-new=8 is not an option of C), and for the library as for
 # the code using it (GAOL v5)
@@ -1490,30 +1559,6 @@ target_compile_options(gaol PRIVATE ${GAOL_LIBRARY_FLAGS})
 # that file (GAOL v5).
 if(MSVC)
   set_source_files_properties(gaol/parser/gaol_interval_parser.cpp PROPERTIES COMPILE_OPTIONS "/wd4702")
-endif()
-# To the link of the code using GAOL, when it is built by a compiler that takes
-# the option: GCC 13 or a later one, Clang 20 or a later one (not on Windows,
-# where clang-cl links with the linker of Visual C++ and the option was not
-# tried: only the compiler that built GAOL is trusted with it there), or the
-# compiler that built GAOL, of its major version and not older than it. Another
-# compiler, as Clang 18, would stop on the option, and the option is not in
-# every later release: GCC has it from 11.4 in the series 11 and from 12.4 in
-# the series 12, so that a GAOL built by GCC 11.4 (Ubuntu 22.04) and a program
-# built by GCC 12.3 (its g++-12) have it and do not (GAOL v5:
-# gcc/config/i386/i386.opt of the release tags). Clang took the option in 2024
-# (llvm-project #80475) and has it in 20 and 21, which were tried; 19, which
-# is likely to have it too, was not, and is left out
-if(GAOL_LINK_FLAGS)
-  string(REGEX MATCH "^[0-9]+" GAOL_COMPILER_MAJOR "${CMAKE_CXX_COMPILER_VERSION}")
-  math(EXPR GAOL_COMPILER_NEXT_MAJOR "${GAOL_COMPILER_MAJOR} + 1")
-  set(GAOL_LINK_FLAGS_SERIES "$<AND:$<CXX_COMPILER_ID:${CMAKE_CXX_COMPILER_ID}>,$<VERSION_GREATER_EQUAL:$<CXX_COMPILER_VERSION>,${CMAKE_CXX_COMPILER_VERSION}>,$<VERSION_LESS:$<CXX_COMPILER_VERSION>,${GAOL_COMPILER_NEXT_MAJOR}>>")
-  set(GAOL_LINK_FLAGS_GCC13 "$<AND:$<CXX_COMPILER_ID:GNU>,$<VERSION_GREATER_EQUAL:$<CXX_COMPILER_VERSION>,13>>")
-  set(GAOL_LINK_FLAGS_CLANG20 0)
-  if(NOT WIN32)
-    set(GAOL_LINK_FLAGS_CLANG20 "$<AND:$<CXX_COMPILER_ID:Clang>,$<VERSION_GREATER_EQUAL:$<CXX_COMPILER_VERSION>,20>>")
-  endif()
-  target_link_options(gaol INTERFACE
-    "$<$<OR:${GAOL_LINK_FLAGS_GCC13},${GAOL_LINK_FLAGS_CLANG20},${GAOL_LINK_FLAGS_SERIES}>:${GAOL_LINK_FLAGS}>")
 endif()
 # Without a build type, CMake gives no optimization flag at all. GAOL sets
 # Release when it is the top-level project, but brought in by a project that
@@ -1554,9 +1599,10 @@ endif()
 # Installation
 ################################################################################
 #
-# find_package(gaol) then provides gaol::gaol, which carries the flags of
-# interval arithmetic. CORE-MATH is compiled into libgaol, so there is no
-# other target and nothing else to install.
+# find_package(gaol) then provides gaol::gaol, which carries the include
+# directory and the library, and on 32-bit x86 the flags that the headers need
+# (GAOL v5; it carried the flags of interval arithmetic). CORE-MATH is compiled
+# into libgaol, so there is no other target and nothing else to install.
 
 # The .pkg of macOS (productbuild, Packages (CPack) below) is made of component
 # packages. With the files in the component that install() gives them,
@@ -1636,8 +1682,9 @@ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/gaolConfig.cmake" "${CMAKE_CURRENT_BI
   DESTINATION ${GAOL_INSTALL_CMAKEDIR})
 
 # The pkg-config file, for the builds that are not CMake (pkg-config --cflags
-# --libs gaol): the flags of interval arithmetic, as gaol::gaol carries them,
-# and libgaol, into which the functions of CORE-MATH are compiled. Not with
+# --libs gaol): the include directory, and on 32-bit x86 the flags that the headers
+# need, as gaol::gaol carries them, and libgaol, into which the functions of
+# CORE-MATH are compiled. Not with
 # Visual C++, whose libraries pkg-config does not name.
 if(NOT MSVC)
   # Relocatable: the prefix from the directory of gaol.pc, ${pcfiledir}, so
@@ -1750,8 +1797,8 @@ if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
 
   # The archive of the sources: the files of the repository, without what git
   # ignores (.gitignore), the builds within the sources, the packages, and the
-  # notes of the work on GAOL v5 that the development branch dev holds, and
-  # master once a version of dev is merged into it (TODO.md, TODO_AFTER.md,
+  # notes of the work on GAOL v5 that the development branch dev holds (master
+  # no longer holds them since GAOL 5.1.0: TODO.md, TODO_AFTER.md,
   # TODO_DONE.md, STEP.md, process.md, and .gitattributes, which marks them
   # export-ignore for meson dist), which serve its maintainers, not the users
   # of a version: the EXTRA_DIST of make dist do not list them, so that the
@@ -1769,23 +1816,42 @@ if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
   # the top, 3rd/math-core/ and doc/compare/*/): CPack archives the files of the
   # tree, git's or not, and a file that git ignores went into the archive where
   # no expression matched it, as the 14 files that a build of the manual leaves
-  # in manual/v5/build/ (GAOL v5). The cache of clangd, .cache/, and the
-  # compile_commands.json that an editor reads, often a link to the one of a
-  # build, at the top of the sources, are left out too
+  # in manual/v5/build/, the lock files of gcore (.github/corelocks/), the
+  # *.loTAGS of libtool, a manual_gaolv5.dvi, a file x/y/build (*/*/build,
+  # which git ignores as it does a directory) and a directory x/y.libs/
+  # (*/*.libs/) (GAOL v5). A pattern without a slash, but at its end, holds
+  # at any depth below its .gitignore for git, and so does its expression
+  # (GAOL v5: those of perf.data in 3rd/math-core/ and of work/ and work*/ in
+  # doc/compare/*/ held at the top of their directory alone, and a
+  # 3rd/math-core/src/binary64/perf.data went into the archive). The job
+  # Archives of the sources of the continuous integration makes in the tree a
+  # file for each pattern of these .gitignore files, and one in a directory
+  # below for a pattern that holds at any depth, before the archive of CPack,
+  # and checks that the archive holds the files of git archive alone
+  # (.github/actions/buildsystems-dist). The
+  # expression of the directories *.libs/ starts at the sources, whose path
+  # could match it too (a directory my.libs/ above them would leave every file
+  # out). The cache of clangd, .cache/, and the compile_commands.json that an
+  # editor reads, often a link to the one of a build, at the top of the
+  # sources, are left out too
   set(CPACK_SOURCE_IGNORE_FILES
     "/\\.git/" "/\\.git$" "/\\.claude/" "/\\.vscode/" "/\\.idea/" "/\\.cache/" "/\\.continue/"
     "/compile_commands\\.json$"
     "\\.swp$" "~$" "/#" "/\\.#" "/__pycache__/"
-    "/autom4te\\.cache/" "/doc/compare/code/work[^/]*/" "/doc/compare/itf1788/work/"
-    "/doc/compare/tang2021/work[^/]*/" "/tests/meson_subproject/subprojects/"
+    "/autom4te\\.cache/" "/doc/compare/code/(.*/)?work[^/]*/" "/doc/compare/itf1788/(.*/)?work/"
+    "/doc/compare/tang2021/(.*/)?work[^/]*/" "/tests/meson_subproject/subprojects/"
     "/coverage/[^/]*\\.(css|js)$" "/coverage/coverage\\.json$"
-    "\\.o$" "\\.lo$" "\\.a$" "\\.so$" "\\.la$" "/\\.libs/" "/\\.deps/" "\\.dirstamp$"
+    "\\.o$" "\\.lo$" "\\.a$" "\\.so$" "\\.la$" "^${_gaol_source_regex}/.*\\.libs/" "/\\.deps/" "\\.dirstamp$"
+    "\\.loTAGS(\\.tmp)?$"
     "/check/performances_result\\.txt$"
-    "/3rd/math-core/perf\\.data$" "/3rd/math-core/src/[^/]+/[^/]+/(check_exhaustive|check_worst|check_special|perf)$"
-    "^${_gaol_source_regex}/build[^/]*/" "^${_gaol_source_regex}/[^/]+/[^/]+/build/" "/_CPack_Packages/"
-    "^${_gaol_source_regex}/manual/v5/manual_gaolv5\\.(aux|bbl|blg|fdb_latexmk|fls|idx|ilg|ind|lof|log|lot|out|pdf|synctex\\.gz|toc)$"
+    "/3rd/math-core/(.*/)?perf\\.data$" "/3rd/math-core/src/[^/]+/[^/]+/(check_exhaustive|check_worst|check_special|check_internal|perf)$"
+    "^${_gaol_source_regex}/build[^/]*/" "^${_gaol_source_regex}/[^/]+/[^/]+/build(/|$)" "/_CPack_Packages/"
+    # Every manual_gaolv5.* but manual_gaolv5.tex, as .gitignore says with a
+    # negation, which an expression of CMake has not: the names that differ
+    # from tex
+    "^${_gaol_source_regex}/manual/v5/manual_gaolv5\\.($|[^t]|t$|t[^e]|te$|te[^x]|tex.)"
     "^${_gaol_source_regex}/manual/v5/Manual_GAOLv5\\." "^${_gaol_source_regex}/manual/v5/pdflatex-[^/]*\\.log$"
-    "^${_gaol_source_regex}/manual/v5/gaol_version\\.tex$"
+    "^${_gaol_source_regex}/manual/v5/gaol_version\\.tex$" "^${_gaol_source_regex}/\\.github/corelocks/"
     "^${_gaol_source_regex}/gaol-[^/]*\\.tar\\.gz$" "^${_gaol_source_regex}/libgaol-dev_[^/]*\\.deb$"
     "^${_gaol_source_regex}/TODO\\.md$" "^${_gaol_source_regex}/TODO_AFTER\\.md$" "^${_gaol_source_regex}/TODO_DONE\\.md$"
     "^${_gaol_source_regex}/STEP\\.md$" "^${_gaol_source_regex}/process\\.md$"
@@ -1845,9 +1911,9 @@ endif()
 #
 # WITH_TESTS builds the unit tests of tests/ and WITH_EXAMPLES the examples of
 # examples/, which check what they print. ctest runs both; make test (the test
-# target of CMake: RUN_TESTS with Visual Studio) runs the unit tests only, and
-# make check (the target check) builds and runs the tests and the examples, as
-# with configure and meson (GAOL v5):
+# target of CMake: RUN_TESTS with Visual Studio and Xcode) runs the unit tests
+# only, and make check (the target check) builds and runs the tests and the
+# examples, as with configure and meson (GAOL v5):
 #
 #   cmake -S . -B build -DWITH_TESTS=ON -DWITH_EXAMPLES=ON
 #   cmake --build build
@@ -1855,10 +1921,12 @@ endif()
 #   cmake --build build --target check    # make check: the tests and the examples
 #
 # The examples carry the label example, which make test leaves out
-# (CMAKE_CTEST_ARGUMENTS, CMake 3.17 and later: an earlier CMake runs them too).
+# (CMAKE_CTEST_ARGUMENTS, CMake 3.17 and later: an earlier CMake runs them too),
+# and make test without a test is an error, not a success (--no-tests=error,
+# GAOL v5).
 
 if(GAOL_IS_TOP_LEVEL AND (WITH_TESTS OR WITH_EXAMPLES))
-  set(CMAKE_CTEST_ARGUMENTS --label-exclude example)
+  set(CMAKE_CTEST_ARGUMENTS --label-exclude example --no-tests=error)
   enable_testing()
   set(GAOL_CHECK_TARGETS "")
   if(WITH_TESTS)
@@ -1890,11 +1958,13 @@ endif()
 #   cmake --build build --target pdf
 #
 # The manual of GAOL 4 is not built: its PDF, manual/v4/Manual_GAOLv4.pdf, was
-# built once (see manual/build-pdf.sh). The edition and the date of the manual of
-# GAOL v5 are its own, those of configure.ac (GAOL_V5_EDITION, GAOL_V5_UPDATED)
-# and of manual/meson.build: change the three together. Its gaol_version.tex is
-# made from manual/v5/gaol_version.tex.in, and the version is the one of the
-# project. The target is not part of all: no build runs LaTeX unless asked to.
+# built once (see manual/build-pdf.sh). The edition and the date of the manual
+# of GAOL v5 are its own, those of configure.ac (GAOL_V5_EDITION,
+# GAOL_V5_UPDATED) and of manual/meson.build, and the edition that
+# manual/v5/manual_gaolv5.tex gives a manual compiled by hand: change the four
+# together. Its gaol_version.tex is made from manual/v5/gaol_version.tex.in, and
+# the version is the one of the project. The target is not part of all: no build
+# runs LaTeX unless asked to.
 
 if(GAOL_IS_TOP_LEVEL AND WITH_DOC)
   find_program(GAOL_PDFLATEX pdflatex)
@@ -1903,8 +1973,8 @@ if(GAOL_IS_TOP_LEVEL AND WITH_DOC)
   find_program(GAOL_SH sh)
   mark_as_advanced(GAOL_PDFLATEX GAOL_BIBTEX GAOL_MAKEINDEX GAOL_SH)
   if(GAOL_PDFLATEX AND GAOL_BIBTEX AND GAOL_MAKEINDEX AND GAOL_SH)
-    set(GAOL_V5_EDITION "5.0")
-    set(GAOL_V5_UPDATED "12 November 2026")
+    set(GAOL_V5_EDITION "5.1")
+    set(GAOL_V5_UPDATED "6 December 2026")
     set(GAOL_VERSION "${PROJECT_VERSION}")
     set(_manual_src "${CMAKE_CURRENT_SOURCE_DIR}/manual")
     set(_manual_bin "${CMAKE_CURRENT_BINARY_DIR}/manual")
@@ -1994,6 +2064,12 @@ if(GAOL_IS_TOP_LEVEL AND NOT GAOL_DEBUG)
   target_link_libraries(gaol_bench PRIVATE gaol::gaol)
   target_include_directories(gaol_bench PRIVATE "${_bench_dir}")
   target_compile_definitions(gaol_bench PRIVATE GAOL_BENCH_NAME="gaol5")
+  # The flags of interval arithmetic and the fused multiply-add instructions of
+  # this build, which gaol::gaol no longer gives (GAOL v5), as
+  # doc/compare/code/env.sh gives them to the programs of the benchmark: the
+  # line "C++ flags" of doc/compare/performance.md, which run_perf.sh keeps,
+  # says them
+  target_compile_options(gaol_bench PRIVATE ${GAOL_INTERVAL_FLAGS} ${GAOL_FMA_FLAGS})
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     find_program(GAOL_BASH bash)
     mark_as_advanced(GAOL_BASH)
@@ -2036,9 +2112,11 @@ if(GAOL_COVERAGE)
   if(NOT (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang"))
     message(FATAL_ERROR "GAOL_COVERAGE needs GCC or Clang, and this build uses ${CMAKE_CXX_COMPILER_ID}.")
   endif()
-  if(CMAKE_BUILD_TYPE STREQUAL "Release")
+  # In capitals, as for the Debug build type above (GAOL v5: release had no
+  # warning)
+  if(_gaol_build_type STREQUAL "RELEASE")
     message(WARNING
-      "GAOL_COVERAGE with CMAKE_BUILD_TYPE=Release: the optimizations move the code around, and the counts "
+      "GAOL_COVERAGE with CMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}: the optimizations move the code around, and the counts "
       "no longer follow the source. Configure with -DCMAKE_BUILD_TYPE=Debug.")
   endif()
   message(STATUS "Coverage: ON, target coverage (report in ${CMAKE_CURRENT_SOURCE_DIR}/coverage)")
@@ -2049,11 +2127,17 @@ if(GAOL_COVERAGE)
   # report has its part of them (GAOL v5)
   target_compile_options(gaol_core_math PRIVATE --coverage -fprofile-update=atomic)
 
+  # Python 3, which writes coverage/README.md from the data of gcovr at the end
+  # of the target, as configure checks it (GAOL v5: not checked, the target
+  # failed at its end without it)
+  find_package(Python3 COMPONENTS Interpreter QUIET)
+  if(NOT Python3_Interpreter_FOUND)
+    message(FATAL_ERROR "GAOL_COVERAGE is ON but Python 3 was not found: the target coverage writes coverage/README.md with it.")
+  endif()
   find_program(GAOL_GCOVR gcovr)
   if(NOT GAOL_GCOVR)
     message(FATAL_ERROR "GAOL_COVERAGE is ON but gcovr was not found: pip install gcovr, or apt install gcovr.")
   endif()
-  find_package(Python3 COMPONENTS Interpreter QUIET)
   set(_coverage_dir "${CMAKE_CURRENT_SOURCE_DIR}/coverage")
   add_custom_target(coverage
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${_coverage_dir}"

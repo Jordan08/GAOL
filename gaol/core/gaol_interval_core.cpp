@@ -43,6 +43,14 @@
 #if GAOL_MINGW_OWN_MATH
 #  include "gaol/math/gaol_round.h"
 #endif
+// The AVX-512 intrinsics of the path of gaol_interval_avx512_impl.h, which
+// this file includes in gaol_core below: included at the global scope, as
+// every header of the system, and not in gaol_core (GAOL v5: included there,
+// the header declared __m512d and its functions in gaol_core where
+// gaol_interval_internal.h had not included it before, without FMA)
+#if (defined(__x86_64__) || defined(_M_X64)) && GAOL_USING_SSE2_INSTRUCTIONS && GAOL_AVX512_ARITHMETIC
+#  include <immintrin.h>
+#endif
 
 /*
   The operations of the intervals: the members of interval, +, -, *, / and
@@ -57,7 +65,7 @@
 namespace gaol_core {
 
   /*
-    x^n for an int n, |n| >= 2 but n = 2 (x^2 is sqr(), which gaol_pown() and
+    x^n for an int n, |n| >= 2 but n = 2 (x^2 is sqr(), which gaol_pown_ll() and
     pown_upward() take before this code, GAOL v5), with the tightest bounds,
     from exact products (GAOL v5). GAOL rounded each
     product of its binary exponentiation outward, and its bounds were up to
@@ -194,21 +202,30 @@ namespace gaol_core {
 #endif
   }
 
-  // K for c^m and for c^-m (see above), in the upward rounding: 2^-104 is
-  // 4.930380657631324e-32 and 2^-155 2.1895288505075267e-47. pown_bound() is
-  // for m >= 3: x^2 is sqr(), which gaol_pown() and pown_upward() take before
-  // the kernel (c^2 is h + l exactly, and its K was 0, GAOL v5); c^-2 comes
-  // to pown_bound_inverse(), whose K covers the roundings of the inverse
+  // K for c^m and for c^-m (see above): 2^-104 is 4.930380657631324e-32 and
+  // 2^-155 2.1895288505075267e-47. pown_bound() is for m >= 3: x^2 is sqr(),
+  // which gaol_pown_ll() and pown_upward() take before the kernel (c^2 is h + l
+  // exactly, and its K was 0, GAOL v5); c^-2 comes to pown_bound_inverse(),
+  // whose K covers the roundings of the inverse. pown_bound() and the first
+  // term of the other, 2 K_m + 64 2^-104, are integers below 2^41 times 2^-104,
+  // exact in any rounding direction and without an exception flag;
+  // pown_bound_inverse() adds the term in m^3, rounded, and is for the upward
+  // rounding (its twin by the embedded rounding is pown_er_bound_inverse() of
+  // gaol_interval_avx512_impl.h: keep them alike)
   static GAOL_POWN_INLINE double pown_bound(unsigned int m, unsigned int L)
   {
     return (8.0*m*L + 16.0)*4.930380657631324e-32;
   }
 
+  static GAOL_POWN_INLINE double pown_bound_inverse_first(unsigned int m, unsigned int L)
+  {
+    return 2.0*(8.0*m*L + 16.0)*4.930380657631324e-32 + 64.0*4.930380657631324e-32;
+  }
+
   static GAOL_POWN_INLINE double pown_bound_inverse(unsigned int m, unsigned int L)
   {
     const double dm = m;
-    return 2.0*(8.0*m*L + 16.0)*4.930380657631324e-32 + 64.0*4.930380657631324e-32
-      + dm*dm*dm*2.1895288505075267e-47;
+    return pown_bound_inverse_first(m, L) + dm*dm*dm*2.1895288505075267e-47;
   }
 
   static GAOL_POWN_INLINE std::uint64_t pown_bits_of(double x)
@@ -485,7 +502,7 @@ namespace gaol_core {
     corners at once, in the lanes of the kind, where they are within the range
     of pown_least[] and pown_greatest[], and pown_by_corners() otherwise (see
     pown_products()). It is inlined in pown_checked() alone, the body of
-    gaol_pown() for n != 2: its switch over the small exponents is long, and
+    gaol_pown_ll() for n != 2: its switch over the small exponents is long, and
     the callers that take pown_upward() after their own check call
     pown_large_upward(). pown_large_er() of gaol_interval_avx512_impl.h is its
     twin rounded by the embedded rounding.
@@ -493,11 +510,12 @@ namespace gaol_core {
 
 #if (defined(__x86_64__) || defined(_M_X64)) && GAOL_USING_SSE2_INSTRUCTIONS && GAOL_AVX512_ARITHMETIC
   // GAOL_AVX512_ARITHMETIC, decided when GAOL is configured: +, -, *, /, sqr,
-  // sqrt and, with FMA, the integer powers beyond 1 and -1 take the AVX-512
-  // path of gaol/core/gaol_interval_avx512_impl.h, which sets no rounding direction,
+  // sqrt and, with FMA, the integer powers beyond 1 and -1 within the range of
+  // their kernel (pown_large_er()) take the AVX-512 path of
+  // gaol/core/gaol_interval_avx512_impl.h, which sets no rounding direction,
   // and clears the flush-to-zero modes as the other operations do
-  // (flush_guard there; GAOL v5)
-#  include <immintrin.h>   // the AVX-512 intrinsics of the path below
+  // (flush_guard there; GAOL v5). Its intrinsics, <immintrin.h>, are included
+  // at the top of this file
 #  include "gaol/core/gaol_interval_avx512_impl.h"
 #endif
 #if GAOL_USING_SSE2_INSTRUCTIONS
@@ -507,6 +525,15 @@ namespace gaol_core {
 #else
 #  include "gaol/core/gaol_interval_fpu_impl.h"
 #endif // GAOL_USING_SSE2_INSTRUCTIONS
+
+#if (defined(__x86_64__) || defined(_M_X64)) && GAOL_USING_SSE2_INSTRUCTIONS && GAOL_AVX512_ARITHMETIC
+// The types of the intrinsics are declared at the global scope: an include of
+// <immintrin.h> put back in gaol_core above would declare them in gaol_core
+// alone where no header had included it before (without FMA), and this check
+// would fail (GAOL v5)
+static_assert(sizeof(::__m512d) == 8 * sizeof(double),
+              "<immintrin.h> is included at the global scope, not in gaol_core");
+#endif
 
 // The file included above closes gaol_core, which this file opened above:
 // it is opened again for what follows (GAOL v5)
@@ -580,7 +607,7 @@ namespace gaol_core {
   /*
     One check of the rounding direction for each call (GAOL v5). The body of
     pown_large_upward() is inlined here, the function of gaol::pow(x, n) and
-    of gaol_ieee1788::pown(x, n) for n != 2 (see gaol_pown() in
+    of gaol_ieee1788::pown(x, n) for n != 2 (see gaol_pown_ll() in
     gaol_interval_pow.cpp): its call
     took 0.4 to 0.6 ns more for x^3 to x^1000 (5.9 ns rather than 5.5 for x^3,
     with Clang 21 on an i7-1185G7).
@@ -648,11 +675,12 @@ namespace gaol_core {
 
     x*y ranges over the hull of the products of the bounds of X and Y, x*y
     being bilinear, so x*y + z ranges from the least of those products plus
-    inf Z to the greatest plus sup Z. Each corner is rounded once, by std::fma,
-    upward for the upper bound and downward for the lower one as
-    -fma(-a, b, -c): the bounds are the tightest. A bound 0 times an infinite
-    one counts as 0, as in the product of intervals, where std::fma would give
-    NaN; and an infinite bound of Z gives the bound of the result it is on.
+    inf Z to the greatest plus sup Z. Each corner is rounded once, by
+    fma_once() (gaol_interval_internal.h), upward for the upper bound and
+    downward for the lower one as -fma(-a, b, -c): the bounds are the tightest.
+    A bound 0 times an infinite one counts as 0, as in the product of
+    intervals, where fma() would give NaN; and an infinite bound of Z gives the
+    bound of the result it is on.
   */
   static inline double fma_up(double a, double b, double c)
   {
@@ -660,7 +688,7 @@ namespace gaol_core {
   }
 
   /*
-    The result of std::fma goes through rnd_keep() before it is negated: GCC
+    The result of fma_once() goes through rnd_keep() before it is negated: GCC
     folds -fma(-a, b, -c) into fma(a, b, c), a single vfmadd rounded upward
     whatever -frounding-math says, which gave the lower bound rounded the wrong
     way -- a bound one double above the exact one, the interval no longer
@@ -1284,11 +1312,61 @@ namespace gaol_core {
 #endif
 
   /*
+    floor(), ceil(), integer(), trunc() and the roundings to the nearest
+    integer, compiled with the flags of the library (GAOL v5). They were inline
+    in gaol_interval_core.h but round_ties_to_even(), compiled with those of the
+    program: without -frounding-math, a compiler may compute std::round() with an
+    addition, which rounds in the direction in effect, upward.
+    round_ties_to_away([-1.5]) was [-1] rather than [-2] with Clang 18 and 21
+    and the instructions of SSE4.1 (std::round(x) there is the truncation of
+    x + copysign(1/2 - 2^-54, x)); and Clang 20 told the subnormals of
+    bound_is_subnormal() by a comparison of doubles, which denormals-are-zero
+    changes.
+
+    The rounding to an integer being non-decreasing, the bounds of the result
+    are those of I rounded, in the right order, and NaN, as the empty set holds
+    them, for the empty set: rounded_bounds() gives them to the interval without
+    the comparisons of its constructor, but with the FPU intervals, which have
+    no such constructor and whose own tells the NaN bounds with a quiet
+    comparison. The floor, the ceil, the truncation and the rounding of a bound
+    are those of gaol/math/gaol_double_op.h, which the modes flushing the
+    subnormals to zero do not change: under denormals-are-zero, floor([-1e-310])
+    was [-0, -0].
+  */
+  static inline interval rounded_bounds(double l, double r)
+  {
+#if GAOL_USING_SSE2_INSTRUCTIONS
+    return interval(_mm_set_pd(r, -l), unchecked_bounds);
+#elif GAOL_USING_NEON_INSTRUCTIONS
+    return interval(neon_detail::stored(-l, r), unchecked_bounds);
+#else
+    return interval(l, r);
+#endif
+  }
+
+  interval floor(const interval &I)
+  {
+    return rounded_bounds(bound_floor(I.left()), bound_floor(I.right()));
+  }
+
+  interval ceil(const interval &I)
+  {
+    return rounded_bounds(bound_ceil(I.left()), bound_ceil(I.right()));
+  }
+
+  interval integer(const interval &I)
+  {
+    return interval(bound_ceil(I.left()), bound_floor(I.right()));
+  }
+
+  interval trunc(const interval &I)
+  {
+    return rounded_bounds(bound_trunc(I.left()), bound_trunc(I.right()));
+  }
+
+  /*
     gaol_roundeven() reads the bits of its argument: it is exact whatever the
-    rounding direction, and this function changes none, as the inline
-    round_ties_to_away() beside it in gaol_interval_core.h. The rounding to
-    the nearest integer being non-decreasing, the bounds of the result are
-    those of I rounded.
+    rounding direction, and this function changes none.
   */
   interval round_ties_to_even(const interval& I)
   {
@@ -1298,32 +1376,47 @@ namespace gaol_core {
     return interval(gaol_roundeven(I.left()), gaol_roundeven(I.right()));
   }
 
-#if GAOL_MINGW_OWN_MATH
   /*
-    The round() of mingw-w64's own math library depends on the rounding
-    direction (gaol/gaol_config.h, gaol/math/gaol_round.h): gaol_round() reads
-    the bits, as gaol_roundeven() above, and is exact whatever the direction,
-    which this function does not change. The other toolchains have it inline in
-    gaol_interval_core.h, with std::round(). The rounding to the nearest
-    integer being non-decreasing, the bounds of the result are those of I
-    rounded (GAOL v5).
+    std::round(), or with the mingw-w64 whose round() depends on the rounding
+    direction (gaol/gaol_config.h, gaol/math/gaol_round.h) gaol_round(), which
+    reads the bits, as gaol_roundeven() above, and is exact whatever the
+    direction, which this function does not change (GAOL v5).
   */
   interval round_ties_to_away(const interval& I)
   {
     if (I.is_empty()) {
       return interval::emptyset();
     }
+#if GAOL_MINGW_OWN_MATH
     return interval(gaol_round(I.left()), gaol_round(I.right()));
-  }
+#else
+    return interval(bound_round(I.left()), bound_round(I.right()));
 #endif
+  }
+
+  // The floor of a subnormal l is 0 or -1 (bound_floor(), gaol_double_op.h), which no
+  // subnormal equals: compared as bounds, it is not taken for l under
+  // denormals-are-zero (GAOL v5)
+  bool interval::is_an_int(void) const
+  {
+    double l = left(), r = right();
+    GAOL_FPU_SCALAR(l);
+    GAOL_FPU_SCALAR(r);
+    return bound_equal(l, r) && bound_equal(bound_floor(l), l) &&
+      (quiet_less_equal(l, static_cast<double>((std::numeric_limits<int>::max)())) && // Strange call way needed by msvc++
+       quiet_greater_equal(l, static_cast<double>((std::numeric_limits<int>::min)())));
+  }
 
   /*
-    gaol_fma() of gaol_interval_core.h where the code of the program has no
-    instruction: the fma() of the C library where it is right (fma_once(), the
-    instruction where this library has it), and the gaol_fma() of
-    gaol/math/gaol_fma.h, which computes with integers and is right in the four
-    directions, where the C library's is wrong and this library has no
-    instruction (GAOL_SOFT_FMA) (GAOL v5).
+    What the inline gaol_fma() of gaol_interval_core.h calls where the code
+    using GAOL has no asm statement of the instruction: the fma() of the C
+    library where it is right (fma_once(), the instruction where this library
+    has it), and the gaol_fma() of gaol/math/gaol_fma.h, which computes with
+    integers and is right in the four directions, where the C library's is
+    wrong and this library has no instruction (GAOL_SOFT_FMA) (GAOL v5). It
+    calls no gaol_core::gaol_fma(): the inline one of a program compiled out of
+    line (-O0) takes the place of the one of a shared library, and calls
+    fma_exact(), which would call it back.
   */
   double fma_exact(double a, double b, double c)
   {
@@ -1333,6 +1426,13 @@ namespace gaol_core {
     return fma_once(a, b, c);
 #endif
   }
+
+  // GAOL_USING_FMA_INSTRUCTIONS tells the code using GAOL that the processor
+  // running this library has the instruction, which gaol_fma() then runs: it is
+  // 1 only where the library is compiled with it (GAOL v5)
+#if GAOL_USING_FMA_INSTRUCTIONS && !defined(__FMA__) && !defined(__AVX2__)
+#  error "GAOL_USING_FMA_INSTRUCTIONS of gaol/gaol_configuration.h is 1, but the library is compiled without the fused multiply-add instructions"
+#endif
 
 
   double interval::smig(void) const
@@ -1415,6 +1515,69 @@ namespace gaol_core {
     middle = gaol_core::rnd_keep(middle);
     GAOL_RND_RESTORE();
     return middle;
+  }
+
+  /*
+    width(), mid_rad() and rad(), which subtract the bounds, compiled with the
+    flags of the library rather than with those of the program (GAOL v5: they
+    were inline in gaol_interval_core.h, the only operations of the installed
+    headers that computed a bound).
+  */
+  double interval::width(void) const
+  {
+    if (is_empty()) {
+      return GAOL_NAN;
+    }
+    GAOL_RND_ENTER();
+    // The bounds go through rnd_reread() after the check: in registers, GCC may
+    // subtract them before the check writes the control register, in the
+    // program's direction (see rnd_reread() of gaol/gaol_fpu.h; GAOL v5)
+    const double r = rnd_reread(right());
+    const double l = rnd_reread(left());
+    double res = r - l;
+    // The width of the point zero is +0 (IEEE 1788-2015, 12.12.8: +0 by
+    // every function but inf): r - l is -0 for [+0, -0] (GAOL v5)
+    res = std::fabs(res);
+    GAOL_RND_KEEP(res);
+    GAOL_RND_LEAVE();
+    return res;
+  }
+
+  /*
+    The radius is the smallest double r such that m-r <= left() and
+    m+r >= right(), m being the midpoint: the greater of m-left() and
+    right()-m, rounded upward (GAOL v5).
+  */
+  void interval::mid_rad(double& m, double& r) const
+  {
+    if (is_empty()) {
+      m = midpoint();
+      r = GAOL_NAN;
+      return;
+    }
+    // midpoint() compares the bounds: after the check (see gaol/gaol_fpu.h)
+    GAOL_RND_ENTER();
+    // Through rnd_reread() after midpoint(), which sets the direction to nearest
+    // and back, and which this source may take inline: the subtractions below
+    // are then made after that write of the control register (GAOL v5)
+    const double middle = rnd_reread(midpoint());
+    const double below = middle - left();
+    const double above = right() - middle;
+    double res = (below > above) ? below : above;
+    // The radius of the point -0 is +0 (IEEE 1788-2015, 12.12.8: +0 by every
+    // function but inf): right() - m is -0 there, m being +0 (GAOL v5)
+    res = std::fabs(res);
+    GAOL_RND_KEEP(res);
+    GAOL_RND_LEAVE();
+    m = middle;
+    r = res;
+  }
+
+  double interval::rad(void) const
+  {
+    double m, r;
+    mid_rad(m, r);
+    return r;
   }
 
   /*

@@ -1,6 +1,6 @@
 /* Correctly-rounded sine function for binary64 value.
 
-Copyright (c) 2022-2026 Paul Zimmermann and Tom Hubrecht and Alexei Sibidanov
+Copyright (c) 2026 Paul Zimmermann and Alexei Sibidanov
 
 This file is part of the CORE-MATH project
 (https://core-math.gitlabpages.inria.fr/).
@@ -36,10 +36,8 @@ SOFTWARE.
    2026.
  */
 
-#include <assert.h>
 #include <stdint.h>
-#include <inttypes.h>
-#include <fenv.h> // for fegetround, FE_TONEAREST, FE_DOWNWARD, FE_UPWARD
+#include <fenv.h> // for feraiseexcept and FE_INVALID
 #ifdef CORE_MATH_SUPPORT_ERRNO
 #include <errno.h>
 #endif
@@ -233,7 +231,7 @@ evalPC (u128 u2, u128 u2h, u128 u4)
   return gaol_u128_add(s, mhUU (sh, u4)); /* GAOL */
 }
 
-// argument reduction for |x| >= 2^31
+// argument reduction for x >= 2^31 (x is assumed to be positive)
 // return k and r such that
 // x/(2pi) mod 1 = k/2^15 + r + s with 0 <= r < 2^-15 and 0 <= s < 2^-67.988
 static uint64_t
@@ -264,7 +262,7 @@ reduce_large (double *r, double x)
   u128 u = gaol_u128_make(V0, V1); /* GAOL */
   u = gaol_u128_mul(gaol_u128_of(m), u); /* GAOL */
   // round r to nearest, where 0x810000000000000 = 2^59 + 2^52
-  /* GAOL: ((u128) 1 << 112) + 0x810000000000000ull */
+  /* GAOL: ((u128) 1 << 112) + ((u128) 129 << 52), 0x810000000000000 being 129 << 52 */
   static const u128 magic = U128(0x810000000000000ull, 0x1000000000000ull); /* GAOL */
   u = gaol_u128_add(u, magic); /* GAOL */
   /* GAOL: the 53 bits are converted from the low half, exactly as from u128 */
@@ -288,7 +286,15 @@ static inline double fastsum (double xh, double xl, double yh, double yl, double
 
 static inline double muldd (double xh, double xl, double ch, double cl, double *l){
   double ahhh = xh*ch;
+#if 1
   *l = (xh*cl + xl*ch) + __builtin_fma (xh, ch, -ahhh);
+#else
+  /* The following code has lower reciprocal throughput with gcc, but larger latency.
+     With clang we see almost no difference. */
+  double r = __builtin_fma (xh, ch, -ahhh);
+  double s = __builtin_fma (xh, cl, r);
+  *l = __builtin_fma (xl, ch, s);
+#endif
   return ahhh;
 }
 
@@ -914,9 +920,9 @@ cr_sin_moderate (double x, int sbit)
   double ch = r2 * (-0.5 + 0x1.55555553bfd3p-5 * r2);
   double fh = Sh, fl = Sl + Sh*ch + Ch*sh;
   static const double Sgn[] = {1.0, -1.0};
-  const double eps = 0x1.dep-64;
   fh = Sgn[sbit] * fh;
   fl = Sgn[sbit] * fl;
+  static const double eps = 0x1.dep-64;
   double lb = fh + (fl - eps), ub = fh + (fl + eps);
   if (__builtin_expect (ub == lb, 1)) return lb;
   if (__builtin_fabs (x) < 0x1p-16) return sin_small_accurate (x);
@@ -924,7 +930,6 @@ cr_sin_moderate (double x, int sbit)
 }
 
 // fast path for |x| >= 2^31
-// ax = |x| and eps is the error bound for the rounding test
 static double __attribute__((noinline))
 cr_sin_large (double x)
 {

@@ -173,16 +173,16 @@ namespace gaol_ieee1788 {
   using ::gaol_core::gaol_fma;
   
   /*!
-  pown(x, p): gaol_pown(x, p), x^p for an int p, defined for x < 0 too. The
+  pown(x, p): gaol_pown_ll(x, p), x^p for an int p, defined for x < 0 too. The
   standard's power with an integer exponent: its p is an integer, not an
   interval (Table 9.1, footnote b), and pow has no such exponent.
   */
-  GAOL_NODISCARD inline interval pown(const interval& x, int p) { return ::gaol_core::gaol_pown(x, p); }
+  GAOL_NODISCARD inline interval pown(const interval& x, int p) { return ::gaol_core::gaol_pown_ll(x, p); }
   /*!
   pown(x, p) for an integer p of another type (GAOL v5), as gaol::pow(x, p):
   an unsigned p beyond the ints was converted to a negative int, a long one
-  cut to an int; gaol_pown_ll() beyond the unsigned ints, where it was
-  [-oo, +oo] for a nonempty x
+  cut to an int, and the power of one beyond the unsigned ints was [-oo, +oo]
+  for a nonempty x
   */
   template <class T, ::gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline interval pown(const interval& x, T p) { return ::gaol_detail::integer_power(x, p); }
@@ -524,8 +524,10 @@ namespace gaol_ieee1788 {
   /*!
   intervalToExact(x): exact_string(x), what operator<< writes in
   interval_format::hexa, whose bounds in the hexadecimal-significand form
-  exactToInterval() reads back as the same doubles (13.4), "[a]" for a
-  point interval, and "[0x0p+0]" for a zero one, read back as the same set.
+  exactToInterval() reads back as the same doubles (13.4), a zero bound but
+  for its sign: it is written 0x0p+0, the zero of 13.4.1, and read back as
+  +0. A point interval is written "[a]", and a zero one "[0x0p+0]", read
+  back as the same set.
   It leaves the global output format alone: switching it to hexa and back
   left it in hexa if the output threw, and showed it to the other threads
   meanwhile.

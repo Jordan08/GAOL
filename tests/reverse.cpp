@@ -792,6 +792,12 @@ namespace
     check("pow_rel([4, 9], [2], entire) is [-3, 3], pow_exponent_rel([8], [2], entire) is [3]",
           same_bounds(pow_rel(I(4.0, 9.0), P(2.0), entire), I(-3.0, 3.0))
           && same_bounds(pow_exponent_rel(P(8.0), P(2.0), entire), P(3.0)));
+    // No odd integer of [1, 10] has a solution for the base -2 and K = [-(32 - 2^-48), -(8 + 2^-49)]: the
+    // exponents of the pow of the standard are [3, 5], within one double, 3 and 5 just beyond the real ends. lo
+    // is moved from 3 to 5, which is then hi, and the test of hi removes it: the result is empty, as when lo was
+    // moved twice (GAOL v5)
+    check("pow_exponent_rel([-(32 - 2^-48), -(8 + 2^-49)], [-2], [1, 10]) is empty",
+          pow_exponent_rel(I(-(32.0 - 0x1p-48), -(8.0 + 0x1p-49)), P(-2.0), I(1.0, 10.0)).is_empty());
     // The case where the rounding of the exponents lets an integer in: K = [-oo, -(8 + 2^-49)], the bases
     // [-2, -1.5] and the exponents [0.5, 10]: log(8 + 2^-49)/log(2) is above 3 by less than half a double,
     // so that the exponents start at 3, and the odd integers with a solution at 5
@@ -835,7 +841,8 @@ namespace
   // without a check (gaol_detail::unchecked_bounds), built from a register of
   // the SSE2 or the NEON intervals (the FPU intervals make none): they hold no
   // real number, so that pow_rel() and pow_exponent_rel() are empty for one
-  // as any argument, as gaol_ieee1788::pow(x, y) is for an exponent: as the
+  // as any argument, as gaol::pow(x, y) and gaol_ieee1788::pow(x, y) are for
+  // an exponent or a base: as the
   // power, the exponent or the base, which they test, and as the x or y to
   // find, whose result interval(lo, hi) is empty by itself (GAOL v5:
   // powRev1([+oo], [2]) was [1, 1 + 2^-52],
@@ -880,13 +887,17 @@ namespace
           }
         }
       }
-      // The base [-oo] has no power, for an exponent that holds integers or not (GAOL v5, #400: its negative part
-      // took the powers of [+oo]); the base [+oo] of gaol::pow is left as it was
-      if (oo.left() < 0.0) {
-        for (const interval& j : { interval(0.5, 3.0), interval(-3.0, -0.5), interval(0.0, 1.0), interval(1.5, 2.5),
-                                   interval::universe() }) {
-          check("pow([-oo], y) is empty", pow(oo, j).is_empty(), [&] { return hex(oo) + ", " + hex(j) + ": " + hex(pow(oo, j)); });
-        }
+      // The bases [-oo] and [+oo] have no power, for an exponent that holds integers or not, a degenerate integer
+      // too, with gaol::pow and with the pow of IEEE 1788-2015 (GAOL v5, #400: the negative part of [-oo] took the
+      // powers of [+oo]; and pow([+oo], [-3, -0.5]) and pow([+oo], [-2]) were [0, 0], pow([+oo], [2])
+      // [+oo, +oo] and gaol_ieee1788::pow([+oo], [-3, -0.5]) [0, 0])
+      for (const interval& j : { interval(0.5, 3.0), interval(-3.0, -0.5), interval(0.0, 1.0), interval(1.5, 2.5),
+                                 interval(-1.5, -0.5), interval(2.0), interval(-2.0), interval(3.0), interval(0.0),
+                                 interval(0.5), interval::universe() }) {
+        check("pow(x, y) is empty for x = [+oo] or [-oo]", pow(oo, j).is_empty(),
+              [&] { return hex(oo) + ", " + hex(j) + ": " + hex(pow(oo, j)); });
+        check("gaol_ieee1788::pow(x, y) is empty for x = [+oo] or [-oo]", gaol_ieee1788::pow(oo, j).is_empty(),
+              [&] { return hex(oo) + ", " + hex(j) + ": " + hex(gaol_ieee1788::pow(oo, j)); });
       }
       // Without x, which is then the whole line
       for (const interval& a : others) {
@@ -978,17 +989,85 @@ namespace
     return (a.is_empty() && b.is_empty()) || a.set_eq(b);
   }
 
+#if defined(__SSE2__) || defined(_M_X64) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#  define GAOL_TESTS_MXCSR 1
+#else
+#  define GAOL_TESTS_MXCSR 0
+#endif
+
+  /*
+    The state of the processor that an operation of GAOL depends on, as
+    tests/arithmetic.cpp reads it: the rounding direction of <cfenv> (the x87
+    unit alone with glibc on x86), the bits of the modes that flush the
+    subnormals to zero and, with SSE2, the whole of MXCSR; and what the
+    processor does, which an emulator could make differ from its registers:
+    whether 1 + 2^-60 rounds upward, and whether a subnormal sum is kept. The
+    registers are read before the two sums, whose flags they would show; the
+    sums are stored into volatile doubles, which has them computed here: the
+    file is compiled without -frounding-math, and a compiler could move them
+    after a later call into GAOL, which sets the direction and the flush bits
+  */
+  struct ProcessorState
+  {
+    int direction;
+    unsigned int flush;
+    unsigned int control;
+    bool rounds_up;
+    bool keeps_subnormal;
+  };
+
+  ProcessorState processor_state()
+  {
+    ProcessorState s = { std::fegetround(), 0u, 0u, false, false };
+#if GAOL_TESTS_SET_FLUSH
+    s.flush = flush_bits();
+#endif
+#if GAOL_TESTS_MXCSR
+    s.control = _mm_getcsr();
+#endif
+    volatile double one = 1.0, small = 0x1p-60, subnormal = 0x1p-1060, zero = 0.0;
+    volatile double sum = one + small, subnormal_sum = subnormal + zero;
+    s.rounds_up = sum > 1.0;
+    s.keeps_subnormal = subnormal_sum != 0.0;
+    return s;
+  }
+
+  std::string shown(const ProcessorState& s)
+  {
+    const char* name = s.direction == FE_UPWARD ? "upward" : s.direction == FE_DOWNWARD ? "downward"
+      : s.direction == FE_TONEAREST ? "to nearest" : s.direction == FE_TOWARDZERO ? "toward zero" : "unknown";
+    std::ostringstream o;
+    o.imbue(std::locale::classic());
+    o << "direction " << name << " (" << s.direction << "), flush bits 0x" << std::hex << s.flush;
+#if GAOL_TESTS_MXCSR
+    o << ", MXCSR 0x" << s.control;
+#endif
+    o << std::dec << ", 1 + 2^-60 " << (s.rounds_up ? "rounded upward" : "not rounded upward") << ", 2^-1060 + 0 "
+      << (s.keeps_subnormal ? "kept" : "flushed");
+    return o.str();
+  }
+
+  std::string shown(const interval& x)
+  {
+    return x.is_empty() ? std::string("empty") : hex(x);
+  }
+
   /*
     Whether the angle of the point (x, y), not (0, 0), is in c: 1 if it is,
     0 if not, -1 where atan2() of the point is neither the angle 0 nor two
     adjacent doubles, which the decision needs. The reference is GAOL's own
     atan2(), so that this checks the soundness of the results against the
     points; the independent values, computed with mpmath, are those of the
-    table of atan2_rel_values.h, which atan2_expect() checks
+    table of atan2_rel_values.h, which atan2_expect() checks. seen receives
+    that atan2(), and state the state of the processor right after it, before
+    next_double() sets the direction that std::fegetround() gives back (the
+    x87 unit's with glibc on x86, for both units)
   */
-  int angle_in(double y, double x, const interval& c)
+  int angle_in(double y, double x, const interval& c, interval& seen, ProcessorState& state)
   {
     const interval a = atan2(interval(y), interval(x));
+    state = processor_state();
+    seen = a;
     if (a.is_empty() || !(a.left() == a.right() || next_double(a.left()) == a.right())) {
       return -1;
     }
@@ -1027,7 +1106,8 @@ namespace
     angle crosses the side through it (e tan(theta) for an abscissa e, and
     e / tan(theta) for an ordinate e), computed rounding to nearest
   */
-  void sample(const interval& c, const interval& y, const interval& x, Random& random, long& undecided)
+  void sample(const interval& c, const interval& y, const interval& x, Random& random, long& undecided,
+              std::string& undecided_points)
   {
     if (c.is_empty() || y.is_empty() || x.is_empty()) {
       return;
@@ -1092,9 +1172,25 @@ namespace
       if (p.first == 0.0 && p.second == 0.0) {
         continue;
       }
-      const int in = angle_in(p.first, p.second, c);
+      interval seen;
+      ProcessorState state;
+      const int in = angle_in(p.first, p.second, c, seen, state);
       if (in < 0) {
+        // What the check could not decide, for its failure to show it (GAOL
+        // v5: one undecided point was seen now and then under Rosetta alone,
+        // in the continuous integration, though the draws have a fixed seed),
+        // for the first four points: the box, the point, the atan2() seen, the
+        // state of the processor right after it (GAOL leaves it as that
+        // atan2() set it, the rounding direction not being preserved by
+        // default: another state would have changed during the atan2()), and
+        // the atan2() computed again
         ++undecided;
+        if (undecided <= 4) {
+          const interval again = atan2(interval(p.first), interval(p.second));
+          undecided_points += "; c = " + hex(c) + ", y = " + hex(y) + ", x = " + hex(x) + ": the point (x, y) = ("
+            + hex(p.second) + ", " + hex(p.first) + "), atan2 " + shown(seen) + ", then " + shown(state)
+            + ", atan2 computed again " + shown(again);
+        }
         continue;
       }
       if (in == 1) {
@@ -1108,14 +1204,15 @@ namespace
     }
   }
 
-  // An interval of random bounds, of magnitudes from 2^emin to 2^emax, zero
-  // or infinite now and then
-  interval random_box_side(Random& random, int emin, int emax)
+  // An interval of random bounds, of magnitudes from 2^emin to 2^emax, zero,
+  // infinite or, with subnormals, subnormal now and then
+  interval random_box_side(Random& random, int emin, int emax, bool subnormals)
   {
     double b[2];
     for (double& d : b) {
       const int kind = random.integer(0, 9);
-      d = (kind == 0) ? 0.0 : (kind == 1) ? ((random.integer(0, 1) == 0) ? -inf : inf) : random(emin, emax);
+      d = (kind == 0) ? 0.0 : (kind == 1) ? ((random.integer(0, 1) == 0) ? -inf : inf)
+        : (kind == 2 && subnormals) ? random.subnormal() : random(emin, emax);
     }
     const interval v = gaol_tests::hull(b[0], b[1]);
     return v.is_empty() ? interval(-1.0, 1.0) : v;
@@ -1125,6 +1222,7 @@ namespace
   {
     Random random;
     long undecided = 0;
+    std::string undecided_points;
     for (const atan2_rel_values::Case& k : atan2_rel_values::cases) {
       const interval c = make(k.c), y = make(k.y), x = make(k.x);
       const bool empty_argument = k.c.empty || k.y.empty || k.x.empty;
@@ -1145,7 +1243,7 @@ namespace
             && same(gaol_ieee1788::atan2Rev2(y, c), atan2_rel_x(c, y, interval::universe()))
             && (!y.is_entire() || same(gaol_ieee1788::atan2Rev1(x, c), ry))
             && (!x.is_entire() || same(gaol_ieee1788::atan2Rev2(y, c), rx)), describe);
-      sample(c, y, x, random, undecided);
+      sample(c, y, x, random, undecided, undecided_points);
     }
     // Random angles and boxes, sampled
     for (int i = 0; i < 3000; ++i) {
@@ -1155,9 +1253,9 @@ namespace
       }
       const interval c = gaol_tests::hull(a, b);
       const bool any = random.integer(0, 2) == 0;
-      const interval y = random_box_side(random, any ? -1074 : -20, any ? 1023 : 20);
-      const interval x = random_box_side(random, any ? -1074 : -20, any ? 1023 : 20);
-      sample(c, y, x, random, undecided);
+      const interval y = random_box_side(random, any ? -1022 : -20, any ? 1023 : 20, any);
+      const interval x = random_box_side(random, any ? -1022 : -20, any ? 1023 : 20, any);
+      sample(c, y, x, random, undecided, undecided_points);
     }
 
     // Zero and infinite bounds raise no invalid-operation flag (0 times +oo,
@@ -1186,12 +1284,12 @@ namespace
                 (ry.is_empty() || (!std::isnan(ry.left()) && !std::isnan(ry.right()) && y.set_contains(ry)))
                 && (rx.is_empty() || (!std::isnan(rx.left()) && !std::isnan(rx.right()) && x.set_contains(rx))),
                 [&] { return "c = " + hex(c) + ", y = " + hex(y) + ", x = " + hex(x) + ": " + hex(ry) + ", " + hex(rx); });
-          sample(c, y, x, random, undecided);
+          sample(c, y, x, random, undecided, undecided_points);
         }
       }
     }
     check("atan2_rel_y and atan2_rel_x: whether the angle of a sampled point is in c is always decided", undecided == 0,
-          [&] { return std::to_string(undecided) + " points undecided"; });
+          [&] { return std::to_string(undecided) + " points undecided" + undecided_points; });
   }
 }
 

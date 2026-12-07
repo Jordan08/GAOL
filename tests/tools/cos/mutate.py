@@ -34,7 +34,7 @@ MUTANTS = [
     ('M02', 'exceptions: + 5 -> + 4', 'gaol_u128_lo(c1u) + 5', 'gaol_u128_lo(c1u) + 4'),
     ('M03', 'the sum of the combination made a difference',
      'c1u = gaol_u128_add(c1u, s1u); /* GAOL */', 'c1u = gaol_u128_sub(c1u, s1u); /* GAOL */'),
-    ('M04', 'the comparison of c1u and s1u inverted', 'gaol_u128_lt(c1u, s1u)', 'gaol_u128_lt(s1u, c1u)'),
+    ('M04', 'the comparison of c1u and s1u inverted', '!gaol_u128_gt(c1u, s1u)', '!gaol_u128_gt(s1u, c1u)'),
     ('M05', 'u128_tod(): the count of zeros of the low half', '__builtin_clzll (gaol_u128_hi(r))',
      '__builtin_clzll (gaol_u128_lo(r) | 1)'),
     ('M06', 'reduce_large_acc(): shr(v, 64) -> shr(v, 63)', 'gaol_u128_shr(v, 64)', 'gaol_u128_shr(v, 63)'),

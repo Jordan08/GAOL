@@ -32,6 +32,7 @@ SOFTWARE.
 #include <math.h>
 #include <unistd.h>
 #include <mpfr.h>
+#include "function_under_test.h"
 #if (defined(_OPENMP) && !defined(CORE_MATH_NO_OPENMP))
 #include <omp.h>
 #endif
@@ -46,20 +47,30 @@ int rnd1[] = { FE_TONEAREST, FE_TOWARDZERO, FE_UPWARD, FE_DOWNWARD };
 
 int rnd = 0;
 int verbose = 0;
+unsigned long tested = 0;
 
 #define MAX_THREADS 192
 
 static unsigned int Seed[MAX_THREADS];
 
+typedef union {double f; uint64_t u;} b64u64_u;
+
+static inline double tfun(double x){
+  return cr_function_under_test(x);
+}
+
 static inline uint64_t
 asuint64 (double f)
 {
-  union
-  {
-    double f;
-    uint64_t i;
-  } u = {f};
-  return u.i;
+  b64u64_u u = {.f = f};
+  return u.u;
+}
+
+static double
+asfloat64 (uint64_t n)
+{
+  b64u64_u u = {.u = n};
+  return u.f;
 }
 
 /* define our own is_nan function to avoid depending from math.h */
@@ -84,6 +95,8 @@ is_equal (double x, double y)
 static void
 check (double x)
 {
+#pragma omp atomic update
+  tested ++;
   mpfr_flags_clear (MPFR_FLAGS_INEXACT);
   double y1 = ref_exp2 (x);
 #ifdef CORE_MATH_CHECK_INEXACT
@@ -127,8 +140,6 @@ check (double x)
 #endif
 }
 
-typedef union {double f; uint64_t u;} b64u64_u;
-
 static double
 get_random (int tid)
 {
@@ -147,9 +158,94 @@ check_exact (void)
     check ((double) i);
 }
 
+// put in h+l a double-double approximation of exp2(x)
+static void
+dd_exp2 (double *h, double *l, double x)
+{
+  mpfr_t t;
+  mpfr_init2 (t, 107);
+  mpfr_set_d (t, x, MPFR_RNDN);
+  mpfr_exp2 (t, t, MPFR_RNDN);
+  *h = mpfr_get_d (t, MPFR_RNDN);
+  mpfr_sub_d (t, t, *h, MPFR_RNDN);
+  *l = mpfr_get_d (t, MPFR_RNDN);
+  mpfr_clear (t);
+}
+
+static void scan_consecutive_aux(int64_t n, double x){
+  ref_init();
+  ref_fesetround(rnd);
+  fesetround(rnd1[rnd]);
+  while (n) {
+    double h, l, d, dd;
+    dd_exp2 (&h, &l, x);
+    int e;
+    frexp (x, &e);
+#define LOG2 0x1.62e42fefa39efp-1
+    d = h * LOG2; // derivative of 2^x is 2^x*log(2)
+    dd = d * LOG2; // absolute value of 2nd derivative
+    /* 2^(e-1) <= |x| < 2^e thus ulp(x) = 2^(e-53) */
+    d = ldexp (d, e - 53); // multiply d by ulp(x)
+    // if x < 0, since we scan away from zero, x is decreasing
+    if (x < 0) d = -d;
+    dd = ldexp (dd, 2 * (e - 53)); // multiply dd by ulp(x)^2
+    /* we want j^2*dd < 2^-11 ulp(h) so that the 2nd-order term
+       produces an error bounded by 2^-11 ulp(h), to that MPFR
+       will be called with probability about 2^-11.
+       Thus approximately j^2*dd < 2^-64 h,
+       or j < 2^-32 sqrt(h/dd) */
+    int64_t jmax = 0x1p-32 * sqrt (h / dd);
+    if (jmax > n) jmax = n; // cap to n
+    if (jmax <= 0) jmax = 1; // ensure progress
+    for(int64_t j=0;j<jmax;j++){
+      b64u64_u v = {.f = x};
+      v.u += j;
+      double t = tfun (v.f);
+      // asinh(x+j*u) is approximated by h + l + j*d
+      double w = h + __builtin_fma (j, d, l);
+      if (t != w) // expensive test
+        check(v.f);
+    }
+    n -= jmax;
+    // we scan away from zero, thus for x < 0, we have to decrease x
+    if (x > 0)
+      x += jmax * ldexp (1.0, e - 53);
+    else
+      x -= jmax * ldexp (1.0, e - 53);
+  }
+}
+
+static void scan_consecutive (int64_t n, double x){
+  int nthreads = 1;
+  if (n < 0) {
+    n = -n;
+    x = asfloat64 (asuint64 (x) - n);
+  }
+#if (defined(_OPENMP) && !defined(CORE_MATH_NO_OPENMP))
+#pragma omp parallel
+  nthreads = omp_get_num_threads ();
+#endif
+  int64_t h = (n - 1) / nthreads + 1; // ceil(n/nthreads)
+#if (defined(_OPENMP) && !defined(CORE_MATH_NO_OPENMP))
+#pragma omp parallel for schedule(static,1)
+#endif
+  for (int i = 0; i < nthreads; i++) {
+    int64_t ni = i * h;
+    double xi = asfloat64 (asuint64 (x) + ni);
+    int64_t hi = (ni + h > n) ? n - ni : h;
+    scan_consecutive_aux (hi, xi);
+  }
+  printf ("checked %lu values, expensive checks %lu\n",
+          (unsigned long) n, tested);
+}
+
 int
 main (int argc, char *argv[])
 {
+  int conseq = 0; // non-zero if scan consecutive values
+  double a = 1.0;
+  unsigned long C = 1000000;
+
   while (argc >= 2)
     {
       if (strcmp (argv[1], "--rndn") == 0)
@@ -182,6 +278,20 @@ main (int argc, char *argv[])
           argc --;
           argv ++;
         }
+      else if (strcmp (argv[1], "-a") == 0 && argc >= 3)
+        {
+          conseq = 1;
+          a = strtod (argv[2], NULL);
+          argc -= 2;
+          argv += 2;
+        }
+      else if (strcmp (argv[1], "-C") == 0 && argc >= 3)
+        {
+          conseq = 1;
+          C = strtoul (argv[2], NULL, 0);
+          argc -= 2;
+          argv += 2;
+        }
       else
         {
           fprintf (stderr, "Error, unknown option %s\n", argv[1]);
@@ -191,6 +301,11 @@ main (int argc, char *argv[])
 
   ref_init();
   ref_fesetround (rnd);
+
+  if (conseq) {
+    scan_consecutive (C, a);
+    return 0;
+  }
 
   printf ("Checking exact results\n");
   check_exact ();

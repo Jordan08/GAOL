@@ -89,11 +89,13 @@ namespace gaol_core {
     the round-off error of a binary-to-decimal conversion and which
     textToInterval() reads back as the same doubles: the exact text
     representation of 13.4, whatever the precision, the flags and the locale
-    of the stream (GAOL v5). As in the bounds format, a point interval is
-    output "[a]", "[0x1p+2]", and a point interval of zero "[0x0p+0]",
-    whatever the signs of its bounds, which is read back as [+0, +0], the same
-    set, {0} (GAOL v5: it was output with its two bounds, which kept the
-    signs of a zero)
+    of the stream (GAOL v5). A zero bound is output "0x0p+0" whatever its
+    sign, the zero of 13.4.1, and read back as +0: [-0, 1] is "[0x0p+0,
+    0x1p+0]", the same set (GAOL v5: "[-0x0p+0, 0x1p+0]"). As in the bounds
+    format, a point interval is output "[a]", "[0x1p+2]", and a point
+    interval of zero "[0x0p+0]", whatever the signs of its bounds, which is
+    read back as [+0, +0], the same set, {0} (GAOL v5: it was output with
+    its two bounds, which kept the signs of a zero)
     - agreeing: the interval is output in the form "d~[l, r]" where d is
     the digits both bounds start with, and l and r the rest of each, as
     "1.25~[0, 67]" for [1.25, 1.2567], the bounds being written with the
@@ -235,7 +237,7 @@ namespace gaol_core {
     // the type is a double, as before (GAOL v5), the two doubles around n
     // otherwise
     template <class T>
-    static interval integer_interval(T n, std::true_type) { return interval(static_cast<double>(n)); }
+    static interval integer_interval(T n, std::true_type) { return interval(gaol_detail::double_of_integer(n)); }
     template <class T>
     static interval integer_interval(T n, std::false_type) { return interval(gaol_detail::double_below(n), gaol_detail::double_above(n)); }
   public:
@@ -303,15 +305,15 @@ namespace gaol_core {
       which contains it
     */
     template <class T, gaol_detail::if_integer<T> = 0>
-    interval& operator+=(T n) { return gaol_detail::integer_is_double(n) ? (*this += static_cast<double>(n)) : (*this += interval(n)); }
+    interval& operator+=(T n) { return gaol_detail::integer_is_double(n) ? (*this += gaol_detail::double_of_integer(n)) : (*this += interval(n)); }
     template <class T, gaol_detail::if_integer<T> = 0>
-    interval& operator-=(T n) { return gaol_detail::integer_is_double(n) ? (*this -= static_cast<double>(n)) : (*this -= interval(n)); }
+    interval& operator-=(T n) { return gaol_detail::integer_is_double(n) ? (*this -= gaol_detail::double_of_integer(n)) : (*this -= interval(n)); }
     template <class T, gaol_detail::if_integer<T> = 0>
-    interval& operator*=(T n) { return gaol_detail::integer_is_double(n) ? (*this *= static_cast<double>(n)) : (*this *= interval(n)); }
+    interval& operator*=(T n) { return gaol_detail::integer_is_double(n) ? (*this *= gaol_detail::double_of_integer(n)) : (*this *= interval(n)); }
     template <class T, gaol_detail::if_integer<T> = 0>
-    interval& operator/=(T n) { return gaol_detail::integer_is_double(n) ? (*this /= static_cast<double>(n)) : (*this /= interval(n)); }
+    interval& operator/=(T n) { return gaol_detail::integer_is_double(n) ? (*this /= gaol_detail::double_of_integer(n)) : (*this /= interval(n)); }
     template <class T, gaol_detail::if_integer<T> = 0>
-    interval& operator%=(T n) { return gaol_detail::integer_is_double(n) ? (*this %= static_cast<double>(n)) : (*this %= interval(n)); }
+    interval& operator%=(T n) { return gaol_detail::integer_is_double(n) ? (*this %= gaol_detail::double_of_integer(n)) : (*this %= interval(n)); }
     interval& operator+=(const interval& I);
     interval& operator-=(const interval& I);
     interval& operator*=(const interval& I);
@@ -431,7 +433,7 @@ namespace gaol_core {
     template <class T, gaol_detail::if_integer<T> = 0>
     GAOL_NODISCARD bool set_contains(T n) const
     {
-      return gaol_detail::integer_is_double(n) ? set_contains(static_cast<double>(n)) : set_contains(interval(n));
+      return gaol_detail::integer_is_double(n) ? set_contains(gaol_detail::double_of_integer(n)) : set_contains(interval(n));
     }
     /*!
       \brief Whether the integer n belongs to the interior of *this (GAOL v5):
@@ -443,7 +445,7 @@ namespace gaol_core {
     GAOL_NODISCARD bool set_strictly_contains(T n) const
     {
       if (gaol_detail::integer_is_double(n)) {
-        return set_strictly_contains(static_cast<double>(n));
+        return set_strictly_contains(gaol_detail::double_of_integer(n));
       }
       const interval N(n);
       return N.left() == N.right() ? set_strictly_contains(N.left()) : set_contains(N);
@@ -506,7 +508,14 @@ namespace gaol_core {
     GAOL_NODISCARD bool is_a_double(void) const;
     GAOL_NODISCARD bool is_an_int(void) const;
 
-    //! Size of the interval
+    /*!
+      \brief Size of the interval, rounded upward
+
+      NaN for the empty set, as wid of IEEE 1788-2015 (12.12.8) has it, rather
+      than -1 (GAOL v5). A function of the library, as rad() and mid_rad(),
+      and no longer an inline one (GAOL v5): a subtraction of the bounds is
+      compiled with the flags of the library, not with those of the program.
+    */
     GAOL_NODISCARD double width(void) const;
 
     /*!
@@ -837,7 +846,9 @@ namespace gaol_core {
     false for a NaN, that raises nothing: ucomisd rather than comisd on x86,
     with no more instruction with GCC 9 and Clang 18 (GAOL v5), and with
     Visual C++ through gaol_detail::quiet_less_equal() (gaol_port.h), as the other
-    quiet comparisons of GAOL.
+    quiet comparisons of GAOL. opaque_less_equal() is that one, or with GCC an asm
+    statement of ucomisd or fcmp, which tells the compiler nothing of the bounds
+    (GAOL v5, gaol_port.h).
   */
   GAOL_INLINE
   bool interval::is_empty(void) const
@@ -872,14 +883,28 @@ namespace gaol_core {
     double l = left(), r = right();
     GAOL_FPU_SCALAR(l);
     GAOL_FPU_SCALAR(r);
-    return !gaol_detail::quiet_less_equal(l, r); // Negation to handle NaNs
+    return !gaol_detail::opaque_less_equal(l, r); // Negation to handle NaNs
 #endif
   }
 
+  /*
+    The bits of the bounds, -oo and +oo, and no comparison of doubles, with
+    every compiler (GAOL v5), the comparisons with an infinity being made
+    signaling ones in loops, which raised the invalid-operation exception for
+    the NaN bounds of an empty x: GCC 12 to 15 compile the x != -oo of a double
+    into "unordered, or x >= -DBL_MAX", which they vectorize into the signaling
+    cmpnltpd, in a loop of !x.is_entire(), or of choices made on it, with the
+    FPU intervals; Clang 14, in a program compiled without -frounding-math,
+    compiled the tests of both bounds into signaling comparisons with +oo
+    (cmplesd), in a loop of choices of doubles made on x.is_entire(), with the
+    SSE2 intervals. bound_bits() keeps Clang from making a comparison of
+    doubles of the test of the bits.
+  */
   GAOL_INLINE
   bool interval::is_entire(void) const
   {
-    return left() == -GAOL_INFINITY && right() == GAOL_INFINITY;
+    return gaol_detail::bound_bits(left()) == 0xfff0000000000000ULL
+      && gaol_detail::bound_bits(right()) == 0x7ff0000000000000ULL;
   }
 
   /*
@@ -902,7 +927,8 @@ namespace gaol_core {
     certainly_positive() (GCC 9.4 at -O3 with -mavx2, FPU intervals; GCC for
     x86 and POWER vectorizes the quiet comparisons into signaling ones too,
     which GAOL_FPU_SCALAR() (gaol_interval_detail.h) keeps it from doing with
-    the FPU intervals). == and != are quiet comparisons already.
+    the FPU intervals). == and != are quiet comparisons already, but with an
+    infinity in a loop (is_entire()).
     The relations make no check of the rounding direction, which clears the
     modes that flush the subnormals to zero (gaol/gaol_fpu.h), and compare
     the bounds with the comparisons of gaol_port.h that these modes do not
@@ -931,8 +957,8 @@ namespace gaol_core {
     if (is_empty() || I.is_empty()) {
       return is_empty() && I.is_empty();
     }
-    const bool lower = gaol_detail::bound_less(left(), I.left()) || (left() == I.left() && left() == -GAOL_INFINITY);
-    const bool upper = gaol_detail::bound_less(right(), I.right()) || (right() == I.right() && right() == GAOL_INFINITY);
+    const bool lower = gaol_detail::bound_less(left(), I.left()) || (I.left() == -GAOL_INFINITY && left() == -GAOL_INFINITY);
+    const bool upper = gaol_detail::bound_less(right(), I.right()) || (I.right() == GAOL_INFINITY && right() == GAOL_INFINITY);
     return lower && upper;
   }
 
@@ -1051,7 +1077,7 @@ namespace gaol_core {
     an empty operand, which GCC 14 for RISC-V compiles into a signaling
     comparison in some loops (FE_INVALID raised for an empty operand of x <= y,
     tests/rounding_direction.cpp).
-    The equal bounds are found by quiet_less_equal(r, l), not by r == l. With a
+    The equal bounds are found by opaque_less_equal(r, l), not by r == l. With a
     constant bound other than zero on either side of <= or >= (x >= 1.5,
     x <= 2.5...), GCC 14 for x86-64, 64-bit ARM and RISC-V folds
     quiet_less(r, l) || r == l into the signaling comparison r <= l, which
@@ -1064,9 +1090,9 @@ namespace gaol_core {
   {
     const double r = I.right(), l = left();
 #if GAOL_RELATION_BOUNDS_FIRST
-    return GAOL_LIKELY(gaol_detail::quiet_less(r, l)) || GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || (GAOL_UNLIKELY(gaol_detail::quiet_less_equal(r, l)) && gaol_detail::bound_tied_less(r, l));
+    return GAOL_LIKELY(gaol_detail::opaque_less(r, l)) || GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || (GAOL_UNLIKELY(gaol_detail::opaque_less_equal(r, l)) && gaol_detail::bound_tied_less(r, l));
 #else
-    return GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || GAOL_LIKELY(gaol_detail::quiet_less(r, l)) || (GAOL_UNLIKELY(gaol_detail::quiet_less_equal(r, l)) && gaol_detail::bound_tied_less(r, l));
+    return GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || GAOL_LIKELY(gaol_detail::opaque_less(r, l)) || (GAOL_UNLIKELY(gaol_detail::opaque_less_equal(r, l)) && gaol_detail::bound_tied_less(r, l));
 #endif
   }
 
@@ -1074,9 +1100,9 @@ namespace gaol_core {
   {
     const double r = I.right(), l = left();
 #if GAOL_RELATION_BOUNDS_FIRST
-    return GAOL_LIKELY(gaol_detail::quiet_less(r, l)) || GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || (GAOL_UNLIKELY(gaol_detail::quiet_less_equal(r, l)) && gaol_detail::bound_tied_less_equal(r, l));
+    return GAOL_LIKELY(gaol_detail::opaque_less(r, l)) || GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || (GAOL_UNLIKELY(gaol_detail::opaque_less_equal(r, l)) && gaol_detail::bound_tied_less_equal(r, l));
 #else
-    return GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || GAOL_LIKELY(gaol_detail::quiet_less(r, l)) || (GAOL_UNLIKELY(gaol_detail::quiet_less_equal(r, l)) && gaol_detail::bound_tied_less_equal(r, l));
+    return GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || GAOL_LIKELY(gaol_detail::opaque_less(r, l)) || (GAOL_UNLIKELY(gaol_detail::opaque_less_equal(r, l)) && gaol_detail::bound_tied_less_equal(r, l));
 #endif
   }
 
@@ -1084,9 +1110,9 @@ namespace gaol_core {
   {
     const double r = right(), l = I.left();
 #if GAOL_RELATION_BOUNDS_FIRST
-    return GAOL_LIKELY(gaol_detail::quiet_less(r, l)) || GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || (GAOL_UNLIKELY(gaol_detail::quiet_less_equal(r, l)) && gaol_detail::bound_tied_less(r, l));
+    return GAOL_LIKELY(gaol_detail::opaque_less(r, l)) || GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || (GAOL_UNLIKELY(gaol_detail::opaque_less_equal(r, l)) && gaol_detail::bound_tied_less(r, l));
 #else
-    return GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || GAOL_LIKELY(gaol_detail::quiet_less(r, l)) || (GAOL_UNLIKELY(gaol_detail::quiet_less_equal(r, l)) && gaol_detail::bound_tied_less(r, l));
+    return GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || GAOL_LIKELY(gaol_detail::opaque_less(r, l)) || (GAOL_UNLIKELY(gaol_detail::opaque_less_equal(r, l)) && gaol_detail::bound_tied_less(r, l));
 #endif
   }
 
@@ -1094,9 +1120,9 @@ namespace gaol_core {
   {
     const double r = right(), l = I.left();
 #if GAOL_RELATION_BOUNDS_FIRST
-    return GAOL_LIKELY(gaol_detail::quiet_less(r, l)) || GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || (GAOL_UNLIKELY(gaol_detail::quiet_less_equal(r, l)) && gaol_detail::bound_tied_less_equal(r, l));
+    return GAOL_LIKELY(gaol_detail::opaque_less(r, l)) || GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || (GAOL_UNLIKELY(gaol_detail::opaque_less_equal(r, l)) && gaol_detail::bound_tied_less_equal(r, l));
 #else
-    return GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || GAOL_LIKELY(gaol_detail::quiet_less(r, l)) || (GAOL_UNLIKELY(gaol_detail::quiet_less_equal(r, l)) && gaol_detail::bound_tied_less_equal(r, l));
+    return GAOL_UNLIKELY(is_empty()) || GAOL_UNLIKELY(I.is_empty()) || GAOL_LIKELY(gaol_detail::opaque_less(r, l)) || (GAOL_UNLIKELY(gaol_detail::opaque_less_equal(r, l)) && gaol_detail::bound_tied_less_equal(r, l));
 #endif
   }
 
@@ -1190,22 +1216,6 @@ namespace gaol_core {
   {
     return gaol_detail::bound_equal(left(), right());
   }
-
-  // The floor of a subnormal l is 0 or -1 (gaol_detail::bound_floor(),
-  // gaol_port.h), which no subnormal equals: compared as bounds, it is not
-  // taken for l under denormals-are-zero (GAOL v5)
-  GAOL_INLINE
-  bool interval::is_an_int(void) const
-  {
-    double l = left(), r = right();
-    GAOL_FPU_SCALAR(l);
-    GAOL_FPU_SCALAR(r);
-    return gaol_detail::bound_equal(l, r) && gaol_detail::bound_equal(gaol_detail::bound_floor(l), l) &&
-      (gaol_detail::quiet_less_equal(l, static_cast<double>((std::numeric_limits<int>::max)())) && // Strange call way needed by msvc++
-       gaol_detail::quiet_greater_equal(l, static_cast<double>((std::numeric_limits<int>::min)())));
-  }
-
-
 
   GAOL_INLINE bool interval::set_contains(const interval& I) const
   {
@@ -1427,7 +1437,8 @@ namespace gaol_core {
     set, "[a]" for a point interval ("[0x0p+0]" for a zero of either sign),
     and otherwise each bound in the hexadecimal-significand form, which
     textToInterval() reads back as the same doubles (IEEE 1788-2015, 13.4),
-    a zero point as [+0, +0], the same set. It
+    but for a zero bound, written 0x0p+0 whatever its sign (13.4.1) and read
+    back as +0, and a zero point as [+0, +0], the same sets. It
     neither reads nor changes the global output format, which
     interval::format() sets.
   */
@@ -1437,32 +1448,17 @@ namespace gaol_core {
   GAOL_NODISCARD extern GAOL_PUBLIC   interval sqr(const interval& I);
 #endif
   /*
-    I^e for an integer e, gaol::pow(I, e), the pown of IEEE 1788-2015: [1]
-    for e = 0, the empty set for an empty I, and for [0] and e < 0. Its bounds
-    are the tightest, or one double beyond where x^e is within twice the
-    bound of the error of the products of a double (2^-98 relatively at
-    e = 3, at most 2^-65 for e > 0 and about 1.25 2^-62 for e < 0, never
-    for e = 2), and exact where x^e is a double
-    (GAOL v5): from exact products within the ints, from CORE-MATH's pow
-    beyond them, the tightest where e is a double, and within three doubles
-    of them for an e of more than 53 bits that is no double (gaol_pown_ll()).
-  */
-  GAOL_NODISCARD extern GAOL_PUBLIC   interval gaol_pown(const interval& I, int e);
-  /*
-    I^e for an unsigned e, gaol::pow(I, e): gaol_pown() within the ints, and
-    the pown of CORE-MATH's pow beyond them (GAOL v5). Declared here too, and
-    defined out of line, where it was GAOL_INLINE with the SSE2 intervals
-    (GAOL v5): named uipow() then, it was not found and did not link.
-    uipow_upup() and uipow_dnup(), which only computed parts of it on the
-    stored bounds, are no longer declared.
-  */
-  GAOL_NODISCARD extern GAOL_PUBLIC   interval gaol_uipow(const interval& I, unsigned int e);
-  /*
-    I^e for an e of type long long, gaol::pow(I, e) for an integer type of
-    more than 32 bits (GAOL v5): gaol_pown() within the ints, and beyond them
-    the bounds of CORE-MATH's pow at the corners of I, the tightest where e is
-    a double, |e| <= 2^53 included, and within three doubles of them otherwise,
-    from the powers x^h and x^l, e = h + l, h a double and |l| < 2^11.
+    I^e for an integer e of any type, gaol::pow(I, e) and
+    gaol_ieee1788::pown(x, e), the pown of IEEE 1788-2015: [1] for e = 0, the
+    empty set for an empty I, and for [0] and e < 0. Its bounds are the
+    tightest, or one double beyond where x^e is within twice the bound of the
+    error of the products of a double (2^-98 relatively at e = 3, at most
+    2^-65 for e > 0 and about 1.25 2^-62 for e < 0, never for e = 2), and
+    exact where x^e is a double (GAOL v5): from exact products within the
+    ints, from CORE-MATH's pow beyond them, the tightest where e is a double,
+    and within three doubles of them for an e of more than 53 bits that is no
+    double. The inline wrappers of gaol::pow and gaol_ieee1788::pown convert
+    their exponent to a long long and call this one function.
   */
   GAOL_NODISCARD extern GAOL_PUBLIC   interval gaol_pown_ll(const interval& I, long long e);
 
@@ -1476,7 +1472,7 @@ namespace gaol_core {
     pow of IEEE 1788 is defined for x > 0, and for x = 0 where y > 0 (0^y is 0
     there). h differs from that pow in two places only, the negative bases with
     an integer exponent and 0^0 = 1. A degenerate integer exponent J = [n]
-    takes the integer power gaol_pown(), beyond the ints too (GAOL v5: [-oo,+oo]
+    takes the integer power gaol_pown_ll(), beyond the ints too (GAOL v5: [-oo,+oo]
     there). Any other exponent takes the union of the pow of IEEE 1788 on the
     part of I in [0,+oo], its tightest bounds (CORE-MATH's pow at the corners
     of the box, and the limits of x^y, 0 or +oo, where the base is 0 or +oo or
@@ -1519,7 +1515,7 @@ namespace gaol_core {
 
 namespace gaol_detail {
   // n as a long long, for gaol_pown_ll(): beyond the long longs, as
-  // integer_power() below says
+  // integer_power() says
   template <class T>
   GAOL_INLINE long long integer_as_long_long(T n)
   {
@@ -1534,10 +1530,7 @@ namespace gaol_detail {
     I^n for an integer n of a type other than int and unsigned int,
     gaol::pow(I, n) and gaol_ieee1788::pown(x, n) (GAOL v5): pow(x, 5L) and
     pow(x, 5LL) were ambiguous, a long being as far from an int as from an
-    unsigned int and a double. gaol_pown() for an n within the ints,
-    gaol_uipow() for one within the unsigned ints, as pow(I, int) and
-    pow(I, unsigned int), and gaol_pown_ll() within 64 bits (GAOL v5: [-oo,
-    +oo] beyond the unsigned ints). Beyond the long longs, n is taken as
+    unsigned int and a double. Beyond the long longs, n is taken as
     +-(2^63 - 1) for an odd n and +-(2^63 - 2) for an even one, the sign of n:
     x^n is the same, every power of a double other than 0, +-1 and +-oo
     being below 2^-1074 or above the largest double for |n| >= 2^63
@@ -1546,12 +1539,6 @@ namespace gaol_detail {
   template <class T>
   GAOL_INLINE gaol_core::interval integer_power(const gaol_core::interval& I, T n)
   {
-    if (integer_fits<int>(n)) {
-      return gaol_core::gaol_pown(I, static_cast<int>(n));
-    }
-    if (integer_fits<unsigned int>(n)) {
-      return gaol_core::gaol_uipow(I, static_cast<unsigned int>(n));
-    }
     return gaol_core::gaol_pown_ll(I, integer_as_long_long(n));
   }
 } // namespace gaol_detail
@@ -1565,7 +1552,7 @@ namespace gaol_core {
     Without it, pow(I,2.5) called pow(const interval&, int), converting a
     double to an int being a standard conversion and converting it to an
     interval a user-defined one: the exponent was truncated, and pow([4],0.5)
-    returned [1]. An integer p within the ints is computed by gaol_pown(),
+    returned [1]. An integer p within the ints is computed by gaol_pown_ll(),
     which is defined for negative bases too, any other p by
     gaol_pow_hybrid(), and an infinite or NaN p gives the empty set. Ported
     from the fix of Codac (commit 74086ccb, Jordan Ninin).
@@ -1804,22 +1791,48 @@ GAOL_NODISCARD extern GAOL_PUBLIC   interval fma(const interval& X, const interv
     \brief gaol_fma(a, b, c): a*b + c of three doubles rounded once, in the
     rounding direction in effect, with the same value on every platform (GAOL v5)
 
-    The fused multiply-add instruction where the code has it (-mfma with GCC and
-    Clang for x86, any 64-bit ARM), and else fma_exact(), which gives the
-    value of the instruction too: the fma() of the C library where that is
-    correctly rounded, and GAOL's own computation with integers where it is not
-    (the mingw-w64 before version 12 or linked with msvcrt.dll, and Cygwin) and
-    the library has no instruction. A program calls gaol_fma() without knowing
+    The fused multiply-add instruction where the library is compiled with it
+    (-mfma or /arch:AVX2 on x86, GAOL_USING_FMA_INSTRUCTIONS of
+    gaol/gaol_configuration.h; any 64-bit ARM), and else the fma() of the C
+    library where that is correctly rounded, and GAOL's own computation with
+    integers where it is not (the mingw-w64 before version 12 or linked with
+    msvcrt.dll, and Cygwin). A program calls gaol_fma() without knowing
     which: the instruction may be there or not, the C library's fma() right or
     not, the value is the correctly rounded one. It is not called fma: a program
     with `using namespace gaol;` and `using namespace std;` would find two
     functions of three doubles. In gaol and in gaol_ieee1788.
+
+    The instruction is an asm statement in the code of the program, where GCC or
+    Clang compiles it, whatever its flags: volatile, so that the compiler neither
+    computes it when it compiles nor takes one for another. __builtin_fma(),
+    which gaol_fma() was in GAOL 5.0 where the program had -mfma, is both:
+    without -frounding-math, GCC and Clang compute the fma() of three constants
+    to nearest; with it, GCC (11 and 15 tried, -O1 and above) still takes the fma() of
+    two operands rounded downward for the same fma() rounded upward after
+    fesetround() (GCC bug 34678), which tests/other_functions.cpp sees, as it
+    sees an asm statement that is not volatile. GCC's manual does not promise
+    that a volatile statement stays on its side of a call (fesetround()): GCC and
+    Clang keep it there, which the same test sees too. The statement costs what the
+    instruction does, and a call of the library 0.5 ns more for each (1.3 ns
+    through the PLT of a shared library), where the operations are independent
+    (i7-1185G7, GCC 15 and Clang 21; doc/using.md). A call of fma_exact()
+    otherwise (Visual C++, 32-bit ARM, x86 without the instruction, and
+    GAOL_FMA_FORCE_SOFTWARE, which runs the computation with integers), which
+    the programs compiled with the headers of GAOL 5.0 call too.
   */
 GAOL_NODISCARD extern GAOL_PUBLIC   double fma_exact(double a, double b, double c);
 GAOL_NODISCARD GAOL_INLINE double gaol_fma(double a, double b, double c)
 {
-#if (defined(__GNUC__) || defined(__clang__)) && (defined(__FMA__) || defined(__aarch64__) || defined(__ARM_FEATURE_FMA))
-  return __builtin_fma(a, b, c);
+#if (defined(__GNUC__) || defined(__clang__)) && !(defined(GAOL_FMA_FORCE_SOFTWARE) && GAOL_FMA_FORCE_SOFTWARE) \
+    && GAOL_USING_FMA_INSTRUCTIONS && (defined(__x86_64__) || defined(__i386__)) && defined(__SSE2__)
+  // c = a*b + c, in the syntax of AT&T or, under -masm=intel, of Intel
+  __asm__ __volatile__ ("vfmadd231sd {%2, %1, %0|%0, %1, %2}" : "+x" (c) : "x" (a), "x" (b));
+  return c;
+#elif (defined(__GNUC__) || defined(__clang__)) && !(defined(GAOL_FMA_FORCE_SOFTWARE) && GAOL_FMA_FORCE_SOFTWARE) \
+    && defined(__aarch64__)
+  double sum;
+  __asm__ __volatile__ ("fmadd %d0, %d1, %d2, %d3" : "=w" (sum) : "w" (a), "w" (b), "w" (c));
+  return sum;
 #else
   return fma_exact(a, b, c);
 #endif
@@ -1931,19 +1944,13 @@ GAOL_NODISCARD GAOL_INLINE double gaol_sign_of(double d)
   }
 
   /*
-    The bounds floor, ceil and integer compute from the NaN bounds of the
-    empty set are NaN, which give the empty set: the constructor tells them
-    with a quiet comparison (GAOL v5). They told them first, with one more
-    comparison, when the constructor compared them with <=, which raises the
-    invalid-operation exception on a NaN. The floor and the ceil of a bound
-    are those of gaol_port.h, which the modes flushing the subnormals to zero
-    do not change: under denormals-are-zero, floor([-1e-310]) was [-0, -0]
-    (GAOL v5).
+    floor(), ceil(), integer(), and below trunc() and the two roundings to
+    the nearest integer, are functions of the library, compiled with its flags
+    (GAOL v5; gaol/core/gaol_interval_core.cpp): the compilers make some of
+    std::floor(), std::ceil(), std::trunc() and std::round() of additions, which
+    the rounding direction in effect changes
   */
-GAOL_NODISCARD GAOL_INLINE interval floor(const interval &I)
-  {
-    return interval(gaol_detail::bound_floor(I.left()), gaol_detail::bound_floor(I.right()));
-  }
+GAOL_NODISCARD extern GAOL_PUBLIC   interval floor(const interval &I);
 
   /*!
     \brief The reverse function of floor (GAOL v5): the hull of the x of X
@@ -1966,15 +1973,9 @@ GAOL_NODISCARD GAOL_INLINE interval floor(const interval &I)
   */
   GAOL_NODISCARD extern GAOL_PUBLIC interval floor_rel(const interval &Z, const interval &X);
 
-GAOL_NODISCARD GAOL_INLINE interval ceil(const interval &I)
-  {
-    return interval(gaol_detail::bound_ceil(I.left()), gaol_detail::bound_ceil(I.right()));
-  }
+GAOL_NODISCARD extern GAOL_PUBLIC   interval ceil(const interval &I);
 
-GAOL_NODISCARD GAOL_INLINE interval integer(const interval &I)
-  {
-    return interval(gaol_detail::bound_ceil(I.left()), gaol_detail::bound_floor(I.right()));
-  }
+GAOL_NODISCARD extern GAOL_PUBLIC   interval integer(const interval &I);
 
 /*
   The integer functions of IEEE 1788-2015 (Table 9.1, GAOL v5)
@@ -1987,33 +1988,35 @@ GAOL_NODISCARD GAOL_INLINE interval integer(const interval &I)
   None of them rounds: each returns a double that is an integer (or an
   infinity), exactly, so the rounding direction GAOL leaves upward changes
   nothing -- provided the functions of the C library used here do not read that
-  direction. std::trunc and std::round do not: the standard defines them as
+  direction, nor the code a compiler puts in their place. std::trunc and
+  std::round do not: the standard defines them as
   rounding toward zero and to the nearest with halfway values away from zero,
   "regardless of the current rounding direction". std::nearbyint and std::rint
   are the ones that do read it, and are not used; roundTiesToEven, which no
-  function of C++ gives, is gaol/math/gaol_roundeven.h, which reads the bits.
-  That header is not installed: round_ties_to_even() is defined in
-  gaol/core/gaol_interval_core.cpp. So is round_ties_to_away() with the
-  mingw-w64 whose round() is wrong, which does read the rounding direction
-  (GAOL_MINGW_OWN_MATH, gaol/gaol_config.h; GAOL v5): it is there
-  gaol/math/gaol_round.h, which reads the bits too.
+  function of C++ gives, is gaol/math/gaol_roundeven.h, which reads the bits,
+  and roundTiesToAway is gaol/math/gaol_round.h with the mingw-w64 whose
+  round() is wrong, which does read the rounding direction
+  (GAOL_MINGW_OWN_MATH, gaol/gaol_config.h; GAOL v5). All but sign are defined
+  in gaol/core/gaol_interval_core.cpp, where the compiler is told of the
+  rounding direction (-frounding-math): without it, Clang computes std::round(x)
+  as the truncation of x + copysign(1/2 - 2^-54, x) with the instructions of
+  SSE4.1, and round_ties_to_away([-1.5]), inline in a program so compiled, was
+  [-1] (GAOL v5).
   tests/elementary.cpp checks the four in the four rounding directions.
   std::trunc and std::round are called through gaol_detail::bound_trunc() and
-  bound_round() (gaol_port.h), which round a subnormal from its bits, as
-  floor and ceil do, whatever the modes that flush the subnormals to zero
-  (GAOL v5).
+  bound_round() (gaol/math/gaol_double_op.h), which round a subnormal from its
+  bits, as floor and ceil do, whatever the modes that flush the subnormals to
+  zero (GAOL v5).
 
-  Each tests the empty set first. GAOL holds the empty interval as the two
-  bounds NaN, in the three of its representations (interval::emptyset() of
-  gaol/core/gaol_interval_sse.h, gaol/core/gaol_interval_fpu.h and
-  gaol/core/gaol_interval_neon.h), and is_empty() tells it from its bounds by
-  a quiet comparison (see is_empty()), which a NaN makes true for the empty
-  set. trunc and the two roundings send a NaN to itself, so they would give
-  the empty set back without the test, but the constructor would compare the
-  NaN bounds, which raises the invalid-operation exception; sign would not, a
-  NaN comparing false both to 0 and above it, so sign(empty) would be the
-  interval [0, 0]. The test is made in the four all the same, rather than
-  relying on how the empty set is held.
+  sign and the two roundings test the empty set first. GAOL holds the empty
+  interval as the two bounds NaN, in the three of its representations
+  (interval::emptyset() of gaol/core/gaol_interval_sse.h,
+  gaol/core/gaol_interval_fpu.h and gaol/core/gaol_interval_neon.h), and
+  is_empty() tells it from its bounds by a quiet comparison (see is_empty()),
+  which a NaN makes true for the empty set. trunc sends a NaN to itself, as
+  floor and ceil do, and gives the empty set back without the test; sign would
+  not, a NaN comparing false both to 0 and above it, so sign(empty) would be the
+  interval [0, 0].
 
   (IEEE 1788-2015 says of the empty set at Level 1 that inf is +oo and sup is
   -oo, 10.2, which is its convention for the mathematical object, not the way
@@ -2052,44 +2055,19 @@ GAOL_NODISCARD GAOL_INLINE interval sign(const interval &I)
   /*!
     \brief Returns an enclosure of the elements of I rounded toward zero
   */
-GAOL_NODISCARD GAOL_INLINE interval trunc(const interval &I)
-  {
-    if (I.is_empty()) {
-      return interval::emptyset();
-    }
-    return interval(gaol_detail::bound_trunc(I.left()),gaol_detail::bound_trunc(I.right()));
-  }
+GAOL_NODISCARD extern GAOL_PUBLIC   interval trunc(const interval &I);
 
   /*!
     \brief Returns an enclosure of the elements of I rounded to the nearest
            integer, halfway values to the even one
-
-    Not inline, unlike the other three (GAOL v5): the function that reads the
-    bits (gaol/math/gaol_roundeven.h) is a header of the sources, which is not
-    installed.
   */
   GAOL_NODISCARD extern GAOL_PUBLIC interval round_ties_to_even(const interval &I);
 
   /*!
     \brief Returns an enclosure of the elements of I rounded to the nearest
            integer, halfway values away from zero
-
-    Not inline with the mingw-w64 whose round() is wrong
-    (GAOL_MINGW_OWN_MATH, gaol/gaol_config.h; GAOL v5): the function that
-    reads the bits (gaol/math/gaol_round.h) is a header of the sources, which
-    is not installed. The other toolchains call std::round() inline.
   */
-#if GAOL_MINGW_OWN_MATH
-GAOL_NODISCARD extern GAOL_PUBLIC interval round_ties_to_away(const interval &I);
-#else
-GAOL_NODISCARD GAOL_INLINE interval round_ties_to_away(const interval &I)
-  {
-    if (I.is_empty()) {
-      return interval::emptyset();
-    }
-    return interval(gaol_detail::bound_round(I.left()),gaol_detail::bound_round(I.right()));
-  }
-#endif
+  GAOL_NODISCARD extern GAOL_PUBLIC interval round_ties_to_away(const interval &I);
 
 GAOL_NODISCARD GAOL_INLINE interval operator+(const interval& I, double d)
   {
@@ -2256,7 +2234,8 @@ GAOL_NODISCARD GAOL_INLINE interval intersect(const interval& a, const interval&
 namespace gaol_detail {
   /*
     The root of order q of I for an integer q beyond 64 bits, which only
-    __int128 gives (GCC and Clang in their GNU modes), nth_root(I, q) for
+    __int128 gives where it is an integer type (GCC and Clang in their GNU
+    modes with libstdc++, and in every mode with libc++), nth_root(I, q) for
     such a q (GAOL v5): I^(1/q) by GAOL's pow, the exponent 1/q being an
     interval with no integer in it, on the part of I in [0, +oo], and for an
     odd q -(-x)^(1/q) on its part in [-oo, 0]; for a negative q,
@@ -2366,34 +2345,6 @@ namespace gaol_core {
            | gaol_detail::nonzero_part(nth_root(J & interval::negative(), p), I);
   }
 
- /*!
-    \brief Diameter of an interval
-    Returns the width of the interval (rounded upward).
-    \note Returns NaN if the interval is empty, as wid of IEEE 1788-2015
-    (12.12.8) does, rather than -1 (GAOL v5)
-   */
-GAOL_INLINE double interval::width(void) const
-{
-    if (is_empty()) {
-        return GAOL_NAN;
-    } else {
-        GAOL_RND_ENTER();
-        // The bounds go through rnd_reread() after the check: built in the code
-        // that calls width(), they are registers, which GCC may subtract before
-        // the check writes the control register, in the program's direction
-        // (see rnd_reread() of gaol/gaol_fpu.h; GAOL v5)
-        const double r = rnd_reread(right());
-        const double l = rnd_reread(left());
-        double res = r - l;
-        // The width of the point zero is +0 (IEEE 1788-2015, 12.12.8: +0 by
-        // every function but inf): r - l is -0 for [+0, -0] (GAOL v5)
-        res = std::fabs(res);
-        GAOL_RND_KEEP(res);
-        GAOL_RND_LEAVE();
-        return res;
-    }
-}
-
 /*
   The bounds of interval(r) - interval(l) are r - l rounded downward and
   upward (GAOL v5). interval(+oo) and interval(-oo) are the empty set (IBEX's
@@ -2429,41 +2380,6 @@ GAOL_INLINE interval interval::inflate(double r) const
 GAOL_INLINE interval interval::centered_form(double m, double r)
 {
     return interval(m) + interval(-r, r);
-}
-
- /*!
-    \brief Midpoint and radius (GAOL v5)
-
-    The radius is the smallest double r such that m-r <= left() and
-    m+r >= right(), m being the midpoint: the greater of m-left() and
-    right()-m, rounded upward.
-   */
-GAOL_INLINE void interval::mid_rad(double& m, double& r) const
-{
-    if (is_empty()) {
-        m = midpoint();
-        r = GAOL_NAN;
-        return;
-    }
-    // midpoint() compares the bounds: after the check (see gaol/gaol_fpu.h)
-    GAOL_RND_ENTER();
-    m = midpoint();
-    double below = m - left();
-    double above = right() - m;
-    double res = (below > above) ? below : above;
-    // The radius of the point -0 is +0 (IEEE 1788-2015, 12.12.8: +0 by every
-    // function but inf): right() - m is -0 there, m being +0 (GAOL v5)
-    res = std::fabs(res);
-    GAOL_RND_KEEP(res);
-    GAOL_RND_LEAVE();
-    r = res;
-}
-
-GAOL_INLINE double interval::rad(void) const
-{
-    double m, r;
-    mid_rad(m, r);
-    return r;
 }
 
   /*
@@ -2655,7 +2571,7 @@ template <class T, gaol_detail::if_integer<T> = 0>
 GAOL_NODISCARD GAOL_INLINE bool operator<(const interval &I, T n)
   {
     if (gaol_detail::integer_is_double(n)) {
-      return I < static_cast<double>(n);
+      return I < gaol_detail::double_of_integer(n);
     }
     const interval N(n);
     return N.left() == N.right() ? I < N : I <= N;
@@ -2665,7 +2581,7 @@ template <class T, gaol_detail::if_integer<T> = 0>
 GAOL_NODISCARD GAOL_INLINE bool operator<(T n, const interval &I)
   {
     if (gaol_detail::integer_is_double(n)) {
-      return static_cast<double>(n) < I;
+      return gaol_detail::double_of_integer(n) < I;
     }
     const interval N(n);
     return N.left() == N.right() ? N < I : N <= I;
@@ -2675,7 +2591,7 @@ template <class T, gaol_detail::if_integer<T> = 0>
 GAOL_NODISCARD GAOL_INLINE bool operator>(const interval &I, T n)
   {
     if (gaol_detail::integer_is_double(n)) {
-      return I > static_cast<double>(n);
+      return I > gaol_detail::double_of_integer(n);
     }
     const interval N(n);
     return N.left() == N.right() ? I > N : I >= N;
@@ -2685,7 +2601,7 @@ template <class T, gaol_detail::if_integer<T> = 0>
 GAOL_NODISCARD GAOL_INLINE bool operator>(T n, const interval &I)
   {
     if (gaol_detail::integer_is_double(n)) {
-      return static_cast<double>(n) > I;
+      return gaol_detail::double_of_integer(n) > I;
     }
     const interval N(n);
     return N.left() == N.right() ? N > I : N >= I;

@@ -64,10 +64,13 @@ runs:
                 if e['file'].endswith('.cpp'):
                     yield os.path.normpath(os.path.join(e['directory'], e['file'])), e['command'].split()
         gaol, tests = os.path.join(src, 'gaol') + os.sep, os.path.join(src, 'tests') + os.sep
+        of_the_sources = ('compoundm1.cpp', 'core_math.cpp', 'extended_precision.cpp', 'misc.cpp')
         seen = 0
         for path, flags in commands('build-debug'):
             if path.startswith(tests):
                 assert '-O3' in flags and '-DNDEBUG' in flags, (path, flags); seen += 1
+                # And those of the sources of the library alone have its flags (GAOL v5)
+                assert ('-frounding-math' in flags) == (os.path.basename(path) in of_the_sources), (path, flags)
         for path, flags in commands('build-fetch-content-release-debug'):
             if path.startswith(gaol):
                 assert '-DPROJECT_RELEASE' in flags and '-DPROJECT_DEBUG' not in flags, (path, flags); seen += 1
@@ -81,6 +84,8 @@ runs:
       run: |
         cmake -G "Ninja Multi-Config" -S . -B build-multi
         grep '^CMAKE_CONFIGURATION_TYPES:' build-multi/CMakeCache.txt
-        ninja -C build-multi -n > plan.txt
-        grep -q 'CMakeFiles/gaol.dir/Release/' plan.txt
-        if grep -q 'CMakeFiles/gaol.dir/Debug/' plan.txt; then echo "Debug built by default"; exit 1; fi
+        # The plan of ninja, or its lines of Debug, are shown when the check
+        # fails (GAOL v5)
+        ninja -C build-multi -n > plan.txt || { status=$?; echo "::error::ninja -n exited with status $status; what it wrote of the plan:"; cat plan.txt; exit $status; }
+        if ! grep -q 'CMakeFiles/gaol.dir/Release/' plan.txt; then echo "::error::Release not built by default; the plan of ninja:"; cat plan.txt; exit 1; fi
+        if grep -q 'CMakeFiles/gaol.dir/Debug/' plan.txt; then echo "::error::Debug built by default; its lines of the plan of ninja:"; grep 'CMakeFiles/gaol.dir/Debug/' plan.txt; exit 1; fi

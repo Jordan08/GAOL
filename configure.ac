@@ -142,8 +142,8 @@ AC_DEFINE_UNQUOTED([GAOL_VERSION],["$GAOL_VERSION"],[Version number for gaol])
 # the manual of GAOL v5 (manual/v5)
 GAOL_EDITION="4.6"
 GAOL_UPDATED="18 September 2026"
-GAOL_V5_EDITION="5.0"
-GAOL_V5_UPDATED="12 November 2026"
+GAOL_V5_EDITION="5.1"
+GAOL_V5_UPDATED="6 December 2026"
 AC_SUBST(GAOL_EDITION)
 AC_SUBST(GAOL_UPDATED)
 AC_SUBST(GAOL_V5_EDITION)
@@ -201,12 +201,21 @@ fi
 AC_PROG_CC
 AC_PROG_CXX
 # A static library by default, compiled as position-independent code, as CMake
-# builds it (BUILD_SHARED_LIBS=OFF, CMAKE_POSITION_INDEPENDENT_CODE=ON) and meson
-# (default_library=static, b_staticpic=true): --enable-shared builds the shared
-# library libgaol.so.5.0.0 as well (--enable-shared --disable-static: it alone),
-# --without-pic the code that is not position-independent (GAOL v5: both
-# libraries by default)
+# builds it (BUILD_SHARED_LIBS=OFF, CMAKE_POSITION_INDEPENDENT_CODE=ON) and
+# meson (default_library=static, b_staticpic=true): --enable-shared builds the
+# shared library libgaol.so.<major>.<minor>.<micro> as well (--enable-shared
+# --disable-static: it alone), --without-pic the code that is not
+# position-independent (GAOL v5: both libraries by default). ./configure --help
+# says "[default=use both]" of --enable-pic all the same: the text is libtool's,
+# which pic-only does not change (doc/building.md)
 LT_INIT([disable-shared pic-only])
+# A shared library of code that is not position-independent is refused: libtool
+# would compile libgaol.so without -fPIC with --disable-pic (or --without-pic),
+# which CMake and meson never do, whatever their setting; --disable-pic is for
+# the static library alone, which is the default (GAOL v5: configure built it)
+if test "${enable_shared}" = yes && test "${pic_mode}" = no; then
+    AC_MSG_ERROR([--enable-shared with --disable-pic (or --without-pic): the shared library needs position-independent code, which CMake and meson give it whatever their setting; --disable-pic is for the static library alone (--disable-shared, the default)])
+fi
 
 # GAOL is compiled in C++11 (gaol/Makefile.am), as with CMake and meson, and
 # the tests and the examples in C++17 (tests/Makefile.am,
@@ -258,8 +267,15 @@ AC_MSG_RESULT([${$2}])
 CFLAGS=$gaol_save_CFLAGS
 AC_LANG_POP([C])])
 # GAOL_ADD_FLAG(flag): adds flag to CXXFLAGS and CFLAGS where each compiler
-# accepts it. GAOL_ADD_INTERVAL_FLAG(flag) also adds it to GAOL_PC_CFLAGS, the
-# flags of interval arithmetic gaol.pc gives the code using GAOL.
+# accepts it. GAOL_ADD_INTERVAL_FLAG(flag) is the same for the flags of interval
+# arithmetic, which CXXFLAGS and CFLAGS hold for the sources of GAOL and
+# CORE-MATH, and keeps those of the C++ compiler in GAOL_INTERVAL_CXXFLAGS, for
+# the tests and the example that compute in other rounding directions
+# themselves, and for the benchmark of make perf (tests/Makefile.am).
+# The other tests and examples are compiled as the code using GAOL
+# is (GAOL v5; it was given all these flags by gaol.pc): with GAOL_USER_CXXFLAGS,
+# CXXFLAGS without them, and GAOL_PC_CFLAGS, the flags gaol.pc gives,
+# -fno-fast-math and those of a 32-bit x86 processor.
 AC_DEFUN([GAOL_ADD_FLAG],
 [GAOL_CHECK_CXX_FLAG([$1], [gaol_cxx_takes])
 if test "${gaol_cxx_takes}" = yes; then
@@ -285,9 +301,13 @@ fi])
 AC_DEFUN([GAOL_ADD_INTERVAL_FLAG],
 [GAOL_ADD_FLAG([$1])
 if test "${gaol_cxx_takes}" = yes; then
-    GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} $1"
+    GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} $1"
 fi])
+GAOL_INTERVAL_CXXFLAGS=""
 GAOL_PC_CFLAGS=""
+# What CXXFLAGS holds of the user, before any flag of GAOL, to which the flags
+# that are not those of interval arithmetic are added too (-O3, -g, --coverage)
+GAOL_USER_CXXFLAGS=$CXXFLAGS
 
 # The sources of CORE-MATH in C99 with the GNU extensions, which the inline
 # assembly of atan2 needs, as CMake (gnu99) and meson give it (GAOL v5: configure
@@ -330,10 +350,11 @@ AC_MSG_CHECKING([whether the $1 compiler accepts -frounding-math])
 AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],[has_rounding_math_opt=yes],[has_rounding_math_opt=no])
 AC_MSG_RESULT(${has_rounding_math_opt})
 if test "${has_rounding_math_opt}" = yes; then
-    # The message of the compiler, as CMake and meson look for it, rather than
-    # any warning made an error: a warning the flags of the user give (an option
-    # of the link with Clang, "argument unused during compilation") refused the
-    # compiler with this message (GAOL v5)
+    # The message of the compiler, as CMake looks for it, and meson for the
+    # group of the warning that gives it, rather than any warning made an
+    # error: a warning the flags of the user give (an option of the link with
+    # Clang, "argument unused during compilation") refused the compiler with
+    # this message (GAOL v5)
     AC_MSG_CHECKING([whether the $1 compiler honours the rounding direction on this target])
     AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
       [AS_IF([grep "unsupported rounding mode" conftest.err >/dev/null 2>&1],
@@ -421,6 +442,9 @@ AC_LANG_POP([C++])
 if test "${target_x86}" = yes; then
     if test "${target_x86_32}" = yes; then
         GAOL_ADD_INTERVAL_FLAG([-msse2 -mfpmath=sse])
+        if test "${gaol_cxx_takes}" = yes; then
+            GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -msse2 -mfpmath=sse"
+        fi
     fi
     has_aligned_new=yes
     simulates_msvc=no
@@ -446,9 +470,10 @@ if test "${target_x86}" = yes; then
             if test "${c_has_sse2}" = yes; then
                 CFLAGS="${CFLAGS} -msse2"
             fi
-            GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -msse2"
+            GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -msse2"
             if test "${target_win32}" = yes && test "${simulates_msvc}" != yes; then
                 CXXFLAGS="${CXXFLAGS} -faligned-new=8"
+                GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -faligned-new=8"
                 GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -faligned-new=8"
             fi
             AC_DEFINE([GAOL_USING_SSE2_INSTRUCTIONS],1,
@@ -456,7 +481,7 @@ if test "${target_x86}" = yes; then
             GAOL_CHECK_CXX_FLAG([-msse3], [has_sse3])
             if test "${has_sse3}" = yes; then
                 CXXFLAGS="${CXXFLAGS} -msse3"
-                GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -msse3"
+                GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -msse3"
                 GAOL_CHECK_C_FLAG([-msse3], [c_has_sse3])
                 if test "${c_has_sse3}" = yes; then
                     CFLAGS="${CFLAGS} -msse3"
@@ -511,12 +536,13 @@ if test "${preserve_rounding}" = yes; then
    AC_DEFINE([GAOL_PRESERVE_ROUNDING],1,[define this to 1 if rounding direction should be preserved])
 fi
 # --enable-prefer-avx512: the AVX-512 path of +, -, *, /, sqr, sqrt and, with
-# FMA, the integer powers beyond 1 and -1, as CMakeLists.txt and meson.build
-# take it (see CMakeLists.txt). The compiler has to accept its instructions in
-# a function with __attribute__((target("avx512f"))) and
-# __builtin_cpu_supports(), which GCC and Clang on x86-64 do, but GCC for
-# Windows, which does not align the stack for AVX-512 (see CMakeLists.txt): no
-# flag, the attribute is per function.
+# FMA, the integer powers beyond 1 and -1 within the range of their kernel
+# (doc/using.md), as CMakeLists.txt and meson.build take it (see
+# CMakeLists.txt). The compiler has to accept its instructions in a function
+# with __attribute__((target("avx512f"))) and __builtin_cpu_supports(), which
+# GCC and Clang on x86-64 do, but GCC for Windows, which does not align the
+# stack for AVX-512 (see CMakeLists.txt): no flag, the attribute is per
+# function.
 # It is no option of the user (GAOL v5; the build decides, as CMakeLists.txt
 # says, from the measures of doc/simd.md): the path spares the store of the
 # rounding direction every operation pays with --enable-preserve-rounding, where
@@ -533,14 +559,17 @@ AC_ARG_ENABLE(prefer-avx512, [],
             [prefer_avx512=${preserve_rounding}; prefer_avx512_explicit=no])
 # The program is linked, not only compiled: __builtin_cpu_supports() needs
 # __cpu_model, which the link finds in the library of the compiler (GAOL v5;
-# CMake and meson link it too)
+# CMake and meson link it too). The 64-bit ABI of x86-64 only, not x32
+# (__ILP32__, 32-bit pointers), which CMake leaves out of the path too
+# (CMAKE_SIZEOF_VOID_P) and which no job builds (GAOL v5: x32 took the path
+# with configure and meson)
 have_avx512_target=no
 if test "${using_sse2}" = yes; then
     AC_LANG_PUSH([C++])
     AC_MSG_CHECKING([whether the compiler takes the AVX-512 instructions in a function with the target attribute])
     AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <immintrin.h>
-#if !defined(__x86_64__)
-#error not x86-64
+#if !defined(__x86_64__) || defined(__ILP32__)
+#error not the 64-bit ABI of x86-64
 #endif
 #if (defined(_WIN32) || defined(__CYGWIN__)) && defined(__GNUC__) && !defined(__clang__)
 #error GCC for Windows does not align the stack for AVX-512
@@ -569,22 +598,22 @@ if test "${prefer_avx512}" = yes; then
         # or the architecture takes no path: the operations keep setting
         # the direction upward and giving it back, as a build with
         # --enable-preserve-rounding always did (GAOL v5)
-        AC_MSG_NOTICE([no AVX-512 path of +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1: the operations keep setting the rounding direction upward])
+        AC_MSG_NOTICE([no AVX-512 path of +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 within the range of their kernel: the operations keep setting the rounding direction upward])
         prefer_avx512="no"
     else
         AC_DEFINE([GAOL_PREFER_AVX512],1,
-            [Define this to 1 to ask for the AVX-512 path of +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1])
+            [Define this to 1 to ask for the AVX-512 path of +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 within the range of their kernel])
     fi
 fi
 # GAOL_AVX512_ARITHMETIC: +, -, *, /, sqr, sqrt and, with FMA, the integer
-# powers beyond 1 and -1 take the AVX-512 path, as CMakeLists.txt decides it:
-# the path preferred, a compiler that takes it, and a machine building that
-# runs it, which a program compiled and run tells. When cross-compiling no
-# program can be run, and the path is left out, unless
-# gaol_cv_machine_runs_avx512=yes is given to configure (GAOL_MACHINE_RUNS_AVX512
-# of CMake) to say that the machine running GAOL runs it. The library then needs
-# a processor with the AVX-512 instructions, and the operations test nothing as
-# they run (GAOL v5)
+# powers beyond 1 and -1 within the range of their kernel (doc/using.md) take
+# the AVX-512 path, as CMakeLists.txt decides it: the path preferred, a compiler
+# that takes it, and a machine building that runs it, which a program compiled
+# and run tells. When cross-compiling no program can be run, and the path is
+# left out, unless gaol_cv_machine_runs_avx512=yes is given to configure
+# (GAOL_MACHINE_RUNS_AVX512 of CMake) to say that the machine running GAOL runs
+# it. The library then needs a processor with the AVX-512 instructions, and the
+# operations test nothing as they run (GAOL v5)
 avx512_arithmetic=no
 if test "${prefer_avx512}" = yes; then
     AC_LANG_PUSH([C++])
@@ -603,7 +632,7 @@ return __builtin_cpu_supports("avx512f") != 0 && er_add(one, tiny) > 1.0 ? 0 : 1
     AC_LANG_POP([C++])
     if test "${avx512_arithmetic}" = yes; then
         AC_DEFINE([GAOL_AVX512_ARITHMETIC],1,
-            [Define this to 1 where +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 take the AVX-512 path])
+            [Define this to 1 where +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 within the range of their kernel take the AVX-512 path])
     else
         AC_MSG_NOTICE([the AVX-512 path left out: this machine does not run the AVX-512 instructions, or GAOL is cross-compiled])
     fi
@@ -620,8 +649,8 @@ fi
 # and 32-bit x86, which keeps the vectorizer to the 128-bit registers;
 # -mfpu=neon-vfpv4 -mfloat-abi=hard on 32-bit ARM, where FMA is not on
 # already.
-# Given to the C and C++ sources (GAOL, CORE-MATH), and to the code using GAOL
-# (gaol.pc), compiled for the same processor. -ffp-contract=off stays. There is
+# Given to the C and C++ sources (GAOL, CORE-MATH), and no longer to the code
+# using GAOL (GAOL v5). -ffp-contract=off stays. There is
 # no option (GAOL v5; --enable-fma was one, on by default): they are taken
 # whenever the machine building runs a program compiled with them, which a
 # program compiled and run tells; --disable-fma, a setting of the developers
@@ -721,8 +750,19 @@ return GAOL_TEST_FMA(a, b, c) == -1.0 / 1152921504606846976.0 ? 0 : 1;]])],
     fi
     CXXFLAGS="${CXXFLAGS} ${gaol_fma_flags}"
     CFLAGS="${CFLAGS} ${gaol_fma_flags}"
-    GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} ${gaol_fma_flags}"
+    GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} ${gaol_fma_flags}"
 fi
+# GAOL_USING_FMA_INSTRUCTIONS: the library compiled for x86 with -mfma runs only
+# on a processor that has the instructions, and gaol_fma() of
+# gaol/core/gaol_interval_core.h is then the instruction in an asm statement of
+# the code using GAOL (GAOL v5; see CMakeLists.txt). -mfma is taken only where it
+# defines __FMA__, on x86 (GAOL_CHECK_FMA_FLAGS above)
+case " ${gaol_fma_flags} " in
+    *" -mfma "*)
+        AC_DEFINE([GAOL_USING_FMA_INSTRUCTIONS],1,
+            [Define this to 1 where the library is compiled for x86 with the fused multiply-add instructions])
+        ;;
+esac
 
 
 
@@ -821,6 +861,7 @@ if test "$debug" = yes; then
     AC_DEFINE(GAOL_DEBUGGING,1,[Define this to 1 to have GAOL check its assertions (Debug build)])
     CXXFLAGS="${CXXFLAGS} -g"
     CFLAGS="${CFLAGS} -g"
+    GAOL_USER_CXXFLAGS="${GAOL_USER_CXXFLAGS} -g"
 else
     # With any compiler, each flag where the compiler accepts it (they were
     # added when the compiler was named g++ exactly, and clang++ or g++-13
@@ -830,6 +871,9 @@ else
     # and meson give them: the tests, the examples and the benchmarks are
     # compiled as the code using GAOL, and make perf measures what CMake does
     GAOL_ADD_FLAG([-O3])
+    if test "${gaol_cxx_takes}" = yes; then
+        GAOL_USER_CXXFLAGS="${GAOL_USER_CXXFLAGS} -O3"
+    fi
     for gaol_flag in -funroll-loops -fomit-frame-pointer -fexpensive-optimizations; do
         GAOL_ADD_LIBRARY_FLAG([${gaol_flag}])
     done
@@ -884,7 +928,7 @@ AC_MSG_RESULT(${float_store_needed})
 if test "${float_store_needed}" = no; then
     CXXFLAGS=${OLD_CXXFLAGS}
 else
-    GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -ffloat-store"
+    GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -ffloat-store"
     # And the C sources, as CMake and meson give it (GAOL v5)
     GAOL_CHECK_C_FLAG([-ffloat-store], [c_has_float_store])
     if test "${c_has_float_store}" = yes; then
@@ -933,6 +977,7 @@ if test "${coverage}" = yes; then
     fi
     CFLAGS="${CFLAGS} --coverage -fprofile-update=atomic"
     CXXFLAGS="${CXXFLAGS} --coverage -fprofile-update=atomic"
+    GAOL_USER_CXXFLAGS="${GAOL_USER_CXXFLAGS} --coverage -fprofile-update=atomic"
     LDFLAGS="${LDFLAGS} --coverage"
 fi
 AC_SUBST([GCOVR])
@@ -961,6 +1006,9 @@ if test "${gaol_cxx_wno_psabi}" = yes; then
     GAOL_TESTS_CXXFLAGS="-Wno-psabi"
 fi
 AC_SUBST([GAOL_TESTS_CXXFLAGS])
+# tests/rounding_direction.cpp, which is compiled without the flag of the fused
+# multiply-add instructions, is told that the library has it (GAOL v5)
+AM_CONDITIONAL([GAOL_LIBRARY_FMA], [test -n "${gaol_fma_flags}"])
 
 # --with-examples: the examples of examples/, built by make and run by make
 # check, as WITH_EXAMPLES of CMake and with-examples of meson (GAOL v5)
@@ -982,15 +1030,19 @@ AC_SUBST([PTHREAD_FLAGS])
 # a static libgaol: a shared one initializes itself before the constructor of
 # the first reads the rounding direction, and is out of the reach of the link
 # option --wrap of the second, which CMake (BUILD_SHARED_LIBS) and meson
-# (default_library) leave out too. libtool sets enable_static (yes by default)
+# (default_library) leave out too. libtool sets enable_static (yes by default).
+# Not on Android, whose host_os (linux-android, linux-androideabi) begins with
+# linux too: CMake (CMAKE_SYSTEM_NAME Android) and meson (android) leave the
+# two tests out there (GAOL v5: configure alone built them)
 case $host_os in
+  *-android*) gaol_host_linux=no ;;
   linux*) gaol_host_linux=yes ;;
   *) gaol_host_linux=no ;;
 esac
 AM_CONDITIONAL([HOST_LINUX], [test "${gaol_host_linux}" = yes])
 AM_CONDITIONAL([GAOL_STATIC_LIBRARY], [test "${enable_static}" = yes])
 
-# The tools that compile the manuals (make -C manual pdf)
+# The tools that compile the manual of GAOL v5 (make -C manual pdf)
 AC_CHECK_PROG(PDFLATEX,pdflatex,pdflatex,no)
 AC_CHECK_PROG(BIBTEX,bibtex,bibtex,no)
 AC_CHECK_PROG(MAKEINDEX,makeindex,makeindex,no)
@@ -1022,6 +1074,24 @@ AC_LANG([C])
 for gaol_flag in -frounding-math -ffp-contract=off -fno-fast-math; do
     GAOL_ADD_INTERVAL_FLAG([${gaol_flag}])
 done
+# -fno-fast-math for the code using GAOL too (GAOL_PC_CFLAGS: gaol.pc, and the
+# tests and the examples compiled as that code), as CMakeLists.txt gives it to
+# gaol::gaol (GAOL v5: given again after #449, which had taken it out with the
+# other flags): after the flags of the project, it turns off -ffast-math,
+# -ffinite-math-only, and -fno-honor-nans and -fno-honor-infinities of Clang,
+# which no macro shows and which break the inline functions of GAOL
+GAOL_CHECK_CXX_FLAG([-fno-fast-math], [gaol_cxx_takes_no_fast_math])
+if test "${gaol_cxx_takes_no_fast_math}" = yes; then
+    GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -fno-fast-math"
+fi
+# The tests project_options_* (tests/Makefile.am), one for each option of a
+# project that the -fno-fast-math of gaol.pc turns off, where the C++ compiler
+# takes the options: -ffast-math and -ffinite-math-only, and -fno-honor-nans and
+# -fno-honor-infinities, which are options of Clang alone (GAOL v5)
+GAOL_CHECK_CXX_FLAG([-ffast-math -ffinite-math-only], [gaol_cxx_takes_fast_math_options])
+GAOL_CHECK_CXX_FLAG([-fno-honor-nans -fno-honor-infinities], [gaol_cxx_takes_no_honor_options])
+AM_CONDITIONAL([GAOL_TAKES_FAST_MATH_OPTIONS], [test "${gaol_cxx_takes_fast_math_options}" = yes])
+AM_CONDITIONAL([GAOL_TAKES_NO_HONOR_OPTIONS], [test "${gaol_cxx_takes_no_honor_options}" = yes])
 # -fno-section-anchors with GCC 12 for a 64-bit ARM target (Debian 12), as
 # CMakeLists.txt gives it, where the reason is: with -frounding-math, GCC
 # writes std::numeric_limits<double>::denorm_min() in a constant initializer
@@ -1041,33 +1111,8 @@ if test "${gaol_gcc_12_aarch64}" = yes; then
     GAOL_ADD_INTERVAL_FLAG([-fno-section-anchors])
 fi
 AC_SUBST([GAOL_PC_CFLAGS])
-
-# The link option -mno-daz-ftz, where the compiler takes it (GCC 13 and later on
-# x86, and from 11.4 and 12.4 in the series 11 and 12, and Clang 20 and later;
-# GCC 9.4, 12.3, GCC for ARM and Clang 18 refuse it), which gaol.pc gives the code using GAOL in Libs,
-# as CMakeLists.txt gives it to gaol::gaol, and the tests are linked with (GAOL
-# v5). GCC links crtfastmath.o into a program linked with -Ofast, -ffast-math
-# or -funsafe-math-optimizations, and its constructor sets the flush-to-zero and
-# denormals-are-zero modes of the SSE instructions, which make the bounds of
-# every operation with a subnormal operand or result wrong. The option keeps
-# that file out of the link; each operation of GAOL clears the modes when it
-# starts (gaol/gaol_fpu.h). Checked by linking, since it is a link option
-# (tests/fast_math_link.cpp), with the LDFLAGS of the user, which a cross
-# build may need to link at all.
-GAOL_PC_LIBS=""
-AC_LANG_PUSH([C++])
-gaol_save_LDFLAGS=$LDFLAGS
-LDFLAGS="$LDFLAGS -Werror -mno-daz-ftz"
-AC_MSG_CHECKING([whether the C++ compiler links with -mno-daz-ftz])
-AC_LINK_IFELSE([AC_LANG_PROGRAM([[]], [[]])],[gaol_takes_mno_daz_ftz=yes],[gaol_takes_mno_daz_ftz=no])
-AC_MSG_RESULT([${gaol_takes_mno_daz_ftz}])
-LDFLAGS=$gaol_save_LDFLAGS
-AC_LANG_POP([C++])
-if test "${gaol_takes_mno_daz_ftz}" = yes; then
-    GAOL_PC_LIBS="-mno-daz-ftz"
-fi
-AC_SUBST([GAOL_PC_LIBS])
-AM_CONDITIONAL([GAOL_NO_DAZ_FTZ], [test "${gaol_takes_mno_daz_ftz}" = yes])
+AC_SUBST([GAOL_INTERVAL_CXXFLAGS])
+AC_SUBST([GAOL_USER_CXXFLAGS])
 
 
 AC_CONFIG_FILES([gaol.pc

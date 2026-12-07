@@ -152,9 +152,9 @@ fi
 ## in a prefix of its own: the benchmark has a column for it. The AVX-512 path is
 ## the configuration's to take, which it does with GAOL_PRESERVE_ROUNDING where the
 ## compiler takes the AVX-512 instructions and the machine building runs them:
-## +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 then
-## take them, the rounding direction being in the instruction (the library then
-## needs a processor with them)
+## +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 within
+## the range of their kernel then take them, the rounding direction being in the
+## instruction (the library then needs a processor with them)
 if [ -f "$GAOL_PRESERVE_PREFIX/include/gaol/gaol.h" ] && [ -z "${FORCE_GAOL:-}" ]; then
   echo "== GAOL, rounding direction preserved: already in $GAOL_PRESERVE_PREFIX (FORCE_GAOL=1 to rebuild)"
 else
@@ -185,7 +185,9 @@ fi
 ## continues, with mathlib,
 ## both built with their configure, as his README has it for Linux, and static,
 ## as GAOL v5's library. Its configure gives -O3 and the SSE flags to g++
-## alone: the flags GAOL v5 is built with in Release are given instead. The
+## alone: the flags GAOL v5 is built with in Release are given instead, but
+## -fPIC (the static library of GAOL v5 is PIC); -falign-functions=64 is among
+## them since 3 December 2026, the published measures being made without it. The
 ## rounding direction is not preserved, as in GAOL v5 (his configure preserves
 ## it by default). Its verbose mode, on by default, is turned off: its
 ## constructor gaol_init() then prints to std::cerr before main(), which only
@@ -215,7 +217,7 @@ else
                --with-mathlib-include="$GAOL_GOUALARD_PREFIX/include" \
                --with-mathlib-lib="$GAOL_GOUALARD_PREFIX/lib" \
                CC="$CC" CXX="$CXX" CFLAGS="-O3 $FMA_FLAGS -ffp-contract=off" \
-               CXXFLAGS="-O3 -DNDEBUG -std=c++11 $IA_CXXFLAGS -msse2 -msse3 $FMA_FLAGS -fvisibility-inlines-hidden -fvisibility=hidden -funroll-loops -fomit-frame-pointer" \
+               CXXFLAGS="-O3 -DNDEBUG -std=c++11 $IA_CXXFLAGS -msse2 -msse3 $FMA_FLAGS -fvisibility-inlines-hidden -fvisibility=hidden -funroll-loops -fomit-frame-pointer -falign-functions=64" \
                > configure.log &&
    make -j"$JOBS" > make.log && make install > install.log)
 fi

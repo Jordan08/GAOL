@@ -57,7 +57,7 @@
   accept the AVX-512 instructions in them alone, and the code outside them
   is compiled as before; the library then needs a processor with the
   instructions. +, -, *, / and sqrt take this path, and so do sqr() and the
-  integer powers of gaol_pown() (pown_large_er() of this file; GAOL v5), with no
+  integer powers of gaol_pown_ll() (pown_large_er() of this file; GAOL v5), with no
   flag to
   test as they run (gaol::init() once set one, which every operation tested):
   they never touch the rounding direction, whatever the
@@ -860,12 +860,26 @@
     static GAOL_POWN_INLINE void add_rest(rests& s, lanes e) { s = _mm_or_pd(s, e.v); }
   };
 
+  // pown_bound_inverse() by the embedded rounding, the same K (keep them
+  // alike): its first term and the product by 2^-155 are exact, and fma()
+  // rounds their sum once. Computed in doubles, the term in m^3 was rounded in
+  // the direction of the program, and raised the inexact flag for 90 % of the
+  // m from 2 to 40 and nearly all of those up to 2^31, where the path raises
+  // none but those of its check of the flush modes (doc/using.md) (GAOL v5)
+  static GAOL_POWN_INLINE_T __m128d pown_er_bound_inverse(unsigned int m, unsigned int L)
+  {
+    const pown_er_lanes first = { _mm_set1_pd(pown_bound_inverse_first(m, L)) };
+    const pown_er_lanes dm = { _mm_set1_pd(static_cast<double>(m)) };
+    const pown_er_lanes tiny = { _mm_set1_pd(2.1895288505075267e-47) }; // 2^-155
+    return pown_er_ops::fma(pown_er_ops::mul(pown_er_ops::mul(dm, dm), dm), tiny, first).v;
+  }
+
   /*
     The packed kernel of pown_large_inline(), rounded upward by the embedded
     rounding (GAOL v5): the same operations in the same
     order, on pown_er_lanes, so that the bounds are the same bit for bit, and
     no direction of MXCSR is read or written. With GAOL_PRESERVE_ROUNDING,
-    gaol_pown() saved the direction, set it upward and restored it around the
+    gaol_pown_ll() saved the direction, set it upward and restored it around the
     kernel: pown(x, 3) took 19.0 ns, the direction being read and written
     through the C library and the control word of the x87 unit as well, 8.4
     ns with the writes of MXCSR alone (see gaol/gaol_fpu.h), and takes 6.2
@@ -916,7 +930,7 @@
       l = pown_er_ops::fma(qr, r, qr); // q (r + r^2)
       h = q;
       pown_er_ops::add_rest(s, r);
-      K = _mm_set1_pd(pown_bound_inverse(m, L));
+      K = pown_er_bound_inverse(m, L);
     } else {
       K = _mm_set1_pd(pown_bound(m, L));
     }

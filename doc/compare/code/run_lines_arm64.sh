@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The long lines of + - * / on a 64-bit ARM processor (an Apple M2 under macOS,
-# or an arm64 Linux): GAOL V5.0.0, GAOL V5.0.0 with the rounding direction
+# or an arm64 Linux): GAOL v5, GAOL v5 with the rounding direction
 # preserved and GAOL 4.2.3, the last version of Frédéric Goualard, on the same
 # intervals as run_lines.sh, and the table of the results at the end of
 # doc/compare/performance.md, between its markers GENERATED ARM64.
@@ -8,8 +8,10 @@
 # It builds the three GAOLs itself: setup.sh builds libraries that are x86
 # only (libieeep1788 and the others are not measured here, and it passes
 # -msse2 -msse3 and -mfma to the compilers). Needs a C++ compiler (c++ and cc,
-# or CXX and CC), cmake, make, git, curl, pkg-config (or pkgconf), and Python 3
-# with numpy for the intervals. bash 3.2 (macOS) is enough.
+# or CXX and CC), cmake, make, git, curl, pkg-config (or pkgconf), Python 3
+# with numpy for the intervals, and on macOS autoconf, automake and libtool
+# (glibtoolize), which generate the configure of GAOL 4.2.3 again. bash 3.2
+# (macOS) is enough.
 #
 # N               evaluations of each line (default 1000000)
 # ROUNDS          times each program is run, in turn with the others, the best
@@ -30,7 +32,7 @@
 #                 lines + - * / do not call mathlib
 # REPORT          the report to write (default: ../performance.md)
 #
-# macOS has no taskset, so the programs are not pinned to a processor: the
+# The programs are not pinned to a processor (macOS has no taskset): the
 # machine should be on mains power and do nothing else meanwhile.
 #
 # Copyright (c) 2026 ENSTA, France
@@ -144,7 +146,7 @@ else
                --with-mathlib-include="$GAOL_GOUALARD_PREFIX/include" \
                --with-mathlib-lib="$GAOL_GOUALARD_PREFIX/lib" \
                CC="$CC" CXX="$CXX" CFLAGS="-O3 -ffp-contract=off" \
-               CXXFLAGS="-O3 -DNDEBUG -std=c++11 $IA_CXXFLAGS -fvisibility-inlines-hidden -fvisibility=hidden -funroll-loops -fomit-frame-pointer" \
+               CXXFLAGS="-O3 -DNDEBUG -std=c++11 $IA_CXXFLAGS -fvisibility-inlines-hidden -fvisibility=hidden -funroll-loops -fomit-frame-pointer -falign-functions=64" \
                > configure.log &&
    make -j"$JOBS" > make.log && make install > install.log)
 fi
@@ -156,14 +158,22 @@ if [ ! -f "$DATA" ]; then
 fi
 
 echo "== compiling"
-# The flags and the library of a GAOL of this repository, from the gaol.pc it installed
+# The flags and the library of a GAOL of this repository, from the gaol.pc it
+# installed, and the flags of interval arithmetic, which that gaol.pc no longer
+# gives (see gaol_cflags() in env.sh)
 pc() { PKG_CONFIG_PATH="$1/lib/pkgconfig" pkg-config "$2" gaol; }
-$CXX -std=c++11 $CXXFLAGS_BENCH $(pc "$PREFIX" --cflags) -DGAOL_BENCH_NAME='"gaol5"' -I"$CODE_DIR" \
-     "$CODE_DIR/bench_gaol.cpp" -o "$OUT/bench_gaol5" $(pc "$PREFIX" --libs)
-$CXX -std=c++11 $CXXFLAGS_BENCH $(pc "$GAOL_PRESERVE_PREFIX" --cflags) -DGAOL_BENCH_NAME='"gaol5p"' -I"$CODE_DIR" \
-     "$CODE_DIR/bench_gaol.cpp" -o "$OUT/bench_gaol5p" $(pc "$GAOL_PRESERVE_PREFIX" --libs)
-$CXX -std=c++11 $CXXFLAGS_BENCH $(gaol_goualard_cflags) -I"$CODE_DIR" "$CODE_DIR/bench_gaol.cpp" \
-     -o "$OUT/bench_gaol" $(gaol_goualard_libs)
+# shellcheck disable=SC2046,SC2086
+pc_cflags() { echo $(pc "$1" --cflags) $IA_CXXFLAGS $SSE_FLAGS $FMA_FLAGS; }
+# The flags and the libraries are lists of words, which the shell has to split
+# shellcheck disable=SC2086,SC2046
+{
+  $CXX -std=c++11 $CXXFLAGS_BENCH $(pc_cflags "$PREFIX") -DGAOL_BENCH_NAME='"gaol5"' -I"$CODE_DIR" \
+       "$CODE_DIR/bench_gaol.cpp" -o "$OUT/bench_gaol5" $(pc "$PREFIX" --libs)
+  $CXX -std=c++11 $CXXFLAGS_BENCH $(pc_cflags "$GAOL_PRESERVE_PREFIX") -DGAOL_BENCH_NAME='"gaol5p"' -I"$CODE_DIR" \
+       "$CODE_DIR/bench_gaol.cpp" -o "$OUT/bench_gaol5p" $(pc "$GAOL_PRESERVE_PREFIX" --libs)
+  $CXX -std=c++11 $CXXFLAGS_BENCH $(gaol_goualard_cflags) -I"$CODE_DIR" "$CODE_DIR/bench_gaol.cpp" \
+       -o "$OUT/bench_gaol" $(gaol_goualard_libs)
+}
 
 RESULTS="$OUT/results.csv"
 : > "$RESULTS"
@@ -190,12 +200,12 @@ power() {
 gaol_commit="${GAOL_COMMIT:-$(git -C "$ROOT_DIR" describe --always 2>/dev/null || echo "?")}"
 {
   echo "Date:            $(date '+%Y-%m-%d')"
-  echo "Processor:       $(processor) (not pinned to a processor: no taskset on macOS), power: $(power)"
+  echo "Processor:       $(processor) (not pinned to a processor), power: $(power)"
   echo "System:          $(system)"
   echo "C++ compiler:    $($CXX --version | head -1)"
-  echo "C++ flags:       -std=c++11 $CXXFLAGS_BENCH (GAOL: $(pc "$PREFIX" --cflags | sed -e "s# *-I[^ ]*##g" -e "s#^ *##"); GAOL 4.2.3: $IA_CXXFLAGS)"
-  echo "GAOL V5.0.0:     the branch of this checkout ($gaol_commit), CMake Release, NEON intervals, CORE-MATH of 3rd/math-core compiled into the library, the rounding direction not preserved"
-  echo "GAOL V5.0.0 preserved: the same, built with GAOL_PRESERVE_ROUNDING=ON, the rounding direction restored after each operation (the FPCR register, read and written by each operation)"
+  echo "C++ flags:       -std=c++11 $CXXFLAGS_BENCH (GAOL: $(pc_cflags "$PREFIX" | sed -e "s# *-I[^ ]*##g" -e "s#^ *##"); GAOL 4.2.3: $IA_CXXFLAGS)"
+  echo "GAOL v5:         the branch of this checkout ($gaol_commit), CMake Release, NEON intervals, CORE-MATH of 3rd/math-core compiled into the library, the rounding direction not preserved"
+  echo "GAOL v5 preserved: the same, built with GAOL_PRESERVE_ROUNDING=ON, the rounding direction restored after each operation (the FPCR register, read and written by each operation)"
   goualard_note="its configure"
   [ -n "${goualard_build:-}" ] && goualard_note="its configure generated again by autoreconf and told $goualard_build (the one it commits does not know macOS on ARM)"
   mathlib_note="mathlib $MATHLIB_VERSION"

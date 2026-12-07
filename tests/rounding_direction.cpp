@@ -48,7 +48,8 @@
  * beyond the largest double on the way (sqrt(), the roots, sin(), cos(),
  * tan(), div_rel(), the reverse functions...) raise the overflow or the
  * division-by-zero exception for a result with no infinite bound;
- * every operation keeps the exception flags and masks of the program (GAOL v5).
+ * every operation keeps the exception flags and masks of the program, and
+ * those of the AVX-512 path raise no flag of IEEE 754 (GAOL v5).
  *
  * On 64-bit ARM with GCC or Clang, whatever the intervals (NEON or FPU), the
  * control register FPCR is read and written directly, with mrs and msr, and on
@@ -317,10 +318,10 @@ namespace
   }
 
   /*
-    An interval built in the function from its arguments (GAOL v5), so that its
-    bounds are registers when width() is inlined there, and the call through
-    a pointer that keeps the compiler from inlining the function in the loop of
-    the test. GCC subtracted them before the check of the rounding direction
+    An interval built in the function from its arguments (GAOL v5), whose bounds
+    were registers when width() was inlined there, before it was a function of
+    the library, and the call through a pointer that keeps the compiler from
+    inlining the function in the loop of the test. GCC subtracted them before the check of the rounding direction
     wrote the control register, in the program's direction, with the control
     register of 64-bit and 32-bit ARM read and written by asm statements,
     which it does not order with the operations on registers (bug 34678):
@@ -2251,6 +2252,19 @@ namespace
                        + ", x * n = " + hex(b) + with_double; });
   }
 
+  // interval(n) of the integer 0 has the bits of interval(0.0), whatever the rounding direction (GAOL v5): Clang for
+  // x86-64, without -frounding-math, made the conversion of an unsigned 0 to a double two subtractions, -0 downward
+  template <class T>
+  void check_integer_zero(const Direction& dir, const char *type)
+  {
+    volatile T kept = 0; // a value the compiler does not know
+    set(dir);
+    const interval a = opaque(interval(T(kept)));
+    const interval b = opaque(interval(gaol_core::rnd_keep(0.0)));
+    check("interval(n) of the integer 0 has the bits of interval(0.0)", same_bits(a, b),
+          [&] { return std::string(type) + ", " + dir.name + ": " + hex(a) + " rather than " + hex(b); });
+  }
+
   // The doubles of the operations with a double: finite ones, then the ones for which interval(d) is empty
   std::vector<double> finite_doubles() { return std::vector<double>{ -8.0, -0.5, 0.0, 2.0 }; }
   std::vector<double> empty_doubles()
@@ -2852,15 +2866,15 @@ namespace
     The cases the exceptions of which kill a program that enabled them, run in
     a child process with the overflow and the division-by-zero exceptions
     enabled (the known cases, the largest double as an operand, divisors
-    and exponents next to 2^-1074): each has to give its tightest bounds,
-    computed apart with exact arithmetic (mpmath for the tangent), when the
-    exceptions are masked, and the same when they are enabled. Three give a
-    double or two more, which the table says with its slack: the fifth root,
-    whose proofs round (2 doubles, as nth_root() documents), the inverse of
-    the enclosure of the cube root, nth_root(x, -3) (its upper bound is one
-    double above the tightest one), and pow_rel() for an exponent next to
-    2^-1074, whose hull is {0} and which gives [0, 2^-1074], the bound c^(1/y)
-    being beyond the doubles
+    and exponents next to 2^-1074, a root next to 2^1024): each has to give
+    its tightest bounds, computed apart with exact arithmetic (mpmath for the
+    tangent and the root), when the exceptions are masked, and the same when
+    they are enabled. Three give a double or two more, which the table says
+    with its slack: the fifth root, whose proofs round (2 doubles, as
+    nth_root() documents), the inverse of the enclosure of the cube root,
+    nth_root(x, -3) (its upper bound is one double above the tightest one),
+    and pow_rel() for an exponent next to 2^-1074, whose hull is {0} and
+    which gives [0, 2^-1074], the bound c^(1/y) being beyond the doubles
   */
   struct TrapCase
   {
@@ -2899,6 +2913,17 @@ namespace
         0x1.fffffffffffffp+511, 0x1p512, 0, false },
       { "pow_rel([3], [2^512], [0, 2])", [] { return pow_rel(make(3.0, 3.0), make(0x1p512, 0x1p512), make(0.0, 2.0)); }, 1.0, above_one, 0, false },
       { "pow_rel([0, 1/2], [-2^-1074, 2^-1022], [0, 1/2])", [] { return pow_rel(make(0.0, 0.5), make(-smallest, 0x1p-1022), make(0.0, 0.5)); }, 0.0, 0.0, 1, false },
+      // The step of Newton's method toward c^(1/y) for a root just above DBL_MAX, (2^-1022)^(-512/511) = 2^1024
+      // (GAOL v5): x^(-511/512) in [2^-1022, 1/2] is x in [2^(512/511), 2^1024], the lower bound of which mpmath
+      // gives at 2000 bits, and x^(-511/512) <= 2^-1022 is x >= 2^1024
+      { "pow_rel([2^-1022, 1/2], [-511/512], [1, 10])",
+        [] { return pow_rel(make(0x1p-1022, 0.5), make(-0.998046875, -0.998046875), make(1.0, 10.0)); },
+        0x1.0058f4efcf39ep+1, 10.0, 0, false },
+      { "pow_rel([0, 2^-1022], [-511/512], [1, 10])",
+        [] { return pow_rel(make(0.0, 0x1p-1022), make(-0.998046875, -0.998046875), make(1.0, 10.0)); }, 0.0, 0.0, 0, true },
+      { "gaol_ieee1788::powRev1([-511/512], [2^-1022, 1/2], [1, 10])",
+        [] { return gaol_ieee1788::powRev1(make(-0.998046875, -0.998046875), make(0x1p-1022, 0.5), make(1.0, 10.0)); },
+        0x1.0058f4efcf39ep+1, 10.0, 0, false },
       { "pow_exponent_rel([DBL_MAX], [2], [0, 2000])", [] { return pow_exponent_rel(make(largest, largest), make(2.0, 2.0), make(0.0, 2000.0)); },
         0x1.fffffffffffffp+9, 0x1p10, 0, false },
       { "atanh_rel([0, 1], [0])", [] { return atanh_rel(make(0.0, 1.0), make(0.0, 0.0)); }, 0.0, 0.0, 0, false },
@@ -2945,15 +2970,19 @@ namespace
     invalid-operation exception on their NaN bounds, as GCC 9.4 at -O3 made
     for the FPU intervals the constructor raise it (and with -mavx2,
     certainly_positive(), less() and others). Every third x and every fifth y
-    is empty, then all the x, all the y, and all of both, and last none, the
-    bounds being in every order and equal; each result is compared with the
-    relation computed on its own, outside the loop.
+    is empty, then all the x, all the y, and all of both, then none, the
+    bounds being in every order and equal, and last x and y with infinite
+    bounds, for the relations that decide by == on them (GAOL v5); each result
+    is compared with the relation computed on its own, outside the loop, and
+    the flag read, then the loop run again with the exception enabled, family
+    by family, so that a failure names the family.
 
-    Clang 18 and 20 do the same for the relations of the FPU intervals as soon
-    as -frounding-math is off (the flags of interval arithmetic give it, but
-    -ffast-math followed by -fno-fast-math loses it, doc/three-builds.md):
+    Clang 18 and 20 did the same for the relations of the FPU intervals, and
+    Clang 21 for those of the SSE2 and NEON ones too, as soon as -frounding-math
+    is off, as it is in the code using GAOL, until the quiet comparisons of
+    gaol/gaol_port.h kept them from it (GAOL v5):
     certainly_le(), certainly_leq(), certainly_ge(), certainly_geq() and the
-    operators, in loops, then become the signaling comparisons vcmplepd,
+    operators, in loops, then became the signaling comparisons vcmplepd,
     vcmpnlepd and vcmpnltpd, made for the empty operands too. The loops below
     of certainly_le(), certainly_leq(), certainly_ge() and certainly_geq()
     compare x or y with an interval of constants, a point, the empty set, or
@@ -3017,6 +3046,12 @@ namespace
 
   GAOL_TESTS_RELATION_LOOP(loop_less, x[i].less(y[i]))
   GAOL_TESTS_RELATION_LOOP(loop_strictly_less, x[i].strictly_less(y[i]))
+  // strictly_less() and set_strictly_contains() compare bounds with -oo and +oo by ==, as is_entire() did when Clang 14
+  // made those tests signaling comparisons in choices of doubles (is_entire() ? 1.5 : c, below): these choices of
+  // doubles made on strictly_less(), and those made on set_strictly_contains() after its loops, would see a compiler
+  // that does (GAOL v5)
+  GAOL_TESTS_RELATION_LOOP(loop_strictly_less_choice_double, (x[i].strictly_less(y[i]) ? 1.5 : c) > 2.0)
+  GAOL_TESTS_RELATION_LOOP(loop_not_strictly_less_choice_double, (!x[i].strictly_less(y[i]) ? 1.5 : c) > 2.0)
   GAOL_TESTS_RELATION_LOOP(loop_overlap, x[i].overlap(y[i]))
   GAOL_TESTS_RELATION_LOOP(loop_is_symmetric, x[i].is_symmetric())
   GAOL_TESTS_RELATION_LOOP(loop_certainly_positive, x[i].certainly_positive())
@@ -3031,12 +3066,21 @@ namespace
   GAOL_TESTS_RELATION_LOOP(loop_is_a_double, x[i].is_a_double())
   GAOL_TESTS_RELATION_LOOP(loop_is_an_int, x[i].is_an_int())
   GAOL_TESTS_RELATION_LOOP(loop_is_entire, x[i].is_entire())
+  // GCC 12 to 15 make of x != -oo a signaling comparison with -DBL_MAX in a loop, where the interval is not the universe
+  GAOL_TESTS_RELATION_LOOP(loop_is_not_entire, !x[i].is_entire())
+  GAOL_TESTS_RELATION_LOOP(loop_is_entire_choice, x[i].is_entire() ? 3 : 7)
+  GAOL_TESTS_RELATION_LOOP(loop_is_not_entire_choice, !x[i].is_entire() ? 3 : 7)
+  // Clang 14 without -frounding-math made signaling comparisons with +oo (cmplesd) of the bounds in choices of doubles
+  GAOL_TESTS_RELATION_LOOP(loop_is_entire_double, (x[i].is_entire() ? 1.5 : c) > 2.0)
+  GAOL_TESTS_RELATION_LOOP(loop_is_not_entire_double, (!x[i].is_entire() ? 1.5 : c) > 2.0)
   GAOL_TESTS_RELATION_LOOP(loop_is_empty, x[i].is_empty())
   GAOL_TESTS_RELATION_LOOP(loop_straddles_zero, x[i].straddles_zero())
   GAOL_TESTS_RELATION_LOOP(loop_set_contains, x[i].set_contains(y[i]))
   GAOL_TESTS_RELATION_LOOP(loop_set_contains_double, x[i].set_contains(1.5))
   GAOL_TESTS_RELATION_LOOP(loop_set_strictly_contains, x[i].set_strictly_contains(y[i]))
   GAOL_TESTS_RELATION_LOOP(loop_set_strictly_contains_double, x[i].set_strictly_contains(1.5))
+  GAOL_TESTS_RELATION_LOOP(loop_set_strictly_contains_choice_double, (x[i].set_strictly_contains(y[i]) ? 1.5 : c) > 2.0)
+  GAOL_TESTS_RELATION_LOOP(loop_not_set_strictly_contains_choice_double, (!x[i].set_strictly_contains(y[i]) ? 1.5 : c) > 2.0)
   GAOL_TESTS_RELATION_LOOP(loop_set_eq, x[i].set_eq(y[i]))
   GAOL_TESTS_RELATION_LOOP(loop_set_disjoint, x[i].set_disjoint(y[i]))
   GAOL_TESTS_RELATION_LOOP(loop_set_le, x[i].set_le(y[i]))
@@ -3102,6 +3146,8 @@ namespace
   const RelationLoop relation_loops[] = {
     { "less()", loop_less, loop_less_at },
     { "strictly_less()", loop_strictly_less, loop_strictly_less_at },
+    { "strictly_less() ? 1.5 : c", loop_strictly_less_choice_double, loop_strictly_less_choice_double_at },
+    { "!strictly_less() ? 1.5 : c", loop_not_strictly_less_choice_double, loop_not_strictly_less_choice_double_at },
     { "overlap()", loop_overlap, loop_overlap_at },
     { "is_symmetric()", loop_is_symmetric, loop_is_symmetric_at },
     { "certainly_positive()", loop_certainly_positive, loop_certainly_positive_at },
@@ -3116,12 +3162,19 @@ namespace
     { "is_a_double()", loop_is_a_double, loop_is_a_double_at },
     { "is_an_int()", loop_is_an_int, loop_is_an_int_at },
     { "is_entire()", loop_is_entire, loop_is_entire_at },
+    { "!is_entire()", loop_is_not_entire, loop_is_not_entire_at },
+    { "is_entire() ? 3 : 7", loop_is_entire_choice, loop_is_entire_choice_at },
+    { "!is_entire() ? 3 : 7", loop_is_not_entire_choice, loop_is_not_entire_choice_at },
+    { "is_entire() ? 1.5 : c", loop_is_entire_double, loop_is_entire_double_at },
+    { "!is_entire() ? 1.5 : c", loop_is_not_entire_double, loop_is_not_entire_double_at },
     { "is_empty()", loop_is_empty, loop_is_empty_at },
     { "straddles_zero()", loop_straddles_zero, loop_straddles_zero_at },
     { "set_contains()", loop_set_contains, loop_set_contains_at },
     { "set_contains(double)", loop_set_contains_double, loop_set_contains_double_at },
     { "set_strictly_contains()", loop_set_strictly_contains, loop_set_strictly_contains_at },
     { "set_strictly_contains(double)", loop_set_strictly_contains_double, loop_set_strictly_contains_double_at },
+    { "set_strictly_contains() ? 1.5 : c", loop_set_strictly_contains_choice_double, loop_set_strictly_contains_choice_double_at },
+    { "!set_strictly_contains() ? 1.5 : c", loop_not_set_strictly_contains_choice_double, loop_not_set_strictly_contains_choice_double_at },
     { "set_eq()", loop_set_eq, loop_set_eq_at },
     { "set_disjoint()", loop_set_disjoint, loop_set_disjoint_at },
     { "set_le()", loop_set_le, loop_set_le_at },
@@ -3175,9 +3228,20 @@ namespace
     { "the number of pairs for which certainly_geq() is true", count_certainly_geq, count_certainly_geq_at },
   };
 
+  // [-oo, d], [d, +oo] or the universe, for the kind 0, 1 or 2
+  interval with_infinite_bound(std::size_t kind, double d)
+  {
+    return kind == 0 ? make(-GAOL_INFINITY, d) : kind == 1 ? make(d, GAOL_INFINITY)
+                     : make(-GAOL_INFINITY, GAOL_INFINITY);
+  }
+
   // The operands of the loops, from operands the compiler does not know: with family 0, every third x and every fifth y
-  // is empty; with 1, every x; with 2, every y; with 3, both; with 4, none, the bounds being multiples of 1/2 from -10
-  // to 12.5, so that x is before y, after it, or has a bound equal to one of y or to the constants of the loops
+  // is empty, and x[1], x[8] and others the universe; with 1, every x is empty; with 2, every y; with 3, both; with 4,
+  // none, the bounds being multiples of 1/2 from -10 to 12.5, so that x is before y, after it, or has a bound equal to
+  // one of y or to the constants of the loops; with 5, x and y are [-oo, d], [d, +oo] or the universe, in the nine
+  // pairs of these kinds, the finite bound of y half a unit below that of x, equal to it or above it, so that
+  // strictly_less() and set_strictly_contains() decide by == on two infinite bounds, which no other family gives
+  // (GAOL v5)
   void loop_operands(std::vector<interval>& x, std::vector<interval>& y, int family)
   {
     x.resize(loop_size);
@@ -3186,7 +3250,7 @@ namespace
       const double d = static_cast<double>(i);
       switch (family) {
         case 0:
-          x[i] = (i % 3 == 0) ? E() : make(d - 10.0, d + 0.5);
+          x[i] = (i % 3 == 0) ? E() : (i % 7 == 1) ? make(-GAOL_INFINITY, GAOL_INFINITY) : make(d - 10.0, d + 0.5);
           y[i] = (i % 5 == 0) ? E() : make(0.5*d, d + 1.0);
           break;
         case 1:
@@ -3201,6 +3265,14 @@ namespace
           x[i] = E();
           y[i] = E();
           break;
+        case 5:
+          {
+            const double lx = 0.5*static_cast<double>((7*i) % 40) - 10.0;
+            const double ly = lx + 0.5*static_cast<double>((i/9) % 3) - 0.5;
+            x[i] = with_infinite_bound(i % 3, lx);
+            y[i] = with_infinite_bound((i/3) % 3, ly);
+          }
+          break;
         default:
           {
             const double lx = 0.5*static_cast<double>(i % 40) - 10.0, ly = 0.5*static_cast<double>((7*i) % 40) - 10.0;
@@ -3212,33 +3284,275 @@ namespace
     }
   }
 
-  // Runs loop on the operands of each family, and compares its results with at(): result[i] with at() of the pair i,
+  // The number of the families of loop_operands()
+  const int loop_families = 6;
+
+  // Runs loop on the operands of the family, and compares its results with at(): result[i] with at() of the pair i,
   // or, for a loop that counts, result[0] with the sum of them and the other results with 0
-  bool relation_loop_is_right(const RelationLoop& r, bool counts = false)
+  bool relation_loop_is_right(const RelationLoop& r, int family, bool counts = false)
   {
+    std::vector<interval> x, y;
+    loop_operands(x, y, family);
+    const double c = gaol_core::rnd_keep(3.5);
+    unsigned char result[loop_size];
+    r.loop(x.data(), y.data(), result, c);
     bool right = true;
-    for (int family = 0; family < 5; ++family) {
-      std::vector<interval> x, y;
-      loop_operands(x, y, family);
-      const double c = gaol_core::rnd_keep(3.5);
-      unsigned char result[loop_size];
-      r.loop(x.data(), y.data(), result, c);
-      unsigned sum = 0;
-      for (std::size_t i = 0; i < x.size(); ++i) {
-        const unsigned char expected = r.at(opaque(x[i]), opaque(y[i]), c);
-        if (counts) {
-          sum += expected;
-          right = right && (i == 0 || result[i] == 0);
-        } else {
-          right = right && result[i] == expected;
-        }
-      }
+    unsigned sum = 0;
+    for (std::size_t i = 0; i < x.size(); ++i) {
+      const unsigned char expected = r.at(opaque(x[i]), opaque(y[i]), c);
       if (counts) {
-        right = right && result[0] == sum;
+        sum += expected;
+        right = right && (i == 0 || result[i] == 0);
+      } else {
+        right = right && result[i] == expected;
       }
+    }
+    if (counts) {
+      right = right && result[0] == sum;
     }
     return right;
   }
+
+  // The name of a loop, or of a choice made on is_empty(), and the family of loop_operands() it was run on, for the
+  // message of a failure
+  std::string in_family(const char *name, int family)
+  {
+    return std::string(name) + ", family " + std::to_string(family);
+  }
+
+  // check_integer_zero() (above) in a loop, which the compiler vectorizes: with another conversion, then, and another
+  // sign for the 0
+  template <class T>
+  GAOL_TESTS_NOINLINE void intervals_of_integers(const T *n, interval *x, std::size_t count)
+  {
+    for (std::size_t i = 0; i < count; ++i) {
+      x[i] = interval(n[i]);
+    }
+  }
+
+  template <class T>
+  void check_integer_zeros(const Direction& dir, const char *type)
+  {
+    const std::vector<T> zeros(37, T(0));
+    std::vector<interval> x(zeros.size());
+    set(dir);
+    intervals_of_integers(zeros.data(), x.data(), x.size());
+    const interval b = opaque(interval(gaol_core::rnd_keep(0.0)));
+    bool same = true;
+    for (const interval& a : x) {
+      same = same && same_bits(a, b);
+    }
+    check("interval(n) of the integer 0 has the bits of interval(0.0), in a loop", same,
+          [&] { return std::string(type) + ", " + dir.name; });
+  }
+
+  // A test of the program that denormals-are-zero makes false for a b above the constant: is_empty() is not to tell the
+  // compiler that the constant is at most b too, and that b is the constant (GCC 15 gave 100*2^-1074 for the upper
+  // bound of [100, 1000]*2^-1074, GAOL v5). 1 where the test is true, -1 for the empty set
+  GAOL_TESTS_NOINLINE double upper_after_a_test(double b)
+  {
+    if (b > 0x64p-1074) {
+      return 1.0;
+    }
+    const interval z(0x64p-1074, b);
+    return z.is_empty() ? -1.0 : z.right();
+  }
+
+  // The same for an integer and a double: 7 where the test is true
+  GAOL_TESTS_NOINLINE interval integer_after_a_test(double b)
+  {
+    return b <= -0x64p-1074 ? interval(0LL, b) : interval(7.0);
+  }
+
+  // Whether its result u is 1, -1 or b, told by the bits
+  bool one_of_them(double u, double b)
+  {
+    const volatile double u_kept = u, b_kept = b;
+    const double values[2] = { u_kept, b_kept };
+    std::uint64_t bits[2];
+    std::memcpy(bits, values, sizeof bits);
+    return bits[0] == bits[1] || u_kept == 1.0 || u_kept == -1.0;
+  }
+
+  // is_empty(), computed alone, and kept as a volatile
+  bool empty_alone(const interval& x)
+  {
+    const volatile bool empty = opaque(x).is_empty();
+    return empty;
+  }
+
+  // Choices of numbers of the x87 unit, long doubles and, on 32-bit x86, doubles, made on the comparisons of bounds: they
+  // have to be compiled (GAOL v5; GCC 15 made of some of them an instruction that the assembler does not know, fcmovnc,
+  // from the flag an asm statement gave)
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_is_empty(const interval& x, Real a, Real b) { return x.is_empty() ? a : b; }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_a_point(double v, Real a, Real b)
+  {
+    interval z(v, v);
+    return z.set_contains(z) ? a : b;
+  }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_the_intersection(const interval& x, const interval& y, Real a, Real b)
+  {
+    return (x & y).is_empty() ? a : b;
+  }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_less(const interval& x, const interval& y, Real a, Real b) { return x.less(y) ? a : b; }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_disjoint(const interval& x, const interval& y, Real a, Real b) { return x.set_disjoint(y) ? a : b; }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_equal(const interval& x, const interval& y, Real a, Real b) { return x.set_eq(y) ? a : b; }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_an_integer_bound(long n, double d, Real a, Real b) { return interval(d, n).is_empty() ? a : b; }
+
+  // The comparisons themselves, which GCC may not inline in the relations of a file this large
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_less_equal(double x, double y, Real a, Real b)
+  {
+    return gaol_detail::opaque_less_equal(x, y) ? a : b;
+  }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_opaque_equal(double x, double y, Real a, Real b)
+  {
+    return gaol_detail::opaque_equal(x, y) ? a : b;
+  }
+  template <class Real>
+  GAOL_TESTS_NOINLINE Real choice_on_opaque_less(double x, double y, Real a, Real b)
+  {
+    return gaol_detail::opaque_less(x, y) ? a : b;
+  }
+
+  template <class Real>
+  void check_choices_of_reals(const char *type)
+  {
+    const interval operands[] = { E(), interval(1.0, 2.0), interval(1.0), interval(1.5, 4.0), interval(3.0, 5.0) };
+    volatile Real a_kept = Real(1.25), b_kept = Real(2.5); // numbers the compiler does not know
+    const Real a = a_kept, b = b_kept;
+    for (const interval& x0 : operands) {
+      const interval x = opaque(x0);
+      bool right = choice_on_is_empty(x, a, b) == (empty_alone(x) ? a : b);
+      for (const interval& y0 : operands) {
+        const interval y = opaque(y0);
+        const volatile bool less = x.less(y), disjoint = x.set_disjoint(y), equal = x.set_eq(y);
+        right = right && choice_on_the_intersection(x, y, a, b) == (empty_alone(x & y) ? a : b)
+          && choice_on_less(x, y, a, b) == (less ? a : b) && choice_on_disjoint(x, y, a, b) == (disjoint ? a : b)
+          && choice_on_equal(x, y, a, b) == (equal ? a : b);
+      }
+      check("a choice of numbers made on a relation is the right one", right, [&] { return std::string(type) + ", x = " + hex(x); });
+    }
+    const double one = gaol_core::rnd_keep(1.0), nan = gaol_core::rnd_keep(std::numeric_limits<double>::quiet_NaN());
+    // Through a pointer, so that the compiler does not write it for these arguments
+    Real (*volatile on_a_point)(double, Real, Real) = choice_on_a_point<Real>;
+    check("a choice of numbers made on a relation is the right one",
+          on_a_point(one, a, b) == a && on_a_point(nan, a, b) == a
+          && choice_on_an_integer_bound(2L, one, a, b) == b && choice_on_an_integer_bound(0L, one, a, b) == a,
+          [&] { return std::string(type) + ", intervals built of doubles"; });
+    const double two = gaol_core::rnd_keep(2.0);
+    Real (*volatile on_less_equal)(double, double, Real, Real) = choice_on_less_equal<Real>;
+    Real (*volatile on_equal)(double, double, Real, Real) = choice_on_opaque_equal<Real>;
+    Real (*volatile on_less)(double, double, Real, Real) = choice_on_opaque_less<Real>;
+    check("a choice of numbers made on a comparison of doubles is the right one",
+          on_less_equal(one, two, a, b) == a && on_less_equal(one, one, a, b) == a && on_less_equal(two, one, a, b) == b
+          && on_less_equal(nan, one, a, b) == b && on_less_equal(one, nan, a, b) == b && on_less_equal(nan, nan, a, b) == b
+          && on_equal(one, one, a, b) == a && on_equal(one, two, a, b) == b && on_equal(nan, one, a, b) == b
+          && on_equal(one, nan, a, b) == b && on_equal(nan, nan, a, b) == b
+          && on_less(one, two, a, b) == a && on_less(one, one, a, b) == b && on_less(two, one, a, b) == b
+          && on_less(nan, one, a, b) == b && on_less(one, nan, a, b) == b && on_less(nan, nan, a, b) == b,
+          [&] { return std::string(type); });
+  }
+
+  /*
+    Choices the program makes on is_empty(), of intervals and of several of
+    them at once (GAOL v5): Clang for 64-bit ARM, in a program compiled without
+    -frounding-math, made of them comparisons of vectors (fcmge), which signal,
+    from -O1 for a choice between two intervals, whose bounds are the two lanes
+    of a register, and at -O2 for four intervals or-ed or counted. Each takes the
+    operands of one family of loop_operands() (four of them, x[0] to x[3] and
+    y[0] to y[3]), and gives intervals or a number
+  */
+  GAOL_TESTS_NOINLINE interval choice_of_operands(const interval *x, const interval *y) { return x[0].is_empty() ? y[0] : x[0]; }
+  GAOL_TESTS_NOINLINE interval choice_of_constants(const interval *x, const interval *y)
+  {
+    return (x[0] & y[0]).is_empty() ? interval(1.0, 2.0) : y[0];
+  }
+  GAOL_TESTS_NOINLINE interval choice_by_if(const interval *x, const interval *y)
+  {
+    interval z = x[0] & y[0];
+    if (z.is_empty()) {
+      z = x[1];
+    }
+    return z;
+  }
+  GAOL_TESTS_NOINLINE interval choices_in_a_loop(const interval *x, const interval *y)
+  {
+    interval z[4];
+    for (int i = 0; i < 4; ++i) {
+      z[i] = (x[i] & y[i]).is_empty() ? interval(1.0, 2.0) : y[i];
+    }
+    return (z[0] | z[1]) | (z[2] | z[3]);
+  }
+  GAOL_TESTS_NOINLINE interval any_empty(const interval *x, const interval*)
+  {
+    bool any = x[0].is_empty();
+    any |= x[1].is_empty();
+    any |= x[2].is_empty();
+    any |= x[3].is_empty();
+    return interval(any ? 1.0 : 0.0);
+  }
+  GAOL_TESTS_NOINLINE interval none_empty(const interval *x, const interval*)
+  {
+    bool none = true;
+    none &= !x[0].is_empty();
+    none &= !x[1].is_empty();
+    none &= !x[2].is_empty();
+    none &= !x[3].is_empty();
+    return interval(none ? 1.0 : 0.0);
+  }
+  GAOL_TESTS_NOINLINE interval number_empty(const interval *x, const interval*)
+  {
+    int count = 0;
+    for (int i = 0; i < 4; ++i) {
+      count += x[i].is_empty();
+    }
+    return interval(static_cast<double>(count));
+  }
+
+  struct EmptyChoice
+  {
+    const char *name;
+    interval (*run)(const interval *x, const interval *y);
+    interval (*expected)(const interval *x, const interval *y);
+  };
+
+  const EmptyChoice empty_choices[] = {
+    { "x.is_empty() ? y : x", choice_of_operands,
+      [](const interval *x, const interval *y) { return empty_alone(x[0]) ? y[0] : x[0]; } },
+    { "(x & y).is_empty() ? [1, 2] : y", choice_of_constants,
+      [](const interval *x, const interval *y) { return empty_alone(x[0] & y[0]) ? interval(1.0, 2.0) : y[0]; } },
+    { "z = x & y, and another interval where z is empty", choice_by_if,
+      [](const interval *x, const interval *y) { return empty_alone(x[0] & y[0]) ? x[1] : x[0] & y[0]; } },
+    { "(x & y).is_empty() ? [1, 2] : y, of four pairs", choices_in_a_loop,
+      [](const interval *x, const interval *y) {
+        interval z = interval::emptyset();
+        for (int i = 0; i < 4; ++i) {
+          z |= empty_alone(x[i] & y[i]) ? interval(1.0, 2.0) : y[i];
+        }
+        return z;
+      } },
+    { "whether one of four intervals is empty", any_empty,
+      [](const interval *x, const interval*) {
+        return interval(empty_alone(x[0]) || empty_alone(x[1]) || empty_alone(x[2]) || empty_alone(x[3]) ? 1.0 : 0.0);
+      } },
+    { "whether none of four intervals is empty", none_empty,
+      [](const interval *x, const interval*) {
+        return interval(empty_alone(x[0]) || empty_alone(x[1]) || empty_alone(x[2]) || empty_alone(x[3]) ? 0.0 : 1.0);
+      } },
+    { "the number of the empty ones of four intervals", number_empty,
+      [](const interval *x, const interval*) {
+        return interval(static_cast<double>(empty_alone(x[0]) + empty_alone(x[1]) + empty_alone(x[2]) + empty_alone(x[3])));
+      } },
+  };
 
 #if GAOL_TESTS_TRAPS
   // How a child process that enabled the floating-point exceptions of excepts
@@ -4614,6 +4928,62 @@ int main()
         { "x.is_an_int()", 1, false, [](const interval& x, const interval&) { return kept(x.is_an_int()); } },
         { "x.is_canonical()", 1, false, [](const interval& x, const interval&) { return kept(x.is_canonical()); } },
         { "feven(x.left())", 1, false, [](const interval& x, const interval&) { return kept(feven(x.left())); } },
+        // With constants of 50 and 100 times 2^-1074, which a compiler reads in the place of a bound that the
+        // processor finds equal to them, as it does any two subnormals under denormals-are-zero (gaol/gaol_port.h);
+        // then with a constant that is one of two, and with the zero for a bound that the compiler knows not to be
+        // negative
+        { "interval(x.left(), 100*2^-1074)", 1, false, [](const interval& x, const interval&) { return kept(interval(x.left(), 0x64p-1074)); } },
+        { "interval(100*2^-1074, x.right())", 1, false, [](const interval& x, const interval&) { return kept(interval(0x64p-1074, x.right())); } },
+        { "x & [50, 100]*2^-1074", 1, false, [](const interval& x, const interval&) { return kept(x & interval(0x32p-1074, 0x64p-1074)); } },
+        { "x | [50, 100]*2^-1074", 1, false, [](const interval& x, const interval&) { return kept(x | interval(0x32p-1074, 0x64p-1074)); } },
+        { "max(x, [50, 100]*2^-1074)", 1, false, [](const interval& x, const interval&) { return kept(max(x, interval(0x32p-1074, 0x64p-1074))); } },
+        { "x.set_eq([100*2^-1074])", 1, false, [](const interval& x, const interval&) { return kept(x.set_eq(interval(0x64p-1074))); } },
+        { "x.certainly_le([100*2^-1074])", 1, false, [](const interval& x, const interval&) { return kept(x.certainly_le(interval(0x64p-1074))); } },
+        { "x.certainly_leq([100*2^-1074])", 1, false, [](const interval& x, const interval&) { return kept(x.certainly_leq(interval(0x64p-1074))); } },
+        { "x.certainly_ge([100*2^-1074])", 1, false, [](const interval& x, const interval&) { return kept(x.certainly_ge(interval(0x64p-1074))); } },
+        { "x.certainly_geq([100*2^-1074])", 1, false, [](const interval& x, const interval&) { return kept(x.certainly_geq(interval(0x64p-1074))); } },
+        { "x < 100*2^-1074", 1, false, [](const interval& x, const interval&) { return kept(x < 0x64p-1074); } },
+        { "x >= 100*2^-1074", 1, false, [](const interval& x, const interval&) { return kept(x >= 0x64p-1074); } },
+        { "x.set_contains(100*2^-1074)", 1, false, [](const interval& x, const interval&) { return kept(x.set_contains(0x64p-1074)); } },
+        { "[50, 100]*2^-1074.set_contains(x)", 1, false, [](const interval& x, const interval&) { return kept(interval(0x32p-1074, 0x64p-1074).set_contains(x)); } },
+        { "x.set_strictly_contains([50, 100]*2^-1074)", 1, false, [](const interval& x, const interval&) { return kept(x.set_strictly_contains(interval(0x32p-1074, 0x64p-1074))); } },
+        { "x.set_disjoint([100*2^-1074])", 1, false, [](const interval& x, const interval&) { return kept(x.set_disjoint(interval(0x64p-1074))); } },
+        { "x.less([50, 100]*2^-1074)", 1, false, [](const interval& x, const interval&) { return kept(x.less(interval(0x32p-1074, 0x64p-1074))); } },
+        { "x.strictly_less([50, 100]*2^-1074)", 1, false, [](const interval& x, const interval&) { return kept(x.strictly_less(interval(0x32p-1074, 0x64p-1074))); } },
+        { "lexicographic_less()(x, [50, 100]*2^-1074)", 1, false, [](const interval& x, const interval&) { return kept(lexicographic_less()(x, interval(0x32p-1074, 0x64p-1074))); } },
+        { "x | (b ? [50, 100]*2^-1074 : [50*2^-1074, 1])", 2, false, [](const interval& x, const interval& y) {
+            return kept(x | (y.right() > 0.5 ? interval(0x32p-1074, 0x64p-1074) : interval(0x32p-1074, 1.0))); } },
+        { "interval(x.left(), b ? x.left() : 100*2^-1074)", 2, false, [](const interval& x, const interval& y) {
+            const double a = x.left();
+            return kept(interval(a, y.right() > 0.5 ? a : 0x64p-1074)); } },
+        { "interval(0, 1).set_strictly_contains(|x.left()|)", 1, false, [](const interval& x, const interval&) {
+            return kept(interval(0.0, 1.0).set_strictly_contains(std::fabs(x.left()))); } },
+        { "interval(|x.left()|, 0)", 1, false, [](const interval& x, const interval&) { return kept(interval(std::fabs(x.left()), 0.0)); } },
+        { "interval(|x.left()|) <= 0", 1, false, [](const interval& x, const interval&) { return kept(interval(std::fabs(x.left())) <= 0.0); } },
+        // A bound of an interval read after a test of the program that is true, whatever the modes: the compiler is not
+        // to have learnt from the constructor, or from is_empty(), that the bounds are equal (GCC 14 for 64-bit ARM
+        // gave 100*2^-1074 for the upper bound)
+        { "z = interval(100*2^-1074, x.right()), z.left() <= z.right() ? z.right() : -1", 1, false, [](const interval& x, const interval&) {
+            const interval z(0x64p-1074, x.right());
+            return kept(z.left() <= z.right() ? z.right() : -1.0); } },
+        { "z = interval(x.left(), 100*2^-1074), z.right() >= z.left() ? z.left() : 1", 1, false, [](const interval& x, const interval&) {
+            const interval z(x.left(), 0x64p-1074);
+            return kept(z.right() >= z.left() ? z.left() : 1.0); } },
+        { "z = interval(100*2^-1074, x.right()), z.is_empty() ? -1 : z.right()", 1, false, [](const interval& x, const interval&) {
+            const interval z(0x64p-1074, x.right());
+            return kept(z.is_empty() ? -1.0 : z.right()); } },
+        { "b > 100*2^-1074 ? 1 : interval(100*2^-1074, b).right(), for b = x.right(): 1, b, or -1 for an empty one", 1, false, [](const interval& x, const interval&) {
+            const volatile double b = x.right();
+            return kept(one_of_them(upper_after_a_test(b), b)); } },
+        // The same with an integer bound, compared with the double it is or that is next to it
+        { "interval(|x.left()|, 0LL)", 1, false, [](const interval& x, const interval&) { return kept(interval(std::fabs(x.left()), 0LL)); } },
+        { "interval(0LL, -|x.left()|)", 1, false, [](const interval& x, const interval&) { return kept(interval(0LL, -std::fabs(x.left()))); } },
+        { "b <= -100*2^-1074 ? interval(0LL, b) : [7], for b = x.right(): [0, b] for a positive b, empty or [7] elsewhere", 1, false, [](const interval& x, const interval&) {
+            const volatile double b = x.right();
+            const interval z = opaque(integer_after_a_test(b));
+            const volatile bool positive = gaol_detail::bound_less(0.0, b);
+            return kept(z.is_empty() ? !positive : one_of_them(z.right(), b) || z.right() == 7.0); } },
+        { "interval(|x.left()|, 0ULL)", 1, false, [](const interval& x, const interval&) { return kept(interval(std::fabs(x.left()), 0ULL)); } },
         { "x.midpoint()", 1, true, [](const interval& x, const interval&) { return kept(x.midpoint()); } },
         { "x.split()", 1, true, [](const interval& x, const interval&) { interval l, r; x.split(l, r); return kept(l, r); } },
         { "x.split_left()", 1, true, [](const interval& x, const interval&) { return kept(x.split_left()); } },
@@ -4979,19 +5349,41 @@ int main()
           [&] { return std::string((flags & FE_OVERFLOW) != 0 ? "overflow" : "division by zero"); });
   }
   for (const RelationLoop& r : relation_loops) {
-    std::feclearexcept(FE_ALL_EXCEPT);
-    const volatile bool right = relation_loop_is_right(r);
-    const int raised = std::fetestexcept(FE_INVALID);
-    check("a loop of relations with empty operands raises no invalid-operation flag", raised == 0, [&] { return std::string(r.name); });
-    check("a loop of relations with empty operands gives the relations", right, [&] { return std::string(r.name); });
+    for (int family = 0; family < loop_families; ++family) {
+      std::feclearexcept(FE_ALL_EXCEPT);
+      const volatile bool right = relation_loop_is_right(r, family);
+      const int raised = std::fetestexcept(FE_INVALID);
+      check("a loop of relations raises no invalid-operation flag", raised == 0,
+            [&] { return in_family(r.name, family); });
+      check("a loop of relations gives the relations", right, [&] { return in_family(r.name, family); });
+    }
   }
   for (const RelationLoop& r : relation_counts) {
-    std::feclearexcept(FE_ALL_EXCEPT);
-    const volatile bool right = relation_loop_is_right(r, true);
-    const int raised = std::fetestexcept(FE_INVALID);
-    check("a loop that counts relations with empty operands raises no invalid-operation flag", raised == 0,
-          [&] { return std::string(r.name); });
-    check("a loop that counts relations with empty operands gives the count", right, [&] { return std::string(r.name); });
+    for (int family = 0; family < loop_families; ++family) {
+      std::feclearexcept(FE_ALL_EXCEPT);
+      const volatile bool right = relation_loop_is_right(r, family, true);
+      const int raised = std::fetestexcept(FE_INVALID);
+      check("a loop that counts relations raises no invalid-operation flag", raised == 0,
+            [&] { return in_family(r.name, family); });
+      check("a loop that counts relations gives the count", right, [&] { return in_family(r.name, family); });
+    }
+  }
+  check_choices_of_reals<float>("float");
+  check_choices_of_reals<double>("double");
+  check_choices_of_reals<long double>("long double");
+  for (const EmptyChoice& c : empty_choices) {
+    for (int family = 0; family < loop_families; ++family) {
+      std::vector<interval> x, y;
+      loop_operands(x, y, family);
+      std::feclearexcept(FE_ALL_EXCEPT);
+      const interval chosen = opaque(c.run(x.data(), y.data()));
+      const int raised = std::fetestexcept(FE_INVALID);
+      const interval wanted = opaque(c.expected(x.data(), y.data()));
+      check("a choice made on is_empty() raises no invalid-operation flag", raised == 0,
+            [&] { return in_family(c.name, family); });
+      check("a choice made on is_empty() is the right one", same_bits(chosen, wanted),
+            [&] { return in_family(c.name, family) + ": " + hex(chosen) + " rather than " + hex(wanted); });
+    }
   }
 #if GAOL_USING_NEON_INSTRUCTIONS
   // x op= d with an empty x and a signaling NaN d (GAOL v5): the empty x is told first and d is not compared, so
@@ -5126,14 +5518,22 @@ int main()
     check("cancel_minus([DBL_MAX], [1]), FE_INVALID enabled", oc == returned_true,
           [&] { return outcome_text(oc); });
     for (const RelationLoop& r : relation_loops) {
-      const Outcome ol = run_with_exceptions_enabled(FE_INVALID, [&r] { return relation_loop_is_right(r); });
-      check("a loop of relations with empty operands, FE_INVALID enabled", ol == returned_true,
-            [&] { return std::string(r.name) + ": " + outcome_text(ol); });
+      for (int family = 0; family < loop_families; ++family) {
+        const Outcome ol = run_with_exceptions_enabled(FE_INVALID, [&r, family] {
+          return relation_loop_is_right(r, family);
+        });
+        check("a loop of relations, FE_INVALID enabled", ol == returned_true,
+              [&] { return in_family(r.name, family) + ": " + outcome_text(ol); });
+      }
     }
     for (const RelationLoop& r : relation_counts) {
-      const Outcome ol = run_with_exceptions_enabled(FE_INVALID, [&r] { return relation_loop_is_right(r, true); });
-      check("a loop that counts relations with empty operands, FE_INVALID enabled", ol == returned_true,
-            [&] { return std::string(r.name) + ": " + outcome_text(ol); });
+      for (int family = 0; family < loop_families; ++family) {
+        const Outcome ol = run_with_exceptions_enabled(FE_INVALID, [&r, family] {
+          return relation_loop_is_right(r, family, true);
+        });
+        check("a loop that counts relations, FE_INVALID enabled", ol == returned_true,
+              [&] { return in_family(r.name, family) + ": " + outcome_text(ol); });
+      }
     }
     // The exception the program enabled stays enabled after each operation
     // (GAOL v5): with GAOL_PRESERVE_ROUNDING, the SSE2 operations
@@ -5181,7 +5581,19 @@ int main()
             [&] { return std::string(outcome_text(oc)); });
     }
   }
-  if (run_with_exceptions_enabled(FE_UNDERFLOW, underflow_operation) != trapped) {
+  // A function for 32-bit x86 returns its double in a register of the x87 unit,
+  // whose store signals every subnormal, exact or not, when the underflow
+  // exception is enabled: without inlining (-O0, -fno-inline), the small functions
+  // that give a bound, left() and the others, are calls, in the test and in the library
+#  if defined(__i386__) && defined(__NO_INLINE__)
+  const bool returned_doubles_trap = true;
+#  else
+  const bool returned_doubles_trap = false;
+#  endif
+  if (returned_doubles_trap) {
+    std::printf("Without inlining on 32-bit x86, a function returning a subnormal underflows: the readings with the "
+                "underflow exception enabled are not checked\n");
+  } else if (run_with_exceptions_enabled(FE_UNDERFLOW, underflow_operation) != trapped) {
     std::printf("The processor does not trap an underflow here: the readings with the underflow exception "
                 "enabled are not checked\n");
   } else {
@@ -5248,6 +5660,127 @@ int main()
 #endif
 
   /*
+    The operations of the AVX-512 path, whose instructions carry their rounding
+    and suppress their exceptions, raise none of the five flags of IEEE 754,
+    from any direction of the program, overflow and division by zero included
+    (doc/using.md, The AVX-512 path): +, -, *, /, sqr(), sqrt() and, with FMA,
+    the integer powers beyond 1 and -1 within the range of their kernel. Those
+    of a negative exponent raised the inexact flag, the bound of the error of
+    their kernel being computed in doubles (GAOL v5). The powers below are
+    within that range, the smallest and the largest exponents included, x^2,
+    which is sqr(), left out. The flush modes are off: with flush-to-zero
+    alone, the check of the modes raises flags. The denormal-operand flag of
+    the SSE instructions, which that check raises, is none of the five. sqrt()
+    of the empty set leaves the path: it checks the direction (doc/using.md,
+    The rounding direction), which raises the inexact flag where the check is
+    an addition. Where the path is not taken, the operations raise flags, and
+    nothing is checked.
+  */
+#if defined(GAOL_USING_SSE2_INSTRUCTIONS) && GAOL_USING_SSE2_INSTRUCTIONS \
+    && defined(GAOL_AVX512_ARITHMETIC) && GAOL_AVX512_ARITHMETIC
+  {
+    const int ieee_flags = FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW | FE_UNDERFLOW | FE_INEXACT;
+    const auto flags_text = [](int raised) {
+      return std::string((raised & FE_INVALID) != 0 ? " invalid" : "") + ((raised & FE_DIVBYZERO) != 0 ? " divide-by-zero" : "")
+        + ((raised & FE_OVERFLOW) != 0 ? " overflow" : "") + ((raised & FE_UNDERFLOW) != 0 ? " underflow" : "")
+        + ((raised & FE_INEXACT) != 0 ? " inexact" : "");
+    };
+    struct PathOperation
+    {
+      const char *name;
+      interval (*run)(const interval& x, const interval& y, double d);
+    };
+    const PathOperation path_operations[] = {
+      { "x + y", [](const interval& x, const interval& y, double) { return x + y; } },
+      { "x - y", [](const interval& x, const interval& y, double) { return x - y; } },
+      { "x * y", [](const interval& x, const interval& y, double) { return x * y; } },
+      { "x / y", [](const interval& x, const interval& y, double) { return x / y; } },
+      { "x + d", [](const interval& x, const interval&, double d) { return x + d; } },
+      { "x - d", [](const interval& x, const interval&, double d) { return x - d; } },
+      { "x * d", [](const interval& x, const interval&, double d) { return x * d; } },
+      { "x / d", [](const interval& x, const interval&, double d) { return x / d; } },
+      { "sqr(x)", [](const interval& x, const interval&, double) { return sqr(x); } },
+      { "sqrt(x)", [](const interval& x, const interval&, double) { return sqrt(x); } },
+    };
+    std::vector<interval> xs = infinite_operands();
+    xs.push_back(interval(1.5, 2.5));
+    xs.push_back(interval(-0.1, 0.3));
+    xs.push_back(interval(1e-310, 2.5));
+    xs.push_back(interval(-1e-310, -1e-320));
+    xs.push_back(interval(-1e308, largest));
+    xs.push_back(interval(largest));
+    const double ds[] = { 3.0, -0.1, 1e300, -1e-310 };
+    for (const Direction& dir : directions) {
+      for (const interval& x0 : xs) {
+        for (std::size_t j = 0; j < xs.size(); ++j) {
+          for (const PathOperation& op : path_operations) {
+            if (x0.is_empty() && std::strcmp(op.name, "sqrt(x)") == 0) {
+              continue;
+            }
+            const interval x = opaque(x0), y = opaque(xs[j]);
+            const double d = gaol_core::rnd_keep(ds[j % 4]);
+            set(dir);
+            std::feclearexcept(FE_ALL_EXCEPT);
+            const interval r = opaque(op.run(x, y, d));
+            const int raised = std::fetestexcept(ieee_flags);
+            check("an operation of the AVX-512 path raises no flag of IEEE 754", raised == 0,
+                  [&] { return std::string(op.name) + ", x = " + hex(x) + ", y = " + hex(y) + ", d = " + S(d) + ", "
+                               + dir.name + ": " + hex(r) + ", flags" + flags_text(raised); });
+          }
+        }
+      }
+    }
+    // Where the library has the instructions: GAOL_FMA_AS_INSTRUCTION is that of
+    // this program, which is compiled without the flags of the library, and
+    // GAOL_TESTS_LIBRARY_FMA what the three builds give it where they give the
+    // library a flag for them (GAOL v5)
+#  if (defined(GAOL_FMA_AS_INSTRUCTION) && GAOL_FMA_AS_INSTRUCTION) || defined(GAOL_TESTS_LIBRARY_FMA)
+    struct PathPower
+    {
+      double l, r;
+      int n;
+    };
+    std::vector<PathPower> powers;
+    for (int n = -40; n <= 40; ++n) {
+      if (n <= -2 || n >= 3) {
+        powers.push_back({ 1.5, 2.5, n });
+        powers.push_back({ -2.5, -1.5, n });
+        powers.push_back({ 0.6, 0.9, n });
+      }
+      if (n >= 3) {
+        powers.push_back({ -1.5, 2.5, n });
+        powers.push_back({ 0.0, 2.5, n });
+      }
+    }
+    for (const int sign : { 1, -1 }) {
+      powers.push_back({ 1.25, 1.5, sign*1000 });
+      powers.push_back({ -1.0005, -1.0001, sign*1000001 });
+      powers.push_back({ 1.0, 1.0 + 0x1p-23, sign*INT_MAX });
+    }
+    powers.push_back({ 1.0, 1.0 + 0x1p-23, INT_MIN });
+    for (const Direction& dir : directions) {
+      for (const PathPower& p : powers) {
+        const interval x = make(p.l, p.r);
+        set(dir);
+        std::feclearexcept(FE_ALL_EXCEPT);
+        const interval r = opaque(pow(x, p.n));
+        const int raised = std::fetestexcept(ieee_flags);
+        check("an integer power of the AVX-512 path raises no flag of IEEE 754", raised == 0,
+              [&] { return "pow(" + hex(x) + ", " + std::to_string(p.n) + "), " + dir.name + ": " + hex(r) + ", flags"
+                           + flags_text(raised); });
+      }
+    }
+#  else
+    std::printf("Without the FMA instructions, the integer powers do not take the AVX-512 path: their flags are not checked\n");
+#  endif
+    std::feclearexcept(FE_ALL_EXCEPT);
+    set(directions[0]);
+  }
+#else
+  std::printf("The AVX-512 path is not taken: the flags that its operations do not raise are not checked\n");
+#endif
+
+  /*
     d * x is computed as x * d (GAOL v5, decided on 2026-11-05): the same
     bounds, bit for bit, the sign of a zero bound included, with every kind of
     intervals and from each direction of the program. It was the product of
@@ -5288,6 +5821,16 @@ int main()
         check_integer_product(x0, 9007199254740993LL, dir);
         check_integer_product(x0, -9007199254740993LL, dir);
       }
+      check_integer_zero<int>(dir, "int");
+      check_integer_zero<unsigned>(dir, "unsigned");
+      check_integer_zero<long long>(dir, "long long");
+      check_integer_zero<unsigned long long>(dir, "unsigned long long");
+      check_integer_zeros<int>(dir, "int");
+      check_integer_zeros<unsigned>(dir, "unsigned");
+      check_integer_zeros<long>(dir, "long");
+      check_integer_zeros<unsigned long>(dir, "unsigned long");
+      check_integer_zeros<long long>(dir, "long long");
+      check_integer_zeros<unsigned long long>(dir, "unsigned long long");
     }
     set(directions[0]);
   }
@@ -5295,15 +5838,15 @@ int main()
   /*
     The square of an empty interval and the powers that return as it does,
     those of the exponent 2, of a real or an interval exponent, of an empty
-    exponent, and of an integer beyond the unsigned ints, return before the
-    check of the rounding direction (GAOL v5: the forms of pow that checked the
+    exponent, and of an integer beyond the ints, return before the check of the
+    rounding direction (GAOL v5: the forms of pow that checked the
     direction first left it upward for the empty set, where sqr() leaves the
     direction of the program, whichever it is, and its flush-to-zero modes).
-    The powers of an int other than 2 set it upward first (not checked here).
-    With GAOL_PRESERVE_ROUNDING, or with the embedded rounding of the AVX-512
-    path, no operation changes the direction, and this passes whatever the
-    code does. pow(x, 2LL), pow(x, 2u) and pown(x, 2LL) go to sqr() through
-    gaol_pown(), and only pow(x, 5000000000LL) to gaol_pown_ll().
+    The powers of an int other than 2 check it first (below). With
+    GAOL_PRESERVE_ROUNDING, every operation gives the direction back, and this
+    passes whether they check it first or not. pow(x, 2LL), pow(x, 2u) and
+    pown(x, 2LL) go to sqr() through gaol_pown_ll(), and only
+    pow(x, 5000000000LL) and pow(x, 3000000001u) are beyond the ints.
   */
   {
     struct EmptyForm
@@ -5317,6 +5860,7 @@ int main()
       { "pow(empty, 2u)", [] { return pow(E(), 2u); } },
       { "pow(empty, 2LL)", [] { return pow(E(), 2LL); } },
       { "pow(empty, 5000000000LL)", [] { return pow(E(), 5000000000LL); } },
+      { "pow(empty, 3000000001u)", [] { return pow(E(), 3000000001u); } },
       { "pow(empty, 2.0)", [] { return pow(E(), 2.0); } },
       { "pow(empty, 2.5)", [] { return pow(E(), 2.5); } },
       { "pow(empty, [2])", [] { return pow(E(), interval(2.0)); } },
@@ -5342,6 +5886,73 @@ int main()
               });
       }
     }
+    set(directions[0]);
+
+    /*
+      The powers whose exponent, of an integer type, is within the ints, other
+      than 2, check the direction and the modes that flush
+      the subnormals to zero first for an empty operand too, as the operations
+      that set the direction do: they leave the direction as they found it, or
+      upward, and as they found it only with GAOL_PRESERVE_ROUNDING, and the
+      modes cleared, or as they found them with it (the powers of the AVX-512
+      path, which check no direction, take no empty operand).
+    */
+    const EmptyForm checked_forms[] = {
+      { "pow(empty, 0)", [] { return pow(E(), 0); } },
+      { "pow(empty, 1)", [] { return pow(E(), 1); } },
+      { "pow(empty, -1)", [] { return pow(E(), -1); } },
+      { "pow(empty, 3)", [] { return pow(E(), 3); } },
+      { "pow(empty, -3)", [] { return pow(E(), -3); } },
+      { "pow(empty, 1000)", [] { return pow(E(), 1000); } },
+      { "pow(empty, 3u)", [] { return pow(E(), 3u); } },
+      { "pow(empty, 3LL)", [] { return pow(E(), 3LL); } },
+      { "pow(empty, -3LL)", [] { return pow(E(), -3LL); } },
+      { "gaol_ieee1788::pown(empty, 3)", [] { return gaol_ieee1788::pown(E(), 3); } },
+    };
+    for (const Direction& d : directions) {
+      for (const EmptyForm& f : checked_forms) {
+        set(d);
+        const State before = state();
+        const interval r = f.form();
+        const State after = state();
+#if GAOL_PRESERVE_ROUNDING
+        const bool as_it_should = after == before;
+#else
+        const bool as_it_should = after == before || after == upward;
+#endif
+        check("an empty operand of an integer power leaves the direction as it was, or upward without GAOL_PRESERVE_ROUNDING",
+              r.is_empty() && as_it_should,
+              [&] {
+                return std::string(f.name) + " with the program " + d.name + ": " + text(after) + " after it, "
+                  + text(before) + " before";
+              });
+      }
+    }
+#if GAOL_TESTS_FLUSH
+    for (const FlushMode& m : flush_modes_honoured) {
+      for (const Direction& d : directions) {
+        for (const EmptyForm& f : checked_forms) {
+          set(d);
+          set_flush_bits(m.bits);
+          const unsigned int found = flush_bits();
+          const interval r = f.form();
+          const unsigned int left = flush_bits();
+          set_flush_bits(0u);
+#if GAOL_PRESERVE_ROUNDING
+          const unsigned int expected = found;
+#else
+          const unsigned int expected = 0u;
+#endif
+          check("an empty operand of an integer power: flush-to-zero modes cleared, or restored with GAOL_PRESERVE_ROUNDING",
+                r.is_empty() && left == expected,
+                [&] {
+                  return std::string(f.name) + " with " + m.name + " set and the program " + d.name + ": modes "
+                    + std::to_string(left) + " after it, " + std::to_string(found) + " before";
+                });
+        }
+      }
+    }
+#endif
     set(directions[0]);
   }
 

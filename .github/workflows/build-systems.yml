@@ -5,20 +5,24 @@
 # (x86_64, arm64, and i386 and armhf in containers), macOS (arm64, x86_64) and
 # Windows (MSYS2 for x64 and for x86, Cygwin, and Visual C++ with meson; not
 # Clang with meson, nor Clang with autotools, which run the tests of the
-# build). Checks that the three builds give GAOL the same configuration on each
-# kind of machine (.github/audit). Each job that runs the unit tests checks
-# that numbers read and wrote numbers under a locale writing a decimal comma,
-# which the Linux jobs and the containers generate first, macOS and Windows
-# having one (.github/scripts/comma-locale.sh, GAOL v5). The autotools jobs
+# build). Checks that the three builds give GAOL the same configuration
+# (.github/audit) on Ubuntu (x86_64 and arm64, GCC and Clang), in containers of
+# Debian (i386, armhf), on macOS (arm64, x86_64), MSYS2 (UCRT64, MINGW32) and
+# Cygwin. Each job that runs the unit tests checks that numbers read and wrote
+# numbers under a locale writing a decimal comma, which the Linux jobs and the
+# containers generate first, macOS and Windows having one
+# (.github/scripts/comma-locale.sh, GAOL v5). The autotools jobs
 # check that make distclean gives the sources back as git has them. One job
 # builds GAOL as a subproject of a meson project (tests/meson_subproject, GAOL
 # v5). An autotools job (--disable-exceptions) and a meson job
 # (-Denable-exception=false) build GAOL without exceptions, where an error ends
 # the program, and run the examples and the tests, which leave out the checks
-# of an exception there (GAOL v5). One job builds and tests GAOL with meson
-# 0.53.2, the oldest meson the build takes (GAOL v5). One job makes the
-# archive of the sources with the three builds, and checks that they hold the
-# same files (GAOL v5).
+# of an exception there (GAOL v5); an autotools job (--enable-preserve-rounding)
+# and a meson job (-Denable-preserve-rounding=true) of Ubuntu x86_64, which
+# preserve the rounding direction, run the examples too (GAOL v5). One job
+# builds and tests GAOL with meson 0.53.2, the oldest meson the build takes
+# (GAOL v5). One job makes the archive of the sources with the three builds, and
+# checks that they hold the same files (GAOL v5).
 #
 # A job is a group of configurations that run one after the other on the
 # same image of runner, each one an action of .github/actions/ called
@@ -39,9 +43,9 @@ on:
   push:
     branches: [master, dev]
     paths-ignore:
-      # The notes of the work on GAOL v5, which dev holds, and master once a
-      # version is merged into it: a push of them changes no code and starts
-      # no check (GAOL v5)
+      # The notes of the work on GAOL v5, which dev holds (master no longer
+      # does since GAOL 5.1.0): a push of them changes no code and starts no
+      # check (GAOL v5)
       - 'TODO*.md'
       - 'process.md'
       - 'STEP.md'
@@ -61,8 +65,9 @@ env:
   GIT_CONFIG_COUNT: 1
   GIT_CONFIG_KEY_0: init.defaultBranch
   GIT_CONFIG_VALUE_0: main
-  # The flags code using GAOL is compiled with (see CMakeLists.txt); on a
-  # 32-bit x86 processor, tests.sh adds -msse2 -mfpmath=sse
+  # The flags of interval arithmetic, with which tests.sh compiles the tests a
+  # first time, and then without, as the code using GAOL is (see CMakeLists.txt);
+  # on a 32-bit x86 processor, it adds -msse2 -mfpmath=sse
   TEST_FLAGS: -std=c++17 -O2 -frounding-math -fno-fast-math -ffp-contract=off
   # Four tests at a time with make test (automake) and ninja test (meson)
   MESON_TESTTHREADS: 4
@@ -177,7 +182,7 @@ jobs:
         timeout-minutes: 60
         with:
           desc: 'Autotools, Ubuntu 24.04 x86_64, rounding direction preserved'
-          configure: '--enable-preserve-rounding'
+          configure: '--enable-preserve-rounding --with-examples'
       - id: c2
         name: 'Meson, Ubuntu 24.04 x86_64, rounding direction preserved'
         if: ${{ !cancelled() }}
@@ -185,7 +190,7 @@ jobs:
         timeout-minutes: 60
         with:
           desc: 'Meson, Ubuntu 24.04 x86_64, rounding direction preserved'
-          options: '-Denable-preserve-rounding=true'
+          options: '-Denable-preserve-rounding=true -Dwith-examples=true'
       - id: c3
         name: 'Autotools, Ubuntu 24.04 x86_64, without exceptions'
         if: ${{ !cancelled() }}
@@ -515,9 +520,9 @@ jobs:
           exit $status
 
   b7:
-    name: 'MSYS2 UCRT64 (3 configurations)'
+    name: 'MSYS2 UCRT64 (4 configurations)'
     runs-on: windows-2022
-    timeout-minutes: 165
+    timeout-minutes: 225
     steps:
       - uses: actions/checkout@v7
       # One setup of MSYS2 for the group: the configurations choose their
@@ -563,12 +568,27 @@ jobs:
           msystem: 'UCRT64'
         env:
           MSYSTEM: 'UCRT64'
+      # The DLL with configure, libgaol-5.dll as CMake and meson name it, which
+      # libtool builds with -no-undefined only (GAOL v5)
+      - id: c4
+        name: 'Autotools, MSYS2 UCRT64 GCC x64, shared library'
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/buildsystems-msys2
+        timeout-minutes: 60
+        with:
+          desc: 'Autotools, MSYS2 UCRT64 GCC x64, shared library'
+          build: 'autotools'
+          msystem: 'UCRT64'
+          intervals: 'sse2'
+          linking: 'shared'
+        env:
+          MSYSTEM: 'UCRT64'
       - name: Results of the configurations
         if: ${{ always() }}
         shell: bash
         env:
           OUTCOMES: >-
-            c1=${{ steps.c1.outcome }} c2=${{ steps.c2.outcome }} c3=${{ steps.c3.outcome }}
+            c1=${{ steps.c1.outcome }} c2=${{ steps.c2.outcome }} c3=${{ steps.c3.outcome }} c4=${{ steps.c4.outcome }}
         run: |
           status=0
           printf '### %s\n\n| Configuration | Result |\n| --- | --- |\n' 'MSYS2 UCRT64' >> "$GITHUB_STEP_SUMMARY"
@@ -577,6 +597,7 @@ jobs:
               c1) name='Autotools, MSYS2 UCRT64 GCC x64' ;;
               c2) name='Meson, MSYS2 UCRT64 GCC x64' ;;
               c3) name='The builds agree, MSYS2 UCRT64 GCC x64' ;;
+              c4) name='Autotools, MSYS2 UCRT64 GCC x64, shared library' ;;
             esac
             printf '| %s | %s |\n' "$name" "${kv#*=}" >> "$GITHUB_STEP_SUMMARY"
             [ "${kv#*=}" = success ] || status=1
@@ -667,6 +688,11 @@ jobs:
   # CMake in windows.yml: GAOL_FMA gives it -mfma -mprefer-vector-width=128,
   # without which GAOL calls gaol_fma() rather than its fma(), which is not
   # correctly rounded. Cygwin is not mingw-w64 (__CYGWIN__, not __MINGW32__).
+  # Both options are looked for in the flags of autotools and of meson, and the
+  # objects of meson are read for the 256-bit registers that the second keeps out
+  # of the code (check-gcc-windows-fma.sh, as with CMake); and the three builds
+  # have to give Cygwin the same configuration (GAOL v5: a meson build with -mfma
+  # alone passed, and no audit ran)
   cygwin:
     name: ${{ matrix.cfg.desc }}
     runs-on: windows-2025
@@ -680,6 +706,7 @@ jobs:
         cfg:
           - { build: autotools, desc: 'Autotools, Cygwin GCC x64' }
           - { build: meson,     desc: 'Meson, Cygwin GCC x64' }
+          - { build: agree,     desc: 'The builds agree, Cygwin GCC x64', packages: cmake }
     steps:
       - run: git config --global core.autocrlf input
         shell: pwsh
@@ -693,7 +720,21 @@ jobs:
             pkg-config
             meson
             ninja
+            ${{ matrix.cfg.packages }}
+      # The python3 of the audit is the one meson brings. Ninja: the gmake.exe of
+      # Strawberry Perl, first in PATH, does not know the /cygdrive paths
+      - name: Configure with the three builds and compare
+        if: matrix.cfg.build == 'agree'
+        run: |
+          g++ --version
+          export CMAKE_GENERATOR=Ninja
+          out="$(cygpath -u "$RUNNER_TEMP")/audit"
+          sh .github/audit/audit.sh audit gcc g++ . "$out" meson
+          status=0; python3 .github/audit/compare.py --check "$out"/audit*.json > agree.md || status=$?
+          cat agree.md; cat agree.md >> "$(cygpath -u "$GITHUB_STEP_SUMMARY")"
+          sh .github/audit/logs.sh "$out/audit" $status
       - name: Configure, build and install
+        if: matrix.cfg.build != 'agree'
         run: |
           g++ --version
           g++ -dumpmachine
@@ -712,8 +753,9 @@ jobs:
           else
             meson setup build-meson --prefix="$prefix" --libdir=lib -Dwith-tests=true
             sh .github/scripts/check-intervals.sh build-meson/gaol/gaol_configuration.h sse2
-            grep -F -e "-mfma" build-meson/compile_commands.json > /dev/null
+            grep -F -e "-mfma -mprefer-vector-width=128" build-meson/compile_commands.json > /dev/null
             meson compile -C build-meson && meson install -C build-meson
+            sh .github/scripts/check-gcc-windows-fma.sh build-meson
             ninja -C build-meson test
             sh .github/scripts/comma-locale.sh check build-meson/meson-logs/testlog.txt
           fi
@@ -723,6 +765,7 @@ jobs:
             case "${f##*/}" in libgaol*) ;; *) echo "$f: not GAOL's"; exit 1 ;; esac
           done
       - name: Tests built with the installed GAOL
+        if: matrix.cfg.build != 'agree'
         run: sh .github/scripts/tests.sh "$PWD/../gaol-prefix" static
 
   b11:

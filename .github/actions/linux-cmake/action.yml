@@ -21,6 +21,12 @@ inputs:
   packages:
     description: The key packages of the row of the matrix of the job
     default: ''
+  other-cxx:
+    description: The key other-cxx of the row of the matrix of the job, a compiler that did not build GAOL
+    default: ''
+  cxxflags:
+    description: The key cxxflags of the row of the matrix of the job, the CXXFLAGS of the configuration and of the tests built with the installed GAOL
+    default: ''
 runs:
   using: composite
   steps:
@@ -51,8 +57,12 @@ runs:
     - name: Locale writing a decimal comma
       shell: bash -e {0}
       run: sh .github/scripts/comma-locale.sh generate
+    # CXXFLAGS, which CMake takes for CMAKE_CXX_FLAGS when it first configures
+    # a directory, and the tests built with the installed GAOL below (GAOL v5)
     - name: Configure
       shell: bash -e {0}
+      env:
+        CXXFLAGS: ${{ inputs.cxxflags }}
       run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DWITH_TESTS=ON -DCMAKE_C_COMPILER=${{ inputs.cc }} -DCMAKE_CXX_COMPILER=${{ inputs.cxx }} -DCMAKE_INSTALL_PREFIX="$PWD/gaol-install" ${{ inputs.opts }}
     # NEON on the 64-bit ARM runners, SSE2 on the x86-64 ones, the FPU
     # where -DGAOL_SIMD=OFF asked for it: a configuration that fell back
@@ -80,7 +90,9 @@ runs:
     # The processor of the runner, and whether the arithmetic takes the
     # AVX-512 path, which the configuration decides from the instructions
     # the runner has (GAOL_AVX512_ARITHMETIC): a warning where
-    # GAOL_PREFER_AVX512 asked for it and the runner has none (GAOL v5)
+    # GAOL_PREFER_AVX512 asked for it and the runner has none, the path being
+    # run by the configurations under Intel SDE whatever the runner is (linux-sde,
+    # GAOL v5)
     - name: The processor, and the AVX-512 path
       shell: bash -e {0}
       run: |
@@ -96,6 +108,19 @@ runs:
     - name: Tests (make test)
       shell: bash -e {0}
       run: cmake --build build --target test
+    # With libc++, __int128 is an integer type in -std=c++17 too, and
+    # tests/ieee1788.cpp checks the powers and the roots of an order beyond
+    # 64 bits, which it says it does not check with libstdc++ (GAOL v5)
+    - name: The powers and the roots beyond 64 bits, with libc++
+      if: contains(inputs.cxxflags, 'libc++')
+      shell: bash -e {0}
+      run: |
+        build/tests/gaol_test_ieee1788 > ieee1788.log
+        grep "beyond 64 bits\|2^100" ieee1788.log || true
+        if grep -q "__int128 is no integer type" ieee1788.log || ! grep -q "nth_root(\[2, 8\], 2^100 + 1)" ieee1788.log; then
+          echo "::error::tests/ieee1788.cpp did not check the powers and the roots of an order beyond 64 bits with libc++"
+          exit 1
+        fi
     - name: The test numbers ran under a locale writing a decimal comma
       shell: bash -e {0}
       run: sh .github/scripts/comma-locale.sh check build
@@ -109,6 +134,8 @@ runs:
       run: cmake --install build
     - name: Tests built with the installed GAOL
       shell: bash -e {0}
+      env:
+        CXXFLAGS: ${{ inputs.cxxflags }}
       run: |
         # pipefail: the status of rounding_direction_pc, not that of tail
         set -o pipefail
@@ -116,12 +143,27 @@ runs:
         export PKG_CONFIG_PATH="$PWD/gaol-install/lib/pkgconfig"
         pkg-config --cflags --libs gaol
         # The flags are several words, which are to be split
-        # shellcheck disable=SC2046
-        ${{ inputs.cxx }} -std=c++17 -O2 $(pkg-config --cflags gaol) -Itests tests/rounding_direction.cpp $(pkg-config --libs gaol) -Wl,-rpath,"$PWD/gaol-install/lib" -o rounding_direction_pc
+        # shellcheck disable=SC2046,SC2086
+        ${{ inputs.cxx }} $CXXFLAGS -std=c++17 -O2 $(pkg-config --cflags gaol) -Itests tests/rounding_direction.cpp $(pkg-config --libs gaol) -Wl,-rpath,"$PWD/gaol-install/lib" -o rounding_direction_pc
         ./rounding_direction_pc | tail -1
         cmake -S tests/find_package -B build-find-package -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=${{ inputs.cxx }} -DCMAKE_PREFIX_PATH="$PWD/gaol-install"
         cmake --build build-find-package -j 4
         cmake --build build-find-package --target test
+    # A program built with the installed GAOL by a compiler that did not
+    # build it, as a project that takes GAOL by find_package() with the
+    # compiler of the machine: gaol::gaol gives it no flag that only the compiler
+    # of GAOL takes (GAOL v5: it gave the link -mno-daz-ftz, and a GAOL built by
+    # Clang 21 for arm64 gave it to GCC for arm64, which stopped on it).
+    # tests/find_package checks that it gives none
+    - name: A test built with the installed GAOL by another compiler
+      if: inputs.other-cxx != ''
+      shell: bash -e {0}
+      run: |
+        ${{ inputs.other-cxx }} --version | head -1
+        cmake -S tests/find_package -B build-find-package-other -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=${{ inputs.other-cxx }} -DCMAKE_PREFIX_PATH="$PWD/gaol-install"
+        cmake --build build-find-package-other --target gaol_test_rounding_direction
+        set -o pipefail
+        build-find-package-other/gaol_test_rounding_direction | tail -1
     - name: The examples of the manual print what it shows
       if: inputs.manual == 'true'
       shell: bash -e {0}

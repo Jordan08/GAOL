@@ -2,9 +2,10 @@
 
 For each machine and compiler audited (audit.sh, probe_build.py), prints the
 flags of each build and the configuration that differs between the builds.
-With --check, exits with 1 when a build did not configure, or when the builds
-differ on a macro of the configuration or on a flag that bears on the results
-or the speed (see MACROS and FLAGS).
+With --check, exits with 1 when a build did not configure, or wrote no
+gaol_configuration.h that probe_build.py found, or when the builds differ on a
+macro of the configuration or on a flag that bears on the results or the speed
+(see MACROS and FLAGS).
 """
 
 # Copyright (c) 2026 ENSTA, France
@@ -25,7 +26,7 @@ MACROS = ('GAOL_AARCH64_LINUX', 'GAOL_ARM_MACOSX', 'GAOL_IX86_LINUX', 'GAOL_IX86
           'GAOL_PRESERVE_ROUNDING',
           'GAOL_VERBOSE_MODE', 'GAOL_HAVE_FENV_H',
           'GAOL_HAVE_VISIBILITY_OPTIONS',
-          'GAOL_USING_SSE2_INSTRUCTIONS', 'GAOL_SSE2_UNALIGNED_STORAGE', 'GAOL_USING_SSE3_INSTRUCTIONS', 'GAOL_USING_NEON_INSTRUCTIONS', 'GAOL_WORDS_BIGENDIAN', 'GAOL_RND_PROBE', 'GAOL_RND_SSE_REGISTER',
+          'GAOL_USING_SSE2_INSTRUCTIONS', 'GAOL_SSE2_UNALIGNED_STORAGE', 'GAOL_USING_SSE3_INSTRUCTIONS', 'GAOL_USING_NEON_INSTRUCTIONS', 'GAOL_USING_FMA_INSTRUCTIONS', 'GAOL_WORDS_BIGENDIAN', 'GAOL_RND_PROBE', 'GAOL_RND_SSE_REGISTER',
           'GAOL_HAVE_AVX512_TARGET', 'GAOL_PREFER_AVX512', 'GAOL_AVX512_ARITHMETIC',
           'NDEBUG', '_GLIBCXX_ASSERTIONS', '__FAST_MATH__', '__FINITE_MATH_ONLY__', '__OPTIMIZE__', '__SSE2_MATH__', '__STRICT_ANSI__',
           '__cpp_aligned_new')
@@ -43,7 +44,7 @@ FLAGS = ('-frounding-math', '-ffp-contract=off', '-fno-fast-math', '-ffloat-stor
 C_FLAGS = ('-frounding-math', '-ffp-contract=off', '-fno-fast-math', '-ffloat-store', '-mfpmath=sse', '-msse2',
            '-msse3', '-fvisibility=hidden', '-funroll-loops', '-fomit-frame-pointer', '-fexpensive-optimizations',
            '-falign-functions=64', '-Wall', '-Wconversion', '-mfma', '/arch:AVX2', '-mfpu=neon-vfpv4', '-mfloat-abi=hard',
-           '-fexcess-precision=standard')
+           '-mprefer-vector-width=128', '-fexcess-precision=standard')
 C_MACROS = ('NDEBUG', '__FAST_MATH__', '__FINITE_MATH_ONLY__', '__OPTIMIZE__', '__SSE2_MATH__', '__STRICT_ANSI__',
             '__SSE2__', '__SSE3__', '__FMA__', '__ARM_FEATURE_FMA')
 C_VALUES = ('FLT_EVAL_METHOD', '__STDC_VERSION__')
@@ -121,8 +122,14 @@ def main():
             if len(set(vals)) > 1:
                 rows.append((f, vals))
         # The macros each build wrote into gaol/gaol_configuration.h, and their
-        # values: the same with the three builds (GAOL v5)
+        # values: the same with the three builds. A build that configured has
+        # written one: one that probe_build.py did not find fails the
+        # comparison (GAOL v5: it was skipped without a word)
         headers = [r[b].get('configuration') for b in ok]
+        for b, h in zip(ok, headers):
+            if h is None:
+                print('  %-9s gaol_configuration.h: not found' % b)
+                failed = broken = True
         if all(h is not None for h in headers):
             for n in sorted(set().union(*[set(h) for h in headers])):
                 vals = [str(h.get(n, 'undefined')) for h in headers]

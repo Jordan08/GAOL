@@ -21,8 +21,9 @@ default options alone), and `probe_build.py` preprocesses
 `gaol_interval.cpp`, which shows the macros GAOL sees, and a C program with the
 flags each gives a source of CORE-MATH (`sin.c`). `compare.py`
 prints what differs, and with `--check` fails when a build did not configure
-or when the configurations differ. The continuous integration runs it on each
-kind of machine (`.github/workflows/build-systems.yml`).
+or when the configurations differ. The continuous integration runs it on Ubuntu,
+Debian, macOS, MSYS2 and Cygwin (`.github/workflows/build-systems.yml`; the list
+is in [doc/three-builds.md](../../doc/three-builds.md)).
 
     sh .github/audit/audit.sh <label> <cc> <cxx> <sources> <output directory> [meson]
     python3 .github/audit/compare.py --check <output directory>/<label>*.json
@@ -30,5 +31,6 @@ kind of machine (`.github/workflows/build-systems.yml`).
 `<label>.json` is the default options and `<label>-<variant>.json` each set of
 options (`GAOL_AUDIT_VARIANTS` lists the sets to audit, none for the default
 options alone). A build that did not configure, a probe of the C or C++ sources
-that failed, or builds that differ, fail `compare.py --check`;
+that failed, a `gaol_configuration.h` not found, or builds that differ, fail
+`compare.py --check`;
 `python3 .github/audit/test_compare.py` checks that on made-up results.

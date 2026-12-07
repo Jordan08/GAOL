@@ -75,16 +75,16 @@ FILE = 'gaol/core/gaol_interval_core.cpp'
 POW = 'gaol/core/gaol_interval_pow.cpp'
 INTERNAL = 'gaol/core/gaol_interval_internal.h'
 
-# The mutants of the code of configure-clean on 2026-10-04 (after #61 and
-# #63), their texts brought to the code of the pull requests of B: the
+# The mutants of the code of 2026-10-04 (after #61 and #63), their texts
+# brought to the code of #117, #118 and #121: the
 # integer powers in pown_upward(), the bounds in pow_rounded_dn() and
 # pow_rounded_up(), the corners of every box, the limits of x^y where the
 # base is 0 or +oo or the exponent infinite (pow_is_limit(), pow_limit()).
 # Each edit replaces a text that has to be once in the file; survives says
-# why the bounds of an equivalent mutant are those of the sources. B.1 of
-# README.md removed the code that std-beyond-no-one-upper edited, an
+# why the bounds of an equivalent mutant are those of the sources. #117 (see
+# README.md) removed the code that std-beyond-no-one-upper edited, an
 # equivalent mutant, and kept the guard of [+oo] and [-oo], which an exponent
-# built from an SSE2 register reaches; B.2 removed the conditions of the
+# built from an SSE2 register reaches; #118 removed the conditions of the
 # corners, their branch of a base from 0 and exp(y*log(base)), whose
 # mutants (std-corners-*, std-corner-from-zero-upper, std-exp-log-of-x) went
 # with them, and added the limits, whose mutants are corner-lower-no-limit,
@@ -96,7 +96,7 @@ INTERNAL = 'gaol/core/gaol_interval_internal.h'
 # each bound (std-degenerate-*), a base from 0 with exponents above 0 has a
 # branch again (std-zero-base-*), and an exponent [+oo] or [-oo], which only
 # an SSE2 register holds, gives the empty set (std-infinite-exponent-*); x^2 is
-# sqr(), which gaol_pown() and pown_upward() take before pown_products(), and
+# sqr(), which gaol_pown_ll() and pown_upward() take before pown_products(), and
 # the mutant pown-square-bound, which gave K back to m = 2 in pown_bound(), went
 # with that branch of pown_bound(), no n reaching it any longer. The texts of
 # std-empty-y-unchecked and std-infinite-exponent-unchecked follow
@@ -297,6 +297,9 @@ MUTANTS = [
          edits=[('lo = -gaol_ldexp(down, w);', 'lo = gaol_ldexp(-down, w);')]),
     dict(name='pown-point-no-exact-flag',
          edits=[('      K = (s != 0u) ? K : 0.0;\n', '')]),
+    dict(name='pown-inverse-bound-no-cube',
+         edits=[('return pown_bound_inverse_first(m, L) + dm*dm*dm*2.1895288505075267e-47;',
+                 'return pown_bound_inverse_first(m, L) + 0.0*dm;')]),
     dict(name='pown-inverse-of-x-by-power', file=INTERNAL,
          edits=[('case -1:\n      return upward_access::inverse(I);', 'case -1:\n      return pown_large_upward(I, n);')]),
     dict(name='pown-beyond-no-split', file=POW,
@@ -311,7 +314,7 @@ MUTANTS = [
          edits=[('const bool odd_d = std::fabs(d) < 9007199254740992.0 && std::fmod(d, 2.0) != 0.0;',
                  'const bool odd_d = false;')]),
     dict(name='pown-unsigned-beyond-ints-as-int', file=POW,
-         edits=[('(e <= static_cast<unsigned int>(INT_MAX))', '(true)')]),
+         edits=[('if (n >= INT_MIN && n <= INT_MAX) {', 'if (n >= INT_MIN && n <= UINT_MAX) {')]),
     dict(name='pown-beyond-64-bits-parity',
          file='gaol/core/gaol_interval_core.h',
          edits=[('(n % 2 != 0) ? 9223372036854775807LL : 9223372036854775806LL',
@@ -381,6 +384,17 @@ MUTANTS = [
          file='gaol/core/gaol_interval_avx512_impl.h',
          edits=[('      pown_er_ops::add_rest(s, r);\n', '')],
          survives='as sse-fma-inverse-unflagged'),
+    # K in doubles, rounded in the direction of the program: the same bounds, and the inexact flag
+    # (rounding_direction); K without one of its terms (arithmetic)
+    dict(name='er-inverse-bound-in-doubles',
+         file='gaol/core/gaol_interval_avx512_impl.h',
+         edits=[('K = pown_er_bound_inverse(m, L);', 'K = _mm_set1_pd(pown_bound_inverse(m, L));')]),
+    dict(name='er-inverse-bound-no-first-term',
+         file='gaol/core/gaol_interval_avx512_impl.h',
+         edits=[('= { _mm_set1_pd(pown_bound_inverse_first(m, L)) };', '= { _mm_set1_pd(0.0*L) };')]),
+    dict(name='er-inverse-bound-no-cube',
+         file='gaol/core/gaol_interval_avx512_impl.h',
+         edits=[('tiny, first).v;', 'pown_er_lanes{ _mm_setzero_pd() }, first).v;')]),
     dict(name='er-sign-dropped',
          file='gaol/core/gaol_interval_avx512_impl.h',
          edits=[('    const __m128d sign = _mm_xor_pd(_mm_set_pd(0.0, -0.0), _mm_and_pd(c, odd));\n    const pown_er_lanes vs',

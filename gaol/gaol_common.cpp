@@ -123,6 +123,18 @@ namespace gaol_core {
     const unsigned int inexact = _mm_getcsr() & 0x20u; // PE
     const bool upward = rnd_keep(one + tiny) > 1.0;
     _mm_setcsr((_mm_getcsr() & ~0x20u) | inexact);
+    #elif defined(__aarch64__) && (defined(__GNUC__) || defined(__clang__))
+    // On 64-bit ARM with GCC and Clang, the flag is that of FPSR (IXC, bit 4),
+    // read and written directly: the fegetexceptflag() and fesetexceptflag()
+    // of mingw-w64 from before March 2025 take FPCR for it, and left inexact
+    // raised in FPSR after init()
+    unsigned long long fpsr;
+    __asm__ __volatile__ ("mrs %0, fpsr" : "=r" (fpsr));
+    const bool upward = rnd_keep(one + tiny) > 1.0;
+    unsigned long long now;
+    __asm__ __volatile__ ("mrs %0, fpsr" : "=r" (now));
+    now = (now & ~0x10ull) | (fpsr & 0x10ull);
+    __asm__ __volatile__ ("msr fpsr, %0" : : "r" (now) : "memory");
     #else
     fexcept_t inexact;
     fegetexceptflag(&inexact, FE_INEXACT);

@@ -25,6 +25,9 @@
  *   fused multiply-add instruction;
  * - on a 32-bit x86 Windows, a fegetexceptflag() and a fesetexceptflag()
  *   written on MXCSR, which leave its exception masks alone;
+ * - on 64-bit ARM with a mingw-w64 from before March 2025, the functions of
+ *   the exception flags written on FPSR, which holds them, rather than on
+ *   FPCR;
  * - on 32-bit x86, the square root of SSE2, rounded in the direction in
  *   effect, rather than the one of the C library;
  * - on x86, a fegetround() that reads MXCSR, where their doubles are
@@ -57,6 +60,12 @@ compute on scalars. */
 #if defined(__GNUC__) && !defined(__clang__) && __GNUC__ == 14 \
 && defined(__i386__) && !defined(__x86_64__)
 #pragma GCC optimize ("no-tree-slp-vectorize")
+#endif
+
+/* /fp:strict, as gaol/math/gaol_double_op.h checks it for the sources of GAOL
+(GAOL v5) */
+#if defined(_MSC_VER) && (!defined(__clang__) || __clang_major__ >= 16) && !defined(_M_FP_STRICT)
+#error "CORE-MATH cannot be compiled by Visual C++ or clang-cl without /fp:strict for GAOL: they then assume rounding to nearest, and the bounds GAOL computes would not be certified"
 #endif
 
 #include <stdint.h>
@@ -208,9 +217,11 @@ called by GAOL's functions, and in the direction in effect by tests/core_math.cp
 only where the build has no such replacement), and so is it everywhere with
 GAOL_FMA_FORCE_SOFTWARE=1, the way the continuous integration runs that
 function on an ordinary machine. GAOL_SOFT_FMA of gaol/gaol_config.h
-is the same test, which these C sources cannot read; tests/core_math.cpp checks
-that they agree. Everywhere else the builtin is the instruction, or the call of
-a library whose fma() is right.
+is the same test, which these C sources cannot read: the two are to be changed
+together, as no test compares them (tests/core_math.cpp compares GAOL_SOFT_FMA
+with its own copy of these lines, which a change made here alone leaves the
+same; see gaol/gaol_config.h). Everywhere else the builtin is the instruction,
+or the call of a library whose fma() is right.
 --------------------------------------------------------------------------*/
 
 #if (defined(GAOL_FMA_FORCE_SOFTWARE) && GAOL_FMA_FORCE_SOFTWARE \
@@ -281,6 +292,148 @@ static inline void gaol_fesetexceptflag(const fexcept_t *flagp, int excepts)
 #define fesetexceptflag(f, e) gaol_fesetexceptflag((f), (e))
 
 #endif /* a 32-bit x86 Windows */
+
+/*---------------------------------------------------------------------------
+The functions of the exception flags of mingw-w64 on 64-bit ARM before March
+2025, which take FPCR for them
+
+On 64-bit ARM the exception flags are in FPSR (IOC, DZC, OFC, UFC and IXC,
+bits 0 to 4), and FPCR holds the controls. The functions of <fenv.h> of
+mingw-w64 for 64-bit ARM took FPCR for both until its commit 5c5973cf5f of
+11 March 2025, which gave them the ABI of the UCRT (version 13.0.0 has it):
+version 12 and before, and the toolchains built from its development branch
+between 29 May 2024, when it already called itself 13, and that commit
+(llvm-mingw 20240606 to 20250305). feraiseexcept() writes the flags into
+FPCR, fetestexcept() and fegetexceptflag() read them there,
+feclearexcept(), fesetexceptflag() and feholdexcept() clear or write them
+there, and fenv_t holds FPCR alone. The flags of FPSR are then never raised
+by them, read nor cleared, and FPCR gains control bits: on a processor with
+FEAT_AFP (Armv8.7 on), the invalid flag is FIZ (bit 0), which reads the
+subnormal operands as zeros, the divide-by-zero one AH (bit 1) and the
+overflow one NEP (bit 2); without it they are RES0, and the write is lost,
+as are the underflow and the inexact ones everywhere (bits 3 and 4).
+
+CORE-MATH raises the invalid exception with feraiseexcept() for asinpi of
+|x| > 1, rsqrt of x < 0, pow of a negative number to a non-integer power,
+and sin, cos, sinpi and cospi of an infinity (and sin and cos of a
+signaling NaN); the divide-by-zero one for pow of a zero to a negative
+power; and the underflow one in exp, exp2 and exp10. With FIZ set by asinpi
+of a value above 1, asinpi of a subnormal x computed next returned x
+itself, the first test of its path, x == 0, being true (tests/core_math.cpp
+in the continuous integration: llvm-mingw 20230320, mingw-w64 11, on some
+Windows 11 arm64 runners only). atan2 holds the flags around its accurate
+phase and reads there the inexact and the underflow flags of y/x, and keeps
+the underflow flag around 1/dh in its fast phase; cbrt and hypot save and
+restore the five flags, pow the inexact and the underflow ones; and erfc
+clears a spurious underflow.
+
+So with those toolchains, the functions the sources call are written here
+on FPSR, and fenv_t, which feholdexcept() and feupdateenv() take, holds
+FPCR and FPSR. They are told apart by their FE_* values, which the commit
+changed: FE_INVALID was 0x01 and FE_INEXACT 0x10, the bits of FPSR, as in
+glibc; they are 0x10 and 0x01 since, as in the UCRT. fegetenv(), fesetenv()
+and FE_DFL_ENV, which no source uses, would take the environment of
+mingw-w64: their use is an error here (GAOL v5).
+--------------------------------------------------------------------------*/
+
+#if defined(__MINGW32__) && defined(__aarch64__)
+#include <fenv.h>
+#if FE_INVALID == 0x01 && FE_INEXACT == 0x10
+
+/* The five flags: their FE_* values are their bits of FPSR here */
+#define GAOL_FPSR_FLAGS ((unsigned long long)(FE_ALL_EXCEPT & 0x1f))
+
+static inline unsigned long long gaol_fpsr(void)
+{
+  unsigned long long fpsr;
+  __asm__ __volatile__ ("mrs %0, fpsr" : "=r" (fpsr));
+  return fpsr;
+}
+
+static inline void gaol_set_fpsr(unsigned long long fpsr)
+{
+  __asm__ __volatile__ ("msr fpsr, %0" : : "r" (fpsr) : "memory");
+}
+
+static inline unsigned long long gaol_fpcr(void)
+{
+  unsigned long long fpcr;
+  __asm__ __volatile__ ("mrs %0, fpcr" : "=r" (fpcr));
+  return fpcr;
+}
+
+static inline void gaol_set_fpcr(unsigned long long fpcr)
+{
+  __asm__ __volatile__ ("msr fpcr, %0" : : "r" (fpcr) : "memory");
+}
+
+static inline int gaol_feraiseexcept(int excepts)
+{
+  gaol_set_fpsr(gaol_fpsr() | ((unsigned long long)excepts & GAOL_FPSR_FLAGS));
+  return 0;
+}
+
+static inline int gaol_feclearexcept(int excepts)
+{
+  gaol_set_fpsr(gaol_fpsr() & ~((unsigned long long)excepts & GAOL_FPSR_FLAGS));
+  return 0;
+}
+
+static inline int gaol_fetestexcept(int excepts)
+{
+  return (int)(gaol_fpsr() & (unsigned long long)excepts & GAOL_FPSR_FLAGS);
+}
+
+static inline int gaol_fegetexceptflag(fexcept_t *flagp, int excepts)
+{
+  *flagp = (fexcept_t)(gaol_fpsr() & (unsigned long long)excepts & GAOL_FPSR_FLAGS);
+  return 0;
+}
+
+static inline int gaol_fesetexceptflag(const fexcept_t *flagp, int excepts)
+{
+  const unsigned long long keep = (unsigned long long)excepts & GAOL_FPSR_FLAGS;
+  gaol_set_fpsr((gaol_fpsr() & ~keep) | ((unsigned long long)*flagp & keep));
+  return 0;
+}
+
+/* The environment: FPCR, and the flags of FPSR */
+typedef struct { unsigned long long fpcr, fpsr; } gaol_fenv_t;
+
+/* Saves the environment, clears the flags, and stops the traps (IOE, DZE,
+   OFE, UFE, IXE and IDE, bits 8 to 12 and 15 of FPCR) */
+static inline int gaol_feholdexcept(gaol_fenv_t *envp)
+{
+  envp->fpcr = gaol_fpcr();
+  envp->fpsr = gaol_fpsr();
+  gaol_set_fpsr(envp->fpsr & ~GAOL_FPSR_FLAGS);
+  gaol_set_fpcr(envp->fpcr & ~0x9f00ull);
+  return 0;
+}
+
+/* Installs the environment, then raises the flags raised since */
+static inline int gaol_feupdateenv(const gaol_fenv_t *envp)
+{
+  const unsigned long long raised = gaol_fpsr() & GAOL_FPSR_FLAGS;
+  gaol_set_fpcr(envp->fpcr);
+  gaol_set_fpsr(envp->fpsr | raised);
+  return 0;
+}
+
+#define fenv_t gaol_fenv_t
+#define feraiseexcept(e) gaol_feraiseexcept(e)
+#define feclearexcept(e) gaol_feclearexcept(e)
+#define fetestexcept(e) gaol_fetestexcept(e)
+#define fegetexceptflag(f, e) gaol_fegetexceptflag((f), (e))
+#define fesetexceptflag(f, e) gaol_fesetexceptflag((f), (e))
+#define feholdexcept(env) gaol_feholdexcept(env)
+#define feupdateenv(env) gaol_feupdateenv(env)
+#undef FE_DFL_ENV
+#define fegetenv(env) gaol_fegetenv_is_not_written_here(env)
+#define fesetenv(env) gaol_fesetenv_is_not_written_here(env)
+
+#endif /* the FE_* values of mingw-w64 before March 2025 */
+#endif /* mingw-w64 on 64-bit ARM */
 
 /*---------------------------------------------------------------------------
 The square root on 32-bit x86, which the C libraries of Windows round to

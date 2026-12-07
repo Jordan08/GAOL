@@ -1,3 +1,669 @@
+2026-12-06  Jordan Ninin  <jordan.ninin@ensta.fr>
+
+	GAOL 5.1.0: findings of the review of 19 and 20 November in the
+	code, the CMake build, the tests, the examples and the continuous
+	integration, the examples run by the continuous integration, what the
+	texts say of the rounding direction and of the AVX-512 path, the index
+	of the manual, a time limit of the continuous integration, what the
+	review had seen in the three builds, the continuous integration and
+	the tests without reporting it, and what it had only skimmed or not
+	read: the proof of the fast phase of compoundm1, the patches proposed
+	to CORE-MATH and doc/compare; what the code using GAOL is given, the
+	rounding done in the library rather than in its headers, CORE-MATH
+	updated, and the continuous integration (pull requests #408 to #413,
+	#415 to #421, #423 to #436, #438 to #440, #443 to #451, #453 to #460,
+	#463 to #466, #468, #472 to #476, #478 to #480 and #482).
+
+	* gaol/core/gaol_interval_relational.cpp (root_of_power_near): the
+	step of Newton's method toward c^(1/y) is left out where it would
+	overflow.  pow_rel() and gaol_ieee1788::powRev1() raised the overflow
+	exception for a finite or an empty result where a root is just above
+	DBL_MAX, as pow_rel([2^-1022, 0.5], [-0.998046875], [1, 10]), one of
+	whose roots is 2^1024.  tests/rounding_direction.cpp, doc/using.md,
+	doc/tests.md (#412).
+	* gaol/core/gaol_interval_io.cpp (write_hexa_bound): exact_string(),
+	gaol_ieee1788::intervalToExact() and the format hexa write a zero
+	bound 0x0p+0 whatever its sign, the zero of IEEE 1788-2015 (13.4.1):
+	[-0, 1] is [0x0p+0, 0x1p+0], where it was [-0x0p+0, 0x1p+0], and
+	sqr([-1, 2]) is [0x0p+0, 0x1p+2] with every build, where the SSE2
+	and the NEON intervals gave [-0x0p+0, 0x1p+2].  The bound written
+	0x0p+0 is read back as +0: the same set.
+	gaol/core/gaol_interval_core.h,
+	gaol/gaol_ieee1788.h (comments), tests/ieee1788.cpp,
+	tests/numbers.cpp,
+	examples/13_rounding_environment.cpp,
+	examples/15_text_and_ieee1788.cpp, examples/examples.md,
+	doc/accuracy.md, doc/using.md, doc/tests.md, manual/v5/chapters
+	(#413).
+	* CMakeLists.txt, cmake/gaolConfig.cmake.in: gaol::gaol gives
+	-mno-daz-ftz to GCC 13 and later where GAOL is built for x86 only.
+	GCC has the option for x86 alone, whereas Clang 20 and 21 take it
+	for every processor: with a GAOL built by Clang 21 for 64-bit ARM,
+	gaol::gaol stopped the link of every program built by GCC 13 or a
+	later one.  gaol.pc, written for the compiler that built GAOL, does
+	not change.
+	.github/workflows/linux.yml, .github/actions/linux-cmake/action.yml:
+	a test built by GCC with the GAOL that Clang 21 built and installed,
+	on arm64 and on x86-64.  doc/three-builds.md, doc/using.md,
+	manual/v5/chapters (02_installation, 03_using) (#408).
+	* CMakeLists.txt: the name of the build type is compared whatever its
+	case, as CMake reads it.  -DCMAKE_BUILD_TYPE=debug was not the Debug
+	build: it had -g and no NDEBUG, but not GAOL_DEBUGGING, and had the
+	target perf; release with GAOL_COVERAGE did not warn.
+	tests/automatic_configuration.cmake, doc/building.md, doc/tests.md
+	(#409).
+	* CMakeLists.txt (CPACK_SOURCE_IGNORE_FILES): the archive of the
+	sources no longer holds the lock files of gcore (.github/corelocks/),
+	the *.loTAGS and *.loTAGS.tmp of libtool, a manual_gaolv5.dvi, a
+	file x/y/build nor a directory x/y.libs/, which the .gitignore files
+	ignore and which it held where the tree had them.
+	.github/actions/buildsystems-dist/action.yml: the job Archives of the
+	sources writes a file for each pattern of the .gitignore files and
+	checks that the archive leaves it out.  doc/building.md (#410).
+	* gaol/core/gaol_interval_core.cpp, gaol/gaol_fpu_fenv.h:
+	<immintrin.h> and <xmmintrin.h> are included at the global scope,
+	where they were in gaol_core, the second one to no effect.
+	gaol/core/gaol_interval_sse_impl.h no longer includes <cstdint> in
+	gaol_core, where it had no effect either.  On the AVX-512 path, a
+	static_assert fails if <immintrin.h> is included in gaol_core again
+	and nothing included it before, without the fused multiply-add
+	instructions.
+	.github/workflows/linux.yml, .github/actions/linux-warnings/action.yml:
+	a configuration builds the AVX-512 path without the fused
+	multiply-add instructions, which nothing built.
+	doc/continuous-integration.md (#411).
+	* manual/build-pdf.sh: one more pass of pdflatex while the page
+	numbers of the index still move, which LaTeX does not report; built
+	in a new build directory, the index of the manual was one pass
+	behind ("CORE-MATH, accuracy" on page 211 instead of 212).  An
+	index that still moves after the last pass is an error (#415).
+	* tests/arithmetic.cpp, doc/tests.md: the n-th roots of the doubles
+	drawn at random have to be within 2 doubles of the tightest bounds,
+	where 16 and 512 were accepted (#416).
+	* tests/elementary.cpp, doc/tests.md: the bounds -1 and 1 of sin and
+	cos at their extrema have to be exact, over the intervals next to the
+	extrema and the poles and those whose image is known, and the integer
+	bounds of the known images and the lower bound 1 of cosh over the
+	intervals that hold 0 too (#417).
+	* gaol/gaol_config.h, gaol/math/gaol_core_math_port.h,
+	tests/core_math.cpp, doc/tests.md: the comments and the text no
+	longer say that a test compares GAOL_SOFT_FMA with the CORE-MATH port
+	header (#418).
+	* tests/gaol_tests.h: Random refuses the exponents outside -1023 to
+	1023, and draws subnormal numbers of every length.
+	tests/compoundm1.cpp (norm64()), tests/reverse.cpp (the boxes of
+	atan2_rel) and tests/core_math.cpp (the triplets of gaol_fma() in
+	the subnormal range) draw subnormal numbers, where they drew huge
+	ones.  doc/tests.md (#419).
+	* tests/unit_tests.h: TEST_PEQ (not disjoint) and TEST_PEQ4 (possibly
+	equal) are gone.  tests/non_arithmetic.cpp, tests/hull_values.py: the
+	powers of intervals that hold 0, by an even negative integer, are
+	TEST_HULL's; tests/misc.cpp: the universe is checked exactly, and pi,
+	two pi and half pi are enclosed within one double.  doc/tests.md
+	(#420).
+	* tests/expressions.cpp: the check that the empty expression is
+	printed compares its text with :null: (#421).
+	* .github/workflows/linux.yml, .github/actions/linux-sde/action.yml,
+	.github/scripts/sde-tests.sh: the AVX-512 path built by GCC and by
+	Clang for Linux runs under Intel SDE, which emulates a processor with
+	the AVX-512 instructions, in four configurations (GCC with
+	GAOL_PREFER_AVX512, GCC and Clang with GAOL_PRESERVE_ROUNDING, GCC with
+	it and -flto).  The configurations that took this path ran it only
+	where the runner has the instructions.  doc/continuous-integration.md,
+	doc/tools.md, manual/v5/chapters (14_tests_ci) (#423).
+	* coverage/coverage_summary.py: the entries that gcovr 8 writes for a
+	line, one for each function that holds it, count as one line.  Each of
+	them counted: with gcovr 8.8 and GCC 15.2, 7752 lines of gaol/, 95.3 %
+	of them run, for 6731, 97.1 % of them run.  With --fail-under, the exit
+	status is 1 where the tests run less of the lines than that percentage.
+	.github/scripts/test-coverage-summary.py tests the counts.
+	.github/actions/linux-coverage/action.yml: gcovr 7.2, which the
+	published reports are made with, and --fail-under 80 in place of a
+	second copy of the count.  doc/tools.md, manual/v5/chapters
+	(14_tests_ci) (#424).
+	* .github/workflows/performance.yml: the key of the programs of the
+	base that are kept from one run to the next has a digest of the
+	versions of the packages, those of MinGW-w64 with MSYS2 and all of
+	those of Linux.  These may change while the image of the runner, which
+	the key had, does not: the base could come from an older compiler than
+	the pull request.  doc/continuous-integration.md, manual/v5/chapters
+	(14_tests_ci) (#425).
+	* .github/workflows/manual.yml: runs too where a change that leaves the
+	manual as it is touches CMakeLists.txt, meson.build, meson_options.txt,
+	configure.ac, configure or VERSION.txt, which hold the rules of the
+	target pdf or the version of the manual.
+	doc/continuous-integration.md, manual/v5/chapters (14_tests_ci) (#426).
+	* .github/actions/buildsystems-dist/action.yml: the job Archives of the
+	sources reads VERSION.txt without the byte order mark of UTF-8 and the
+	blanks, as the three builds do.  With a VERSION.txt saved by an editor
+	of Windows, it reported the archives missing (#427).
+	* .github/workflows/release.yml: the check that the library for Windows
+	is built with /MD reads gaol_core_math.vcxproj too, whose objects are
+	in gaol.lib, and wants the DLL runtime in each of the four
+	configurations of the two projects (#428).
+	* .github/actions/macos-sanitizers/action.yml: LDFLAGS, which asked for
+	the libc++ of Homebrew with the Clang of LLVM and had no effect on the
+	link of the tests, is gone.  These are linked with the libc++ of macOS,
+	as they were, which a step checks on the test numbers.  With the libc++
+	and the libunwind of Homebrew, ASan reports a stack-buffer-underflow in
+	that test, and the same in a program without GAOL.
+	doc/continuous-integration.md (#429).
+	* .github/workflows/build-systems.yml: a job compares the three builds
+	on Cygwin.  There, the job of meson looks for both options of GAOL_FMA,
+	-mfma and -mprefer-vector-width=128, rather than for -mfma alone, and
+	has its objects read by .github/scripts/check-gcc-windows-fma.sh, which
+	knows the names that meson gives them.
+	.github/audit/compare.py, .github/audit/test_compare.py:
+	-mprefer-vector-width=128 is compared for the C sources too.
+	doc/continuous-integration.md, doc/three-builds.md, manual/v5/chapters
+	(14_tests_ci) (#430).
+	* examples/13_rounding_environment.cpp: the direction that the
+	operations of GAOL leave is asked of exp(), and what the example says
+	of it at its start is checked.  It was asked of a division, which sets
+	no direction with the AVX-512 path: there, with
+	GAOL_PRESERVE_ROUNDING, the example said that the other operations
+	leave the direction upward, where they set it back, and doc/using.md
+	did too.  The direction is also read in doubles that the example
+	computes: with the GNU C library on x86-64, std::fegetround() reads
+	that of the x87 unit, which most operations of the SSE2 intervals do
+	not set where GAOL preserves the direction with the fused multiply-add
+	instructions.  doc/using.md, examples/examples.md (#431).
+	* examples/03_dependency_problem.cpp,
+	examples/12_affine_arithmetic.cpp: the factors printed ("4 times too
+	wide") are proved with interval arithmetic: the quotient of the
+	widths, enclosed, is within 1e-6 of the factor, relatively, or 1e-3
+	for Horner's scheme and in example 12.  They were quotients of
+	doubles, which the examples did not check, or bounded on one side
+	only.  examples/examples.md, manual/v5/chapters (14_tests_ci) (#432).
+	* examples/16_Goldstein_Price.cpp: the program of the manual is
+	checked with integers, as the manual writes it, and so with the
+	operators of GAOL for the integers, where its constants were doubles.
+	examples/examples.md (#433).
+	* .github/actions/linux-coverage/action.yml: the test numbers has 600 s
+	in the configuration Coverage, where it takes 66 to more than 300 s
+	according to the runner.  doc/continuous-integration.md, doc/tests.md,
+	manual/v5/chapters (14_tests_ci) (#434).
+	* .github/actions/linux-warnings/action.yml,
+	.github/actions/macos-warnings/action.yml,
+	.github/actions/windows-warnings/action.yml: the configurations that
+	compile the examples with -Werror or /WX run them, but for the one
+	that builds the AVX-512 path on the word of GAOL_MACHINE_RUNS_AVX512.
+	The examples ran on Ubuntu 24.04 x86-64 only, and run on Ubuntu 26.04
+	x86-64 and arm64, on macOS 26 arm64 and with Visual C++ for x64 and
+	x86 too.  doc/continuous-integration.md, manual/v5/chapters
+	(14_tests_ci) (#435).
+	* doc/using.md, doc/differences.md, manual/v5/chapters (03_using,
+	04_rounding, 15_migration): the powers of the empty set whose
+	exponent, of an integer type, is within the ints or the unsigned ints,
+	other than 2, leave the rounding direction upward and the modes that
+	flush the subnormals to zero cleared, or both as the program had them
+	with GAOL_PRESERVE_ROUNDING, where the text said upward with every
+	build; the text on empty + y and sqrt(empty) is corrected in the same
+	way.  tests/rounding_direction.cpp, doc/tests.md: 11 forms of these
+	powers are checked, in each direction and with these modes (#436).
+	* .github/workflows/build-systems.yml, .github/workflows/macos.yml,
+	.github/workflows/windows.yml, .github/actions/macos-cmake/action.yml,
+	.github/actions/windows-visual-studio/action.yml: four configurations
+	with GAOL_PRESERVE_ROUNDING run the examples, which none did:
+	autotools and meson on Ubuntu 24.04 x86-64, macOS 15 arm64, and Visual
+	C++ for x64.  doc/continuous-integration.md, manual/v5/chapters
+	(14_tests_ci) (#438).
+	* CMakeLists.txt, meson.build, meson_options.txt, configure.ac,
+	configure, the three gaol_configuration headers,
+	gaol/core/gaol_interval_core.cpp, doc/building.md,
+	doc/three-builds.md, doc/differences.md, doc/compare/performance.md,
+	doc/compare/code (bench.py, setup.sh), manual/v5/chapters
+	(02_installation, 04_rounding, 15_migration): the comments, the
+	messages and the texts say that the integer powers of the AVX-512 path
+	are those within the range of their kernel (#436, #439).
+	* doc/using.md, manual/v5/chapters/04_rounding.tex: example 13 reports
+	what printf("%.2f") and the stream do while the direction is upward,
+	without checking it, where the texts said that it checks every row of
+	their table.  The manual says what the AVX-512 path does to the
+	direction with and without GAOL_PRESERVE_ROUNDING, where it said in
+	the default build, which does not take the path.
+	* manual/v5/chapters/03_using.tex: gaol.pc and -mno-daz-ftz, which GCC
+	has for x86 alone.  The PDF of the manual is rebuilt, with the texts
+	of #408, #413, #423 to #426, #430, #432, #434 to #436 and #438.
+	* gaol/math/gaol_compoundm1.h (comments): the error analysis of the
+	fast phase is checked again.  It holds; its slips are fixed (y0 + d
+	rather than d, G'(1/2) = 0.7026, 7.7 for k = 2, the second way for
+	1/2 < |y0| < 8, the floor of the enclosure), and the header says that
+	the first way relies on the log1p() of CORE-MATH being within one unit
+	in the last place, where the second gives up for |d| >= 2^-43.
+	tests/compoundm1.cpp, doc/tests.md, manual/v5/chapters (14_tests_ci):
+	five more domains of the fast phase, next to the places where its
+	analysis changes its case or its multiple of log(2) (272,072 checks).
+	doc/accuracy.md, manual/v5/chapters (11_accuracy): the fast phase
+	takes y0 + d as the logarithm, one step of Newton's method; the balls
+	take the series to d^3 (#455).
+	* 3rd/README.md: the patches proposed to CORE-MATH are read again
+	against upstream.  Patch 5 misses the fourth fegetround() that
+	upstream's 457b0640 adds to qint_tod(), and covers 32-bit x86 with
+	SSE2 too; patch 7 also fixes the conversion of a 64-bit integer by
+	the x87 unit there; patch 6 no longer applies to powl.c either, and
+	keeps __x86_64__ alone; GCC before 16 cannot compile upstream's pow.c
+	for 32-bit ARM; mingw-w64 13 reads both units, where patches 5 and 6
+	say mingw-w64 before 13; the run of clang-cl under wine is described;
+	the index lines are computed again (#457).
+	3rd/math-core/src/binary64/pow/pow.c (i64_to_double): the comment
+	names the compilers and 32-bit x86, as patch 7 does.
+	* doc/compare/code (env.sh, run_lines_arm64.sh), CMakeLists.txt,
+	tests/Makefile.am, meson.build: the programs of GAOL v5 in the
+	benchmark, the special cases and the enclosure, the benchmark of make
+	perf included, are compiled with the flags of interval arithmetic,
+	-msse2 -msse3 and the fused multiply-add instructions again, those of
+	the published times, which gaol.pc no longer gives since #449 (those
+	of ITF1788 keep gaol.pc alone, as a project).
+	doc/compare/code/setup.sh: GAOL 4.2.3 is built with
+	-falign-functions=64 too; the texts say that the published times were
+	measured without it.  doc/compare/tang2021: the benchmark of Tang et
+	al. gets -frounding-math -fno-fast-math -ffp-contract=off (without the
+	last, its draws change), and fetch.sh replaces an older gaol.patch.
+	doc/compare/code/env.sh, doc/compare/tang2021/env.sh: a relative WORK,
+	PREFIX, FILIB_DIR or PROFIL_TGZ is made absolute; it broke setup.sh,
+	run_lines_arm64.sh and fetch.sh.  doc/compare: the label "GAOL v5"
+	rather than "GAOL V5.0.0"; the labels of pow_int and pow_real; the
+	columns of GAOL of special_cases.md run again (under the names of
+	gaol: 276 results of IEEE 1788, 5 enclosures and 7 others, rather than
+	280, 2 and 6, the 12 others from gaol::pow), with README.md, whose
+	claims on PROFIL/BIAS and on Tang et al. are corrected too, and
+	manual/v5/chapters (12_computing).  doc/three-builds.md,
+	doc/differences.md, manual/v5/chapters (02_installation) (#456).
+	* manual/Manual_GAOLv5.pdf: rebuilt, with the texts of #440, #441,
+	#443, #448, #449, #451, #452, #454 to #456, #458, #462 and #468 (the
+	changes of those of VF and VK come with their synthesis).
+	* CMakeLists.txt, gaol/meson.build: the sources of CORE-MATH are
+	compiled as position-independent code as those of GAOL are: in the
+	static library where CMAKE_POSITION_INDEPENDENT_CODE (CMake) or
+	b_staticpic (meson) asks for it, as configure compiles them, and
+	always in a shared library.  CMake and meson compiled them so whatever
+	the setting.  CMake 3.14 to 3.18 compiled GAOL's own sources of a
+	shared libgaol without -fPIC where CMAKE_POSITION_INDEPENDENT_CODE was
+	OFF: they are position-independent code with these versions too.
+	tests/automatic_configuration.cmake,
+	.github/actions/buildsystems-meson/action.yml: the flags of three
+	configurations are read in compile_commands.json.
+	doc/three-builds.md, doc/building.md, doc/tests.md, doc/differences.md
+	(#459).
+	* CMakeLists.txt: with MinGW-w64 and MSYS2, the shared library is the
+	DLL libgaol-5.dll, as meson names it, where it was libgaol.dll; its
+	import library is still libgaol.dll.a.  gaol/Makefile.am: libgaol is
+	linked with -no-undefined, so that configure --enable-shared builds
+	that DLL with MinGW-w64 (cyggaol-5.dll with Cygwin, not tried), where
+	libtool made no DLL.  configure.ac:
+	--enable-shared with --disable-pic (or --without-pic) is refused,
+	since the shared library needs position-independent code, which CMake
+	and meson always give it.  .github/workflows/build-systems.yml,
+	.github/actions/buildsystems-msys2/action.yml,
+	.github/scripts/tests.sh: a configuration of autotools with MSYS2
+	UCRT64 builds the DLL, which the tests built with the installed GAOL
+	link (make test links the static library there, as everywhere): no
+	job ran a test with a DLL.
+	.github/actions/buildsystems-autotools/action.yml checks the refusal.
+	doc/building.md, doc/three-builds.md, doc/continuous-integration.md,
+	doc/differences.md, manual/v5/chapters (02_installation) (#459).
+	* CMakeLists.txt: GAOL_COVERAGE=ON stops the configuration where
+	Python 3 is missing, as configure and meson do; the target coverage
+	failed at its end (tests/automatic_configuration.cmake,
+	doc/tests.md).  configure.ac, meson.build: the AVX-512 path is left
+	out with the x32 ABI (-mx32), as CMake leaves it out
+	(doc/building.md).  configure.ac: automatic_cleanup and bad_snprintf
+	are not built for Android, as with CMake and meson.
+	manual/v4/meson.build, which nothing read, is removed
+	(manual/Makefile.am, manual/meson.build).  doc/differences.md (#459).
+	* .github/actions/windows-warnings/action.yml: the configurations
+	/W4 /WX of Windows check that the flags of CMakeCache.txt have /W4,
+	and not /W3.  .github/actions/buildsystems-meson/action.yml: the check
+	that enable-prefer-avx512=false refuses the AVX-512 path runs on
+	x86-64 alone, against a configuration that takes the path; it ran on
+	macOS arm64 too, where it could not fail.  .github/audit/compare.py:
+	the audit of the three builds fails where a build wrote no
+	gaol_configuration.h, whose macros it compared only where the three
+	had one (.github/audit/test_compare.py).  .github/scripts/tests.sh
+	fails where gaol.pc is installed and pkg-config is missing, where it
+	said so and passed; .github/actions/buildsystems-container/action.yml
+	installs pkgconf in the containers of Debian 12 and 13, which had
+	none.  .github/workflows/windows.yml: the comments of the jobs of
+	MinGW-w64.  .github/audit/README.md, doc/tests.md, doc/tools.md
+	(#460).
+	* tests/ieee1788.cpp: nth_root() of an unsigned long long up to
+	UINT_MAX, which takes the root of the unsigned int, and of an
+	__int128 beyond 64 bits (2^100 + 1 and 2^100 + 2) are checked; the
+	program says where the standard library takes no __int128 for an
+	integer type, where it left these checks out without a word.
+	.github/workflows/linux.yml, .github/actions/linux-cmake/action.yml:
+	a configuration with Clang 18 and libc++ on Ubuntu 24.04 x86-64,
+	where these checks run, as on macOS, and no configuration of Linux
+	ran them.  tests/other_functions.cpp, doc/tests.md, doc/accuracy.md:
+	the relations of the periodic functions are checked for |x| from 1
+	to 2^51, x of either sign, as they were, where the texts said from 1
+	to 2^50; doc/accuracy.md gives 3, 2 and 1 doubles found for asin_rel,
+	acos_rel and atan_rel, where it gave 4, 5 and 3.
+	gaol/core/gaol_interval_core.h (comments),
+	doc/continuous-integration.md, manual/v5/chapters (14_tests_ci)
+	(#463).
+	* manual/Manual_GAOLv5.pdf: rebuilt again, with the texts of #459,
+	#463, #464 and #471 (the changes of #464 come with the synthesis of
+	VF and VK).
+	* .github/workflows/performance.yml, .github/scripts/performance-ab.sh:
+	the key of the cache of the base has 16 digits of the digest of these
+	two files, which hold every option of the build.  A pull request that
+	changed the options of a job, and not its name, read back a base built
+	with the former options, and compared two different builds.
+	doc/continuous-integration.md, manual/v5/chapters (14_tests_ci)
+	(#440).
+	* tests/gaol_tests.h (Natural::operator*), tests/numbers.cpp
+	(decimal()): the products of the exact numbers of the tests read and
+	write their digits through pointers, and the powers of 5 are taken 13
+	at a time.  numbers is four times as fast under the coverage, 16 to
+	86 s on the runners where it took 66 to 321 s: the counters of the
+	coverage are incremented by locked instructions, which four tests at
+	once slow down most on the Xeon processors.  Its checks are the same.
+	.github/actions/linux-coverage/action.yml (comment),
+	doc/continuous-integration.md, manual/v5/chapters (14_tests_ci)
+	(#443).
+	* .github/actions/buildsystems-autotools/action.yml,
+	.github/actions/buildsystems-meson/action.yml: the steps The examples
+	fail where no example passed, which make check and meson test do not
+	report, unlike ctest with --no-tests=error; their four configurations
+	run the 16 examples (#444).
+	* .github/actions/windows-mingw/action.yml: choco install, which
+	installs MinGW-w64, is tried up to four times, 30, 60 and 120 s apart:
+	an outage of Chocolatey (503 and 504) failed configurations before
+	they compiled anything.  doc/continuous-integration.md (#445).
+	* gaol/core/gaol_interval_avx512_impl.h (pown_er_bound_inverse()),
+	gaol/core/gaol_interval_core.cpp (pown_bound_inverse_first()): on the
+	AVX-512 path, the integer powers of an exponent of -2 or less raise no
+	inexact exception, as the texts said: the bound of their error was
+	computed in doubles, in the rounding direction of the program, and is
+	computed with the rounding carried by the instruction.  The bounds do
+	not change.  tests/rounding_direction.cpp checks that the operations
+	of the path and 314 powers within the range of its kernel raise no
+	flag, and tests/arithmetic.cpp two powers whose bounds depend on that
+	bound of the error.  tests/tools/pow (mutate.py, README.md),
+	doc/tests.md (#446).
+	* gaol/core/gaol_interval_pow.cpp, gaol/core/gaol_interval_core.h,
+	gaol/gaol_interval.h, gaol/gaol_ieee1788.h,
+	gaol/parser/gaol_expr_eval.h: gaol_core::gaol_pown_ll() is the only
+	function of the integer powers, gaol_pown() and gaol_uipow() being
+	merged into it, and the inline pow() and pown() convert their exponent
+	to a long long.  pow(x, n) of an empty x and an unsigned n above
+	INT_MAX returns before the check of the rounding direction, as for a
+	long long beyond the ints.  The library no longer exports gaol_pown()
+	nor gaol_uipow(), which the inline functions of the headers of 5.0.0
+	to 5.0.2 call: a program compiled with these headers that computes an
+	integer power is to be compiled again (see #454).
+	tests/arithmetic.cpp, tests/misc.cpp,
+	tests/rounding_direction.cpp (#447).
+	* gaol/core/gaol_interval_core.cpp, gaol/core/gaol_interval_core.h,
+	gaol/math/gaol_double_op.h: width(), mid_rad(), rad(), floor(),
+	ceil(), integer(), trunc(), round_ties_to_away() and is_an_int(),
+	which round, are functions of the library rather than inline ones, and
+	the functions of bounds they call (bound_floor()...) leave the
+	installed gaol/gaol_port.h for gaol/math/gaol_double_op.h: compiled
+	without the flags of GAOL, round_ties_to_away([-1.5]) was [-1] with
+	Clang and SSE4.1.  The installed headers are right without these
+	flags, which #449 then stops giving to the code using GAOL.
+	With GCC and Clang, gaol_fma() is the instruction in a volatile asm
+	statement of the program where the library has it, whatever the flags
+	of the program, and a call of fma_exact() of the library elsewhere:
+	the new macro GAOL_USING_FMA_INSTRUCTIONS of
+	gaol/gaol_configuration.h is 1 where
+	the library is compiled for x86 with -mfma or /arch:AVX2
+	(CMakeLists.txt, configure.ac, configure, meson.build and the three
+	templates).  gaol_fma() was __builtin_fma() where the program had
+	-mfma, which GCC and Clang computed to nearest for three constants
+	without -frounding-math, and of which GCC took the product rounded
+	downward for the same one rounded upward after fesetround(), with that
+	flag too (GCC bug 34678).
+	gaol/gaol_port.h, gaol/core (the headers of the intervals): the
+	comparisons of bounds are asm statements (ucomisd, fcmp) or intrinsics
+	of ucomisd on x86 and 64-bit ARM, which the compiler neither turns into
+	a signaling comparison nor replaces by a constant they are found equal
+	to.  In a program compiled by Clang without -frounding-math they raised
+	the invalid-operation exception for an empty operand, and were wrong
+	under denormals-are-zero.  Under DAZ or FZ, an operation with a
+	constant bound of the program, subnormal or 0, is right with GCC and
+	Visual C++ for arm64 too, where x | interval(0x32p-1074, 0x64p-1074)
+	lost the constant.  interval(n) of the integer 0 is [+0, +0] in every
+	direction (Clang for x86 without -frounding-math, Visual C++ for
+	32-bit x86).  gaol_core::gaol_pown() and gaol_uipow(), which #447
+	removed, stay out of the library (see #454).
+	tests/rounding_direction.cpp,
+	tests/other_functions.cpp (functions_of_constants()),
+	tests/tools/asm-order/check_inline.py, which replaces inline.cpp,
+	.github/scripts/tests.sh (four tests compiled without any flag),
+	doc/using.md, doc/building.md, doc/tests.md, doc/simd.md,
+	doc/accuracy.md, doc/tools.md, doc/continuous-integration.md,
+	doc/three-builds.md, manual/v5/chapters (#448).
+	* CMakeLists.txt, cmake/gaolConfig.cmake.in, cmake/gaol.pc.in,
+	configure.ac, configure, gaol.pc.in, meson.build, gaol/meson.build:
+	gaol::gaol, gaol.pc and gaol_dep give the code using GAOL the include
+	directory and the library alone, but on 32-bit x86 (-msse2
+	-mfpmath=sse, -faligned-new=8 on Windows, -msse2 with clang-cl).  They
+	gave it the flags of interval arithmetic (-frounding-math,
+	-ffp-contract=off, -fno-fast-math, /fp:strict, -mfma, /arch:AVX2,
+	-msse2 -msse3, -fno-section-anchors), with which GAOL and CORE-MATH
+	alone are compiled now, and the link option -mno-daz-ftz: the check
+	that each operation makes is the only defence against the modes that
+	flush the subnormals to zero.  The code using GAOL no longer needs
+	/fp:strict, which gaol/math/gaol_double_op.h and
+	gaol/math/gaol_core_math_port.h require of the sources of GAOL alone,
+	and /fp:fast is still refused.  A project with -ffast-math among its
+	flags is refused unless it puts -fno-fast-math after it, which #464
+	gives again.  CMake writes GAOL_FMA_FORCE_SOFTWARE into
+	gaol_configuration.h.  The tests and the examples are compiled as the
+	code using GAOL, but compoundm1, core_math, extended_precision and
+	misc: tests/find_package, tests/fetch_content, tests/meson_subproject
+	(check_flags.py) and .github/scripts/tests.sh check what is given,
+	and tests/fp_strict that the code using GAOL compiles with /fp:strict,
+	/fp:precise and no option, and not with /fp:fast.  README.md,
+	doc/using.md, doc/three-builds.md, doc/building.md, doc/tests.md,
+	doc/continuous-integration.md, doc/accuracy.md, doc/tools.md,
+	examples/examples.md, examples/tutorial.md, manual/v5/chapters
+	(#449).
+	* 3rd/math-core: CORE-MATH is updated to 4531625f, the head of
+	upstream on 30 November 2026, the changes of GAOL merged again
+	(3rd/README.md).  pow: a power of two whose product E*y passed 2^63
+	was 1 rather than a value beyond the doubles, so that
+	gaol::pow([2^265], [0x1.5b5e5d4dad97fp+1015]) was
+	[0x1.fffffffffffffp-1, 1], which does not enclose the power; and a
+	power just above 2^-1075 was rounded to 0 to nearest rather than to
+	2^-1074.  cos has a fast path of its own for |x| >= 2^31.
+	tests/core_math.cpp: twenty powers of pow against mpmath
+	(pow_beyond_the_doubles(), tests/tools/pow/beyond_values.py), and
+	arguments of cos_accurate_path() that still reach it
+	(tests/tools/cos).  3rd/Makefile.am, CMakeLists.txt
+	(CPACK_SOURCE_IGNORE_FILES), doc/tests.md, doc/tools.md (#450).
+	* gaol/core/gaol_interval_core.h (is_entire()): the bounds are
+	compared by their bits, with every compiler, rather than with ==,
+	which GCC 12 to 15 made a signaling comparison in a vectorized loop of
+	!x.is_entire() with the FPU intervals, and Clang 14 in the choice of a
+	double on x.is_entire() with the SSE2 intervals: the invalid-operation
+	exception was raised for an empty x.  tests/rounding_direction.cpp
+	(five loops more), doc/using.md, doc/tests.md, doc/three-builds.md,
+	gaol/gaol_config.h (comment), manual/v5/chapters (02_installation,
+	04_rounding, 14_tests_ci) (#451, #458).
+	* tests/Makefile.am, examples/Makefile.am: AUTOMAKE_OPTIONS =
+	-Wno-gnu, so that automake no longer warns that CXXFLAGS, which these
+	files redefine to compile the tests and the examples as the code using
+	GAOL, is a variable of the user (#453).
+	* doc/building.md, manual/v5/chapters (02_installation): a program
+	compiled with the headers of 5.0.0 to 5.0.2 is to be compiled again:
+	its integer powers call gaol_core::gaol_pown() or gaol_uipow(), which
+	the library no longer has (#447, #448), and, under Windows, its copies
+	of the functions that went into the library (#448) may clash with
+	them at the link of the static library.  This version is
+	therefore 5.1.0, whose shared library keeps the soname libgaol.so.5
+	(#454).
+	* CMakeLists.txt, cmake/gaolConfig.cmake.in, cmake/gaol.pc.in,
+	configure.ac, configure, gaol.pc.in, meson.build: gaol::gaol, gaol.pc
+	and gaol_dep give -fno-fast-math again, with GCC and Clang, after the
+	flags of the project.  It turns off the fast-math options that the
+	inline functions of GAOL do not stand: -ffast-math, -Ofast and
+	-ffinite-math-only, refused otherwise, and -fno-honor-nans and
+	-fno-honor-infinities of Clang, which no macro shows (with Clang 21,
+	the sum of the empty set and [1, 2] was not empty, and interval(x) of
+	one double was empty for every x; Clang 20 crashed).  With meson, the
+	cpp_args of a target come after the arguments of the dependencies,
+	and are not turned off; with pkg-config, pkg-config --cflags gaol is
+	to come after the flags of the project.  tests/Makefile.am,
+	examples/Makefile.am: the flags of gaol.pc come after the CXXFLAGS of
+	the user.  tests/project_options.cpp: the tests project_options_* in
+	the three builds; tests/find_package, tests/fetch_content,
+	tests/meson_subproject and .github/scripts/tests.sh require the flag.
+	README.md, doc/using.md, doc/three-builds.md, doc/tests.md,
+	doc/continuous-integration.md, doc/tools.md, examples/examples.md,
+	gaol/gaol_config.h (comments), manual/v5/chapters (02_installation,
+	03_using, 14_tests_ci, 15_migration) (#464).
+	* tests/rounding_direction.cpp, doc/tests.md: four loops more check
+	that the choices of doubles made on strictly_less() and
+	set_strictly_contains(), which compare bounds with the infinities by
+	==, raise no invalid-operation exception for an empty operand, which
+	a choice made on is_entire() raised with Clang 14 (74 loops) (#468).
+	* gaol/core/gaol_interval_pow.cpp (pow_standard_upward(),
+	pow_hybrid_upward()): gaol::pow and gaol_ieee1788::pow give the empty
+	set for the base [+oo] or [-oo], which a register taken without a
+	check can make, as they did for such an exponent:
+	pow([+oo], [-3, -0.5]) was [0, 0], and pow([+oo], [2]) [+oo, +oo].
+	gaol/core/gaol_interval_relational.cpp: extreme_integers(), which
+	pow_exponent_rel() calls, moves each of the extreme integers of a
+	parity once rather than twice, a second move never changing the
+	result.  gaol/core/gaol_interval_internal.h (comment),
+	tests/reverse.cpp, doc/tests.md (#472).
+	* tests/rounding_direction.cpp, doc/tests.md: a sixth family of
+	operands for the loops of relations, x and y with infinite bounds,
+	where strictly_less() and set_strictly_contains() decide by ==; each
+	loop is checked family by family, and a failure names its family
+	(#474).
+	* tests/reverse.cpp: the check that the angle of a sampled point of
+	atan2_rel_y() and atan2_rel_x() is always decided writes, for a point
+	it does not decide, its box, the atan2 it saw and the atan2 computed
+	again, to find the cause of its intermittent failure under Rosetta
+	(#465).
+	* gaol/math/gaol_compoundm1.h (comments): the multiple of log(2) of
+	the balls is computed within 2^-39 of t / log(2), the bound measured,
+	where the header said 2^-9 and reduce() 10^-9 (#466).
+	* .github/actions (windows-llvm-mingw, containers-container,
+	buildsystems-container, linux-build-types),
+	.github/workflows/manual.yml: a step that sends the output of a
+	program to a file writes it where the program fails (the test
+	core_math, gaol_performance, configure and the plan of ninja), where
+	the log ended on the status alone.  tests/core_math.cpp: its output
+	is not buffered, so that a crash keeps the lines written before it
+	(#473, #475).
+	* gaol/math/gaol_core_math_port.h: on 64-bit ARM, with a mingw-w64
+	from before March 2025 (version 12 and before, and llvm-mingw
+	20240606 to 20250305, which call themselves 13), whose <fenv.h> takes
+	FPCR for the exception flags, the flag functions of CORE-MATH read and
+	write FPSR.  The invalid-operation flag that CORE-MATH raised set
+	FPCR.FIZ on the processors with FEAT_AFP, and the next computation
+	read the subnormals as zeros: asinpi() of a subnormal after asinpi(2)
+	was x itself.  The toolchains are told by their values of FE_*, which
+	that version of mingw-w64 changed, not by their version.
+	gaol/gaol_common.cpp (check_upward_rounding()),
+	gaol/core/gaol_interval_internal.h (the masked section of pow): with
+	GCC and Clang on 64-bit ARM, GAOL reads and writes FPSR and FPCR
+	itself, where those functions left inexact, or the flags of the
+	section, raised in FPSR.  tests/core_math.cpp: CORE-MATH raises its
+	flags in FPSR and leaves FPCR as it is, init() leaves inexact clear,
+	and the largest subnormal is written 0x0.fffffffffffffp-1022, which
+	0x1.fffffffffffffp-1023 was not (tests/compoundm1.cpp too).
+	doc/tests.md, 3rd/README.md (#476).
+	* .github/workflows/windows.yml, .github/actions/windows-llvm-mingw:
+	the job llvm-mingw builds and tests llvm-mingw 20250305 (Clang 20.1,
+	a mingw-w64 that calls itself 13 and whose functions of <fenv.h> take
+	FPCR) beside 20230320, which no job tested: a step checks that the
+	values of FE_* are those of FPSR and that feraiseexcept() of
+	libmingwex writes FPCR, another that its libmingwex has neither fma()
+	nor round() (GAOL_MINGW_OWN_MATH 0), and the test core_math has to
+	say that CORE-MATH raises its flags in FPSR; the compilers are taken
+	from the directory of the release.  doc/three-builds.md,
+	doc/continuous-integration.md: the releases of llvm-mingw that call
+	themselves mingw-w64 11 (up to 20230427), 12 (20230504 to 20240518)
+	and 13 (20240606 to 20250305), read in the commits of mingw-w64 they
+	name.  doc/tests.md, manual/v5/chapters (02_installation,
+	14_tests_ci) (#478).
+	* meson.build: the check that the compiler honours the rounding
+	direction makes an error of the warning of Clang alone
+	(-Werror=unsupported-floating-point-opt, where the compiler has the
+	group), where -Werror made one of any warning: a warning of the flags
+	of the user, as -fprofile-use gives with GCC, refused the compiler
+	with a false message.  CMakeLists.txt, meson.build: /arch:AVX2 is
+	given for an x64 target alone, and no longer to clang-cl for 64-bit
+	ARM, which ignored it.  CMakeLists.txt (CPACK_SOURCE_IGNORE_FILES):
+	the archive of the sources leaves out perf.data below 3rd/math-core/,
+	and work/ and work*/ below doc/compare/*/, at any depth, as git
+	ignores them.  .github/actions/linux-clang-14-arm64/action.yml: the
+	three builds accept GCC with -fprofile-use, and refuse Clang 14 for
+	64-bit ARM with -frounding-math in the flags of the user too;
+	.github/actions/buildsystems-dist/action.yml: one more file, a
+	directory below, for each pattern of the .gitignore files that holds
+	at any depth.  doc/using.md, doc/differences.md, manual/v5/chapters
+	(04_rounding, 15_migration): the flags of the AVX-512 path, where
+	[1e308]*10 raises no overflow exception, and which the empty set takes
+	sqrt() and the integer powers but the square off.  RUN_TESTS with
+	Xcode too, the --enable-debug of a configure calling GAOL's, and a
+	comment of gaol/parser/gaol_expression.h.  doc/three-builds.md,
+	doc/building.md, doc/continuous-integration.md, configure.ac and
+	configure (comment), manual/v5/chapters (02_installation,
+	14_tests_ci) (#479).
+	* .github/workflows/release.yml, .github/actions
+	(linux-launcher-ninja, linux-cmake-3-14, windows-llvm-mingw): the
+	downloads of NSIS, Ninja, CMake 3.14.7 and llvm-mingw are tried up to
+	four times, 30, 60 and 120 s apart, and curl fails on an error of the
+	server (-f), where it saved an error page as the archive of Ninja.
+	.github/actions/buildsystems-meson-oldest/action.yml,
+	.github/actions/buildsystems-dist/action.yml: the steps of meson
+	0.53.2 and of make distcheck fail where no test, or no example,
+	passed, and meson dist, which built its archive without any test,
+	runs its unit tests (with-tests) and fails where none passed.
+	CMakeLists.txt, tests/find_package, tests/fetch_content: their target
+	test fails without a test (--no-tests=error), and so does the ctest
+	of release.yml.  Makefile.am (comment), doc/building.md,
+	doc/continuous-integration.md (#480).
+	* tests/performance.cpp: gaol_performance measures pow_rel() and
+	pow_exponent_rel(), the reverses of gaol::pow, on a base with a
+	negative part and on a positive one, for an exponent that holds two
+	integers.  With Clang 21.1 on an Intel i7-1185G7, performance-ab.sh
+	(the median of 5 runs of each build in turn) gives 651 and 360 ns on
+	the negative base, against 150 and 5.2 ns before #401, which gave up
+	on it, and the same times on the positive base (152 and 144 ns, 145
+	and 138 before).  doc/tests.md, doc/differences.md,
+	manual/v5/chapters (14_tests_ci).
+	* coverage/README.md, coverage/coverage.html: the coverage of the
+	tests measured again at efa575f0 (dev on 5 December), the runs of the
+	SSE2 intervals, of the AVX-512 path and of the FPU intervals (GCC
+	15.2, Intel i7-1185G7: 77, 77 and 74 tests) and of the NEON intervals
+	(Apple clang 21.0.0, Apple M2: 66 tests) merged by gcovr 7.2: 97.6 %
+	of the 8180 lines of gaol/, where it was 97.6 % of 8077 on 19
+	November, 73.0 % of its branches taken both ways, and 82.6 % of the
+	8200 lines of CORE-MATH.  manual/v5/chapters (14_tests_ci).
+	* manual/Manual_GAOLv5.pdf: rebuilt again (403 pages), with the texts
+	of #478 and #479 and those of this synthesis (the coverage, the
+	rows of gaol_performance).
+
+	* VERSION.txt, configure: the version is 5.1.0.  The shared library
+	keeps the soname libgaol.so.5 (see #454 above).
+	* configure.ac, CMakeLists.txt, manual/meson.build,
+	manual/v5/manual_gaolv5.tex: the manual of GAOL v5 is its edition 5.1,
+	of 6 December 2026 (5.0, of 12 November, for 5.0.0 to 5.0.2).
+	* doc/building.md, doc/three-builds.md, doc/differences.md,
+	manual/v5/chapters (02_installation, 15_migration), and the comments
+	of CMakeLists.txt, configure.ac, gaol/Makefile.am, gaol/meson.build and
+	linux.yml: the shared library is libgaol.so.<major>.<minor>.<micro>,
+	libgaol.so.5.1.0 for 5.1.0, where they named libgaol.so.5.0.0 since
+	5.0.0; the Mach-O versions that otool -L gave on macOS are said to be
+	those of 5.0.0.
+	* .gitattributes, CMakeLists.txt, the workflows, doc/building.md,
+	doc/differences.md, manual/v5/chapters (02_installation): the notes of
+	the work on GAOL v5 (TODO.md, TODO_AFTER.md, TODO_DONE.md, process.md
+	and STEP.md) are no longer in master, which receives the versions;
+	the development branch dev keeps them.  No archive of the sources held
+	them.
+	* manual/Manual_GAOLv5.pdf: rebuilt for 5.1.0.
+
 2026-11-24  Jordan Ninin  <jordan.ninin@ensta.fr>
 
 	GAOL 5.0.2: GAOL builds again with GCC 9.3 and 10.2 for 64-bit ARM

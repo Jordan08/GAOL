@@ -38,7 +38,7 @@ The comparison has three parts:
 GAOL v5 gives its intervals under two namespaces: `gaol`, its own names,
 compatible with GAOL 4, and `gaol_ieee1788`, the names of IEEE 1788-2015. They
 compute with the same functions, and differ mainly in the power: the `pow` of
-`gaol` takes the integer power for an integer exponent, a negative base
+`gaol` takes the integer power at the integers of the exponent, a negative base
 included, where the `pow` of `gaol_ieee1788` is the real power of the
 standard, defined for x > 0 only, and `pown` the integer power (see
 [Using GAOL](../using.md#the-powers-in-the-two-namespaces)).
@@ -51,9 +51,9 @@ reports.
 
 | | libieeep1788 | GAOL | filib++ | Solaris Studio | PROFIL/BIAS | Boost.Interval |
 |---|---|---|---|---|---|---|
-| Special cases with IEEE 1788's result | 281 of 281 | 288 of 288 under `gaol_ieee1788`; 280 under `gaol` | 126 of 245 | 150 of 261 | 56 of 223 | 93 of 168 |
-| … or an interval enclosing it | 0 | 0; 2 | 50 | 41 | 22 | 9 |
-| … or another result | 0 | 0; 6 | 69 | 70 | 145 | 66 |
+| Special cases with IEEE 1788's result | 281 of 281 | 288 of 288 under `gaol_ieee1788`; 276 under `gaol` | 126 of 245 | 150 of 261 | 56 of 223 | 93 of 168 |
+| … or an interval enclosing it | 0 | 0; 5 | 50 | 41 | 22 | 9 |
+| … or another result | 0 | 0; 7 | 69 | 70 | 145 | 66 |
 | Cases it has no operation for | 8 | 0 | 44 | 28 | 65 | 121 |
 | Elementary functions at random points: results missing the value | — | 0 of 1 600 000 | — | — | — | 34 % (20 % with `rounded_transc_std`) |
 | `x + y` | 151 ns | 2.2 ns | 5.5 ns | 20 ns | 17 ns | 14 ns |
@@ -70,11 +70,11 @@ compiled by Clang 21.1 (see [performance](performance.md)).
   as tightly as possible, and is 16 to 156 times slower than GAOL.
 - **GAOL** is the fastest on the arithmetic, the integer power and every
   formula. Under the names of the standard, `gaol_ieee1788`, it gives IEEE
-  1788's result in every special case; under its own, `gaol`, in all but 8,
-  all from its hybrid `pow`, which takes `pown` for integer exponents, a
-  negative base included. Its elementary functions, CORE-MATH's, give the
-  tightest bounds; its exp and log are faster than filib++'s, its sin and cos as
-  fast (42 and 41 ns against 42 and 43).
+  1788's result in every special case; under its own, `gaol`, in all but 12,
+  all from its hybrid `pow`, which takes `pown` at the integers of the
+  exponent, a negative base included. Its elementary functions, CORE-MATH's,
+  give the tightest bounds; its exp and log are faster than filib++'s, its sin
+  and cos as fast (42 and 41 ns against 42 and 43).
 - **filib++** is as fast as GAOL on sin and 6 % slower on cos, but 6.3 times as
   slow on ×, 4.1 times on ÷ and 2.5 times on + and −, and its bounds of
   elementary functions and real powers are up to 36 doubles wider than the
@@ -87,8 +87,9 @@ compiled by Clang 21.1 (see [performance](performance.md)).
   has no empty set, and an operation whose argument leaves the domain of the
   function, a division by an interval containing zero included, prints an error
   and aborts the program. Its exponential, logarithm and real power, taken
-  from the libm, are the fastest of the five (12, 13 and 37 ns), and so is
-  its square root (4.5 ns); its arithmetic is 8.0 times slower than GAOL's on
+  from the libm, are the fastest of the libraries (12, 13 and 37 ns), and its
+  square root is as fast as that of GAOL v5 with the rounding direction
+  preserved (4.5 and 4.4 ns); its arithmetic is 8.0 times slower than GAOL's on
   + and −, its sin and cos are the slowest after libieeep1788's (136 and
   149 ns), and its integer power, computed as exp(n log x), is 1.1e−05 wider
   than the tightest on average.
@@ -131,7 +132,8 @@ and Panozzo (PPAM 2022) on GAOL v5 under the names of the standard
 100 000 inputs of each of its 132 expressions, every interval of GAOL encloses
 the value of the expression computed, the single operations are the tightest,
 and the intervals are narrower than those of filib's C version, the paper's
-reference; the 9884 results that fail the paper's own check come from decimal
-constants that are not doubles, a defect of the benchmark (GAOL v5).
+reference, at all but 1 488 inputs, where they are as wide; the 9 884 results
+that fail the paper's own check come from decimal constants that are not
+doubles, a defect of the benchmark (GAOL v5).
 [tang2021/](tang2021/) holds the patch that adds GAOL to the benchmark, the
 scripts that fetch and run it, and the checker that replaces Mathematica.

@@ -183,7 +183,7 @@ static __attribute__((noinline)) double as_exp2_database(double x, double f){
       a = m + 1;
     else if (t == ix.u) {
       static const u64 s2[2] = {0x3b216fbd5fd7665f, 0x34c797};
-      const int64_t k = 8677191773140ul;
+      const int64_t k = 8677191773140ull;
       u64 p = (s2[m>>5]>>((m*2)&63))&3;
       b64u64_u jf = {.f = f}, dy = {.u = (u64)(0x3c90|((k>>m)<<15))<<48};
       for(int64_t i = -1; i<=1; i++){
@@ -355,7 +355,8 @@ double cr_exp2(double x){
   static const double c[] =
     {0x1.62e42fefa39efp-13, 0x1.ebfbdff82c58fp-27, 0x1.c6b08d73b3e01p-41, 0x1.3b2ab6fdda001p-55};
   double tz = th*z, fh = th, fl = tz*((c[0] + z*c[1]) + z2*(c[2] + z*c[3])) + tl;
-  double eps = 0x1.fdp-63;
+  static const double eps = 0x1.fdp-63;
+  // fails with eps = 0x1.bfp-63 and x=-0x1.fc0ddfffabb51p+6 (rndz,no fma)
   if(__builtin_expect(ix.u<=0xc08ff00000000000ull, 1)){ // x >= -1022
     // warning: on 32-bit machines, __builtin_expect(frac,1) does not work
     // since only the low 32 bits of frac are taken into account

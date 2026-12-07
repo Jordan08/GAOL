@@ -151,14 +151,21 @@ reader refuses.\newinvfive
 \medskip
 \file{tests/find\_package} builds some of the same tests with an installed
 GAOL, and \file{.github/scripts/tests.sh} with a GAOL installed by
-\cmd{configure} or meson. \file{tests/fetch\_content} builds them with a GAOL
+\cmd{configure} or meson, with the flags of interval arithmetic and, for four
+of them, without. The three builds compile the tests as the code using GAOL,
+without these flags, but \code{compoundm1},
+\code{core\_math} and \code{extended\_precision}, which compute with sources of
+the library in the four rounding directions, and \code{misc}, which reads the
+macros that these flags decide.\newinvfive{} \file{tests/fetch\_content} builds them with a GAOL
 brought into a project by \code{FetchContent}, and
 \file{tests/meson\_subproject} with a GAOL brought in as a meson
 subproject,\newinvfive{} which meson refused while \file{meson.build} called \code{add\_global\_arguments()}. Its test \code{flags} checks
-that \code{gaol\_dep} gives the compilation the flags of the \code{Cflags} of
-\file{gaol.pc}, without which the tests pass all the same, and the link the
-options of its \code{Libs} (\option{-mno-daz-ftz}, where the compiler takes
-it); its test \code{release} checks that GAOL is built in release in the
+that \code{gaol\_dep} and \file{gaol.pc} give their compilation and their link
+none of the flags GAOL is compiled with but \option{-fno-fast-math}, with GCC
+and Clang, and the flags of the \code{Cflags} of \file{gaol.pc},\newinvfive{} as
+\file{tests/find\_package} and \file{tests/fetch\_content} check it of
+\code{gaol::gaol} when they are configured, and
+\file{.github/scripts/tests.sh} of \file{gaol.pc}; its test \code{release} checks that GAOL is built in release in the
 default build type of meson, debug: \file{tests/release\_flags.py} checks
 that the sources of GAOL and CORE-MATH are compiled with \option{-O3} and
 \code{NDEBUG}, and that \code{GAOL\_DEBUGGING} is 0. With \loption{debug},
@@ -207,6 +214,10 @@ check applies.
     operand\\
   \code{fast\_math\_link} & A program linked with \option{-ffast-math}: the
     flush modes that \file{crtfastmath.o} sets\\
+  \code{project\_options\_*} & A program whose project gives
+    \option{-ffast-math}, \option{-ffinite-math-only}, \option{-fno-honor-nans}
+    or \option{-fno-honor-infinities} before the flags of GAOL, whose
+    \option{-fno-fast-math} turns it off: it compiles, and computes right\\
   \code{automatic\_cleanup} & (Linux) The rounding direction set back to
     nearest after \code{main()}\\
   \code{static\_initialization} & About 40 operations computed before
@@ -279,7 +290,7 @@ check applies.
     \code{refused\_aligned\_\allowbreak new\_positive} (CMake) & The SSE2 intervals on
     32-bit Windows refused without \option{-faligned-new=8}\\
   \code{fp\_strict} & (a project of its own, which the Visual Studio jobs
-    configure) Visual C++ and clang-cl refused without \option{/fp:strict}\\
+    configure) The floating-point models of Visual C++ and clang-cl\\
   \code{cpack\_stale\_configure} & (CMake) The warning of CPack when the
     committed \file{configure} was generated for another version\\
   \code{automatic\_configuration} & (CMake) The configuration GAOL decides
@@ -334,8 +345,8 @@ operations on literals the compiler sees (\code{[0.1] + [0.2]},
 \code{[1] / [3]}, \code{sqrt([2])}) have to be the tightest enclosures
 whatever the direction: an operation computing to nearest fails them, and so
 would a compiler that folded the vectors of the library at compile time,
-which none does with the \option{-frounding-math} that \code{gaol::gaol}
-gives. The sign of three zero bounds the documentation states, that of
+which none does with the \option{-frounding-math} the library is compiled
+with. The sign of three zero bounds the documentation states, that of
 \code{[-1, 0]*[-1, 0]} (SSE2 and NEON intervals only), \code{sqr([-1, 2])}
 and \code{[0, 1]/[-2, -1]}, has to be the one of the build: it tells a tie
 of the maxima of the products, which no other check did, the others
@@ -348,11 +359,11 @@ outward and the SSE2 and the FPU intervals gave other bounds for half of
 them; 8\,679 powers that are doubles have to be exact, both bounds (an error
 bound computed beforehand made \code{pow([2, 3], 3)}
 $\itv{8-2^{-50}}{27+2^{-48}}$). $x^2$ has to be \code{sqr(x)}, bit for bit,
-the sign of a zero bound included, in each of nine forms of the integer power
+the sign of a zero bound included, in each of eight forms of the integer power
 with the exponent 2, over the grid of special bounds and 90\,000 random
 intervals, each with the calling code in the four rounding directions and,
-for the first 3\,000 of each kind, with each flush mode: 4 of the 9 forms
-fail without one call of \code{sqr()}, 5 without another. $(-c)^n$ has to be
+for the first 3\,000 of each kind, with each flush mode: 3 of the 8 forms
+fail without one call of \code{sqr()}, the 5 others without another. $(-c)^n$ has to be
 $c^n$ or $-c^n$ at 1\,088 points near 1, 1.5 and 3 and 12\,736 more. The
 powers for $n$ from $2^{24}+1$ to $2^{32}-1$ have to be the tightest against
 mpmath: the lower bound was 1962 doubles below the tightest for
@@ -477,12 +488,13 @@ divisions of intervals with bounds in $\{-\infty, -2, -0, 0, 4, +\infty\}$ (the 
 by $+\infty$, or a bound by a zero one, in the half of a register they did
 not keep), 13 powers with an exponent of extreme magnitude, 10 powers next to
 the largest double, where CORE-MATH's \code{pow} computed $\infty-\infty$,
-and 65 loops of 64 relations and 4 loops that count the pairs for which a
+and 74 loops of 64 relations and 4 loops that count the pairs for which a
 relation holds, which a compiler vectorizes or if-converts: GCC 9.4 and 13 at
 \option{-O3} with \option{-mfma}, GCC 13 to 15 for 32-bit x86, GCC 14 for
 POWER8 and GCC 11 to 15 for 64-bit ARM made some of them raise the
 exception with the FPU intervals, and Clang 18 and 20 at
-\option{-O3 -march=native} without \option{-frounding-math}, so that the
+\option{-O3 -march=native} without \option{-frounding-math}, as the program is
+now compiled, so that the
 teeth of these loops depend on the processor the code is compiled for. The
 midpoints of five intervals with a bound of $2^{1023}$ or more have to be
 right and raise no overflow flag, the sum of the bounds having overflowed;
@@ -529,9 +541,8 @@ again as many times as it is called.
 \medskip
 Three programs complete it. \code{fast\_math\_link} is linked with
 \option{-ffast-math} (its link only, with GCC and Clang), which links
-\file{crtfastmath.o} and the flush modes it sets, unless
-\option{-mno-daz-ftz} keeps it out: where the build gives the link that
-option, the modes have to be clear when \code{main()} starts; otherwise the
+\file{crtfastmath.o} and the flush modes it sets. Where they are clear when
+\code{main()} starts, the
 test sets them, as a plug-in built with \option{-Ofast} does, and products,
 a difference and \code{exp} with subnormal operands have to be the tightest
 and the modes cleared after them.\newinvfive{} \code{automatic\_cleanup}
@@ -609,8 +620,9 @@ times the time it takes under the C locale, and 50~ms more: the reader read
 the text again for each of its 125 comparisons or so, in a time quadratic
 in its length, and took 50 times as long.\newinvfive{} The cache variable
 \option{GAOL\_NUMBERS\_TIMEOUT} gives the test more than its 5 minutes on a
-slower build (900~s with GCC and the sanitizers on macOS x86\_64, 600~s
-with LLVM Clang and the sanitizers on macOS arm64). With
+slower build (in the continuous integration, 900~s with GCC and the sanitizers
+on macOS x86\_64, 600~s with LLVM Clang and the sanitizers on macOS arm64, 600~s
+for the coverage and 400~s with the sanitizers on Linux). With
 each flush mode the processor honours, the numbers from 0 to the least
 normal double have to be read as the tightest intervals enclosing them, and
 the doubles among them as themselves: the reader compared each number with
@@ -844,7 +856,9 @@ base 2 from $1024-2^{-13}$ in steps of $2^{-24}$.\newinvfive{} The reading
 of a number above the largest double (\code{1e400}, \code{0x1p1024}) has to
 be $\itv{\mathit{DBL\_MAX}}{+\infty}$ and raise no overflow flag, which
 \code{strtod()} raised, and a number below the least normal double no
-underflow flag.\newinvfive{} CORE-MATH, called without GAOL in each of the
+underflow flag, nor die with the exception enabled, which is not tried on 32-bit
+x86 without inlining, where a function returning a subnormal underflows in the
+x87 unit.\newinvfive{} CORE-MATH, called without GAOL in each of the
 six directions of x86, has to round in the direction of MXCSR; on a 32-bit
 x86 processor its \code{fegetround()} was the C library's, reading the x87
 unit (glibc) or giving $-1$ (Visual C++) when the two differ. \code{erf}
@@ -862,9 +876,11 @@ sums and products of 20\,000 triples of doubles, whose balls have to hold
 the exact value; the balls of $\log(1+x)$ for 493 arguments and of $e^t-1$
 for 322, which have to hold the value computed to 256 bits by mpmath and be
 no wider than $2^{-118}$ relatively; the fast phase by itself, whose center
-has to be within $3/10$ of the bound of its error over 20\,000 pairs from
-eight domains (the worst error found is 0.22 of it, in 27 million pairs),
-and which answers 74 to 96\,\% of the pairs according to the domain; the
+has to be within $3/10$ of the bound of its error over 35\,000 pairs from
+fourteen domains, five of them next to the places where the analysis
+changes its case or its multiple of $\log 2$ (the worst error found is
+0.22 of it, in 27 million pairs), and which answers 71 to 96\,\% of the
+pairs according to the domain; the
 exact division of $y=-1$ at the 633 points of 719 where $1+x$ takes 127 bits
 or less. Then the bounds at 5\,854 pairs have to be the greatest double at
 most the value and the least double at least it, the values computed by
@@ -954,7 +970,7 @@ or keeps it (3.28.3, 4.4.3); \file{.github/scripts/version-file.sh} runs the
 same cases on \cmd{configure}, meson and autoconf in the continuous
 integration.\newinvfive{} The compile tests \code{refused\_*} compile a
 program including \code{<gaol/gaol>} with \option{-ffinite-math-only} and
-with \option{-ffast-math}, put after the flags of interval arithmetic, and
+with \option{-ffast-math}, as a program that gives them, and
 the compilation has to fail with the message of \file{gaol/gaol\_config.h},
 which the test looks for in the output of the compiler; compiled with
 neither, it has to compile (\pxref{sec:refused}). With
@@ -1018,7 +1034,7 @@ end of (\pxref{sec:lexicographic-less}).\newinvfive{} \code{misc} checks the
 names of \code{gaol}, which names those of \code{gaol\_core} one by one,
 with \code{static\_assert}: the names of GAOL~4 that Codac and IBEX use
 compile, and what GAOL uses for itself (\code{get\_rounding()},
-\code{gaol\_pown()}, \code{rounding\_state}, \code{the\_null\_expr}) is not
+\code{gaol\_pown\_ll()}, \code{rounding\_state}, \code{the\_null\_expr}) is not
 found through \code{using namespace gaol} (\pxref{sec:namespaces}); it
 checks that the kernels the operators call are in \code{gaol\_detail} and
 not in \code{gaol\_core}, where they made a program ambiguous
@@ -1054,13 +1070,17 @@ operation of GAOL's arithmetic and elementary functions, of the quotient by a
 positive double, of the constructor, \code{floor()}, \code{x \&= y},
 \code{x | y}, \code{max()}, \code{min()}, \code{x \% y},
 \code{x.inverse()}, \code{midpoint()}, \code{nth\_root(x, -2)},
-\code{nth\_root(x, 3)} and \code{asinpi()}, of two relations, of the same
+\code{nth\_root(x, 3)} and \code{asinpi()}, of \code{pow\_rel()} and
+\code{pow\_exponent\_rel()}, the reverses of \code{gaol::pow}, on a base with
+a negative part and on a positive one, of two relations, of the same
 operations on doubles, and, in its last rows, of lines of 15 additions, 15
 additions and subtractions, 7 products, 7 quotients and 13 operations of the
 four kinds between 8 and 16 intervals.\newinvfive{} Its title names the
 intervals GAOL computes with, NEON, SSE2 or FPU, and four rows give the
 product, the quotient, the square and \code{pow(x, 2)} of operands of random
-signs, the other rows having positive operands only, which a processor
+signs, the other rows having positive operands only (but \code{asinpi()},
+within $[-0.9, 0.9]$, and the negative bases of \code{pow\_rel()} and
+\code{pow\_exponent\_rel()}), which a processor
 predicts: the operands are 1\,024 intervals that the predictor learns by
 heart, and the product of random signs of the FPU intervals before their
 kernels, which chose a branch by the signs as GAOL~4 did, took 6.4~ns on them
@@ -1099,12 +1119,14 @@ runs them with the unit tests (\pxref{sec:tests}).
 \medskip
 Examples 01 to 15 check what they print:\newinvfive{} each enclosure is
 compared with a value computed apart (mpmath, closed forms, exact
-fractions), each proof of uniqueness or of emptiness is tested, and each
-claim of the output (``4 times too wide'', ``the excess is divided by 100'')
-is proved with interval arithmetic. A failed check prints
-\code{FAILED: <claim>} and the program returns a failure, so that ctest runs
-the examples as tests. The checks test containments and qualitative facts,
-never digits: they pass on every build. Example 16 checks its output too,
+fractions), each proof of uniqueness or of emptiness is tested, and the
+claims of the output are checked too (13 reports what the C and C++ libraries
+do with the direction), the factors of 03, 04 and 12 (``4 times too wide'',
+``the excess is divided by 100'') with interval arithmetic. A failed check
+prints \code{FAILED: <claim>} and the program returns a failure, so that ctest
+runs the examples as tests. The checks test containments, qualitative facts,
+and factors to a tolerance far above the rounding of the bounds, never the
+digits of a bound: they pass on every build. Example 16 checks its output too,
 with the digits of an enclosure that no operation rounds. All 16 examples
 compile without a warning (\option{-Wall -Wextra}, GCC 9.4 and Clang 18)
 and pass their checks with the four builds tried: the SSE2 intervals, the
@@ -1217,7 +1239,8 @@ A short tutorial, \file{examples/tutorial.md}, writes four of the algorithms
 of the examples in programs of a few dozen lines, the condensed forms of
 examples 03, 05, 07 and 06: the range of a function by subdivision, the
 interval Newton method, a contractor, and a branch and bound. Each program
-is compiled with the flags GAOL gives (\pxref{sec:compiling}):
+is compiled with what \file{gaol.pc} gives, the headers and the library
+(\pxref{sec:compiling}):
 \begin{cmdshell}
 % c++ -std=c++11 -O2 $(pkg-config --cflags gaol) prog.cpp -o prog \
       $(pkg-config --libs gaol)
@@ -1339,14 +1362,17 @@ changes one of the outputs shows.
 
 The workflows of \file{.github/workflows/} build GAOL with CMake and run the
 tests, with \cmd{make test} (\cmd{cmake -{}-build <build> -{}-target test},
-\cmd{RUN\_TESTS} with Visual Studio). They run for each pull request, and
-for each push to the branches \code{master} and \code{dev} only: a push to
-another branch runs nothing until it
+\cmd{RUN\_TESTS} with Visual Studio and Xcode). They run for each pull
+request, and for each push to the branches \code{master} and \code{dev} only: a
+push to another branch runs nothing until it
 is proposed, which halves the jobs of a pull request;\newinvfive{}
 \code{workflow\_dispatch} runs them on any branch. \file{performance.yml},
 \file{manual.yml} and \file{release.yml} are the exceptions: the first runs for
 the pull requests that change what it measures only (\pxref{sec:ci-speed}), the
-second for the pushes and pull requests that change \file{manual/} or itself,
+second for the pushes and pull requests that change \file{manual/}, itself, or
+a file that holds the rules of the target \code{pdf} outside \file{manual/}
+(\file{CMakeLists.txt}, \file{meson.build}, \file{meson\_options.txt},
+\file{configure.ac}, \file{configure} and \file{VERSION.txt}),
 the third for the tags that are pushed (it makes the GitHub Release of the
 version with its three packages) and for the pull requests that change it or
 the files of CPack (\file{CMakeLists.txt} and \file{cmake/}). The badges of \file{README.md} show
@@ -1363,7 +1389,8 @@ the platforms GAOL supports is in the chapter on the installation
     \multicolumn{1}{c}{System} & \multicolumn{1}{c}{Processors} &
     \multicolumn{1}{c}{Compilers and builds}\\
     \hline\hline
-    Ubuntu 24.04, 26.04 & x86\_64, arm64 & GCC, Clang; the sanitizers;
+    Ubuntu 24.04, 26.04 & x86\_64, arm64 & GCC, Clang; Clang with libc++;
+      the sanitizers;
       \option{-Wall -Wextra -Werror}; CMake 3.14; GCC 11 and Clang 14 of
       Ubuntu 22.04; GCC 9; a shared library; autotools, meson\\
     Debian 12, 13 (containers) & amd64, arm64, armhf; Debian 12, 13 and 14
@@ -1384,8 +1411,9 @@ the platforms GAOL supports is in the chapter on the installation
       Debug); clang-cl; MinGW-w64 15, 14, 13, 12 and 11 (x86, x64);
       MSYS2 UCRT64 (GCC), MINGW64 (GCC, Clang), CLANG64 and CLANGARM64
       (Clang), MINGW32 (GCC; autotools, meson); llvm-mingw 20230320
-      (Clang 16, arm64); Cygwin (GCC, x86-64); Clang with the target of
-      Visual C++ and the driver of GCC; meson with Visual Studio\\
+      and 20250305 (Clang 16 and 20, arm64); Cygwin (GCC, x86-64); Clang
+      with the target of Visual C++ and the driver of GCC; meson with
+      Visual Studio\\
     \hline
   \end{tabular}
 
@@ -1395,15 +1423,19 @@ the platforms GAOL supports is in the chapter on the installation
 the address and undefined behaviour sanitizers, with
 \option{-Wall -Wextra -Werror}, with CMake 3.14, with the self-test of the
 check of the assembly (\file{tests/tools/asm-order/check\_order.py}
-\option{-{}-selftest}, in Python alone), and the check of the library itself
+\option{-{}-selftest}, in Python alone), the check of the library itself
 with GCC 13.3 and Clang 18, with and without the rounding direction
-preserved,\newinvfive{} with the compilers of Ubuntu
+preserved, and that of the inline functions of the headers it installs
+(\file{check\_inline.py}),\newinvfive{} with the compilers of Ubuntu
 22.04 (GCC 11 and Clang 14 on x86\_64, GCC 11 on arm64), whose images GitHub
 retires by April 2027, with GCC 9, which has no
 \code{\_\_builtin\_roundeven()}, and as a shared library
 (\option{BUILD\_SHARED\_LIBS}, \loption{enable-shared},
 \option{-Ddefault\_library=shared}: the static library is the default of the
-three builds).\newinvfive{} The test \code{cpack\_stale\_configure} also
+three builds).\newinvfive{} Four configurations, three with GCC and one with
+Clang, run the unit tests that compute with intervals on the AVX-512 path
+under Intel SDE, whatever the runner has.\newinvfive{} The test
+\code{cpack\_stale\_configure} also
 runs with \code{CC="ccache gcc"} and a Ninja outside \env{PATH}, which it has
 to pass on to the copies of the tree it configures, and the tests run with
 the \code{FE\_*} values of Cygwin (newlib, 0 to 3) put over those of glibc
@@ -1464,7 +1496,7 @@ instruction, with the \option{-mfma} that \option{GAOL\_FMA} gives them, and
 \option{-mfma}. For each of them a step checks that no object of the library
 calls the \code{fma()} of the C library
 (\file{.github/scripts/check-no-fma-call.sh}) and that \code{GAOL\_SOFT\_FMA} is
-what the flags of \file{gaol.pc} say. On Ubuntu x86-64, GCC with \option{-mfma}
+what the flags of the library say (\file{.github/scripts/library-flags.sh}). On Ubuntu x86-64, GCC with \option{-mfma}
 and Clang with \option{GAOL\_FMA=OFF} build with
 \option{-DGAOL\_FMA\_SOFTWARE=ON}, which has GAOL call \code{gaol\_fma\_upward()}
 where the library's \code{fma()} is right, so that \code{core\_math} compares the
@@ -1474,7 +1506,16 @@ with \option{GAOL\_FMA=OFF}, where \code{gaol\_fma()} computes \code{fma()}.
 llvm-mingw 20230320 (Clang~16, mingw-w64~11) is built and tested on the arm64
 runners, whose \code{libmingwex} holds its own \code{fma()} and \code{round()}:
 GAOL calls \code{gaol\_round()} and the instruction, which a script reads in the
-code of the library (\file{.github/scripts/check-arm64-fma.sh}). MSYS2 builds
+code of the library (\file{.github/scripts/check-arm64-fma.sh}). llvm-mingw
+20250305 (Clang~20, a mingw-w64 that calls itself 13) is built and tested
+too, whose \code{fma()} and \code{round()} are those of \file{ucrtbase.dll}:
+the functions of \file{<fenv.h>} of both releases take FPCR for the
+exception flags (mingw-w64 before March 2025), and the job requires the
+check of \code{core\_math} where CORE-MATH raises its exceptions in FPSR,
+with the functions that \file{gaol/math/gaol\_core\_math\_port.h} writes on
+it. 20250305 is one of the releases (20240606 to 20250305) that call
+themselves 13, which a test of \code{\_\_MINGW64\_VERSION\_MAJOR}, rather than
+of the \code{FE\_*} values, would miss. MSYS2 builds
 UCRT64 (GCC, and GCC again with
 \option{GAOL\_PRESERVE\_ROUNDING}, with and without \option{GAOL\_FMA}: with
 \option{-mfma}, the rounding direction goes through MXCSR alone, which
@@ -1506,12 +1547,13 @@ the meson build takes; run the tests, and build them again with the GAOL
 they install, which is the only library installed, CORE-MATH being compiled
 into it; build GAOL as a part of another project brought in by
 \code{FetchContent} and as a subproject of a meson project, whose code
-compiled with \code{gaol\_dep} has to get the flags of \file{gaol.pc}, and
+compiled with \code{gaol\_dep} has to get none of the flags of GAOL but
+\option{-fno-fast-math}, and
 check that GAOL and CORE-MATH are compiled as in Release where the project
 gives no build type, and that \option{GAOL\_DEBUG} and \code{enable-debug}
 build them for debugging;\newinvfive{} check that the three builds agree on
 Ubuntu (x86\_64 and arm64, GCC and Clang), macOS (arm64, x86\_64), Debian (i386,
-armhf) and MSYS2 (UCRT64, MINGW32) (the audit of \file{.github/audit},
+armhf), MSYS2 (UCRT64, MINGW32) and Cygwin (the audit of \file{.github/audit},
 \exref{sec:scripts}); check that
 \cmd{configure}, meson and autoconf read a \file{VERSION.txt} that starts
 with a byte order mark or has the line ends of Windows, and that meson reads
@@ -1520,7 +1562,8 @@ source tree back as git has it after the autotools have built, installed
 and tested GAOL in it; and check the refusals of \exref{sec:ci-refused}.
 Jobs of each build restore the rounding direction
 (\option{GAOL\_PRESERVE\_ROUNDING}): Ubuntu x86\_64 GCC and Clang (which
-take the AVX-512 path where the runner has it) and arm64 GCC and Clang,
+take the AVX-512 path where the runner has it, and under Intel SDE whatever
+the runner has) and arm64 GCC and Clang,
 Debian i386 and armhf, macOS arm64, Visual Studio x86, x64 and arm64, clang-cl x64, MinGW-w64 x86, MSYS2 UCRT64, CLANG64 and CLANGARM64, autotools and
 meson. Jobs of autotools and of meson on Ubuntu x86\_64 build GAOL without
 exceptions and run the examples and the tests, which leave out there the
@@ -1562,12 +1605,20 @@ sources of CORE-MATH included, the tests and the examples with
 and one with the AppleClang of macOS 26 arm64. Four configurations do so with \option{/W4 /WX}, with the Visual C++ of Visual Studio 2026: x64
 in Release, and again asking for the AVX-512 path (compiled where the runner has
 the instructions), x64 in Debug, and x86 in
-Release. On arm64, the check of the installed headers below compiles the header
-of the NEON intervals, which \file{gaol/core/gaol\_interval\_core.h} includes,
+Release. Each runs the 16 examples too, which check what they print, as do the
+six configurations of \file{build-systems.yml} that build them, on Ubuntu 24.04
+x86\_64 (autotools and meson without exceptions, autotools and meson with the
+rounding direction preserved, meson 0.53.2, and \cmd{make distcheck}), and two
+more with the direction preserved, which example 13 reports: macOS 15 arm64, and
+Visual Studio 2026 x64 Release; the \option{-Werror} configuration of
+\file{linux.yml} that builds the AVX-512 path on the word of
+\option{-DGAOL\_MACHINE\_RUNS\_AVX512=1} compiles them
+only.\newinvfive{} On arm64, the check of the installed headers below compiles
+the header of the NEON intervals, which \file{gaol/core/gaol\_interval\_core.h} includes,
 with the warnings of the headers (\option{-Wold-style-cast},
 \option{-Wundef}) that the intrinsics of \file{<arm\_neon.h>} have to stay clear
 of.\newinvfive{} The
-seven check the headers GAOL installs with
+first seven, those of Ubuntu and of macOS, check the headers GAOL installs with
 \file{.github/scripts/headers.sh}: each header compiles alone with
 \option{-std=c++11}, the oldest standard GAOL takes, and
 \option{-Wall -Wextra -Wold-style-cast -Wundef -Werror}, but those that other
@@ -1592,12 +1643,20 @@ the four Linux jobs with the sanitizers, where it took 109 to 287~s and once mor
 than 300, 900 in the job of macOS 15 x86\_64 GCC with the sanitizers,
 where it took 182 to 577~s in 30 runs, and more than 400 six times, and 600
 in the job of macOS 26 arm64 LLVM Clang with the sanitizers, where it took
-162 to 297~s in 28 runs, and once more than 300. With autotools, \cmd{make check}
+162 to 297~s in 28 runs, and once more than 300; and 600 too in the configuration
+of the coverage on Linux, where it took 66 to 86~s in 10 runs, 145 in one and 244
+to 257~s in 13, according to the runner, and once more than 300.\newinvfive{}
+These are the times from before the products of the exact numbers of the tests
+(\file{tests/gaol\_tests.h}) read their digits through pointers: under the
+coverage, \code{numbers} now takes 16 to 86~s, according to the processor of the
+runner.\newinvfive{} With
+autotools, \cmd{make check}
 gives each test 300~s where \cmd{configure} finds \cmd{timeout}
 (\code{make check GAOL\_TEST\_TIMEOUT=900} gives a slower build more), and
 meson gives the examples 300~s too.\newinvfive{} The manual of GAOL v5 is
 built with the LaTeX of Ubuntu 24.04, by the autotools, the CMake and the
-meson builds, when \file{manual/} changes (\file{manual.yml}), and its PDF,
+meson builds, when \file{manual/} or a file that holds the rules of the target
+\code{pdf} changes (\file{manual.yml}), and its PDF,
 \file{manual/Manual\_GAOLv5.pdf}, is an artefact of the run; the manual of
 GAOL~4 is not built; the examples of this manual that show what they
 print are compiled by \file{manual/check\_examples.py} in the job Ubuntu
@@ -1632,10 +1691,11 @@ and \file{cmake/}, and the scripts and the workflow themselves. A job:
   alone, with the options of the job; the programs of the base are kept
   from one run to the next, keyed by the job, the image of the runner, the
   model of the processor, whether it has the AVX-512 instructions
-  (processors of one model do not all have them) and the commit of the
-  base, so that the next push of the same pull request builds only the pull
-  request, and the two builds come from the same tools and the same
-  choices;
+  (processors of one model do not all have them), the commit of the
+  base, the versions of the packages (on Linux, and those of MinGW-w64 with
+  MSYS2) and the workflow with the script that builds, which hold the options,
+  so that the next push of the same pull request builds only the pull
+  request, and the two builds come from the same tools and the same choices;
 \item runs \code{gaol\_performance} three times with each build, the base
   first in the first and third runs and the pull request first in the second
   (\file{.github/scripts/performance-ab.sh});
@@ -1754,14 +1814,17 @@ September 2026, building it past its refusal.
     instruction and \code{gaol\_round()}; MSYS2 CLANGARM64, which links the
     UCRT, is built and tested too. On x86 the same toolchains are built and
     tested, with the instruction and with \code{gaol\_fma()}.\\
-  Visual C++, and clang-cl from Clang 16, without \option{/fp:strict}
+  GAOL itself built by Visual C++, or by clang-cl from Clang 16, without
+    \option{/fp:strict}
     (\option{/fp:precise}, their default) & Bounds not certified: they then
     assume rounding to nearest, and may evaluate or rewrite floating-point
     operations accordingly, while GAOL computes rounding upward. & Refused
-    by \file{gaol/gaol\_config.h}; \code{gaol::gaol} gives
-    \option{/fp:strict} to the code linking it, and each Visual Studio job
-    checks the refusal (\file{tests/fp\_strict}), those of clang-cl
-    included.\\
+    by the headers of its sources (\file{gaol/math/gaol\_double\_op.h},
+    \file{gaol/math/gaol\_core\_math\_port.h}); the code using GAOL is compiled
+    with the model of its project, \option{/fp:fast} refused, and each Visual
+    Studio job
+    checks both (\file{tests/fp\_strict}), those of clang-cl
+    included.\newinvfive\\
   The SSE2 intervals on 32-bit Windows, compiled without aligned \code{new}
     & Crash: GCC takes the memory of \code{new} to be aligned on 16 bytes,
     which the C runtime of 32-bit Windows aligns on 8, and a
@@ -1835,8 +1898,8 @@ change with its measures (Chapter~\ref{chap:changes}).
   autotools and meson, which did not give \option{-ffp-contract=off}: the
   compilers fused its multiplications and additions, and it returned a
   single double; the three builds now give the same flags, which the audit
-  jobs check on each kind of machine. Square roots with Visual C++ for
-  32-bit x86, whose \code{sqrt} rounds to nearest in every rounding
+  jobs check, on 64-bit ARM too (Ubuntu, macOS). Square roots with Visual C++
+  for 32-bit x86, whose \code{sqrt} rounds to nearest in every rounding
   direction.
 \item[$\bullet$] \textbf{Operations that were slow on some platforms only},
   which the table of \code{gaol\_performance} in the summary of each
@@ -1921,9 +1984,10 @@ and the tools and the CI of CORE-MATH under \file{3rd/math-core/}.
   \file{manual/check\_examples.py} & Compiles and runs each example of the
     manual v5 with an installed GAOL, and compares what it prints with what
     the manual shows\\
-  \file{coverage/coverage\_summary.py} & Reads the JSON of gcovr and writes
-    \file{coverage/README.md}: lines and branches by file, GAOL apart from
-    CORE-MATH, and the lines never run\\
+  \file{coverage/coverage\_summary.py} & Reads the JSON of gcovr (7 or 8) and
+    writes \file{coverage/README.md}: lines and branches by file, GAOL apart
+    from CORE-MATH, and the lines never run; with \option{-{}-fail-under 80},
+    fails where the tests run less than 80~\% of the lines of GAOL\\
   \file{cmake/gaol\_version.cmake} & \code{gaol\_read\_version()} reads
     \file{VERSION.txt} before \code{project()}, as \file{configure.ac} and
     \file{meson.build} do\\
@@ -1962,6 +2026,9 @@ and the tools and the CI of CORE-MATH under \file{3rd/math-core/}.
   \hline
   \file{scripts/tests.sh} & Builds the tests with a GAOL installed by
     autotools or meson (static or shared), then runs them\\
+  \file{scripts/library-flags.sh} & Prints the flags \option{-m*} and
+    \option{-f*} that a CMake build of GAOL gives the C++ sources of the
+    library, which \file{gaol.pc} no longer holds\\
   \file{scripts/headers.sh} & Checks that each installed header compiles
     alone in C++11 with
     \option{-Wall -Wextra -Wold-style-cast -Wundef -Werror}\\
@@ -1974,7 +2041,8 @@ and the tools and the CI of CORE-MATH under \file{3rd/math-core/}.
 decimal comma (\code{check}), so that \code{numbers} does not pass without having tried a locale writing a decimal comma\\
   \file{scripts/sde-tests.sh} & Runs the tests that compute with intervals (all
     but \code{numbers}, \code{core\_math} and \code{u128}) under Intel SDE,
-    which emulates AVX-512: the runners of GitHub for Windows may have none\\
+    which emulates AVX-512: the runners of GitHub for Windows and for Linux may
+    have none\\
   \file{scripts/version-file.sh} & Checks how \cmd{configure}, meson and
     autoconf read \file{VERSION.txt} written in several ways\\
   \file{scripts/performance-ab.sh} & Builds and measures two builds in turn
@@ -1983,6 +2051,9 @@ decimal comma (\code{check}), so that \code{numbers} does not pass without havin
   \file{scripts/\allowbreak compare-performance.py} & Compares two series of measures
     (median, ratio, spread) and writes a Markdown table for the summary of
     a job\\
+  \file{scripts/\allowbreak test-coverage-summary.py} & Tests
+    \file{coverage\_summary.py} on made-up reports of gcovr 7 and gcovr 8, in
+    Python alone and without a build\\
   \file{scripts/\allowbreak test-performance-tools.py} & Tests
     \file{compare-performance.py} and the name of the processor, in Python
     alone and without a build\\
@@ -2025,7 +2096,9 @@ decimal comma (\code{check}), so that \code{numbers} does not pass without havin
     without a build type compiles it in release (\option{-O3},
     \code{NDEBUG}, \code{GAOL\_DEBUGGING} at 0)\\
   \file{meson\_subproject/check\_flags.py} & Checks that a meson project
-    which takes GAOL as a subproject gets the flags of its \file{gaol.pc}\\
+    which takes GAOL as a subproject gets the flags of its \file{gaol.pc},
+    \option{-fno-fast-math} with GCC and Clang and those of 32-bit x86, and
+    none of the others GAOL is compiled with\\
   \file{compile\_error.cmake} & A \cmd{cmake -P} script that compiles a
     source whose compilation has to fail (\code{refused\_*},
     \code{nodiscard\_discard\_cxx*})\\
@@ -2063,6 +2136,10 @@ decimal comma (\code{check}), so that \code{numbers} does not pass without havin
   \file{tools/cos/accurate\_values.py} & Computes the roundings of
     $\cos x$ with mpmath and checks the table of the accurate path of
     \code{core\_math}\\
+  \file{tools/asm-order/check\_inline.py} & Reads the assembly of the inline
+    functions of the installed headers (GCC for x86-64), compiled without the
+    flags of interval arithmetic, for an instruction that rounds, apart from
+    those of asm statements: what rounds is in the library\\
   \file{tools/asm-order/check\_order.py} & Reads the assembly of the library
     (x86-64, GCC and Clang) for an instruction that rounds on the wrong side
     of a write of the control register (GCC bug 34678), and for the
@@ -2099,26 +2176,26 @@ It needs GCC or Clang, gcovr and Python~3, and the tests (\option{WITH\_TESTS});
 (\file{gaol/}) are counted apart from those of CORE-MATH
 (\file{3rd/math-core/}), whose accurate phases are reached by a handful of
 arguments in a million: counting them together would say nothing of either.
-Table~\ref{tab:coverage} gives the report of 19 November 2026, which merges four
+Table~\ref{tab:coverage} gives the report of 5 December 2026, which merges four
 runs: the SSE2 intervals, the AVX-512 path and the FPU intervals on an Intel
 Core i7, and the NEON intervals on an Apple M2.
 
 \begin{table}[htbp]
   \centering\renewcommand{\arraystretch}{1.1}
-  \caption{The coverage of the tests on 19 November 2026} \label{tab:coverage}
+  \caption{The coverage of the tests on 5 December 2026} \label{tab:coverage}
   \begin{tabular}{lrrrr}
     \hline
     & Lines & Covered & Not run & \%\\
     \hline\hline
-    GAOL (\file{gaol/}) & 8077 & 7881 & 196 & 97.6\\
-    CORE-MATH (\file{3rd/math-core/}) & 8172 & 6741 & 1431 & 82.5\\
+    GAOL (\file{gaol/}) & 8180 & 7987 & 193 & 97.6\\
+    CORE-MATH (\file{3rd/math-core/}) & 8200 & 6771 & 1429 & 82.6\\
     \hline
   \end{tabular}
 
 \end{table}
 
 \noindent
-The tests run 97.6\,\% of the lines of GAOL, above the 80\,\% GAOL v5 aims at, and 70.6\,\% of its branches are taken both ways. The lines of CORE-MATH
+The tests run 97.6\,\% of the lines of GAOL, above the 80\,\% GAOL v5 aims at, and 73.0\,\% of its branches are taken both ways. The lines of CORE-MATH
 that are never run are its accurate phases, which a handful of arguments in
 a million reach, and the paths of the architectures the machine is not: they
 are counted among the lines not run, and are checked otherwise: the accurate
@@ -2127,8 +2204,8 @@ and that of \code{cos} with its roundings computed by mpmath
 (\pxref{sec:test-programs}), and the other accurate phases are reached by the
 tests of their bounds only. File by file, the least
 covered are \file{gaol/parser/gaol\_expr\_eval.h} (88.2\,\%),
-\file{gaol/core/gaol\_interval\_avx512\_impl.h} (93.2\,\%) and
-\file{gaol/parser/gaol\_expression.cpp} (94.5\,\%); \file{gaol/math/gaol\_compoundm1.h}, with 808 lines counted, is covered at 99.1\,\%, and \file{gaol/math/gaol\_fma.h}, which computes the \code{fma()} with integers, with 228 lines counted, at 98.2\,\%; 26 files of the 44 are at 100\,\%. The page lists
+\file{gaol/core/gaol\_interval\_avx512\_impl.h} (93.3\,\%) and
+\file{gaol/parser/gaol\_expression.cpp} (94.5\,\%); \file{gaol/math/gaol\_compoundm1.h}, with 808 lines counted, is covered at 99.1\,\%, and \file{gaol/math/gaol\_fma.h}, which computes the \code{fma()} with integers, with 228 lines counted, at 98.2\,\%; 27 files of the 44 are at 100\,\%. The page lists
 the lines the tests never run, file by file.
 
 \section{Discussion}

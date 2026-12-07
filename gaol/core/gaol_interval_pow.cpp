@@ -28,7 +28,7 @@
 #include "gaol/math/gaol_compoundm1.h"
 
 /*
-  The integer powers (gaol_pown(), gaol_uipow(), gaol_pown_ll(), whose kernel
+  The integer powers (gaol_pown_ll(), whose kernel
   is in gaol_interval_core.cpp), pow, the n-th roots, the cube root, rsqrt,
   hypot and compoundm1 (GAOL v5: a part of gaol_interval_core.cpp, see
   gaol_interval_internal.h).
@@ -204,51 +204,33 @@ namespace gaol_core {
   }
 
   /*
-    I^n for an int n. n = 2 is sqr(), which makes its own check of the
-    rounding direction, and is taken before any other (GAOL v5): the integer
-    power took four times the time of sqr() for the same bounds (doc/simd.md),
-    and the sign of a zero bound is now that of sqr(). The other forms of the
-    integer power take pown_upward() after their own check, which has
-    upward_access::sqr() for n = 2. The rest is a function of its own, which is not
-    inlined here: with it, the frame that its kernel needs was set up before
-    the test of n = 2, which took 3.6 ns for x^2 against 1.7 (an Apple M2,
-    NEON intervals).
+    I^n for an integer n of any type, gaol::pow(I, n) and
+    gaol_ieee1788::pown(x, n) (GAOL v5): one function for every integer
+    exponent, the dispatch over the types being made by the inline wrappers
+    of the public namespaces. n = 2 is sqr(), which makes its own check of
+    the rounding direction, and is taken before any other (GAOL v5): the
+    integer power took four times the time of sqr() for the same bounds
+    (doc/simd.md), and the sign of a zero bound is now that of sqr(). An n
+    within the ints takes pown_checked(), which has the AVX-512 embedded
+    rounding path and does its own check; beyond them, the bounds of
+    CORE-MATH's pow at the corners of I.
   */
-  interval gaol_pown(const interval& I, int n)
+  interval gaol_pown_ll(const interval& I, long long n)
   {
     if (n == 2) {
       // sqr(I), inline (gaol_interval_internal.h)
       return upward_access::checked_sqr(I);
     }
-    return pown_checked(I, n);
-  }
-
-  // gaol_pown() within the ints, CORE-MATH's pow beyond them (GAOL v5)
-  interval gaol_uipow(const interval& I, unsigned int e)
-  {
-    if (e <= static_cast<unsigned int>(INT_MAX)) {
-      return gaol_pown(I, static_cast<int>(e));
+    if (n >= INT_MIN && n <= INT_MAX) {
+      return pown_checked(I, static_cast<int>(n));
     }
-    GAOL_RND_ENTER();
-    interval res = pown_beyond_upward(I, static_cast<double>(e), 0.0, (e & 1u) != 0u);
-    GAOL_RND_KEEP(res);
-    GAOL_RND_LEAVE();
-    return res;
-  }
-
-  interval gaol_pown_ll(const interval& I, long long n)
-  {
-    // The empty set returns before the check, as sqr() does (GAOL v5): the
-    // powers of an n beyond the unsigned ints come here, those of the others
-    // go to gaol_pown() and gaol_uipow()
+    // The empty set returns before the check, as sqr() does (GAOL v5)
     if (I.is_empty()) {
       return interval::emptyset();
     }
     GAOL_RND_ENTER();
     interval res;
-    if (n >= INT_MIN && n <= INT_MAX) {
-      res = pown_upward(I, static_cast<int>(n));
-    } else {
+    {
       // |n| without a signed negation, which overflows at LLONG_MIN
       const unsigned long long magnitude = (n < 0) ? 0ull - static_cast<unsigned long long>(n) : static_cast<unsigned long long>(n);
       // high: |n| with the bits below its 53 highest cleared, a double, and
@@ -279,10 +261,11 @@ namespace gaol_core {
   */
   static interval pow_standard_upward(const interval& x, const interval& y)
   {
-    // An exponent [+oo] or [-oo] contains no real number, and gives the empty
-    // set, as the empty one, as in pow_hybrid_upward() (GAOL v5:
-    // gaol_ieee1788::pow([0.5], [+oo]) was [0])
-    if (x.is_empty() || y.is_empty() || holds_no_real(y)) {
+    // An exponent or a base [+oo] or [-oo] contains no real number, and gives
+    // the empty set, as the empty one, as in pow_hybrid_upward() (GAOL v5:
+    // gaol_ieee1788::pow([0.5], [+oo]) was [0], and gaol_ieee1788::pow([+oo],
+    // [-3, -0.5]) [0, 0])
+    if (x.is_empty() || y.is_empty() || holds_no_real(x) || holds_no_real(y)) {
       return interval::emptyset();
     }
 
@@ -428,15 +411,22 @@ namespace gaol_core {
     // has no value for l = +oo or u = -oo (10.5.8). The constructors and the
     // operations make none, but get_xmminterval() of the SSE2 intervals and the
     // constructor of a register without a check do, as in tan() (GAOL v5: kept,
-    // where a like test that is never true was removed)
-    if (J.left() == J.right() && !(std::fabs(J.left()) <= (std::numeric_limits<double>::max)())) {
+    // where a like test that is never true was removed). The empty set as an
+    // exponent, and as a base too, as the reverse functions take it, tested
+    // before the integer powers and the corners, so that a degenerate integer
+    // exponent of such a base gives the empty set too, where pow(x, n) and
+    // pown(x, n) of an integer n still take the limit (GAOL v5:
+    // pow([+oo], [-3, -0.5]) and pow([+oo], [-2]) were [0, 0], and
+    // pow([+oo], [2]) [+oo, +oo])
+    if (holds_no_real(I) || holds_no_real(J)) {
       return interval::emptyset();
     }
 
     /*
       Hybrid semantics (GAOL v5): a degenerate integer exponent always
-      takes the integer power, pown of IEEE 1788, which is defined for a
-      negative base too, is 1 at p = 0 for any x, 0 included, and has no value
+      takes the integer power (but for a base [+oo] or [-oo], above), pown of
+      IEEE 1788, which is defined for a negative base too, is 1 at p = 0 for
+      any x, 0 included, and has no value
       at x = 0 for p < 0 (Table 9.1, footnote b), and any other exponent the
       hull of the function h(x, y) over I x J, h(x, y) being pown(x, n) where y
       is an integer n and the pow of IEEE 1788 elsewhere (defined for x > 0,
@@ -476,9 +466,7 @@ namespace gaol_core {
       (integer_above() and integer_below()).
     */
     const interval negative = I & interval::negative();
-    // holds_no_real(): the base [-oo] of a register without a check has no
-    // powers, as [+oo] has none either
-    if (!negative.is_empty() && negative.left() < 0.0 && !holds_no_real(negative)) {
+    if (!negative.is_empty() && negative.left() < 0.0) {
       const interval T = -negative;
       for (int parity = 0; parity < 2; ++parity) {
         const double lo = integer_above(J.left(), parity), hi = integer_below(J.right(), parity);
@@ -510,7 +498,7 @@ namespace gaol_core {
     Without it, pow(I,2.5) called pow(const interval&, int), converting a
     double to an int being a standard conversion and converting it to an
     interval a user-defined one: the exponent was truncated, and pow([4],0.5)
-    returned [1]. An integer p within the ints is computed by gaol_pown(),
+    returned [1]. An integer p within the ints is computed by gaol_pown_ll(),
     which is defined for negative bases too, any other p by
     gaol_pow_hybrid(), and an infinite or NaN p gives the empty set. Ported
     from the fix of Codac (commit 74086ccb, Jordan Ninin).

@@ -26,12 +26,14 @@
 #                             the build after (default: no)
 #   --before-cache DIR        a directory that keeps the programs of the build
 #                             before from one run to the next (the cache of a
-#                             workflow, keyed by the commit built and the
-#                             options): if it holds gaol_performance (and with
-#                             --lines gaol_bench, or the note that the build has
-#                             none), the build before is not made and those are
-#                             run; else it is made, and the programs are copied
-#                             to DIR. The build after is always made
+#                             workflow, whose key has to tell all that decides
+#                             them, which this script does not check: the commit
+#                             built, the options, the tools, the processor and
+#                             this script): if it holds gaol_performance (and
+#                             with --lines gaol_bench, or the note that the build
+#                             has none), the build before is not made and those
+#                             are run; else it is made, and the programs are
+#                             copied to DIR. The build after is always made
 #   --build-dir DIR           where the builds go (default: perf-build)
 #   --output DIR              where the outputs go (default: .)
 #

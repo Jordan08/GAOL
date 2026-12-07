@@ -17,7 +17,8 @@
  * v5); and the reverse
  * functions of max, min, sign and floor (max_rel, min_rel, sign_rel,
  * floor_rel), which have to be the hulls of their sets, read from their
- * definitions on a grid and by sampling (GAOL v5).
+ * definitions on a grid and by sampling (GAOL v5); and the functions that round,
+ * of constants the compiler knows (GAOL v5).
  *--------------------------------------------------------------------------
  * Copyright (c) 2026 ENSTA, France
  *
@@ -34,6 +35,7 @@
 #endif
 
 #include <algorithm>
+#include <cfenv>
 #include <cstring>
 #include <type_traits>
 #include <utility>
@@ -50,8 +52,9 @@ namespace
   // twice the 26 found on the platforms tested: the relational functions bound
   // the preimage of an enclosure of the image, as tightly as it allows
   const int limit = 64;
-  // The relational functions of the periodic functions: about twice the 4
-  // found, which the width of f([x]) magnified by the inverse function gives
+  // The relational functions of the periodic functions: about twice the 3
+  // found (2, 3 and 1 for acos_rel, asin_rel and atan_rel), which the width of
+  // f([x]) magnified by the inverse function gives
   const int periodic_limit = 6;
 
   // The radius, rad of IEEE 1788-2015 (12.12.8): the smallest double r such
@@ -1139,11 +1142,12 @@ namespace
 
   // The relational functions of the periodic functions at every magnitude
   // (issue #6): f_rel(f([x]), [x - d, x + d]) has to keep x within a few
-  // doubles from 1 up to 2^50, away from the points where the inverse
-  // function magnifies the width of f([x]) (|sin x| >= 1/4 for acos_rel,
-  // |cos x| >= 1/4 for the others; below 1 that width is several doubles of x
-  // already); beyond 2^53, [x - d, x + d] is [x], and f_rel([x]) is [x] when
-  // f([x]) meets J, empty otherwise
+  // doubles for |x| from 1 up to 2^51, x of either sign (random(0, 50): an
+  // exponent from 0 to 50, a random sign), away from the points where the
+  // inverse function magnifies the width of f([x]) (|sin x| >= 1/4 for
+  // acos_rel, |cos x| >= 1/4 for the others; below 1 that width is several
+  // doubles of x already); beyond 2^53, [x - d, x + d] is [x], and f_rel([x])
+  // is [x] when f([x]) meets J, empty otherwise
   void periodic_relations_at_every_magnitude()
   {
     Random random;
@@ -1154,11 +1158,11 @@ namespace
       RoundingToNearest nearest;
       const double s = std::sin(x), c = std::cos(x);
       if (std::fabs(s) >= 0.25) {
-        expect_kept("acos_rel(cos([x]), [x-1/4,x+1/4]) from 1 to 2^50", acos_rel(cos(X), around), x, xs, periodic_limit);
+        expect_kept("acos_rel(cos([x]), [x-1/4,x+1/4]) for |x| from 1 to 2^51", acos_rel(cos(X), around), x, xs, periodic_limit);
       }
       if (std::fabs(c) >= 0.25) {
-        expect_kept("asin_rel(sin([x]), [x-1/4,x+1/4]) from 1 to 2^50", asin_rel(sin(X), around), x, xs, periodic_limit);
-        expect_kept("atan_rel(tan([x]), [x-1,x+1]) from 1 to 2^50", atan_rel(tan(X), wide), x, xs, periodic_limit);
+        expect_kept("asin_rel(sin([x]), [x-1/4,x+1/4]) for |x| from 1 to 2^51", asin_rel(sin(X), around), x, xs, periodic_limit);
+        expect_kept("atan_rel(tan([x]), [x-1,x+1]) for |x| from 1 to 2^51", atan_rel(tan(X), wide), x, xs, periodic_limit);
       }
     }
     for (int i = 0; i < 1000; ++i) {
@@ -1900,6 +1904,88 @@ namespace
   // ---------------------------------------------------------------------------
   // End of max_rel, min_rel, sign_rel and floor_rel
   // ---------------------------------------------------------------------------
+
+  // ---------------------------------------------------------------------------
+  // The functions that round, of constants (GAOL v5)
+  // ---------------------------------------------------------------------------
+
+  /*
+    The functions of the interface that subtract, multiply or round the doubles
+    they are given, on constants the compiler knows, in the four directions:
+    the same values as at run time, the upper bounds rounded upward whatever the
+    direction and gaol_fma() rounded in the one in effect. They are functions of
+    the library, but gaol_fma(), an asm statement of the instruction where the
+    library has it, inline. It was __builtin_fma() where the program had -mfma,
+    and GCC and Clang, without -frounding-math, computed it to nearest at
+    compile time: gaol_fma(1 + 2^-30, 1 + 2^-30, 0) rounding upward was
+    1 + 2^-29, below the product, which the two checks of gaol_fma() of
+    constants see. The inline versions of the others passed theirs: no compiler
+    tried computed width() of constants to nearest, its result going through an
+    asm statement, and std::round() of a constant is folded exactly (that of a
+    value the compiler does not know was wrong with Clang and SSE4.1, which
+    tests/elementary.cpp sees).
+    Then the product of a value the compiler does not know, rounded downward and
+    then upward: with -frounding-math too, GCC 11 and 15 (-O1 and above) took the first
+    for the second where gaol_fma() was __builtin_fma() (GCC bug 34678), and
+    GCC and Clang do so where it is an asm statement that is not volatile.
+  */
+  void functions_of_constants()
+  {
+    const int directions[4] = { FE_UPWARD, FE_TONEAREST, FE_DOWNWARD, FE_TOWARDZERO };
+    const char* const names[4] = { "upward", "to nearest", "downward", "toward zero" };
+    const double low = 1.0 + 0x1p-29, high = 1.0 + 0x1p-29 + 0x1p-52; // around (1 + 2^-30)^2
+    for (int d = 0; d < 4; ++d) {
+      std::fesetround(directions[d]);
+      const double product = gaol::gaol_fma(1.0 + 0x1p-30, 1.0 + 0x1p-30, 0.0);
+      std::fesetround(directions[d]);
+      const double opposite = gaol::gaol_fma(-1.0 - 0x1p-30, 1.0 + 0x1p-30, 0.0);
+      std::fesetround(directions[d]);
+      const double wide = interval(-0x1p-60, 1.0).width();
+      std::fesetround(directions[d]);
+      const double radius_up = interval(-0x1p-60, 1.0).rad();
+      std::fesetround(directions[d]);
+      const interval away = round_ties_to_away(interval(-1.5, 2.5));
+      std::fesetround(directions[d]);
+      const interval even = round_ties_to_even(interval(-1.5, 2.5));
+      std::fesetround(directions[d]);
+      const interval below = floor(interval(-1.5, 2.5)), above = ceil(interval(-1.5, 2.5));
+      std::fesetround(directions[d]);
+      const interval inside = integer(interval(-1.5, 2.5)), toward_zero = trunc(interval(-1.5, 2.5));
+      std::fesetround(FE_UPWARD);
+      const auto said = [&](const char* name, double got) {
+        return std::string(name) + " rounding " + names[d] + ": " + hex(got);
+      };
+      const auto said_of = [&](const char* name, const interval& got) {
+        return std::string(name) + " rounding " + names[d] + ": [" + hex(got.left()) + ", " + hex(got.right()) + "]";
+      };
+      check("gaol_fma() of constants: rounded in the direction in effect",
+            product == (d == 0 ? high : low), [&] { return said("gaol_fma(1 + 2^-30, 1 + 2^-30, 0)", product); });
+      check("gaol_fma() of constants: rounded in the direction in effect",
+            opposite == (d == 2 ? -high : -low), [&] { return said("gaol_fma(-1 - 2^-30, 1 + 2^-30, 0)", opposite); });
+      check("width() of constants: rounded upward", wide == 1.0 + 0x1p-52, [&] { return said("width([-2^-60, 1])", wide); });
+      check("rad() of constants: rounded upward", radius_up == 0.5 + 0x1p-53, [&] { return said("rad([-2^-60, 1])", radius_up); });
+      check("the integer functions of constants", away.left() == -2.0 && away.right() == 3.0,
+            [&] { return said_of("round_ties_to_away([-1.5, 2.5])", away); });
+      check("the integer functions of constants", even.left() == -2.0 && even.right() == 2.0,
+            [&] { return said_of("round_ties_to_even([-1.5, 2.5])", even); });
+      check("the integer functions of constants", below.left() == -2.0 && below.right() == 2.0,
+            [&] { return said_of("floor([-1.5, 2.5])", below); });
+      check("the integer functions of constants", above.left() == -1.0 && above.right() == 3.0,
+            [&] { return said_of("ceil([-1.5, 2.5])", above); });
+      check("the integer functions of constants", inside.left() == -1.0 && inside.right() == 2.0,
+            [&] { return said_of("integer([-1.5, 2.5])", inside); });
+      check("the integer functions of constants", toward_zero.left() == -1.0 && toward_zero.right() == 2.0,
+            [&] { return said_of("trunc([-1.5, 2.5])", toward_zero); });
+    }
+    volatile double unknown = 1.0 + 0x1p-30;
+    const double v = unknown;
+    std::fesetround(FE_DOWNWARD);
+    const double down = gaol::gaol_fma(v, v, 0.0);
+    std::fesetround(FE_UPWARD);
+    const double up = gaol::gaol_fma(v, v, 0.0);
+    check("gaol_fma() of one product rounded downward, then upward", down == low && up == high,
+          [&] { return "gaol_fma(1 + 2^-30, 1 + 2^-30, 0): " + hex(down) + " downward, " + hex(up) + " upward"; });
+  }
 }
 
 int main()
@@ -1932,6 +2018,7 @@ int main()
   ieee1788_order();
   ieee1788_names();
   max_min_sign_floor_rel();
+  functions_of_constants();
   const int status = summary();
   gaol::cleanup();
   return status;

@@ -172,7 +172,9 @@ after one of them sets it itself.\newinvfive
 \item Those that return before their check. Some return the empty set at once
   for an empty operand, and some do not: \code{y * empty} and
   \code{exp(empty)} leave the direction, where \code{empty + y} and
-  \code{sqrt(empty)} set it upward, so that a program counts on neither. And
+  \code{sqrt(empty)} set it upward, and leave it so without
+  \option{GAOL\_PRESERVE\_ROUNDING} (\code{empty + y} not with the AVX-512
+  path), so that a program counts on neither. And
   \code{hausdorff(x, y)} returns $+\infty$ when a bound is infinite in one of
   the two intervals only, where it sets the direction upward otherwise.
 \item The operations of the AVX-512 path, which set none
@@ -197,18 +199,27 @@ a build that takes the AVX-512 path, which without
 operations set none, and the direction after one of them is the program's.
 
 \medskip
-The compiler does not undo it. With the flags of \code{gaol::gaol},
-\option{-frounding-math} in particular, an inexact operation on constants
-written in a function, \code{1.0 / 3.0}, is not evaluated when compiling, to
-nearest, but when the program runs, in the direction in effect. Only what the
-compiler must evaluate when compiling, a \code{constexpr} or the constant
-initializer of a static variable, is still rounded to nearest.
+The compiler takes no part in it: without \option{-frounding-math}, which
+\code{gaol::gaol} and \file{gaol.pc} no longer give,\newinvfive{} an inexact
+operation on constants written in a function, \code{1.0 / 3.0}, is evaluated
+when compiling, to nearest, and the same operation on values it does not know
+when the program runs, upward: the two may differ by one double, and an
+optimization may change which is which. A program whose own results have to be
+the same in both cases gives its sources \option{-frounding-math}
+(\option{/fp:strict} with Visual C++ and clang-cl) and
+\option{-ffp-contract=off}, with which all of them are computed when it runs, in
+the direction in effect, but for what the compiler must evaluate when compiling,
+a \code{constexpr} or the constant initializer of a static variable, always
+rounded to nearest; or it sets the direction back
+(\pxref{sec:rounding-direction}). The bounds of GAOL are the same in every case:
+an interval built from such a constant is that of the double the program
+computed.
 
 \medskip
 Table~\ref{tab:upward-effects} gives what the program computes, with GCC~9.4
 or Clang~18 and the GNU C library~2.31 on x86-64;
 \file{examples/13\_rounding\_environment.cpp} of the sources computes each row
-and checks it.
+and checks it, but for \code{printf("\%.2f")} and the stream, which it reports.
 
 \begin{table}[htbp]\centering
 \renewcommand{\arraystretch}{1.1}\footnotesize\setlength{\tabcolsep}{3pt}
@@ -270,10 +281,17 @@ Cygwin and the older MinGW-w64; \code{\_\_builtin\_fma}, which GAOL calls
 itself, is the instruction with \option{-mfma}). \code{gaol::gaol\_fma(a, b, c)},
 which \code{gaol\_ieee1788} has too, spares a program that trouble: it is
 $a\times b + c$ rounded once in the direction in effect, the same on every
-platform, the instruction where the program has it (\option{-mfma}, any 64-bit
-ARM), the \code{fma()} of the C library where that is right, and GAOL's own
-computation with integers where it is not (those toolchains, without
-\option{-mfma}). It is not called \code{fma}, which would be ambiguous with
+platform, the instruction where GAOL is compiled with it (\option{-mfma}, any
+64-bit ARM), the \code{fma()} of the C library where that is right, and GAOL's
+own computation with integers where it is not (those toolchains, without
+\option{-mfma}). Where GCC or Clang compiles the program and the library has
+the instruction, it is the instruction itself, in a volatile asm statement of
+the program, whatever its flags, and a call of the library
+otherwise.\newinvfive{} The compiler neither computes the statement nor takes
+one for another: \code{\_\_builtin\_fma()}, which it was in GAOL~5.0 where the
+program had \option{-mfma}, was computed to nearest for three constants without
+\option{-frounding-math}, and GCC~11 and~15, with it too, took the product of two values
+rounded downward for the same product rounded upward (GCC bug 34678). It is not called \code{fma}, which would be ambiguous with
 \code{std::fma} for a program with \code{using namespace gaol;} and
 \code{using namespace std;}. Compensated sums, and the
 double-double arithmetic built on such algorithms, lose their accuracy the
@@ -317,8 +335,9 @@ What a program does about it:
   through the C library: \code{gaol::textToInterval("0.3")} encloses $3/10$ in
   every direction, where \code{std::stod("0.3")} does not, and
   \code{exact\_string()} and \code{\%a} write a number that reads back to the
-  same bits in every direction. GAOL writes its intervals rounded outward
-  whatever the direction.
+  same bits in every direction (a zero but for its sign, which
+  \code{exact\_string()} writes \code{0x0p+0}). GAOL writes its intervals
+  rounded outward whatever the direction.
 \item[$\bullet$] \textbf{It computes in a block the doubles that need rounding
   to nearest} (an error-free transformation, \code{std::lrint()}, a decimal
   conversion, a call of a library written for that): it saves the direction
@@ -364,8 +383,9 @@ The option changes four other things.
   AVX-512 path (it was the default of an option,
   \option{GAOL\_PREFER\_AVX512}): where the machine building has the AVX-512
   instructions, the four arithmetic operations, the square, the square root
-  and, with FMA, the integer powers beyond 1 and $-1$ take them, which carry
-  their rounding direction, set none and store none. The library then needs a
+  and, with FMA, the integer powers beyond 1 and $-1$ within the range of their
+  kernel (\pxref{sec:avx512}) take them, which carry their rounding direction,
+  set none and store none. The library then needs a
   processor with them.\newinvfive
 \item[$\bullet$] \textbf{The initialization.} It leaves the whole
   floating-point environment as it found it, where the default build sets the
@@ -479,12 +499,12 @@ computed by the rounding direction the instructions carry. So are, with the fuse
 whose two corners are within the range of the exact products of their kernel;
 the exponents 0, 1 and $-1$, and the powers beyond the range, which a corner
 near 0 or a large exponent makes, take the path of the direction. These
-operations set no rounding direction: the program keeps its own, in the
-default build as with \option{GAOL\_PRESERVE\_ROUNDING}, and the other
-operations (\code{\%}, the elementary functions, the reading of a number, the
-integer powers beyond the range) set it upward, and leave it so in the default
-build, or set back the direction of the program with
-\option{GAOL\_PRESERVE\_ROUNDING}, as they always do.
+operations set no rounding direction: the program keeps its own, with or
+without \option{GAOL\_PRESERVE\_ROUNDING}, and the other operations
+(\code{\%}, the elementary functions, the reading of a number, the integer
+powers beyond the range) set it upward, and leave it so, or set back the
+direction of the program with \option{GAOL\_PRESERVE\_ROUNDING}, as they
+always do.
 
 \medskip
 \paragraph{The flags and the flush modes.} The instructions of the path raise no
@@ -559,7 +579,7 @@ CMake, \loption{enable-simd} of \cmd{configure} and \code{enable-simd} of
 meson, as for the SSE2 intervals (\pxref{sec:cmake-options}), and the macro
 \code{GAOL\_USING\_NEON\_INSTRUCTIONS} is then 1 in
 \file{gaol/gaol\_configuration.h}. They need no flag beyond those of interval
-arithmetic (\pxref{sec:compiling}). \option{GAOL\_ARM64},
+arithmetic that the library is compiled with (\pxref{sec:three-builds}). \option{GAOL\_ARM64},
 \loption{enable-arm64} and \option{-Denable-arm64} were an option of their
 own, independent of \option{GAOL\_SIMD}, and are gone.\newinvfive{} 32-bit
 ARM, whose NEON has no vector of doubles, does not take them: the option is
@@ -1033,7 +1053,7 @@ and it runs after GAOL initialized itself; Clang links it first, and the
 initialization of a static GAOL, which follows, clears the modes again,
 unless GAOL is built with \option{GAOL\_PRESERVE\_ROUNDING}, or is a shared
 library, initialized before the program. The option \option{-fno-fast-math}
-of \file{gaol.pc} and \code{gaol::gaol} does not prevent it: it keeps
+does not always prevent it: it keeps
 \file{crtfastmath.o} out of the link when it comes after
 \option{-ffast-math}, but not after \option{-Ofast} (GCC~9.4 and~13 and
 Clang~18 link it all the same, and \option{-fno-fast-math} silences the
@@ -1049,75 +1069,67 @@ Linking a program that uses GAOL with \option{-Ofast}, \option{-ffast-math}
 or \option{-funsafe-math-optimizations}, or loading code built with them,
 sets the modes, which makes the bounds wrong unless GAOL defends itself
 against them, as below. A program that uses GAOL is linked without these
-options, or with \option{-mno-daz-ftz}, and the code that needs them is
-compiled apart from it.
+options, or with \option{-mno-daz-ftz} where the compiler has it (GCC~13 and
+Clang~20 for x86), which keeps \file{crtfastmath.o} out of the link, and the
+code that needs them is compiled apart from it.
 \end{Rem}
 
 \noindent
-GAOL defends itself in two ways.
-\begin{itemize}
-\item[$\bullet$] \textbf{The check of each operation clears the modes.} On
-  x86 processors, and on ARM processors with GCC and Clang and with the NEON
-  intervals of Visual C++, each operation that computes bounds clears the
-  modes when it starts, in the check that sets the rounding direction upward:
-  the check is an addition of a subnormal number and a comparison, which shows
-  the modes
-  as well as the direction (\pxref{sec:rounding-direction}), or, with the
-  NEON intervals, a read of FPCR, which holds both; the modes stay cleared
-  for the rest of the program, as the rounding direction stays upward. The
-  check comes before the operation reads, compares or copies a bound, the
-  test of the empty set aside, and the compiler is kept from making a
-  comparison before it, which it would do, not knowing that the check changes
-  how a subnormal compares: with GCC~13 at \option{-O3}, \code{asinpi()}
-  compared the bounds it had read with 0 before its check, and with the modes
-  set \code{asinpi()} of $[100\cdot 2^{-1074}]$ was $[32\cdot 2^{-1074}]$,
-  above the exact value. With \option{GAOL\_PRESERVE\_ROUNDING}, each
-  operation sets the modes back as it found them, once it has made its
-  result, its maxima and minima of bounds included. The bounds of every
-  operation that makes the check are then the ones it gives with the modes
-  cleared, and the modes are cleared, or set back, after it;\newinvfive{} \file{tests/rounding\_direction.cpp} checks it for each of
-  them. It is the only defence against a plug-in, which sets the modes at any
-  time, and against the compilers and processors without
-  \option{-mno-daz-ftz}.
+GAOL defends itself: \textbf{the check of each operation clears the modes.} On
+x86 processors, and on ARM processors with GCC and Clang and with the NEON
+intervals of Visual C++, each operation that computes bounds clears the
+modes when it starts, in the check that sets the rounding direction upward:
+the check is an addition of a subnormal number and a comparison, which shows
+the modes
+as well as the direction (\pxref{sec:rounding-direction}), or, with the
+NEON intervals, a read of FPCR, which holds both; the modes stay cleared
+for the rest of the program, as the rounding direction stays upward. The
+check comes before the operation reads, compares or copies a bound, the
+test of the empty set aside, and the compiler is kept from making a
+comparison before it, which it would do, not knowing that the check changes
+how a subnormal compares: with GCC~13 at \option{-O3}, \code{asinpi()}
+compared the bounds it had read with 0 before its check, and with the modes
+set \code{asinpi()} of $[100\cdot 2^{-1074}]$ was $[32\cdot 2^{-1074}]$,
+above the exact value. With \option{GAOL\_PRESERVE\_ROUNDING}, each
+operation sets the modes back as it found them, once it has made its
+result, its maxima and minima of bounds included. The bounds of every
+operation that makes the check are then the ones it gives with the modes
+cleared, and the modes are cleared, or set back, after it;\newinvfive{} \file{tests/rounding\_direction.cpp} checks it for each of
+them. \file{gaol.pc} and \code{gaol::gaol} gave the link
+\option{-mno-daz-ftz} too, where the compiler takes it; they no longer
+do,\newinvfive{} as this check is what the other compilers, the other
+processors and the plug-ins, which set the modes at any time, have
+anyway.
 
-  The check costs little. On an Intel Xeon of the Cascade Lake generation,
-  with Clang~18, an addition with a subnormal operand and result took as long
-  as one of normal numbers (1.2~ns in a chain of dependent additions), as on
-  an Intel i7-1185G7, and the check as long as the one of the direction
-  alone, $1+2^{-60}$, in front of the addition of two SSE2 intervals. Through
-  the library (\cmd{gaol\_performance}, medians of 9 interleaved runs),
-  \code{x * y} took 4.0~ns rather than 3.4~ns, \code{sqrt} 11.0~ns rather
-  than 10.3~ns and \code{pow(x, 3)} 13.7~ns rather than 13.0~ns, and as long
-  with the same check made of a normal number: the cost of its second
-  addition, not of the subnormal; \code{x + y}, \code{x - y}, \code{x / y},
-  \code{sqr}, \code{exp}, \code{log}, \code{sin} and \code{cos} stayed within
-  the noise of the machine. Some x86 processors take a microcode assist, of
-  the order of a hundred cycles, for an operation with a subnormal operand or
-  result, which each operation would pay there. \cmd{gaol\_performance}
-  (\file{tests/performance.cpp}) prints the time of the check and of the same
-  check made of $2^{-60}$, a normal double: on the 68 jobs of the continuous
-  integration that run on processors (x86-64, i386, arm64 and armhf, under
-  Linux, Windows and macOS, Rosetta~2 included), the first took 0.35 to
-  1.43~ns and the second 0.40 to 1.38~ns, the two differing by $-0.63$ to
-  $+0.44$~ns, either way from one job to another: none of these processors
-  took such an assist. Under qemu (ppc64le, riscv64, s390x), both took 25 to
-  83~ns.
-\item[$\bullet$] \textbf{The link option \option{-mno-daz-ftz}.}
-  \file{gaol.pc} and \code{gaol::gaol} give \option{-mno-daz-ftz} to the
-  link, where the compiler accepts it: GCC~13 and later on x86, from 11.4
-  and 12.4 in the series 11 and 12, and Clang 20 and later (GCC~9.4, 12.3, GCC for
-  ARM and Clang~18 refuse it, and the builds test the compiler with a link, not with its
-  version). It keeps \file{crtfastmath.o} out of the link, so that a program
-  linked with \option{-Ofast} does not get the modes at all, its own code
-  included.
-\end{itemize}
+The check costs little. On an Intel Xeon of the Cascade Lake generation,
+with Clang~18, an addition with a subnormal operand and result took as long
+as one of normal numbers (1.2~ns in a chain of dependent additions), as on
+an Intel i7-1185G7, and the check as long as the one of the direction
+alone, $1+2^{-60}$, in front of the addition of two SSE2 intervals. Through
+the library (\cmd{gaol\_performance}, medians of 9 interleaved runs),
+\code{x * y} took 4.0~ns rather than 3.4~ns, \code{sqrt} 11.0~ns rather
+than 10.3~ns and \code{pow(x, 3)} 13.7~ns rather than 13.0~ns, and as long
+with the same check made of a normal number: the cost of its second
+addition, not of the subnormal; \code{x + y}, \code{x - y}, \code{x / y},
+\code{sqr}, \code{exp}, \code{log}, \code{sin} and \code{cos} stayed within
+the noise of the machine. Some x86 processors take a microcode assist, of
+the order of a hundred cycles, for an operation with a subnormal operand or
+result, which each operation would pay there. \cmd{gaol\_performance}
+(\file{tests/performance.cpp}) prints the time of the check and of the same
+check made of $2^{-60}$, a normal double: on the 68 jobs of the continuous
+integration that run on processors (x86-64, i386, arm64 and armhf, under
+Linux, Windows and macOS, Rosetta~2 included), the first took 0.35 to
+1.43~ns and the second 0.40 to 1.38~ns, the two differing by $-0.63$ to
+$+0.44$~ns, either way from one job to another: none of these processors
+took such an assist. Under qemu (ppc64le, riscv64, s390x), both took 25 to
+83~ns.
 
 \medskip
 \noindent
 On the other processors (POWER, s390x, RISC-V, MIPS\ldots), whose FPU
 intervals use the generic \code{round\_upward()} of
 \file{gaol/gaol\_fpu\_fenv.h} (a call to \code{fesetround(FE\_UPWARD)}, whose
-return value is not read), neither defence exists:\newinvfive{} the mode NI
+return value is not read), this defence does not exist:\newinvfive{} the mode NI
 (non-IEEE) of the FPSCR of POWER and the bit FS of the FCSR of MIPS, modes of
 the kind of FTZ and DAZ that may flush the subnormal numbers, are not
 cleared, and a program that sets them may get bounds that miss the exact
@@ -1151,14 +1163,24 @@ nothing to the control register, with \option{GAOL\_PRESERVE\_ROUNDING} or
 without. On the Intel i7-1185G7, with Clang~18 (\cmd{gaol\_performance},
 medians of 9 interleaved runs), this left the constructor as fast as before,
 and made \code{x <= y}, \code{x.set\_contains(y)}, \code{x \&= y} and
-\code{x | y} 0.5 to 0.8~ns slower, and \code{floor()} 1.7~ns. Before, under
-denormals-are-zero, \code{max()} of
+\code{x | y} 0.5 to 0.8~ns slower, and \code{floor()} 1.7~ns (inline then; a
+function of the library since, as the other functions to the
+integers).\newinvfive{} Before, under denormals-are-zero, \code{max()} of
 $\itv{3\cdot2^{-1074}}{100\cdot2^{-1074}}$ and $[200\cdot2^{-1074}]$ was the
 first one, \code{abs(interval(-1e-309, -1e-310))} stayed negative,
 \code{interval(}$2^{-1073}$\code{, }$2^{-1074}$\code{)} kept its bounds in
 the wrong order, and the hull \code{|} of the same two intervals, inline in
 the headers of GAOL, depended on how the compiler of the program arranged its
-comparisons.
+comparisons. With a constant bound in the program, a subnormal one or 0, some
+were still wrong, the compiler reading the constant in the place of the bound
+that the processor finds equal to it: the hull of $[200\cdot2^{-1074}]$ and of the
+constants $\itv{50\cdot2^{-1074}}{100\cdot2^{-1074}}$ was the first one under
+denormals-are-zero with GCC 11 to 16, with Clang 17 and 18 without
+\option{-frounding-math}, and with Visual C++ for 64-bit ARM.\newinvfive{} The
+comparisons of doubles of the program itself stay those of its compiler, which
+those of GAOL tell nothing: after a test of the program \code{a < C}, the lower
+bound of \code{interval(a, C)} was read as \code{C} with GCC~15, for a subnormal
+\code{a} below \code{C}, \code{is\_empty()} telling it \code{a <= C}.\newinvfive
 
 \medskip
 \code{midpoint()}, \code{split()} and \code{chi()}, which compute, and the
@@ -1221,7 +1243,16 @@ What the operations raise:
   and \code{x + y} no inexact one. Their check of the flush modes,
   $2^{-1060}+0$, is exact, but where flush-to-zero alone is set: the sum,
   flushed to zero, then raises the underflow and the inexact exceptions, as the
-  check of the other operations does.\newinvfive
+  check of the other operations does. An empty operand takes \code{sqrt()}
+  and the integer powers but the square off the path, and they then raise
+  the inexact exception as the other operations do: without
+  \option{GAOL\_PRESERVE\_ROUNDING}, where the rounding direction is checked
+  with an addition, and with it when the fused multiply-add instructions are
+  left out, where it is checked so too and these powers are never on the
+  path (measured with GCC~15.2 on an Intel i7-1185G7 for \code{sqrt()},
+  \code{pow(x, 3)} and \code{pow(x, -3)} of the empty set; with
+  \option{GAOL\_PRESERVE\_ROUNDING} and these instructions, they raise
+  none).\newinvfive
 \item Reading a number above the largest double (\code{1e400}, \code{1.8e308},
   \code{0x1p1024}) raises no overflow exception. The reader used to give it to
   \code{strtod()}, which computes $+\infty$ and raises it, so that
@@ -1232,7 +1263,11 @@ What the operations raise:
   \code{exp(1e400)}), as for any other interval. Nor does reading a number
   below the least normal double (\code{1e-310}, \code{1e-400},
   \code{0x1p-1075}) raise the underflow exception, which \code{strtod()}
-  raises when it rounds such a number to a subnormal or to $0$.\newinvfive
+  raises when it rounds such a number to a subnormal or to $0$. A program for
+  32-bit x86 that enabled that exception may still die where a function that is
+  not inlined, \code{x.left()} without optimization (\option{-O0}), returns a
+  subnormal: it is in a register of the x87 unit, whose store signals every
+  subnormal, in any program.\newinvfive
 \item Almost every operation, but those of the AVX-512 path, raises the inexact
   exception: most bounds are
   rounded results, and where GAOL checks the rounding direction with an
@@ -1307,7 +1342,14 @@ What the operations raise:
   (MinGW-w64) make the quiet comparisons signaling predicates
   (\code{vcmpnlepd}, \code{cmpnlepd}\dots), GCC~14 for POWER8 uses
   \code{xvcmpgedp}, and GCC 11 to 15 for 64-bit ARM compute the second and
-  third comparisons of the constructor for an empty element too. GCC~14 for
+  third comparisons of the constructor for an empty element too. GCC 12 to 15
+  make a signaling predicate (\code{cmpnltpd}) of the negation of
+  \code{x.is\_entire()} too, with the FPU intervals, where $-\infty$ is
+  compared, and Clang~14, without \option{-frounding-math}, made signaling
+  comparisons with $+\infty$ (\code{cmplesd}) of the tests of both bounds,
+  in a choice of doubles made on \code{x.is\_entire()}, with the SSE2
+  intervals: \code{is\_entire()} tests the bits of the bounds, with every
+  compiler.\newinvfive{} GCC~14 for
 RISC-V made the comparison of the relations on the NaN bounds of an empty
 operand a signaling one, which is why the relations test the empty set first
 there (\code{GAOL\_RELATION\_BOUNDS\_FIRST} 0). With GCC and
@@ -1318,7 +1360,14 @@ there (\code{GAOL\_RELATION\_BOUNDS\_FIRST} 0). With GCC and
   GCC from vectorizing such loops: loops of \code{x.set\_contains(d)} and of
   \code{x.straddles\_zero()} took 0.8 and 1.3~ns per element rather than
   0.5~ns with GCC~13 on x86-64, about as long as with GCC~9.4, which did not
-  vectorize them and took as long as before. A choice the program makes on a
+  vectorize them and took as long as before. Clang, in a program compiled
+  without \option{-frounding-math}, as all now are, makes signaling predicates
+  of the quiet comparisons of \file{<cmath>} too (\code{cmplesd},
+  \code{cmplepd}, and \code{fcmge} on 64-bit ARM): the comparisons of the
+  headers are the intrinsics of \code{ucomisd} on x86 and an asm statement of
+  \code{fcmp} on 64-bit ARM, elsewhere the bits of the two doubles are compared
+  as integers, and \file{tests/rounding\_direction.cpp},
+  compiled without the flag, passes. A choice the program makes on a
   relation, \code{x.set\_contains(y) ? a : b}, and a loop of relations other
   than those of \file{tests/rounding\_direction.cpp} are not known to raise
   the exception, but nothing keeps a compiler from compiling them
@@ -1384,7 +1433,8 @@ The flags tell nothing of the results: after most operations of GAOL,
 \code{-x}, \code{abs()}, \code{\&}, \code{|}, \code{floor()}, \code{max()} or
 \code{min()}, which round nothing and check no rounding direction, nor after
 \code{+}, \code{-}, \code{/} and \code{sqrt()} with the NEON intervals when
-their bounds are exact), and \code{FE\_OVERFLOW} or \code{FE\_DIVBYZERO},
+their bounds are exact, nor after the operations of the AVX-512 path), and
+\code{FE\_OVERFLOW} or \code{FE\_DIVBYZERO},
 where they are raised, stand for an infinite bound of the interval, or for the
 infinite width of a finite one (\code{interval(-DBL\_MAX, DBL\_MAX).width()}),
 not for an infinite number the program computed: \code{midpoint()} and \code{mid()} of
@@ -1640,8 +1690,7 @@ the instruction, are taken where the machine has them.
 The same check defends the bounds against the modes that flush the subnormal
 numbers to zero, which a program linked with \option{-Ofast} gets without
 asking, and which GAOL clears on x86 and on ARM but for the FPU intervals of
-Visual C++, while \option{-mno-daz-ftz}
-keeps them out of the link where the compiler accepts it. The floating-point
+Visual C++. The floating-point
 exceptions, on the other hand, are left to the program, which disables them
 while GAOL computes: the operations raise the inexact flag almost always, the
 overflow and division-by-zero flags for some infinite bounds, and no longer the

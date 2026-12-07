@@ -105,7 +105,7 @@ What it brings, and this manual describes, is the following.
 \item[$\bullet$] \textbf{Exact input and output.} Numbers are read exactly,
   and intervals written in decimal are rounded outward, whatever the C
   library; written in hexadecimal, an interval is read back as the same
-  doubles (Chapter~\ref{chap:io}).
+  doubles, a zero bound as $+0$ (Chapter~\ref{chap:io}).
 \item[$\bullet$] \textbf{Three builds that agree.} GAOL has a CMake build,
   which is the one to use, and the autotools and meson builds, and the three
   configure GAOL the same way. Tests compare the bounds GAOL computes with
@@ -179,8 +179,8 @@ Chapters~\ref{chap:installation} and~\ref{chap:overview} are the user's
 guide. The second chapter describes the installation of GAOL: the platforms
 it supports, the compilers and options it refuses, the three builds and their
 options, and what the configuration decides by itself. The third chapter
-shows how a program uses GAOL: a first program, the flags of interval
-arithmetic the code including the headers of GAOL is compiled with, the two
+shows how a program uses GAOL: a first program, what
+the code including the headers of GAOL is compiled with, the two
 namespaces and their powers, the tools of interval algorithms, the common
 errors, and the correspondence with the names of other interval libraries.
 

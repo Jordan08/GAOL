@@ -5,23 +5,31 @@
 #
 #   sh .github/scripts/tests.sh <prefix of GAOL> static|shared
 #
-# static links libgaol.a, shared links libgaol.so (or .dylib) with an rpath.
+# static links libgaol.a, shared links libgaol.so (or .dylib) with an rpath,
+# or on Windows the DLL, which the programs find on the PATH.
 # No other library is linked: the elementary functions of CORE-MATH are
 # compiled into libgaol itself. The flags of the tests are those of
-# TEST_FLAGS, with which the code using GAOL is compiled (see CMakeLists.txt);
+# TEST_FLAGS, the flags of interval arithmetic, with which GAOL itself is
+# compiled and which a project may give its own code (see CMakeLists.txt);
 # on a 32-bit x86 processor, -msse2 -mfpmath=sse too, without which
 # gaol/gaol_config.h refuses to compile, and on 32-bit Windows -faligned-new=8
 # too, which the SSE2 intervals need there and gaol/gaol_config.h checks; and
 # -Wno-psabi where the compiler takes it, as tests/CMakeLists.txt gives it.
 # Where pkg-config finds the gaol.pc that was installed, its Cflags are given
-# too: they are what the code using GAOL is compiled with, -mfma among them
-# where the build took the fused multiply-add instructions. Without it the
-# fma() of arithmetic.cpp and core_math.cpp was the one of the C library, which
-# is not correctly rounded with MSYS2 MINGW32 (msvcrt), and 44 of the 100000
-# checks of fma failed there (GAOL v5): gaol_fma() of gaol/math/gaol_fma.h, a
-# header of the sources that is not installed (-I., after the installed
-# headers, which are found first), takes its place where gaol_config.h says so
-# (GAOL_SOFT_FMA).
+# too. Where the fma() of the C library is not correctly rounded (MSYS2 MINGW32,
+# msvcrt: 44 of the 100000 checks of fma failed there), gaol_fma() of
+# gaol/math/gaol_fma.h, a header of the sources that is not installed (-I., after
+# the installed headers, which are found first), takes its place in the tests,
+# where gaol_config.h says so (GAOL_SOFT_FMA, without -mfma) (GAOL v5).
+#
+# Four of the tests are built once more without any of these flags (GAOL v5),
+# nor the -fno-fast-math that gaol.pc and gaol::gaol give the code of a project,
+# but those that a 32-bit x86 processor needs: what rounds in GAOL is compiled
+# in the library, and the headers compare the bounds without raising an
+# exception whatever the flags. With -O2, and on
+# x86-64 with -O3 and the instructions of the processor, where Clang computed
+# the std::round() of an inline function of GAOL with an addition, which the
+# rounding direction changes, and GCC and Clang the fma() of constants to nearest.
 #
 # Copyright (c) 2026 ENSTA, France
 #
@@ -37,9 +45,11 @@ prefix=$1
 linking=$2
 flags="${TEST_FLAGS:--std=c++17 -O2 -frounding-math -fno-fast-math -ffp-contract=off}"
 case "$(${CXX:-c++} -dumpmachine 2>/dev/null)" in
-  i?86-*mingw*|i?86-*windows*) flags="$flags -msse2 -mfpmath=sse -faligned-new=8" ;;
-  i?86-*) flags="$flags -msse2 -mfpmath=sse" ;;
+  i?86-*mingw*|i?86-*windows*) x86_32="-msse2 -mfpmath=sse -faligned-new=8" ;;
+  i?86-*) x86_32="-msse2 -mfpmath=sse" ;;
+  *) x86_32="" ;;
 esac
+flags="$flags $x86_32"
 # The flags of gaol.pc, which the code using GAOL is given (GAOL v5)
 if command -v pkg-config > /dev/null && PKG_CONFIG_PATH="$prefix/lib/pkgconfig" pkg-config --exists gaol; then
   flags="$flags $(PKG_CONFIG_PATH="$prefix/lib/pkgconfig" pkg-config --cflags gaol)"
@@ -52,6 +62,16 @@ if echo 'int main() { return 0; }' | ${CXX:-c++} -Werror -Wno-psabi -x c++ -c -o
 fi
 if [ "$linking" = shared ]; then
   libs="-L$prefix/lib -lgaol -Wl,-rpath,$prefix/lib"
+  # On Windows the programs find the DLL on the PATH (configure and meson
+  # install it in bin), as a Unix path under MSYS2, where the colon of a
+  # Windows path breaks the PATH (GAOL v5: no job ran the tests with a DLL)
+  if command -v cygpath > /dev/null; then
+    unix_prefix=$(cygpath -u "$prefix")
+    PATH="$unix_prefix/bin:$unix_prefix/lib:$PATH"
+  else
+    PATH="$prefix/bin:$prefix/lib:$PATH"
+  fi
+  export PATH
 else
   libs="$prefix/lib/libgaol.a"
 fi
@@ -71,9 +91,36 @@ for test in arithmetic elementary numbers other_functions reverse rounding_direc
   fi
 done
 ${CXX:-c++} $flags $psabi -I"$prefix/include" tests/performance.cpp $libs -o performance
+# The tests without the flags (see above). Not -march=native with GCC for
+# Windows, which keeps 256-bit registers on a stack it does not align (GCC bug
+# 54412)
+native=""
+case "$(${CXX:-c++} -dumpmachine 2>/dev/null)" in
+  x86_64-*linux*|x86_64-*darwin*)
+    if echo 'int main() { return 0; }' | ${CXX:-c++} -march=native -x c++ -c -o /dev/null - 2>/dev/null; then
+      native="-march=native"
+    fi ;;
+esac
+for options in "-O2" ${native:+"-O3 $native"}; do
+  for test in elementary other_functions rounding_direction test_ibex_codac; do
+    ${CXX:-c++} -std=c++17 $options $x86_32 $psabi -I"$prefix/include" -I. -Itests tests/$test.cpp $libs -o ${test}_bare
+    if ./${test}_bare > ${test}_bare.log 2>&1; then
+      echo "without the flags of interval arithmetic, $options: $test: $(tail -1 ${test}_bare.log)"
+    else
+      echo "without the flags of interval arithmetic, $options: $test failed"
+      grep -E "checks, [1-9][0-9]* failed|^FAILED" ${test}_bare.log | head -20
+      status=1
+    fi
+  done
+done
 # The same test built with the flags and libraries of gaol.pc alone, and
-# -Wno-psabi, where pkg-config exists (its Cflags carry the flags of interval
-# arithmetic)
+# -Wno-psabi, where pkg-config exists; where it does not, and gaol.pc was
+# installed, the script fails (below). The Cflags of gaol.pc carry the include
+# directory, -fno-fast-math with GCC and Clang (GAOL v5: after the options of
+# the project, it turns off their fast-math options) and, on 32-bit x86 alone,
+# the flags that the headers need, and its Libs the library (GAOL v5: Cflags
+# carried the flags of interval arithmetic, and Libs -mno-daz-ftz): another flag
+# there fails the script
 if command -v pkg-config > /dev/null; then
   export PKG_CONFIG_PATH="$prefix/lib/pkgconfig"
   # -lgaol takes the shared library where there is one: on Windows, its DLL
@@ -86,6 +133,14 @@ if command -v pkg-config > /dev/null; then
     export PATH="$prefix/bin:$prefix/lib:$PATH"
   fi
   echo "pkg-config --cflags --libs gaol: $(pkg-config --cflags --libs gaol)"
+  for flag in $(pkg-config --cflags --libs gaol); do
+    case " $x86_32 -lgaol -fno-fast-math " in *" $flag "*) continue ;; esac
+    case "$flag" in
+      -I*|-L*) ;;
+      *) echo "gaol.pc gives the code using GAOL the flag $flag"
+         status=1 ;;
+    esac
+  done
   ${CXX:-c++} -std=c++17 -O2 $psabi $(pkg-config --cflags gaol) -I. -Itests tests/rounding_direction.cpp $(pkg-config --libs gaol) \
     -Wl,-rpath,"$prefix/lib" -o rounding_direction_pc
   if ./rounding_direction_pc > rounding_direction_pc.log 2>&1; then
@@ -95,7 +150,12 @@ if command -v pkg-config > /dev/null; then
     grep -E "checks, [1-9][0-9]* failed|^FAILED" rounding_direction_pc.log | head -20
     status=1
   fi
+elif [ -f "$prefix/lib/pkgconfig/gaol.pc" ]; then
+  # gaol.pc was installed and cannot be checked: a failure, which a job
+  # without pkg-config hid (GAOL v5: a line on the output, and success)
+  echo "pkg-config not found: the gaol.pc installed in $prefix/lib/pkgconfig is not checked"
+  status=1
 else
-  echo "pkg-config not found: gaol.pc not checked"
+  echo "pkg-config not found, and no gaol.pc installed in $prefix/lib/pkgconfig: gaol.pc not checked"
 fi
 exit $status

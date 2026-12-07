@@ -78,15 +78,21 @@ if not msvc
   core_math_overrides += ['c_std=gnu99']
 endif
 # The flags of interval arithmetic are given to the two libraries as their own
-# arguments too (interval_c_args and pc_cflags, see meson.build), which meson
-# puts after those of the user: a flag of the user cannot undo them (GAOL v5)
+# arguments too (interval_c_args and interval_cpp_args, see meson.build), which meson
+# puts after those of the user: a flag of the user cannot undo them (GAOL v5).
+#
+# The sources of CORE-MATH are position-independent code as GAOL's own are: as
+# b_staticpic says, as configure (libtool) and CMake compile them in the static
+# library, and always for a shared libgaol, as meson and CMake compile GAOL's
+# own sources there (GAOL v5: always, so that -Db_staticpic=false left them
+# position-independent)
 core_math_lib = static_library(
   'gaol_core_math',
   core_math_sources,
   c_args: core_math_args + interval_c_args + gaol_library_c_args + gaol_align_c_args,
   include_directories: incdir,
   override_options: core_math_overrides,
-  pic: true,
+  pic: get_option('b_staticpic') or get_option('default_library') != 'static',
   install: false,
 )
 
@@ -187,15 +193,15 @@ EXTRA_DIST = [
 
 
 # The static library libgaol.a, or with -Ddefault_library=shared the shared one,
-# libgaol.so.5.0.0, whose soname is libgaol.so.5, and with
-# -Ddefault_library=both the two, as CMake (BUILD_SHARED_LIBS) and configure
-# (--enable-shared) name them (GAOL v5: both libraries by default; the static
-# one, compiled as position-independent code, b_staticpic being true, is the
-# default of the three builds). With Visual C++, the static library alone, as
-# with CMake: GAOL's declarations carry no __declspec(dllexport) nor dllimport
-# there (GAOL_PUBLIC is empty, gaol/gaol_config.h), and gaol_dep and gaol.pc no
-# longer give the code using GAOL __GAOL_PUBLIC__ defined empty (GAOL v5).
-# gaollib_static is the library that the tests and the benchmark link: the
+# libgaol.so.<major>.<minor>.<micro>, whose soname is libgaol.so.<major>, and
+# with -Ddefault_library=both the two, as CMake (BUILD_SHARED_LIBS) and
+# configure (--enable-shared) name them (GAOL v5: both libraries by default; the
+# static one, compiled as position-independent code, b_staticpic being true, is
+# the default of the three builds). With Visual C++, the static library alone,
+# as with CMake: GAOL's declarations carry no __declspec(dllexport) nor
+# dllimport there (GAOL_PUBLIC is empty, gaol/gaol_config.h), and gaol_dep and
+# gaol.pc no longer give the code using GAOL __GAOL_PUBLIC__ defined empty (GAOL
+# v5). gaollib_static is the library that the tests and the benchmark link: the
 # static one, or the shared one where there is no other.
 gaol_default_library = get_option('default_library')
 if msvc or clang_msvc
@@ -216,7 +222,7 @@ if msvc or clang_msvc
     extra_files: EXTRA_DIST,
     include_directories: [incdir, include_directories('../cmake/msvc')],
     c_args: gaol_msvc_args + interval_c_args,
-    cpp_args: gaol_msvc_args + pc_cflags + gaol_library_cpp_args + gaol_align_cpp_args,
+    cpp_args: gaol_msvc_args + interval_cpp_args + gaol_library_cpp_args + gaol_align_cpp_args,
     override_options: gaol_lib_options,
   )
   gaollib_static = gaollib
@@ -229,7 +235,7 @@ elif gaol_default_library == 'static'
     install: true,
     extra_files: EXTRA_DIST,
     include_directories: incdir,
-    cpp_args: pc_cflags + gaol_library_cpp_args + gaol_align_cpp_args,
+    cpp_args: interval_cpp_args + gaol_library_cpp_args + gaol_align_cpp_args,
     override_options: gaol_lib_options,
   )
   gaollib_static = gaollib
@@ -244,7 +250,7 @@ elif gaol_default_library == 'shared'
     include_directories: incdir,
     version: meson.project_version(),
     soversion: major_version.to_string(),
-    cpp_args: pc_cflags + gaol_library_cpp_args + gaol_align_cpp_args,
+    cpp_args: interval_cpp_args + gaol_library_cpp_args + gaol_align_cpp_args,
     override_options: gaol_lib_options,
   )
   gaollib_static = gaollib
@@ -259,22 +265,20 @@ else
     include_directories: incdir,
     version: meson.project_version(),
     soversion: major_version.to_string(),
-    cpp_args: pc_cflags + gaol_library_cpp_args + gaol_align_cpp_args,
+    cpp_args: interval_cpp_args + gaol_library_cpp_args + gaol_align_cpp_args,
     override_options: gaol_lib_options,
   )
   gaollib_static = gaollib.get_static_lib()
 endif
 
 # GAOL, for the examples of this build, and for a meson project bringing GAOL
-# in as a subproject: the flags of interval arithmetic and the link option
-# gaol.pc gives, which the code including GAOL's headers is to be compiled and
-# linked with, the arguments of this project not reaching the targets of
-# another one (GAOL v5)
+# in as a subproject: the include directory, the library, and the flags gaol.pc
+# gives: -fno-fast-math with GCC and Clang, and those of a 32-bit x86
+# processor (GAOL v5; those of interval arithmetic, and a link option)
 gaol_dep = declare_dependency(
   link_with: gaollib,
   include_directories: include_directories('..'),
   compile_args: pc_cflags,
-  link_args: gaol_link_args,
   dependencies: deps,
 )
 

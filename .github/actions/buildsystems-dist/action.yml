@@ -48,23 +48,84 @@ runs:
         mkdir build-autotools && cd build-autotools
         ../configure
         make dist
-        make -j4 distcheck
-    - name: dist of CMake (package_source)
-      shell: bash -e {0}
-      run: |
-        cmake -S . -B build-cmake
-        cmake --build build-cmake --target dist
+        set -o pipefail
+        make -j4 distcheck | tee distcheck.log
+        # make distcheck runs make check with the tests and the examples that
+        # AM_DISTCHECK_CONFIGURE_FLAGS of Makefile.am asks for, and make check
+        # without a test is a success, where --no-tests=error of ctest makes it
+        # an error: the two summaries, of the tests and of the examples, each
+        # with a test passed (GAOL v5)
+        test "$(grep -cE '^# PASS: +[1-9]' distcheck.log)" -ge 2 || {
+          echo "::error::make distcheck passed no test, or no example"; exit 1; }
     - name: meson dist
       shell: bash -e {0}
       run: |
-        meson setup build-meson
-        # meson dist builds the archive with meson and runs its tests too
-        meson dist -C build-meson --formats gztar
+        # meson dist builds the archive with the options of meson setup, and
+        # runs its tests: with-tests, so that it has some, the default setup
+        # of the tests running the unit tests (GAOL v5: it had none, and said
+        # the archive tested). meson test without a test is a success, where
+        # --no-tests=error of ctest makes it an error: a test has to pass
+        meson setup build-meson -Dwith-tests=true
+        set -o pipefail
+        meson dist -C build-meson --formats gztar | tee build-meson/dist.log
+        grep -E '^Ok: +[1-9]' build-meson/dist.log || {
+          echo "::error::meson dist passed no test"; exit 1; }
+    # CPack archives the files of the tree, git's or not, less those that
+    # CPACK_SOURCE_IGNORE_FILES leaves out, which follow the .gitignore files
+    # of the repository: a file is made in the tree for each of their
+    # patterns, and one in a directory below for a pattern without a slash
+    # but at its end, which holds at any depth, which git has to ignore and
+    # the archive to leave out, as the comparison below checks (GAOL v5: the
+    # lock files of gcore, .github/corelocks/, and the *.loTAGS of libtool
+    # went into it, and a perf.data below 3rd/math-core/). The
+    # directories made for them hold no other file, and enter the archive
+    # empty, which the comparison, of the files alone, does not see. The step
+    # makes the last of the three archives, after meson dist, since the tree
+    # keeps these files
+    - name: dist of CMake (package_source), with a file for each pattern of the .gitignore files
+      shell: bash -e {0}
+      run: |
+        # A pattern of a .gitignore file, x for each *, a/ for each **/, a
+        # file x in a directory of a pattern that ends with /, relative to the
+        # directory of the file (a negation, !, excepts a file from the
+        # patterns), and for a pattern without a slash but at its end the same
+        # in a directory a/ below
+        # made <path> <pattern> <.gitignore>: the file path, which git has to
+        # ignore
+        made() {
+          mkdir -p "$(dirname "$1")"
+          : > "$1"
+          if ! git check-ignore -q "$1"; then
+            echo "::error::$1, made for the pattern $2 of $3, is not ignored by git"
+            exit 1
+          fi
+          echo "$1 ($2 of $3)"
+        }
+        git ls-files '*.gitignore' | while read -r ignore; do
+          dir=$(dirname "$ignore")/
+          [ "$dir" != ./ ] || dir=
+          grep -v -e '^#' -e '^!' -e '^[[:space:]]*$' "$ignore" | while read -r pattern; do
+            path=${pattern#/}
+            case "$path" in */) path="${path}x" ;; esac
+            path=$(printf '%s' "$path" | sed -e 's#[*][*]/#a/#g' -e 's#[*]#x#g')
+            made "$dir$path" "$pattern" "$ignore"
+            case "${pattern%/}" in
+              */*) ;;
+              *) made "${dir}a/$path" "$pattern" "$ignore" ;;
+            esac
+          done
+        done
+        cmake -S . -B build-cmake
+        cmake --build build-cmake --target dist
     - name: The three archives have the same name and hold the same files
       shell: bash -e {0}
       run: |
         set -e
-        version=$(cat VERSION.txt)
+        # As the builds read it, and release.yml: without the byte order mark of
+        # UTF-8 and the six blanks of ASCII (GAOL v5: a VERSION.txt saved by an
+        # editor of Windows, which the three builds take, had the archives
+        # reported missing)
+        version=$(LC_ALL=C sed "1s/^$(printf '\357\273\277')//" VERSION.txt | tr -d ' \t\r\n\v\f')
         git archive --prefix="gaol-$version/" HEAD | tar -t | grep -v '/$' | sort > git.list
         for a in "build-autotools/gaol-$version.tar.gz" "build-cmake/gaol-$version.tar.gz" "build-meson/meson-dist/gaol-$version.tar.gz"; do
           test -f "$a" || { echo "$a: missing"; exit 1; }

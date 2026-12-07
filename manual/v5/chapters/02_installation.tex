@@ -64,7 +64,8 @@ what each platform showed are described in Chapter~\ref{chap:tests}
   arm64, with Visual C++ and with clang-cl, and Clang with the target of
   Visual C++; MinGW-w64 GCC 11 to 15 on x64 and x86; MSYS2 (UCRT64, MINGW64
   and MINGW32 with GCC, MINGW64, CLANG64 and CLANGARM64 with Clang);
-  llvm-mingw 20230320 (Clang~16) on arm64; Cygwin (GCC, x64).
+  llvm-mingw 20230320 (Clang~16) and 20250305 (Clang~20) on arm64; Cygwin
+  (GCC, x64).
 \end{itemize}
 
 \noindent
@@ -120,7 +121,7 @@ results, or cannot be shown to enclose them. The three builds refuse Clang for
 32-bit ARM processors and the compilers of the second item when configuring,
 the C compiler, which builds CORE-MATH, as well as the C++ compiler, with a
 message naming what to use instead. They keep the options
-away by giving GAOL the flags of interval arithmetic (\pxref{sec:compiling}),
+away by giving GAOL the flags of interval arithmetic (\pxref{sec:three-builds}),
 after the flags of the user, so that these cannot undo them. CMake and meson
 also stop, and say why, where a flag of the user (\option{CMAKE\_CXX\_FLAGS},
 \code{cpp\_args}, \code{CXXFLAGS}, and their counterparts for the C compiler)
@@ -130,11 +131,11 @@ built without them, and gave wrong bounds then; \cmd{configure} checks each
 flag alone.\newinvfive{}
 The header \file{gaol/gaol\_config.h} refuses them again when compiling, for
 the code including the headers of GAOL too, all but the second one, which no
-macro of the compiler shows; it alone refuses the other compilers of the list,
-the MinGW-w64 for ARM of the third item, Visual C++ and clang-cl without
-\option{/fp:strict}, and the x87 unit, and the SSE2 intervals on 32-bit
-Windows compiled without \option{-faligned-new=8}, whose programs crashed
-rather than give wrong bounds.
+macro of the compiler shows, and \option{/fp:strict}, which the sources of GAOL
+alone ask for; it alone refuses the other compilers of the list,
+the MinGW-w64 for ARM of the third item, and the x87 unit, and the SSE2 intervals
+on 32-bit Windows compiled without \option{-faligned-new=8}, whose programs
+crashed rather than give wrong bounds.
 
 \begin{itemize}
 \item[$\bullet$] \textbf{Clang for 32-bit ARM processors.} It does not honour
@@ -160,7 +161,8 @@ rather than give wrong bounds.
   which checks the logic of the refusal and not a real toolchain for ARM.
   mingw-w64 for 64-bit ARM before version 12 is accepted: llvm-mingw 20230320
   (Clang~16, mingw-w64~11) is built and tested, with the instruction and
-  \code{gaol\_round()}, and so is MSYS2 CLANGARM64, which links the UCRT.
+  \code{gaol\_round()}, and so are MSYS2 CLANGARM64 and llvm-mingw 20250305,
+  which link the UCRT.
 \item[$\bullet$] \textbf{\option{-ffast-math}, \option{-Ofast} and
   \option{/fp:fast}.} The compiler then rounds to nearest and drops the checks
   of NaN and infinities. \option{-Ofast} is not refused where
@@ -172,8 +174,14 @@ rather than give wrong bounds.
   false (GCC 9.4 and 13 at \option{-O0}, \option{-O2} and \option{-O3};
   Clang 18 at \option{-O0}, and at \option{-O2} and \option{-O3} when the
   bounds are \code{volatile}).
-\item[$\bullet$] \textbf{Visual C++ without \option{/fp:strict}}, and clang-cl
-  from Clang 16 without it (\option{/fp:precise}, their default). They then
+\item[$\bullet$] \textbf{GAOL itself compiled by Visual C++ without
+  \option{/fp:strict}}, or by clang-cl from Clang 16 without it
+  (\option{/fp:precise}, their default), which
+  \file{gaol/math/gaol\_double\_op.h} and
+  \file{gaol/math/gaol\_core\_math\_port.h} refuse, headers of its sources; the
+  code using GAOL is compiled with the model of its project, but
+  \option{/fp:fast} (\file{gaol/gaol\_config.h} refused it without
+  \option{/fp:strict}, which \code{gaol::gaol} gave it).\newinvfive{} They then
   assume rounding to nearest, and may evaluate or rewrite floating-point
   operations accordingly; clang-cl compiles with \option{-fno-rounding-math
   -ffp-contract=on}. No test gave a wrong bound so, but nothing certifies the
@@ -253,23 +261,28 @@ none of them: the instruction, or \code{gaol\_fma()}.
 \end{Rem}
 
 \medskip
-\option{-fno-fast-math}, one of the flags of interval arithmetic, turns
+\option{-fno-fast-math} turns
 \option{-ffast-math} and \option{-ffinite-math-only} off when it comes after
-them on the command line, and not when it comes before them: \file{gaol.pc}
-and \code{gaol::gaol} give it, and the code including the headers of GAOL is
-refused when \option{-ffast-math} or \option{-ffinite-math-only} comes after
-\option{-fno-fast-math}, where the compilation stops. With Clang,
-\option{-ffast-math} and \option{-Ofast} turn \option{-frounding-math} off
-too, which \option{-fno-fast-math} does not turn on again: the remedy is all
-the flags of interval arithmetic after the option, not \option{-fno-fast-math}
-alone. With GCC, \option{-fno-fast-math} turns off all the fast-math
+them on the command line, and not when it comes before them. \file{gaol.pc},
+\code{gaol::gaol} and \code{gaol\_dep} give it to the code using GAOL, with GCC
+and Clang, after the flags of the project (they gave it with the other flags of
+interval arithmetic, which they no longer give): a project that has
+\option{-ffast-math} among its flags compiles its sources that include GAOL
+so, and is refused where \option{-fno-fast-math} does not come after it (the
+\code{cpp\_args} of a meson target, which meson puts after the arguments of the
+dependencies).\newinvfive{} The tests \code{project\_options\_fast\_math} and
+\code{project\_options\_finite\_math\_only} check it in the three builds.
+With Clang, \option{-ffast-math} and \option{-Ofast} turn
+\option{-frounding-math} off too, which \option{-fno-fast-math} does not turn on
+again: in the builds of GAOL, all its flags come after those of the user, and
+the code using GAOL has no operation that it changes. With GCC, \option{-fno-fast-math} turns off all the fast-math
 optimizations of \option{-Ofast} but \option{-fcx-limited-range}, which
 changes the arithmetic of complex numbers alone (GCC~9.4), wherever it stands
-on the command line, before \option{-Ofast} too: \option{-frounding-math}
-stays, and \option{-Ofast} is not refused there. The CMake tests
+on the command line, before \option{-Ofast} too: \option{-Ofast} is not refused
+there. The CMake tests
 \code{refused\_finite\_math\_only} and \code{refused\_fast\_math} compile
-\file{tests/refused\_options.cpp} with each of the two options, after the
-flags of interval arithmetic, and check that the header refuses it, and
+\file{tests/refused\_options.cpp} with each of the two options, and check that
+the header refuses it, and
 \code{refused\_positive} that it compiles without them (GCC and Clang);
 \file{tests/refused\_options.sh} does the same in the autotools and meson
 builds.
@@ -296,9 +309,14 @@ the options by these macros.
 
 \medskip
 No macro of the compiler shows the following options, which
-\file{gaol/gaol\_config.h} cannot refuse and which give wrong results all the
-same: with GCC before 12, and with Clang, which defines none of the macros
-above. The code using GAOL is not to be compiled with them.
+\file{gaol/gaol\_config.h} cannot refuse: with GCC before 12, and with Clang,
+which defines none of the macros above. They gave wrong results in the sources
+of GAOL, and two of them do in the code using GAOL (\option{-fno-honor-nans}
+and \option{-fno-honor-infinities} alone, with Clang, below). The code using
+GAOL is not to be compiled with them, or with \option{-fno-fast-math} after
+them. \code{gaol::gaol}, \file{gaol.pc} and \code{gaol\_dep} give it, after
+the flags of the project, and turn them off but for the last
+one.\newinvfive
 
 \begin{itemize}
 \item[$\bullet$] \textbf{\option{-funsafe-math-\allowbreak optimizations}, and
@@ -323,30 +341,56 @@ above. The code using GAOL is not to be compiled with them.
   21) drop the \code{+ 0.0} of the second addition, which then misses the
   flush-to-zero mode (\pxref{sec:ftz}).\newinvfive
 \item[$\bullet$] \textbf{\option{-fno-honor-nans} alone, with Clang}, which
-  does to the empty interval what \option{-ffinite-math-only} does (the sum of
-  the empty set and \itv{1}{2} is not empty), and
-  \option{-fno-honor-infinities} alone, which does it to the unbounded
-  intervals (\code{interval::universe().is\_entire()} is false, and
-  \itv{-\infty}{5} is empty): \code{\_\_FINITE\_MATH\_ONLY\_\_} is 1 only with
-  both.\newinvfive
+  does to the empty interval what \option{-ffinite-math-only} does, and
+  \option{-fno-honor-infinities} alone, which does it to the infinite bounds:
+  \code{\_\_FINITE\_MATH\_ONLY\_\_} is 1 only with both. They are the options
+  of this list that break the inline functions of GAOL in the code using it,
+  where \option{-fno-fast-math} does not come after them.\newinvfive{} A
+  program compiled with the include directory and the library of GAOL alone,
+  without that flag, computes 2634
+  results of 43 functions and operators of \code{interval} on 12 intervals. At
+  \option{-O2} and \option{-O3}, \option{-fno-honor-nans} changes 294 of them
+  with Clang~21, and 23 with Clang~17 and~18, with both kinds of intervals;
+  \option{-fno-honor-infinities} changes 519 with Clang~21, 5 with Clang~18
+  and 4 with Clang~17 with the SSE2 intervals, and 784, 311 and 4 with the FPU
+  intervals. At \option{-O0}, none changes. With Clang~20 and
+  \option{-fno-honor-infinities}, programs crashed. With
+  \option{-fno-honor-nans}, \code{interval::emptyset().is\_empty()} is false,
+  and the sum of the empty set and \itv{1}{2} is not empty (Clang~21). With
+  \option{-fno-honor-infinities}, Clang~21 folds the comparisons with the
+  infinities by which \code{interval(x)}, the constructor of one double, tells
+  a finite~$x$: it gives the empty set, for $x = 0$ or~1 too, and \code{1.0 /
+  I} is empty for every interval~$I$, which loses all its solutions, with both
+  kinds of intervals; with the FPU intervals, \code{interval::universe()} is
+  empty too (Clang~18 and~21). \option{-fno-fast-math} after these options
+  gives every result back; \code{\#pragma float\_control(precise, on, push)}
+  around the \code{\#include} of GAOL does not. \code{gaol::gaol},
+  \file{gaol.pc} and \code{gaol\_dep} give it after the flags of the project,
+  and the tests \code{project\_options\_no\_honor\_nans} and
+  \code{project\_options\_no\_honor\_infinities} check it in the three builds.
+  Where it does not come after these options, Clang~18 and later warn about the
+  NaNs and the infinities of the headers of GAOL
+  (\option{-Wnan-infinity-disabled}, on by default); Clang~17 does not. The
+  other options of this list changed none of these results.
 \item[$\bullet$] \textbf{\option{-ffast-math} or \option{-Ofast} followed by
-  \option{-fno-fast-math}, with Clang.} The macros show nothing, but
-  \option{-frounding-math} stays off, and the compiler takes the rounding
-  direction to be to nearest. The test \file{tests/rounding\_direction.cpp},
-  compiled so by Clang 18, failed 54 of its 292728 checks after
-  \option{-ffast-math -fno-fast-math} (operations with an empty operand raised
-  the invalid-operation flag), and 126 after \option{-Ofast -fno-fast-math}
-  (bounds with subnormal results under flush-to-zero too); with the flags of
-  interval arithmetic given again after the option, none. With the FPU
-  intervals, the relations in loops are among what fails
+  \option{-fno-fast-math}, with Clang, for the sources of GAOL.} The macros show
+  nothing, but \option{-frounding-math} stays off, and the compiler takes the
+  rounding direction to be to nearest. The three builds put their flags after
+  those of the user. The code using GAOL is compiled without
+  \option{-frounding-math}, and \file{tests/rounding\_direction.cpp} passes
+  there after \option{-ffast-math -fno-fast-math} (Clang 18 and 21) and
+  \option{-Ofast -fno-fast-math} (Clang 21), where it failed 54 and 126 of its
+  checks with Clang 18:\newinvfive{} operations with an empty operand raised the
+  invalid-operation flag, the relations in loops among them
   (\code{certainly\_le()}, \code{certainly\_leq()}, \code{certainly\_ge()},
   \code{certainly\_geq()} and the operators \code{<}, \code{<=}, \code{>},
-  \code{>=}): at \option{-O3 -march=native}, Clang 18 and 20 vectorize them
-  into the signaling comparisons \code{vcmplepd}, \code{vcmpnlepd} and
-  \code{vcmpnltpd}, which they make for the empty operands too, whose bounds
-  are NaNs (120 of 184 runs of such loops raised the flag, none with
-  \option{-frounding-math}; \option{-fno-fast-math} or
-  \option{-ffp-contract=off} alone change nothing).
+  \code{>=}), which Clang vectorized into the signaling comparisons
+  \code{vcmplepd}, \code{vcmpnlepd} and \code{vcmpnltpd}, made for the empty
+  operands too, whose bounds are NaNs. The quiet comparisons of
+  \file{gaol/gaol\_port.h} are intrinsics that Clang makes no other instruction
+  of (an asm statement of \code{fcmp} on 64-bit ARM, but in the sources of
+  \file{gaol/core/}, where \option{-frounding-math} keeps the comparisons of C++
+  quiet), and its test of the bits of a bound goes through an empty asm statement.
 \end{itemize}
 
 \paragraph{Linking with \option{-Ofast}, \option{-ffast-math} or
@@ -361,8 +405,8 @@ flush-to-zero and denormals-are-zero of the SSE instructions, FZ of ARM
 \option{-Ofast} sets them too (built by Clang 18, or by GCC before 13). With
 one of them, every operation with a subnormal operand or result gives bounds
 that miss the exact result: $\itv{10^{-300}}{10^{-300}} \times
-\itv{10^{-20}}{10^{-20}}$ is $\itv{0}{0}$. The \option{-fno-fast-math} of
-\file{gaol.pc} and \code{gaol::gaol} does not prevent it: it keeps
+\itv{10^{-20}}{10^{-20}}$ is $\itv{0}{0}$. \option{-fno-fast-math} does not
+always prevent it: it keeps
 \file{crtfastmath.o} out of the link when it comes after \option{-ffast-math},
 but not after \option{-Ofast} (GCC 9.4 and 13 and Clang 18 link it all the
 same, and \option{-fno-fast-math} silences the error of
@@ -370,7 +414,7 @@ same, and \option{-fno-fast-math} silences the error of
 would raise) nor, with GCC 9.4 and 13, after
 \option{-funsafe-math-optimizations}. Linking with them, or loading code built
 with them, makes the bounds wrong whatever the flags the code using GAOL was
-compiled with. GAOL v5 defends itself in two ways.\newinvfive
+compiled with. GAOL v5 defends itself:\newinvfive
 
 \begin{itemize}
 \item[$\bullet$] \textbf{Each operation clears the modes.} On x86 processors,
@@ -383,27 +427,18 @@ compiled with. GAOL v5 defends itself in two ways.\newinvfive
   empty set aside, the compiler being kept from moving a comparison above it
   (a compiler barrier after the modes are cleared, and an empty asm statement
   for a double passed by value), and with \option{GAOL\_PRESERVE\_ROUNDING}
-  makes its result before it sets the modes back. It is the only defence
-  against the plug-in, and against the compilers without
-  \option{-mno-daz-ftz}; its cost, and the functions that make no check, are
-  given in Chapter~\ref{chap:rounding} (\pxref{sec:ftz}).
-\item[$\bullet$] \textbf{\option{-mno-daz-ftz} is given to the link}
-  (\code{gaol::gaol}, \file{gaol.pc}, the tests) where the compiler accepts
-  it, which keeps \file{crtfastmath.o} out of it. Each build checks the
-  compiler with a link, as the other flags are checked:
-  \code{check\_cxx\_source\_compiles()} with
-  \code{CMAKE\_REQUIRED\_LINK\_OPTIONS}, \code{AC\_LINK\_IFELSE} with
-  \option{-Werror} and the \env{LDFLAGS} of the user,
-  \code{has\_link\_argument()}. \code{gaol::gaol} gives it to a program built
-  by GCC 13 or a later one, by Clang 20 or a later one (not on Windows, where
-  the option was not tried with Clang: the compiler that built GAOL alone is
-  trusted with it), or by the compiler that built GAOL, of its major version
-  and not older: GCC has the option from 11.4 and 12.4 in the series 11 and 12
-  only, and a GAOL built by GCC 11.4 gave it to GCC 12.3, which stops on it; a
-  GAOL built by GCC gave it to no program built by Clang, which has it from
-  20.\newinvfive \file{gaol.pc}, written for that compiler, gives it to every
-  program, and a program linked by a compiler that refuses it (Clang 18, a GCC
-  before 11.4, GCC 12.0 to 12.3, GCC for ARM) is to be linked without it.
+  makes its result before it sets the modes back. Its cost, and the functions
+  that make no check, are given in Chapter~\ref{chap:rounding}
+  (\pxref{sec:ftz}).
+\item[$\bullet$] \textbf{The link is no longer given \option{-mno-daz-ftz}},
+  which keeps \file{crtfastmath.o} out of it (GCC 13 and later on x86, from 11.4
+  and 12.4 in the series 11 and 12, and Clang 20 and later): \code{gaol::gaol},
+  \file{gaol.pc}, \code{gaol\_dep} and the tests had it where the compiler that
+  built GAOL takes it, and \code{gaol::gaol} had to tell which other compilers do
+  (a GAOL built by GCC 11.4 gave it to GCC 12.3, and one built by Clang 21 for
+  64-bit ARM to GCC there, which stop on it). The check of each operation is
+  enough, and is what the other compilers and the plug-ins
+  have.\newinvfive
 \end{itemize}
 
 \noindent
@@ -411,7 +446,7 @@ The modes of other processors, and of ARM with the FPU intervals of Visual
 C++, are neither checked nor cleared; GCC links \file{crtfastmath.o} for none
 of the other processors of the continuous integration (POWER, s390x, RISC-V).
 The tests \file{tests/rounding\_direction.cpp} and
-\file{tests/fast\_math\_link.cpp} check the two defences
+\file{tests/fast\_math\_link.cpp} check this defence
 (\pxref{sec:test-programs}).
 
 \subsection{Tools for maintainers}\label{sec:install-maintainers}
@@ -466,7 +501,10 @@ its meson build, and the CMake build gives the same, apart from the errors corre
 \item[$\bullet$] \textbf{GAOL is compiled in release.} The flags are
   \option{-O3} and \code{NDEBUG} for everything the build compiles, and, for
   the library alone (not for the tests, the examples and the benchmarks, which
-  are compiled as the code using GAOL is, in C++17, the benchmark in C++14),
+  are compiled as the code using GAOL is, without these nor the flags of interval
+  arithmetic below, in C++17, the benchmark in C++14; the benchmark of
+  \cmd{make perf} has the latter, as \file{doc/compare/code/env.sh} gives them
+  to it),
   \option{-std=c++11} (\option{-std=c++14} for Clang with the target of Visual
   C++, whose standard library needs it), the optimizations \cmd{configure} adds (\option{-funroll-loops},
   \option{-fomit-frame-pointer} and \option{-fexpensive-\allowbreak optimizations},
@@ -481,12 +519,22 @@ its meson build, and the CMake build gives the same, apart from the errors corre
   configurations of GAOL built alone, and a project bringing GAOL in chooses
   its configuration), or a meson project in the default build type of meson,
   with its ninja backend.\newinvfive
-\item[$\bullet$] \textbf{With the flags of interval arithmetic}
-  (\pxref{sec:compiling}). The code using GAOL, the tests included, is linked
-  with \option{-mno-daz-ftz} where the compiler accepts it (GCC 13 and later
-  on x86, from 11.4 and 12.4 in the series 11 and 12, and Clang 20 and later,
-  not Clang 18), in \code{gaol::gaol} and in \file{gaol.pc}: each build tests the compiler with
-  a link.\newinvfive
+\item[$\bullet$] \textbf{With the flags of interval arithmetic}, GAOL and
+  CORE-MATH alone, each where the compiler takes it: with GCC and Clang,
+  \option{-frounding-math -fno-fast-math -ffp-contract=off}, so that the compiler
+  rounds each operation in the direction in effect, as written, and neither
+  evaluates it at compile time in the default rounding nor contracts a
+  multiplication and an addition into a fused one, and \option{-ffloat-store}
+  where doubles are still computed on the x87 unit; with Visual C++ and clang-cl,
+  \option{/fp:strict}. The code using GAOL is given none of them by
+  \code{gaol::gaol}, \file{gaol.pc} and \code{gaol\_dep} but
+  \option{-fno-fast-math}, after the flags of its project, which turns off its
+  fast-math options; they gave them all, and the link option
+  \option{-mno-daz-ftz} (\pxref{sec:compiling}), and the tests are
+  compiled as it is, but the four that call the sources of the library
+  (\cmd{compoundm1}, \cmd{core\_math}, \cmd{extended\_precision} and \cmd{misc}),
+  which are compiled as the library.\newinvfive
+\cindex{flags of interval arithmetic}%
 \item[$\bullet$] \textbf{SSE2 intervals on x86 processors}
   (\option{-msse2 -msse3}; no flag with Visual C++ and clang-cl for x64, where
   SSE2 is the baseline of the processor). On 32-bit Windows the C runtime
@@ -495,8 +543,10 @@ its meson build, and the CMake build gives the same, apart from the errors corre
   crashed. GCC and Clang (MinGW-w64, MSYS2) are told what the runtime gives
   with \option{-faligned-new=8}, so that they ask for aligned memory for the
   intervals and for what holds one, and \code{gaol::gaol} and \file{gaol.pc}
-  give the flag to the code using GAOL too, as it allocates them;
-  \file{gaol/gaol\_config.h} refuses the SSE2 intervals compiled without it.
+  give the flag to the code using GAOL too, as it allocates them, with
+  \option{-msse2 -mfpmath=sse} on 32-bit x86: the only flags that code is given,
+  with \option{-fno-fast-math}; \file{gaol/gaol\_config.h} refuses the SSE2
+  intervals compiled without \option{-faligned-new=8}.
   Visual C++ and clang-cl have no such flag (\option{/Zc:alignedNew} does
   nothing in C++14 with \cmd{cl}, and breaks the STL of clang-cl, and only
   C++17 turns the aligned \code{new} on): their SSE2 intervals keep their two
@@ -547,17 +597,17 @@ its meson build, and the CMake build gives the same, apart from the errors corre
   the math library (without it, a MinGW-w64 or a Cygwin whose library has a
   wrong \code{fma()} gets \code{gaol\_fma()}, \pxref{sec:refused}): on an Intel i7-1185G7 with Clang 21.1, \code{pow(x, 3)} of an
   interval takes 7.0~ns rather than 21.9, \code{sin} 1.4 times less and \code{cos} 1.4 times less (\pxref{sec:install-options-worth}). The code
-  using GAOL is given the flag too (\code{gaol::gaol}, \file{gaol.pc}), and
-  compiled for the same processor. \option{-ffp-contract=off} stays, which
+  using GAOL is not given the flag (\code{gaol::gaol} and \file{gaol.pc} gave
+  it). \option{-ffp-contract=off} stays, which
   forbids the compiler to contract a multiplication and an addition into a
   fused one, as CORE-MATH asks.\newinvfive
 \cindex{fused multiply-add}%
 \item[$\bullet$] \textbf{The AVX-512 path} of $x + y$, $x - y$,
   $x \times y$, $x / y$, \code{sqrt(x)}, \code{sqr(x)} and, with FMA, the
-  integer powers beyond 1 and $-1$, taken where the rounding direction is
-  preserved: the path spares each of these operations the store of that
-  direction (\option{GAOL\_PREFER\_AVX512}, a setting of the developers, asks
-  for the path without \option{GAOL\_PRESERVE\_ROUNDING} and refuses it with it), and where the
+  integer powers beyond 1 and $-1$ within the range of their kernel, taken
+  where the rounding direction is preserved: the path spares each of these
+  operations the store of that direction (\option{GAOL\_PREFER\_AVX512}, a
+  setting of the developers, asks for the path without \option{GAOL\_PRESERVE\_ROUNDING} and refuses it with it), and where the
   machine building runs the instructions (\code{GAOL\_AVX512\_ARITHMETIC}),
   which is checked as for the fused multiply-add instructions, the path being
   left out when cross-compiling. The library then needs a processor with
@@ -592,19 +642,21 @@ its meson build, and the CMake build gives the same, apart from the errors corre
 \item[$\bullet$] \textbf{The same version file.} The three read the version
   of GAOL from the file \file{VERSION.txt}, the only one to change for a new
   version, by the same rules (\pxref{sec:install-version}).\newinvfive
-\item[$\bullet$] \textbf{The same shared library.} The shared library is
-  \file{libgaol.so.5.0.0}, whose soname is \file{libgaol.so.5}, where the
-  build makes one (\cmd{configure}, meson, CMake with
-  \option{BUILD\_SHARED\_LIBS}); it was \file{libgaol-5.0.so.0} with
-  \cmd{configure} in the earlier versions of GAOL v5, and meson gave no
-  version. On macOS the three builds make \file{libgaol.5.dylib} (CMake keeps
-  the file \file{libgaol.5.0.0.dylib} and links to it), but its Mach-O
-  versions differ, as \cmd{otool -L} shows on an Apple M2 with macOS 27 and
-  Apple clang 21: compatibility and current version 5.0.0 with CMake and
-  meson, 6.0.0 with \cmd{configure}, where libtool adds 1 to the current
-  version of \option{-version-info} on Darwin. It matters only to a program
-  linked with the dylib of one build and run with the dylib of another (not
-  tried).\newinvfive
+\item[$\bullet$] \textbf{The same shared library.} Where the build makes one
+  (\cmd{configure}, meson, CMake with \option{BUILD\_SHARED\_LIBS}), the shared
+  library is \file{libgaol.so.\allowbreak\var{major}.\var{minor}.\var{micro}}
+  (\file{libgaol.so.5.1.0} for GAOL 5.1.0), whose soname is
+  \file{libgaol.so.5}; it was
+  \file{libgaol-5.0.so.0} with \cmd{configure} in the earlier versions of GAOL
+  v5, and meson gave no version. On macOS the three builds make
+  \file{libgaol.5.dylib} (CMake keeps the file
+  \file{libgaol.\var{major}.\var{minor}.\var{micro}.dylib} and links to it), but
+  its Mach-O versions differ, as \cmd{otool -L} showed for GAOL 5.0.0 on an
+  Apple M2 with macOS 27 and Apple clang 21: compatibility and current version
+  5.0.0 with CMake and meson, 6.0.0 with \cmd{configure}, where libtool adds 1
+  to the current version of \option{-version-info} on Darwin. It matters only to
+  a program linked with the dylib of one build and run with the dylib of another
+  (not tried).\newinvfive
 \cindex{soname}%
 \end{itemize}
 
@@ -620,9 +672,12 @@ earlier versions of GAOL v5, the Debug build of CMake did not define it, and
 meson defined it with its option \code{enable-debug}.\newinvfive{} \option{GAOL\_DEBUG} of CMake and
 \code{enable-debug} of meson build the libraries of GAOL and CORE-MATH so
 whatever the build type or the configuration, a project bringing GAOL in
-included, as \cmd{configure --enable-debug} does for a \cmd{configure} calling
-GAOL's: the code of that project, and the tests and the examples, keep their
-own.
+included: the code of that project, and the tests and the examples of GAOL,
+keep their own build type. \cmd{configure} has no such option:
+\loption{enable-debug} builds the libraries, the tests and the examples of
+GAOL for debugging, and a \cmd{configure} calling GAOL's
+(\code{AC\_CONFIG\_SUBDIRS}) passes it its own options: its
+\loption{enable-debug} is GAOL's too.
 
 \medskip
 The directory \file{.github/audit} configures the three builds and compares
@@ -631,7 +686,7 @@ the macros GAOL sees, the macros each writes into
 of its C++ sources and those of a C source of CORE-MATH; the continuous
 integration runs it on Ubuntu 24.04 (x86-64 and arm64, with GCC and Clang),
 macOS 15 (arm64 and x86-64), Debian 12 on 32-bit x86, Debian 13 on 32-bit ARM
-(armhf), and MSYS2 UCRT64 and MINGW32 (\pxref{sec:ci}).\newinvfive
+(armhf), MSYS2 UCRT64 and MINGW32, and Cygwin (\pxref{sec:ci}).\newinvfive
 
 \section{Building and installing with CMake}\label{sec:cmake}
 \cindex{CMake}%
@@ -750,7 +805,26 @@ save it as UTF-8 or ASCII}. The test \code{version\_file}
 (\cmd{ctest -R version\_file}) checks the reading of CMake, and a script of
 the continuous integration those of \cmd{configure}, meson and autoconf
 (\pxref{sec:scripts}). The edition of this manual is its own, set in
-\file{configure.ac}, \file{manual/meson.build} and \file{CMakeLists.txt}.
+\file{configure.ac}, \file{manual/meson.build} and \file{CMakeLists.txt},
+and in \file{manual/v5/manual\_gaolv5.tex} for a manual compiled by hand.
+
+A program compiled with the headers of the released GAOL 5.0.0 to 5.0.2 is to
+be compiled again with those of this library, shared or static: the inline
+integer powers of those headers, \code{gaol::pow(x, n)} and
+\code{gaol\_ieee1788::pown(x, n)} of an integer n of any type (\code{int},
+\code{unsigned}, \code{long}\dots), call \code{gaol\_core::gaol\_pown()} or
+\code{gaol\_core::gaol\_uipow()}, which the library no longer has, although the
+soname of the shared library is the same (\file{libgaol.so.5}). On Windows,
+linked with the static library (always the case with Visual C++), the linker
+may also refuse the older objects that hold a copy of a function that was
+inline in 5.0.x and is in the library now: \code{width()}, \code{rad()},
+\code{mid\_rad()}, \code{is\_an\_int()}, \code{floor()}, \code{ceil()},
+\code{integer()}, \code{trunc()} and \code{round\_ties\_to\_away()}. On ELF,
+the older copy is a weak symbol that the definition of the library overrides;
+on PE/COFF, it is a COMDAT copy, which the linker does not reconcile with an
+ordinary definition. With MinGW-w64, the GNU linker says for instance
+\emph{multiple definition of gaol\_core::interval::mid\_rad(double\&, double\&)
+const}, and LLD \emph{duplicate symbol}.\newinvfive
 
 \subsection{Options}\label{sec:cmake-options}
 
@@ -818,17 +892,16 @@ options under their three names, with their defaults.
   \cmd{cmake --install} puts GAOL.
 \item[$\bullet$] \textbf{\option{BUILD\_SHARED\_LIBS}.} \code{OFF} by default:
   a static library \file{libgaol.a}; \code{ON} builds the shared library
-  \file{libgaol.so.5.0.0}, whose soname is \file{libgaol.so.5}, as
-  \cmd{configure} and meson do (always a static library with Visual C++).
-  Installed in a \var{prefix} that the dynamic loader does not search, the
-  shared library is found on Linux by a program run with \env{LD\_LIBRARY\_PATH}
-  naming the library directory, \file{\var{prefix}/lib} (or \file{lib64} or
-  \file{lib/\var{multiarch}} on the systems whose libraries go there), or linked
-  with \option{-Wl,-rpath,} and that directory.
-  With \cmd{configure} the static library is built too unless
-  \loption{disable-static}, as with \option{-Ddefault\_library=both} of
-  meson; \cmd{configure} and meson built both by default in
-  GAOL~4.\newinvfive
+  \file{libgaol.so.\var{major}.\var{minor}.\var{micro}}, whose soname is
+  \file{libgaol.so.5}, as \cmd{configure} and meson do (always a static library
+  with Visual C++). Installed in a \var{prefix} that the dynamic loader does not
+  search, the shared library is found on Linux by a program run with
+  \env{LD\_LIBRARY\_PATH} naming the library directory, \file{\var{prefix}/lib}
+  (or \file{lib64} or \file{lib/\var{multiarch}} on the systems whose libraries
+  go there), or linked with \option{-Wl,-rpath,} and that directory. With
+  \cmd{configure} the static library is built too unless
+  \loption{disable-static}, as with \option{-Ddefault\_library=both} of meson;
+  \cmd{configure} and meson built both by default in GAOL~4.\newinvfive
 \item[$\bullet$] \textbf{\option{CMAKE\_POSITION\_INDEPENDENT\_CODE}.}
   \code{ON} by default: GAOL is compiled as position-independent code
   (\option{-fPIC}), so that it can be linked into a shared library, as
@@ -892,8 +965,8 @@ compiler and of the machine, the same with the three builds, each told in the
 messages of \cmd{cmake}, \cmd{configure} and \cmd{meson setup}. They assume
 that the compiler, the architecture and the system that configure and compile
 GAOL are those of the code using it: a program compiled and run by the
-configuration tells what the machine does, and the headers and \file{gaol.pc}
-carry the flags of the code using GAOL.\newinvfive
+configuration tells what the machine does, and the headers hold the type of
+intervals it chose.\newinvfive
 
 \begin{itemize}
 \item[$\bullet$] \textbf{The fused multiply-add instructions} (was
@@ -909,8 +982,8 @@ carry the flags of the code using GAOL.\newinvfive
   64-bit ARM, POWER, s390x and RISC-V have the instructions without a flag.
   The library then needs a processor with them (on x86, Intel Haswell and AMD
   Piledriver, 2012--2013, and later; with Visual C++ and clang-cl, whose \option{/arch:AVX2}
-  also needs AVX2, Intel Haswell and AMD Excavator, 2013--2015, and later), and the code using GAOL is given the
-  flag too, in \code{gaol::gaol} and \file{gaol.pc}; \option{-ffp-contract=off}
+  also needs AVX2, Intel Haswell and AMD Excavator, 2013--2015, and later), and the code using GAOL is not given the
+  flag, which \code{gaol::gaol} and \file{gaol.pc} gave it; \option{-ffp-contract=off}
   stays. The elementary functions are much faster with them: \code{log} 1.6 times,
   \code{cos} 1.4 times, \code{sin} 1.4 times (Intel i7-1185G7, Clang~21.1,
   Table~\ref{tab:install-worth-x86}), and with GCC~16.2 for Windows \code{cos}
@@ -936,8 +1009,8 @@ carry the flags of the code using GAOL.\newinvfive
 \item[$\bullet$] \textbf{The AVX-512 path} (was
   \option{GAOL\_PREFER\_AVX512}, \loption{enable-prefer-avx512},
   \code{enable-prefer-avx512}). The four arithmetic operations, the square,
-  the square root and, with FMA, the integer powers beyond 1 and $-1$ take
-  the AVX-512 instructions, which carry their rounding direction and set
+  the square root and, with FMA, the integer powers beyond 1 and $-1$ within
+  the range of their kernel take the AVX-512 instructions, which carry their rounding direction and set
   none, where \option{GAOL\_PRESERVE\_ROUNDING} is on, the compiler takes the
   instructions (a program that uses them, linked) and the machine building
   runs them; otherwise the SSE2 intervals compute them. The rule comes from
@@ -982,7 +1055,7 @@ carry the flags of the code using GAOL.\newinvfive
   of a project bringing GAOL in, keep their build type.
 \item[$\bullet$] \textbf{The memory and the flags of the intervals}: the
   aligned memory the SSE2 intervals need on 32-bit Windows, the flags of
-  interval arithmetic, the link option \option{-mno-daz-ftz},
+  interval arithmetic, which GAOL and CORE-MATH alone are compiled with,
   \file{<fenv.h>}, the visibility, the type of the intervals of a universal
   build.
 \end{itemize}
@@ -1101,8 +1174,8 @@ tells it, and both entries go.
 The three builds make the archive of the sources,
 \file{gaol-\var{version}.tar.gz}, with the same files: those of the
 repository less the notes of the work on GAOL~v5 that the development branch
-\code{dev} holds, and \code{master} once a version of \code{dev} is merged
-into it.\newinvfive{} \cmd{make dist} of the autotools
+\code{dev} holds (\code{master}, which receives its versions, no longer holds
+them since GAOL 5.1.0).\newinvfive{} \cmd{make dist} of the autotools
 build makes it from the files that the \code{EXTRA\_DIST} of the
 \file{Makefile.am} list (a file added to the repository goes into that of its
 directory, or of the top one for a directory without its own), and
@@ -1117,7 +1190,7 @@ build, in the directory of the build:
         -DGAOL_FMA=OFF -DGAOL_PREFER_AVX512=OFF
 % cmake --build build --config Release
 % cmake --build build --target package_source
-% cmake --build build --target package
+% cmake --build build --config Release --target package
 \end{cmdshell}
 
 \begin{itemize}
@@ -1157,7 +1230,7 @@ build, in the directory of the build:
 \noindent
 The packages hold \file{libgaol} as the build compiled it: where the machine
 building has the fused multiply-add instructions, only the processors that
-have them run it, and the code using it is compiled with \option{-mfma};
+have them run it;
 \option{-DGAOL\_FMA=OFF} makes packages for any processor of the
 architecture that has SSE3 on x86 (\option{-msse3} is given wherever the
 compiler takes it). So does \option{-DGAOL\_PREFER\_AVX512=OFF} where
@@ -1267,13 +1340,17 @@ builds (Table~\ref{tab:install-options}):
 \item[$\bullet$] \textbf{\loption{enable-shared[=\var{yes/no}]},
   \loption{enable-static[=\var{yes/no}]}.} The static library
   \file{libgaol.a}, which is all that is built by default, as with CMake;
-  \loption{enable-shared} builds the shared library \file{libgaol.so.5.0.0}
-  too, whose soname is \file{libgaol.so.5}, as CMake
-  (\option{BUILD\_SHARED\_LIBS}) and meson name it (it was
-  \file{libgaol-5.0.so.0} in the earlier versions of GAOL v5, and it was built
-  by default before them); \loption{enable-pic} (the default, though
-  \cmd{configure --help} says \emph{use both}) compiles the code as
-  position-independent code.\newinvfive
+  \loption{enable-shared} builds the shared library
+  \file{libgaol.so.\var{major}.\var{minor}.\var{micro}} too, whose soname is
+  \file{libgaol.so.5}, as CMake (\option{BUILD\_SHARED\_LIBS}) and meson name it
+  (it was \file{libgaol-5.0.so.0} in the earlier versions of GAOL v5, and it was
+  built by default before them), with MinGW-w64 the DLL \file{libgaol-5.dll}, as
+  CMake and meson name it, and its import library \file{libgaol.dll.a} (no DLL
+  was built before: \file{libgaol} was linked without \option{-no-undefined});
+  \loption{enable-pic} (the default, though \cmd{configure --help} says
+  \emph{use both}) compiles the code as position-independent code, and
+  \loption{disable-pic}, for the static library alone, is refused with
+  \loption{enable-shared}.\newinvfive
 \item[$\bullet$] \textbf{\loption{with-tests[=\var{yes/no}]}.} Builds the unit
   tests of \file{tests}, which \cmd{make test} and \cmd{make check} run, as
   \option{WITH\_TESTS}. This option defaults to \code{no}.
@@ -1311,25 +1388,25 @@ the dependency tracking of automake, which the compilers do not take with
 several \option{-arch}, is turned off then.\newinvfive
 
 \medskip
-The targets of the \file{Makefile} in the root directory are \code{all},
-which builds \file{libgaol.a} (and the shared library \file{libgaol.so.5.0.0}
-with \loption{enable-shared}), \code{test}, \code{check}, \code{perf} and
-\code{parser}, those of the three builds (\pxref{sec:tests}),
-\code{install}, \code{clean}, \code{distclean} and, with
-\loption{enable-coverage}, \cmd{coverage}. \code{clean} erases what
-\cmd{make} built, and keeps what \cmd{configure} made, so that \cmd{make}
-builds again without it: the \file{Makefile}, \file{config.status},
-\file{config.log}, \file{libtool}, \file{gaol.pc},
-\file{gaol/gaol\_configuration.h}, the \file{manual/v*/gaol\_version.tex},
-the \file{.deps} directories of the dependencies and the \file{.dirstamp} of
-the directories of CORE-MATH. \code{distclean} erases them too, the
-\file{.deps} directories included, which it left empty in GAOL~4, and gives
-the source tree back as git has it, \cmd{configure} to be run again; the
-continuous integration checks it.\newinvfive{} \cmd{make -C manual pdf}
-builds this manual; no build makes the manual of GAOL~4 again.
-\cmd{configure --help} ends with
-the address for the bug reports, \code{jordan.ninin@ensta.fr}, and the page of
-GAOL v5, \code{https://github.com/Jordan08/GAOL}.
+The targets of the \file{Makefile} in the root directory are \code{all}, which
+builds \file{libgaol.a} (and the shared library
+\file{libgaol.so.\var{major}.\var{minor}.\var{micro}} with
+\loption{enable-shared}), \code{test}, \code{check}, \code{perf} and
+\code{parser}, those of the three builds (\pxref{sec:tests}), \code{install},
+\code{clean}, \code{distclean} and, with \loption{enable-coverage},
+\cmd{coverage}. \code{clean} erases what \cmd{make} built, and keeps what
+\cmd{configure} made, so that \cmd{make} builds again without it: the
+\file{Makefile}, \file{config.status}, \file{config.log}, \file{libtool},
+\file{gaol.pc}, \file{gaol/gaol\_configuration.h}, the
+\file{manual/v*/gaol\_version.tex}, the \file{.deps} directories of the
+dependencies and the \file{.dirstamp} of the directories of CORE-MATH.
+\code{distclean} erases them too, the \file{.deps} directories included, which
+it left empty in GAOL~4, and gives the source tree back as git has it,
+\cmd{configure} to be run again; the continuous integration checks
+it.\newinvfive{} \cmd{make -C manual pdf} builds this manual; no build makes the
+manual of GAOL~4 again. \cmd{configure --help} ends with the address for the bug
+reports, \code{jordan.ninin@ensta.fr}, and the page of GAOL v5,
+\code{https://github.com/Jordan08/GAOL}.
 
 \section{Building and installing with meson}\label{sec:install-meson}
 \cindex{meson}%
@@ -1347,16 +1424,16 @@ meson compiles the thirty-eight sources of CORE-MATH into \file{libgaol}
 the parser committed with the sources: neither flex nor bison is needed.
 \cmd{meson compile} needs meson 0.54; with an older one, as the meson 0.53 of
 Ubuntu 20.04, \cmd{ninja -C build} builds GAOL as well. It builds
-\file{libgaol.a}, and \file{libgaol.so.5.0.0} with
+\file{libgaol.a}, and \file{libgaol.so.\var{major}.\var{minor}.\var{micro}} with
 \option{-Ddefault\_library=shared} (\code{both} for the two), whose soname is
-\file{libgaol.so.5}, as \cmd{configure} with \loption{enable-shared} and
-CMake name it; with Visual C++, the static library alone, as CMake, and
+\file{libgaol.so.5}, as \cmd{configure} with \loption{enable-shared} and CMake
+name it; with Visual C++, the static library alone, as CMake, and
 \code{gaol\_dep} and \file{gaol.pc} no longer give the code using GAOL
 \code{\_\_GAOL\_PUBLIC\_\_} defined empty (\pxref{sec:compiling}).\newinvfive{}
 The options are given to \cmd{meson setup}, as
-\option{-D\var{option}=\var{value}}; the build type gives the optimizations
-and the debugging facilities, as with CMake (\loption{buildtype=debug} for
-the \code{Debug} build), and the others are those of \cmd{configure}
+\option{-D\var{option}=\var{value}}; the build type gives the optimizations and
+the debugging facilities, as with CMake (\loption{buildtype=debug} for the
+\code{Debug} build), and the others are those of \cmd{configure}
 (Table~\ref{tab:install-meson}).
 
 \begin{table}[htbp]
@@ -1559,9 +1636,10 @@ tests passed with the three. That is a count of instructions, and no proof
 that the defect cannot occur: the continuous integration makes the count
 again on the objects it builds, and the check of the fused multiply-add
 instructions with it (\pxref{sec:scripts}). A GCC without the option gets no
-flag. The code using GAOL is given the two flags (\code{gaol::gaol},
-\file{gaol.pc}); the 256-bit intrinsics it writes itself would stay exposed
-to the defect, as with \option{-mavx}.
+flag. The code using GAOL is given neither (\code{gaol::gaol} and
+\file{gaol.pc} gave it both): a program compiled with \option{-mfma} or
+\option{-mavx} by its own project is exposed to the defect, with GAOL or
+without.
 
 \begin{table}[htbp]
   \centering\renewcommand{\arraystretch}{1.1}\footnotesize
@@ -1745,8 +1823,7 @@ versions were not tried with it.
 
 \medskip
 An interval that does not enclose the exact value is worse than a slow one, so
-there is no option for this, and \file{gaol.pc} and \code{gaol::gaol} carry no
-such flag.
+there is no option for this.
 
 \section{Tests, examples, performance and the parser}\label{sec:tests}
 \cindex{tests}%
@@ -1779,7 +1856,7 @@ builds have the same targets (Table~\ref{tab:install-targets}).
     \hline\hline
     The unit tests of \file{tests} & \cmd{make test}
     (\cmd{cmake --build build --target test}; \code{RUN\_TESTS} with Visual
-    Studio), with \option{WITH\_TESTS} & \cmd{make test}, with
+    Studio and Xcode), with \option{WITH\_TESTS} & \cmd{make test}, with
     \loption{with-tests} & \cmd{meson test} or \cmd{ninja test}, with
     \code{with-tests}\\
     The unit tests of \file{tests} and the examples of \file{examples} & \cmd{make check}
@@ -1838,7 +1915,7 @@ builds have the same targets (Table~\ref{tab:install-targets}).
   \cmd{pdflatex manual\_gaolv5.tex}, then \cmd{bibtex manual\_gaolv5},
   \cmd{makeindex manual\_gaolv5.idx -o manual\_gaolv5.ind} and \cmd{pdflatex}
   twice; without \file{gaol\_version.tex}, which the builds write, the title
-  page takes the version of \file{VERSION.txt}, the edition 5.0 and today's
+  page takes the version of \file{VERSION.txt}, the edition 5.1 and today's
   date.
 \end{itemize}
 
@@ -1860,8 +1937,8 @@ Each build installs:
   \option{BUILD\_SHARED\_LIBS},
   \loption{enable-shared} of \cmd{configure} and
   \option{-Ddefault\_library=shared} of meson (static only with Visual C++).
-  The shared library is \file{libgaol.so.5.0.0}, whose soname is
-  \file{libgaol.so.5}, with the three builds;
+  The shared library is \file{libgaol.so.\var{major}.\var{minor}.\var{micro}},
+  whose soname is \file{libgaol.so.5}, with the three builds;
 \item[$\bullet$] \textbf{\file{gaol.pc}}, for pkg-config, in the
   \file{pkgconfig} directory of the library directory (except the CMake build
   with Visual C++);
@@ -1874,8 +1951,9 @@ Each build installs:
 \end{itemize}
 
 \noindent
-Both \file{gaol.pc} and \code{gaol::gaol} carry the flags that the code
-including the headers of GAOL has to be compiled with (\pxref{sec:compiling}).
+Both \file{gaol.pc} and \code{gaol::gaol} carry the include directory and the
+library, \option{-fno-fast-math} with GCC and Clang, and the flags of 32-bit x86
+there (\pxref{sec:compiling}).
 
 \subsection{The configuration header}\label{sec:install-configuration-header}
 \findex{gaol\_configuration.h}%
@@ -1885,12 +1963,12 @@ Each build writes \file{gaol/gaol\_configuration.h}, which
 \file{cmake/gaol\_configuration.h.in}, \cmd{configure} from
 \file{gaol/gaol\_configuration.h.in} (written by hand, not by autoheader),
 meson from \file{gaol/gaol\_configuration\_meson.h.in}. The three define the
-same macros, and nothing else, but for the switch of a developer that CMake
-alone writes, \code{GAOL\_SSE2\_UNALIGNED\_STORAGE}
+same macros, and nothing else, but for the switches of a developer that CMake
+alone writes, \code{GAOL\_SSE2\_UNALIGNED\_STORAGE} and
+\code{GAOL\_FMA\_FORCE\_SOFTWARE}
 (Table~\ref{tab:install-developers}); the continuous integration checks that
-they write the same header on Ubuntu 24.04 (x86-64 and arm64, GCC and
-Clang), macOS 15 (arm64 and x86-64), Debian 12 (i386), Debian 13 (armhf) and
-MSYS2 (UCRT64 and MINGW32) (Section~\ref{sec:three-builds}).\newinvfive{} The sources of GAOL read all
+they write the same header, on the machines listed in
+Section~\ref{sec:three-builds}.\newinvfive{} The sources of GAOL read all
 of them but \code{GAOL\_HAVE\_AVX512\_TARGET} and \code{GAOL\_PREFER\_AVX512},
 which the three builds use to decide \code{GAOL\_AVX512\_ARITHMETIC} and the
 continuous integration prints, and \code{GAOL\_UNIVERSAL\_SSE2} and
@@ -1941,8 +2019,9 @@ well: \code{\#ifdef} is now true of each of the others.
   direction they found (\option{GAOL\_PRESERVE\_ROUNDING},
   \loption{enable-preserve-rounding}, \code{enable-preserve-rounding})\\
   \code{GAOL\_PREFER\_AVX512} & The four arithmetic operations, the square,
-  the square root and, with FMA, the integer powers beyond 1 and $-1$ are to
-  take the AVX-512 instructions: with \option{GAOL\_PRESERVE\_ROUNDING},
+  the square root and, with FMA, the integer powers beyond 1 and $-1$ within
+  the range of their kernel (\pxref{sec:avx512}) are to take the AVX-512
+  instructions: with \option{GAOL\_PRESERVE\_ROUNDING},
   where the compiler takes the path (\code{GAOL\_HAVE\_AVX512\_TARGET});
   \option{GAOL\_PREFER\_AVX512=ON} or \code{OFF},
   \loption{enable-prefer-avx512}, \loption{disable-prefer-avx512} and
@@ -2031,7 +2110,7 @@ must be the same everywhere. The compilers and the options that gave bounds
 not enclosing the exact results, or that nothing certifies, are refused when
 GAOL is configured or compiled, and, but for Clang 14 for 64-bit ARM, again when the code using it is compiled,
 and the link with \option{-Ofast} is countered by the clearing of
-the flush-to-zero modes and by \option{-mno-daz-ftz}. The fused multiply-add
+the flush-to-zero modes. The fused multiply-add
 instructions and the AVX-512 path are decided by what the machine building
 runs. The elementary functions gain 1.1 to 1.6 times with the fused
 multiply-add instructions (up to 4.7 times with GCC for Windows), the integer
@@ -2051,7 +2130,6 @@ system, not with a toolchain for ARM, which no job builds; the processors POWER,
 the flush-to-zero modes of these processors are neither checked nor cleared;
 the Python aliases of Windows were read in the sources of meson, not checked;
 and the cause of the failure of \code{package\_source} on Cygwin is not known.
-The code using GAOL still has to be compiled with the flags of interval
-arithmetic and without the options that no macro shows: the next chapter
-shows how a program includes the headers, compiles with these flags, from
+The code using GAOL still has to be compiled without the options that no macro
+shows: the next chapter shows how a program includes the headers, takes GAOL from
 CMake, pkg-config or meson, and uses the library.

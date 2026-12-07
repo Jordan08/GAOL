@@ -91,9 +91,11 @@ them are described in the section the cross-reference names.
   CORE-MATH being compiled into GAOL, and the options of the builds that chose
   it are gone.
 \item[$\bullet$] \textbf{The flags of interval arithmetic.} The code
-  including the headers of GAOL is compiled with the flags of interval
-  arithmetic, which \code{gaol::gaol} and \file{gaol.pc} give
-  (\pxref{sec:compiling}); \file{gaol/gaol\_config.h} refuses the options and
+  including the headers of GAOL is compiled with the flags of its project, and
+  \code{gaol::gaol} and \file{gaol.pc} give it none but \option{-fno-fast-math},
+  with GCC and Clang, and those of 32-bit x86 (\pxref{sec:compiling}): what
+  rounds is in the library, compiled with them;\newinvfive{}
+  \file{gaol/gaol\_config.h} refuses the options and
   the compilers that give wrong bounds (\pxref{sec:refused}).
 \item[$\bullet$] \textbf{The intervals of floats.} \code{gaol::intervalf} and
   \code{gaol::interval2f} are compiled by none of the builds, which have no
@@ -248,7 +250,8 @@ change of its text. The third section gives their reasons.
   stops the reading. The reader knows every function of GAOL, and
   \code{gaol\_ieee1788::textToInterval} reads the names of IEEE 1788-2015
   (\code{pown}, \code{rootn}\ldots). The format \code{hexa} writes interval
-  literals, which are read back bit for bit; the decimal formats round the
+  literals, which are read back bit for bit, a zero bound as $+0$; the
+  decimal formats round the
   bounds outward whatever the C library, and the format \code{agreeing} keeps
   the digits of each bound (Chapter~\ref{chap:io}).
 \item[$\bullet$] \textbf{New operations.} \code{atan2()} is implemented, and
@@ -339,8 +342,8 @@ and for 64-bit ARM linked with \file{msvcrt.dll} (\pxref{sec:refused}).
 
 A program can have that exact \code{fma()} too: \code{gaol::gaol\_fma(a, b, c)},
 which \code{gaol\_ieee1788} has too, is $a\times b + c$ rounded once in the
-direction in effect on every platform, the instruction where the program has
-it, the \code{fma()} of the C library where that is right, and GAOL's own
+direction in effect on every platform, the instruction where GAOL is compiled
+with it, the \code{fma()} of the C library where that is right, and GAOL's own
 computation where it is not.\newinvfive{} It costs what Table~\ref{tab:fma-cost}
 gives where GAOL has to compute it: GAOL~4 is the 4.2.3 of
 Fr\'ed\'eric Goualard with mathlib 2.1.1, built without \option{-mfma}, which
@@ -393,7 +396,7 @@ GAOL~4 on every elementary function, by 1.9 (\code{atan}) to 3.5 (\code{sin})
 times, and on $x + y$, $x \times y$ and $x / y$; it is as fast on
 \code{pow(x, 3)} and \code{sqrt}, and slower on \code{sqr} (7.6~ns against
 6.1). With the \code{fma()} computed by
-GAOL and the three fast paths, it still is for $x \times y$, $x / y$,
+GAOL and the three fast paths, it still is for $x + y$, $x \times y$, $x / y$,
 \code{exp}, \code{sin}, \code{cos}, \code{sinh}, \code{tanh} and \code{asin}, as
 fast for \code{atan}, \code{sqr} and \code{sqrt}, and slower for \code{tan} (3.3
 times), \code{pow(x, 3)} (3.6) and \code{log} (2.6), the three functions that
@@ -707,7 +710,8 @@ no division-by-zero exception for a divisor with a zero bound
 of $2^{1023}$ or more in magnitude telling the case of the sum of the halves
 before the bounds are added. What stays: the inexact exception is raised by
 almost every operation, and \code{log([0, 1])} and \code{[1e308] * 10}, whose
-bounds are infinite, still raise the division-by-zero and the overflow ones.
+bounds are infinite, still raise the division-by-zero and the overflow ones,
+but for \code{[1e308] * 10} on the AVX-512 path, which raises no flag.
 A program that enables an exception has to disable it while GAOL computes
 (\pxref{sec:fp-exceptions}).
 
@@ -752,12 +756,11 @@ before the operation reads, compares or copies a bound, and the compiler is
 kept from moving a comparison before it: in the earlier versions of GAOL v5,
 with GCC 13 at \option{-O3}, \code{asinpi([100*2\textasciicircum{}-1074])} was
 above the exact value, and \code{sqrt([-1e-310, 4])} and \code{atan2} gave the
-empty set. At the link, \file{gaol.pc} and
-\code{gaol::gaol} give \option{-mno-daz-ftz} to the code using GAOL where the
-compiler accepts it (GCC 13 and later on x86, from 11.4 and 12.4 in the series
-11 and 12, and Clang 20 and later, not Clang 18), which keeps \file{crtfastmath.o} out of the program; the check
-of the operations is the only defence against a plug-in, and the only one on
-the other compilers; on POWER, s390x, RISC-V and MIPS neither defence exists. The cost
+empty set. The check is the only defence against a plug-in and against a
+program linked with \option{-Ofast}: \file{gaol.pc} and \code{gaol::gaol} gave the
+link \option{-mno-daz-ftz}, which keeps \file{crtfastmath.o} out of the program,
+where the compiler accepts it, and no longer do;\newinvfive{} on POWER, s390x,
+RISC-V and MIPS the defence does not exist. The cost
 is that of the second addition of the check: \code{x * y}, \code{sqrt} and
 \code{pow(x, 3)} take 0.6 to 0.7 ns more than with the direction alone (Intel
 Xeon Cascade Lake, Clang 18: 4.0 ns rather than 3.4, 11.0 rather than 10.3,
@@ -854,8 +857,9 @@ than 38 to 44 with the FPU intervals (\pxref{sec:neon}).
 The AVX-512 path carries the rounding direction in the
 instruction.\newinvfive{} \code{x + y}, \code{x - y}, \code{x * y},
 \code{x / y}, \code{sqrt(x)}, \code{sqr(x)}, the operators of an interval and
-a double, and the integer powers beyond 1 and $-1$ are computed with the
-rounding that the AVX-512 instructions carry in themselves, on x86-64 where
+a double and, with FMA, the integer powers beyond 1 and $-1$ within the range
+of their kernel are computed with the rounding that the AVX-512 instructions
+carry in themselves, on x86-64 where
 the compiler takes them, never GCC for Windows, which does not align the
 stack for the AVX-512 registers (GCC bug 54412). They set no rounding
 direction and raise no exception flag. The bounds are those of the SSE2
@@ -1158,9 +1162,10 @@ $[0, 5.6 \cdot 10^{-309}]$ rather than $[0, 2^{-1074}]$. \code{pow(x, 3)}
 takes 5.8 ns against 9.7 with GAOL 4.2.3 (Intel i7-1185G7, Clang 21). The
 exponent 2 is \code{sqr(x)} in every form, the squares of the bounds rounded
 outward: in the earlier versions of GAOL v5, with the exact products,
-\code{pow(x, 2)} took 5.3 ns with the NEON intervals and 5.2 with the FPU intervals, and it takes 1.6 and 1.9 now (Apple
-M2, AppleClang 21); the 6 million calls of \code{pow(x, 2)} of the
-Goldstein-Price example take 50 ms rather than 77 with the NEON intervals.
+\code{pow(x, 2)} took 5.2 ns with the NEON intervals and with the FPU
+intervals, and it takes 1.6 and 1.9 now (Apple M2, AppleClang 21); the 6
+million calls of \code{pow(x, 2)} of the Goldstein-Price example take 50 ms
+rather than 77 with the NEON intervals.
 The integer powers beyond the ints are computed from the pow of CORE-MATH at
 the corners of $x$, the sign from the parity of $n$: the tightest where $n$
 is a double, and within three doubles of it beyond $2^{53}$. \code{pow(x, 2)} in all its
@@ -1170,7 +1175,9 @@ included), with a \code{long long} beyond the \code{unsigned} ints, and
 operand before they check the rounding direction, as \code{sqr} does, and leave
 the direction and the flush modes as the program had them; the other integer
 powers, of an \code{int}, an \code{unsigned} or a \code{long long} within their
-range, check it first and leave it upward (\pxref{sec:powers}).
+range, check them first, as the operations that set the direction do, and leave
+the direction upward and the modes cleared, or both as the program had them with
+\option{GAOL\_PRESERVE\_ROUNDING} (\pxref{sec:powers}).
 
 \medskip
 \code{nth\_root(I, n)} is the \ieee{rootn} of IEEE 1788-2015: for an odd
@@ -1426,8 +1433,8 @@ not a zero, and $[1.25, 1.2567]$ was written \code{1.25\textasciitilde{}[, ]}, w
 nothing of the right bound; it is \code{1.25\textasciitilde{}[0, 67]} now, and $[1, 10]$
 is written with its bounds, where it was \code{1\textasciitilde{}[., 0]}. The hexadecimal
 format writes an interval literal, \code{[0x1.999999999999ap-4, ...]}, read
-back bit for bit, where GAOL~4 wrote the sixteen hexadecimal digits of each
-double, which no parser read; \code{exact\_string(I)} gives that text
+back bit for bit (a zero bound as $+0$), where GAOL~4 wrote the sixteen
+hexadecimal digits of each double, which no parser read; \code{exact\_string(I)} gives that text
 without the global output format, and \code{gaol\_ieee1788::intervalToText()}
 writes a literal with the digits of \code{interval::precision()}, whatever
 the format and the locale. \code{operator<<} leaves the stream as it found
@@ -1586,7 +1593,7 @@ headers of \file{gaol/math/}, among them \file{gaol\_double\_op.h}, whose
 functions of doubles \code{exp\_dn()}, \code{sin\_up()} and the thirty others
 leave the interface. Each installed header, but the three of Section~\ref{sec:headers}, compiles
 alone with
-\option{-std=c++11} and the flags of \file{gaol.pc}, and without a warning
+\option{-std=c++11}, and without a warning
 under \option{-Wall -Wextra} and \option{-Wold-style-cast -Wundef}: with
 \option{-Wextra}, every assignment of intervals warned that the implicit
 assignment was deprecated. The class \code{interval} is declared in
@@ -1655,22 +1662,23 @@ of the user. The Debug build of each compiles GAOL with \option{-g}, without
 optimization nor \code{NDEBUG}; \loption{enable-optimize} of
 \cmd{configure} and \option{-Denable-optimize} of meson are gone, the Release build giving the
 optimizations. The C sources of CORE-MATH are compiled with
-\option{-std=gnu99}. The shared library is \file{libgaol.so.5.0.0} with the
-three builds, made when asked, the static one alone by default. GAOL can be a
-subproject of meson, and CMake without a build type compiles as in Release,
-where, in the earlier versions of GAOL v5, \file{libgaol} had \option{-O3}
-alone and CORE-MATH no optimization.
-The unit tests of GAOL~4, which were in \file{check/} and needed CppUnit,
-are in \file{tests/} and run without it; \cmd{make test} runs them,
-\cmd{make check} the tests and the examples, \cmd{make perf} the benchmark
+\option{-std=gnu99}. The shared library is
+\file{libgaol.so.\var{major}.\var{minor}.\var{micro}} with the three builds,
+made when asked, the static one alone by default. GAOL can be a subproject of
+meson, and CMake without a build type compiles as in Release, where, in the
+earlier versions of GAOL v5, \file{libgaol} had \option{-O3} alone and CORE-MATH
+no optimization. The unit tests of GAOL~4, which were in \file{check/} and
+needed CppUnit, are in \file{tests/} and run without it; \cmd{make test} runs
+them, \cmd{make check} the tests and the examples, \cmd{make perf} the benchmark
 and \cmd{make parser} regenerates the lexer and the parser
 (Chapter~\ref{chap:installation}, \pxref{sec:tests}).
 
 \medskip
 The compilers and the options that give wrong bounds are
-refused.\newinvfive{} Visual C++ and clang-cl without \option{/fp:strict}
-are refused, as \option{/fp:fast} is: Visual C++ then assumes rounding to
-nearest, and nothing certifies the bounds. clang-cl for 32-bit x86 is given
+refused.\newinvfive{} GAOL itself is not compiled by Visual C++ and clang-cl
+without \option{/fp:strict}: Visual C++ then assumes rounding to
+nearest, and nothing certifies the bounds; the code using GAOL is compiled with
+the model of its project, but \option{/fp:fast}, which is refused. clang-cl for 32-bit x86 is given
 \option{-msse2}: clang-cl 18 computes the doubles on the x87 unit there,
 even with \option{/arch:SSE2}, and CORE-MATH rounds some results twice.
 \option{-ffinite-math-only} is refused, as \option{-ffast-math} is; GAOL~4
@@ -1682,18 +1690,19 @@ folded the test away (GCC 9.4 and 13 at \option{-O0}, \option{-O2} and \option{-
 \option{-O0}, and at \option{-O2} and \option{-O3} when the bounds are
 \code{volatile}). With Clang, \option{-ffast-math} and \option{-Ofast} turn
 \option{-frounding-math} off too, which \option{-fno-fast-math} does not turn
-on again: Clang 18 compiled GAOL's operations as if rounding to nearest (54
-of the 292728 checks of the test of the rounding direction failed after
-\option{-ffast-math -fno-fast-math}, 126 after \option{-Ofast
--fno-fast-math}, none with all the flags after the option). With GCC from version 12,
+on again: the builds put the flags of GAOL after those of the user, and the code
+using GAOL has no operation that it changes. With GCC from version 12,
 \option{-fno-signed-zeros}, \option{-fno-trapping-math},
 \option{-fassociative-math} and \option{-freciprocal-math} are refused too,
 which \option{-funsafe-math-optimizations} turns on, GCC showing them by
 macros. What no macro shows is not refused, and the code using GAOL is not to
 be compiled with it: those options with GCC before 12 and with Clang, which
-rewrite the addition by which GAOL tells the rounding direction and the
-modes. The compilers that do not honour the rounding direction are refused,
-the C compiler as well as the C++ compiler: Clang for 32-bit ARM processors,
+rewrote, in the sources of GAOL, the addition by which GAOL tells the rounding
+direction and the modes, and \option{-fno-honor-nans} and
+\option{-fno-honor-infinities} alone with Clang, which break the inline
+functions of GAOL in the code using it (\pxref{sec:refused}). The compilers
+that do not honour the rounding direction are refused, the C compiler as well
+as the C++ compiler: Clang for 32-bit ARM processors,
 and any compiler that says of \option{-frounding-math} that the rounding
 mode is unsupported on its target, as Clang 14 does for 64-bit ARM. GAOL~4
 accepted them; built by Clang 21 for 32-bit ARM, GAOL v5 gave 4556 of 16000
@@ -1786,8 +1795,8 @@ headers of the sources. Others are left as they are, and the register says
 so: the sign of a zero bound of a product, which depends on the kernel, the
 quadratic time of the reading of a number of many digits (but for a number far
 beyond the doubles), the inexact exception
-that almost every operation raises, and the processors where neither the
-flush-to-zero modes can be cleared nor \option{-mno-daz-ftz} exists. A
+that almost every operation raises, and the processors where the
+flush-to-zero modes are not cleared. A
 program that depended on one of the former behaviours finds here what
 replaced it, and in the chapters this chapter refers to how the new
 behaviour is defined. The appendices, after the conclusion, give where the

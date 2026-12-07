@@ -638,9 +638,26 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
         // in magnitude, the power being then no approximation of c
         const double t = quotient_sat(quotient_sat(p - c, p), y);
         if (std::fabs(t) < 1.0) {
-          const double s = r - r*t;
-          if (s > 0.0 && s <= largest) {
-            return s;
+          /*
+            The step itself, r - r t, overflows where the root is just above
+            DBL_MAX: for c < 1 and y < 0, the 1/y rounded upward is nearer 0
+            unless it is 1/y itself, r is then below the root and t < 0, and
+            r - r t, about the root, is beyond the doubles while r is not
+            (GAOL v5: pow_rel([2^-1022, 0.5], [-0.998046875], [1, 10]), whose
+            root is 2^1024, raised the overflow exception for a finite result,
+            as the empty pow_rel([0, 2^-1022], [-0.998046875], [1, 10]) did).
+            The step is left out, and r kept, where -(r t) is above
+            DBL_MAX - r: a difference that is exact where r is at least
+            DBL_MAX/2, and the only r that the step can take beyond DBL_MAX,
+            |r t| being below r. rt is read in the branch (read_in_branch()),
+            so that no compiler computes r - rt before the test
+          */
+          const double rt = r*t;
+          if (-rt <= largest - r) {
+            const double s = r - read_in_branch(rt);
+            if (s > 0.0 && s <= largest) {
+              return s;
+            }
           }
         }
       }
@@ -1045,12 +1062,21 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     with no solution, whose bound is a double or less beyond the real one
     (K = [-oo, -(8 + 2^-49)], T = [1.5, 2] and the exponents [0.5, 10] give
     log(8 + 2^-49)/log(2), which is above 3 by less than half a double, so that
-    the exponents start at 3 exactly): the integer is moved by 2 to the inside
-    (at most twice, which is sound where it is not enough: the hull only gets
-    wider), unless the move leaves the doubles: from the odd 2^53 - 1, the
-    odd 2^53 + 1 is no double, and its rounding upward, 2^53 + 2, would pass
-    the solution 2^53 + 1 of the exponents [2^53 - 4, 2^53 + 4] for the base
-    -(1 + 2^-44) and a K around -e^512 (reverse.cpp), so that the integers
+    the exponents start at 3 exactly): the integer is moved by 2 to the inside,
+    once, unless the move leaves the doubles. Once is enough: the bounds of
+    pow_standard_exponent_rel() are the doubles next to the real ones
+    (log_ratio_dn() and log_ratio_up(), proved by the powers of CORE-MATH,
+    correctly rounded), within one double of them, and the doubles below 2^53
+    are at most 1 apart, so that one integer of a parity at most lies between
+    the bound and the real one. The next one, 2 further, is beyond the real
+    lower end: it has a solution, or it is beyond the real upper end too, and
+    is then hi, which its own test removes (GAOL v5: it was moved twice at
+    most; the second move, made only there, changed no result). Where the move
+    is not made, the hull is only wider. The move leaves the doubles from the
+    odd 2^53 - 1: the odd 2^53 + 1 is no double, and its rounding upward,
+    2^53 + 2, would pass the solution 2^53 + 1 of the exponents [2^53 - 4,
+    2^53 + 4] for the base -(1 + 2^-44) and a K around -e^512 (reverse.cpp),
+    so that the integers
     from 2^53 - 1 on are kept as they are. Beyond 2^53, where every double is
     an even integer, a degenerate odd exponent has no integer.
   */
@@ -1067,10 +1093,10 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     lo = integer_above(F.left(), parity);
     hi = integer_below(F.right(), parity);
     // lo + 2 and hi - 2 are doubles for an integer of magnitude below 2^53 - 1 only
-    for (int k = 0; k < 2 && lo <= hi && std::fabs(lo) < 9007199254740991.0 && !has_solution_for_integer(Kp, lo, T); ++k) {
+    if (lo <= hi && std::fabs(lo) < 9007199254740991.0 && !has_solution_for_integer(Kp, lo, T)) {
       lo += 2.0;
     }
-    for (int k = 0; k < 2 && lo <= hi && std::fabs(hi) < 9007199254740991.0 && !has_solution_for_integer(Kp, hi, T); ++k) {
+    if (lo <= hi && std::fabs(hi) < 9007199254740991.0 && !has_solution_for_integer(Kp, hi, T)) {
       hi -= 2.0;
     }
     if (parity == 1 && lo == hi && std::fabs(lo) <= (std::numeric_limits<double>::max)()

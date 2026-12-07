@@ -20,7 +20,8 @@ SUBDIRS = 3rd gaol tests examples
 DIST_SUBDIRS = 3rd gaol tests examples manual
 ACLOCAL_AMFLAGS = -I m4
 # make distcheck builds the archive with the unit tests and the examples, and
-# runs them (make check), as meson dist builds and tests its archive (GAOL v5)
+# runs them (make check), as meson dist builds its archive and runs its unit
+# tests, given with-tests (GAOL v5)
 AM_DISTCHECK_CONFIGURE_FLAGS = --with-tests --with-examples
 # configure reads the version of GAOL from VERSION.txt: make runs it again
 # (config.status --recheck) when VERSION.txt changes, as CMake and meson
@@ -125,6 +126,7 @@ EXTRA_DIST = \
 	.github/actions/linux-gcc-9/action.yml \
 	.github/actions/linux-launcher-ninja/action.yml \
 	.github/actions/linux-sanitizers/action.yml \
+	.github/actions/linux-sde/action.yml \
 	.github/actions/linux-u128-emulation/action.yml \
 	.github/actions/linux-warnings/action.yml \
 	.github/actions/macos-cmake/action.yml \
@@ -157,9 +159,11 @@ EXTRA_DIST = \
 	.github/scripts/compare-performance.py \
 	.github/scripts/gcore \
 	.github/scripts/headers.sh \
+	.github/scripts/library-flags.sh \
 	.github/scripts/newlib-fe-values.h \
 	.github/scripts/performance-ab.sh \
 	.github/scripts/sde-tests.sh \
+	.github/scripts/test-coverage-summary.py \
 	.github/scripts/test-performance-tools.py \
 	.github/scripts/tests.sh \
 	.github/scripts/version-file.sh \

@@ -168,7 +168,7 @@ namespace gaol_core {
   }
 
   // sqr() of I, the empty set or not, with its check: its body, and x^2 of
-  // gaol_pown() (GAOL v5)
+  // gaol_pown_ll() (GAOL v5)
   inline interval upward_access::checked_sqr(const interval& I)
   {
     if (I.is_empty()) { // the empty set

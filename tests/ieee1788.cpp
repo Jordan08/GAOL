@@ -208,6 +208,19 @@ namespace
           bounds_are(odd_u, -r8, r8) && bounds_are(even_u, 0.0, r8) && bounds_are(odd_t, -r8, r8)
           && bounds_are(inverse_t, 0x1.fffffffc6d73bp-1, 0x1.fffffffecf26ap-1),
           [&] { return hex(odd_u) + " " + hex(even_u) + " " + hex(odd_t) + " " + hex(inverse_t); });
+    // An unsigned long long q within the unsigned ints, which
+    // nth_root(I, unsigned long long) passes to nth_root(I, unsigned int), up
+    // to UINT_MAX (GAOL v5; the template takes such a q there itself, and no
+    // test called it)
+    check("nth_root(x, q) for an unsigned long long q within the unsigned ints is nth_root(x, unsigned int)",
+          gaol::nth_root(m8, 3ULL).set_eq(gaol::nth_root(m8, 3u))
+          && gaol::nth_root(m8, 4ULL).set_eq(gaol::nth_root(m8, 4u))
+          && gaol::nth_root(c8, 3000000000ULL).set_eq(gaol::nth_root(c8, 3000000000u))
+          && gaol::nth_root(c8, 4294967295ULL).set_eq(gaol::nth_root(c8, 4294967295u)),
+          [&] {
+            return hex(gaol::nth_root(m8, 3ULL)) + " " + hex(gaol::nth_root(m8, 4ULL)) + " "
+                   + hex(gaol::nth_root(c8, 3000000000ULL)) + " " + hex(gaol::nth_root(c8, 4294967295ULL));
+          });
     const interval rev = pownRev(c8, 5000000001LL), rev_even = pownRev(c8, 5000000000LL);
     const interval rev_positive = pownRev(c8, numsToInterval(0.0, oo), 5000000000LL);
     check("pownRev(c, 3000000000u) is nth_root_rel(), and beyond the unsigned ints the roots",
@@ -268,9 +281,13 @@ namespace
 
   /*
     x^n for an n of more than 64 bits, an __int128 where it is an integer type
-    (the GNU modes of GCC and Clang): as x^+-(2^63 - 1) or x^+-(2^63 - 2), of
-    the sign and the parity of n (GAOL v5), the powers of every base but 0,
-    +-1 and +-oo being beyond the doubles there
+    for std::is_integral (the GNU modes of GCC and Clang with libstdc++, and
+    every mode with libc++, as on macOS): as x^+-(2^63 - 1) or
+    x^+-(2^63 - 2), of the sign and the parity of n (GAOL v5), the powers of
+    every base but 0, +-1 and +-oo being beyond the doubles there; and the
+    roots of such an order. Elsewhere (libstdc++ in an ISO mode, the -std=c++17
+    of the tests, and the standard library of Visual C++) they are not checked,
+    which the program says
   */
   template <class T>
   void exponents_beyond_64_bits()
@@ -289,6 +306,31 @@ namespace
         check(std::string(c.name) + " beyond 64 bits", !c.r.is_empty() && c.r.left() == c.lo && c.r.right() == c.hi,
               [&] { return hex(c.r); });
       }
+      // The roots of such an order (gaol_detail::huge_root(), GAOL v5, which no
+      // test called): for every x of [2, 8], 1 < x^(1/q) < 1 + 2 ln(x)/q, below
+      // 1 + 2^-90, and 1 - ln(x)/q < x^(-1/q) < 1, so that the tightest
+      // enclosures are [1, 1 + 2^-52] and [1 - 2^-53, 1] (mpmath agrees:
+      // 2^-100.5 to 2^-98.9 from 1); the odd order gives the roots of the
+      // negative part too, the even one those of the part in [0, +oo] alone
+      const double above_one = 1.0 + 0x1p-52, below_one = 1.0 - 0x1p-53;
+      const interval c8(2.0, 8.0), m8(-8.0, 8.0);
+      const struct { const char *name; interval r; double lo, hi; } roots[] = {
+        { "nth_root([2, 8], 2^100 + 1)", gaol::nth_root(c8, odd_n), 1.0, above_one },
+        { "nth_root([-8, 8], 2^100 + 1)", gaol::nth_root(m8, odd_n), -above_one, above_one },
+        { "nth_root([-8, 8], 2^100 + 2)", gaol::nth_root(m8, even_n), 0.0, above_one },
+        { "nth_root([2, 8], -(2^100 + 2))", gaol::nth_root(c8, -even_n), below_one, 1.0 },
+        { "nth_root([-8, -2], 2^100 + 1)", gaol::nth_root(-c8, odd_n), -above_one, -1.0 },
+        { "nth_root([-8, -2], -(2^100 + 1))", gaol::nth_root(-c8, -odd_n), -1.0, -below_one },
+      };
+      for (const auto& c : roots) {
+        check(std::string(c.name) + ": the tightest enclosure", !c.r.is_empty() && c.r.left() == c.lo && c.r.right() == c.hi,
+              [&] { return hex(c.r); });
+      }
+      check("nth_root([-8, -2], 2^100 + 2): the empty set, no even root of a negative number",
+            gaol::nth_root(-c8, even_n).is_empty(), [&] { return hex(gaol::nth_root(-c8, even_n)); });
+    } else {
+      std::printf("__int128 is no integer type for this standard library: the powers and the roots "
+                  "of an order beyond 64 bits are not checked\n");
     }
 #endif
   }
@@ -1159,6 +1201,45 @@ namespace
     check("operator<< in interval_format::hexa writes exact_string",
           s.str() == gaol::exact_string(third) + " [empty]", [&] { return s.str(); });
     interval::format(saved);
+    // A zero bound is written 0x0p+0 whatever its sign, the zero of 13.4.1,
+    // and read back as the same set, which is written the same (GAOL v5: -0
+    // was written -0x0p+0, the lower bound of sqr([-1, 2]) with the SSE2 and
+    // the NEON intervals, whose text was then not that of the FPU ones). One
+    // call per case: GCC 12.2 for aarch64 misread loops over local tables
+    const auto zero_bound = [](const interval& x, const char* text) {
+      const std::string written = intervalToExact(x);
+      const interval back = exactToInterval(written);
+      const bool plus_zeros = (back.left() != 0.0 || !std::signbit(back.left()))
+                              && (back.right() != 0.0 || !std::signbit(back.right()));
+      check("intervalToExact: a zero bound of either sign written 0x0p+0, read back as +0, the same set and text",
+            written == text && written == gaol::exact_string(x) && back.set_eq(x) && plus_zeros
+              && intervalToExact(back) == written,
+            [&] { return hex(x) + " written " + written + " rather than " + text + ", read back " + hex(back); });
+    };
+    zero_bound(interval(-0.0, 1.0), "[0x0p+0, 0x1p+0]");
+    zero_bound(interval(0.0, 1.0), "[0x0p+0, 0x1p+0]");
+    zero_bound(interval(-1.0, -0.0), "[-0x1p+0, 0x0p+0]");
+    zero_bound(interval(-1.0, 0.0), "[-0x1p+0, 0x0p+0]");
+    zero_bound(sqr(interval(-1.0, 2.0)), "[0x0p+0, 0x1p+2]");
+#if GAOL_TESTS_SET_FLUSH
+    // The zero is told by its bits, which the modes that flush the subnormals
+    // to zero do not change: a test x != 0.0 would write the bound -2^-1074
+    // of [-2^-1074, 1] as +2^-1074 under denormals-are-zero, and the text
+    // read back would miss it (GAOL v5)
+    const double u = 0x1p-1074; // not denorm_min(): see gaol_tests.h
+    const interval below_zero(-u, 1.0), above_minus_one(-1.0, -u), from_zero(-0.0, u);
+    for (const gaol_tests::FlushMode& m : gaol_tests::flush_modes()) {
+      const unsigned int saved_flush = gaol_tests::flush_bits();
+      gaol_tests::set_flush_bits(m.bits);
+      const std::string a = intervalToExact(below_zero), b = intervalToExact(above_minus_one);
+      const std::string c = intervalToExact(from_zero);
+      gaol_tests::set_flush_bits(saved_flush);
+      check("intervalToExact: a subnormal bound keeps its sign and a zero one has none, the subnormals flushed to zero",
+            a == "[-0x0.0000000000001p-1022, 0x1p+0]" && b == "[-0x1p+0, -0x0.0000000000001p-1022]"
+              && c == "[0x0p+0, 0x0.0000000000001p-1022]",
+            [&] { return m.name + ": " + a + " " + b + " " + c; });
+    }
+#endif
   }
 
   /*

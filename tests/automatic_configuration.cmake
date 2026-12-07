@@ -20,8 +20,8 @@
 #     -DGAOL_PREFER_AVX512=OFF refuses it under GAOL_PRESERVE_ROUNDING, =ON asks
 #     for it without, and an error says so where no compiler could take it;
 #   - the Debug build type is the build for debugging, GAOL_DEBUGGING follows it,
-#     and nothing but it and -DGAOL_DEBUG=ON sets it: -DGAOL_DEBUGGING=ON is
-#     overwritten;
+#     whatever the case of its name (debug too), and nothing but it and
+#     -DGAOL_DEBUG=ON sets it: -DGAOL_DEBUGGING=ON is overwritten;
 #   - -DGAOL_FMA=OFF leaves the fused multiply-add instructions out, and so does
 #     a C compiler that refuses their flag; -DGAOL_U128_EMULATION=ON has the two
 #     halves of the 128-bit integer; -DGAOL_FMA_SOFTWARE=ON has fma() computed
@@ -43,7 +43,10 @@
 #     (-Wnon-virtual-dtor, for C++ only), stop the configuration with the
 #     reason, rather than building GAOL without these flags (GAOL v5: it was
 #     built so, with no word of it); with CMake 3.14, whose checks do not
-#     count the warning, they pass, and the cache shows it.
+#     count the warning, they pass, and the cache shows it;
+#   - GAOL's sources and those of CORE-MATH are position-independent code as
+#     CMAKE_POSITION_INDEPENDENT_CODE says, and always in a shared library;
+#   - GAOL_COVERAGE without Python 3 stops the configuration and says why.
 #
 # What a platform may not give (an AVX-512 path on ARM, an FMA flag on 64-bit
 # ARM) is not asked for: the script compares each configuration with what its
@@ -335,6 +338,11 @@ configure_ok("Debug" "${_build}" -DCMAKE_BUILD_TYPE=Debug)
 expect("CMAKE_BUILD_TYPE=Debug" "DEBUGGING EQUAL 1")
 configure_ok("Release after Debug" "${_build}" -DCMAKE_BUILD_TYPE=Release)
 expect("CMAKE_BUILD_TYPE=Release after Debug" "DEBUGGING EQUAL 0")
+# The name of the build type in any case, as CMake reads it to choose the flags
+# of the build type (GAOL v5: debug had the flags of Debug, without
+# GAOL_DEBUGGING)
+configure_ok("debug" "${_build}" -DCMAKE_BUILD_TYPE=debug)
+expect("CMAKE_BUILD_TYPE=debug" "DEBUGGING EQUAL 1")
 # Nothing but the build type and -DGAOL_DEBUG=ON sets GAOL_DEBUGGING
 configure_ok("-DGAOL_DEBUGGING=ON" "${_build}" -DGAOL_DEBUGGING=ON)
 expect("-DGAOL_DEBUGGING=ON is overwritten" "DEBUGGING EQUAL 0")
@@ -541,6 +549,79 @@ if(gnu)
   endif()
 else()
   message(STATUS "The flags of the user that fail the checks of interval arithmetic: not made, the compiler is not GCC")
+endif()
+
+# ---- Position-independent code ------------------------------------------------
+
+# GAOL's sources and those of CORE-MATH are position-independent code as
+# CMAKE_POSITION_INDEPENDENT_CODE says (ON where it is not given), and always
+# in a shared library (GAOL v5: CORE-MATH was position-independent whatever the
+# setting). Read in compile_commands.json, which the generators of Makefiles
+# and of Ninja write, from the flag CMake gives (-fPIC with GCC and Clang):
+# where the default gives none to the library (Cygwin), or with another
+# generator, not made. In the directory of the configurations above, whose
+# checks it reuses, each configuration giving both settings
+# pic_flags(build): has_pic_gaol and has_pic_core_math set in the caller, ON or
+# OFF, from the commands of gaol/gaol_interval.cpp and of the sin.c of CORE-MATH
+function(pic_flags build)
+  file(STRINGS "${build}/compile_commands.json" _gaol REGEX "\"command\":.*/gaol/gaol_interval\\.cpp\"")
+  file(STRINGS "${build}/compile_commands.json" _core_math REGEX "\"command\":.*/binary64/sin/sin\\.c\"")
+  if(_gaol STREQUAL "" OR _core_math STREQUAL "")
+    message(FATAL_ERROR "${build}/compile_commands.json has no command for gaol/gaol_interval.cpp or for the sin.c of CORE-MATH")
+  endif()
+  foreach(_name gaol core_math)
+    if(_${_name} MATCHES " -fPIC ")
+      set(has_pic_${_name} ON PARENT_SCOPE)
+    else()
+      set(has_pic_${_name} OFF PARENT_SCOPE)
+    endif()
+  endforeach()
+endfunction()
+set(_pic_build "${_build}")
+configure_ok("the default of the position-independent code" "${_pic_build}"
+  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -UCMAKE_POSITION_INDEPENDENT_CODE -DBUILD_SHARED_LIBS=OFF)
+if(NOT EXISTS "${_pic_build}/compile_commands.json")
+  message(STATUS "Position-independent code: not made, the generator ${GAOL_GENERATOR} writes no compile_commands.json")
+else()
+  pic_flags("${_pic_build}")
+  if(NOT has_pic_gaol)
+    message(STATUS "Position-independent code: not made, CMake gives no -fPIC to the library here")
+  else()
+    if(NOT has_pic_core_math)
+      message(FATAL_ERROR "the default: GAOL is position-independent code, and the sources of CORE-MATH are not")
+    endif()
+    configure_ok("CMAKE_POSITION_INDEPENDENT_CODE=OFF" "${_pic_build}"
+      -DCMAKE_POSITION_INDEPENDENT_CODE=OFF -DBUILD_SHARED_LIBS=OFF)
+    pic_flags("${_pic_build}")
+    if(has_pic_gaol OR has_pic_core_math)
+      message(FATAL_ERROR "CMAKE_POSITION_INDEPENDENT_CODE=OFF: GAOL (${has_pic_gaol}) or the sources of CORE-MATH (${has_pic_core_math}) still compiled with -fPIC")
+    endif()
+    configure_ok("CMAKE_POSITION_INDEPENDENT_CODE=OFF, BUILD_SHARED_LIBS=ON" "${_pic_build}"
+      -DCMAKE_POSITION_INDEPENDENT_CODE=OFF -DBUILD_SHARED_LIBS=ON)
+    pic_flags("${_pic_build}")
+    if(NOT has_pic_gaol OR NOT has_pic_core_math)
+      message(FATAL_ERROR "CMAKE_POSITION_INDEPENDENT_CODE=OFF and a shared library: GAOL (${has_pic_gaol}) or the sources of CORE-MATH (${has_pic_core_math}) compiled without -fPIC, which the shared library needs")
+    endif()
+    message(STATUS "Position-independent code: as expected")
+  endif()
+endif()
+
+# ---- The target coverage without Python 3 --------------------------------------
+
+# GAOL_COVERAGE stops the configuration where Python 3, which writes the page of
+# conclusions of coverage/ at the end of the target, is missing, as configure
+# does (GAOL v5: the target failed at its end), here where
+# CMAKE_DISABLE_FIND_PACKAGE_Python3 has find_package() find none (a
+# Python3_EXECUTABLE that does not exist would not do: CMake before 3.16 then
+# takes the python3 of the PATH). In the directory of the configurations above;
+# with GCC and Clang, which GAOL_COVERAGE needs
+configure_gaol("${_build}" -DGAOL_COVERAGE=ON -DCMAKE_DISABLE_FIND_PACKAGE_Python3=ON)
+if(output MATCHES "GAOL_COVERAGE needs GCC or Clang")
+  message(STATUS "The target coverage without Python 3: not made, the compiler is not GCC nor Clang")
+elseif(status EQUAL 0 OR NOT output MATCHES "GAOL_COVERAGE is ON but Python 3 was not found")
+  message(FATAL_ERROR "GAOL_COVERAGE=ON without Python 3: expected the configuration to stop and say that Python 3 was not found (status ${status}):\n${output}")
+else()
+  message(STATUS "The target coverage without Python 3: as expected")
 endif()
 
 file(REMOVE_RECURSE "${GAOL_WORK_DIR}")

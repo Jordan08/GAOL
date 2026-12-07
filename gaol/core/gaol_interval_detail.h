@@ -42,7 +42,8 @@
 */
 
 // __m128d and _mm_storeu_pd() of unaligned_xmm: gaol_port.h includes
-// <emmintrin.h> for Visual C++ alone, and this header compiles alone (GAOL v5)
+// <emmintrin.h> for Visual C++ and Clang alone, and this header compiles alone
+// (GAOL v5)
 #if GAOL_USING_SSE2_INSTRUCTIONS && GAOL_SSE2_UNALIGNED_STORAGE
 #  include <emmintrin.h>
 #endif
@@ -66,23 +67,10 @@
    cost but keeps GCC from vectorizing these loops (GAOL v5), with a register
    of the floating-point unit of each processor, memory elsewhere; not the
    constants, which GCC still folds. The scalar code then makes the first,
-   quiet comparison before the others. Clang 18 keeps such loops scalar, and
-   the SSE2 intervals were not concerned. */
+   quiet comparison before the others. The SSE2 intervals were not concerned,
+   and the quiet comparisons of gaol_port.h keep Clang from it (GAOL v5). */
 #if !GAOL_USING_SSE2_INSTRUCTIONS && defined(__GNUC__) && !defined(__clang__)
-#  if (defined(__x86_64__) || defined(__i386__)) && defined(__SSE2_MATH__)
-#    define GAOL_FPU_SCALAR_ASM(x) __asm__ ("" : "+x" (x))
-#  elif defined(__aarch64__) || (defined(__arm__) && defined(__ARM_FP) && (__ARM_FP & 8))
-#    define GAOL_FPU_SCALAR_ASM(x) __asm__ ("" : "+w" (x)) // a register that holds a double
-#  elif (defined(__powerpc__) || defined(__PPC__)) && !defined(_SOFT_FLOAT) && !defined(__NO_FPRS__)
-#    define GAOL_FPU_SCALAR_ASM(x) __asm__ ("" : "+d" (x))
-#  elif defined(__s390__) || defined(__loongarch_double_float) \
-      || (defined(__riscv) && defined(__riscv_flen) && __riscv_flen >= 64) \
-      || (defined(__mips__) && defined(__mips_hard_float))
-#    define GAOL_FPU_SCALAR_ASM(x) __asm__ ("" : "+f" (x))
-#  else
-#    define GAOL_FPU_SCALAR_ASM(x) __asm__ ("" : "+m" (x))
-#  endif
-#  define GAOL_FPU_SCALAR(x) do { if (!__builtin_constant_p(x)) { GAOL_FPU_SCALAR_ASM(x); } } while (0)
+#  define GAOL_FPU_SCALAR(x) do { if (!__builtin_constant_p(x)) { GAOL_FP_REGISTER_ASM(x); } } while (0)
 #else
 #  define GAOL_FPU_SCALAR(x) ((void)0)
 #endif
@@ -176,6 +164,44 @@ namespace gaol_detail {
   GAOL_INLINE bool integer_is_double(T n) { return integer_is_double(n, integer_type_is_double<T>()); }
 
   /*
+    The double n, an integer that is one, +0 for 0 (GAOL v5). From an unsigned
+    type, Clang for x86 without AVX-512 may make the difference of two constants
+    and of the bits of n (from a type as wide as its registers, or in a loop it
+    vectorizes), rounded in the direction of the program where it is compiled
+    without -frounding-math, and 0 is -0 downward: interval(0ULL) was [-0, -0] on
+    x86-64, and interval(0U) on 32-bit x86, converted from a signed type too,
+    where Clang knows that n is not negative. So is 0 of a long long with Visual
+    C++ for 32-bit x86, whose library converts it. The sign is therefore taken
+    away from |n| (std::fabs()); with Clang, for which the conversion of an unsigned
+    integer is never negative, behind an empty asm statement, without which it drops
+    that
+  */
+  template <class T>
+  GAOL_INLINE double double_of_integer(T n, std::true_type) { return static_cast<double>(n); } // int, short...
+  template <class T>
+  GAOL_INLINE double double_of_integer(T n, std::false_type)
+  {
+    const long long u = static_cast<long long>(n);
+#if (defined(__clang__) && (defined(__x86_64__) || defined(__i386__))) || defined(_M_IX86)
+    double d = static_cast<double>(u < 0 ? -u : u);
+#  if defined(__clang__)
+    if (!__builtin_constant_p(d)) {
+      GAOL_FP_REGISTER_ASM(d);
+    }
+#  endif
+    d = std::fabs(d);
+    return u < 0 ? -d : d;
+#else
+    return static_cast<double>(u);
+#endif
+  }
+  template <class T>
+  GAOL_INLINE double double_of_integer(T n)
+  {
+    return double_of_integer(n, std::integral_constant<bool, std::is_signed<T>::value && integer_type_is_double<T>::value>());
+  }
+
+  /*
     The doubles around the integer n of a type of more than 53 bits,
     computed on integers alone, whatever the rounding direction and the
     precision the conversions are made in: |n|, unsigned, keeps its 53
@@ -196,7 +222,7 @@ namespace gaol_detail {
     const U u = negative ? static_cast<U>(U(0) - static_cast<U>(n)) : static_cast<U>(n);
     double low, high;
     if (u <= static_cast<U>(9007199254740992ULL)) {
-      low = high = static_cast<double>(u);
+      low = high = double_of_integer(u);
     } else {
       int length = 0;
       for (U v = u; v != 0; v = static_cast<U>(v >> 1)) {
@@ -217,7 +243,7 @@ namespace gaol_detail {
     around it otherwise, as interval(n) takes them
   */
   template <class T>
-  GAOL_INLINE double double_below(T n, std::true_type) { return static_cast<double>(n); }
+  GAOL_INLINE double double_below(T n, std::true_type) { return double_of_integer(n); }
   template <class T>
   GAOL_INLINE double double_below(T n, std::false_type)
   {
@@ -229,7 +255,7 @@ namespace gaol_detail {
   GAOL_INLINE double double_below(T n) { return double_below(n, integer_type_is_double<T>()); }
 
   template <class T>
-  GAOL_INLINE double double_above(T n, std::true_type) { return static_cast<double>(n); }
+  GAOL_INLINE double double_above(T n, std::true_type) { return double_of_integer(n); }
   template <class T>
   GAOL_INLINE double double_above(T n, std::false_type)
   {
@@ -269,12 +295,12 @@ namespace gaol_detail {
   template <class A, class B>
   GAOL_INLINE bool bounds_in_order(A a, B b, std::true_type, std::false_type)
   {
-    return quiet_less_equal(double_above(a), static_cast<double>(b));
+    return opaque_less_equal(double_above(a), static_cast<double>(b));
   }
   template <class A, class B>
   GAOL_INLINE bool bounds_in_order(A a, B b, std::false_type, std::true_type)
   {
-    return quiet_less_equal(static_cast<double>(a), double_below(b));
+    return opaque_less_equal(static_cast<double>(a), double_below(b));
   }
   template <class A, class B>
   GAOL_INLINE bool bounds_in_order(A a, B b, std::true_type, std::true_type)

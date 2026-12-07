@@ -7,7 +7,12 @@
 # which the job removes first and moves away after each build. The manual of
 # GAOL 4 (manual/v4) is not built: its PDF, manual/v4/Manual_GAOLv4.pdf, was
 # built once. The PDF is kept as an artifact of the run. Only runs when the
-# manual or this workflow change.
+# manual or this workflow change, or a file that holds the rules of the three
+# targets outside manual/: CMakeLists.txt (WITH_DOC, the target pdf),
+# meson.build and meson_options.txt (with-doc), configure.ac and configure (the
+# tools of LaTeX, the edition of the manual) and VERSION.txt, which goes into
+# gaol_version.tex (GAOL v5: manual/ and this workflow alone, so that a change
+# of these files that broke a target showed at the next change of the manual).
 #
 # Copyright (c) 2026 ENSTA, France
 #
@@ -21,9 +26,25 @@ name: Manual
 on:
   push:
     branches: [master, dev]
-    paths: ['manual/**', '.github/workflows/manual.yml']
+    paths:
+      - 'manual/**'
+      - 'CMakeLists.txt'
+      - 'meson.build'
+      - 'meson_options.txt'
+      - 'configure.ac'
+      - 'configure'
+      - 'VERSION.txt'
+      - '.github/workflows/manual.yml'
   pull_request:
-    paths: ['manual/**', '.github/workflows/manual.yml']
+    paths:
+      - 'manual/**'
+      - 'CMakeLists.txt'
+      - 'meson.build'
+      - 'meson_options.txt'
+      - 'configure.ac'
+      - 'configure'
+      - 'VERSION.txt'
+      - '.github/workflows/manual.yml'
   workflow_dispatch:
 
 permissions:
@@ -61,7 +82,9 @@ jobs:
           # writes nothing fails at the mv below instead of moving the old one
           rm -f manual/Manual_GAOLv5.pdf
           mkdir build-autotools && cd build-autotools
-          ../configure > configure.log
+          # Its output stays out of the log when it succeeds; when it fails, the
+          # log shows it, and config.log in a group (GAOL v5)
+          ../configure > configure.log || { status=$?; echo "::error::configure exited with status $status; its output:"; cat configure.log; echo; echo "::group::config.log"; cat config.log || true; echo; echo "::endgroup::"; exit $status; }
           make -C manual pdf
           cd ..
           mv manual/Manual_GAOLv5.pdf Manual_GAOLv5-autotools.pdf

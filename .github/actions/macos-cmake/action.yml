@@ -61,6 +61,12 @@ runs:
     - name: The test numbers ran under a locale writing a decimal comma
       shell: bash -e {0}
       run: sh .github/scripts/comma-locale.sh check build
+    # After the check of the locale, which reads the output of the last ctest
+    # (LastTest.log). --timeout: an example that loops ends here (GAOL v5)
+    - name: The examples
+      if: contains(inputs.opts, 'WITH_EXAMPLES=ON')
+      shell: bash -e {0}
+      run: ctest --test-dir build -L example --no-tests=error --timeout 300
     - name: Performance
       shell: bash -e {0}
       run: |

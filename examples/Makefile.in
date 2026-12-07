@@ -137,9 +137,7 @@ PROGRAMS = $(noinst_PROGRAMS)
 01_first_steps_SOURCES = 01_first_steps.cpp
 01_first_steps_OBJECTS = 01_first_steps.$(OBJEXT)
 01_first_steps_LDADD = $(LDADD)
-am__DEPENDENCIES_1 =
-01_first_steps_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la \
-	$(am__DEPENDENCIES_1)
+01_first_steps_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
 AM_V_lt = $(am__v_lt_@AM_V@)
 am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
 am__v_lt_0 = --silent
@@ -147,78 +145,70 @@ am__v_lt_1 =
 02_decimals_and_rump_SOURCES = 02_decimals_and_rump.cpp
 02_decimals_and_rump_OBJECTS = 02_decimals_and_rump.$(OBJEXT)
 02_decimals_and_rump_LDADD = $(LDADD)
-02_decimals_and_rump_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la \
-	$(am__DEPENDENCIES_1)
+02_decimals_and_rump_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
 03_dependency_problem_SOURCES = 03_dependency_problem.cpp
 03_dependency_problem_OBJECTS = 03_dependency_problem.$(OBJEXT)
 03_dependency_problem_LDADD = $(LDADD)
-03_dependency_problem_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la \
-	$(am__DEPENDENCIES_1)
+03_dependency_problem_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
 04_centered_form_SOURCES = 04_centered_form.cpp
 04_centered_form_OBJECTS = 04_centered_form.$(OBJEXT)
 04_centered_form_LDADD = $(LDADD)
-04_centered_form_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la \
-	$(am__DEPENDENCIES_1)
+04_centered_form_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
 05_interval_newton_SOURCES = 05_interval_newton.cpp
 05_interval_newton_OBJECTS = 05_interval_newton.$(OBJEXT)
 05_interval_newton_LDADD = $(LDADD)
-05_interval_newton_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la \
-	$(am__DEPENDENCIES_1)
+05_interval_newton_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
 06_global_optimization_SOURCES = 06_global_optimization.cpp
 06_global_optimization_OBJECTS = 06_global_optimization.$(OBJEXT)
 06_global_optimization_LDADD = $(LDADD)
-06_global_optimization_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la \
-	$(am__DEPENDENCIES_1)
+06_global_optimization_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
 07_contractors_SOURCES = 07_contractors.cpp
 07_contractors_OBJECTS = 07_contractors.$(OBJEXT)
 07_contractors_LDADD = $(LDADD)
-07_contractors_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la \
-	$(am__DEPENDENCIES_1)
+07_contractors_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
 08_sivia_SOURCES = 08_sivia.cpp
 08_sivia_OBJECTS = 08_sivia.$(OBJEXT)
 08_sivia_LDADD = $(LDADD)
-08_sivia_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la \
-	$(am__DEPENDENCIES_1)
+08_sivia_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
 09_parameter_estimation_SOURCES = 09_parameter_estimation.cpp
 09_parameter_estimation_OBJECTS = 09_parameter_estimation.$(OBJEXT)
 09_parameter_estimation_LDADD = $(LDADD)
 09_parameter_estimation_DEPENDENCIES =  \
-	$(top_builddir)/gaol/libgaol.la $(am__DEPENDENCIES_1)
+	$(top_builddir)/gaol/libgaol.la
 10_krawczyk_SOURCES = 10_krawczyk.cpp
 10_krawczyk_OBJECTS = 10_krawczyk.$(OBJEXT)
 10_krawczyk_LDADD = $(LDADD)
-10_krawczyk_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la \
-	$(am__DEPENDENCIES_1)
+10_krawczyk_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
 11_ode_enclosure_SOURCES = 11_ode_enclosure.cpp
 11_ode_enclosure_OBJECTS = 11_ode_enclosure.$(OBJEXT)
 11_ode_enclosure_LDADD = $(LDADD)
-11_ode_enclosure_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la \
-	$(am__DEPENDENCIES_1)
+11_ode_enclosure_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
 12_affine_arithmetic_SOURCES = 12_affine_arithmetic.cpp
 12_affine_arithmetic_OBJECTS = 12_affine_arithmetic.$(OBJEXT)
 12_affine_arithmetic_LDADD = $(LDADD)
-12_affine_arithmetic_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la \
-	$(am__DEPENDENCIES_1)
+12_affine_arithmetic_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
 13_rounding_environment_SOURCES = 13_rounding_environment.cpp
-13_rounding_environment_OBJECTS = 13_rounding_environment.$(OBJEXT)
+13_rounding_environment_OBJECTS =  \
+	13_rounding_environment-13_rounding_environment.$(OBJEXT)
 13_rounding_environment_LDADD = $(LDADD)
 13_rounding_environment_DEPENDENCIES =  \
-	$(top_builddir)/gaol/libgaol.la $(am__DEPENDENCIES_1)
+	$(top_builddir)/gaol/libgaol.la
+13_rounding_environment_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CXX \
+	$(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=link $(CXXLD) \
+	$(13_rounding_environment_CXXFLAGS) $(CXXFLAGS) $(AM_LDFLAGS) \
+	$(LDFLAGS) -o $@
 14_generic_programming_SOURCES = 14_generic_programming.cpp
 14_generic_programming_OBJECTS = 14_generic_programming.$(OBJEXT)
 14_generic_programming_LDADD = $(LDADD)
-14_generic_programming_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la \
-	$(am__DEPENDENCIES_1)
+14_generic_programming_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
 15_text_and_ieee1788_SOURCES = 15_text_and_ieee1788.cpp
 15_text_and_ieee1788_OBJECTS = 15_text_and_ieee1788.$(OBJEXT)
 15_text_and_ieee1788_LDADD = $(LDADD)
-15_text_and_ieee1788_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la \
-	$(am__DEPENDENCIES_1)
+15_text_and_ieee1788_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
 16_Goldstein_Price_SOURCES = 16_Goldstein_Price.cpp
 16_Goldstein_Price_OBJECTS = 16_Goldstein_Price.$(OBJEXT)
 16_Goldstein_Price_LDADD = $(LDADD)
-16_Goldstein_Price_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la \
-	$(am__DEPENDENCIES_1)
+16_Goldstein_Price_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
 am__v_P_0 = false
@@ -244,7 +234,7 @@ am__depfiles_remade = ./$(DEPDIR)/01_first_steps.Po \
 	./$(DEPDIR)/09_parameter_estimation.Po \
 	./$(DEPDIR)/10_krawczyk.Po ./$(DEPDIR)/11_ode_enclosure.Po \
 	./$(DEPDIR)/12_affine_arithmetic.Po \
-	./$(DEPDIR)/13_rounding_environment.Po \
+	./$(DEPDIR)/13_rounding_environment-13_rounding_environment.Po \
 	./$(DEPDIR)/14_generic_programming.Po \
 	./$(DEPDIR)/15_text_and_ieee1788.Po \
 	./$(DEPDIR)/16_Goldstein_Price.Po
@@ -536,7 +526,11 @@ CTAGS = @CTAGS@
 CXX = @CXX@
 CXXCPP = @CXXCPP@
 CXXDEPMODE = @CXXDEPMODE@
-CXXFLAGS = @CXXFLAGS@
+# Compiled as the code using GAOL: not the CXXFLAGS of configure, which hold the
+# flags of interval arithmetic, those of the library (GAOL v5), but the flags of
+# gaol.pc after those of the user (see ../tests/Makefile.am). -Wno-gnu: see
+# ../tests/Makefile.am
+CXXFLAGS = @GAOL_USER_CXXFLAGS@ @GAOL_PC_CFLAGS@
 CYGPATH_W = @CYGPATH_W@
 DEFS = @DEFS@
 DEPDIR = @DEPDIR@
@@ -556,14 +550,15 @@ GAOL_ALIGN_CXXFLAGS = @GAOL_ALIGN_CXXFLAGS@
 GAOL_CXX_STD = @GAOL_CXX_STD@
 GAOL_C_STD = @GAOL_C_STD@
 GAOL_EDITION = @GAOL_EDITION@
+GAOL_INTERVAL_CXXFLAGS = @GAOL_INTERVAL_CXXFLAGS@
 GAOL_LIBRARY_CFLAGS = @GAOL_LIBRARY_CFLAGS@
 GAOL_LIBRARY_CXXFLAGS = @GAOL_LIBRARY_CXXFLAGS@
 GAOL_MSVC_CPPFLAGS = @GAOL_MSVC_CPPFLAGS@
 GAOL_PC_CFLAGS = @GAOL_PC_CFLAGS@
-GAOL_PC_LIBS = @GAOL_PC_LIBS@
 GAOL_TESTS_CXXFLAGS = @GAOL_TESTS_CXXFLAGS@
 GAOL_TIMEOUT = @GAOL_TIMEOUT@
 GAOL_UPDATED = @GAOL_UPDATED@
+GAOL_USER_CXXFLAGS = @GAOL_USER_CXXFLAGS@
 GAOL_V5_EDITION = @GAOL_V5_EDITION@
 GAOL_V5_UPDATED = @GAOL_V5_UPDATED@
 GAOL_VERSION = @GAOL_VERSION@
@@ -673,16 +668,19 @@ top_srcdir = @top_srcdir@
 # otherwise: a prefix given there may hold an installed GAOL too, whose headers
 # were then included rather than those of the sources
 AM_CPPFLAGS = -I$(top_builddir) -I$(top_srcdir)
-AM_CXXFLAGS = -std=c++17 $(PTHREAD_FLAGS)
+AM_CXXFLAGS = -std=c++17 $(PTHREAD_FLAGS) @GAOL_PC_CFLAGS@
+AUTOMAKE_OPTIONS = -Wno-gnu
 AM_LDFLAGS = $(PTHREAD_FLAGS)
 AM_DEFAULT_SOURCE_EXT = .cpp
+# 13_rounding_environment computes doubles of its own in two rounding
+# directions: the flags that keep the compiler from rewriting them are those of
+# the program, as gaol.pc gives none (GAOL v5; see CMakeLists.txt)
+13_rounding_environment_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
 
 # The library just built, by its libtool archive, rather than -lgaol with
 # -L../gaol/.libs, which came after the -L given in LDFLAGS: a prefix given
-# there may hold an installed GAOL too, which was then linked. With the link
-# option gaol.pc gives (-mno-daz-ftz, where the compiler takes it), as the
-# examples of CMake and meson get it from gaol::gaol and gaol_dep (GAOL v5)
-LDADD = $(top_builddir)/gaol/libgaol.la $(GAOL_PC_LIBS)
+# there may hold an installed GAOL too, which was then linked (GAOL v5)
+LDADD = $(top_builddir)/gaol/libgaol.la
 
 # The same list as examples/CMakeLists.txt
 GAOL_EXAMPLES = 01_first_steps 02_decimals_and_rump 03_dependency_problem \
@@ -802,7 +800,7 @@ clean-noinstPROGRAMS:
 
 13_rounding_environment$(EXEEXT): $(13_rounding_environment_OBJECTS) $(13_rounding_environment_DEPENDENCIES) $(EXTRA_13_rounding_environment_DEPENDENCIES) 
 	@rm -f 13_rounding_environment$(EXEEXT)
-	$(AM_V_CXXLD)$(CXXLINK) $(13_rounding_environment_OBJECTS) $(13_rounding_environment_LDADD) $(LIBS)
+	$(AM_V_CXXLD)$(13_rounding_environment_LINK) $(13_rounding_environment_OBJECTS) $(13_rounding_environment_LDADD) $(LIBS)
 
 14_generic_programming$(EXEEXT): $(14_generic_programming_OBJECTS) $(14_generic_programming_DEPENDENCIES) $(EXTRA_14_generic_programming_DEPENDENCIES) 
 	@rm -f 14_generic_programming$(EXEEXT)
@@ -834,7 +832,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/10_krawczyk.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/11_ode_enclosure.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/12_affine_arithmetic.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/13_rounding_environment.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/13_rounding_environment-13_rounding_environment.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/14_generic_programming.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/15_text_and_ieee1788.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/16_Goldstein_Price.Po@am__quote@ # am--include-marker
@@ -868,6 +866,20 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='$<' object='$@' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(LTCXXCOMPILE) -c -o $@ $<
+
+13_rounding_environment-13_rounding_environment.o: 13_rounding_environment.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(13_rounding_environment_CXXFLAGS) $(CXXFLAGS) -MT 13_rounding_environment-13_rounding_environment.o -MD -MP -MF $(DEPDIR)/13_rounding_environment-13_rounding_environment.Tpo -c -o 13_rounding_environment-13_rounding_environment.o `test -f '13_rounding_environment.cpp' || echo '$(srcdir)/'`13_rounding_environment.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/13_rounding_environment-13_rounding_environment.Tpo $(DEPDIR)/13_rounding_environment-13_rounding_environment.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='13_rounding_environment.cpp' object='13_rounding_environment-13_rounding_environment.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(13_rounding_environment_CXXFLAGS) $(CXXFLAGS) -c -o 13_rounding_environment-13_rounding_environment.o `test -f '13_rounding_environment.cpp' || echo '$(srcdir)/'`13_rounding_environment.cpp
+
+13_rounding_environment-13_rounding_environment.obj: 13_rounding_environment.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(13_rounding_environment_CXXFLAGS) $(CXXFLAGS) -MT 13_rounding_environment-13_rounding_environment.obj -MD -MP -MF $(DEPDIR)/13_rounding_environment-13_rounding_environment.Tpo -c -o 13_rounding_environment-13_rounding_environment.obj `if test -f '13_rounding_environment.cpp'; then $(CYGPATH_W) '13_rounding_environment.cpp'; else $(CYGPATH_W) '$(srcdir)/13_rounding_environment.cpp'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/13_rounding_environment-13_rounding_environment.Tpo $(DEPDIR)/13_rounding_environment-13_rounding_environment.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='13_rounding_environment.cpp' object='13_rounding_environment-13_rounding_environment.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(13_rounding_environment_CXXFLAGS) $(CXXFLAGS) -c -o 13_rounding_environment-13_rounding_environment.obj `if test -f '13_rounding_environment.cpp'; then $(CYGPATH_W) '13_rounding_environment.cpp'; else $(CYGPATH_W) '$(srcdir)/13_rounding_environment.cpp'; fi`
 
 mostlyclean-libtool:
 	-rm -f *.lo
@@ -1309,7 +1321,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/10_krawczyk.Po
 	-rm -f ./$(DEPDIR)/11_ode_enclosure.Po
 	-rm -f ./$(DEPDIR)/12_affine_arithmetic.Po
-	-rm -f ./$(DEPDIR)/13_rounding_environment.Po
+	-rm -f ./$(DEPDIR)/13_rounding_environment-13_rounding_environment.Po
 	-rm -f ./$(DEPDIR)/14_generic_programming.Po
 	-rm -f ./$(DEPDIR)/15_text_and_ieee1788.Po
 	-rm -f ./$(DEPDIR)/16_Goldstein_Price.Po
@@ -1370,7 +1382,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/10_krawczyk.Po
 	-rm -f ./$(DEPDIR)/11_ode_enclosure.Po
 	-rm -f ./$(DEPDIR)/12_affine_arithmetic.Po
-	-rm -f ./$(DEPDIR)/13_rounding_environment.Po
+	-rm -f ./$(DEPDIR)/13_rounding_environment-13_rounding_environment.Po
 	-rm -f ./$(DEPDIR)/14_generic_programming.Po
 	-rm -f ./$(DEPDIR)/15_text_and_ieee1788.Po
 	-rm -f ./$(DEPDIR)/16_Goldstein_Price.Po

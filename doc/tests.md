@@ -84,9 +84,9 @@ which `numbers` checks there too.
   be the tightest enclosures, whatever the rounding direction of the calling
   code: an operation computing in the rounding to nearest fails them, and so
   would a compiler that folded the vectors of the library at compile time, which
-  none does with the `-frounding-math` that `gaol::gaol` gives (only a program
-  and a library both compiled with `-flto` and without it, a configuration
-  GAOL does not support). Ten lines of 8 to 16
+  none does with the `-frounding-math` the library is compiled with (only a
+  program and a library both compiled with `-flto` and without it, a
+  configuration GAOL does not support). Ten lines of 8 to 16
   operations, among them lines with operands used twice and with `r -= r`,
   `r *= r` and `r %= ...`, have to have the bounds of the reference evaluating
   them one operation after the other, on random intervals and on those of the
@@ -99,7 +99,9 @@ which `numbers` checks there too.
   tie of the maxima of the products with SSE2 and NEON, which no other check
   did (GAOL v5).
   N-th roots have to
-  be enclosures, within a few doubles, the odd
+  be enclosures within 2 doubles of the tightest bounds, for n from 2 to 7 at
+  the 10 000 doubles drawn at random, and for n = 3, 4 and 17 at 9 extreme
+  doubles, the odd
   roots of negative numbers being the opposites of the roots of their
   magnitudes, and the n-th roots of intervals the roots of their bounds (of
   their part in `[0, +oo]` for an even n). `pow([10], -400)`,
@@ -118,7 +120,7 @@ which `numbers` checks there too.
   x^2 has to be `sqr(x)`, the tightest, over 400 intervals near 1, 3, 0.75
   and 2^-500, a square having no error bound, and bit for bit, the sign of a
   zero bound included, in each form of the integer power with the exponent 2
-  (`pow(x, 2)`, `2u`, `2.0` and `[2]`, `gaol_pown(x, 2)`,
+  (`pow(x, 2)`, `2u`, `2.0` and `[2]`,
   `gaol_pown_ll(x, 2)`, `gaol_ieee1788::pown(x, 2)` and `pown(x, 2LL)`, and
   `gaol_ieee1788::pow(x, [2])`, which is `sqr(x & [0, +oo])`, and [0] for the
   part [0]): the 15 special bounds of the grid taken two by two, the empty set
@@ -128,9 +130,9 @@ which `numbers` checks there too.
   special bounds and the first 3 000 of each kind, with each mode that flushes
   the subnormals to zero. The test asks for no sign, which the build chooses
   (SSE2, NEON or FPU intervals): the two sides are the same code (GAOL v5; the
-  integer power gave a zero bound of the other sign, and 4 forms of the 9
-  compared fail without the call of `sqr()` in `pown_upward()`, 5 without the
-  one in `gaol_pown()`), and (-c)^n has to be c^n or
+  integer power gave a zero bound of the other sign, and 3 forms of the 8
+  compared fail without the call of `sqr()` in `pown_upward()`, the 5 others
+  without the one in `gaol_pown_ll()`), and (-c)^n has to be c^n or
   -c^n, and the bound of a corner the same whether the other corner is
   computed with it or alone, at 1 088 points near 1, 1.5 and 3 and 12 736 more
   (c within 16 doubles of 1, n from 2 to 200 in magnitude), where the power is
@@ -144,7 +146,11 @@ which `numbers` checks there too.
   the rest it carries, and was 1962 doubles below the tightest for
   `pow([1.0000001], 2^32 − 1)`. The same for 46 negative n from −2^31 to
   −2^24, 1/x^n corrected to the second order (44 of these checks fail without
-  the term r^2 of the correction). The n-th roots of x below 2^-1020, the
+  the term r^2 of the correction). The powers −2 and −2^31 + 1 of
+  `[1 + 2^-52]`, within the error bound of a double, have to be one double
+  beyond the tightest on one side, as that bound says: without its constant
+  term or its term in n^3, one of them is not (GAOL v5).
+  The n-th roots of x below 2^-1020, the
   subnormal x included, have to be as tight as those of the other x: within 2
   doubles of the tightest bounds (4 for `rootn(x, q)`, q < 0, the inverse of a
   root) for n = 4, 5, 33, 65, 129 and 1025 against exact arithmetic and for n
@@ -205,7 +211,10 @@ which `numbers` checks there too.
   double of the tightest bounds at every magnitude, `sin([1e-10])` and
   `cos([2^60])` included, and over 649 intervals next to their extrema and
   poles, of width about π and 2π, and of consecutive doubles up to the largest,
-  -1, 1 and `[-oo, +oo]` being exact. `tan([-M_PI_2, M_PI_2])` has to be the
+  -1, 1 and `[-oo, +oo]` being exact, as are the bounds that are integers at
+  the intervals whose image is known (`sin([1, 2])`, `cos([0, 7])`,
+  `log([0, 1])`, `sqrt([-4, 4])`...) and the lower bound 1 of `cosh` over the
+  intervals that hold 0. `tan([-M_PI_2, M_PI_2])` has to be the
   tightest enclosure, ±1.63e16: its width is the double below π, and it holds
   no pole. tan has to be within one double of the tightest bounds over 158
   intervals whose bounds are next to two consecutive poles, of a width within
@@ -300,12 +309,16 @@ which `numbers` checks there too.
   program (GAOL v5).
   The square of an empty interval and the forms of `pow` that return as `sqr`
   does for it (`pow(x, 2)` with an `int`, an `unsigned`, a `long long`, a
-  `double` and an interval `[2]`, `pow(x, 2.5)`, `pow(x, 5000000000LL)`,
-  `pow(x, y)` with an empty operand, `gaol_ieee1788::pown(x, 2)` and
-  `gaol_ieee1788::pow(x, y)`) have to leave the rounding direction as the
-  program had it, in each direction the test sets (15 forms; four, or six with
+  `double` and an interval `[2]`, `pow(x, 2.5)`, `pow(x, 3000000001u)`,
+  `pow(x, 5000000000LL)`, `pow(x, y)` with an empty operand,
+  `gaol_ieee1788::pown(x, 2)` and `gaol_ieee1788::pow(x, y)`) have to leave the rounding direction as the
+  program had it, in each direction the test sets (16 forms; four, or six with
   the SSE instructions): those of `pow` that checked the direction before
-  returning the empty set left it upward (GAOL v5).
+  returning the empty set left it upward (GAOL v5). The powers whose exponent,
+  of an integer type, is within the ints, other than 2 (10 forms), check it
+  first, and have to leave it as they found it or upward, as they found it only
+  with `GAOL_PRESERVE_ROUNDING`, and the modes that flush the subnormals to zero
+  cleared, or as they found them with it (GAOL v5).
   `is_empty()` has to be true for six empty sets (`interval::emptyset()`,
   `[3, 2]`, `sqrt([-2, -1])`, `log([-2, -1])` and the two orders of
   `[1, 2] & [3, 4]`) and false for three nonempty intervals, and to raise no
@@ -362,10 +375,11 @@ which `numbers` checks there too.
   in `gaol_ieee1788`), which have to be the tightest enclosures, and the
   `pow_rel` and `pow_exponent_rel` that have to contain the base and the
   exponent they were made from: CORE-MATH's `pow` computed ∞ − ∞ there
-  (GAOL v5); and 65 loops of 64 relations (`overlap()` among them, GAOL v5),
-  constructions, intersections or `floor()`, each run on five sets of operands
-  (every third x and every fifth y empty, then every x, every y, both, and
-  none, with the bounds in every order and equal), and 4 loops that count the
+  (GAOL v5); and 74 loops of 64 relations (`overlap()` among them, GAOL v5),
+  constructions, intersections or `floor()`, each run on six sets of operands
+  (every third x and every fifth y empty, then every x, every y, both, then
+  none, with the bounds in every order and equal, and last x and y among
+  `[-∞, d]`, `[d, +∞]` and the universe, GAOL v5), and 4 loops that count the
   pairs for which a relation holds, which a compiler vectorizes or if-converts
   (with the FPU intervals, GCC 9.4 and 13 at `-O3` with `-mfma`, GCC 13 to 15
   for 32-bit x86, GCC 14 for POWER8 and GCC 11 to 15 for 64-bit ARM made some
@@ -381,7 +395,34 @@ which `numbers` checks there too.
   comparisons, as `doc/three-builds.md` says; with fewer instructions
   (`-mavx2` alone, or SSE2) fewer of these loops fail, so that their teeth
   depend on the processor the code is compiled for), compared with each
-  relation computed on its own. The midpoints
+  relation computed on its own, and so are loops of `!x.is_entire()` and of
+  choices made on it (GAOL v5: with GCC 15 and the FPU intervals,
+  `!x.is_entire()` and `!x.is_entire() ? 3 : 7` raised the exception at
+  `-O3`, where `is_entire()` compared the bounds, and with Clang 14 and the
+  SSE2 intervals, `x.is_entire() ? 1.5 : c` and `!x.is_entire() ? 1.5 : c`).
+  So are loops of choices of doubles made on `x.strictly_less(y)` and
+  `x.set_strictly_contains(y)`, and on their negations: these two functions
+  compare bounds with −∞ and +∞ by `==`, as `is_entire()` did, and the loops
+  would see a compiler that makes those comparisons signaling ones (GAOL v5:
+  none of them raises the exception with GCC 15, or Clang 14, 17 and 21, for
+  x86-64, with the SSE2 or the FPU intervals). The sixth set of operands is
+  where these `==` decide, x and y having an infinite bound of the same sign
+  (`[-∞, 1]` strictly less than `[-∞, 2]`, the universe interior to itself):
+  it has no NaN bound, and a signaling comparison raises nothing there, but a
+  loop that decided these cases otherwise than the relation computed on its
+  own, or computed ∞ − ∞ on the way, would fail. Each loop is checked set by
+  set, and a failure names the set, from `family 0` to `family 5` in the
+  order above.
+  Choices made on `is_empty()`, of intervals and of
+  several of them at once (`x.is_empty() ? y : x`, four of them or-ed or
+  counted), raise nothing either and are the right ones (GAOL v5): Clang 21 for
+  64-bit ARM, without `-frounding-math`, made signaling comparisons of vectors
+  (`fcmge`) of them, when an empty asm statement was all that kept the comparisons
+  of the headers scalar there. Choices of floats, doubles and long doubles made on
+  the relations have to be compiled, and to be the right ones (GAOL v5): GCC 11, 14
+  and 15 wrote an instruction that the assembler does not know, `fcmovnc`, to choose between
+  two numbers of the x87 unit on a flag that an asm statement gave, for long doubles
+  and, on 32-bit x86, for doubles. The midpoints
   of five intervals with a bound of 2^1023 or more in magnitude, `[DBL_MAX]`
   among them, (`midpoint()`, `mid()`, `rad()`, `mid_rad()`, `split()`...)
   have to be right, `mid()` the tightest enclosure of the exact midpoint, and
@@ -404,19 +445,21 @@ which `numbers` checks there too.
   doubles next to the largest and the smallest ones, powers of 2 and their
   neighbours, any exponent and subnormal ones: whatever the draw, a result
   with no infinite bound (the empty set included) has to come with neither the
-  overflow nor the division-by-zero flag (GAOL v5). 27
+  overflow nor the division-by-zero flag (GAOL v5). 30
   known cases and their like (`sqrt([1, DBL_MAX])`, `nth_root([DBL_MAX],
   3)`, `sin([-1, DBL_MAX])`, `tan([DBL_MAX])`, `div_rel([1], [2^-1074, 1], [1,
   2])`, `sqrt_rel([DBL_MAX], [-3, 0])`, `pow_rel([DBL_MAX], [2], I)`,
+  `pow_rel([2^-1022, 1/2], [-511/512], [1, 10])`, whose step of Newton's
+  method toward the root 2^1024 overflowed, and `powRev1()` with them,
   `pow_exponent_rel([DBL_MAX], [2], I)`, `atanh_rel([0, 1], [0])`, and the
   tiny powers of a power of two to an exponent next to 2<sup>1014</sup> or
   more, `pow([2^-1074], [1.5 2^1014])`, where CORE-MATH's `pow` overflows
   multiplying the exponent by that of the base...) have to
   give their tightest bounds, computed apart with exact arithmetic and, for
-  the tangent, mpmath (a double or two more for the fifth root, for
-  `nth_root([DBL_MAX], -3)` and for `pow_rel()` with an exponent next to
-  2^-1074, as the test says), with neither flag, and the same bounds in a
-  child process that enabled both exceptions.
+  the tangent and the root 2^(512/511), mpmath (a double or two more for the
+  fifth root, for `nth_root([DBL_MAX], -3)` and for `pow_rel()` with an
+  exponent next to 2^-1074, as the test says), with neither flag, and the same
+  bounds in a child process that enabled both exceptions.
   Every
   operation has to keep the exception flags the program raised (the five of
   IEEE 754, and on x86 the six of the SSE control register) and the exception
@@ -443,8 +486,16 @@ which `numbers` checks there too.
   path, `[-0, +0]` with the AVX-512 path of `GAOL_PREFER_AVX512` and
   `[+0, -0]` without it (the exception to "bit for bit" of the AVX-512 path,
   which `==` does not see; GAOL v5); where the intervals are not SSE2 the test
-  says it skips that check. With every kind of intervals, `d * x`, which is
-  computed as `x * d`, has its bits, the sign of a zero bound included, for
+  says it skips that check. On the AVX-512 path, `+`, `-`, `*` and `/` of two
+  intervals and of an interval and a double, `sqr()` and `sqrt()`, with finite,
+  infinite, zero, subnormal and huge bounds, and, with FMA, 314 integer powers
+  within the range of their kernel, of exponents from −2<sup>31</sup> to
+  2<sup>31</sup> − 1, raise none of the five flags of IEEE 754, from each
+  direction, the flush modes off (GAOL v5: the powers of a negative exponent
+  raised the inexact one), but `sqrt()` of the empty set, which leaves the
+  path; where the path is not taken, the test says it skips that check. With
+  every kind of intervals, `d * x`, which is computed as `x * d`, has its bits,
+  the sign of a zero bound included, for
   the intervals with bounds among ±∞, ±4 and the zeros of either sign, two
   with a subnormal bound and the empty set, and fifteen doubles (nonzero,
   subnormal, the largest, the zeros of either sign, the infinities and a
@@ -496,7 +547,15 @@ which `numbers` checks there too.
   [200·2^-1074])` was the first one, `[2, 5]·2^-1074` contained 7·2^-1074,
   the midpoint of `[3, 100]·2^-1074` was 0 and `[22·2^-1074]` was written
   `[1e-322]` with 1 digit, below its upper bound: before the change, 10 900 of
-  these checks fail. The check of
+  these checks fail. Some take constants of 50 and 100 times 2^-1074 the compiler
+  knows, which it read in the place of a bound the processor finds equal to them
+  (GAOL v5; 440 of these checks fail with GCC 15, 78 with Clang 18 without
+  `-frounding-math`, and 121 with Visual C++ for 64-bit ARM, when that bound and the
+  constant are compared by comparisons that the compiler knows), or read the bound of
+  an interval after a test of the program (GAOL v5; 36 fail with GCC 14 for 64-bit
+  ARM at `-O3` where the constructor of the NEON intervals compares the bounds so,
+  and 6 with GCC 15 for x86-64 where `is_empty()` does), or build an interval from a
+  double and an integer (GAOL v5; 52 fail with GCC 15). The check of
   `<a, b>` by the parser, which compares the two numbers by their bits, is in
   `numbers`. A mode the processor keeps without honouring it, as an emulator
   may, is named and skipped: one that flushes neither the exact subnormal sum
@@ -513,9 +572,8 @@ which `numbers` checks there too.
   put within the bounds after the direction was restored, the ratio compared
   with 0 and 1 in the modes of the program, and `is_bisectable()` compared the
   next double above the lower bound with the upper one as doubles, both read
-  as 0 under the mode (GAOL v5): with the sources of
-  `configure-clean`, 2280 of these checks fail with the SSE2 intervals, and
-  4008 with `GAOL_PRESERVE_ROUNDING`.
+  as 0 under the mode (GAOL v5): with the sources before #190, 2280 of these
+  checks fail with the SSE2 intervals, and 4008 with `GAOL_PRESERVE_ROUNDING`.
   `gaol::cleanup()` has to set back the direction the first `gaol::init()`
   found, to nearest, or to leave it as it is with `GAOL_PRESERVE_ROUNDING`,
   although an interval computed in the initialization of a static object set
@@ -584,13 +642,28 @@ which `numbers` checks there too.
   operations called with each mode set (GAOL v5).
 - **`fast_math_link`:** a program linked with `-ffast-math` (its link only, with
   GCC and Clang), which links `crtfastmath.o` and the modes flushing the
-  subnormals to zero it sets, unless `-mno-daz-ftz` keeps it out. Where the
-  build gives the link `-mno-daz-ftz`, the modes have to be clear when `main()`
-  starts; otherwise, and where they are clear, the test sets them, as a plug-in
-  built with `-Ofast` does. Products, a difference and `exp` with subnormal
+  subnormals to zero it sets. Where they are clear when `main()` starts, the test
+  sets them, as a plug-in built with `-Ofast` does. Products, a difference and `exp` with subnormal
   operands or results have then to be the tightest enclosures, and the modes
   cleared after them, or restored with `GAOL_PRESERVE_ROUNDING`, where the
   processor honours them (GAOL v5).
+- **`project_options_fast_math`**, **`project_options_finite_math_only`**,
+  **`project_options_no_honor_nans`** and
+  **`project_options_no_honor_infinities`**: `tests/project_options.cpp`
+  compiled as the code of a project that gives `-ffast-math`,
+  `-ffinite-math-only`, `-fno-honor-nans` or `-fno-honor-infinities` (the last
+  two with Clang), before the flags that `gaol::gaol`, `gaol_dep` and
+  `gaol.pc` give, whose `-fno-fast-math` turns it off (GAOL v5). The program
+  computes what these options broke: `interval(1.0)` not empty,
+  `1.0 / [0, 1]` = [1, +oo], the sum of the empty set and [1, 2] empty,
+  `[-oo, 5] + [0]` = [-oo, 5]. Without that flag, the first two are refused by
+  `gaol/gaol_config.h`, and the last two fail with Clang 21 (with Clang 21 and
+  `-fno-honor-infinities`, `interval(x)` of one double is empty for every x).
+  In the CMake build, the option is the target's own, which CMake puts before
+  those of `gaol::gaol`; in the meson build, it comes first in the
+  `compile_args` of the dependency of the test, as meson puts the arguments of
+  the project before those of the dependencies; in the autotools build, it
+  comes before the flags of `gaol.pc` in the `CXXFLAGS` of the program.
 - **`automatic_cleanup`** (Linux, with a static `libgaol`): after the end of
   `main()`, which leaves the rounding direction downward, GAOL's automatic
   cleanup has to set back the direction to nearest, as the program started, or
@@ -725,12 +798,14 @@ which `numbers` checks there too.
   IEEE 1788-2015 (13.4.1) and read back as the same doubles, which is the
   recovery requirement of 13.4: over random intervals, and over the empty
   set, the infinite bounds, the signed zeros, the subnormals, the largest
-  doubles and point intervals, written `[a]` as in decimal, and `[0x0p+0]`
-  for a zero whatever the signs of its bounds, read back as the same set
-  (GAOL v5: `[0x1.8p+0, 0x1.8p+0]`, and `[-0x0p+0, 0x0p+0]` for
-  `interval::zero()` with the SSE2 and the NEON intervals). `operator<<` has
-  to leave the precision of the stream as it was, and `std::setw`
-  to pad the whole interval, adjusted to the right, to the left
+  doubles and point intervals, written `[a]` as in decimal, `[0x0p+0]`
+  for a zero whatever the signs of its bounds, read back as the same set,
+  and a zero bound `0x0p+0` whatever its sign, the zero of 13.4.1 (GAOL v5:
+  `[0x1.8p+0, 0x1.8p+0]`, `[-0x0p+0, 0x0p+0]` for `interval::zero()` with
+  the SSE2 and the NEON intervals, and `[-0x0p+0, 0x1p+0]` for [−0, 1]); the
+  bounds read back are compared with `==`, which does not tell −0 from +0.
+  `operator<<` has to leave the precision of the stream as it was, and
+  `std::setw` to pad the whole interval, adjusted to the right, to the left
   or inside (with `std::internal`, the fill follows the sign of the midpoint
   in the width and center formats, and that of the shared digits in the
   agreeing format), and after `0x` in the hexadecimal floating-point
@@ -785,8 +860,10 @@ which `numbers` checks there too.
   would otherwise let run with no limit, fails after 5 minutes should it hang
   again (GAOL v5), in `tests/find_package`, `tests/fetch_content` and
   `tests/meson_subproject` too; the cache variable `GAOL_NUMBERS_TIMEOUT`
-  gives it more time on a slower build (900 s with GCC and the sanitizers on
-  macOS x86_64, 600 s with LLVM Clang and the sanitizers on macOS arm64).
+  gives it more time on a slower build (in the continuous integration, 900 s
+  with GCC and the sanitizers on macOS x86_64, 600 s with LLVM Clang and the
+  sanitizers on macOS arm64, 600 s for the coverage and 400 s with the
+  sanitizers on Linux).
   Meson gives every test, the examples included, 300 s, and so does
   `make check` of the autotools build where `configure` finds `timeout` (GNU
   coreutils, `gtimeout` where Homebrew installs it, as the macOS jobs of the
@@ -881,8 +958,8 @@ which `numbers` checks there too.
   (`precedes`, `interior`, `subset`, `equal`, `disjoint`, from Tables 10.3 and
   10.4, on intervals of zero, infinite and small bounds and the empty set), and
   the relational functions (`sqrt_rel`, `div_rel`...): `acos_rel`, `asin_rel`
-  and `atan_rel` have to keep their value within 6 doubles from 1 to 2^50,
-  and decide an interval of a single double beyond 2^53;
+  and `atan_rel` have to keep their value within 6 doubles for |x| from 1 to
+  2^51, of either sign, and decide an interval of a single double beyond 2^53;
   `div_rel(K, J, I)` for a negative K and a J with 0 inside (GAOL v5, the case
   of the SSE2 intervals that was written with scalar operations; every kind of
   intervals is checked) has to be the hull of `I & [-oo, U]` and
@@ -925,7 +1002,16 @@ which `numbers` checks there too.
   every magnitude, where every double of x sampled that the definition puts in
   the set has to be in the result, which has to lie within x with its finite
   bounds in the set, or at its open end (0 for `sign_rel`, floor(sup z) + 1 for
-  `floor_rel`).
+  `floor_rel`). `gaol_fma()`, `width()`, `rad()`, `floor()`, `ceil()`,
+  `integer()`, `trunc()` and the two roundings to the nearest integer have to
+  give, for constants the compiler knows and in the four directions, what they
+  give at run time (GAOL v5): `gaol_fma()` was `__builtin_fma()` where the
+  program had `-mfma`, and GCC and Clang computed it to nearest in a program
+  compiled without `-frounding-math`. And `gaol_fma()` of a value the compiler
+  does not know, rounded downward then upward, has to give the two values:
+  GCC 11 and 15 gave the first twice, with `-frounding-math` too, where it was
+  `__builtin_fma()` (GCC bug 34678), and GCC and Clang do so where it is an asm
+  statement that is not volatile.
 - **`ieee1788`:** `gaol_ieee1788` as a program uses it, under
   `using namespace gaol_ieee1788;` alone. Every name of the standard it provides
   is called unqualified, which compiles only if none of them is ambiguous with
@@ -943,11 +1029,17 @@ which `numbers` checks there too.
   it is a double, as `gaol::pow(x, [n])`, within three doubles of them where
   it is none, beyond the long longs as for
   ±(2^63 - 1) or ±(2^63 - 2), and beyond 64 bits for an `__int128` where it
-  is an integer type (the GNU modes of GCC and Clang); `rootn()`, `gaol::nth_root()` and
-  `pownRev()` with a `long`, `long long`, `unsigned long` or `unsigned long long`
-  order, and beyond
-  the unsigned ints the tightest enclosures of the roots, compared with
-  doubles computed by mpmath, `rootn(x, 3000000000u)`, which was wrong, and
+  is an integer type (the GNU modes of GCC and Clang with libstdc++, every mode
+  with libc++, as on macOS and in the configuration of `linux.yml` with libc++;
+  elsewhere the program says these are not checked);
+  `rootn()`, `gaol::nth_root()` and `pownRev()` with a `long`, `long long`,
+  `unsigned long` or `unsigned long long` order (an `unsigned long long` within
+  the unsigned ints included, up to `UINT_MAX`, which gives the roots of the
+  `unsigned int` of that order), and beyond the unsigned ints the tightest
+  enclosures of the roots, compared with doubles computed by mpmath, and beyond
+  64 bits for an `__int128` where it is an integer type, the roots of [2, 8]
+  and [-8, -2] being within 2^-90 of 1 or -1 (the bounds 1 - 2^-53, 1 and
+  1 + 2^-52), `rootn(x, 3000000000u)`, which was wrong, and
   `pownRev(c, x, p)` for p = 0 and for a negative p (GAOL v5, where it threw
   `std::domain_error`): x where 1 is in c for p = 0, and for p < 0 the exact
   roots of the reciprocals of c where they are doubles (`pownRev([1, 8], -3)`
@@ -991,9 +1083,14 @@ which `numbers` checks there too.
   GAOL's functions on intervals and on an interval
   and a number; the functions of C on numbers, by `static_assert`.
   `intervalToExact()` has to be `exact_string()`, read back bit for bit, and
-  to leave the global output format alone; the check of it by a second
-  thread writing intervals meanwhile is commented out, the tests
-  running no thread. `textToInterval(intervalToText(x))` has to
+  to leave the global output format alone; a zero bound of either sign has
+  to be written `0x0p+0` and read back as +0, the same set, written the same
+  again (`[-0, 1]`, `[-1, -0]`, `sqr([-1, 2])`: GAOL v5), and a subnormal
+  bound to keep its sign under each mode that flushes the subnormals to zero
+  the processor honours (a test of the zero by `x != 0.0` would write
+  `[-2^-1074, 1]` with a positive lower bound under denormals-are-zero); the
+  check of it by a second thread writing intervals meanwhile is commented
+  out, the tests running no thread. `textToInterval(intervalToText(x))` has to
   contain x for a point interval x, `interval(0.1)` first: it was
   the empty set (GAOL v5); and to be x itself for a text `[a]`. The point
   interval of a double written by `operator<<` in the hexadecimal
@@ -1089,7 +1186,15 @@ which `numbers` checks there too.
   the pairs is 8 to the double nearest 1/3, whose product 3y rounds to 1 without
   being 1. With flush-to-zero set (x86), the lower bound of
   `pow([0.5], [2^-1074])` has to stay below 1, the product 1024y
-  being flushed to 0. `exp2`, `exp10`, `log2` and `log10` have
+  being flushed to 0. Twenty powers at the ends of the doubles (those that
+  overflow or underflow by far, those next to the limits 2<sup>1024</sup> and
+  2<sup>−1075</sup>, and six just above 2<sup>−1075</sup>), among them a power
+  of two to a huge exponent (2<sup>265</sup> to the power
+  0x1.5b5e5d4dad97fp+1015, which CORE-MATH's `pow` gave as 1 before its import
+  of 30 November 2026), have to be the roundings mpmath computes in each of the
+  four directions (`tests/tools/pow/beyond_values.py` recomputes them), and the
+  enclosures of the power of two are [the largest double, +∞] and [0, the
+  smallest subnormal] (GAOL v5). `exp2`, `exp10`, `log2` and `log10` have
   to be the tightest enclosures, and the exact values themselves where they are
   doubles (`exp2` of a whole number, `exp10` of 0 to 22, `log2` of a power of
   two, `log10` of a power of ten up to 10^22). `nth_root(I, q)` has to be an
@@ -1168,8 +1273,10 @@ which `numbers` checks there too.
   against it (cancellations, the subnormal range, the edge of the overflow,
   operands of a few bits, a product and `c` up to 130 bits apart); the lines of
   the port header that give the sources `gaol_fma_upward()` are repeated, and
-  checked against `GAOL_SOFT_FMA`. A fourth checks `gaol_fma_upward()`, which
-  GAOL calls where `GAOL_SOFT_FMA` is 1 and which is right in the upward
+  the copy is checked against `GAOL_SOFT_FMA` (not the header itself, which no
+  test compares with it: the copy is to be changed with the header). A fourth
+  checks `gaol_fma_upward()`, which GAOL calls where `GAOL_SOFT_FMA` is 1 and
+  which is right in the upward
   direction alone (it takes for granted the direction GAOL runs in, and a debug
   build checks it): at the triples of `fma_values.py`, upward, then at 900 000
   triples of the kinds its three fast paths (x86-64 with a 128-bit integer) are
@@ -1197,11 +1304,30 @@ which `numbers` checks there too.
   and at 20 000 random pairs, three in four of them giving subnormals
   (GAOL v5). Seven exact results of `hypot` and `pow` (`hypot(3, 4)`,
   `pow(9, 0.5)`, `pow(1.125, 5)`...) have to raise no exception flag in the
-  four directions, read in MXCSR on x86: on a 32-bit x86 Windows the
-  `fesetexceptflag()` of `gaol/math/gaol_core_math_port.h` took the `FE_*`
-  values of the UCRT for bits of MXCSR, and left inexact raised (GAOL v5);
+  four directions, read in MXCSR on x86 and in FPSR on 64-bit ARM: on a
+  32-bit x86 Windows the `fesetexceptflag()` of
+  `gaol/math/gaol_core_math_port.h` took the `FE_*` values of the UCRT for
+  bits of MXCSR, and left inexact raised (GAOL v5);
   `cbrt(27)` with MinGW-w64 for 32-bit x86, and `pow(2, -1074)` on 32-bit ARM,
   leave it raised whatever the port, CORE-MATH not finding them exact there.
+  On 64-bit ARM, `asinpi(2)`, `rsqrt(-1)`, `pow(-2, 0.5)` and `pow(0, -1)`
+  have to raise their flag (invalid, or divide-by-zero for the last) in FPSR
+  and leave FPCR as it was: the functions of `<fenv.h>` of mingw-w64 from
+  before March 2025 take FPCR for the flags, where the invalid one is FIZ on a
+  processor with FEAT_AFP, and the reference of `asinpi` at a subnormal
+  computed next was the subnormal itself, on some runners of the llvm-mingw
+  job; the port header writes those functions on FPSR, for the toolchains
+  whose `FE_*` values are the bits of FPSR, llvm-mingw 20250305 among them,
+  which calls itself mingw-w64 13 and which the job builds too, requiring this
+  check (GAOL v5). GAOL's own
+  flags are checked too: the inexact flag is clear at the start of `main()`,
+  `gaol::init()` setting back the one of its check of the rounding direction
+  (not with `GAOL_PRESERVE_ROUNDING`, whose `init()` keeps the flags of its
+  probe), and `pow_rel()` of a power next to the largest double raises no
+  overflow flag, its candidates beyond the doubles being computed in the
+  masked section of `pow`; on 64-bit ARM both read and write FPSR directly,
+  the functions of mingw-w64 from before March 2025 leaving the flags raised
+  there (GAOL v5).
   `cbrt` is checked in the four rounding directions, and
   `nth_root(x, 3)` and `rootn` have to be the tightest enclosures, at the
   seven arguments `cbrt.c` rounds apart (its `wlist`), scaled by powers of 8
@@ -1234,7 +1360,9 @@ which `numbers` checks there too.
   `-1e-400`, `1e-310`, `0x1p-1075`, `0x1p-1074`, `9?e-324`, and those times 0),
   with the underflow exception and the tightest bounds, 0 and the least
   subnormal for `1e-400`: `strtod()` rounds them to a subnormal or to 0 and
-  raises it (GAOL v5, decided on 2026-10-24).
+  raises it (GAOL v5, decided on 2026-10-24). These are not read with the
+  exception enabled on 32-bit x86 without inlining (`-O0`), where a function
+  returning a subnormal underflows, in the x87 unit (GAOL v5).
   `nth_root(I, q)` for
   q = `INT_MIN` and `INT_MIN + 1` has to be the inverse of the root of order
   2<sup>31</sup> and 2<sup>31</sup> − 1, `[1]` at `[1]`, empty at a negative
@@ -1303,17 +1431,22 @@ which `numbers` checks there too.
   5 units of 2<sup>−63</sup>; the reduction by log(2), for 6 000 values of
   |t| up to 8 and for those next to the odd halves of log(2), has to be the
   nearest multiple and what is left of it, with log(2) 2<sup>120</sup> of mpmath
-  and R = |s| 2<sup>−56</sup>; the significands of 64 bits and their shifts, and
+  and R = |s| 2<sup>−56</sup>; the significands of 64 bits of 10 doubles
+  written out and 600 drawn at random (400 normal ones of every exponent and
+  200 subnormal ones of every length), the shifts of 2 000 numbers of 128
+  bits, and
   the doubles around the enclosure of the result (its 14 cases: the ends that
   are doubles, the enclosure that goes over a power of two, the negative
   values, the smallest normal double and the subnormals, the largest double).
-  Over 20 000 pairs from eight domains (x from −0.9996 to 2 979, y from −20 to 30,
-  log1p(x) below and above 1/2 and up to 12 multiples of log(2), results above
-  and below 0), the centre of the
+  Over 35 000 pairs from fourteen domains (x from −0.9996 to 2 979, y from −20
+  to 30, log1p(x) below and above 1/2 and up to 12 multiples of log(2), results
+  above and below 0, and next to the places where the analysis changes its
+  case, log1p(x) = ±1/2 and t = ±log(2)/2, and next to the last change of the
+  multiple of log(2), t = 11.5 log(2)), the centre of the
   fast phase has to be within 3/10 of the bound of its error of the value of
   the balls (the worst error found is 0.22 of it, in 27 million pairs and a
   search for the worst), and its bounds the ones of the balls where it answers,
-  most of the pairs (74 to 96 % according to the domain); the bound of the
+  most of the pairs (71 to 96 % according to the domain); the bound of the
   error for ten classes (the multiple of log(2), the size of t, the size of
   log1p(x)) and for eight pairs, which pins the constants of the analysis; and 15 edges of its
   domain (|log1p(x)| = 8, |y log1p(x)| = 8 to 16, a subnormal value, the values
@@ -1656,7 +1789,8 @@ which `numbers` checks there too.
   when an argument is, valid, accurate, and within 2 doubles of the tightest
   bounds where both are nonempty, and the names of `gaol_ieee1788` have to give
   it, with and without their last argument. Over the boxes of the table and
-  3 000 random ones, about 600 000 sampled points whose angle is in c (the
+  3 000 random ones (zero, infinite and, for a third of them, subnormal bounds
+  now and then), about 600 000 sampled points whose angle is in c (the
   corners, points of the sides and of the axes, random points, and the doubles
   next to where the sides of the cones of c cross those of the box) have to be
   in both results, whether the angle of a point is in c being decided exactly
@@ -1721,8 +1855,11 @@ which `numbers` checks there too.
   around −e^512, with the exponents [2^53 − 4, 2^53 + 4] and the base
   −(1 + 2^-44), whose solution has the odd integer 2^53 + 1, no double (a
   move of the integers that the rounding let in, 2^53 − 1 + 2, had left the
-  doubles and dropped it: both reverse functions were empty), and the base
-  [−∞], which a register without a check makes, has no power for `pow` either. Then the points: for the points (x, y) of 8 000 random
+  doubles and dropped it: both reverse functions were empty), and the bases
+  [−∞] and [+∞], which a register without a check makes, have no power,
+  neither for `pow` with an interval exponent, a degenerate integer included,
+  nor for the `pow` of the standard (GAOL v5: `pow([+∞], [−3, −0.5])` was
+  [0, 0]). Then the points: for the points (x, y) of 8 000 random
   boxes, y an integer half of the time, the enclosure of h(x, y) is within
   `pow(x, y)` and, where it is within c, x is in `pow_rel(c, y, x)` and y in
   `pow_exponent_rel(c, x, y)` (62 378 solutions, 23 272 with x < 0). And the
@@ -1777,7 +1914,7 @@ which `numbers` checks there too.
   **`refused_options`** (meson build): compile tests, where the compiler is GCC
   or Clang (the script skips another one). `tests/refused_options.cpp`, a
   program including `<gaol/gaol>`, is compiled with `-ffinite-math-only` and
-  with `-ffast-math`, put after the flags of interval arithmetic, and the
+  with `-ffast-math`, as a program that gives them, and the
   compilation has to fail with the message of `gaol/gaol_config.h`, which the
   test looks for in the output of the compiler; compiled with neither, it has to
   compile. The CMake build makes each compilation a target of its own, built by
@@ -1804,7 +1941,11 @@ which `numbers` checks there too.
   bounds are `volatile`. The header did not refuse `-ffinite-math-only`, nor
   `-Ofast` or `-ffast-math` followed by `-frounding-math` with Clang, which
   leave `__FAST_MATH__` undefined and `__FINITE_MATH_ONLY__` at 1 (GAOL v5).
-  `tests/fp_strict` is the check of Visual C++ without `/fp:strict`.
+  `tests/fp_strict` is the check of the floating-point models of Visual C++ and
+  clang-cl: the headers compile with `/fp:strict`, `/fp:precise` and without
+  `/fp` option, as the code using GAOL does, and are refused with `/fp:fast`; a
+  header of the sources of GAOL is refused without `/fp:strict` (GAOL v5, where
+  the headers were).
   **`refused_arm64ec`** (CMake build) and the same check in
   **`refused_options.sh`** and **`refused_options`** compile
   `tests/refused_options.cpp` with `-D_M_ARM64EC=1`, which stands for ARM64EC,
@@ -1911,8 +2052,10 @@ which `numbers` checks there too.
   request left the path out), is refused by
   `-DGAOL_PREFER_AVX512=OFF` and stays so for the next `cmake` until
   `-UGAOL_PREFER_AVX512`, and asked for by `=ON`, which is an error where the
-  compiler has no path; the Debug build type, which sets `GAOL_DEBUGGING` and
-  nothing else does (`-DGAOL_DEBUGGING=ON` is overwritten); `-DGAOL_FMA=OFF` and
+  compiler has no path; the Debug build type, which sets `GAOL_DEBUGGING`
+  whatever the case of its name (`debug` too, as CMake reads it; GAOL v5: it
+  was `Debug` alone) and nothing else does (`-DGAOL_DEBUGGING=ON` is
+  overwritten); `-DGAOL_FMA=OFF` and
   `-DGAOL_U128_EMULATION=ON`; `-DGAOL_FMA_SOFTWARE=ON`, which the configuration
   says, with and without the instructions, and no other does;
   `-DGAOL_EXCEPTIONS_ENABLED=OFF` and
@@ -1934,7 +2077,13 @@ which `numbers` checks there too.
   the reason, or, with CMake 3.14, whose checks do not count the warning,
   pass them, the cache showing each check passed (GAOL v5: GAOL was built
   without these flags; the last two parts fail against the CMake build before
-  them, on the warning and on the refusal). Run against the CMake build before this
+  them, on the warning and on the refusal); the position-independent code, read
+  in `compile_commands.json`, of GAOL's sources and of those of CORE-MATH,
+  which follow `CMAKE_POSITION_INDEPENDENT_CODE` and have it in a shared
+  library whatever the setting (GAOL v5: CORE-MATH had it always); and
+  `GAOL_COVERAGE=ON` where `find_package()` finds no Python 3
+  (`CMAKE_DISABLE_FIND_PACKAGE_Python3`), which stops the configuration (GAOL
+  v5: the target `coverage` failed at its end). Run against the CMake build before this
   change, it fails on the 128-bit integer message, on `GAOL_ARM64`, on
   `GAOL_DEBUGGING`, on the settings of the exceptions and of the verbose mode,
   and on both cross-compilations. The script takes
@@ -1943,7 +2092,7 @@ which `numbers` checks there too.
   `-DCMAKE_OSX_ARCHITECTURES=x86_64;-DGAOL_MACHINE_RUNS_AVX512=1;-DGAOL_MACHINE_RUNS_FMA=1`
   takes the path where the programs of the checks, which cannot run without
   Rosetta, are given their result. It configures directories of its own and
-  builds nothing, so it takes about ten seconds, the first `cmake` running the
+  builds nothing, so it takes about twenty seconds, the first `cmake` running the
   checks of the compiler and the others reusing them. Only the CMake build has
   it: configure and meson are checked by the audit of the three builds
   (`.github/audit`) and by their jobs of the continuous integration.
@@ -1958,9 +2107,11 @@ which `numbers` checks there too.
   after its test and describes a failure by its line, its expression and the
   values compared, and a failure no longer ends its test. The `TEST_EQ` of GAOL
   4 compared with a decimal number at a Hausdorff distance of 1e-8, which an
-  enclosure that misses the exact value by less passed: no test has it any
-  more. `trigonometric`, `reverse_mappings`, `non_arithmetic` and
-  `constants` have `TEST_HULL` instead, the result enclosing the hull of the
+  enclosure that misses the exact value by less passed, and its `TEST_PEQ` only
+  asked the two intervals not to be disjoint, which `[0, +oo]` passed for
+  `pow([-3, 2], -4)`: no test has them any more. `trigonometric`,
+  `reverse_mappings`, `non_arithmetic`, `constants` and `misc` have `TEST_HULL`
+  instead, the result enclosing the hull of the
   values of the function and no more than a double from it, the hull of the
   first three being computed exactly (mpmath, 2000 bits) by `hull_values.py`,
   which writes the statements and checks with `--check` (by hand, as the other
@@ -2026,7 +2177,7 @@ which `numbers` checks there too.
   `parse_interval()` and `parsing_names` are not found through
   `using namespace gaol`, nor what
   GAOL uses for itself: the
-  functions (`get_rounding()`, `get_flush_modes()`, `gaol_pown()`...), their
+  functions (`get_rounding()`, `get_flush_modes()`, `gaol_pown_ll()`...), their
   name between parentheses so that argument-dependent lookup does not find
   them in `gaol_core`, lose to fallbacks that any function of GAOL
   beats, and the types and the variables (`rounding_state`, `uintdouble`,
@@ -2150,19 +2301,35 @@ The three builds compile them with `WITH_TESTS` (CMake), `--with-tests`
 (configure) and `with-tests` (meson), all off by default, and run them with
 `make test` (`meson test`, or `ninja test`); `make check` (`ninja check`) runs
 the examples of `examples/` too, where they are built (see
-[Building GAOL](building.md#tests-examples-performance-and-the-parser)). Built
+[Building GAOL](building.md#tests-examples-performance-and-the-parser)). They are
+compiled as the code using GAOL, without the flags of interval arithmetic
+(GAOL v5), but `compoundm1`, `core_math` and `extended_precision`, which compute
+with sources of the library in the four rounding directions, and `misc`, which
+reads the macros that these flags decide. Built
 without exceptions (configure `--disable-exceptions`, meson
 `-Denable-exception=false`), where an error of GAOL ends the program, the tests
 leave out the checks of an exception and of a text the reader refuses (GAOL v5).
 The continuous integration runs `make test` in every job. `tests/find_package`
 builds some of the same tests with an installed GAOL, and
-`.github/scripts/tests.sh` with a GAOL installed by configure or meson.
+`.github/scripts/tests.sh` with a GAOL installed by configure or meson, with the
+flags of interval arithmetic and, for four of them, without: `elementary`,
+`other_functions`, `rounding_direction` and `test_ibex_codac`, with `-O2` and, on
+x86-64 Linux and macOS, with `-O3 -march=native` (GAOL v5). Without them, with Clang 21, 190 to
+204 checks of the `rounding_direction` of that time failed on x86-64 and 270 on 64-bit ARM, the
+comparisons of the NaN bounds of an empty interval raising the invalid-operation
+exception and those of subnormal bounds being wrong under denormals-are-zero,
+and 1 044 of `elementary` with SSE4.1, `round_ties_to_away([-1.5])` being [-1].
 `tests/fetch_content` builds them with a GAOL brought in by FetchContent, and
 `tests/meson_subproject` with a GAOL brought in as a meson subproject (GAOL
-v5), which meson refused. Its test `flags` checks that `gaol_dep` gives their
-compilation the flags of the `Cflags` of `gaol.pc`, without which the tests pass
-all the same, and their link the options of its `Libs` (`-mno-daz-ftz`, where
-the compiler takes it), and its test `release` that GAOL is built in release in
+v5), which meson refused. Its test `flags` checks that `gaol_dep` and `gaol.pc`
+give their compilation and their link none of the flags GAOL is compiled with
+but `-fno-fast-math`, with GCC and Clang, and the flags of the `Cflags` of
+`gaol.pc`, `-fno-fast-math` and those of 32-bit x86 (GAOL v5; it checked that
+they had them all), as `tests/find_package` and `tests/fetch_content` check it
+of `gaol::gaol` when they are configured, and `.github/scripts/tests.sh` of
+`gaol.pc` (it fails where `gaol.pc` was installed and `pkg-config` is missing,
+which skipped the check in the Debian containers of `build-systems.yml`; GAOL
+v5); and its test `release` that GAOL is built in release in
 the default build type of meson, debug: `tests/release_flags.py` checks that
 the sources of GAOL and CORE-MATH are compiled with `-O3` and `NDEBUG`, and
 that `GAOL_DEBUGGING` is 0. The continuous integration runs it on
@@ -2179,7 +2346,11 @@ double (`x / d`, the one row that divides by a double: `fast_div_by()` of the
 AVX-512 path, GAOL v5), of the constructor
 `interval(a, b)`, `floor()`, `x &= y`, `x | y`, `max()`, `min()`, `x % y`, `x.inverse()`, `midpoint()`, `nth_root(x, -2)` (the
 inverse of the square root, GAOL v5), `nth_root(x, 3)`, the cube root, and `asinpi()` (the
-functions of CORE-MATH that read the rounding direction at each call, GAOL v5)
+functions of CORE-MATH that read the rounding direction at each call, GAOL v5),
+`pow_rel()` and `pow_exponent_rel()`, the reverses of `gaol::pow`, on a base
+with a negative part and on a positive one, for an exponent that holds two
+integers (GAOL v5: the negative part goes through the extreme integers of each
+parity, which the positive base does not),
 and two relations, which
 compare bounds with the quiet comparisons of `<cmath>` (one instruction each
 with GCC and Clang on x86, perhaps a call with Visual C++) and, where two
@@ -2189,7 +2360,9 @@ subtractions, 7 products, 7 quotients and 13 operations of the four kinds
 between 8 and 16 intervals (GAOL v5). Its title names the intervals
 GAOL computes with, NEON, SSE2 or FPU (GAOL v5), and four rows give the
 product, the quotient, the square and `pow(x, 2)` (GAOL v5) of operands of
-random signs, the other rows having positive operands only, which a processor
+random signs, the other rows having positive operands only (but `asinpi()`,
+within [-0.9, 0.9], and the negative bases of `pow_rel()` and
+`pow_exponent_rel()`), which a processor
 predicts: the product, the quotient and the square chose a branch by the signs
 of the bounds in GAOL 4 and in the FPU intervals before GAOL v5 gave them
 kernels with none (the operands are 1 024 intervals that the predictor of a

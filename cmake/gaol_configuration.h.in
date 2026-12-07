@@ -71,6 +71,13 @@
    of CMake, with no other build (GAOL v5) */
 #cmakedefine GAOL_SSE2_UNALIGNED_STORAGE 1
 
+/* Defined to 1 to have fma() computed by gaol/math/gaol_fma.h, with integers,
+   wherever the build is (GAOL_SOFT_FMA of gaol/gaol_config.h): a setting of the
+   developers, -DGAOL_FMA_SOFTWARE=ON of CMake, which gave it to the code using
+   GAOL on its command line; the other two builds take it in CPPFLAGS and
+   cpp_args (doc/building.md) (GAOL v5) */
+#cmakedefine GAOL_FMA_FORCE_SOFTWARE 1
+
 /* Defined to 1 where the intervals are computed with NEON instructions
    (64-bit ARM processors, with every compiler; not with 32-bit ARM;
    GAOL_SIMD, --enable-simd, -Denable-simd, on by default, as for the SSE2
@@ -94,12 +101,25 @@
 #  define GAOL_USING_NEON_INSTRUCTIONS 1
 #endif
 
+/* Defined to 1 where the library is compiled for x86 with the fused
+   multiply-add instructions, -mfma (-mfma -mprefer-vector-width=128 with GCC
+   for Windows) or /arch:AVX2 of Visual C++, which the three builds take where
+   the machine building runs them (GAOL_FMA, --disable-fma, -Denable-fma): the
+   library then runs only on a processor that has them, and gaol_fma() of
+   gaol/core/gaol_interval_core.h is the instruction itself, in an asm
+   statement, in the code using GAOL that GCC or Clang compiles, whatever its
+   flags; a call of the library otherwise. A 64-bit ARM always has the
+   instruction, which gaol_fma() takes there whatever this macro; on 32-bit
+   ARM, gaol_fma() is a call (GAOL v5) */
+#cmakedefine GAOL_USING_FMA_INSTRUCTIONS 1
+
 /* Defined to 1 where the compiler accepts the AVX-512 instructions in the
    functions that carry __attribute__((target("avx512f"))) and
    __builtin_cpu_supports("avx512f"), which the AVX-512 path of +, -, *, /,
-   sqr, sqrt and, with FMA, the integer powers beyond 1 and -1
-   (gaol/core/gaol_interval_avx512_impl.h) needs; Visual C++ for x64 takes them in any
-   function and tells the processor by cpuid (GAOL v5) */
+   sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 within the range
+   of their kernel (gaol/core/gaol_interval_avx512_impl.h) needs; Visual C++
+   for x64 takes them in any function and tells the processor by cpuid
+   (GAOL v5) */
 #cmakedefine GAOL_HAVE_AVX512_TARGET 1
 
 /* Defined to 1 to ask for that path (GAOL_PREFER_AVX512): the build decides, on
@@ -109,15 +129,16 @@
    -Denable-prefer-avx512=true|false of meson ask otherwise (settings of the
    developers, and of the users who build a package for any processor), which
    GAOL_AVX512_ARITHMETIC below takes where it can: +, -, *, /, sqr, sqrt
-   and, with FMA, the integer powers beyond 1 and -1 then set no rounding
-   direction, their instructions carrying theirs and raising no exception
-   flag; they clear the modes that flush the subnormals to zero, with the
-   check of the other operations, which may raise the flags doc/using.md
-   lists, and leave them cleared, or give them back with
-   GAOL_PRESERVE_ROUNDING (GAOL v5) */
+   and, with FMA, the integer powers beyond 1 and -1 within the range of their
+   kernel (doc/using.md) then set no rounding direction, their instructions
+   carrying theirs and raising no exception flag; they clear the modes that
+   flush the subnormals to zero, with the check of the other operations, which
+   may raise the flags doc/using.md lists, and leave them cleared, or give them
+   back with GAOL_PRESERVE_ROUNDING (GAOL v5) */
 #cmakedefine GAOL_PREFER_AVX512 1
 /* Defined to 1 where +, -, *, /, sqr, sqrt and, with FMA, the integer powers
-   beyond 1 and -1 take the AVX-512 path, which the configuration decides:
+   beyond 1 and -1 within the range of their kernel (doc/using.md) take the
+   AVX-512 path, which the configuration decides:
    GAOL_PREFER_AVX512, a compiler that takes the path
    (GAOL_HAVE_AVX512_TARGET), and a machine building that runs it (when
    cross-compiling no program can be run, and the path is left out unless
@@ -166,6 +187,9 @@
 #endif
 #ifndef GAOL_USING_NEON_INSTRUCTIONS
 #  define GAOL_USING_NEON_INSTRUCTIONS 0
+#endif
+#ifndef GAOL_USING_FMA_INSTRUCTIONS
+#  define GAOL_USING_FMA_INSTRUCTIONS 0
 #endif
 #ifndef GAOL_HAVE_AVX512_TARGET
 #  define GAOL_HAVE_AVX512_TARGET 0

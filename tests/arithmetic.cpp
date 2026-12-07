@@ -10,7 +10,8 @@
  * 1788-2015 requires (12.10.2), and integer powers, of either sign, whose
  * bounds GAOL v5 computes from exact products (pown_products() of
  * gaol/core/gaol_interval_core.cpp); n-th roots, which GAOL computes in several
- * rounded operations, to be enclosed within a few doubles. Doubles of every
+ * rounded operations, to be enclosed within 2 doubles of the tightest bounds,
+ * at every magnitude (GAOL v5). Doubles of every
  * magnitude are drawn, subnormal ones and results beyond the largest double
  * included. Integer powers for n up to 2^32 - 1 are compared with bounds
  * computed apart with mpmath, and the powers that are doubles have to be
@@ -25,7 +26,7 @@
  * empty set. The n-th roots are the rootn of IEEE 1788-2015: for an odd n,
  * the root of a negative number is the opposite of the root of its magnitude.
  * Those of numbers below 2^-1020, subnormal ones included, are within 2 doubles
- * of the tightest bounds, and exact where x is an n-th power, for n up to
+ * of the tightest bounds too, and exact where x is an n-th power, for n up to
  * 2^32 - 1 (GAOL v5).
  * All the intervals made of 15 special bounds (zeros of both signs, infinities,
  * the smallest subnormal and the smallest normal numbers, the largest double...)
@@ -62,10 +63,13 @@ namespace
   // tightest bounds, of either sign, below 2^-968 and beyond the largest
   // double too (GAOL v5: computed by repeated rounded products there, n + 1
   // doubles away at most, as GAOL computed every power, and x^-n as the
-  // inverse of x^n, 8 doubles away). The n-th roots are powers with a rounded
-  // exponent, whose error grows with |log x|, up to 8 doubles between 2^-30
-  // and 2^30 and 234 over all the doubles. Square roots are the tightest
-  // (GAOL's lower bound was one double below it for half of the doubles)
+  // inverse of x^n, 8 doubles away). The n-th roots are proved by integer
+  // powers of their bounds rounded upward and downward, the tightest bounds or
+  // up to 2 doubles beyond them, at every magnitude of x (GAOL took powers with
+  // a rounded exponent, whose error grows with |log x|, up to 8 doubles away
+  // between 2^-30 and 2^30 and 234 over all the doubles). Square roots are the
+  // tightest (GAOL's lower bound was one double below it for half of the
+  // doubles)
   const int power_limit = 0;
   const int square_root_limit = 0;
   const int root_limit = 2;
@@ -145,10 +149,9 @@ namespace
     }
   }
 
-  // Operations on doubles, drawn by draw, nth_root_limit being the largest distance
-  // from the tightest bounds allowed for n-th roots
+  // Operations on doubles, drawn by draw
   template<class Draw>
-  void operations_on_doubles(const std::string& range, Draw draw, int nth_root_limit)
+  void operations_on_doubles(const std::string& range, Draw draw)
   {
     const std::string in = " (" + range + ")";
     for (int i = 0; i < nb_random_values; ++i) {
@@ -217,7 +220,7 @@ namespace
       const double m = std::fabs(a);
       expect_root("sqrt([|a|])" + in, sqrt(interval(m)), m, 2, square_root_limit);
       for (int n = 2; n <= 7; ++n) {
-        expect_root("nth_root([|a|],n) for n=" + std::to_string(n) + in, nth_root(interval(m), static_cast<unsigned int>(n)), m, n, nth_root_limit);
+        expect_root("nth_root([|a|],n) for n=" + std::to_string(n) + in, nth_root(interval(m), static_cast<unsigned int>(n)), m, n, root_limit);
       }
       // The odd roots of -|a|, the opposites of those of |a|, and the even
       // roots of -|a|, which are empty unless a is 0
@@ -1207,9 +1210,10 @@ namespace
     direction of the calling code. What these checks catch: an operation that
     computes in the rounding to nearest, and a folding at compile time, which
     only happens in a build GAOL refuses to support, a program and a library
-    both without -frounding-math (compiled with -flto): with it, which
-    gaol::gaol gives to the code using GAOL, the compilers do not fold these
-    operations, and the checks cannot fail for this reason.
+    both without -frounding-math (compiled with -flto): the library is compiled
+    with it, and neither GCC nor Clang inlines its functions into those of a
+    program compiled without it, as the one of this test is (GAOL v5; gaol::gaol
+    gave it -frounding-math).
   */
   interval literal_sum() { return interval(0.1) + interval(0.2); }
   interval literal_difference() { return interval(1.0) - interval(0.1); }
@@ -1411,7 +1415,7 @@ namespace
     lines_on_pools("special bounds and any doubles", wild, wild_positive, 1500, random);
   }
 
-  // gaol::pow(x, n) for an unsigned n, gaol_uipow(), the pown of IEEE 1788
+  // gaol::pow(x, n) for an unsigned n, gaol_pown_ll(), the pown of IEEE 1788
   // for an unsigned exponent, as for an int n: GAOL declared it public, as
   // uipow(), but defined it GAOL_INLINE with the SSE2 intervals, and a program
   // calling it did not link (GAOL v5)
@@ -1526,9 +1530,9 @@ namespace
   /*
     x^2 is sqr(x), bit for bit, the signs of the zeros included (GAOL v5): the
     integer power with the exponent 2 takes sqr() in every form that computes
-    it, gaol_pown() before it checks the rounding direction (pow(x, 2),
+    it, gaol_pown_ll() before it checks the rounding direction (pow(x, 2),
     pow(x, 2u), gaol_ieee1788::pown(x, 2)), and pown_upward() after the check
-    of its callers (gaol_pown_ll(), pow(x, 2.0), pow(x, [2]) and
+    of its callers (pow(x, 2.0), pow(x, [2]) and
     gaol_ieee1788::pow(x, [2])). It made the square from exact products, the
     same bounds as sqr() but a zero bound of the other sign for the intervals
     holding 0. The test does not ask for a sign: the sign of a zero bound of
@@ -1678,7 +1682,6 @@ namespace
     const SquareForm forms[] = {
       { "pow(x, 2)", [](const interval& x) { return pow(x, 2); } },
       { "pow(x, 2u)", [](const interval& x) { return pow(x, 2u); } },
-      { "gaol_pown(x, 2)", [](const interval& x) { return gaol_core::gaol_pown(x, 2); } },
       { "gaol_pown_ll(x, 2)", [](const interval& x) { return gaol_core::gaol_pown_ll(x, 2LL); } },
       { "pow(x, 2.0)", [](const interval& x) { return pow(x, 2.0); } },
       { "pow(x, [2])", [](const interval& x) { return pow(x, interval(2.0)); } },
@@ -2162,6 +2165,20 @@ namespace
       check("pow(x, n) for large negative n: [x], the tightest", !r.is_empty() && r.left() == c.lo && r.right() == c.hi,
             [&] { return "pow(" + hex(x) + ", " + std::to_string(c.n) + ") = " + hex(r); });
     }
+    // The powers of 1 + 2^-52, within 2K of a double: their bounds show the bound K of the error of 1/c^m
+    // (pown_bound_inverse(), and pown_er_bound_inverse() on the AVX-512 path), the first its constant term
+    // and the second its term in m^3. One of the two bounds is one double beyond the tightest, the lower
+    // one, 0x1.ffffffffffffcp-1, then the upper one, 0x1.fffff00000402p-1, the same in every build (GAOL v5)
+    const struct { int n; double lo, hi; } near_a_double[] = {
+      { -2, 0x1.ffffffffffffbp-1, 0x1.ffffffffffffdp-1 },
+      { -2147483647, 0x1.fffff00000401p-1, 0x1.fffff00000403p-1 },
+    };
+    for (const auto& c : near_a_double) {
+      const interval x(1.0 + 0x1p-52), r = pow(x, c.n);
+      check("pow([1 + 2^-52], n) for n < 0: one double beyond the tightest, as K says",
+            !r.is_empty() && r.left() == c.lo && r.right() == c.hi,
+            [&] { return "pow(" + hex(x) + ", " + std::to_string(c.n) + ") = " + hex(r); });
+    }
   }
 
   // The n-th roots at special values: the rootn of IEEE 1788-2015 (Table
@@ -2502,8 +2519,8 @@ int main()
 {
   gaol::init();
   Random random;
-  operations_on_doubles("exponents from -30 to 30", [&] { return random(-30, 30); }, 16);
-  operations_on_doubles("any doubles", [&] { return random.any(); }, 512);
+  operations_on_doubles("exponents from -30 to 30", [&] { return random(-30, 30); });
+  operations_on_doubles("any doubles", [&] { return random.any(); });
   operations_on_intervals("exponents from -30 to 30", [&] { return random(-30, 30); });
   operations_on_intervals("any doubles", [&] { return random.any(); });
   divisions_by_zero();
