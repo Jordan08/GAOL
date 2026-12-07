@@ -1502,10 +1502,10 @@ git ls-remote --heads origin
   `master`, la même branche sans les notes de travail), qu'il a fusionnées le
   7 décembre (`9ee8feb1` et `29490de2`). La session a posé l'étiquette
   annotée `v5.1.0` sur `29490de2`, la CI de `master` verte, et `release.yml` a
-  publié la Release « GAOL 5.1.0 » avec ses trois paquets. Reste (*décidé le 7
-  décembre*, `TODO_DONE.md` 3.99) : remplacer ses notes par un résumé en
-  anglais tiré du `ChangeLog`, suivi de la liste que GitHub engendre, après
-  l'accord du mainteneur sur le texte (§13).
+  publié la Release « GAOL 5.1.0 » avec ses trois paquets ; ses notes sont un
+  résumé en anglais tiré du `ChangeLog`, posé sur l'accord du mainteneur,
+  au-dessus de la liste que GitHub engendre (*décidé le 7 décembre*,
+  `TODO_DONE.md` 3.99, §13). La version est faite.
 - **À faire** : la tâche VN de `TODO.md`, ajoutée le 6 décembre sur les
   réponses du mainteneur aux questions de `TODO_AFTER.md`, nettoyé ce jour-là
   (`TODO_DONE.md` 3.98) : le diagnostic de `reverse` sous Rosetta, les textes

@@ -62,11 +62,11 @@ n'est envoyé à un autre projet sans son accord.
   les notes de travail, `29490de2`), l'intitulé « After GAOL 5.0.2 » du
   `ChangeLog` devenu « GAOL 5.1.0 » (`TODO_DONE.md` 3.99). L'étiquette
   annotée `v5.1.0` est posée sur `29490de2` le 7 décembre, la CI de `master`
-  verte, et la Release « GAOL 5.1.0 » publiée avec ses trois paquets. Reste
-  (*décidé le 7 décembre*) : ses notes, un résumé en anglais tiré du
-  `ChangeLog` suivi de la liste que GitHub engendre, posé après l'accord du
-  mainteneur sur le texte. Après la version, aucune tâche ne commence sans son
-  mot (VN comprise).
+  verte, et la Release « GAOL 5.1.0 » publiée avec ses trois paquets et ses
+  notes : un résumé en anglais tiré du `ChangeLog`, sur l'accord du
+  mainteneur, au-dessus de la liste que GitHub engendre (*décidé le 7
+  décembre*). La version est faite. Après elle, aucune tâche ne commence sans
+  son mot (VN comprise).
 
 ## Comment tenir ce fichier
 

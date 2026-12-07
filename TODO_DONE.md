@@ -121,9 +121,10 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   7 décembre à 1 h 33 et 1 h 38 UTC (`9ee8feb1` et `29490de2`). La session a
   posé l'étiquette `v5.1.0` sur `29490de2`, la CI de `master` verte, et
   `release.yml` a publié la Release « GAOL 5.1.0 » avec ses trois paquets
-  (3.99). Restent ses notes : le résumé en anglais attend l'accord du
-  mainteneur (*décidé le 7 décembre*). `master` ne se fusionne plus jamais
-  dans `dev` (`process.md` §13).
+  (3.99), puis ses notes : un résumé en anglais, sur l'accord du mainteneur,
+  au-dessus de la liste que GitHub engendre (*décidé le 7 décembre*). La
+  version est faite. `master` ne se fusionne plus jamais dans `dev`
+  (`process.md` §13).
 - **`TODO_AFTER.md` est nettoyé, ses questions tranchées, et la tâche VN
   ajoutée à `TODO.md`** (3.98) : les articles faits ou sans objet en sont
   retirés (1.6, 3.5, 3.13, 4.13 et 4.16), ses renvois au code et aux documents
@@ -12274,8 +12275,11 @@ sur les points de VF qui restent. Ses réponses :
   5.1.0 » (la dernière), avec `gaol-5.1.0-macos-arm64.pkg`,
   `gaol-5.1.0-windows-x64.exe` et `libgaol-dev_5.1.0_amd64.deb`, et les notes
   que GitHub engendre (les pull requests de #406 à #484). Le résumé en anglais
-  qui doit les précéder est montré au mainteneur le 7 décembre ; il attend son
-  accord.
+  qui les précède, montré au mainteneur le 7 décembre (« ok pour les notes,
+  pose-les »), est posé le même jour par `gh release edit --notes-file` : un
+  paragraphe, puis « Compile your programs again » (#447, #448, #454), « The
+  code using GAOL » (#448, #449, #459, #464) et « Fixes » (#408, #409, #412,
+  #413, #446, #450, #451, #458, #459, #472, #476), au-dessus de la liste.
 - **Décidé le 7 décembre** (ses réponses aux quatre questions de la session,
   sur « as-tu des questions? ») :
   - l'étiquette `v5.1.0` : la session la pose, annotée, sur le commit de
@@ -15865,6 +15869,11 @@ leurs registres n'étaient pas faits :
 
 - Directement sur `dev` : `process.md` (§12 et §13), `TODO.md` (la version),
   ce fichier (1, 3.99 et 7.124) et l'issue #179.
+
+### 7.125 Le 7 décembre (les notes de la Release 5.1.0 : les registres)
+
+- Directement sur `dev` : `process.md` (§12), `TODO.md` (la version faite), ce
+  fichier (1, 3.99 et 7.125) et l'issue #179.
 
 ## 8. Le ménage fait
 
