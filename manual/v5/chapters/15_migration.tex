@@ -1662,14 +1662,14 @@ of the user. The Debug build of each compiles GAOL with \option{-g}, without
 optimization nor \code{NDEBUG}; \loption{enable-optimize} of
 \cmd{configure} and \option{-Denable-optimize} of meson are gone, the Release build giving the
 optimizations. The C sources of CORE-MATH are compiled with
-\option{-std=gnu99}. The shared library is \file{libgaol.so.5.0.0} with the
-three builds, made when asked, the static one alone by default. GAOL can be a
-subproject of meson, and CMake without a build type compiles as in Release,
-where, in the earlier versions of GAOL v5, \file{libgaol} had \option{-O3}
-alone and CORE-MATH no optimization.
-The unit tests of GAOL~4, which were in \file{check/} and needed CppUnit,
-are in \file{tests/} and run without it; \cmd{make test} runs them,
-\cmd{make check} the tests and the examples, \cmd{make perf} the benchmark
+\option{-std=gnu99}. The shared library is
+\file{libgaol.so.\var{major}.\var{minor}.\var{micro}} with the three builds,
+made when asked, the static one alone by default. GAOL can be a subproject of
+meson, and CMake without a build type compiles as in Release, where, in the
+earlier versions of GAOL v5, \file{libgaol} had \option{-O3} alone and CORE-MATH
+no optimization. The unit tests of GAOL~4, which were in \file{check/} and
+needed CppUnit, are in \file{tests/} and run without it; \cmd{make test} runs
+them, \cmd{make check} the tests and the examples, \cmd{make perf} the benchmark
 and \cmd{make parser} regenerates the lexer and the parser
 (Chapter~\ref{chap:installation}, \pxref{sec:tests}).
 

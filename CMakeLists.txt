@@ -143,7 +143,8 @@ option(WITH_EXAMPLES "Build the examples of examples/, which make check runs" OF
 # and of meson (with-doc) (GAOL v5)
 option(WITH_DOC "Add the target pdf, which builds the manual of GAOL v5 in manual/Manual_GAOLv5.pdf (pdflatex, bibtex and makeindex)" OFF)
 # libgaol is a static library, or with BUILD_SHARED_LIBS=ON, the variable of
-# CMake, a shared one, libgaol.so.5.0.0 as with configure and meson (GAOL v5).
+# CMake, a shared one, libgaol.so.<major>.<minor>.<micro> as with configure and
+# meson (GAOL v5).
 # Always static with Visual C++, whose declarations of GAOL carry no
 # __declspec(dllexport).
 # GAOL_SIMD (--enable-simd of configure, enable-simd of meson): the intervals
@@ -1444,8 +1445,9 @@ if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
 else()
   add_library(gaol ${GAOL_SOURCES} $<TARGET_OBJECTS:gaol_core_math>)
 endif()
-# The shared library libgaol.so.5.0.0, whose soname is libgaol.so.5, and the
-# link libgaol.so, as configure (libtool) and meson name it (GAOL v5)
+# The shared library libgaol.so.<major>.<minor>.<micro>, whose soname is
+# libgaol.so.<major>, and the link libgaol.so, as configure (libtool) and meson
+# name it (GAOL v5)
 set_target_properties(gaol PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION ${PROJECT_VERSION_MAJOR})
 get_target_property(_gaol_library_type gaol TYPE)
 if(_gaol_library_type STREQUAL "SHARED_LIBRARY")
@@ -1795,8 +1797,8 @@ if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
 
   # The archive of the sources: the files of the repository, without what git
   # ignores (.gitignore), the builds within the sources, the packages, and the
-  # notes of the work on GAOL v5 that the development branch dev holds, and
-  # master once a version of dev is merged into it (TODO.md, TODO_AFTER.md,
+  # notes of the work on GAOL v5 that the development branch dev holds (master
+  # no longer holds them since GAOL 5.1.0: TODO.md, TODO_AFTER.md,
   # TODO_DONE.md, STEP.md, process.md, and .gitattributes, which marks them
   # export-ignore for meson dist), which serve its maintainers, not the users
   # of a version: the EXTRA_DIST of make dist do not list them, so that the
@@ -1956,11 +1958,13 @@ endif()
 #   cmake --build build --target pdf
 #
 # The manual of GAOL 4 is not built: its PDF, manual/v4/Manual_GAOLv4.pdf, was
-# built once (see manual/build-pdf.sh). The edition and the date of the manual of
-# GAOL v5 are its own, those of configure.ac (GAOL_V5_EDITION, GAOL_V5_UPDATED)
-# and of manual/meson.build: change the three together. Its gaol_version.tex is
-# made from manual/v5/gaol_version.tex.in, and the version is the one of the
-# project. The target is not part of all: no build runs LaTeX unless asked to.
+# built once (see manual/build-pdf.sh). The edition and the date of the manual
+# of GAOL v5 are its own, those of configure.ac (GAOL_V5_EDITION,
+# GAOL_V5_UPDATED) and of manual/meson.build, and the edition that
+# manual/v5/manual_gaolv5.tex gives a manual compiled by hand: change the four
+# together. Its gaol_version.tex is made from manual/v5/gaol_version.tex.in, and
+# the version is the one of the project. The target is not part of all: no build
+# runs LaTeX unless asked to.
 
 if(GAOL_IS_TOP_LEVEL AND WITH_DOC)
   find_program(GAOL_PDFLATEX pdflatex)
@@ -1969,8 +1973,8 @@ if(GAOL_IS_TOP_LEVEL AND WITH_DOC)
   find_program(GAOL_SH sh)
   mark_as_advanced(GAOL_PDFLATEX GAOL_BIBTEX GAOL_MAKEINDEX GAOL_SH)
   if(GAOL_PDFLATEX AND GAOL_BIBTEX AND GAOL_MAKEINDEX AND GAOL_SH)
-    set(GAOL_V5_EDITION "5.0")
-    set(GAOL_V5_UPDATED "12 November 2026")
+    set(GAOL_V5_EDITION "5.1")
+    set(GAOL_V5_UPDATED "6 December 2026")
     set(GAOL_VERSION "${PROJECT_VERSION}")
     set(_manual_src "${CMAKE_CURRENT_SOURCE_DIR}/manual")
     set(_manual_bin "${CMAKE_CURRENT_BINARY_DIR}/manual")

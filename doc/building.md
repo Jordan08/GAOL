@@ -133,7 +133,7 @@ The standard options of each tool do the rest:
 | `WITH_TESTS` | `--with-tests` | `-Dwith-tests=true` | off | Build the unit tests of `tests/`, which `make test` and `make check` run (see [below](#tests-examples-performance-and-the-parser)) |
 | `WITH_EXAMPLES` | `--with-examples` | `-Dwith-examples=true` | off | Build the examples of `examples/`, which `make check` runs |
 | `WITH_DOC` | `make -C manual pdf` (no option) | `-Dwith-doc=true` | off | Add the target `pdf`, which builds the manual of GAOL v5 with pdflatex, bibtex and makeindex, in `manual/Manual_GAOLv5.pdf` (see [below](#tests-examples-performance-and-the-parser)) |
-| `BUILD_SHARED_LIBS` | `--enable-shared` | `-Ddefault_library=shared` | off | A static library `libgaol.a`; on, the shared library `libgaol.so.5.0.0` (soname `libgaol.so.5`). With configure the static library is built too unless `--disable-static` (as with `-Ddefault_library=both` of meson); always static with Visual C++ (GAOL v5: configure and meson built both by default) |
+| `BUILD_SHARED_LIBS` | `--enable-shared` | `-Ddefault_library=shared` | off | A static library `libgaol.a`; on, the shared library `libgaol.so.<major>.<minor>.<micro>` (`libgaol.so.5.1.0` for GAOL 5.1.0, soname `libgaol.so.5`). With configure the static library is built too unless `--disable-static` (as with `-Ddefault_library=both` of meson); always static with Visual C++ (GAOL v5: configure and meson built both by default) |
 | `CMAKE_BUILD_TYPE` | `--enable-debug` | `--buildtype=debug` | `Release` | `Debug` (in any case, `debug` too, as CMake reads it) builds GAOL without optimization, with debugging information, and without `NDEBUG`, so that `assert()` stays active; the Release build is `-O3` and `NDEBUG`, and for the library alone `-funroll-loops -fomit-frame-pointer -fexpensive-optimizations` and `-falign-functions=64` (not for the tests, the examples and the benchmarks, which are compiled as the code using GAOL; GAOL v5: configure and meson gave them to everything). With configure, `--enable-debug` brought into another project with `AC_CONFIG_SUBDIRS` is the `--enable-debug` of its configure, which passes on its options (and which that configure may read too), for the tests of GAOL as well. Brought in as a subproject by a project that leaves the build type to its default, GAOL is built in release (see [Using GAOL](using.md#from-pkg-config)) |
 | `CMAKE_POSITION_INDEPENDENT_CODE` | `--enable-pic` (`--disable-pic`; `--with-pic` too) | `-Db_staticpic=true` | on | Compile GAOL as position-independent code (`-fPIC`), which linking it into a shared library needs (the three builds compile a shared library so whatever the setting, configure refusing `--disable-pic` with `--enable-shared`); a project building GAOL with FetchContent that sets it is followed (GAOL v5: configure compiled the static library without it) |
 | `CMAKE_OSX_ARCHITECTURES` | `-arch` several times in `CFLAGS`, `CXXFLAGS` and `LDFLAGS` | `-arch` several times in `-Dc_args`, `-Dcpp_args`, `-Dc_link_args` and `-Dcpp_link_args` | the machine's | A universal build of macOS, one configuration compiled for each architecture: SSE2 for x86_64 and NEON for arm64, where `GAOL_SIMD` allows them, and no fused multiply-add instructions nor AVX-512 path (GAOL v5: CMake only; configure and meson are not checked on a Mac of ours, only by the continuous integration). The generator of Xcode, which builds arm64 and x86_64 by itself when no list is given, is given the architecture of the machine, as the other generators build for it; the list `arm64;x86_64` asks for the universal build |
@@ -294,8 +294,8 @@ CMake that are not GAOL's: `CMAKE_BUILD_TYPE`, `CMAKE_INSTALL_PREFIX`,
 
 The three builds make the archive of the sources, `gaol-<version>.tar.gz`,
 with the same files: those of the repository but the notes of the work on
-GAOL v5 that the development branch `dev` holds, and `master` once a version of
-`dev` is merged into it (GAOL v5):
+GAOL v5 that the development branch `dev` holds (GAOL v5; `master`, which
+receives its versions, no longer holds them since GAOL 5.1.0):
 
 ```bash
 git clone https://github.com/Jordan08/GAOL.git gaol && cd gaol
@@ -452,7 +452,7 @@ was neither, `no-dist` in `configure.ac`). The options, with their defaults:
 | `--enable-preserve-rounding` | `no` | Restore the rounding direction after each operation, as `GAOL_PRESERVE_ROUNDING` |
 | `--enable-coverage` | `no` | The counters of gcov and the target `make coverage`, as `GAOL_COVERAGE` |
 | `--enable-debug` | `no` | The Debug build of CMake |
-| `--enable-shared`, `--enable-static` | `no`, `yes` | The shared library `libgaol.so.5.0.0` too (the DLL `libgaol-5.dll` with MinGW-w64, GAOL v5: none before), refused with `--disable-pic`; the static library alone by default, as CMake (libtool's options) |
+| `--enable-shared`, `--enable-static` | `no`, `yes` | The shared library `libgaol.so.<major>.<minor>.<micro>` too (the DLL `libgaol-5.dll` with MinGW-w64, GAOL v5: none before), refused with `--disable-pic`; the static library alone by default, as CMake (libtool's options) |
 | `--enable-pic` | `yes` | Position-independent code, as `CMAKE_POSITION_INDEPENDENT_CODE` (`./configure --help` gives the default of libtool, "use both", which the option `pic-only` of `LT_INIT` in `configure.ac` turns into `yes`; `--disable-pic` gives the code that is not position-independent, for the static library alone: configure refuses it with `--enable-shared`) |
 | `--with-tests` | `no` | Build the unit tests of `tests/`, which `make test` and `make check` run, as `WITH_TESTS` |
 | `--with-examples` | `no` | Build the examples of `examples/`, which `make check` runs, as `WITH_EXAMPLES` |
@@ -476,10 +476,11 @@ dependency tracking of automake, which the compilers do not take with several
 `-arch`, is turned off then.
 
 `make` builds `libgaol.a`, and with `--enable-shared` the shared library
-`libgaol.so.5.0.0` too, whose soname is `libgaol.so.5`, as CMake
-(`BUILD_SHARED_LIBS`) and meson name them; it was `libgaol-5.0.so.0`. It built
-the shared library by default before GAOL v5. `configure --help` ends with the address for the bug
-reports, jordan.ninin@ensta.fr, and the page of GAOL v5,
+`libgaol.so.<major>.<minor>.<micro>` too (`libgaol.so.5.1.0` for GAOL 5.1.0),
+whose soname is `libgaol.so.5`, as CMake (`BUILD_SHARED_LIBS`) and meson name
+them; it was `libgaol-5.0.so.0`. It built the shared library by default before
+GAOL v5. `configure --help` ends with the address for the bug reports,
+jordan.ninin@ensta.fr, and the page of GAOL v5,
 https://github.com/Jordan08/GAOL.
 
 ## With meson
@@ -505,7 +506,7 @@ Ubuntu 20.04, `ninja -C build` builds GAOL as well. The options
 | `enable-preserve-rounding` | `false` | Restore the rounding direction after each operation, as `GAOL_PRESERVE_ROUNDING` |
 | `enable-coverage` | `false` | The counters of gcov and the target `ninja gaol-coverage`, as `GAOL_COVERAGE` |
 | `buildtype` | `release` | `-O3` and `NDEBUG`, and for the library alone `-funroll-loops -fomit-frame-pointer -fexpensive-optimizations` and `-falign-functions=64` (GAOL v5: the first three went to the tests, the examples and the benchmarks too), as the Release build of CMake and configure; `debug` builds GAOL without optimization, with debugging information, and without `NDEBUG`, so that `assert()` stays active, as the Debug build of CMake and `configure --enable-debug`. The option `enable-optimize` is gone. Brought in as a subproject, GAOL is built in `release` too where the project leaves the build type to its default (GAOL v5, see [Using GAOL](using.md#from-pkg-config)) |
-| `default_library` | `static` | `shared` builds the shared library `libgaol.so.5.0.0`, `both` the two, as `BUILD_SHARED_LIBS` (it was `both`; GAOL v5) |
+| `default_library` | `static` | `shared` builds the shared library `libgaol.so.<major>.<minor>.<micro>`, `both` the two, as `BUILD_SHARED_LIBS` (it was `both`; GAOL v5) |
 | `b_staticpic` | `true` | Position-independent code, as `CMAKE_POSITION_INDEPENDENT_CODE` |
 | `with-tests` | `false` | Build the unit tests of `tests/`, which `meson test` and `ninja check` run, as `WITH_TESTS` (it was `with-test`) |
 | `with-examples` | `false` | Build the examples of `examples/`, which `ninja check` runs, as `WITH_EXAMPLES` |
@@ -520,16 +521,15 @@ the NEON intervals follow `enable-simd`) is gone. A universal build of macOS is
 configured with `-arch` several times in `c_args`, `cpp_args`, `c_link_args`
 and `cpp_link_args` (GAOL v5).
 
-meson builds `libgaol.a`, and with `-Ddefault_library=shared` the shared
-library `libgaol.so.5.0.0` (`both` the two), whose soname is `libgaol.so.5`, as
-configure and CMake name them; with Visual C++, the static library alone, as
-CMake does, and `gaol_dep` and `gaol.pc` no
-longer give the code using it `__GAOL_PUBLIC__` defined empty (GAOL v5, see
-[Using GAOL](using.md#from-cmake)). The summary of `meson setup` gives the
-address for the bug reports, jordan.ninin@ensta.fr, and the page of GAOL v5,
-https://github.com/Jordan08/GAOL.
-The option `check-perf` and the options `enable-relations`, `with-test` and
-`enable-arm64`, gone, are refused.
+meson builds `libgaol.a`, and with `-Ddefault_library=shared` the shared library
+`libgaol.so.<major>.<minor>.<micro>` (`both` the two), whose soname is
+`libgaol.so.5`, as configure and CMake name them; with Visual C++, the static
+library alone, as CMake does, and `gaol_dep` and `gaol.pc` no longer give the
+code using it `__GAOL_PUBLIC__` defined empty (GAOL v5, see [Using
+GAOL](using.md#from-cmake)). The summary of `meson setup` gives the address for
+the bug reports, jordan.ninin@ensta.fr, and the page of GAOL v5,
+https://github.com/Jordan08/GAOL. The option `check-perf` and the options
+`enable-relations`, `with-test` and `enable-arm64`, gone, are refused.
 
 `meson setup` runs Python once, in `project()`, to read `VERSION.txt` (see
 [The version of GAOL](#the-version-of-gaol)), and twice more for the message
@@ -607,7 +607,7 @@ The three builds have the same targets:
   manual_gaolv5.tex`, then `bibtex manual_gaolv5`, `makeindex manual_gaolv5.idx
   -o manual_gaolv5.ind` and `pdflatex` twice. Without `gaol_version.tex`, which
   the builds write, the title page takes the version of `VERSION.txt`, the
-  edition 5.0 and today's date; git ignores the files LaTeX writes there.
+  edition 5.1 and today's date; git ignores the files LaTeX writes there.
 
 ## The configuration of GAOL
 

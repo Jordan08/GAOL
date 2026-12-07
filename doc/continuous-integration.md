@@ -497,12 +497,12 @@ which is not measured at the same moment.
 `performance.yml` measures two builds in turn, in the same job, so that what the
 runner does between two moments reaches both. It runs for a pull request into
 `dev` that changes what is measured, not for one that changes the documentation
-and not for the one that brings `dev` into `master`, which receives the versions
-only, and whose changes the pull requests into `dev` have measured one by one:
-`gaol/`, `3rd/` (CORE-MATH), `tests/performance.cpp`, the files of the benchmark
-`doc/compare/code/bench*` and `doc/compare/code/run_perf.sh`, the files
-`CMakeLists.txt` and `cmake/`, and the scripts and the workflow themselves. A
-job:
+and not for the one that brings a version of `dev` into `master`, which receives
+the versions only, and whose changes the pull requests into `dev` have measured
+one by one: `gaol/`, `3rd/` (CORE-MATH), `tests/performance.cpp`, the files of
+the benchmark `doc/compare/code/bench*` and `doc/compare/code/run_perf.sh`, the
+files `CMakeLists.txt` and `cmake/`, and the scripts and the workflow
+themselves. A job:
 
 1. checks out the merge commit of the pull request and its first parent, which
    is the base it is merged into: the difference between the two is the pull

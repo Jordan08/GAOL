@@ -142,8 +142,8 @@ AC_DEFINE_UNQUOTED([GAOL_VERSION],["$GAOL_VERSION"],[Version number for gaol])
 # the manual of GAOL v5 (manual/v5)
 GAOL_EDITION="4.6"
 GAOL_UPDATED="18 September 2026"
-GAOL_V5_EDITION="5.0"
-GAOL_V5_UPDATED="12 November 2026"
+GAOL_V5_EDITION="5.1"
+GAOL_V5_UPDATED="6 December 2026"
 AC_SUBST(GAOL_EDITION)
 AC_SUBST(GAOL_UPDATED)
 AC_SUBST(GAOL_V5_EDITION)
@@ -201,13 +201,13 @@ fi
 AC_PROG_CC
 AC_PROG_CXX
 # A static library by default, compiled as position-independent code, as CMake
-# builds it (BUILD_SHARED_LIBS=OFF, CMAKE_POSITION_INDEPENDENT_CODE=ON) and meson
-# (default_library=static, b_staticpic=true): --enable-shared builds the shared
-# library libgaol.so.5.0.0 as well (--enable-shared --disable-static: it alone),
-# --without-pic the code that is not position-independent (GAOL v5: both
-# libraries by default). ./configure --help says "[default=use both]" of
-# --enable-pic all the same: the text is libtool's, which pic-only does not
-# change (doc/building.md)
+# builds it (BUILD_SHARED_LIBS=OFF, CMAKE_POSITION_INDEPENDENT_CODE=ON) and
+# meson (default_library=static, b_staticpic=true): --enable-shared builds the
+# shared library libgaol.so.<major>.<minor>.<micro> as well (--enable-shared
+# --disable-static: it alone), --without-pic the code that is not
+# position-independent (GAOL v5: both libraries by default). ./configure --help
+# says "[default=use both]" of --enable-pic all the same: the text is libtool's,
+# which pic-only does not change (doc/building.md)
 LT_INIT([disable-shared pic-only])
 # A shared library of code that is not position-independent is refused: libtool
 # would compile libgaol.so without -fPIC with --disable-pic (or --without-pic),

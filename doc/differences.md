@@ -2792,9 +2792,9 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   generators, or `--target package_source`), `make dist` of the autotools
   build and `meson dist -C <build> --formats gztar` give `gaol-<version>.tar.gz`
   with the same files, those of the repository less the notes of the work on
-  GAOL v5 that the development branch `dev` holds, and `master` once a version
-  of `dev` is merged into it: they are `export-ignore`, which `meson dist`
-  reads, as it archives the commit with
+  GAOL v5 that the development branch `dev` holds (`master`, which receives
+  its versions, no longer holds them since 5.1.0): they are `export-ignore`,
+  which `meson dist` reads, as it archives the commit with
   `git archive`; CMake leaves them out with
   `CPACK_SOURCE_IGNORE_FILES`, and `make dist` does not list them in the
   `EXTRA_DIST` of its `Makefile.am`. `--target package` makes an archive of
@@ -3063,36 +3063,37 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     newer, and `AC_PROG_YACC`, are gone, and so is the deletion of the lexer
     and the parser by `make maintainer-clean`, which no build could make
     again without flex and bison.
-  - **The shared library** is `libgaol.so.5.0.0`, whose soname is
-    `libgaol.so.5`, with configure (`libgaol-5.0.so.0` before), meson (no
-    version before) and CMake, which builds it with `BUILD_SHARED_LIBS` (a
-    static library only before). The three builds make the static library
-    alone by default, compiled as position-independent code, and the shared
-    one when asked (`BUILD_SHARED_LIBS=ON`, `--enable-shared`,
-    `-Ddefault_library=shared`); configure and meson made both, so that
-    `make install` and `meson install` put `libgaol.a` alone under the prefix
-    unless asked. The sources of CORE-MATH are position-independent code as
-    GAOL's own are: in the static library as `CMAKE_POSITION_INDEPENDENT_CODE`,
-    `--enable-pic` and `b_staticpic` say, and always in a shared library (up to
-    5.0.2 CMake and meson compiled them so whatever the setting, and CMake 3.14
-    to 3.18 compiled GAOL's own sources of a shared library without `-fPIC`
-    where `CMAKE_POSITION_INDEPENDENT_CODE` was `OFF`); configure refuses
+  - **The shared library** is `libgaol.so.<major>.<minor>.<micro>`
+    (`libgaol.so.5.1.0` for GAOL 5.1.0), whose soname is `libgaol.so.5`, with
+    configure (`libgaol-5.0.so.0` before), meson (no version before) and CMake,
+    which builds it with `BUILD_SHARED_LIBS` (a static library only before). The
+    three builds make the static library alone by default, compiled as
+    position-independent code, and the shared one when asked
+    (`BUILD_SHARED_LIBS=ON`, `--enable-shared`, `-Ddefault_library=shared`);
+    configure and meson made both, so that `make install` and `meson install`
+    put `libgaol.a` alone under the prefix unless asked. The sources of
+    CORE-MATH are position-independent code as GAOL's own are: in the static
+    library as `CMAKE_POSITION_INDEPENDENT_CODE`, `--enable-pic` and
+    `b_staticpic` say, and always in a shared library (up to 5.0.2 CMake and
+    meson compiled them so whatever the setting, and CMake 3.14 to 3.18 compiled
+    GAOL's own sources of a shared library without `-fPIC` where
+    `CMAKE_POSITION_INDEPENDENT_CODE` was `OFF`); configure refuses
     `--enable-shared` with `--disable-pic`, which libtool would follow in the
     shared library too (up to 5.0.2 configure built such a library). A shared
     `libgaol` exports the classes and functions of the expressions
     (`gaol/parser/gaol_expression.h`), which it did not, for the tests of GAOL
-    (`tests/expressions.cpp`): the header is not installed.
-    On macOS the three builds make `libgaol.5.dylib` (CMake keeps the file
-    `libgaol.5.0.0.dylib` and links to it), but its Mach-O versions differ, as
-    `otool -L` shows on an Apple M2 with macOS 27 and Apple clang 21:
-    compatibility and current version 5.0.0 with CMake and meson, 6.0.0 with
-    configure, where libtool adds 1 to the current version of `-version-info`
-    on Darwin; it matters only to a program linked with the dylib of one build
-    and run with the dylib of another (not tried). With MinGW-w64 and MSYS2 the
-    three builds make the DLL `libgaol-5.dll`, installed in `bin`, and its
-    import library `libgaol.dll.a`: up to 5.0.2 CMake named the DLL
-    `libgaol.dll`, and configure made none, libtool making no DLL of a library
-    linked without `-no-undefined`.
+    (`tests/expressions.cpp`): the header is not installed. On macOS the three
+    builds make `libgaol.5.dylib` (CMake keeps the file
+    `libgaol.<major>.<minor>.<micro>.dylib` and links to it), but its Mach-O
+    versions differ, as `otool -L` showed for GAOL 5.0.0 on an Apple M2 with
+    macOS 27 and Apple clang 21: compatibility and current version 5.0.0 with
+    CMake and meson, 6.0.0 with configure, where libtool adds 1 to the current
+    version of `-version-info` on Darwin; it matters only to a program linked
+    with the dylib of one build and run with the dylib of another (not tried).
+    With MinGW-w64 and MSYS2 the three builds make the DLL `libgaol-5.dll`,
+    installed in `bin`, and its import library `libgaol.dll.a`: up to 5.0.2
+    CMake named the DLL `libgaol.dll`, and configure made none, libtool making
+    no DLL of a library linked without `-no-undefined`.
   - **meson with Visual C++** installs `gaol/gaol_configuration.h` in the
     directory of the headers (in `include/gaol` under the prefix before,
     whatever `includedir`), and builds a static

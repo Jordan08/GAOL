@@ -52,9 +52,9 @@ on:
   push:
     branches: [master, dev]
     paths-ignore:
-      # The notes of the work on GAOL v5, which dev holds, and master once a
-      # version is merged into it: a push of them changes no code and starts
-      # no check (GAOL v5)
+      # The notes of the work on GAOL v5, which dev holds (master no longer
+      # does since GAOL 5.1.0): a push of them changes no code and starts no
+      # check (GAOL v5)
       - 'TODO*.md'
       - 'process.md'
       - 'STEP.md'
@@ -120,8 +120,9 @@ jobs:
           cc: 'gcc'
           cxx: 'g++'
           opts: '-DGAOL_PRESERVE_ROUNDING=ON'
-      # libgaol.so.5.0.0, as configure and meson build it: the tests link
-      # with it, the expressions included, which it did not export (GAOL v5)
+      # libgaol.so.<major>.<minor>.<micro>, as configure and meson build it:
+      # the tests link with it, the expressions included, which it did not
+      # export (GAOL v5)
       - id: c4
         name: 'Ubuntu 24.04 x86_64 GCC, shared library'
         if: ${{ !cancelled() }}
