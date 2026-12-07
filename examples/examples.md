@@ -95,7 +95,7 @@ Appendices: [A. How the review was done](#appendix-a-how-the-review-was-done),
 GAOL as any user's project would:
 
 ```bash
-cmake -S examples -B build-examples -DCMAKE_PREFIX_PATH=<prefix of GAOL>
+cmake -S examples -B build-examples -DCMAKE_PREFIX_PATH="$HOME/.local"
 cmake --build build-examples
 (cd build-examples && ctest)
 ```
