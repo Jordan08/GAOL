@@ -78,8 +78,9 @@ if not msvc
   core_math_overrides += ['c_std=gnu99']
 endif
 # The flags of interval arithmetic are given to the two libraries as their own
-# arguments too (interval_c_args and interval_cpp_args, see meson.build), which meson
-# puts after those of the user: a flag of the user cannot undo them (GAOL v5).
+# arguments (interval_c_args and interval_cpp_args, see meson.build), which
+# meson puts after those of the user: a flag of the user cannot undo them (GAOL
+# v5).
 #
 # The sources of CORE-MATH are position-independent code as GAOL's own are: as
 # b_staticpic says, as configure (libtool) and CMake compile them in the static
