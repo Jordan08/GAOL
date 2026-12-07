@@ -45,9 +45,10 @@ make test
 make install
 ```
 
-`make test` ends with `100% tests passed, 0 tests failed out of 61` (on Linux
-x86_64), and lists `intervalf` and `interval2f` as skipped: they test the
-intervals of floats, which only a developer of GAOL compiles. GAOL is
+`make test` prints `100% tests passed, 0 tests failed out of N`, where N
+depends on the compiler, then lists `intervalf` and `interval2f` as not run
+(Skipped): they test the intervals of floats, which only a developer of GAOL
+compiles. GAOL is
 installed in `$HOME/.local`, which needs no administrator rights; another
 directory will do, and without `-DCMAKE_INSTALL_PREFIX`, GAOL goes in
 `/usr/local` on Linux and macOS.
@@ -64,8 +65,8 @@ Each build compiles the sources of
 GAOL computes its elementary functions with (`3rd/math-core`, see
 [3rd/README.md](3rd/README.md)), into `libgaol` itself: there is no
 mathematical library to install or to link along with GAOL. A CMake project
-then uses the installed GAOL with the lines below, configured with
-`-DCMAKE_PREFIX_PATH="$HOME/.local"` so that CMake finds GAOL there:
+configured with `-DCMAKE_PREFIX_PATH="$HOME/.local"`, so that CMake finds
+GAOL there, then uses the installed GAOL with:
 
 ```cmake
 find_package(gaol REQUIRED)
@@ -106,13 +107,14 @@ int main()
 ```
 
 ```bash
-export PKG_CONFIG_PATH="$HOME/.local/lib/pkgconfig"
+export PKG_CONFIG_PATH="$HOME/.local/lib/pkgconfig:$HOME/.local/lib64/pkgconfig"
 c++ -std=c++11 -O2 $(pkg-config --cflags gaol) first.cpp -o first $(pkg-config --libs gaol)
 ./first
 ```
 
-`PKG_CONFIG_PATH` tells pkg-config where the `gaol.pc` of the quick start is
-(`lib64` rather than `lib` on Fedora and openSUSE).
+`PKG_CONFIG_PATH` tells pkg-config where the quick start put `gaol.pc`: in
+`lib`, or in `lib64` on the 64-bit Linux systems whose libraries go there
+(Fedora, RHEL, openSUSE...).
 
 Each value printed is an interval that contains the exact one, whatever the
 rounding direction the program is in. The first, x written twice, is 20 times wider than the range of the
