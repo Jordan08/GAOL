@@ -387,7 +387,8 @@ namespace gaol_core {
     of this file). No installed header declares them.
   */
   // gaol_interval_core.cpp: the kernel of the integer powers of the kind of
-  // intervals (pown_large_inline()), and gaol_pown_ll() after the test of n = 2
+  // intervals (pown_large_inline()), and gaol_pown_ll() for an n within the
+  // ints other than 2
   GAOL_POWN_TARGET interval pown_large_upward(const interval& I, int n);
   GAOL_POWN_TARGET GAOL_POWN_NOINLINE interval pown_checked(const interval& I, int n);
   // gaol_interval_pow.cpp: whether x^y is a double, and the n-th root after

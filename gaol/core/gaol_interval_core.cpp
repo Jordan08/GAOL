@@ -502,10 +502,10 @@ namespace gaol_core {
     corners at once, in the lanes of the kind, where they are within the range
     of pown_least[] and pown_greatest[], and pown_by_corners() otherwise (see
     pown_products()). It is inlined in pown_checked() alone, the body of
-    gaol_pown_ll() for n != 2: its switch over the small exponents is long, and
-    the callers that take pown_upward() after their own check call
-    pown_large_upward(). pown_large_er() of gaol_interval_avx512_impl.h is its
-    twin rounded by the embedded rounding.
+    gaol_pown_ll() for an n within the ints other than 2: its switch over the
+    small exponents is long, and the callers that take pown_upward() after
+    their own check call pown_large_upward(). pown_large_er() of
+    gaol_interval_avx512_impl.h is its twin rounded by the embedded rounding.
   */
 
 #if (defined(__x86_64__) || defined(_M_X64)) && GAOL_USING_SSE2_INSTRUCTIONS && GAOL_AVX512_ARITHMETIC
@@ -607,10 +607,10 @@ namespace gaol_core {
   /*
     One check of the rounding direction for each call (GAOL v5). The body of
     pown_large_upward() is inlined here, the function of gaol::pow(x, n) and
-    of gaol_ieee1788::pown(x, n) for n != 2 (see gaol_pown_ll() in
-    gaol_interval_pow.cpp): its call
-    took 0.4 to 0.6 ns more for x^3 to x^1000 (5.9 ns rather than 5.5 for x^3,
-    with Clang 21 on an i7-1185G7).
+    of gaol_ieee1788::pown(x, n) for an n within the ints other than 2 (see
+    gaol_pown_ll() in gaol_interval_pow.cpp): its call took 0.4 to 0.6 ns more
+    for x^3 to x^1000 (5.9 ns rather than 5.5 for x^3, with Clang 21 on an
+    i7-1185G7).
   */
   GAOL_POWN_TARGET GAOL_POWN_NOINLINE interval pown_checked(const interval& I, int n)
   {
