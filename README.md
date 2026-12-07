@@ -17,26 +17,6 @@
 
 GAOL is a C++ [Interval Arithmetic](https://en.wikipedia.org/wiki/Interval_arithmetic) library that strives to offer fast and reliable operators for constraint solvers. 
 
-## Authors
-
-GAOL v5 was written by [Jordan Ninin](https://webperso.ensta.fr/ninin/), Associate Professor in Computer Science at
-ENSTA (Lab-STICC, UMR CNRS 6285), who has been its main developer since 2026.
-Its page is the repository [Jordan08/GAOL](https://github.com/Jordan08/GAOL), and 
-lists his publications on [webperso.ensta.fr/ninin](https://webperso.ensta.fr/ninin/).
-
-GAOL v5 continues GAOL v4 as
-[Frédéric Goualard](https://frederic.goualard.net/) developed it, from its
-version 4.2.2 (see [What differs from GAOL](doc/differences.md)).
-
-GAOL was written by Frédéric Goualard, Associate Professor in Computing
-Science at Nantes Université (LS2N, UMR CNRS 6004), who has been its main
-developer since 2001. Its page is the
-[GAOL section](https://frederic.goualard.net/#research-software-gaol) of
-Frédéric Goualard's site, and its original repository is
-[goualard-f/GAOL](https://github.com/goualard-f/GAOL). His publications,
-those related to GAOL among them, are in the
-[full list](https://frederic.goualard.net/#Publications) of his site.
-
 ## GAOL v5
 
 GAOL v5, this version of [GAOL](https://github.com/goualard-f/GAOL), adds a CMake build,
@@ -54,17 +34,23 @@ empty set, infinite bounds, the domains of the functions, the comparisons,
 the interval literals, and the accuracy of each operation, which
 [Accuracy of the operations](doc/accuracy.md) documents.
 
-
 ## Quick start
 
 ```bash
 git clone https://github.com/Jordan08/GAOL.git
 cd GAOL && mkdir build && cd build
-cmake -DCMAKE_INSTALL_PREFIX=<prefix> -DWITH_TESTS=ON ..
+cmake -DCMAKE_INSTALL_PREFIX="$HOME/.local" -DWITH_TESTS=ON ..
 make
 make test
 make install
 ```
+
+`make test` ends with `100% tests passed, 0 tests failed out of 61` (on Linux
+x86_64), and lists `intervalf` and `interval2f` as skipped: they test the
+intervals of floats, which only a developer of GAOL compiles. GAOL is
+installed in `$HOME/.local`, which needs no administrator rights; another
+directory will do, and without `-DCMAKE_INSTALL_PREFIX`, GAOL goes in
+`/usr/local` on Linux and macOS.
 
 CMake 3.14 is enough to build GAOL. With another generator than make (Visual
 Studio, Xcode, Ninja), `cmake --build . --config Release`, `ctest -C Release`
@@ -78,7 +64,8 @@ Each build compiles the sources of
 GAOL computes its elementary functions with (`3rd/math-core`, see
 [3rd/README.md](3rd/README.md)), into `libgaol` itself: there is no
 mathematical library to install or to link along with GAOL. A CMake project
-then uses the installed GAOL with:
+then uses the installed GAOL with the lines below, configured with
+`-DCMAKE_PREFIX_PATH="$HOME/.local"` so that CMake finds GAOL there:
 
 ```cmake
 find_package(gaol REQUIRED)
@@ -101,8 +88,8 @@ program started with (see
 
 ## A first program
 
-Once GAOL is installed, this program encloses the values of x (1 − x) for x in
-[0.4, 0.6] (`examples/tutorial.md` goes on from it):
+Once GAOL is installed, this program, `first.cpp`, encloses the values of
+x (1 − x) for x in [0.4, 0.6] (`examples/tutorial.md` goes on from it):
 
 ```cpp
 #include <iostream>
@@ -119,8 +106,13 @@ int main()
 ```
 
 ```bash
+export PKG_CONFIG_PATH="$HOME/.local/lib/pkgconfig"
 c++ -std=c++11 -O2 $(pkg-config --cflags gaol) first.cpp -o first $(pkg-config --libs gaol)
+./first
 ```
+
+`PKG_CONFIG_PATH` tells pkg-config where the `gaol.pc` of the quick start is
+(`lib64` rather than `lib` on Fedora and openSUSE).
 
 Each value printed is an interval that contains the exact one, whatever the
 rounding direction the program is in. The first, x written twice, is 20 times wider than the range of the
@@ -228,6 +220,26 @@ gaol::interval c = gaol_ieee1788::pown(x, 2); // [1, 16]
   after `meson setup <build> -Dwith-doc=true`, builds the manual of GAOL v5
   again (`manual/build-pdf.sh`) and writes it in `manual/Manual_GAOLv5.pdf`. The
   manual of GAOL 4 is built by none of them.
+
+## Authors
+
+GAOL v5 was written by [Jordan Ninin](https://webperso.ensta.fr/ninin/), Associate Professor in Computer Science at
+ENSTA (Lab-STICC, UMR CNRS 6285), who has been its main developer since 2026.
+Its page is the repository [Jordan08/GAOL](https://github.com/Jordan08/GAOL), and
+lists his publications on [webperso.ensta.fr/ninin](https://webperso.ensta.fr/ninin/).
+
+GAOL v5 continues GAOL v4 as
+[Frédéric Goualard](https://frederic.goualard.net/) developed it, from its
+version 4.2.2 (see [What differs from GAOL](doc/differences.md)).
+
+GAOL was written by Frédéric Goualard, Associate Professor in Computing
+Science at Nantes Université (LS2N, UMR CNRS 6004), who has been its main
+developer since 2001. Its page is the
+[GAOL section](https://frederic.goualard.net/#research-software-gaol) of
+Frédéric Goualard's site, and its original repository is
+[goualard-f/GAOL](https://github.com/goualard-f/GAOL). His publications,
+those related to GAOL among them, are in the
+[full list](https://frederic.goualard.net/#Publications) of his site.
 
 ## Licences
 
