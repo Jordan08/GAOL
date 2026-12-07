@@ -87,7 +87,30 @@ rounding direction upward for the whole program (unless GAOL is built with
 program started with (see
 [Using GAOL](doc/using.md#initialization-and-cleanup)).
 
-## A first program
+## Key features
+
+- **Enclosures**: each bound contains the exact result, whatever the rounding
+  direction the program is in.
+- **IEEE 1788-2015**: the empty set, infinite bounds, the domains of the
+  functions, the comparisons and the literals of the standard, and its names
+  in the namespace `gaol_ieee1788`.
+- **Elementary functions on CORE-MATH**: GAOL computes them with the correctly
+  rounded functions of CORE-MATH, compiled into `libgaol`;
+  [Accuracy of the operations](doc/accuracy.md) gives the tightness of each
+  operation.
+- **Vector instructions**: the two bounds of an interval are one vector of two
+  doubles, with SSE2 on x86 and NEON on arm64
+  ([SIMD, FMA and the rounding direction](doc/simd.md)).
+- **GAOL 4, IBEX and Codac**: the namespace `gaol` keeps the names of GAOL 4
+  ([What differs from GAOL](doc/differences.md)).
+- **Three builds, many systems**: CMake, autotools and meson configure GAOL the
+  same way, and it is tested on Linux, macOS and Windows, from x86 and arm64 to
+  s390x, ppc64le and riscv64
+  ([Continuous integration](doc/continuous-integration.md)).
+
+## Usage
+
+### A first program
 
 Once GAOL is installed, this program, `first.cpp`, encloses the values of
 x (1 − x) for x in [0.4, 0.6] (`examples/tutorial.md` goes on from it):
@@ -122,13 +145,8 @@ function, [0.24, 0.25], because each occurrence of x ranges over [0.4, 0.6] on i
 own (the dependency problem); the second, the same function with x written
 once, encloses the range itself. The bounds are written rounded outward, so
 that the text encloses the interval: `[0.2399999999999999, 0.25]` encloses
-[0.24, 0.25]. The
-[tutorial](examples/tutorial.md) writes four algorithms of interval computing
-with GAOL: the range of a function by subdivision, the interval Newton method,
-a contractor and a branch and bound; the sixteen programs of
-[`examples/`](examples/examples.md#12-the-programs), which check what they
-print, go further, and [Using GAOL](doc/using.md) gives the pitfalls and the
-names of IBEX, Codac, C-XSC and Boost.Interval next to GAOL's.
+[0.24, 0.25]. [Using GAOL](doc/using.md) gives the pitfalls and the names of
+IBEX, Codac, C-XSC and Boost.Interval next to GAOL's.
 
 ### Two namespaces: `gaol` and `gaol_ieee1788`
 
@@ -163,6 +181,24 @@ gaol::interval x(-4, -1);
 gaol::interval a = gaol::pow(x, 2);           // [1, 16]
 gaol::interval b = gaol_ieee1788::pow(x, 2);  // the empty set
 gaol::interval c = gaol_ieee1788::pown(x, 2); // [1, 16]
+```
+
+## Examples
+
+The [tutorial](examples/tutorial.md) writes four algorithms of interval
+computing with GAOL: the range of a function by subdivision, the interval
+Newton method, a contractor and a branch and bound. The sixteen programs of
+[`examples/`](examples/examples.md#12-the-programs), which check what they
+print, go further: the dependency problem, centered forms, the Krawczyk
+operator, global optimization, set inversion, enclosures of ODEs, affine
+arithmetic, after IBEX, Codac, C-XSC and the textbooks. In the build directory
+of the quick start,
+this builds them and runs them with the tests:
+
+```bash
+cmake -DWITH_TESTS=ON -DWITH_EXAMPLES=ON ..
+make
+make check
 ```
 
 ## Documentation
@@ -223,6 +259,20 @@ gaol::interval c = gaol_ieee1788::pown(x, 2); // [1, 16]
   again (`manual/build-pdf.sh`) and writes it in `manual/Manual_GAOLv5.pdf`. The
   manual of GAOL 4 is built by none of them.
 
+## Contributing
+
+Bug reports and questions go to the
+[issues](https://github.com/Jordan08/GAOL/issues). A pull request goes to the
+branch `dev`, where GAOL is developed (`master` receives `dev` at each
+version). Before opening one, build GAOL with its tests and its examples and
+run them, as in [Examples](#examples); [Tests](doc/tests.md) says what each
+program of `tests/` checks. A bug fixed comes with a test that fails without
+the fix; the code compiles without warning with `-Wall -Wextra` (GCC and
+Clang) and `/W4` (Visual C++); a source, a header, a test or an option added
+goes into the three builds ([The three builds](doc/three-builds.md)). The
+[continuous integration](doc/continuous-integration.md) builds and tests each
+pull request on Linux, macOS and Windows.
+
 ## Authors
 
 GAOL v5 was written by [Jordan Ninin](https://webperso.ensta.fr/ninin/), Associate Professor in Computer Science at
@@ -243,7 +293,7 @@ Frédéric Goualard's site, and its original repository is
 those related to GAOL among them, are in the
 [full list](https://frederic.goualard.net/#Publications) of his site.
 
-## Licences
+## License
 
 GAOL, by [Frédéric Goualard](https://frederic.goualard.net/) and 
 [Jordan Ninin](https://webperso.ensta.fr/ninin/), is distributed
