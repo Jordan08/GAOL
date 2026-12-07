@@ -652,7 +652,7 @@ def compile_commands(build, keep, root):
     os.makedirs(out_dir, exist_ok=True)
     paths = []
 
-    def compile(entry, source, target):
+    def compile(entry, target):
         args = shlex.split(entry['command']) if 'command' in entry else list(entry['arguments'])
         cleaned, skip = [], False
         for a in args:
@@ -661,10 +661,10 @@ def compile_commands(build, keep, root):
             elif a == '-o':
                 skip = True
             elif a != '-c':
-                cleaned.append(source if a == entry['file'] else a)
+                cleaned.append(a)
         r = subprocess.run(cleaned + ['-S', '-o', target], cwd=entry['directory'], capture_output=True, text=True)
         if r.returncode != 0:
-            sys.exit('check_order.py: %s does not compile with -S:\n%s' % (source, r.stderr[-2000:]))
+            sys.exit('check_order.py: %s does not compile with -S:\n%s' % (entry['file'], r.stderr[-2000:]))
         paths.append(target)
 
     for entry in db:
@@ -672,7 +672,7 @@ def compile_commands(build, keep, root):
         rel = os.path.relpath(f, root)
         if not f.endswith(('.cpp', '.c')) or not rel.startswith('gaol' + os.sep):
             continue
-        compile(entry, f, os.path.join(out_dir, rel.replace(os.sep, '_') + '.s'))
+        compile(entry, os.path.join(out_dir, rel.replace(os.sep, '_') + '.s'))
     if not paths:
         sys.exit('check_order.py: no source of gaol/ under %s in the compile commands of %s' % (root, build))
     return paths
