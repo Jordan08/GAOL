@@ -114,14 +114,14 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 7 décembre 2026
 
-- **La version 5.1.0 est dans `dev`, sans les notes dans `master`** (2.3 et
-  3.99) : #483 (`version-5.1.0` → `dev`), fusionnée le 7 décembre, et #484
-  (`release-5.1.0` → `master`, la même branche plus la suppression de
-  `TODO.md`, `TODO_AFTER.md`, `TODO_DONE.md`, `process.md` et `STEP.md`),
-  ouvertes le 6 décembre, la CI de leurs têtes toute verte ; #484 est à
-  fusionner par le mainteneur, puis la session pose l'étiquette `v5.1.0` et
-  écrit les notes de la Release (*décidé le 7 décembre*). `master` ne se
-  fusionne plus jamais dans `dev` (`process.md` §13).
+- **La version 5.1.0 est fusionnée, sans les notes dans `master`** (2.3 et
+  3.99) : #483 (`version-5.1.0` → `dev`) et #484 (`release-5.1.0` → `master`,
+  la même branche plus la suppression de `TODO.md`, `TODO_AFTER.md`,
+  `TODO_DONE.md`, `process.md` et `STEP.md`), fusionnées par le mainteneur le
+  7 décembre à 1 h 33 et 1 h 38 UTC (`9ee8feb1` et `29490de2`). Restent
+  l'étiquette `v5.1.0`, que la session pose sur `29490de2` quand la CI de
+  `master` est verte, et les notes de la Release (*décidé le 7 décembre*).
+  `master` ne se fusionne plus jamais dans `dev` (`process.md` §13).
 - **`TODO_AFTER.md` est nettoyé, ses questions tranchées, et la tâche VN
   ajoutée à `TODO.md`** (3.98) : les articles faits ou sans objet en sont
   retirés (1.6, 3.5, 3.13, 4.13 et 4.16), ses renvois au code et aux documents
@@ -6964,6 +6964,15 @@ tournait au moment des registres.
   #484 (`release-5.1.0` → `master`) porte les mêmes commits et `b3ccb81a`, qui
   supprime les notes de `master`.
 
+- #484 (la version 5.1.0 dans `master` ; `release-5.1.0`, vers `master`, 3.99) :
+  les sept commits de #483 et `b3ccb81a`, qui supprime `TODO.md`,
+  `TODO_AFTER.md`, `TODO_DONE.md`, `process.md` et `STEP.md` de `master`. La
+  fusion essayée sans rien pousser donnait l'arbre de la branche (`acdc402f`),
+  sans conflit. Sa CI toute verte (66 contrôles, deux sautés). Fusionnée par le
+  mainteneur le 7 décembre à 1 h 38 UTC (`29490de2`, tête `b3ccb81a`) : l'arbre
+  de `master` est `acdc402f`, `VERSION.txt` y dit 5.1.0. La CI de `master` sur
+  `29490de2` tournait au moment des registres.
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -12252,8 +12261,9 @@ sur les points de VF qui restent. Ses réponses :
   tests sur 75, autotools 36 et 16, meson 34, les trois en bibliothèque
   partagée, `libgaol.so.5.1.0` de soname `libgaol.so.5` ; le PDF avec les 7
   lignes trop larges de `dev`. La CI de leurs têtes est toute verte (88
-  contrôles pour #483, 66 pour #484, deux sautés chacune) ; #483 est
-  fusionnée le 7 décembre (2.3).
+  contrôles pour #483, 66 pour #484, deux sautés chacune). Les deux sont
+  fusionnées le 7 décembre (2.3) ; l'arbre de `master` est celui de
+  `release-5.1.0` (`acdc402f`), sans les cinq notes.
 - **Décidé le 7 décembre** (ses réponses aux quatre questions de la session,
   sur « as-tu des questions? ») :
   - l'étiquette `v5.1.0` : la session la pose, annotée, sur le commit de
@@ -15834,6 +15844,11 @@ leurs registres n'étaient pas faits :
   Release de 5.1.0), `TODO.md` (la version), ce fichier (en-tête, 1, 2.3, 3.99
   et 7.122) et l'issue #179.
 
+### 7.123 Le 7 décembre (#484 fusionnée : les registres)
+
+- Directement sur `dev` : `process.md` (§12 et §13), `TODO.md` (la version),
+  ce fichier (1, 2.3, 3.99, 7.123 et 8.1) et l'issue #179.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -16260,6 +16275,9 @@ leurs registres n'étaient pas faits :
 - [x] Celle de #482 (`todo-vf24-cmake-pic-versions`), supprimée sur GitHub à la
   fusion le 6 décembre ; elle n'a été faite que dans un clone du scratchpad, sa
   pointe étant dans `dev`.
+- [x] Celles de #483 (`version-5.1.0`) et de #484 (`release-5.1.0`),
+  supprimées sur GitHub à la fusion le 7 décembre ; elles n'ont été faites que
+  dans un clone du scratchpad, leurs pointes étant dans `dev` et `master`.
 
 ### 8.2 Les branches inachevées
 

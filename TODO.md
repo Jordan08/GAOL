@@ -58,15 +58,14 @@ n'est envoyé à un autre projet sans son accord.
 
 - La version 5.1.0, qui porte VK (le soname `libgaol.so.5` gardé malgré la
   rupture de #448, *décidé le 3 décembre*, `TODO_DONE.md` 3.75) et VA.2, est
-  proposée le 6 décembre par #483 (vers `dev`, fusionnée le 7 décembre) et
-  #484 (vers `master`, sans les notes de travail), l'intitulé « After GAOL
-  5.0.2 » du `ChangeLog` devenu « GAOL 5.1.0 » (`TODO_DONE.md` 3.99). Restent
-  la fusion de #484 par le mainteneur, puis (*décidé le 7 décembre*) : la
-  session pose l'étiquette annotée `v5.1.0` sur son commit de fusion dès que
-  la CI de `master` est verte, suit `release.yml`, et remplace les notes de la
-  Release par un résumé en anglais tiré du `ChangeLog`, suivi de la liste que
-  GitHub engendre, le texte montré au mainteneur avant. Après la version,
-  aucune tâche ne commence sans son mot (VN comprise).
+  fusionnée le 7 décembre par #483 (vers `dev`) et #484 (vers `master`, sans
+  les notes de travail, `29490de2`), l'intitulé « After GAOL 5.0.2 » du
+  `ChangeLog` devenu « GAOL 5.1.0 » (`TODO_DONE.md` 3.99). Restent (*décidé le
+  7 décembre*) : la session pose l'étiquette annotée `v5.1.0` sur `29490de2`
+  dès que la CI de `master` est verte, suit `release.yml`, et remplace les
+  notes de la Release par un résumé en anglais tiré du `ChangeLog`, suivi de la
+  liste que GitHub engendre, le texte montré au mainteneur avant. Après la
+  version, aucune tâche ne commence sans son mot (VN comprise).
 
 ## Comment tenir ce fichier
 

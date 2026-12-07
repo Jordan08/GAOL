@@ -1498,13 +1498,14 @@ git ls-remote --heads origin
   : GitHub borne le corps d'une issue à 262 144 octets et le texte joint en fait
   plus de 270 000 (voir `TODO_DONE.md` 7.8).
 - **La version 5.1.0** est proposée le 6 décembre, sur la demande du
-  mainteneur, par #483 (`version-5.1.0` → `dev`, fusionnée le 7 décembre) et
-  #484 (`release-5.1.0` → `master`, la même branche sans les notes de travail),
-  à fusionner par lui. Ensuite (*décidé le 7 décembre*, `TODO_DONE.md` 3.99) :
-  la session pose l'étiquette annotée `v5.1.0` sur le commit de fusion de #484
-  dès que la CI de `master` est verte, suit `release.yml`, puis remplace les
-  notes de la Release par un résumé en anglais tiré du `ChangeLog`, suivi de la
-  liste que GitHub engendre, le texte montré au mainteneur avant (§13).
+  mainteneur, par #483 (`version-5.1.0` → `dev`) et #484 (`release-5.1.0` →
+  `master`, la même branche sans les notes de travail), qu'il a fusionnées le
+  7 décembre (`9ee8feb1` et `29490de2`). Ensuite (*décidé le 7 décembre*,
+  `TODO_DONE.md` 3.99) : la session pose l'étiquette annotée `v5.1.0` sur
+  `29490de2` dès que la CI de `master` est verte, suit `release.yml`, puis
+  remplace les notes de la Release par un résumé en anglais tiré du
+  `ChangeLog`, suivi de la liste que GitHub engendre, le texte montré au
+  mainteneur avant (§13).
 - **À faire** : la tâche VN de `TODO.md`, ajoutée le 6 décembre sur les
   réponses du mainteneur aux questions de `TODO_AFTER.md`, nettoyé ce jour-là
   (`TODO_DONE.md` 3.98) : le diagnostic de `reverse` sous Rosetta, les textes
@@ -1575,7 +1576,8 @@ jamais `master` dans `dev`**, et n'ouvre aucune pull request de `master` vers
 notes de `dev`, sans conflit si `dev` ne les a pas changées depuis la base
 commune. `dev` reçoit la version par la première pull request ; les registres
 de la version se font sur `dev` seul, après les fusions (§9). Pour 5.1.0 :
-#483 (vers `dev`) et #484 (vers `master`), ouvertes le 6 décembre. Après la
+#483 (vers `dev`) et #484 (vers `master`), ouvertes le 6 décembre et
+fusionnées le 7 (`9ee8feb1` et `29490de2`). Après la
 fusion vers `master`, la session pose l'étiquette annotée sur son commit de
 fusion dès que la CI de `master` est verte, et suit `release.yml`, qui crée la
 Release avec les notes que GitHub engendre (les titres des pull requests, en
