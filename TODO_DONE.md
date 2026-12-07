@@ -1,8 +1,9 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 6 décembre 2026
-(le commit `111fef6c` de `dev`, la fusion de #482 : VF.24, la tâche VF est
-faite ; avant, `4452fcb2`, la fusion de #481 : la synthèse de VK, de VF
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 7 décembre 2026
+(le commit `9ee8feb1` de `dev`, la fusion de #483 : la version 5.1.0 ; avant,
+`111fef6c`, la fusion de #482 : VF.24, la tâche VF est faite ; avant,
+`4452fcb2`, la fusion de #481 : la synthèse de VK, de VF
 et de VM, avec VJ.4 et VJ.6 ; avant, `2e6c982a`, la fusion de #480 : VF.16 et
 VF.17 ; avant, `b1053c47`, la fusion de #478, hors des points ; avant,
 `d6ab37ed`, la fusion de #479 : VF.1 à VF.5, VF.9, VF.18 et VF.19 ; avant,
@@ -106,19 +107,21 @@ est supprimé. Le reste du travail est dans deux autres registres :
   `todo-notes/2026-09-30/`) ; la procédure suivie pour chaque point est dans
   `process.md`.
 
-Sommaire : 1. L'état au 6 décembre ; 2. Les pull requests ; 3. Les décisions,
+Sommaire : 1. L'état au 7 décembre ; 2. Les pull requests ; 3. Les décisions,
 par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 6 décembre 2026
+## 1. L'état au 7 décembre 2026
 
-- **La version 5.1.0 est proposée, sans les notes dans `master`** (3.99) :
-  #483 (`version-5.1.0` → `dev`) et #484 (`release-5.1.0` → `master`, la même
-  branche plus la suppression de `TODO.md`, `TODO_AFTER.md`, `TODO_DONE.md`,
-  `process.md` et `STEP.md`), ouvertes le 6 décembre, à fusionner par le
-  mainteneur ; puis l'étiquette `v5.1.0` sur son mot. `master` ne se fusionne
-  plus jamais dans `dev` (`process.md` §13).
+- **La version 5.1.0 est dans `dev`, sans les notes dans `master`** (2.3 et
+  3.99) : #483 (`version-5.1.0` → `dev`), fusionnée le 7 décembre, et #484
+  (`release-5.1.0` → `master`, la même branche plus la suppression de
+  `TODO.md`, `TODO_AFTER.md`, `TODO_DONE.md`, `process.md` et `STEP.md`),
+  ouvertes le 6 décembre, la CI de leurs têtes toute verte ; #484 est à
+  fusionner par le mainteneur, puis la session pose l'étiquette `v5.1.0` et
+  écrit les notes de la Release (*décidé le 7 décembre*). `master` ne se
+  fusionne plus jamais dans `dev` (`process.md` §13).
 - **`TODO_AFTER.md` est nettoyé, ses questions tranchées, et la tâche VN
   ajoutée à `TODO.md`** (3.98) : les articles faits ou sans objet en sont
   retirés (1.6, 3.5, 3.13, 4.13 et 4.16), ses renvois au code et aux documents
@@ -6947,6 +6950,20 @@ tournait au moment des registres.
   UTC (`111fef6c`, tête `463f391e`), sa CI en cours (57 contrôles réussis, 31 en
   attente, aucun échec).
 
+- #483 (la version 5.1.0 ; `version-5.1.0`, vers `dev`, 3.99) : sept
+  commits, `51362ca4` à `bd589bdd`. `VERSION.txt` à 5.1.0 et `configure`
+  régénéré (`autoconf` 2.72) ; l'édition 5.1 du manuel, du 6 décembre 2026,
+  dans `configure.ac`, `CMakeLists.txt`, `manual/meson.build` et
+  `manual/v5/manual_gaolv5.tex` ; la bibliothèque partagée nommée
+  `libgaol.so.<major>.<minor>.<micro>` où les textes disaient
+  `libgaol.so.5.0.0` ; les textes qui disaient que `master` a les notes ;
+  l'entrée « GAOL 5.1.0 » du `ChangeLog` ; le PDF du manuel refait en dernier
+  (403 pages). Relue par un relecteur indépendant : quatre points bloquants,
+  corrigés (3.99). Sa CI toute verte (88 contrôles, deux sautés). Fusionnée
+  par le mainteneur le 7 décembre à 1 h 33 UTC (`9ee8feb1`, tête `bd589bdd`).
+  #484 (`release-5.1.0` → `master`) porte les mêmes commits et `b3ccb81a`, qui
+  supprime les notes de `master`.
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -12234,7 +12251,32 @@ sur les points de VF qui restent. Ses réponses :
   non #448 dans le `ChangeLog`, « This version », le PDF). Vérifié : CMake 75
   tests sur 75, autotools 36 et 16, meson 34, les trois en bibliothèque
   partagée, `libgaol.so.5.1.0` de soname `libgaol.so.5` ; le PDF avec les 7
-  lignes trop larges de `dev`.
+  lignes trop larges de `dev`. La CI de leurs têtes est toute verte (88
+  contrôles pour #483, 66 pour #484, deux sautés chacune) ; #483 est
+  fusionnée le 7 décembre (2.3).
+- **Décidé le 7 décembre** (ses réponses aux quatre questions de la session,
+  sur « as-tu des questions? ») :
+  - l'étiquette `v5.1.0` : la session la pose, annotée, sur le commit de
+    fusion de #484 dès que la CI de `master` est verte (les jobs sans runner
+    relancés), puis suit `release.yml` jusqu'aux paquets attachés. Les autres
+    choix étaient la préparer et attendre son « ok » pour la pousser, la poser
+    lui-même, ou la reporter ;
+  - les notes de la Release : un résumé en anglais de ce qui change pour
+    l'utilisateur, tiré de l'entrée « GAOL 5.1.0 » du `ChangeLog`, suivi de la
+    liste que GitHub engendre (`--generate-notes` de `release.yml`, les titres
+    des pull requests de #406 à #484, en français), posé par `gh release
+    edit` après `release.yml`, le texte montré au mainteneur avant. Les autres
+    choix étaient la liste seule (comme 5.0.1 et 5.0.2), le résumé seul, ou
+    les notes écrites par lui (comme v5.0.0) ;
+  - la phrase de `process.md` §11 qui disait que les images Docker
+    `gaol-bookworm-cross` et `gaol-i386-build` restent, alors que la machine
+    n'a plus que `rhysd/actionlint` : corrigée tout de suite, sur `dev` (7.122).
+    Les autres choix étaient la corriger avec les registres de la version (le
+    choix conseillé), la laisser, ou une issue ;
+  - après la version : rien, une nouvelle tâche attend son mot (la tâche VN
+    reste à faire, non commencée). Les autres choix étaient VN.2 d'abord (le
+    choix conseillé), toute la tâche VN dans l'ordre 2, 1, 3, 4, ou VN.1
+    d'abord.
 
 ## 4. Les points faits, par lettre
 
@@ -15784,6 +15826,13 @@ leurs registres n'étaient pas faits :
   fichier (1, 3.99 et 7.121) et l'issue #179. Les branches `version-5.1.0` et
   `release-5.1.0` sont faites dans un clone du scratchpad, poussées par SSH
   (des workflows changent).
+
+### 7.122 Le 7 décembre (#483 fusionnée, les décisions de la version)
+
+- Directement sur `dev` : `process.md` (§11 : aucune image Docker n'est
+  gardée d'une session à l'autre ; §12 et §13 : l'étiquette et les notes de la
+  Release de 5.1.0), `TODO.md` (la version), ce fichier (en-tête, 1, 2.3, 3.99
+  et 7.122) et l'issue #179.
 
 ## 8. Le ménage fait
 

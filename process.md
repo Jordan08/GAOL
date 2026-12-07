@@ -983,8 +983,11 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
   /usr/aarch64-linux-gnu`. QEMU 7.2 (Debian 12) et 8.2 (Ubuntu 24.04) ne
   retiennent pas `FPCR.AH` ; QEMU 10.0 (Debian 13), avec `-cpu max`, le retient.
   Les binaires de Debian 12 tournent sous le QEMU de Debian 13. Les images
-  créées pour un essai se suppriment ensuite (`docker rmi`), celles des sessions
-  précédentes (`gaol-bookworm-cross`, `gaol-i386-build`) restent. Le script
+  créées pour un essai se suppriment ensuite (`docker rmi`) : aucune n'est
+  gardée d'une session à l'autre. Celles des sessions précédentes
+  (`gaol-bookworm-cross`, `gaol-i386-build`) n'existent plus (le 7 décembre, la
+  machine n'a que `rhysd/actionlint`) : refais l'image dont tu as besoin, celle
+  de la compilation croisée par le `Dockerfile` de `cross-test`. Le script
   `cross-test` (avec son `Dockerfile` et son `README.md`, retirés du dépôt le
   17 novembre par #387 : ils sont dans les commentaires de l'issue #374) fait
   cette compilation et lance un programme de `tests/` (8 novembre 2026, #299).
@@ -1065,7 +1068,7 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
   est passé sur `master` le 17 novembre), fais les registres dans un clone du
   scratchpad, dont tu pousses `origin` vers GitHub par SSH, sans le toucher.
 
-## 12. Où en est le travail (6 décembre 2026)
+## 12. Où en est le travail (7 décembre 2026)
 
 Les tâches de `TODO.md` (l'issue #179) ont été, depuis la version, celles de
 la relecture des 19 et 20 novembre (VA à VF, VH et VI sont faites, VG close),
@@ -1495,9 +1498,13 @@ git ls-remote --heads origin
   : GitHub borne le corps d'une issue à 262 144 octets et le texte joint en fait
   plus de 270 000 (voir `TODO_DONE.md` 7.8).
 - **La version 5.1.0** est proposée le 6 décembre, sur la demande du
-  mainteneur, par #483 (`version-5.1.0` → `dev`) et #484 (`release-5.1.0` →
-  `master`, la même branche sans les notes de travail) : à fusionner par lui,
-  puis l'étiquette `v5.1.0` sur son mot (§13, `TODO_DONE.md` 3.99).
+  mainteneur, par #483 (`version-5.1.0` → `dev`, fusionnée le 7 décembre) et
+  #484 (`release-5.1.0` → `master`, la même branche sans les notes de travail),
+  à fusionner par lui. Ensuite (*décidé le 7 décembre*, `TODO_DONE.md` 3.99) :
+  la session pose l'étiquette annotée `v5.1.0` sur le commit de fusion de #484
+  dès que la CI de `master` est verte, suit `release.yml`, puis remplace les
+  notes de la Release par un résumé en anglais tiré du `ChangeLog`, suivi de la
+  liste que GitHub engendre, le texte montré au mainteneur avant (§13).
 - **À faire** : la tâche VN de `TODO.md`, ajoutée le 6 décembre sur les
   réponses du mainteneur aux questions de `TODO_AFTER.md`, nettoyé ce jour-là
   (`TODO_DONE.md` 3.98) : le diagnostic de `reverse` sous Rosetta, les textes
@@ -1568,7 +1575,14 @@ jamais `master` dans `dev`**, et n'ouvre aucune pull request de `master` vers
 notes de `dev`, sans conflit si `dev` ne les a pas changées depuis la base
 commune. `dev` reçoit la version par la première pull request ; les registres
 de la version se font sur `dev` seul, après les fusions (§9). Pour 5.1.0 :
-#483 (vers `dev`) et #484 (vers `master`), ouvertes le 6 décembre. Les points
+#483 (vers `dev`) et #484 (vers `master`), ouvertes le 6 décembre. Après la
+fusion vers `master`, la session pose l'étiquette annotée sur son commit de
+fusion dès que la CI de `master` est verte, et suit `release.yml`, qui crée la
+Release avec les notes que GitHub engendre (les titres des pull requests, en
+français) ; elle les remplace ensuite (`gh release edit --notes-file`) par un
+résumé en anglais de ce qui change pour l'utilisateur, tiré de l'entrée du
+`ChangeLog`, suivi de cette liste, le texte montré au mainteneur avant
+(*décidé le 7 décembre* pour 5.1.0, `TODO_DONE.md` 3.99). Les points
 qui suivent, écrits pour 5.0.0 à 5.0.2, valent avec cette règle : là où ils
 disent qu'une pull request vers `master` porte les registres ou que `dev`
 reçoit `master` ensuite, c'est l'ancienne façon.

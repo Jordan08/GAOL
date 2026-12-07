@@ -1,9 +1,9 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `111fef6c` de `dev` (la fusion de
-#482 le 6 décembre 2026 à 10 h 37 UTC, VF.24) : la tâche VN, ajoutée le 6
-décembre après le nettoyage de `TODO_AFTER.md` (`TODO_DONE.md` 3.98). Les tâches
-de ce fichier, de PA à VM, sont toutes faites, closes ou retirées
+Ce qui reste à faire sur GAOL v5 au commit `9ee8feb1` de `dev` (la fusion de
+#483 le 7 décembre 2026 à 1 h 33 UTC, la version 5.1.0) : la tâche VN, ajoutée
+le 6 décembre après le nettoyage de `TODO_AFTER.md` (`TODO_DONE.md` 3.98).
+Les tâches de ce fichier, de PA à VM, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
 (`TODO_DONE.md` 3.97) ; l'ancien texte se lit par `git show bc203c00:TODO.md`,
@@ -58,10 +58,15 @@ n'est envoyé à un autre projet sans son accord.
 
 - La version 5.1.0, qui porte VK (le soname `libgaol.so.5` gardé malgré la
   rupture de #448, *décidé le 3 décembre*, `TODO_DONE.md` 3.75) et VA.2, est
-  proposée le 6 décembre par #483 (vers `dev`) et #484 (vers `master`, sans les
-  notes de travail), l'intitulé « After GAOL 5.0.2 » du `ChangeLog` devenu
-  « GAOL 5.1.0 » (`TODO_DONE.md` 3.99). Restent la fusion des deux par le
-  mainteneur, puis l'étiquette annotée `v5.1.0` sur son mot.
+  proposée le 6 décembre par #483 (vers `dev`, fusionnée le 7 décembre) et
+  #484 (vers `master`, sans les notes de travail), l'intitulé « After GAOL
+  5.0.2 » du `ChangeLog` devenu « GAOL 5.1.0 » (`TODO_DONE.md` 3.99). Restent
+  la fusion de #484 par le mainteneur, puis (*décidé le 7 décembre*) : la
+  session pose l'étiquette annotée `v5.1.0` sur son commit de fusion dès que
+  la CI de `master` est verte, suit `release.yml`, et remplace les notes de la
+  Release par un résumé en anglais tiré du `ChangeLog`, suivi de la liste que
+  GitHub engendre, le texte montré au mainteneur avant. Après la version,
+  aucune tâche ne commence sans son mot (VN comprise).
 
 ## Comment tenir ce fichier
 
