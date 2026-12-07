@@ -89,8 +89,8 @@ program started with (see
 
 ## Key features
 
-- **Enclosures**: each bound contains the exact result, whatever the rounding
-  direction the program is in.
+- **Enclosures**: each interval GAOL computes contains the exact result,
+  whatever the rounding direction the program is in.
 - **IEEE 1788-2015**: the empty set, infinite bounds, the domains of the
   functions, the comparisons and the literals of the standard, and its names
   in the namespace `gaol_ieee1788`.
@@ -98,10 +98,11 @@ program started with (see
   rounded functions of CORE-MATH, compiled into `libgaol`;
   [Accuracy of the operations](doc/accuracy.md) gives the tightness of each
   operation.
-- **Vector instructions**: the two bounds of an interval are one vector of two
-  doubles, with SSE2 on x86 and NEON on arm64
+- **Vector instructions**: by default, the two bounds of an interval are one
+  vector of two doubles, with SSE2 on x86-64 and NEON on arm64
   ([SIMD, FMA and the rounding direction](doc/simd.md)).
-- **GAOL 4, IBEX and Codac**: the namespace `gaol` keeps the names of GAOL 4
+- **GAOL 4, IBEX and Codac**: the namespace `gaol` keeps most of the names of
+  GAOL 4, which IBEX and Codac use
   ([What differs from GAOL](doc/differences.md)).
 - **Three builds, many systems**: CMake, autotools and meson configure GAOL the
   same way, and it is tested on Linux, macOS and Windows, from x86 and arm64 to
@@ -190,16 +191,18 @@ computing with GAOL: the range of a function by subdivision, the interval
 Newton method, a contractor and a branch and bound. The sixteen programs of
 [`examples/`](examples/examples.md#12-the-programs), which check what they
 print, go further: the dependency problem, centered forms, the Krawczyk
-operator, global optimization, set inversion, enclosures of ODEs, affine
-arithmetic, after IBEX, Codac, C-XSC and the textbooks. In the build directory
-of the quick start,
-this builds them and runs them with the tests:
+operator, global optimization, set inversion, enclosures of ODEs and affine
+arithmetic; they follow IBEX, Codac, C-XSC and the textbooks. In the build
+directory of the quick start, this builds them and runs them with the tests:
 
 ```bash
 cmake -DWITH_TESTS=ON -DWITH_EXAMPLES=ON ..
 make
 make check
 ```
+
+With another generator than make, `cmake --build . --config Release --target
+check` replaces `make check`.
 
 ## Documentation
 
@@ -267,8 +270,9 @@ branch `dev`, where GAOL is developed (`master` receives `dev` at each
 version). Before opening one, build GAOL with its tests and its examples and
 run them, as in [Examples](#examples); [Tests](doc/tests.md) says what each
 program of `tests/` checks. A bug fixed comes with a test that fails without
-the fix; the code compiles without warning with `-Wall -Wextra` (GCC and
-Clang) and `/W4` (Visual C++); a source, a header, a test or an option added
+the fix; the code compiles without warning with `-Wall -Wextra -Werror` (GCC
+and Clang, and `-Wconversion` for the library) and `/W4 /WX` (Visual C++); a
+source, a header, a test or an option added
 goes into the three builds ([The three builds](doc/three-builds.md)). The
 [continuous integration](doc/continuous-integration.md) builds and tests each
 pull request on Linux, macOS and Windows.
