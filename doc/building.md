@@ -479,9 +479,9 @@ dependency tracking of automake, which the compilers do not take with several
 `libgaol.so.<major>.<minor>.<micro>` too (`libgaol.so.5.1.0` for GAOL 5.1.0),
 whose soname is `libgaol.so.5`, as CMake (`BUILD_SHARED_LIBS`) and meson name
 them; it was `libgaol-5.0.so.0`. It built the shared library by default before
-GAOL v5. `configure --help` ends with the address for the bug reports,
-jordan.ninin@ensta.fr, and the page of GAOL v5,
-https://github.com/Jordan08/GAOL.
+GAOL v5. `configure --help` ends with where to report bugs, the issues of
+GAOL v5 (https://github.com/Jordan08/GAOL/issues), and the page of GAOL v5
+(https://github.com/Jordan08/GAOL).
 
 ## With meson
 
@@ -526,9 +526,9 @@ meson builds `libgaol.a`, and with `-Ddefault_library=shared` the shared library
 `libgaol.so.5`, as configure and CMake name them; with Visual C++, the static
 library alone, as CMake does, and `gaol_dep` and `gaol.pc` no longer give the
 code using it `__GAOL_PUBLIC__` defined empty (GAOL v5, see [Using
-GAOL](using.md#from-cmake)). The summary of `meson setup` gives the address for
-the bug reports, jordan.ninin@ensta.fr, and the page of GAOL v5,
-https://github.com/Jordan08/GAOL. The option `check-perf` and the options
+GAOL](using.md#from-cmake)). The summary of `meson setup` gives where to report
+bugs, the issues of GAOL v5 (https://github.com/Jordan08/GAOL/issues), and the page of
+GAOL v5 (https://github.com/Jordan08/GAOL). The option `check-perf` and the options
 `enable-relations`, `with-test` and `enable-arm64`, gone, are refused.
 
 `meson setup` runs Python once, in `project()`, to read `VERSION.txt` (see
