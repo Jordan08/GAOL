@@ -266,9 +266,24 @@ of `<fenv.h>`, `sqrt()`, `floor()`, `fma()` where the processor has no such
 instruction...), which the C++ compiler links itself:
 
 ```bash
-export PKG_CONFIG_PATH=<prefix>/lib/pkgconfig
+export PKG_CONFIG_PATH="$HOME/.local/lib/pkgconfig:$HOME/.local/lib64/pkgconfig"
 c++ -std=c++17 -O2 $(pkg-config --cflags gaol) program.cpp $(pkg-config --libs gaol)
 ```
+
+The path is that of a GAOL installed in `$HOME/.local`, as
+[Building GAOL](building.md) does. With meson on Debian and Ubuntu, whatever
+the prefix, `gaol.pc` goes in `lib/<multiarch>/pkgconfig`
+(`lib/x86_64-linux-gnu/pkgconfig` on x86_64), a directory to add to
+`PKG_CONFIG_PATH`.
+
+On Linux, a shared GAOL (`BUILD_SHARED_LIBS`, `--enable-shared`,
+`-Ddefault_library=shared` or `both`) installed outside the directories of
+the system, in `$HOME/.local` for instance, is not found when the program
+starts: `error while loading shared libraries: libgaol.so.5: cannot open
+shared object file`. `-Wl,-rpath,"$(pkg-config --variable=libdir gaol)"` at
+the end of the `c++` command writes the directory of the library into the
+program, `libdir` being defined by the `gaol.pc` of the three builds; CMake
+does it itself in the build directory of a project that links `gaol::gaol`.
 
 In a meson project, `dependency('gaol')`.
 

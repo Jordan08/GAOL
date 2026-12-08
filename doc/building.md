@@ -261,7 +261,7 @@ go.
 ## With CMake
 
 ```bash
-cmake -S . -B build -DCMAKE_INSTALL_PREFIX=<prefix> -DWITH_TESTS=ON
+cmake -S . -B build -DCMAKE_INSTALL_PREFIX="$HOME/.local" -DWITH_TESTS=ON
 cmake --build build --config Release
 cmake --build build --target test      # make test with the Makefiles of CMake
 cmake --install build --config Release
@@ -406,7 +406,7 @@ developers](#the-settings-of-the-developers).
 ## With autotools
 
 ```bash
-./configure --prefix=<prefix> --with-tests
+./configure --prefix="$HOME/.local" --with-tests
 make
 make test
 make install
@@ -486,7 +486,7 @@ https://github.com/Jordan08/GAOL.
 ## With meson
 
 ```bash
-meson setup build --prefix=<prefix> -Dwith-tests=true
+meson setup build --prefix="$HOME/.local" -Dwith-tests=true
 meson compile -C build
 meson test -C build
 meson install -C build

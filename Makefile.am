@@ -243,6 +243,8 @@ EXTRA_DIST = \
 	doc/compare/tang2021/run.sh \
 	doc/continuous-integration.md \
 	doc/differences.md \
+	doc/images/first-program.py \
+	doc/images/first-program.svg \
 	doc/math-libraries.md \
 	doc/simd.md \
 	doc/tests.md \
