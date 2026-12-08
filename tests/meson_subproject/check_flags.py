@@ -7,14 +7,15 @@ Fails if a command of compile_commands.json that compiles a source of the
 project, not of its subprojects, or a command of build.ninja that links an
 executable of it, holds one of the flags GAOL is compiled with (-frounding-math,
 -ffp-contract=off, /fp:strict, -mfma, /arch:AVX2, -mprefer-vector-width=128,
--fno-section-anchors, -ffloat-store) or the option -mno-daz-ftz, or if the
-gaol.pc the subproject GAOL wrote in meson-private does: gaol_dep gives the
-include directory and the library, and the flags of gaol.pc, which the commands
-of the project have to hold: -fno-fast-math with GCC and Clang (GAOL v5: it
-turns off the fast-math options of the project, which come before it), and
-those of a 32-bit x86 processor (see doc/using.md). With GCC and Clang, also
-fails if gaol.pc does not give -fno-fast-math. Also fails if no source of GAOL
-is compiled with -frounding-math or /fp:strict, the check then reading nothing.
+-fno-section-anchors, -ffloat-store, -msse3, -mfpu=neon-vfpv4, -mfloat-abi=hard)
+or the option -mno-daz-ftz, or if the gaol.pc the subproject GAOL wrote in
+meson-private does: gaol_dep gives the include directory and the library, and
+the flags of gaol.pc, which the commands of the project have to hold:
+-fno-fast-math with GCC and Clang (GAOL v5: it turns off the fast-math options
+of the project, which come before it), and those of a 32-bit x86 processor (see
+doc/using.md). With GCC and Clang, also fails if gaol.pc does not give
+-fno-fast-math. Also fails if no source of GAOL is compiled with -frounding-math
+or /fp:strict, the check then reading nothing.
 
 Copyright (c) 2026 ENSTA, France
 
@@ -90,8 +91,8 @@ for statement in statements[1:]:
     args = [line.strip()[len('LINK_ARGS = '):] for line in rest.split('\n')
             if line.startswith(' ') and line.strip().startswith('LINK_ARGS = ')]
     linked += 1
-    given = [f for f in GAOLS_OWN
-             if f in shlex.split(args[0] if args else '')]
+    words = shlex.split(args[0] if args else '')
+    given = [f for f in GAOLS_OWN if f in words]
     if given:
         failed += 1
         print('%s is linked with %s' % (target, ' '.join(given)))

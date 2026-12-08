@@ -270,8 +270,9 @@ set(CMAKE_C_STANDARD 99)
 # every floating-point operation to be rounded in the direction in effect, as
 # it is written: not evaluated at compile time in the default rounding, nor
 # contracted into a fused multiply-add. These flags are given to GAOL and
-# CORE-MATH alone: no inline function of GAOL's headers rounds (GAOL v5, which
-# gave them to the targets linking gaol::gaol too).
+# CORE-MATH, and to the code using GAOL only those its headers need
+# (GAOL_USER_FLAGS below): no inline function of GAOL's headers rounds (GAOL v5,
+# which gave them all to the targets linking gaol::gaol).
 
 # Clang does not honour the rounding direction on 32-bit ARM processors: it
 # does not support -frounding-math there ("overriding currently unsupported
@@ -1600,9 +1601,10 @@ endif()
 ################################################################################
 #
 # find_package(gaol) then provides gaol::gaol, which carries the include
-# directory and the library, and on 32-bit x86 the flags that the headers need
-# (GAOL v5; it carried the flags of interval arithmetic). CORE-MATH is compiled
-# into libgaol, so there is no other target and nothing else to install.
+# directory and the library, -fno-fast-math with GCC and Clang, and on 32-bit
+# x86 the flags that the headers need (GAOL v5; it carried the flags of interval
+# arithmetic). CORE-MATH is compiled into libgaol, so there is no other target
+# and nothing else to install.
 
 # The .pkg of macOS (productbuild, Packages (CPack) below) is made of component
 # packages. With the files in the component that install() gives them,
@@ -1682,10 +1684,10 @@ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/gaolConfig.cmake" "${CMAKE_CURRENT_BI
   DESTINATION ${GAOL_INSTALL_CMAKEDIR})
 
 # The pkg-config file, for the builds that are not CMake (pkg-config --cflags
-# --libs gaol): the include directory, and on 32-bit x86 the flags that the headers
-# need, as gaol::gaol carries them, and libgaol, into which the functions of
-# CORE-MATH are compiled. Not with
-# Visual C++, whose libraries pkg-config does not name.
+# --libs gaol): the include directory, -fno-fast-math with GCC and Clang, and on
+# 32-bit x86 the flags that the headers need, as gaol::gaol carries them, and
+# libgaol, into which the functions of CORE-MATH are compiled. Not with Visual
+# C++, whose libraries pkg-config does not name.
 if(NOT MSVC)
   # Relocatable: the prefix from the directory of gaol.pc, ${pcfiledir}, so
   # that the file is right wherever the files are put (cmake --install

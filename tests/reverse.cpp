@@ -1211,8 +1211,15 @@ namespace
     double b[2];
     for (double& d : b) {
       const int kind = random.integer(0, 9);
-      d = (kind == 0) ? 0.0 : (kind == 1) ? ((random.integer(0, 1) == 0) ? -inf : inf)
-        : (kind == 2 && subnormals) ? random.subnormal() : random(emin, emax);
+      if (kind == 0) {
+        d = 0.0;
+      } else if (kind == 1) {
+        d = (random.integer(0, 1) == 0) ? -inf : inf;
+      } else if (kind == 2 && subnormals) {
+        d = random.subnormal();
+      } else {
+        d = random(emin, emax);
+      }
     }
     const interval v = gaol_tests::hull(b[0], b[1]);
     return v.is_empty() ? interval(-1.0, 1.0) : v;

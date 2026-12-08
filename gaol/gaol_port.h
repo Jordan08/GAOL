@@ -357,6 +357,26 @@ namespace gaol_detail {
 #else
 #  define GAOL_FOLDED_OR(x, y, folded, compared) (compared)
 #endif
+// GAOL_FCMP(x, y, condition, folded): the body of a comparison of 64-bit ARM by
+// fcmp, for the quiet comparisons of Clang and the opaque ones of GCC below. The
+// conditions they use, mi (less), ls (less or equal) and eq, are false for
+// unordered operands, and vs is true for these alone
+#if GAOL_QUIET_FCMP || (defined(__GCC_ASM_FLAG_OUTPUTS__) && defined(__aarch64__))
+#  if defined(__GCC_ASM_FLAG_OUTPUTS__)
+#    define GAOL_FCMP_ASM(compared, x, y, condition) \
+       __asm__ ("fcmp %d1, %d2" : "=@cc" condition (compared) : "w" (x), "w" (y))
+#  else
+#    define GAOL_FCMP_ASM(compared, x, y, condition) \
+       __asm__ ("fcmp %d1, %d2\n\tcset %w0, " condition : "=r" (compared) : "w" (x), "w" (y) : "cc")
+#  endif
+#  define GAOL_FCMP(x, y, condition, folded) \
+    if (GAOL_BOTH_CONSTANT(x, y)) { \
+      return folded; \
+    } \
+    int compared; \
+    GAOL_FCMP_ASM(compared, x, y, condition); \
+    return compared != 0
+#endif
 #if GAOL_QUIET_KEYS
   // The bits of x are those of a NaN
   GAOL_INLINE bool bound_is_nan(double x) { return (bound_bits(x) << 1) > 0xffe0000000000000ULL; }
@@ -394,23 +414,6 @@ namespace gaol_detail {
 #  endif
   }
 #elif GAOL_QUIET_FCMP
-  // The conditions of fcmp that are false for unordered operands, mi (less), ls
-  // (less or equal) and eq, and vs, which is true for these alone
-#  if defined(__GCC_ASM_FLAG_OUTPUTS__)
-#    define GAOL_FCMP_ASM(compared, x, y, condition) \
-       __asm__ ("fcmp %d1, %d2" : "=@cc" condition (compared) : "w" (x), "w" (y))
-#  else
-#    define GAOL_FCMP_ASM(compared, x, y, condition) \
-       __asm__ ("fcmp %d1, %d2\n\tcset %w0, " condition : "=r" (compared) : "w" (x), "w" (y) : "cc")
-#  endif
-#  define GAOL_FCMP(x, y, condition, folded) \
-    if (GAOL_BOTH_CONSTANT(x, y)) { \
-      return folded; \
-    } \
-    int compared; \
-    GAOL_FCMP_ASM(compared, x, y, condition); \
-    return compared != 0
-
   GAOL_INLINE bool quiet_less(double x, double y) { GAOL_FCMP(x, y, "mi", std::isless(x, y)); }
   GAOL_INLINE bool quiet_less_equal(double x, double y) { GAOL_FCMP(x, y, "ls", std::islessequal(x, y)); }
   GAOL_INLINE bool opaque_equal(double x, double y) { GAOL_FCMP(x, y, "eq", x == y); }
@@ -488,17 +491,9 @@ namespace gaol_detail {
     return (equal & ordered) != 0;
   }
 #elif defined(__GCC_ASM_FLAG_OUTPUTS__) && defined(__aarch64__)
-#  define GAOL_OPAQUE_FCMP(x, y, condition, folded) \
-    if (GAOL_BOTH_CONSTANT(x, y)) { \
-      return folded; \
-    } \
-    int compared; \
-    __asm__ ("fcmp %d1, %d2" : "=@cc" condition (compared) : "w" (x), "w" (y)); \
-    return compared != 0
-
-  GAOL_INLINE bool opaque_less(double x, double y) { GAOL_OPAQUE_FCMP(x, y, "mi", quiet_less(x, y)); }
-  GAOL_INLINE bool opaque_less_equal(double x, double y) { GAOL_OPAQUE_FCMP(x, y, "ls", quiet_less_equal(x, y)); }
-  GAOL_INLINE bool opaque_equal(double x, double y) { GAOL_OPAQUE_FCMP(x, y, "eq", x == y); }
+  GAOL_INLINE bool opaque_less(double x, double y) { GAOL_FCMP(x, y, "mi", quiet_less(x, y)); }
+  GAOL_INLINE bool opaque_less_equal(double x, double y) { GAOL_FCMP(x, y, "ls", quiet_less_equal(x, y)); }
+  GAOL_INLINE bool opaque_equal(double x, double y) { GAOL_FCMP(x, y, "eq", x == y); }
 #else
 #  define GAOL_OPAQUE_OPERANDS(x, y) \
      do { \

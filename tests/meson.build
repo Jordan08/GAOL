@@ -63,10 +63,10 @@ tests_dep = declare_dependency(
   compile_args: pc_cflags + tests_args,
   dependencies: deps,
 )
+# The tests of the sources of the library, compiled with its flags (GAOL v5; see
+# tests/CMakeLists.txt)
 tests_of_the_sources = ['compoundm1', 'core_math', 'extended_precision', 'misc']
 foreach t : gaol_tests
-  # fast_math_link: -ffast-math to its link only, its source being compiled as
-  # any code using GAOL (GAOL v5)
   test_cpp_args = tests_of_the_sources.contains(t) ? interval_cpp_args : []
   test_link_args = []
   # The library has the fused multiply-add instructions, which
@@ -81,6 +81,8 @@ foreach t : gaol_tests
   if t == 'bad_snprintf'
     test_link_args += ['-Wl,--wrap=snprintf', '-Wl,--wrap=__snprintf_chk']
   endif
+  # fast_math_link: -ffast-math to its link only, its source being compiled as
+  # any code using GAOL (GAOL v5)
   if t == 'fast_math_link'
     if not msvc
       test_link_args += ['-ffast-math']
