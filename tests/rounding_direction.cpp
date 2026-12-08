@@ -5895,25 +5895,14 @@ int main()
       that set the direction do: they leave the direction as they found it, or
       upward, and as they found it only with GAOL_PRESERVE_ROUNDING, and the
       modes cleared, or as they found them with it (the powers of the AVX-512
-      path, which check no direction, take no empty operand).
+      path, which check no direction, take no empty operand). One call per
+      case: GCC 12.2 for aarch64 misread loops over local tables of structures.
     */
-    const EmptyForm checked_forms[] = {
-      { "pow(empty, 0)", [] { return pow(E(), 0); } },
-      { "pow(empty, 1)", [] { return pow(E(), 1); } },
-      { "pow(empty, -1)", [] { return pow(E(), -1); } },
-      { "pow(empty, 3)", [] { return pow(E(), 3); } },
-      { "pow(empty, -3)", [] { return pow(E(), -3); } },
-      { "pow(empty, 1000)", [] { return pow(E(), 1000); } },
-      { "pow(empty, 3u)", [] { return pow(E(), 3u); } },
-      { "pow(empty, 3LL)", [] { return pow(E(), 3LL); } },
-      { "pow(empty, -3LL)", [] { return pow(E(), -3LL); } },
-      { "gaol_ieee1788::pown(empty, 3)", [] { return gaol_ieee1788::pown(E(), 3); } },
-    };
-    for (const Direction& d : directions) {
-      for (const EmptyForm& f : checked_forms) {
+    const auto checked_form = [&](const char *name, interval (*form)()) {
+      for (const Direction& d : directions) {
         set(d);
         const State before = state();
-        const interval r = f.form();
+        const interval r = form();
         const State after = state();
 #if GAOL_PRESERVE_ROUNDING
         const bool as_it_should = after == before;
@@ -5923,19 +5912,17 @@ int main()
         check("an empty operand of an integer power leaves the direction as it was, or upward without GAOL_PRESERVE_ROUNDING",
               r.is_empty() && as_it_should,
               [&] {
-                return std::string(f.name) + " with the program " + d.name + ": " + text(after) + " after it, "
+                return std::string(name) + " with the program " + d.name + ": " + text(after) + " after it, "
                   + text(before) + " before";
               });
       }
-    }
 #if GAOL_TESTS_FLUSH
-    for (const FlushMode& m : flush_modes_honoured) {
-      for (const Direction& d : directions) {
-        for (const EmptyForm& f : checked_forms) {
+      for (const FlushMode& m : flush_modes_honoured) {
+        for (const Direction& d : directions) {
           set(d);
           set_flush_bits(m.bits);
           const unsigned int found = flush_bits();
-          const interval r = f.form();
+          const interval r = form();
           const unsigned int left = flush_bits();
           set_flush_bits(0u);
 #if GAOL_PRESERVE_ROUNDING
@@ -5946,13 +5933,23 @@ int main()
           check("an empty operand of an integer power: flush-to-zero modes cleared, or restored with GAOL_PRESERVE_ROUNDING",
                 r.is_empty() && left == expected,
                 [&] {
-                  return std::string(f.name) + " with " + m.name + " set and the program " + d.name + ": modes "
+                  return std::string(name) + " with " + m.name + " set and the program " + d.name + ": modes "
                     + std::to_string(left) + " after it, " + std::to_string(found) + " before";
                 });
         }
       }
-    }
 #endif
+    };
+    checked_form("pow(empty, 0)", [] { return pow(E(), 0); });
+    checked_form("pow(empty, 1)", [] { return pow(E(), 1); });
+    checked_form("pow(empty, -1)", [] { return pow(E(), -1); });
+    checked_form("pow(empty, 3)", [] { return pow(E(), 3); });
+    checked_form("pow(empty, -3)", [] { return pow(E(), -3); });
+    checked_form("pow(empty, 1000)", [] { return pow(E(), 1000); });
+    checked_form("pow(empty, 3u)", [] { return pow(E(), 3u); });
+    checked_form("pow(empty, 3LL)", [] { return pow(E(), 3LL); });
+    checked_form("pow(empty, -3LL)", [] { return pow(E(), -3LL); });
+    checked_form("gaol_ieee1788::pown(empty, 3)", [] { return gaol_ieee1788::pown(E(), 3); });
     set(directions[0]);
   }
 
