@@ -857,6 +857,7 @@ with_gnu_ld
 with_sysroot
 enable_libtool_lock
 enable_simd
+enable_sse2
 enable_arm64
 enable_preserve_rounding
 enable_prefer_avx512
@@ -19148,7 +19149,8 @@ fi
 # SSE2 instructions (gaol_interval_sse_impl.h), -msse3 is given where the
 # compiler takes it, and on 32-bit x86 the doubles are
 # computed with SSE2 (-mfpmath=sse) rather than on the x87 unit, where CORE-MATH
-# rounds some results twice and some bounds are wrong (see CMakeLists.txt). On
+# rounds some results twice and some bounds are wrong (see CMakeLists.txt), but
+# for a processor without SSE2 (below, GAOL v5). On
 # 32-bit Windows (MinGW-w64, MSYS2), where the memory of new is aligned on 8
 # bytes and an SSE2 interval needs 16, the SSE2 intervals need the compiler to
 # ask for aligned memory, -faligned-new=8, which the code using GAOL is given
@@ -19159,6 +19161,26 @@ fi
 using_sse2=no
 has_sse3=no
 using_neon=no
+# On a 32-bit x86 processor without SSE2 (GAOL v5), the doubles are computed on
+# the x87 unit, with GCC and -ffloat-store (GAOL_USING_X87_UNIT, see
+# CMakeLists.txt): when the machine building does not run a program compiled
+# with -msse2 -mfpmath=sse, or on --disable-sse2, a setting of the developers
+# that --help does not list (GAOL_SSE2=OFF of CMake; --enable-sse2 keeps SSE2
+# on a machine without it). When cross-compiling, SSE2 stays.
+# Check whether --enable-sse2 was given.
+if test ${enable_sse2+y}
+then :
+  enableval=$enable_sse2; sse2_asked=${enable_sse2}
+else case e in #(
+  e) sse2_asked="" ;;
+esac
+fi
+
+using_x87=no
+if test "${sse2_asked}" = no && test "${gaol_universal}" = yes; then
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: WARNING: --disable-sse2 is read on a 32-bit x86 target only, and this one is not: it changes nothing" >&5
+printf "%s\n" "$as_me: WARNING: --disable-sse2 is read on a 32-bit x86 target only, and this one is not: it changes nothing" >&2;}
+fi
 # Check whether --enable-arm64 was given.
 if test ${enable_arm64+y}
 then :
@@ -19280,9 +19302,370 @@ ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
 ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
 ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
+if test "${sse2_asked}" = no && test "${target_x86_32}" != yes; then
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: WARNING: --disable-sse2 is read on a 32-bit x86 target only, and this one is not: it changes nothing" >&5
+printf "%s\n" "$as_me: WARNING: --disable-sse2 is read on a 32-bit x86 target only, and this one is not: it changes nothing" >&2;}
+fi
 if test "${target_x86}" = yes; then
     if test "${target_x86_32}" = yes; then
-        ac_ext=cpp
+        if test "${sse2_asked}" = no; then
+            using_x87=yes
+            { printf "%s\n" "$as_me:${as_lineno-$LINENO}: doubles computed on the x87 unit: --disable-sse2" >&5
+printf "%s\n" "$as_me: doubles computed on the x87 unit: --disable-sse2" >&6;}
+        elif test -z "${sse2_asked}"; then
+            # After a program without SSE2: where none runs (a runtime library
+            # missing), SSE2 stays, as when cross-compiling (see CMakeLists.txt)
+            ac_ext=cpp
+ac_cpp='$CXXCPP $CPPFLAGS'
+ac_compile='$CXX -c $CXXFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CXX -o conftest$ac_exeext $CXXFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_cxx_compiler_gnu
+
+            { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether this machine runs a program" >&5
+printf %s "checking whether this machine runs a program... " >&6; }
+if test ${gaol_cv_machine_runs_a_program+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) if test "$cross_compiling" = yes
+then :
+  gaol_cv_machine_runs_a_program="no, cross-compiling"
+else case e in #(
+  e) cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+int
+main (void)
+{
+volatile double a = 1.0; return a == 1.0 ? 0 : 1;
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_cxx_try_run "$LINENO"
+then :
+  gaol_cv_machine_runs_a_program=yes
+else case e in #(
+  e) gaol_cv_machine_runs_a_program=no ;;
+esac
+fi
+rm -f core *.core core.conftest.* gmon.out bb.out conftest$ac_exeext \
+  conftest.$ac_objext conftest.beam conftest.$ac_ext ;;
+esac
+fi
+ ;;
+esac
+fi
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $gaol_cv_machine_runs_a_program" >&5
+printf "%s\n" "$gaol_cv_machine_runs_a_program" >&6; }
+            gaol_save_CXXFLAGS=$CXXFLAGS
+            CXXFLAGS="${CXXFLAGS} -msse2 -mfpmath=sse"
+            { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether this machine runs a program compiled with -msse2 -mfpmath=sse" >&5
+printf %s "checking whether this machine runs a program compiled with -msse2 -mfpmath=sse... " >&6; }
+if test ${gaol_cv_machine_runs_sse2+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) if test "$cross_compiling" = yes
+then :
+  gaol_cv_machine_runs_sse2="yes, cross-compiling"
+else case e in #(
+  e) cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+#include <emmintrin.h>
+int
+main (void)
+{
+volatile double a = 1.0, b = 0.5;
+return _mm_cvtsd_f64(_mm_add_sd(_mm_set_sd(a), _mm_set_sd(b))) == 1.5 ? 0 : 1;
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_cxx_try_run "$LINENO"
+then :
+  gaol_cv_machine_runs_sse2=yes
+else case e in #(
+  e) gaol_cv_machine_runs_sse2=no ;;
+esac
+fi
+rm -f core *.core core.conftest.* gmon.out bb.out conftest$ac_exeext \
+  conftest.$ac_objext conftest.beam conftest.$ac_ext ;;
+esac
+fi
+ ;;
+esac
+fi
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $gaol_cv_machine_runs_sse2" >&5
+printf "%s\n" "$gaol_cv_machine_runs_sse2" >&6; }
+            CXXFLAGS=$gaol_save_CXXFLAGS
+            ac_ext=c
+ac_cpp='$CPP $CPPFLAGS'
+ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_c_compiler_gnu
+
+            if test "${gaol_cv_machine_runs_a_program}" = yes && test "${gaol_cv_machine_runs_sse2}" = no; then
+                using_x87=yes
+                { printf "%s\n" "$as_me:${as_lineno-$LINENO}: doubles computed on the x87 unit: this machine does not run a program compiled with -msse2 -mfpmath=sse" >&5
+printf "%s\n" "$as_me: doubles computed on the x87 unit: this machine does not run a program compiled with -msse2 -mfpmath=sse" >&6;}
+            fi
+        fi
+        if test "${using_x87}" = yes; then
+            # The C++ compiler, and the C one, which builds CORE-MATH
+            ac_ext=cpp
+ac_cpp='$CXXCPP $CPPFLAGS'
+ac_compile='$CXX -c $CXXFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CXX -o conftest$ac_exeext $CXXFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_cxx_compiler_gnu
+
+            cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+#if !defined(__GNUC__) || defined(__clang__) || defined(_WIN32) || defined(__CYGWIN__)
+#error not GCC, or Windows
+#endif
+int
+main (void)
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_cxx_try_compile "$LINENO"
+then :
+  gaol_x87_compiler=yes
+else case e in #(
+  e) gaol_x87_compiler=no ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
+            ac_ext=c
+ac_cpp='$CPP $CPPFLAGS'
+ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_c_compiler_gnu
+
+            ac_ext=c
+ac_cpp='$CPP $CPPFLAGS'
+ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_c_compiler_gnu
+
+            cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+#if !defined(__GNUC__) || defined(__clang__) || defined(_WIN32) || defined(__CYGWIN__)
+#error not GCC, or Windows
+#endif
+int
+main (void)
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_compile "$LINENO"
+then :
+
+else case e in #(
+  e) gaol_x87_compiler=no ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
+            ac_ext=c
+ac_cpp='$CPP $CPPFLAGS'
+ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_c_compiler_gnu
+
+            if test "${gaol_x87_compiler}" != yes; then
+                as_fn_error $? "GAOL computes its doubles on the x87 unit of a 32-bit x86 processor without SSE2 with GCC only, and not with MinGW-w64 or Cygwin: Clang ignores -ffloat-store, which rounds each double variable to a double there, and no job of the continuous integration runs MinGW-w64 or Cygwin there. Build GAOL with GCC, or for a processor with SSE2." "$LINENO" 5
+            fi
+            ac_ext=cpp
+ac_cpp='$CXXCPP $CPPFLAGS'
+ac_compile='$CXX -c $CXXFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CXX -o conftest$ac_exeext $CXXFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_cxx_compiler_gnu
+
+gaol_save_CXXFLAGS=$CXXFLAGS
+CXXFLAGS="-Werror -mfpmath=387"
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the C++ compiler accepts -mfpmath=387" >&5
+printf %s "checking whether the C++ compiler accepts -mfpmath=387... " >&6; }
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+int
+main (void)
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_cxx_try_compile "$LINENO"
+then :
+  gaol_cxx_takes=yes
+else case e in #(
+  e) gaol_cxx_takes=no ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: ${gaol_cxx_takes}" >&5
+printf "%s\n" "${gaol_cxx_takes}" >&6; }
+CXXFLAGS=$gaol_save_CXXFLAGS
+ac_ext=c
+ac_cpp='$CPP $CPPFLAGS'
+ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_c_compiler_gnu
+
+if test "${gaol_cxx_takes}" = yes; then
+    CXXFLAGS="${CXXFLAGS} -mfpmath=387"
+fi
+ac_ext=c
+ac_cpp='$CPP $CPPFLAGS'
+ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_c_compiler_gnu
+
+gaol_save_CFLAGS=$CFLAGS
+CFLAGS="-Werror -mfpmath=387"
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the C compiler accepts -mfpmath=387" >&5
+printf %s "checking whether the C compiler accepts -mfpmath=387... " >&6; }
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+int
+main (void)
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_compile "$LINENO"
+then :
+  gaol_c_takes=yes
+else case e in #(
+  e) gaol_c_takes=no ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: ${gaol_c_takes}" >&5
+printf "%s\n" "${gaol_c_takes}" >&6; }
+CFLAGS=$gaol_save_CFLAGS
+ac_ext=c
+ac_cpp='$CPP $CPPFLAGS'
+ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_c_compiler_gnu
+
+if test "${gaol_c_takes}" = yes; then
+    CFLAGS="${CFLAGS} -mfpmath=387"
+fi
+if test "${gaol_cxx_takes}" = yes; then
+    GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -mfpmath=387"
+fi
+            GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -mfpmath=387 -ffloat-store"
+            # GCC 13 and later keep the temporaries in long double in the strict
+            # modes of C++ otherwise, which -ffloat-store does not store (see
+            # CMakeLists.txt)
+            ac_ext=cpp
+ac_cpp='$CXXCPP $CPPFLAGS'
+ac_compile='$CXX -c $CXXFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CXX -o conftest$ac_exeext $CXXFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_cxx_compiler_gnu
+
+gaol_save_CXXFLAGS=$CXXFLAGS
+CXXFLAGS="-Werror -fexcess-precision=fast"
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the C++ compiler accepts -fexcess-precision=fast" >&5
+printf %s "checking whether the C++ compiler accepts -fexcess-precision=fast... " >&6; }
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+int
+main (void)
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_cxx_try_compile "$LINENO"
+then :
+  gaol_cxx_takes=yes
+else case e in #(
+  e) gaol_cxx_takes=no ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: ${gaol_cxx_takes}" >&5
+printf "%s\n" "${gaol_cxx_takes}" >&6; }
+CXXFLAGS=$gaol_save_CXXFLAGS
+ac_ext=c
+ac_cpp='$CPP $CPPFLAGS'
+ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_c_compiler_gnu
+
+if test "${gaol_cxx_takes}" = yes; then
+    CXXFLAGS="${CXXFLAGS} -fexcess-precision=fast"
+fi
+ac_ext=c
+ac_cpp='$CPP $CPPFLAGS'
+ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_c_compiler_gnu
+
+gaol_save_CFLAGS=$CFLAGS
+CFLAGS="-Werror -fexcess-precision=fast"
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the C compiler accepts -fexcess-precision=fast" >&5
+printf %s "checking whether the C compiler accepts -fexcess-precision=fast... " >&6; }
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+int
+main (void)
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_compile "$LINENO"
+then :
+  gaol_c_takes=yes
+else case e in #(
+  e) gaol_c_takes=no ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: ${gaol_c_takes}" >&5
+printf "%s\n" "${gaol_c_takes}" >&6; }
+CFLAGS=$gaol_save_CFLAGS
+ac_ext=c
+ac_cpp='$CPP $CPPFLAGS'
+ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_c_compiler_gnu
+
+if test "${gaol_c_takes}" = yes; then
+    CFLAGS="${CFLAGS} -fexcess-precision=fast"
+fi
+if test "${gaol_cxx_takes}" = yes; then
+    GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -fexcess-precision=fast"
+fi
+            if test "${gaol_cxx_takes}" = yes; then
+                GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -fexcess-precision=fast"
+            fi
+
+printf "%s\n" "#define GAOL_USING_X87_UNIT 1" >>confdefs.h
+
+            { printf "%s\n" "$as_me:${as_lineno-$LINENO}: WARNING: GAOL computes its doubles on the x87 unit, for a 32-bit x86 processor without SSE2: on this kind of processor, nothing ensures that every interval GAOL computes is the tightest one (results rounded to nearest are rounded twice, in the registers of the x87 unit and then to a double). Built for a processor with SSE2, GAOL computes with SSE2." >&5
+printf "%s\n" "$as_me: WARNING: GAOL computes its doubles on the x87 unit, for a 32-bit x86 processor without SSE2: on this kind of processor, nothing ensures that every interval GAOL computes is the tightest one (results rounded to nearest are rounded twice, in the registers of the x87 unit and then to a double). Built for a processor with SSE2, GAOL computes with SSE2." >&2;}
+        else
+            ac_ext=cpp
 ac_cpp='$CXXCPP $CPPFLAGS'
 ac_compile='$CXX -c $CXXFLAGS $CPPFLAGS conftest.$ac_ext >&5'
 ac_link='$CXX -o conftest$ac_exeext $CXXFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
@@ -19367,8 +19750,9 @@ fi
 if test "${gaol_cxx_takes}" = yes; then
     GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -msse2 -mfpmath=sse"
 fi
-        if test "${gaol_cxx_takes}" = yes; then
-            GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -msse2 -mfpmath=sse"
+            if test "${gaol_cxx_takes}" = yes; then
+                GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -msse2 -mfpmath=sse"
+            fi
         fi
     fi
     has_aligned_new=yes
@@ -19423,7 +19807,7 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 printf "%s\n" "$as_me: SSE2 intervals left out on 32-bit Windows: the compiler has no way to ask for the aligned memory they need (-faligned-new=8)" >&6;}
         fi
     fi
-    if test "$simd" = yes && test "${has_aligned_new}" = yes; then
+    if test "$simd" = yes && test "${has_aligned_new}" = yes && test "${using_x87}" != yes; then
         ac_ext=cpp
 ac_cpp='$CXXCPP $CPPFLAGS'
 ac_compile='$CXX -c $CXXFLAGS $CPPFLAGS conftest.$ac_ext >&5'
@@ -19903,6 +20287,11 @@ gaol_fma_flags=""
 if test "$fma" = yes && test "${gaol_universal}" = yes; then
     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: fused multiply-add instructions left out: universal build of macOS, -mfma fails for its arm64 part, which has them without a flag" >&5
 printf "%s\n" "$as_me: fused multiply-add instructions left out: universal build of macOS, -mfma fails for its arm64 part, which has them without a flag" >&6;}
+elif test "$fma" = yes && test "${using_x87}" = yes; then
+    # They compute in the SSE registers, which a processor without SSE2 has not
+    # (GAOL v5, see CMakeLists.txt)
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: fused multiply-add instructions left out: the doubles are computed on the x87 unit" >&5
+printf "%s\n" "$as_me: fused multiply-add instructions left out: the doubles are computed on the x87 unit" >&6;}
 elif test "$fma" = yes; then
     ac_ext=cpp
 ac_cpp='$CXXCPP $CPPFLAGS'
@@ -20439,7 +20828,9 @@ fi
 
 # CORE-MATH asks for its computations to be rounded to double precision
 # (FLT_EVAL_METHOD = 0, see 3rd/math-core/README.md), which GAOL gets on x86 by
-# computing with SSE2 and which this asks the compiler for as well
+# computing with SSE2 and which this asks the compiler for as well; not on the
+# x87 unit, where GCC 9 computes expressions of constants with it at compile
+# time, rounded to nearest (GAOL v5, see CMakeLists.txt)
 ac_ext=c
 ac_cpp='$CPP $CPPFLAGS'
 ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
@@ -20479,7 +20870,7 @@ ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $
 ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 CORE_MATH_EXCESS_PRECISION=""
-if test "${core_math_takes_excess_precision}" = yes; then
+if test "${core_math_takes_excess_precision}" = yes && test "${using_x87}" != yes; then
    CORE_MATH_EXCESS_PRECISION="-fexcess-precision=standard"
 fi
 

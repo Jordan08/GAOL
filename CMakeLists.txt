@@ -219,6 +219,7 @@ option(GAOL_COVERAGE "Compile GAOL and its tests with the counters of gcov, and 
 #   GAOL_VERBOSE_MODE=ON            a line on the standard error at init/cleanup
 #   GAOL_EXCEPTIONS_ENABLED=OFF     abort instead of raising exceptions
 #   GAOL_SSE2_UNALIGNED_STORAGE=ON  the SSE2 intervals of 32-bit Windows
+#   GAOL_SSE2=OFF                   the doubles of 32-bit x86 on the x87 unit
 #   GAOL_MACHINE_RUNS_FMA=1, GAOL_MACHINE_RUNS_AVX512=1
 #                                   what the run checks would have found, in a
 #                                   cross-compilation or under an emulator
@@ -386,6 +387,57 @@ endif()
 # with SSE2, and on Windows the aligned memory of the SSE2 intervals, whose two
 # bounds are the two lanes of a register (GAOL_ALIGNED_NEW_FLAGS below, for its
 # C++).
+# On a 32-bit x86 processor without SSE2 (GAOL v5), the doubles are computed
+# on the x87 unit (GAOL_USING_X87_UNIT of gaol/gaol_configuration.h, which
+# gaol/gaol_config.h reads): with GCC and -ffloat-store, which stores each
+# double variable in memory and so rounds it to a double, as -mfpmath=387
+# leaves the values of the registers with 64-bit significands; with Visual C++
+# and /arch:IA32. Rounded upward twice, a result is rounded upward once, and the
+# bounds enclose the exact results; rounded to nearest twice, it can be the
+# other neighbour of the exact value (one result of CORE-MATH in about 5000),
+# so that nothing ensures that every interval is the tightest one, which a
+# warning says. Without -ffloat-store, 30 to 40 % of the results of CORE-MATH
+# rounded upward were wrong, and no bound was certified. Chosen when the
+# machine building does not run a program compiled for SSE2, or when
+# -DGAOL_SSE2=OFF asks for it (a setting of the developers, for a library
+# running on any 32-bit x86 processor, or to run that path on a newer one;
+# -DGAOL_SSE2=ON keeps SSE2 on a machine without it). When cross-compiling, no
+# program can be run, and SSE2 stays. Clang, which ignores -ffloat-store, and
+# MinGW-w64 and Cygwin, which no job runs on the x87 unit, are refused there.
+set(GAOL_USING_X87_UNIT OFF)
+function(gaol_doubles_on_x87 sse2_flags result)
+  set(_x87 OFF)
+  if(DEFINED GAOL_SSE2 AND NOT GAOL_SSE2)
+    set(_x87 ON)
+    message(STATUS "Doubles computed on the x87 unit: GAOL_SSE2=OFF")
+  elseif(NOT DEFINED GAOL_SSE2 AND NOT CMAKE_CROSSCOMPILING)
+    # An SSE2 addition, which a processor without SSE2 stops on, after a
+    # program without it: where no program runs (a runtime library missing),
+    # SSE2 stays, as when cross-compiling
+    check_cxx_source_runs("int main() { volatile double a = 1.0; return a == 1.0 ? 0 : 1; }"
+      GAOL_MACHINE_RUNS_A_PROGRAM)
+    set(CMAKE_REQUIRED_FLAGS "${sse2_flags}")
+    check_cxx_source_runs("
+      #include <emmintrin.h>
+      int main() {
+        volatile double a = 1.0, b = 0.5;
+        return _mm_cvtsd_f64(_mm_add_sd(_mm_set_sd(a), _mm_set_sd(b))) == 1.5 ? 0 : 1;
+      }"
+      GAOL_MACHINE_RUNS_SSE2)
+    unset(CMAKE_REQUIRED_FLAGS)
+    if(GAOL_MACHINE_RUNS_A_PROGRAM AND NOT GAOL_MACHINE_RUNS_SSE2)
+      set(_x87 ON)
+      message(STATUS "Doubles computed on the x87 unit: this machine does not run a program compiled with ${sse2_flags}")
+    endif()
+  endif()
+  set(${result} ${_x87} PARENT_SCOPE)
+endfunction()
+set(_gaol_x87_warning
+  "GAOL computes its doubles on the x87 unit, for a 32-bit x86 processor without SSE2: on this kind of "
+  "processor, nothing ensures that every interval GAOL computes is the tightest one (results rounded to nearest "
+  "are rounded twice, in the registers of the x87 unit and then to a double). Built for a processor with SSE2, "
+  "GAOL computes with SSE2.")
+
 set(GAOL_INTERVAL_FLAGS "")
 set(GAOL_USER_FLAGS "")
 if(MSVC)
@@ -397,8 +449,24 @@ if(MSVC)
   # which includes the headers the check is in.
   if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_SIZEOF_VOID_P EQUAL 4
      AND CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "^[Xx]86$")
+    if(DEFINED GAOL_SSE2 AND NOT GAOL_SSE2)
+      message(FATAL_ERROR "GAOL_SSE2=OFF: clang-cl does not compute GAOL's doubles on the x87 unit, which Visual C++ (cl) and GCC do (/arch:IA32 with cl)")
+    endif()
     list(APPEND GAOL_INTERVAL_FLAGS -msse2)
     list(APPEND GAOL_USER_FLAGS -msse2)
+  endif()
+  # Visual C++ (cl) for 32-bit x86 computes with SSE2 by default (/arch:SSE2),
+  # and on the x87 unit with /arch:IA32, which it is given for a processor
+  # without SSE2 (see GAOL_USING_X87_UNIT above). Given to the code using GAOL
+  # too, which gaol/gaol_config.h requires to compute there as well
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND CMAKE_SIZEOF_VOID_P EQUAL 4
+     AND CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "^[Xx]86$")
+    gaol_doubles_on_x87("/arch:SSE2" GAOL_USING_X87_UNIT)
+    if(GAOL_USING_X87_UNIT)
+      list(APPEND GAOL_INTERVAL_FLAGS /arch:IA32)
+      list(APPEND GAOL_USER_FLAGS /arch:IA32)
+      message(WARNING ${_gaol_x87_warning})
+    endif()
   endif()
 else()
   # Each flag where the compiler takes it. GCC and Clang take all three: a
@@ -448,16 +516,56 @@ else()
   # GCC 9 rounded to nearest at compile time the constants CORE-MATH rounds in
   # the direction in effect, and GAOL's bounds of exp2(-1075), expm1(-800) or
   # atan2() of a tiny and a huge number did not enclose the exact values
-  # (tests/extended_precision.cpp). Visual C++ computes in SSE2 already.
+  # (tests/extended_precision.cpp). Visual C++ computes in SSE2 already. Not
+  # on a processor without SSE2 (GAOL_USING_X87_UNIT above, GAOL v5).
   check_cxx_source_compiles("
     #if !defined(__i386__)
     #error not a 32-bit x86 target
     #endif
     int main() { return 0; }"
     GAOL_TARGET_IS_X86_32)
+  # On a processor without SSE2, the x87 unit with GCC and -ffloat-store (see
+  # GAOL_USING_X87_UNIT above): -mfpmath=387, given to the code using GAOL too,
+  # whose doubles have to be computed there as well (gaol/gaol_config.h), and
+  # -ffloat-store below
   if(GAOL_TARGET_IS_X86_32)
     check_cxx_compiler_flag("-msse2 -mfpmath=sse" GAOL_COMPILER_SUPPORTS_MSSE2_MFPMATH_SSE)
     if(GAOL_COMPILER_SUPPORTS_MSSE2_MFPMATH_SSE)
+      gaol_doubles_on_x87("-msse2 -mfpmath=sse" GAOL_USING_X87_UNIT)
+    endif()
+    if(GAOL_USING_X87_UNIT)
+      if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR NOT CMAKE_C_COMPILER_ID STREQUAL "GNU")
+        message(FATAL_ERROR
+          "GAOL computes its doubles on the x87 unit of a 32-bit x86 processor without SSE2 with GCC only, and this "
+          "build uses ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION} (C++) and ${CMAKE_C_COMPILER_ID} (C): "
+          "Clang ignores -ffloat-store, which rounds each double variable to a double there. Build GAOL with GCC, "
+          "or for a processor with SSE2.")
+      endif()
+      check_cxx_source_compiles("
+        #if defined(_WIN32) || defined(__CYGWIN__)
+        #error Windows or Cygwin
+        #endif
+        int main() { return 0; }"
+        GAOL_TARGET_IS_NOT_WINDOWS)
+      if(NOT GAOL_TARGET_IS_NOT_WINDOWS)
+        message(FATAL_ERROR
+          "GAOL does not compute its doubles on the x87 unit with MinGW-w64 or Cygwin, which no job of its continuous "
+          "integration runs there: build GAOL for a processor with SSE2, or with Visual C++ (/arch:IA32).")
+      endif()
+      list(APPEND GAOL_INTERVAL_FLAGS -mfpmath=387)
+      list(APPEND GAOL_USER_FLAGS -mfpmath=387)
+      # -fexcess-precision=fast: from GCC 13 on, the strict modes of C++
+      # (-std=c++11, which the three builds give) take the standard excess
+      # precision, where -ffloat-store no longer stores the temporaries of an
+      # expression, kept in long double: a lower bound computed upward and
+      # negated, -(y - x), was rounded upward after the negation (g++ 15, the
+      # lower bound of 1 - 2^-60 was 1). GCC 12 and before keep the fast one
+      check_cxx_compiler_flag(-fexcess-precision=fast GAOL_COMPILER_SUPPORTS_FEXCESS_PRECISION_FAST)
+      if(GAOL_COMPILER_SUPPORTS_FEXCESS_PRECISION_FAST)
+        list(APPEND GAOL_INTERVAL_FLAGS -fexcess-precision=fast)
+      endif()
+      message(WARNING ${_gaol_x87_warning})
+    elseif(GAOL_COMPILER_SUPPORTS_MSSE2_MFPMATH_SSE)
       list(APPEND GAOL_INTERVAL_FLAGS -msse2 -mfpmath=sse)
       list(APPEND GAOL_USER_FLAGS -msse2 -mfpmath=sse)
     endif()
@@ -491,7 +599,8 @@ else()
     endif()
   endif()
   # GAOL refuses -ffast-math, -ffinite-math-only and doubles computed on the
-  # x87 unit at compile time (gaol/gaol_config.h): the flags above keep them away.
+  # x87 unit at compile time (gaol/gaol_config.h): the flags above keep them
+  # away, but on the x87 unit of a processor without SSE2, which they ask for.
 
   # -ffloat-store only where doubles are still computed on the x87 unit
   # (FLT_EVAL_METHOD not 0: a 32-bit x86 target without SSE2), whose 80-bit
@@ -511,6 +620,15 @@ else()
     check_cxx_compiler_flag(-ffloat-store GAOL_COMPILER_SUPPORTS_FFLOAT_STORE)
     if(GAOL_COMPILER_SUPPORTS_FFLOAT_STORE)
       list(APPEND GAOL_INTERVAL_FLAGS -ffloat-store)
+      # The code using a GAOL computing on the x87 unit too, so that it
+      # computes its doubles as GAOL does, with -fexcess-precision=fast (above)
+      # (GAOL v5)
+      if(GAOL_USING_X87_UNIT)
+        list(APPEND GAOL_USER_FLAGS -ffloat-store)
+        if(GAOL_COMPILER_SUPPORTS_FEXCESS_PRECISION_FAST)
+          list(APPEND GAOL_USER_FLAGS -fexcess-precision=fast)
+        endif()
+      endif()
     endif()
   endif()
 
@@ -658,6 +776,12 @@ if(DEFINED GAOL_FMA AND NOT GAOL_FMA)
       "architecture, give the base architecture as well, -march=x86-64 in CMAKE_CXX_FLAGS and CMAKE_C_FLAGS, in a "
       "new build directory.")
   endif()
+elseif(GAOL_USING_X87_UNIT)
+  # The fused multiply-add instructions of x86 compute in the SSE registers,
+  # which a processor without SSE2 has not (GAOL v5): fma() is the one of the C
+  # library there
+  set(_gaol_fma_wanted OFF)
+  message(STATUS "Fused multiply-add instructions left out: the doubles are computed on the x87 unit")
 endif()
 if(_gaol_fma_wanted)
   if(MSVC)
@@ -888,8 +1012,15 @@ else()
   # by computing with SSE2, which gaol/gaol_config.h refuses to do without, and
   # this asks the compiler for it as well, where it has the flag. It is for C
   # only: GCC answers "sorry, unimplemented" for C++.
+  # Not where the doubles are computed on the x87 unit (GAOL_USING_X87_UNIT,
+  # GAOL v5), where it rounds to a double at each assignment and cast but
+  # leaves an expression of constants in extended precision: GCC 9.4 computed
+  # 0x1p-1074 * 0.5 at compile time, rounded to nearest, and exp2(-2000)
+  # rounded upward was 0 (23 812 of 2.4 million results of CORE-MATH rounded
+  # upward were wrong; with GCC 12.2, none); -ffloat-store, which rounds the
+  # variables, gave none with either.
   check_c_compiler_flag("-fexcess-precision=standard" GAOL_C_SUPPORTS_EXCESS_PRECISION)
-  if(GAOL_C_SUPPORTS_EXCESS_PRECISION)
+  if(GAOL_C_SUPPORTS_EXCESS_PRECISION AND NOT GAOL_USING_X87_UNIT)
     list(APPEND GAOL_CORE_MATH_FLAGS "-fexcess-precision=standard")
   endif()
 endif()
@@ -1015,7 +1146,7 @@ if(APPLE)
     message(STATUS "Universal build of macOS (${CMAKE_OSX_ARCHITECTURES}): SSE2 intervals for x86_64: ${GAOL_UNIVERSAL_SSE2}, NEON intervals for arm64: ${GAOL_UNIVERSAL_NEON}")
   endif()
 endif()
-if(GAOL_SIMD AND NOT GAOL_UNIVERSAL_MACOS)
+if(GAOL_SIMD AND NOT GAOL_UNIVERSAL_MACOS AND NOT GAOL_USING_X87_UNIT)
   set(CMAKE_REQUIRED_FLAGS "${GAOL_INTERVAL_FLAGS_STRING}")
   check_cxx_source_compiles("
     #if !(defined(__x86_64__) || defined(__i386__) || defined(_M_X64) || defined(_M_IX86))
@@ -1080,6 +1211,10 @@ if(NOT GAOL_USING_SSE2_INSTRUCTIONS)
 endif()
 string(REPLACE ";" " " GAOL_INTERVAL_FLAGS_STRING "${GAOL_INTERVAL_FLAGS}")
 message(STATUS "Interval arithmetic flags: ${GAOL_INTERVAL_FLAGS_STRING}")
+if(DEFINED GAOL_SSE2 AND NOT GAOL_SSE2 AND NOT GAOL_USING_X87_UNIT)
+  message(WARNING "GAOL_SSE2=OFF is read on a 32-bit x86 target only (GCC, Visual C++), and this one is not: it changes nothing")
+endif()
+message(STATUS "Doubles computed on the x87 unit: ${GAOL_USING_X87_UNIT}")
 string(REPLACE ";" " " GAOL_USER_FLAGS_STRING "${GAOL_USER_FLAGS};${GAOL_ALIGNED_NEW_FLAGS}")
 string(STRIP "${GAOL_USER_FLAGS_STRING}" GAOL_USER_FLAGS_STRING)
 message(STATUS "Flags of the code using GAOL: ${GAOL_USER_FLAGS_STRING}")
