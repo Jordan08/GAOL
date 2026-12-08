@@ -169,6 +169,31 @@ machine does, and the headers hold the type of intervals it chose.
   1 and -1 do not take the packed kernel that uses the instruction; a build for
   x86_64 alone (`CMAKE_OSX_ARCHITECTURES=x86_64`) takes `-mfma` where the
   machine building runs a program compiled with it.
+- **The doubles of a 32-bit x86 processor without SSE2** (GAOL v5): they are
+  computed with SSE2 (`-msse2 -mfpmath=sse`, `/arch:SSE2` with Visual C++)
+  wherever the machine building runs a program compiled for it, and on the
+  x87 unit where it does not, which a warning of the configuration says:
+  with GCC, `-ffloat-store`, which stores each double variable in memory and
+  so rounds it to a double, and `-fexcess-precision=fast`, which keeps GCC 13
+  and later from leaving the temporaries in `long double`
+  (`-mfpmath=387 -ffloat-store -fexcess-precision=fast`, which `gaol::gaol`,
+  `gaol.pc` and `gaol_dep` give to the code using GAOL too), or with Visual
+  C++ and `/arch:IA32`; Clang, which ignores `-ffloat-store`, and MinGW-w64
+  and Cygwin, which no job runs there, are refused. The intervals are then
+  those of the FPU, without the fused multiply-add instructions, which
+  compute in the SSE registers, and `fma()` is `gaol_fma_upward()`, computed
+  with integers. Rounded upward twice, in the registers and then to a
+  double, a result is rounded upward once; rounded to nearest twice, a
+  result can be the other neighbour of the exact value, so that on this kind
+  of processor nothing ensures that every interval GAOL computes is the
+  tightest one. GAOL leaves the precision of the x87 unit as the program has
+  it, 64 bits by default with glibc and 53 with Visual C++; at 24 bits the
+  bounds are wrong (see
+  [The three builds](three-builds.md#compilers-and-options-refused)). A
+  program that does not run, with the flags of the machine and without
+  SSE2, keeps SSE2, as a cross-compilation does; `-DGAOL_SSE2=OFF` asks for
+  the x87 unit (see
+  [The settings of the developers](#the-settings-of-the-developers)).
 - **The AVX-512 path** (was `GAOL_PREFER_AVX512`, `--enable-prefer-avx512`,
   `enable-prefer-avx512`): +, -, *, /, sqr, sqrt and, with FMA, the integer
   powers beyond 1 and -1 within the range of their kernel (see
@@ -239,6 +264,7 @@ cache unless they were given.
 | CMake | configure | meson | |
 |---|---|---|---|
 | `-DGAOL_FMA=OFF` | `--disable-fma` | `-Denable-fma=false` | No fused multiply-add instructions: a library for any processor of the architecture |
+| `-DGAOL_SSE2=OFF`, `=ON` | `--disable-sse2`, `--enable-sse2` | `-Denable-sse2=false`, `=true` | On a 32-bit x86 target, the doubles computed on the x87 unit, with GCC and `-ffloat-store` or with Visual C++ and `/arch:IA32`: a library for any 32-bit x86 processor, those without SSE2 included, where nothing ensures that every interval is the tightest one (a warning says so); or with SSE2 on a machine building that has none. Elsewhere it changes nothing, with a warning (GAOL v5) |
 | `-DGAOL_PREFER_AVX512=ON`, `=OFF` | `--enable-prefer-avx512`, `--disable-prefer-avx512` | `-Denable-prefer-avx512=true`, `=false` | The AVX-512 path asked for without `GAOL_PRESERVE_ROUNDING`, or refused with it (a package for any processor); asked for where the compiler cannot take it, an error |
 | `-DGAOL_U128_EMULATION=ON` | `CPPFLAGS=-DGAOL_U128_FORCE_EMULATION=1` | `-Dc_args=-DGAOL_U128_FORCE_EMULATION=1 -Dcpp_args=-DGAOL_U128_FORCE_EMULATION=1` | The two 64-bit halves where the compiler has a 128-bit type: the code of Visual C++ and of the 32-bit targets on an ordinary machine |
 | `-DGAOL_FMA_SOFTWARE=ON` | `CPPFLAGS=-DGAOL_FMA_FORCE_SOFTWARE=1` | `-Dc_args=-DGAOL_FMA_FORCE_SOFTWARE=1 -Dcpp_args=-DGAOL_FMA_FORCE_SOFTWARE=1` | `fma()` computed by `gaol_fma_upward()` (`gaol/math/gaol_fma.h`), with integers, rounded upward, whatever the machine has: what GAOL does where the `fma()` of the C library is wrong (mingw-w64 before version 12 or linked with `msvcrt.dll`, Cygwin) and the build has no fused multiply-add instruction (`-DGAOL_FMA=OFF` with it, for a library for any processor of the architecture) |
@@ -649,6 +675,7 @@ now true of each of them.
 | `GAOL_AVX512_ARITHMETIC` | +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 within the range of their kernel (see [The AVX-512 path](using.md#the-avx-512-path)) take the AVX-512 instructions: `GAOL_PREFER_AVX512`, `GAOL_HAVE_AVX512_TARGET`, and a machine building that runs them, not when cross-compiling; the library then needs a processor with them (GAOL v5) | checked | checked | checked |
 | `GAOL_VERBOSE_MODE` | A line on the standard error when GAOL initializes and cleans up | `GAOL_VERBOSE_MODE=ON`, a setting of the developers | `--enable-verbose-mode` | `enable-verbose-mode` |
 | `GAOL_USING_SSE2_INSTRUCTIONS` | The intervals computed with SSE2 (x86; on 32-bit Windows with GCC and Clang told to ask for aligned memory, `-faligned-new=8`, and with Visual C++ and clang-cl, whose bounds are two doubles there) | `GAOL_SIMD` (default) | `--enable-simd` (default) | `enable-simd` (default) |
+| `GAOL_USING_X87_UNIT` | The doubles computed on the x87 unit of a 32-bit x86 processor without SSE2, with GCC and `-ffloat-store -fexcess-precision=fast` or with Visual C++ and `/arch:IA32`, and `fma()` computed by `gaol_fma_upward()`: the code using GAOL has to compute there too, which `gaol/gaol_config.h` checks (GAOL v5) | the machine building, or `GAOL_SSE2=OFF` | the machine building, or `--disable-sse2` | the machine building, or `enable-sse2=false` |
 | `GAOL_USING_NEON_INSTRUCTIONS` | The intervals computed with NEON (64-bit ARM, with every compiler; not 32-bit ARM) (GAOL v5; `GAOL_ARM64`, `--enable-arm64` and `enable-arm64` were options of their own) | `GAOL_SIMD` (default) | `--enable-simd` (default) | `enable-simd` (default) |
 | `GAOL_USING_SSE3_INSTRUCTIONS` | And compiled with `-msse3` | where the compiler takes it | where the compiler takes it | where the compiler takes it |
 | `GAOL_UNIVERSAL_SSE2`, `GAOL_UNIVERSAL_NEON` | A universal build of macOS (several architectures in `CMAKE_OSX_ARCHITECTURES`, or `-arch` several times in the flags of configure and meson): the three macros above are then those of the architecture being compiled, `GAOL_USING_SSE2_INSTRUCTIONS` and `GAOL_USING_SSE3_INSTRUCTIONS` for x86_64 and `GAOL_USING_NEON_INSTRUCTIONS` for arm64, where `GAOL_SIMD` allows them; the fused multiply-add (`GAOL_USING_FMA_INSTRUCTIONS`) and the AVX-512 path stay off, their tests failing for one of the architectures (GAOL v5) | `CMAKE_OSX_ARCHITECTURES` | `-arch` several times | `-arch` several times |

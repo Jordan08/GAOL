@@ -277,7 +277,12 @@ which `numbers` checks there too.
   16 states of the field RC and the two flush modes of MXCSR, with other bits
   that must not change: the field RC is the direction asked, and no other bit
   changes, the flush modes and the exception flags among them (and, for 32-bit
-  x86, the same of the control word of the x87 unit). On an x86-64 processor,
+  x86, the same of the control word of the x87 unit). Where GAOL computes its
+  doubles on the x87 unit, built for a processor without SSE2
+  (`GAOL_USING_X87_UNIT`, GAOL v5), they are called from the four directions
+  of the control word, with its precision at 64, 53 and 24 bits: the field RC
+  is the direction asked, and no other bit changes; MXCSR is not read, which
+  such a processor may not have. On an x86-64 processor,
   `get_rounding()`, `set_rounding()` and `set_rounding_and_flush_modes()` are
   called in the six states above, with each flush mode and with other bits in
   the registers (the precision of the control word, the exception flags of
@@ -1740,7 +1745,20 @@ which `numbers` checks there too.
   with mpmath at 5000 bits. Built on the x87 unit, the test fails on Debian 12
   i386 with GCC 12 (22 checks rounded to nearest, tried without `expm1`,
   `exp2m1`, `exp10m1`, `sinpi`, `cospi` and `tanpi`), and on x86-64 with
-  `-mfpmath=387` and GCC 9 (76 of its 300 checks).
+  `-mfpmath=387` and GCC 9 (76 of its 300 checks). Built for a processor
+  without SSE2 (`GAOL_USING_X87_UNIT`, GAOL v5), GAOL computes there with
+  `-ffloat-store -fexcess-precision=fast`, without
+  `-fexcess-precision=standard` for CORE-MATH and with `gaol_fma_upward()`
+  for `fma()`, and the test checks CORE-MATH rounded upward alone, as where
+  that function is taken elsewhere: it and GAOL's bounds pass, where 14
+  checks upward and 16 bounds failed without `-ffloat-store` (GCC 12 on
+  Debian 12 i386). The bounds of `tan`, `sin`, `tanh` and `exp2` at tiny
+  arguments (2^-30, 2^-200, 2^-1000, and their opposites), where the sources
+  of CORE-MATH return `fma(x, 2^-54, x)` and the like, are checked against
+  `tan(x) > x`, `sin(x) < x`, `tanh(x) < x` and `2^x > 1`: on the x87 unit
+  with the `fma()` of glibc, the instruction of the SSE registers rounded to
+  nearest on a processor that has it, the upper bound of `tan([2^-30])` was
+  2^-30 (GAOL v5).
 - **`reverse`:** the relational functions against the reverse functions of
   IEEE 1788-2015 (10.5.4, Table 10.1): `sqrt_rel` (`sqrRev`), `invabs_rel`
   (`absRev`), `nth_root_rel` (`pownRev`, for every integer p, GAOL v5),
@@ -1952,6 +1970,15 @@ which `numbers` checks there too.
   the 64-bit ARM code of Windows that keeps the conventions of x64, and the
   compilation has to fail with the message of `gaol/gaol_config.h`: GAOL would
   take its paths for x64 there, and no build targets it (GAOL v5).
+  **`refused_x87_unit_with_sse2`** (CMake build, on x86 with GCC or Clang, but
+  where GAOL computes on the x87 unit) and the same check in
+  **`refused_options.sh`** and **`refused_options`** compile
+  `tests/refused_options.cpp` with `-DGAOL_USING_X87_UNIT=1`, which stands for
+  a GAOL built for a 32-bit x86 processor without SSE2, by code that computes
+  its doubles with SSE2, whose inline functions would round in a direction
+  GAOL does not set there: the compilation has to fail with the message of
+  `gaol/gaol_config.h`, the one that refuses Clang where Clang compiles
+  (GAOL v5).
 - **`refused_aligned_new`, `refused_aligned_new_cxx17` and
   `refused_aligned_new_positive`** (CMake build, where the intervals are the SSE2
   ones, on a system that is not Windows, with GCC or Clang, and not where

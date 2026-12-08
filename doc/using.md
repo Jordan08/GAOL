@@ -66,7 +66,12 @@ What is left to the project:
   give:
   - `-msse2 -mfpmath=sse` with GCC and Clang, and `-msse2` with clang-cl, so that
     doubles are computed in double precision rather than on the x87 unit, which
-    `gaol/gaol_config.h` refuses;
+    `gaol/gaol_config.h` refuses; for a GAOL built for a processor without SSE2
+    (`GAOL_USING_X87_UNIT`, GAOL v5), `-mfpmath=387 -ffloat-store
+    -fexcess-precision=fast` with GCC and `/arch:IA32` with Visual C++, so that
+    the code using it computes its doubles as GAOL does, on the x87 unit,
+    rounded to a double where they are stored, which `gaol/gaol_config.h`
+    checks of the unit (nothing can check the other two);
   - `-faligned-new=8` with GCC and Clang on 32-bit Windows (MinGW-w64, MSYS2)
     with the SSE2 intervals, so that the compiler asks for aligned memory for the
     intervals, which the C runtime would align on 8 bytes instead of 16 (GAOL
@@ -1841,7 +1846,11 @@ C runtime of Windows when the two differ), and the addition that shows the
 direction elsewhere sees the SSE instructions only.
 Each operation therefore reads the two registers, the control word with `fnstcw`
 and MXCSR with `stmxcsr`, in one asm statement (inline assembly with Visual
-C++), where it called `fegetround()` and read MXCSR (GAOL v5). That call took
+C++), where it called `fegetround()` and read MXCSR (GAOL v5). A GAOL built
+for a processor without SSE2 (`GAOL_USING_X87_UNIT`, GAOL v5) computes its
+doubles on the x87 unit, and reads and writes its control word alone: MXCSR,
+which the processors before the Pentium III have not, rounds none of its
+doubles there, and is left as it is. That call took
 about 80 ns with Visual C++ for x86: `x + y` took 81 to 100 ns, and a line of 15
 additions 1 211 to 1 546 ns, in the step of the continuous integration that runs
 `gaol_performance`. The registers are written (`fldcw`, `ldmxcsr`) only when the
@@ -2083,7 +2092,9 @@ bounds.
   still die where a function that is not inlined, `x.left()` without
   optimization (`-O0`, or `-fno-inline`), returns a subnormal: it is in a
   register of the x87 unit, whose store signals every subnormal, in any program
-  (GAOL v5).
+  (GAOL v5); with a GAOL built for a processor without SSE2
+  (`GAOL_USING_X87_UNIT`), every double is computed there and stored from
+  there, and the reading of such a number dies too.
 - Almost every operation, but those of the AVX-512 path, raises the inexact
   exception: most bounds are rounded results, and where GAOL checks the
   rounding direction with an addition, 1 + 2^-60 or 1 + (2^-1060 + 0), whose
