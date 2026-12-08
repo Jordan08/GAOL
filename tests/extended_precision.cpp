@@ -149,11 +149,43 @@ namespace
     }
     check(name + ": the tightest bounds", got.left() == v.below && got.right() == v.above, describe);
   }
+
+  /*
+    GAOL's bounds at tiny arguments, where the sources of CORE-MATH return
+    fma(x, 2^-54, x) and the like, whose rounding gives the double beside x in
+    the direction in effect (GAOL v5). On the x87 unit, the fma() of glibc for
+    32-bit x86 was the instruction of the SSE registers on a processor that has
+    it, rounded to nearest in MXCSR while GAOL computed upward on the x87 unit:
+    the upper bound of tan([2^-30]) was 2^-30, below tan(2^-30). Checked
+    without a reference value: tan(x) > x, sin(x) < x and tanh(x) < x for
+    x > 0, odd functions, and 2^x > 1.
+  */
+  void tiny_arguments()
+  {
+    for (const double x : {0x1p-30, 0x1p-200, 0x1p-1000}) {
+      const interval i(x, x), m(-x, -x);
+      const std::string at = "at " + hex(x);
+      const interval t = tan(i), tm = tan(m), s = sin(i), sm = sin(m), h = tanh(i), hm = tanh(m);
+      check("tan of a tiny x encloses tan(x) > x", t.left() <= x && t.right() > x, [&] { return at + ": " + hex(t); });
+      check("tan of a tiny -x encloses tan(-x) < -x", tm.left() < -x && tm.right() >= -x, [&] { return at + ": " + hex(tm); });
+      check("sin of a tiny x encloses sin(x) < x", s.left() < x && s.right() >= x, [&] { return at + ": " + hex(s); });
+      check("sin of a tiny -x encloses sin(-x) > -x", sm.left() <= -x && sm.right() > -x, [&] { return at + ": " + hex(sm); });
+      check("tanh of a tiny x encloses tanh(x) < x", h.left() < x && h.right() >= x, [&] { return at + ": " + hex(h); });
+      check("tanh of a tiny -x encloses tanh(-x) > -x", hm.left() <= -x && hm.right() > -x, [&] { return at + ": " + hex(hm); });
+      const interval e = exp2(i), em = exp2(m);
+      check("exp2 of a tiny x encloses 2^x > 1", e.right() > 1.0, [&] { return at + ": " + hex(e); });
+      check("exp2 of a tiny -x encloses 2^-x < 1", em.left() < 1.0, [&] { return at + ": " + hex(em); });
+    }
+  }
 }
 
 int main()
 {
   gaol::init();
+  // First, in the state gaol::init() leaves: std::fesetround() below sets the
+  // direction of MXCSR as well as that of the x87 unit, which GAOL leaves to
+  // nearest where it computes on the x87 unit
+  tiny_arguments();
   for (const auto& v : nearest_values) {
     core_math_rounding("rounded twice to nearest", v);
     gaol_bounds("rounded twice to nearest", v);

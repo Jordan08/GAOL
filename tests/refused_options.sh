@@ -141,13 +141,36 @@ case $output in
     status=1 ;;
 esac
 
+# A GAOL computing its doubles on the x87 unit, built for a 32-bit x86
+# processor without SSE2 (GAOL_USING_X87_UNIT, GAOL v5), refuses the code that
+# computes its doubles with SSE2, and Clang, as the test
+# refused_x87_unit_with_sse2 of tests/CMakeLists.txt checks it: the macro is
+# defined by hand, where the doubles of the code using GAOL are computed with
+# SSE2 (__SSE2_MATH__), which they are not in the build for the x87 unit
+case $($GAOL_CXX $GAOL_CXXFLAGS -dM -E -x c++ /dev/null 2>/dev/null) in
+  *__SSE2_MATH__*)
+    output=$($GAOL_CXX $GAOL_CXXFLAGS -DGAOL_USING_X87_UNIT=1 -fsyntax-only "$source" 2>&1)
+    case $output in
+      *"This GAOL computes its doubles on the x87 unit"*)
+        echo "PASS: the code computing with SSE2 refused by a GAOL computing on the x87 unit" ;;
+      *)
+        printf '%s\n' "$output"
+        echo "FAIL: the code computing with SSE2 not refused by a GAOL computing on the x87 unit"
+        status=1 ;;
+    esac ;;
+  *)
+    echo "SKIP: the x87 unit, the doubles of the code using GAOL are not computed with SSE2" ;;
+esac
+
 # mingw-w64 for ARM (GAOL v5), which gaol/gaol_config.h accepts for 64-bit ARM
 # before version 12 and refuses for 32-bit ARM and for 64-bit ARM of version 12
 # or later linked with msvcrt.dll, as the tests refused_mingw_arm32,
 # refused_mingw_arm64_msvcrt, mingw_arm64_before_12_accepted and
 # mingw_arm64_ucrt_accepted of tests/CMakeLists.txt check it: refused_mingw_arm.cpp,
 # which includes that header alone, says on an x86 system what the headers of
-# the toolchain say. Not on a system of Windows, nor on an ARM one.
+# the toolchain say. Not on a system of Windows, nor on an ARM one, nor where
+# GAOL computes its doubles on the x87 unit, which refuses mingw-w64 first
+# (GAOL v5).
 mingw_source=$(dirname "$0")/refused_mingw_arm.cpp
 mingw_message="GAOL cannot be compiled with this mingw-w64 for ARM"
 mingw_arm_refused() # bits major [flag]
@@ -176,14 +199,14 @@ case $(uname -s 2>/dev/null) in
   MINGW*|MSYS*|CYGWIN*|Windows*)
     echo "SKIP: mingw-w64 for ARM, on a system of Windows" ;;
   *)
-    if printf '#if !defined(__x86_64__) && !defined(__i386__)\n#error not an x86 system\n#endif\n' \
+    if printf '#if !defined(__x86_64__) && !defined(__i386__)\n#error not an x86 system\n#endif\n#if !defined(__SSE2_MATH__)\n#error the x87 unit\n#endif\n' \
          | $GAOL_CXX $GAOL_CXXFLAGS -x c++ -fsyntax-only - > /dev/null 2>&1; then
       mingw_arm_refused 32 11
       mingw_arm_refused 64 12
       mingw_arm_accepted 64 11
       mingw_arm_accepted 64 12 -DGAOL_TEST_MINGW_UCRT=1
     else
-      echo "SKIP: mingw-w64 for ARM, not an x86 system"
+      echo "SKIP: mingw-w64 for ARM, not an x86 system, or GAOL computing on the x87 unit"
     fi ;;
 esac
 
