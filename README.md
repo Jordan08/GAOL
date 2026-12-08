@@ -17,7 +17,7 @@
 
 GAOL is a C++ [Interval Arithmetic](https://en.wikipedia.org/wiki/Interval_arithmetic) library that strives to offer fast and reliable operators for constraint solvers. 
 
-## GAOL v5
+## What is GAOL?
 
 GAOL v5, this version of [GAOL](https://github.com/goualard-f/GAOL), adds a CMake build,
 tests of the bounds GAOL computes, and the changes GAOL needs to compile and
@@ -38,25 +38,24 @@ the interval literals, and the accuracy of each operation, which
 
 ```bash
 git clone https://github.com/Jordan08/GAOL.git
-cd GAOL && mkdir build && cd build
-cmake -DCMAKE_INSTALL_PREFIX="$HOME/.local" -DWITH_TESTS=ON ..
-make
-make test
-make install
+cd GAOL
+cmake -S . -B build -DCMAKE_INSTALL_PREFIX="$HOME/.local" -DWITH_TESTS=ON
+cmake --build build
+cmake --build build --target test
+cmake --build build --target install
 ```
 
-`make test` prints `100% tests passed, 0 tests failed out of N`, where N
-depends on the compiler, then lists `intervalf` and `interval2f` as not run
+The target `test` prints `100% tests passed, 0 tests failed out of N`, where
+N depends on the compiler, then lists `intervalf` and `interval2f` as not run
 (Skipped): they test the intervals of floats, which only a developer of GAOL
 compiles. GAOL is
 installed in `$HOME/.local`, which needs no administrator rights; another
 directory will do, and without `-DCMAKE_INSTALL_PREFIX`, GAOL goes in
 `/usr/local` on Linux and macOS.
 
-CMake 3.14 is enough to build GAOL. With another generator than make (Visual
-Studio, Xcode, Ninja), `cmake --build . --config Release`, `ctest -C Release`
-and `cmake --build . --config Release --target install` replace the three
-`make` commands.
+CMake 3.14 is enough to build GAOL. With Visual Studio or Xcode, which build
+Debug unless told otherwise, `--config Release` goes at the end of the three
+`cmake --build` commands, and the target `RUN_TESTS` replaces `test`.
 
 To see the configuration options, see [Build GAOL](doc/building.md).
 
@@ -192,17 +191,18 @@ Newton method, a contractor and a branch and bound. The sixteen programs of
 [`examples/`](examples/examples.md#12-the-programs), which check what they
 print, go further: the dependency problem, centered forms, the Krawczyk
 operator, global optimization, set inversion, enclosures of ODEs and affine
-arithmetic; they follow IBEX, Codac, C-XSC and the textbooks. In the build
-directory of the quick start, this builds them and runs them with the tests:
+arithmetic; they follow IBEX, Codac, C-XSC and the textbooks. In the
+directory `GAOL` of the quick start, this builds them and runs them with the
+tests:
 
 ```bash
-cmake -DWITH_TESTS=ON -DWITH_EXAMPLES=ON ..
-make
-make check
+cmake -S . -B build -DWITH_TESTS=ON -DWITH_EXAMPLES=ON
+cmake --build build
+cmake --build build --target check
 ```
 
-With another generator than make, `cmake --build . --config Release --target
-check` replaces `make check`.
+With Visual Studio or Xcode, `--config Release` goes at the end of the two
+`cmake --build` commands.
 
 ## Documentation
 
