@@ -5,9 +5,7 @@
      GAOL is a software distributed WITHOUT ANY WARRANTY. Read the associated
      COPYING.LIB file for information. -->
 
-# GAOL
-<em>Not Just Another Interval Library</em>
-
+# GAOL: not Just Another Interval Library
 [![Linux](https://github.com/Jordan08/GAOL/actions/workflows/linux.yml/badge.svg?branch=master)](https://github.com/Jordan08/GAOL/actions/workflows/linux.yml?query=branch%3Amaster)
 [![macOS](https://github.com/Jordan08/GAOL/actions/workflows/macos.yml/badge.svg?branch=master)](https://github.com/Jordan08/GAOL/actions/workflows/macos.yml?query=branch%3Amaster)
 [![Windows](https://github.com/Jordan08/GAOL/actions/workflows/windows.yml/badge.svg?branch=master)](https://github.com/Jordan08/GAOL/actions/workflows/windows.yml?query=branch%3Amaster)
@@ -16,6 +14,8 @@
 [![Manual](https://github.com/Jordan08/GAOL/actions/workflows/manual.yml/badge.svg?branch=master)](https://github.com/Jordan08/GAOL/actions/workflows/manual.yml?query=branch%3Amaster)
 
 GAOL is a C++ [Interval Arithmetic](https://en.wikipedia.org/wiki/Interval_arithmetic) library that strives to offer fast and reliable operators for constraint solvers. 
+
+![x (1 − x) for x between 0.4 and 0.6, enclosed by GAOL with two expressions](doc/images/first-program.svg)
 
 ## What is GAOL?
 
@@ -53,11 +53,13 @@ installed in `$HOME/.local`, which needs no administrator rights; another
 directory will do, and without `-DCMAKE_INSTALL_PREFIX`, GAOL goes in
 `/usr/local` on Linux and macOS.
 
-CMake 3.14 is enough to build GAOL. With Visual Studio or Xcode, which build
-Debug unless told otherwise, `--config Release` goes at the end of the three
-`cmake --build` commands, and the target `RUN_TESTS` replaces `test`.
+What the build needs is in [Prerequisites](#prerequisites). With Visual
+Studio or Xcode, which build Debug unless told otherwise, `--config Release`
+goes at the end of the three `cmake --build` commands, and the target
+`RUN_TESTS` replaces `test`.
 
-To see the configuration options, see [Build GAOL](doc/building.md).
+The main options of the build are in [Configuration](#configuration), all of
+them in [Build GAOL](doc/building.md).
 
 Each build compiles the sources of
 [CORE-MATH](https://core-math.gitlabpages.inria.fr/), the mathematical library
@@ -85,6 +87,22 @@ rounding direction upward for the whole program (unless GAOL is built with
 `GAOL_PRESERVE_ROUNDING`), and `gaol::cleanup()` sets back the one the
 program started with (see
 [Using GAOL](doc/using.md#initialization-and-cleanup)).
+
+## Prerequisites
+
+- A C++ compiler for C++11 and a C compiler for C99. The continuous
+  integration builds GAOL with GCC from version 9, Clang from version 14,
+  AppleClang, Visual C++ 2022 and 2026, clang-cl, MinGW-w64 (MSYS2) and
+  Cygwin; `c++ --version` and `cc --version` give the version of yours. The
+  three builds refuse a few, such as Clang for 32-bit ARM (see
+  [Compilers and options refused](doc/three-builds.md#compilers-and-options-refused)).
+- CMake 3.14 or later (`cmake --version`); or `make` for the autotools build,
+  whose `configure` is in the repository; or meson 0.53.2 or later, with
+  Ninja (see [Build GAOL](doc/building.md)).
+- On 32-bit x86, a processor with SSE2: GAOL does not compute on the x87
+  unit, whose extended precision gives wrong bounds.
+- Nothing else: CORE-MATH is compiled into `libgaol`, and the tests and the
+  examples need no other library.
 
 ## Key features
 
@@ -183,6 +201,30 @@ gaol::interval b = gaol_ieee1788::pow(x, 2);  // the empty set
 gaol::interval c = gaol_ieee1788::pown(x, 2); // [1, 16]
 ```
 
+## Configuration
+
+The table gives the options of the CMake build that a user of GAOL may want,
+each given as `-D` to the first `cmake` command. The autotools and meson
+builds have the same ones under other names, but for `WITH_DOC`, which
+configure has not (see [The options](doc/building.md#the-options)).
+
+| Option | Default | What it changes |
+| --- | --- | --- |
+| `CMAKE_INSTALL_PREFIX` | `/usr/local` on Linux and macOS | Where the target `install` puts GAOL |
+| `CMAKE_BUILD_TYPE` | `Release` | `Debug` builds GAOL without optimization, with debugging information and with `assert()` active |
+| `BUILD_SHARED_LIBS` | `OFF` | `ON` builds the shared library (`libgaol.so.5` on Linux) rather than the static `libgaol.a`; always static with Visual C++ |
+| `GAOL_SIMD` | `ON` | `OFF` computes the intervals on the FPU rather than with SSE2 or NEON |
+| `GAOL_PRESERVE_ROUNDING` | `OFF` | `ON` makes each operation restore the rounding direction it found, rather than leave it upward |
+| `WITH_TESTS` | `OFF` | `ON` builds the tests of `tests/` |
+| `WITH_EXAMPLES` | `OFF` | `ON` builds the examples of `examples/` |
+| `WITH_DOC` | `OFF` | `ON` adds the target `pdf`, which builds the manual with pdflatex, bibtex and makeindex |
+
+At run time, the library reads no environment variable and no configuration
+file. The program chooses how intervals are written: `interval::precision(n)`,
+16 digits by default, and `interval::format(f)`, `interval_format::bounds` by
+default (or `width`, `center`, `hexa` or `agreeing`); both hold for the
+whole program.
+
 ## Examples
 
 The [tutorial](examples/tutorial.md) writes four algorithms of interval
@@ -203,6 +245,31 @@ cmake --build build --target check
 
 With Visual Studio or Xcode, `--config Release` goes at the end of the two
 `cmake --build` commands.
+
+## Troubleshooting
+
+- **`Package gaol was not found in the pkg-config search path`**, from
+  pkg-config, followed by a line that depends on its version (`Package 'gaol'
+  not found` with pkgconf 2): pkg-config does not look in `$HOME/.local`. The `export PKG_CONFIG_PATH=...` of
+  [A first program](#a-first-program) tells it where `gaol.pc` is; meson, on
+  Debian and Ubuntu, puts it in `lib/<multiarch>/pkgconfig` (see
+  [Using GAOL](doc/using.md#from-pkg-config)).
+- **`Could not find a package configuration file provided by "gaol"`**, from
+  `find_package(gaol REQUIRED)`: CMake looks in `$HOME/.local` only when
+  `$HOME/.local/bin` is in the `PATH`. The project is configured with
+  `-DCMAKE_PREFIX_PATH="$HOME/.local"`, or with the prefix GAOL was installed
+  in.
+- **`error while loading shared libraries: libgaol.so.5: cannot open shared
+  object file`**, when a program compiled with pkg-config starts, on Linux,
+  GAOL being a shared library (`BUILD_SHARED_LIBS=ON`) installed in
+  `$HOME/.local`: the loader does not look there. Adding
+  `-Wl,-rpath,"$(pkg-config --variable=libdir gaol)"` at the end of the
+  command that compiles the program writes the directory into it, as CMake
+  does in its build directory for a program that links `gaol::gaol`.
+
+The mistakes of a program that compiles, such as `interval(0.1)`, the one
+double nearest to 0.1 rather than an enclosure of 1/10, are in
+[Common errors](doc/using.md#common-errors).
 
 ## Documentation
 
@@ -261,6 +328,22 @@ With Visual Studio or Xcode, `--config Release` goes at the end of the two
   after `meson setup <build> -Dwith-doc=true`, builds the manual of GAOL v5
   again (`manual/build-pdf.sh`) and writes it in `manual/Manual_GAOLv5.pdf`. The
   manual of GAOL 4 is built by none of them.
+
+## Roadmap
+
+The tasks to come are in issue
+[#179](https://github.com/Jordan08/GAOL/issues/179), and what is postponed,
+waiting for a decision or for hardware, in issue
+[#178](https://github.com/Jordan08/GAOL/issues/178), both in French. A
+request goes to the [issues](https://github.com/Jordan08/GAOL/issues).
+
+Not planned: decorated intervals (issue
+[#67](https://github.com/Jordan08/GAOL/issues/67)); GAOL has bare intervals
+only (see [Using GAOL](doc/using.md#the-names-of-ieee-1788-2015)). Out of
+scope: intervals of floats (`intervalf`, `interval2f`), which only a
+developer of GAOL compiles; computing on the x87 unit of 32-bit x86; and the
+interprocedural optimization (`-flto`) as an option of the build (see
+[The three builds](doc/three-builds.md#interprocedural-optimization-is-not-offered)).
 
 ## Contributing
 
