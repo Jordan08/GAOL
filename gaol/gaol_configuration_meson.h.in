@@ -56,6 +56,14 @@
    --enable-simd, -Denable-simd, on by default) */
 #mesondefine GAOL_USING_SSE2_INSTRUCTIONS
 
+/* Defined to 1 where the doubles are computed on the x87 unit of a 32-bit x86
+   processor without SSE2, with -ffloat-store (GCC) or /arch:IA32 (Visual
+   C++): the machine building does not run SSE2, or GAOL_SSE2=OFF of CMake,
+   --disable-sse2 of configure, -Denable-sse2=false of meson asks for it (a
+   setting of the developers). Nothing ensures there that every interval is
+   the tightest one (see gaol/gaol_config.h; GAOL v5) */
+#mesondefine GAOL_USING_X87_UNIT
+
 /* Defined to 1 where they are compiled with -msse3 too */
 #mesondefine GAOL_USING_SSE3_INSTRUCTIONS
 
@@ -162,6 +170,9 @@
 #endif
 #ifndef GAOL_USING_SSE3_INSTRUCTIONS
 #  define GAOL_USING_SSE3_INSTRUCTIONS 0
+#endif
+#ifndef GAOL_USING_X87_UNIT
+#  define GAOL_USING_X87_UNIT 0
 #endif
 #ifndef GAOL_USING_NEON_INSTRUCTIONS
 #  define GAOL_USING_NEON_INSTRUCTIONS 0

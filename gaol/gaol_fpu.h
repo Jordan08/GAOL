@@ -35,7 +35,8 @@
 #  include <intrin.h>
 #endif
 
-#if defined(__x86_64__) || defined(_M_X64) || defined(__SSE2__) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if (defined(__x86_64__) || defined(_M_X64) || defined(__SSE2__) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)) \
+    && !(GAOL_USING_X87_UNIT && (defined(__i386__) || defined(_M_IX86)))
 #  include <xmmintrin.h>
 // The rounding direction of the SSE instructions, which compute the doubles
 // there, is read and written through their control register: fegetround()
@@ -45,6 +46,21 @@
 // 0, so that #if reads it under -Wundef, as the other macros of this header
 // (GAOL v5)
 #  define GAOL_RND_SSE_REGISTER 0
+#endif
+
+/* GAOL_RND_X87_ONLY: 1 on a 32-bit x86 processor whose doubles are computed on
+the x87 unit, built for a processor without SSE2 (GAOL_USING_X87_UNIT, see
+gaol/gaol_config.h): GAOL reads and writes the control word of the x87 unit
+alone, and never MXCSR, which the processors before the Pentium III have not
+and which rounds none of GAOL's doubles there (GAOL v5), whatever the code
+including this header is compiled for, so that its inline functions are those
+of the library (GAOL_RND_SSE_REGISTER is 0 there, even with -msse2). There is
+no mode flushing the subnormal numbers to zero on the x87 unit. Always
+defined, to 0 or 1. */
+#if (defined(__i386__) || defined(_M_IX86)) && GAOL_USING_X87_UNIT
+#  define GAOL_RND_X87_ONLY 1
+#else
+#  define GAOL_RND_X87_ONLY 0
 #endif
 
 /* The modes that flush the subnormal numbers to zero, as bits of the control
@@ -171,8 +187,9 @@ writes the control registers of the two units that round, the control word of
 the x87 unit (fnstcw and fldcw) and MXCSR (stmxcsr and ldmxcsr), rather than
 call fegetround() and fesetround() (GAOL v5; gaol/gaol_fpu_fenv.h has the
 instructions, an asm statement with GCC and Clang, clang-cl included, and
-inline assembly with Visual C++). Always defined, to 0 or 1. */
-#if (defined(__i386__) || defined(_M_IX86)) && GAOL_RND_SSE_REGISTER && GAOL_HAVE_FENV_H \
+inline assembly with Visual C++); the control word alone where the doubles are
+computed on the x87 unit (GAOL_RND_X87_ONLY). Always defined, to 0 or 1. */
+#if (defined(__i386__) || defined(_M_IX86)) && GAOL_HAVE_FENV_H \
     && (defined(__GNUC__) || defined(__clang__) || defined(_MSC_VER))
 #  define GAOL_RND_X86_DIRECT 1
 #else
@@ -713,11 +730,13 @@ namespace gaol_core {
     #else
     int direction; // fegetround()
     #endif
-    #if GAOL_RND_SSE_REGISTER
-    unsigned int sse; // The rounding bits of the SSE control register
+    #if GAOL_RND_SSE_REGISTER || GAOL_RND_X87_ONLY
+    // The rounding bits of the SSE control register (with GAOL_RND_X87_ONLY,
+    // upward as gaol_read_x86_control() gives them, MXCSR being left alone)
+    unsigned int sse;
     #endif
-    #if defined(GAOL_RND_FLUSH_BITS)
-    unsigned int flush; // The flush-to-zero modes (get_flush_modes())
+    #if defined(GAOL_RND_FLUSH_BITS) || GAOL_RND_X87_ONLY
+    unsigned int flush; // The flush-to-zero modes (get_flush_modes(); 0 with GAOL_RND_X87_ONLY)
     #endif
   };
   
