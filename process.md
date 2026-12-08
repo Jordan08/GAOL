@@ -14,7 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 6 décembre 2026, au commit `111fef6c` de `dev` (la
+Dernière mise à jour : 8 décembre 2026, au commit `6b501a43` de `dev` (la
+fusion de #488, après celles de #487, #489, #486 et #485, hors des points),
+après `9ee8feb1` (la fusion de #483 : la version 5.1.0), après `111fef6c` (la
 fusion de #482 : VF.24, la tâche VF est faite), après `4452fcb2` (la fusion de
 #481 : la synthèse de VK, de VF et de VM), après `2e6c982a` (la
 fusion de #480 : VF.16 et VF.17), après `b1053c47` (la fusion de #478, hors des
@@ -381,7 +383,7 @@ un est refusée, quel que soit son gain.
       « (GAOL v5) » dans les commentaires et `doc/*.md`, et `\newinvfive` dans
       le manuel.
     - L'en-tête d'un fichier suit le modèle du `README.md` (section
-      « Licences »), le même pour tous les langages, au cadre de commentaire
+      « License »), le même pour tous les langages, au cadre de commentaire
       près : les lignes `Copyright (c)`, la ligne `By:` et la phrase de licence
       (`COPYING.LIB`). La bannière `GAOL -- not Just Another Interval Library`
       ne concerne que C et C++. Un fichier écrit en entier pour GAOL v5 ne porte
@@ -503,7 +505,8 @@ git ls-files -co --exclude-standard | tar -c -T - | tar -x -C $N/src
    cmake --build $N/sse -j4 && (cd $N/sse && ctest -j4 --output-on-failure)
    ```
 
-   `intervalf` et `interval2f` sont « Skipped » par construction.
+   `intervalf` et `interval2f` ne sont ni construits ni lancés, sauf là où
+   `gaol/gaol_config.h` définit `GAOL_FLOAT_INTERVALS` (#489).
    `-DGAOL_SIMD=OFF` donne les intervalles FPU, sur x86 comme sur arm64, où
    les intervalles NEON sont le choix par défaut (`GAOL_ARM64` n'est plus une
    option). Les autres réglages (FMA, chemin AVX-512, entier 128 bits, débogage)
@@ -1068,7 +1071,7 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
   est passé sur `master` le 17 novembre), fais les registres dans un clone du
   scratchpad, dont tu pousses `origin` vers GitHub par SSH, sans le toucher.
 
-## 12. Où en est le travail (7 décembre 2026)
+## 12. Où en est le travail (8 décembre 2026)
 
 Les tâches de `TODO.md` (l'issue #179) ont été, depuis la version, celles de
 la relecture des 19 et 20 novembre (VA à VF, VH et VI sont faites, VG close),
@@ -1310,11 +1313,18 @@ git ls-remote --heads origin
   2.3, 3.94 et 7.116) à 9 h 23 UTC (`2e6c982a`) et #481 (la synthèse de VK, de
   VF et de VM, avec VJ.4 et VJ.6 ; 2.3, 3.94 et 7.116) à 9 h 32 UTC
   (`4452fcb2`), et #482 (VF.24 ; 2.3, 3.96 et 7.118) à 10 h 37 UTC
-  (`111fef6c`) ;
+  (`111fef6c`), puis, le 8 décembre, #485 (hors des points : le passage de
+  simplification ; 2.3, 3.100 et 7.127) à 10 h 29 UTC (`c43004d5`), et #486,
+  #489, #487 et #488 (hors des points : le README, les tests des intervalles
+  de floats, un appel par cas, l'adresse des signalements ; 2.3, 3.100 à
+  3.102 et 7.127) de 22 h 13 à 22 h 15 UTC (`6b501a43`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : #479 et #480 (VF.1 à VF.5, VF.9 et VF.16 à VF.19) et #481
-  (la synthèse de VK, de VF et de VM, avec VJ.4 et VJ.6) sont fusionnées le 6
+- **En cours** : aucune pull request n'est ouverte : #485 à #489 sont
+  fusionnées le 8 décembre, les registres faits (`TODO_DONE.md` 2.3, 3.100 à
+  3.102 et 7.127). Avant, #479 et #480 (VF.1 à VF.5, VF.9 et VF.16 à
+  VF.19) et #481 (la synthèse de VK, de VF et de VM, avec VJ.4 et VJ.6) sont
+  fusionnées le 6
   décembre (`d6ab37ed`, `2e6c982a` et `4452fcb2`), les registres faits
   (`TODO_DONE.md` 2.3 et 3.94) : la tâche VJ est faite ; VF.24, le dernier
   point de VF, est fait par #482 (`111fef6c` ; 3.96) : la tâche VF est faite.
@@ -1510,7 +1520,10 @@ git ls-remote --heads origin
   réponses du mainteneur aux questions de `TODO_AFTER.md`, nettoyé ce jour-là
   (`TODO_DONE.md` 3.98) : le diagnostic de `reverse` sous Rosetta, les textes
   de `-DGAOL_FMA=OFF`, la Table 10.7 dans les textes d'ITF1788 et le test de la
-  pull request de Boost.Interval, chaque point sur son mot ; une nouvelle tâche
+  pull request de Boost.Interval, chaque point sur son mot ; la simplification
+  de `gaol/` (*décidé le 8 décembre*, `TODO_DONE.md` 3.100), après les
+  registres de #485 à #489, et la synthèse de #488 et #489, sur son mot ; une
+  nouvelle tâche
   ne vient que du mainteneur.
   VJ et VM
   sont revues le 2 décembre, après VK (`TODO_DONE.md` 7.90) ; le 3, le

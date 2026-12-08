@@ -1,11 +1,11 @@
 # Reporté
 
-Tout ce qui est reporté sur GAOL v5 au 6 décembre 2026 (la dernière version
-publiée est 5.0.2 : `TODO_DONE.md` 3.64) : ce qui vient après la version, ce
+Tout ce qui est reporté sur GAOL v5 au 8 décembre 2026 (la dernière version
+publiée est 5.1.0 : `TODO_DONE.md` 3.99) : ce qui vient après la version, ce
 que le mainteneur a reporté indéfiniment, ce qu'il a écarté en laissant une
 porte ouverte, ce qui attend du matériel, et les limites connues. Ce fichier et
 l'issue #178 ont le même contenu. Ce qui reste à faire est dans `TODO.md`
-(issue #179 ; aucune tâche depuis le 6 décembre), ce qui est fait et décidé
+(issue #179), ce qui est fait et décidé
 dans `TODO_DONE.md` (l'issue #177 n'est plus mise à jour). Ce fichier est
 nettoyé le 6 décembre (`TODO_DONE.md` 3.98) : ce qui était fait ou sans objet
 en est retiré.
@@ -602,19 +602,19 @@ autres registres restent justes.
    compile et lie sans l'exécuter, et que la CI exécute sous Rosetta sans la
    mesurer (depuis #205, sept jobs universels : CMake, autotools et meson sur
    macOS 15 et 26, et le générateur d'Xcode sur macOS 26).
-8. **Des échecs de CI sous Rosetta, non reproduits** (#189, #208, #358, #449
-   et #465). Un contrôle échoue une fois, dans la tranche x86_64 d'un job de
-   macOS exécutée sous Rosetta, et passe à la relance, sans changement de code
-   ni lien avec le diff de la pull request ; jamais en arm64 natif, ni sur un
-   Apple M2 (la session MACarm3 a fait tourner `ieee1788` 16 000 fois, en
+8. **Des échecs de CI sous Rosetta, non reproduits** (#189, #208, #358, #449,
+   #465 et #487). Un contrôle échoue une fois, dans la tranche x86_64 d'un job
+   de macOS exécutée sous Rosetta, et passe à la relance, sans changement de
+   code ni lien avec le diff de la pull request ; jamais en arm64 natif, ni sur
+   un Apple M2 (la session MACarm3 a fait tourner `ieee1788` 16 000 fois, en
    Release `-O3`, `-O2` et `-O0` et en Debug, sous `arch -x86_64` et en natif,
    seul et en quatre boucles parallèles ; MACarm5, `reverse` 40 fois sous
-   Rosetta ; macOS 27.0.1, qui n'imite pas le runner de GitHub). Les tirages
-   des tests ont une graine fixe : l'aléa vient de l'exécution. Rosetta reste
-   dans la CI (« macOS 26 x86_64 (Rosetta) » et la tranche x86_64 des sept
-   builds universels) ; le job « macOS 14 x86_64 (Rosetta) », où les premiers
-   échecs sont arrivés, n'existe plus (#276 l'a passé sur `macos-27`, sans
-   exécuteur, et #336 l'a retiré de `macos.yml`).
+   Rosetta ; macOS 27.0.1, qui n'imite pas le runner de GitHub). Les tirages des
+   tests ont une graine fixe : l'aléa vient de l'exécution. Rosetta reste dans
+   la CI (« macOS 26 x86_64 (Rosetta) » et la tranche x86_64 des sept builds
+   universels) ; le job « macOS 14 x86_64 (Rosetta) », où les premiers échecs
+   sont arrivés, n'existe plus (#276 l'a passé sur `macos-27`, sans exécuteur,
+   et #336 l'a retiré de `macos.yml`).
    - **`arithmetic`**, `gaol_ieee1788::pow(x, [2]) is sqr(x & [0, +oo]), [0]
      for [0], the same bits` : pendant #189 (x = [-0x1.0d8146092a4f3p+345,
      0x1.d324166d86984p+204], « the caller's direction downward, flush modes
@@ -646,6 +646,16 @@ autres registres restent justes.
      quatre (le diagnostic que MACarm3 a essayé sur `configure-clean`
      `2100eb5`), puis voir si Rosetta lit le sens d'arrondi ou MXCSR comme un
      processeur.
+   - **`non_arithmetic`**, « test_pow_int: line 62,
+     TEST_SEQ(pow(interval(-3,2),-3), interval::universe()): [-inf, inf] and
+     [-inf, inf] » (52 contrôles, 1 échec : les deux intervalles écrits sont
+     les mêmes, et `set_eq()` a répondu faux), le 8 décembre à 10 h 21 UTC,
+     CI de #487 (`556eefc1`, run 48030303082, job 147353299189, « macOS 26
+     universal, CMake and meson, and Rosetta », image macos-26-arm64
+     20261130.0538.1 ; relance passée, job 147385853157) ; #487 ne touche ni
+     `pow` ni ce test. Une comparaison de doubles fausse, comme les deux
+     derniers échecs de `reverse` ci-dessous. *À reprendre si cela revient* :
+     lire le message dans le journal du job, relancer une fois et le noter ici.
    - **`reverse`**, « atan2_rel_y and atan2_rel_x: whether the angle of a
      sampled point is in c is always decided: 1 points undecided » (2 487 913
      contrôles, 1 échec ; `angle_in()` de `tests/reverse.cpp` demande que
@@ -717,8 +727,16 @@ autres registres restent justes.
    un exécuteur environ 2,5 fois plus lent que d'habitude
    (`cpack_stale_configure` 254 s contre 99 s, `arithmetic` 10,8 s contre 5,4
    s) ; relancé, il a pris 256 s, comme sur un exécuteur ordinaire (259 s dans
-   #208) : la marge n'est que d'un facteur 2,3. Rien n'est changé. *À reprendre
-   si cela revient* : relever le délai de ce test (process.md, §10).
+   #208) : la marge n'est que d'un facteur 2,3. Rien n'est changé. Revenu le 8
+   décembre dans « macOS 26 Xcode generator, no architectures given » de #489
+   (`05f1fbe2`, run 48158233818, job 147803380104) : 600,48 s, sur un
+   exécuteur environ 1,6 fois plus lent que d'habitude (`cpack_stale_configure`
+   196 s, contre 111 à 142 s dans les quatre runs réussis précédents de ce
+   job ; `refused_fast_math` 12,4 s contre 6,6 à 7,7 s), où il prenait de 300 à
+   436 s ; relancé, il a passé en 518,73 s (job 147844028376,
+   `cpack_stale_configure` 149 s) : la marge n'est plus que de 15 %. *À
+   décider* : relever le délai de ce test (process.md, §10), une décision du
+   mainteneur.
 10. **106 (AI), le reste (b)** (*décidé le 28 octobre* : reporté) : mesurer les
     noyaux de #157 sur POWER, s390x et RISC-V (sur POWER8, s390x et RISC-V, GCC
     met des branches sur les comparaisons de produits : le noyau y est plus long

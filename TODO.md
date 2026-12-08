@@ -1,8 +1,10 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `9ee8feb1` de `dev` (la fusion de
-#483 le 7 décembre 2026 à 1 h 33 UTC, la version 5.1.0) : la tâche VN, ajoutée
-le 6 décembre après le nettoyage de `TODO_AFTER.md` (`TODO_DONE.md` 3.98).
+Ce qui reste à faire sur GAOL v5 au commit `6b501a43` de `dev` (la fusion de
+#488 le 8 décembre 2026 à 22 h 15 UTC, après celles de #487, #489, #486 et
+#485, hors des points) : la tâche VN, ajoutée le 6 décembre après le nettoyage
+de `TODO_AFTER.md` (`TODO_DONE.md` 3.98), et ce que #485 à #489 laissent à
+faire (ci-dessous). Aucune pull request n'est ouverte.
 Les tâches de ce fichier, de PA à VM, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -53,6 +55,27 @@ n'est envoyé à un autre projet sans son accord.
   2.6, issue #130). Le test que le README de Boost demande (Boost.Test,
   licence BSL : les fonctions de `rounded_transc_opp` contre MPFR, qui échoue
   sans le correctif), et la pull request du correctif, mis prêts dans #130.
+
+## Après les pull requests du 8 décembre
+
+#485 (le passage de simplification du code changé depuis 5.0.2), #486 (le
+README), #487 (un appel par cas dans quatre tests), #488 (les issues comme
+adresse des signalements) et #489 (les tests des intervalles de floats
+seulement là où ils sont compilés), hors des points, sont fusionnées le 8
+décembre (`TODO_DONE.md` 2.3, 3.100 à 3.102). Restent :
+
+- **La simplification de `gaol/`** [M] (*décidé le 8 décembre*, `TODO_DONE.md`
+  3.100) : le passage de #485 sur le code plus ancien de `gaol/`, dans une
+  nouvelle branche depuis `dev`, une pull request, avec la même preuve :
+  l'assembleur de chaque source le même avant et après, sur x86-64 (GCC et
+  Clang ; SSE2, FPU et AVX-512, avec et sans `GAOL_PRESERVE_ROUNDING`) et sur
+  aarch64 en compilation croisée. Elle vient après les registres de #485 à
+  #489 (*décidé le 8 décembre*, 3.102).
+- **La synthèse de #488 et #489** [S] : le `ChangeLog`, `doc/differences.md`
+  (#488 : « The version is 5.0.0 everywhere » dit encore que `configure
+  --help` et le résumé de meson donnent l'adresse électronique ; #489 : sa
+  puce) et le PDF du manuel, dont #488 et #489 changent des chapitres ; #485,
+  #486 et #487 ne changent rien pour l'utilisateur. Sur le mot du mainteneur.
 
 ## Pour la prochaine version
 

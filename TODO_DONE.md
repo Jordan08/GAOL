@@ -1,7 +1,9 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 7 décembre 2026
-(le commit `9ee8feb1` de `dev`, la fusion de #483 : la version 5.1.0 ; avant,
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 8 décembre 2026
+(le commit `6b501a43` de `dev`, la fusion de #488, après celles de #487, #489
+et #486, et de #485 le matin, hors des points ; avant, `9ee8feb1`, la fusion
+de #483 : la version 5.1.0 ; avant,
 `111fef6c`, la fusion de #482 : VF.24, la tâche VF est faite ; avant,
 `4452fcb2`, la fusion de #481 : la synthèse de VK, de VF
 et de VM, avec VJ.4 et VJ.6 ; avant, `2e6c982a`, la fusion de #480 : VF.16 et
@@ -65,9 +67,10 @@ des 22 et 23 octobre. #49 et #142 sont fermées le 24 octobre, `TODO_mistral.md`
 est supprimé. Le reste du travail est dans deux autres registres :
 
 - `TODO.md` (issue #179) : ce qu'il reste à faire (la tâche VN, ajoutée le 6
-  décembre, 3.98 ; PJ, la version, est faite le 18 novembre, VA le 27, VB et
-  VC le 28, VD et VE le 29, VK le 2 décembre, VI le 3, VH et VM le 4, VF et VJ
-  le 6, VG est close le 28 et VL retirée le 2 décembre) ;
+  décembre, 3.98 ; la simplification de `gaol/` et la synthèse de #488 et #489,
+  du 8 décembre, 3.100 et 3.102 ; PJ, la version, est faite le 18 novembre, VA
+  le 27, VB et VC le 28, VD et VE le 29, VK le 2 décembre, VI le 3, VH et VM le
+  4, VF et VJ le 6, VG est close le 28 et VL retirée le 2 décembre) ;
 - `TODO_AFTER.md` (issue #178) : ce qui est reporté, après la version, jusqu'à
   une décision ou jusqu'à du matériel, et les limites connues (nettoyé le 6
   décembre, 3.98).
@@ -107,12 +110,26 @@ est supprimé. Le reste du travail est dans deux autres registres :
   `todo-notes/2026-09-30/`) ; la procédure suivie pour chaque point est dans
   `process.md`.
 
-Sommaire : 1. L'état au 7 décembre ; 2. Les pull requests ; 3. Les décisions,
+Sommaire : 1. L'état au 8 décembre ; 2. Les pull requests ; 3. Les décisions,
 par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 7 décembre 2026
+## 1. L'état au 8 décembre 2026
+
+- **Cinq pull requests hors des points, fusionnées le 8 décembre** (2.3,
+  3.100 à 3.102) : #485 (le passage de simplification du code changé depuis
+  5.0.2 : des commentaires faux, deux outils de test, le bloc mort de
+  `gaol_pown_ll()` et une seule `GAOL_FCMP`, l'assembleur inchangé),
+  fusionnée à 10 h 29 UTC (`c43004d5`), puis #486 (le README : un démarrage
+  rapide qui marche collé dans un shell, les sections que demande README
+  Checker, 100/100 ; les blocs d'installation de `doc/`), #489 (`intervalf` et
+  `interval2f` construits et lancés seulement là où `gaol/gaol_config.h`
+  définit `GAOL_FLOAT_INTERVALS`), #487 (un appel par cas dans quatre tests
+  que GCC 12.2 sur aarch64 lit mal en boucle) et #488 (les issues de GAOL v5
+  comme adresse des signalements de `configure` et de meson), de 22 h 13 à
+  22 h 15 UTC (`6b501a43`). Restent : la simplification de `gaol/` (3.100),
+  après les registres, et la synthèse de #488 et #489 (`TODO.md`).
 
 - **La version 5.1.0 est fusionnée, sans les notes dans `master`** (2.3 et
   3.99) : #483 (`version-5.1.0` → `dev`) et #484 (`release-5.1.0` → `master`,
@@ -6976,6 +6993,120 @@ tournait au moment des registres.
   de `master` est `acdc402f`, `VERSION.txt` y dit 5.1.0. La CI de `master` sur
   `29490de2` tournait au moment des registres.
 
+- #485 (le passage de simplification ; `simplify-5.1.0-code`, vers `dev`,
+  3.100) : huit commits, `8dc2c154` à `b97952c7`, sur les hunks de `git diff
+  v5.0.2 origin/dev` (91 fichiers), sans changer le comportement. Des
+  commentaires devenus faux : `CMakeLists.txt` (le `-fno-fast-math` que
+  `gaol::gaol` et `gaol.pc` donnent au code qui utilise GAOL depuis #464),
+  `gaol/meson.build`, `gaol/core/gaol_interval_core.cpp` et
+  `gaol_interval_internal.h` (`pown_checked()` pour un n dans les `int`, depuis
+  #447), `tests/meson.build` ; `check_flags.py` (la docstring, `shlex.split()`
+  fait une fois) et `check_order.py` (le paramètre `source`, qui ne servait
+  qu'à `inline.cpp`) ; `random_box_side()` de `tests/reverse.cpp` en `if` et
+  `else`, les mêmes tirages (2 000 000 appels comparés). Sur les réponses du
+  7 décembre : le bloc mort de `gaol_pown_ll()` retiré, `interval res;` gardé
+  en tête de la fenêtre d'arrondi (l'autre forme changeait l'assembleur de 9
+  configurations sur 15), et une seule `GAOL_FCMP` dans `gaol/gaol_port.h`
+  (`GAOL_OPAQUE_FCMP` retirée). L'assembleur de chaque source est le même
+  avant et après, les lignes de position de GCC retirées : x86-64, 16 sources,
+  15 configurations (GCC 15 et Clang 18 en SSE2, FPU et AVX-512, avec et sans
+  `GAOL_PRESERVE_ROUNDING`, et Clang 21) ; aarch64 en compilation croisée (GCC
+  12.2 et 14.2, Clang 19.1, avec et sans `__GCC_ASM_FLAG_OUTPUTS__`). Rien
+  pour la synthèse. Relue par deux relecteurs indépendants : rien de bloquant
+  (`gaol/gaol_port.h` préprocessé sous 864 combinaisons de macros, les mêmes
+  suites de tokens). Sa CI toute verte à sa tête (88 contrôles, deux sautés),
+  « macOS 15 arm64 » passé à la troisième tentative, deux fois sans exécuteur.
+  Fusionnée par le mainteneur le 8 décembre à 10 h 29 UTC (`c43004d5`, tête
+  `b97952c7`).
+
+- #486 (le README ; `readme-quick-start`, vers `dev`, 3.101) : huit commits,
+  `5097ac8e` à `c7490722`, et `a346cde3`, du mainteneur. README Checker
+  donnait 43/100 (F) au README de `master` (`29490de`), 100/100 (A) à la
+  branche (28 vérifications sur 28). Le démarrage rapide : six commandes, celles
+  du job `cmake-3-14` (`git clone`, `cd GAOL`, `cmake -S . -B build` avec
+  `-DCMAKE_INSTALL_PREFIX="$HOME/.local"`, où le `<prefix>` d'avant était lu
+  par bash comme deux redirections, `cmake --build build`, puis `--target test`
+  et `--target install`), `PKG_CONFIG_PATH` (`lib` et `lib64`) et
+  `CMAKE_PREFIX_PATH` pour `$HOME/.local`, la ligne de résumé de la cible
+  `test` sans nombre de tests. L'accroche dans le titre, mot pour mot la
+  description « About » du dépôt (`gh repo edit`) ; un schéma,
+  `doc/images/first-program.svg`, écrit par `doc/images/first-program.py` à
+  partir de la sortie du premier programme (les deux dans `EXTRA_DIST`) ; les
+  sections « What is GAOL? », « Key features », « Prerequisites », « Usage »
+  (avec « Configuration »), « Examples », « Troubleshooting », « Roadmap »
+  (les issues #179, #178 et #67), « Contributing » et « License » (« Licences »
+  avant). Les blocs d'installation de `doc/building.md`, de `doc/using.md` et
+  d'`examples/examples.md` prennent `"$HOME/.local"` ; « From pkg-config » de
+  `doc/using.md` donne le `-Wl,-rpath` d'un GAOL partagé installé là. Le
+  commit du mainteneur retire le premier paragraphe de « What is GAOL? » et la
+  phrase des tests `intervalf` et `interval2f` sautés (que #489 rend fausse),
+  et met les liens d'IBEX et de Codac dans « Two namespaces ». Relue par cinq
+  relecteurs indépendants : trois points bloquants corrigés (un nombre de
+  tests écrit, faux selon le compilateur ; « garde les noms de GAOL 4 » au lieu
+  de « la plupart » ; `TODO.md` nommé dans la Roadmap). Rien pour la synthèse.
+  La CI de `c7490722` toute verte ; celle de `a346cde3` tournait à la fusion.
+  Fusionnée par le mainteneur le 8 décembre à 22 h 13 UTC (`78c2ff5e`, tête
+  `a346cde3`).
+
+- #489 (les tests des intervalles de floats ; `float-tests-when-enabled`, vers
+  `dev`, 3.102) : trois commits, `fbb1f01d` à `05f1fbe2`. `tests/intervalf.cpp`
+  et `tests/interval2f.cpp` ne sont plus construits ni lancés, ni affichés «
+  Skipped », sauf là où `gaol/gaol_config.h` définit `GAOL_FLOAT_INTERVALS`
+  (`interval2f` là où le build emploie SSE3, pas dans un build universel de
+  macOS) : les trois builds lisent cette ligne (`file(STRINGS)` dans
+  `tests/CMakeLists.txt` ; `grep -E` dans `configure.ac`, deux `AM_CONDITIONAL`
+  ; `run_command()` de Python dans `tests/meson.build`), sans option, et
+  configurent de nouveau quand le fichier change (`CMAKE_CONFIGURE_DEPENDS`,
+  `CONFIG_STATUS_DEPENDENCIES` avec `--with-tests`, une copie par
+  `configure_file()`). Les textes : `doc/tests.md`, `doc/three-builds.md`,
+  `doc/continuous-integration.md`, les chapitres 2 et 14 du manuel, dont « 54
+  tests », périmé (61 sur `dev` avec GCC 12.2 et 15.2), devenu 59. Vérifié :
+  aucun test sauté avec CMake (GCC 15 SSE2 et FPU, Clang 18, bibliothèque
+  partagée), autotools (36 sur 36) et meson (36) ; la macro définie après une
+  première configuration, les trois builds configurent de nouveau et passent les
+  deux tests ; meson 0.53.2 et CMake 3.14.4 (le relecteur). Relue par un
+  relecteur indépendant : rien de bloquant ; corrigés : le CR d'une ligne en
+  CRLF pour `configure.ac` (`[[:space:]]`), la lecture de meson en latin-1 avec
+  `check: true`, le build universel de macOS dans les textes, les commentaires
+  du code 77. Pour la synthèse : une puce. Sa CI : « macOS 15 arm64, the three
+  builds » relancé une fois (sans exécuteur) ; « macOS 26, Xcode without
+  architectures, universal autotools, -Werror » a dépassé le délai de 600 s
+  d'`automatic_configuration`, sur un exécuteur lent (`TODO_AFTER.md` 4.9),
+  relancé, passé après la fusion (518,73 s) : 85 contrôles réussis. Fusionnée
+  par le mainteneur le 8 décembre à 22 h 14 UTC (`d289f6df`, tête `05f1fbe2`).
+
+- #487 (un appel par cas ; `tests-one-call-per-case`, vers `dev`, 3.100) :
+  trois commits, `74e1ec82` à `556eefc1`. Les tableaux locaux de structures
+  ajoutés depuis 5.0.2 que GCC compile sur aarch64, et que GCC 12.2 y lit mal
+  dans une boucle (`process.md` §11), deviennent un appel de lambda par cas :
+  `near_a_double[]` de `tests/arithmetic.cpp` (2 cas), les `cases[]`
+  d'`exceptions_of_core_math_in_fpsr()` (4) et de `pow_beyond_the_doubles()`
+  (20, `rounded_pow()`) dans `tests/core_math.cpp`, `checked_forms[]` de
+  `tests/rounding_direction.cpp` (10) ; `tests/tools/pow/beyond_values.py` lit
+  les appels `rounded_pow()`. La liste de #485, corrigée : `roots[]` et
+  `path_operations[]` ne sont jamais compilés par GCC sur aarch64. Vérifié :
+  la sortie des trois programmes identique, octet pour octet, avant et après,
+  sur x86-64 (GCC 15.2, SSE2 et FPU) et sur aarch64 (GCC 12.2 sous qemu, NEON
+  et FPU) ; une valeur faussée par fonction fait échouer le test. Relue par un
+  relecteur indépendant : rien de bloquant (`power` renommé `rounded_pow`).
+  Rien pour la synthèse. Sa CI toute verte (62 contrôles), après des
+  relances : le job armhf (`exec format error`) et l'échec de `non_arithmetic`
+  sous Rosetta (`TODO_AFTER.md` 4.8). Fusionnée par le mainteneur le 8
+  décembre à 22 h 15 UTC (`402f2d83`, tête `556eefc1`).
+
+- #488 (l'adresse des signalements ; `bug-reports-issues`, vers `dev`, 3.101) :
+  un commit, `e6f16acb`. Le troisième argument d'`AC_INIT` (`configure.ac` ;
+  `configure` régénéré par autoconf 2.72, aux cinq endroits qui citent
+  l'adresse) et `gaol_bug_report` de `meson.build` deviennent
+  https://github.com/Jordan08/GAOL/issues au lieu de l'adresse électronique ;
+  `doc/building.md` et le chapitre 2 du manuel le disent. Le contact des
+  paquets de CPack, `AUTHORS` et les entrées passées du `ChangeLog` gardent
+  l'adresse. Relue par un relecteur indépendant : rien de bloquant. Pour la
+  synthèse : `doc/differences.md` (« The version is 5.0.0 everywhere ») dit
+  encore que `configure --help` et le résumé de meson donnent l'adresse
+  électronique. Sa CI toute verte (63 contrôles). Fusionnée par le mainteneur
+  le 8 décembre à 22 h 15 UTC (`6b501a43`, tête `e6f16acb`).
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -12304,6 +12435,101 @@ sur les points de VF qui restent. Ses réponses :
     choix conseillé), toute la tâche VN dans l'ordre 2, 1, 3, 4, ou VN.1
     d'abord.
 
+### 3.100 Les 7 et 8 décembre : le passage de simplification (#485 et #487)
+
+- **Demandé** le 7 décembre : « claude-simplifier », puis « lit process.md » :
+  un passage de l'agent de simplification sur le code changé depuis 5.0.2,
+  par la procédure (une branche, une pull request, une relecture).
+- **Décidé le 7 décembre** (ses réponses aux quatre questions sur les
+  candidats que le passage avait écartés) :
+  - le bloc mort de `gaol_pown_ll()` : l'aplatir dans #485, avec la preuve
+    d'un assembleur inchangé (le choix conseillé) ; fait. Les autres choix
+    étaient le laisser, une pull request à part, ou une issue ;
+  - le test C++ de `GAOL_USING_FMA_INSTRUCTIONS` de `meson.build`, compilé
+    avec `interval_c_args + fma_args` : laissé tel quel, sans effet sur la
+    configuration. Le choix conseillé était `interval_cpp_args` dans #485 ;
+  - `GAOL_FCMP` et `GAOL_OPAQUE_FCMP` de `gaol/gaol_port.h`, deux copies du
+    même texte : les unifier dans #485 ; fait. Le choix conseillé était de les
+    laisser ;
+  - le bloc du `PATH` et de `cygpath` écrit deux fois dans
+    `.github/scripts/tests.sh` : laissé (le choix conseillé).
+- **Décidé le 8 décembre** (sur « as-tu des questions? ») :
+  - les boucles sur des tableaux locaux de structures que GCC 12.2 sur aarch64
+    lit mal : les réécrire, un appel par cas, dans une autre pull request
+    (#487). Le choix conseillé était de le noter dans ce fichier ;
+  - la méthode de preuve par l'assembleur de #485 : ne rien en garder, elle
+    reste dans le texte de #485. Le choix conseillé était de la décrire dans
+    `process.md` §11 ;
+  - le même passage sur le code plus ancien : oui, sur `gaol/`, dans une
+    nouvelle branche après la fusion de #485, avec la même preuve par
+    l'assembleur sur x86 et aarch64 (`TODO.md`). Le choix conseillé était de
+    s'arrêter à #485 ;
+  - les quatre tableaux plus anciens que 5.0.2 qui ont reçu des lignes depuis
+    (`domains[]` de `tests/compoundm1.cpp`, `values[]` de
+    `cos_accurate_path()` dans `tests/core_math.cpp`, `unchecked_functions[]`
+    et `empty_forms[]` de `tests/rounding_direction.cpp`) : laissés tels
+    quels (le choix conseillé) ; si l'un casse sous GCC 12.2 sur aarch64, la
+    CI le dira, et le remède est connu. Les autres choix étaient
+    `empty_forms[]` seul dans #487, les quatre, ou une issue.
+- **Fait** : #485 et #487, fusionnées le 8 décembre (2.3).
+
+### 3.101 Les 7 et 8 décembre : le README (#486) et l'adresse des signalements (#488)
+
+- **Demandé** le 7 décembre : le README, passé à README Checker, a 43/100 au
+  commit `29490de` de `master` ; « oui, ouvre la branche et la PR ».
+- **Décidé le 7 décembre** : la description « About » du dépôt alignée sur le
+  README par `gh repo edit` (« GAOL: not Just Another Interval Library ») ; « A
+  first program » devient « Usage », « Licences » devient « License » ;
+  « Examples », « Key features » (après « Quick start », pour garder `git
+  clone` avant la ligne 40) et « Contributing » ajoutées ; les blocs de
+  `doc/building.md`, de `doc/using.md` et d'`examples/examples.md` qui avaient
+  le même `<prefix>` corrigés dans #486.
+- **Décidé le 8 décembre** (quatre tours de questions) : un démarrage rapide
+  de six commandes (`cmake -S . -B build`, `cmake --build`) et « What is
+  GAOL? » ; l'accroche dans le titre ; un schéma SVG écrit par un script à
+  partir de la sortie du programme ; les sections « Prerequisites »,
+  « Configuration », « Troubleshooting » et « Roadmap » (les issues, jamais
+  les fichiers `TODO*.md`) ; pas de contrôle en CI du programme du README ni
+  du schéma ; l'accroche reste au-dessus de « What is GAOL? » ; pas de page
+  d'accueil ; le `-Wl,-rpath` d'un GAOL partagé dans « From pkg-config » de
+  `doc/using.md` ; l'`export PKG_CONFIG_PATH` gardé tel quel ; le job armhf
+  (`exec format error`) relancé à la main quand cela arrive ; l'adresse des
+  signalements des builds devient les issues, dans une pull request à part
+  (#488).
+- **Fait** : #486 et #488, fusionnées le 8 décembre (2.3). Le mainteneur a
+  ajouté à #486 un commit (`a346cde3`) qui retire le premier paragraphe de
+  « What is GAOL? » et la phrase des tests sautés. `process.md` §4.10 nomme
+  maintenant la section « License » du README (7.127).
+
+### 3.102 Le 8 décembre : les tests des intervalles de floats (#489)
+
+- **Demandé** : « enleve les test sur Intervalf et interval2f. Fait en sorte
+  que les tests ne soient pas du tout lancer et que l'on n'affiche pas de
+  [skiped] ou autre ».
+- **Décidé** (ses réponses aux deux questions de la session) : les deux tests
+  ne sont construits et lancés que là où un développeur définit
+  `GAOL_FLOAT_INTERVALS` dans `gaol/gaol_config.h`, les trois builds lisant
+  cette ligne, sans option. Les autres choix étaient supprimer les deux
+  programmes (le choix conseillé), les garder hors des builds, ou une issue.
+  Les blocs `#ifdef GAOL_FLOAT_INTERVALS` de `tests/other_functions.cpp`
+  restent ; le choix conseillé était de les retirer.
+- **Décidé ensuite** (sur « as-tu des questions? ») :
+  - pas de garde dans la CI. Le choix conseillé était une étape de
+    configuration seule dans #489 ;
+  - les autres tests qui peuvent s'afficher « Skipped » restent tels quels (le
+    choix conseillé) : `bad_snprintf` (Clang avec `_FORTIFY_SOURCE`),
+    `cpack_stale_configure` (Cygwin) et `refused_options.sh` (un compilateur
+    sans `__GNUC__`, vu dans la CI de #489 : « Autotools, Clang for Visual C++
+    x64 (clang++) ») ;
+  - la modification de `README.md` alors non commitée dans `GAOL_V8` : la
+    session n'y touche pas ; le mainteneur l'a commitée dans #486
+    (`a346cde3`). Le choix conseillé était que la session la commite ;
+  - les registres de #485, #487 et #489 en une fois, après leurs fusions, puis
+    la simplification de `gaol/`. Le choix conseillé était les registres de
+    #485 tout de suite, puis `gaol/`.
+- **Fait** : #489, fusionnée le 8 décembre (2.3) ; les registres de #485 à
+  #489 le 8 décembre au soir, sur sa demande (7.127).
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -15879,6 +16105,21 @@ leurs registres n'étaient pas faits :
 
 - Directement sur `dev` : ce fichier (7.126 et 8.1).
 
+### 7.127 Le 8 décembre (#485 à #489 : les registres)
+
+- Directement sur `dev`, depuis `GAOL_V9/GAOL`, sur la demande du mainteneur
+  (« Fais les registres de toutes les PR que je viens de fusionner ») :
+  `TODO.md` (l'en-tête, la simplification de `gaol/` et la synthèse de #488 et
+  #489), ce fichier (l'en-tête, la liste des registres, le sommaire, 1, 2.3,
+  3.100 à 3.102, 7.127 et 8.1), `TODO_AFTER.md` (l'en-tête ; 4.8 : l'échec de
+  `non_arithmetic` sous Rosetta ; 4.9 : le délai d'`automatic_configuration`
+  dépassé de nouveau), `process.md` (l'en-tête ; §4.10 : la section
+  « License » du README ; §6.2 : les tests des intervalles de floats ; §12) et
+  les issues #179 et #178.
+- La CI de `dev` à `6b501a43` (la fusion de #488) tournait au moment des
+  registres ; celle de `402f2d83` (la fusion de #487) est annulée par la
+  `concurrency` de `dev`, la fusion suivante la remplaçant.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -16331,6 +16572,13 @@ leurs registres n'étaient pas faits :
   l'archive téléchargée de v5.1.0, les supprimer ; pour les rapports, les
   archiver avant de les supprimer (le choix conseillé) ; pour `doc/compare`,
   tout supprimer ou garder tout.
+- [x] Celles de #485 (`simplify-5.1.0-code`), de #486 (`readme-quick-start`),
+  de #487 (`tests-one-call-per-case`), de #488 (`bug-reports-issues`) et de
+  #489 (`float-tests-when-enabled`), supprimées sur GitHub à la fusion le 8
+  décembre ; leurs copies locales aussi, dans `GAOL_V8` et `GAOL_V9/GAOL`,
+  leurs pointes étant dans `dev`, et l'arbre de travail de #488 (`wt-bug`,
+  dans un scratchpad déjà effacé) retiré de `GAOL_V9/GAOL` par `git worktree
+  prune`.
 
 ### 8.2 Les branches inachevées
 
