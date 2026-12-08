@@ -304,8 +304,8 @@ check applies.
     unit tests of GAOL~4: the results of the operations on chosen
     intervals; \code{misc} checks the names of the namespaces and the
     alignment of the intervals\\
-  \code{intervalf}, \code{interval2f} & The intervals of floats, where a
-    developer compiles them; skipped otherwise\\
+  \code{intervalf}, \code{interval2f} & The intervals of floats, built and
+    run only where a developer compiles them\\
   \code{nodiscard\_\allowbreak discard\_cxx11},\newline
     \code{\dots\_cxx14}, \code{\dots\_cxx17};\newline
     \code{nodiscard\_\allowbreak used\_cxx11},\newline
@@ -1057,8 +1057,10 @@ calls its threads with the stack aligned on 4 bytes
 and which builds with \option{GAOL\_PRESERVE\_ROUNDING} write MXCSR alone
 (\code{test\_rounding\_macros\_\allowbreak write\_mxcsr\_alone}).\newinvfive{}
 \code{intervalf} and \code{interval2f} test the intervals of floats where a
-developer compiles them (\code{GAOL\_FLOAT\_INTERVALS}), and are skipped
-otherwise (exit status 77). \file{check/fpu.cpp}, an empty test,
+developer compiles them (\code{GAOL\_FLOAT\_INTERVALS}), \code{interval2f}
+where the SSE3 instructions are used: the three builds read the line of
+\file{gaol/gaol\_config.h}, build and run them only then, and otherwise leave
+them out, which no report of the tests shows. \file{check/fpu.cpp}, an empty test,
 \file{check/essai.cpp} and \file{check/performances.cpp}, the benchmark of
 GAOL~4, are gone, \cmd{make perf} replacing the last.\newinvfive
 
@@ -1524,9 +1526,9 @@ Linux, clang-cl and Visual C++ x64 with \option{/arch:AVX2} run), CLANG64
 AVX-512 path where the runner has the instructions, GCC for Windows never
 taking it) and CLANGARM64 on the arm64 runners (the NEON intervals). Cygwin
 builds GCC for x86-64, Release and Debug, with
-\option{-mfma -mprefer-vector-width=128}, all the tests passing but those skipped there (\code{intervalf} and
-\code{interval2f}, which no build compiles, and \code{cpack\_stale\_configure},
-the CPack of Cygwin making no archive), and a configuration with
+\option{-mfma -mprefer-vector-width=128}, all the tests passing but
+\code{cpack\_stale\_configure}, skipped there (the CPack of Cygwin making no
+archive), and a configuration with
 \option{GAOL\_FMA=OFF}, where \code{gaol\_fma()} computes
 \code{fma()}.\newinvfive{} Clang with the target of Visual C++ and the driver of
 GCC (\cmd{clang++}, not clang-cl) builds in the environment of Visual Studio
