@@ -44,7 +44,7 @@ GAOL, or a build with mpmath, and their results are read by whoever changes
 | `bench.cpp` | The time per call of the pow functions, on each path of `pow_standard()` |
 | `pownhash.cpp` | The FNV-1a hash of the bits of the bounds of about four million `gaol::pow(x, n)` for an integer n (boxes of special values, then drawn ones; `d` prints each box and its bounds), to tell at once whether a change of the integer power changed a bound, the sign of a zero included |
 | `pownedge.cpp` | The same hash for `gaol::pow(x, n)` at the edges of the range of the packed kernel of the integer power (`pown_least[L]` and `pown_greatest[L]`, read from `gaol/core/gaol_interval_core.cpp`) and at their neighbours, for exponents of each length L from 2 to 32 bits, where the tests of the repository have no value |
-| `beyond_values.py` | Computes the roundings of x<sup>y</sup> in the four rounding directions with mpmath (3 000 bits), and checks the table of `pow_beyond_the_doubles()` in `tests/core_math.cpp` (the powers that overflow or underflow by far, and those just above 2<sup>-1075</sup>); with `--rows`, prints the rows of the pairs "x,y" read on its standard input |
+| `beyond_values.py` | Computes the roundings of x<sup>y</sup> in the four rounding directions with mpmath (3 000 bits), and checks the values of the calls of `rounded_pow()` in `pow_beyond_the_doubles()` of `tests/core_math.cpp` (the powers that overflow or underflow by far, and those just above 2<sup>-1075</sup>); with `--rows`, prints these calls for the pairs "x,y" read on its standard input |
 | `build.py` | Compiles `diffpow.cpp`, `evalrows.cpp` or `bench.cpp` against a build of GAOL; the other scripts import it |
 
 A rows file has one box per line, `X | Y | S | H`: the base X, the exponent Y,
