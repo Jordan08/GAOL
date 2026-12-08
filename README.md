@@ -265,7 +265,8 @@ With Visual Studio or Xcode, `--config Release` goes at the end of the two
   `$HOME/.local`: the loader does not look there. Adding
   `-Wl,-rpath,"$(pkg-config --variable=libdir gaol)"` at the end of the
   command that compiles the program writes the directory into it, as CMake
-  does in its build directory for a program that links `gaol::gaol`.
+  does in its build directory for a program that links `gaol::gaol` (see
+  [Using GAOL](doc/using.md#from-pkg-config)).
 
 The mistakes of a program that compiles, such as `interval(0.1)`, the one
 double nearest to 0.1 rather than an enclosure of 1/10, are in
