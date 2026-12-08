@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 # Tools of GAOL v5: the correct roundings of x^y in the four rounding
 # directions, computed with mpmath (3000 bits) apart from CORE-MATH and from
-# GAOL, for the table of pow_beyond_the_doubles() in tests/core_math.cpp: the
-# powers that overflow or underflow by far, and those that fall just above
-# 2^-1075.
+# GAOL, for the calls of rounded_pow() in pow_beyond_the_doubles() of
+# tests/core_math.cpp: the powers that overflow or underflow by far, and those
+# that fall just above 2^-1075.
 #
 #     python3 beyond_values.py [--file tests/core_math.cpp]
 #     printf '0x1p+265,0x1.5b5e5d4dad97fp+1015\n' | python3 beyond_values.py --rows
 #
-# The first form reads the rows {x, y, {rn, ru, rd, rz}} of the table (to
-# nearest, upward, downward, toward zero), recomputes each from its x and y and
-# compares: the exit status is 1 where a value differs. The second form reads
-# pairs "x,y" (hexadecimal doubles, one per line) on its standard input and
-# prints the rows to put in the table. The pairs of the table are those of the
-# file pow.wc of CORE-MATH that its authors added for the defects of
-# exact_pow(), qint_toi() and qint_tod() (upstream commits 6ab02d67, 75519465,
-# 457b0640 and 4531625f), and the limits where exact_pow() decides.
+# The first form reads the rows rounded_pow(x, y, {rn, ru, rd, rz}); of that
+# function (to nearest, upward, downward, toward zero), recomputes each from its
+# x and y and compares: the exit status is 1 where a value differs. The second
+# form reads pairs "x,y" (hexadecimal doubles, one per line) on its standard
+# input and prints the rows to put in the function. The pairs of the rows are
+# those of the file pow.wc of CORE-MATH that its authors added for the defects
+# of exact_pow(), qint_toi() and qint_tod() (upstream commits 6ab02d67,
+# 75519465, 457b0640 and 4531625f), and the limits where exact_pow() decides.
 #
 # Copyright (c) 2026 ENSTA, France
 #
@@ -42,7 +42,7 @@ NAMES = {'inf': math.inf, '-inf': -math.inf, 'max_double': MAX, '-max_double': -
 
 
 def hexfloat(d):
-    """d as the table of the test writes it: no trailing zeros, the names of the limits."""
+    """d as the rows of the test write it: no trailing zeros, the names of the limits."""
     for name, value in NAMES.items():
         if d == value and math.copysign(1.0, d) == math.copysign(1.0, value):
             return name
@@ -98,20 +98,18 @@ def roundings(x, y):
 
 
 def row(x, y):
-    return '{%s, %s, {%s}}' % (hexfloat(x), hexfloat(y), ', '.join(hexfloat(r) for r in roundings(x, y)))
+    return 'rounded_pow(%s, %s, {%s});' % (hexfloat(x), hexfloat(y), ', '.join(hexfloat(r) for r in roundings(x, y)))
 
 
 def table_rows(path):
     text = open(path).read()
     start = text.index('void pow_beyond_the_doubles()')
-    start = text.index('const Case cases[] = {', start)
-    end = text.index('};', start)
-    body = text[start + len('const Case cases[] = {'):end]
-    return re.findall(r'\{([^{}]+),\s*\{([^{}]+)\}\}', body)
+    end = text.index('\n  }\n', start)
+    return re.findall(r'^\s*rounded_pow\(([^{}]+),\s*\{([^{}]+)\}\);', text[start:end], re.MULTILINE)
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Roundings of x^y, against the table of pow_beyond_the_doubles()')
+    parser = argparse.ArgumentParser(description='Roundings of x^y, against the rows of pow_beyond_the_doubles()')
     parser.add_argument('--file', default=os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                                        '..', '..', 'core_math.cpp'))
     parser.add_argument('--rows', action='store_true', help='print the rows of the pairs "x,y" read on the standard input')
@@ -120,7 +118,7 @@ def main():
         for line in sys.stdin:
             if line.strip():
                 x, y = (value_of(t) for t in line.split(','))
-                print('      ' + row(x, y) + ',')
+                print('    ' + row(x, y))
         return 0
     rows = table_rows(args.file)
     bad = 0
@@ -131,7 +129,7 @@ def main():
         same = all(w == g and math.copysign(1.0, w) == math.copysign(1.0, g) for w, g in zip(want, got))
         if not same:
             bad += 1
-            print('MISMATCH x = %s, y = %s: table %s, computed %s' % (hexfloat(x), hexfloat(y), values.strip(), row(x, y)))
+            print('MISMATCH x = %s, y = %s: test %s, computed %s' % (hexfloat(x), hexfloat(y), values.strip(), row(x, y)))
     print('%d rows, %d mismatches' % (len(rows), bad))
     return 1 if bad else 0
 

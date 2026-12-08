@@ -1523,31 +1523,30 @@ namespace
      (GAOL v5) */
   void exceptions_of_core_math_in_fpsr()
   {
-    struct Raising { const char* name; int f; double x, y; unsigned int flag; };
-    const Raising cases[] = {
-      {"asinpi(2)", 0, 2.0, 0.0, 0x01u},
-      {"rsqrt(-1)", 1, -1.0, 0.0, 0x01u},
-      {"pow(-2, 0.5)", 2, -2.0, 0.5, 0x01u},
-      {"pow(0, -1)", 2, 0.0, -1.0, 0x02u},
-    };
-    for (const Raising& c : cases) {
+    // One call per case: GCC 12.2 for aarch64 misread loops over local tables
+    // of structures. f: 0 for asinpi, 1 for rsqrt, 2 for pow
+    const auto raising = [](const char* name, int f, double x0, double y0, unsigned int flag) {
       const unsigned long long fpcr = fpcr_read(), fpsr = fpsr_read();
       fpsr_write(fpsr & ~0x9full);
-      volatile double x = c.x, y = c.y;
-      volatile double r = gaol_core::rnd_keep(c.f == 0 ? gaol_cr_asinpi(x)
-                                              : c.f == 1 ? gaol_cr_rsqrt(x) : gaol_cr_pow(x, y));
+      volatile double x = x0, y = y0;
+      volatile double r = gaol_core::rnd_keep(f == 0 ? gaol_cr_asinpi(x)
+                                              : f == 1 ? gaol_cr_rsqrt(x) : gaol_cr_pow(x, y));
       (void) r;
       const unsigned long long fpcr_after = fpcr_read(), fpsr_after = fpsr_read();
       fpcr_write(fpcr);
       fpsr_write(fpsr);
       check("CORE-MATH raises its exceptions in FPSR, and leaves FPCR as it is",
-            (fpsr_after & c.flag) != 0 && fpcr_after == fpcr,
+            (fpsr_after & flag) != 0 && fpcr_after == fpcr,
             [&] {
-              return std::string(c.name) + ": FPCR " + hex_bits(fpcr) + " before, " + hex_bits(fpcr_after)
+              return std::string(name) + ": FPCR " + hex_bits(fpcr) + " before, " + hex_bits(fpcr_after)
                    + " after; the flags of FPSR " + hex_bits(fpsr_after & 0x9fu) + " after, "
-                   + hex_bits(c.flag) + " expected";
+                   + hex_bits(flag) + " expected";
             });
-    }
+    };
+    raising("asinpi(2)", 0, 2.0, 0.0, 0x01u);
+    raising("rsqrt(-1)", 1, -1.0, 0.0, 0x01u);
+    raising("pow(-2, 0.5)", 2, -2.0, 0.5, 0x01u);
+    raising("pow(0, -1)", 2, 0.0, -1.0, 0x02u);
   }
 #endif
 
@@ -1768,14 +1767,14 @@ namespace
     - the third path of pow shifted by a negative count in qint_toi(), where
       x^y overflows or underflows by far, and by 64 places in
       subnormalize_qint(), where x^y is just above 2^-1075 (the exponent
-      -1075): pow to nearest returned 0, not 2^-1074, for the six last rows.
-    The table gives x, y and x^y rounded to nearest, upward, downward and toward
-    zero, which mpmath computes with 3000 bits, the powers beyond the doubles
-    as the largest double or an infinity, those below as 0 or the smallest
-    subnormal. The rows are inputs that upstream added to pow.wc for these
-    defects, and powers of two next to the limits where exact_pow() decides:
-    2^1024 and 2^-1075, which no double reaches, and the powers next to them.
-    tests/tools/pow/beyond_values.py recomputes the table.
+      -1075): pow to nearest returned 0, not 2^-1074, for the six last calls.
+    The calls of rounded_pow() give x, y and x^y rounded to nearest, upward,
+    downward and toward zero, which mpmath computes with 3000 bits, the powers
+    beyond the doubles as the largest double or an infinity, those below as 0 or
+    the smallest subnormal. Their x and y are inputs that upstream added to
+    pow.wc for these defects, and powers of two next to the limits where
+    exact_pow() decides: 2^1024 and 2^-1075, which no double reaches, and the
+    powers next to them. tests/tools/pow/beyond_values.py recomputes the values.
   */
   void pow_beyond_the_doubles()
   {
@@ -1783,46 +1782,45 @@ namespace
     const char* const names[] = {"to nearest", "upward", "downward", "toward zero"};
     const double max_double = 0x1.fffffffffffffp+1023;
     const double tiny = 0x1p-1074;
-    struct Case { double x, y; double value[4]; }; // nearest, upward, downward, toward zero
-    const Case cases[] = {
-      {0x1p+265, 0x1.5b5e5d4dad97fp+1015, {inf, inf, max_double, max_double}},
-      {0x1p+265, -0x1.5b5e5d4dad97fp+1015, {0.0, tiny, 0.0, 0.0}},
-      {0x1p-1060, -0x1.5b5e5d4dad97fp+1014, {inf, inf, max_double, max_double}},
-      {0x1p-1060, 0x1.5b5e5d4dad97fp+1014, {0.0, tiny, 0.0, 0.0}},
-      {-0x1p+265, 0x1.5b5e5d4dad97fp+1015, {inf, inf, max_double, max_double}},
-      {0x1p+778, 0x1.dbe6a5e409b2ep+1014, {inf, inf, max_double, max_double}},
-      {0x1p-1011, -0x1.1127428849747p+1014, {inf, inf, max_double, max_double}},
-      {0x1p+256, 0x1p+2, {inf, inf, max_double, max_double}},
-      {0x1p+255, 0x1p+2, {0x1p+1020, 0x1p+1020, 0x1p+1020, 0x1p+1020}},
-      {0x1p-269, 0x1p+2, {0.0, tiny, 0.0, 0.0}},
-      {0x1p-215, 0x1.4p+2, {0.0, tiny, 0.0, 0.0}},
-      {-0x1p-269, 0x1.4p+2, {-0.0, -0.0, -tiny, -0.0}},
-      {-0x1p+256, 0x1.4p+2, {-inf, -max_double, -inf, -max_double}},
-      {0x1.fb1d1af0700c8p+0, 0x1.644633534dacbp+1023, {inf, inf, max_double, max_double}},
-      {0x1.0658d24e574cep-55, 0x1.38eda50658a72p+4, {tiny, tiny, 0.0, 0.0}},
-      {0x1.24ca38b2adf03p+63, -0x1.102dceb381305p+4, {tiny, tiny, 0.0, 0.0}},
-      {0x1.34d3b1bd97a75p-2, 0x1.36cfafb6a7d83p+9, {tiny, tiny, 0.0, 0.0}},
-      {0x1.ce211011f3268p-64, 0x1.10606cf3218bbp+4, {tiny, tiny, 0.0, 0.0}},
-      {0x1.164b8cff77d8cp+2, -0x1.faf6701d08b6cp+8, {tiny, tiny, 0.0, 0.0}},
-      {0x1.3f5a74a06b22cp+9, -0x1.cd6c2389b113cp+6, {tiny, tiny, 0.0, 0.0}},
-    };
-    for (const Case& c : cases) {
+    // One call per case: GCC 12.2 for aarch64 misread loops over local tables
+    // of structures. value: x^y to nearest, upward, downward and toward zero
+    const auto rounded_pow = [&](double x0, double y0, const double (&value)[4]) {
       for (int d = 0; d < 4; ++d) {
         if (!direction_is_usable(directions[d])) {
           continue;
         }
-        volatile double x = c.x, y = c.y;
+        volatile double x = x0, y = y0;
         std::fesetround(directions[d]);
         const double r = gaol_core::rnd_keep(gaol_cr_pow(x, y));
         std::fesetround(FE_UPWARD);
         check("pow of an exact power of two with a huge exponent, and beyond the doubles: the four roundings",
-              r == c.value[d] && std::signbit(r) == std::signbit(c.value[d]),
+              r == value[d] && std::signbit(r) == std::signbit(value[d]),
               [&] {
-                return "pow(" + show(c.x) + ", " + show(c.y) + ") rounding " + names[d] + " = " + show(r) + ", not "
-                     + show(c.value[d]);
+                return "pow(" + show(x0) + ", " + show(y0) + ") rounding " + names[d] + " = " + show(r) + ", not "
+                     + show(value[d]);
               });
       }
-    }
+    };
+    rounded_pow(0x1p+265, 0x1.5b5e5d4dad97fp+1015, {inf, inf, max_double, max_double});
+    rounded_pow(0x1p+265, -0x1.5b5e5d4dad97fp+1015, {0.0, tiny, 0.0, 0.0});
+    rounded_pow(0x1p-1060, -0x1.5b5e5d4dad97fp+1014, {inf, inf, max_double, max_double});
+    rounded_pow(0x1p-1060, 0x1.5b5e5d4dad97fp+1014, {0.0, tiny, 0.0, 0.0});
+    rounded_pow(-0x1p+265, 0x1.5b5e5d4dad97fp+1015, {inf, inf, max_double, max_double});
+    rounded_pow(0x1p+778, 0x1.dbe6a5e409b2ep+1014, {inf, inf, max_double, max_double});
+    rounded_pow(0x1p-1011, -0x1.1127428849747p+1014, {inf, inf, max_double, max_double});
+    rounded_pow(0x1p+256, 0x1p+2, {inf, inf, max_double, max_double});
+    rounded_pow(0x1p+255, 0x1p+2, {0x1p+1020, 0x1p+1020, 0x1p+1020, 0x1p+1020});
+    rounded_pow(0x1p-269, 0x1p+2, {0.0, tiny, 0.0, 0.0});
+    rounded_pow(0x1p-215, 0x1.4p+2, {0.0, tiny, 0.0, 0.0});
+    rounded_pow(-0x1p-269, 0x1.4p+2, {-0.0, -0.0, -tiny, -0.0});
+    rounded_pow(-0x1p+256, 0x1.4p+2, {-inf, -max_double, -inf, -max_double});
+    rounded_pow(0x1.fb1d1af0700c8p+0, 0x1.644633534dacbp+1023, {inf, inf, max_double, max_double});
+    rounded_pow(0x1.0658d24e574cep-55, 0x1.38eda50658a72p+4, {tiny, tiny, 0.0, 0.0});
+    rounded_pow(0x1.24ca38b2adf03p+63, -0x1.102dceb381305p+4, {tiny, tiny, 0.0, 0.0});
+    rounded_pow(0x1.34d3b1bd97a75p-2, 0x1.36cfafb6a7d83p+9, {tiny, tiny, 0.0, 0.0});
+    rounded_pow(0x1.ce211011f3268p-64, 0x1.10606cf3218bbp+4, {tiny, tiny, 0.0, 0.0});
+    rounded_pow(0x1.164b8cff77d8cp+2, -0x1.faf6701d08b6cp+8, {tiny, tiny, 0.0, 0.0});
+    rounded_pow(0x1.3f5a74a06b22cp+9, -0x1.cd6c2389b113cp+6, {tiny, tiny, 0.0, 0.0});
     // The enclosures: beyond the largest double, and below the smallest subnormal
     const interval over = pow(interval(0x1p+265), interval(0x1.5b5e5d4dad97fp+1015));
     check("pow([2^265], [0x1.5b5e5d4dad97fp+1015]) is [the largest double, +oo]",
