@@ -16,8 +16,9 @@
 // rather than CppUnit (GAOL v5)
 // The intervals of floats, which only a developer of GAOL compiles, defining
 // GAOL_FLOAT_INTERVALS (see gaol/gaol_config.h), gaol::interval2f where SSE3
-// instructions are used: the three builds compile this test, which is skipped
-// otherwise (exit status 77) (GAOL v5)
+// instructions are used: the three builds build and run this test only then
+// (see tests/CMakeLists.txt); compiled otherwise, it is skipped (exit status
+// 77) (GAOL v5)
 #include "unit_tests.h"
 
 using namespace gaol;

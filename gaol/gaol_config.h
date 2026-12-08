@@ -108,7 +108,9 @@
    instructions are used (GAOL_USING_SSE3_INSTRUCTIONS), and the code using them
    includes their headers, gaol/float/gaol_intervalf.h and
    gaol/float/gaol_interval2f.h, which the builds do not install and
-   gaol/gaol does not include.
+   gaol/gaol does not include. The three builds read the line below: where it
+   defines GAOL_FLOAT_INTERVALS, they build and run the tests intervalf and
+   interval2f (tests/CMakeLists.txt), which they leave out otherwise.
    --------------------------------------------------------------------------- */
 
 /* #define GAOL_FLOAT_INTERVALS 1 */

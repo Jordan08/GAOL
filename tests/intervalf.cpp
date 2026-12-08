@@ -15,8 +15,9 @@
 // GAOL 4's unit test check/intervalf.cpp, run with the checks of unit_tests.h
 // rather than CppUnit (GAOL v5)
 // The intervals of floats, which only a developer of GAOL compiles, defining
-// GAOL_FLOAT_INTERVALS (see gaol/gaol_config.h): the three builds compile
-// this test, which is skipped otherwise (exit status 77) (GAOL v5)
+// GAOL_FLOAT_INTERVALS (see gaol/gaol_config.h): the three builds build and
+// run this test only then (see tests/CMakeLists.txt); compiled without it, it
+// is skipped (exit status 77) (GAOL v5)
 #include "unit_tests.h"
 
 using namespace gaol;

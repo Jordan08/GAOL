@@ -16,9 +16,9 @@
 # literals of the tests (those of gaol_tests.h, which all but u128.cpp include,
 # of the *_values.h, and of several of the programs; see CMakeLists.txt), and
 # linked with the static libgaol, as CMake links them. Exit status 77 is a test
-# skipped (intervalf and interval2f where the intervals of floats are not
-# compiled). check/, which built the unit tests of GAOL 4 with CppUnit, is
-# gone: they are among these (GAOL v5).
+# skipped (bad_snprintf where the functions it replaces are not called).
+# check/, which built the unit tests of GAOL 4 with CppUnit, is gone: they are
+# among these (GAOL v5).
 gaol_tests = [
   # The arithmetic of gaol_ieee1788 on intervals of doubles written out, a test
   # to read first (GAOL v5)
@@ -31,8 +31,25 @@ gaol_tests = [
   # The unit tests of GAOL 4 (unit_tests.h)
   'arithmetic_operators', 'assignment', 'constants', 'constructor', 'float_functions',
   'generic_functions', 'input_output', 'interval_functions', 'misc', 'non_arithmetic',
-  'relations', 'reverse_mappings', 'trigonometric', 'intervalf', 'interval2f',
+  'relations', 'reverse_mappings', 'trigonometric',
 ]
+# intervalf and interval2f: built and run only where a developer of GAOL
+# defines GAOL_FLOAT_INTERVALS in gaol/gaol_config.h, interval2f where the SSE3
+# instructions are used, and otherwise neither run nor reported skipped (GAOL
+# v5; see CMakeLists.txt). The line of gaol_config.h is read, as CMake and
+# configure read it; a change of the file configures again: meson follows the
+# files that configure_file() reads, not those of run_command()
+configure_file(input: '../gaol/gaol_config.h', output: 'gaol_config.h.read', copy: true)
+gaol_float_intervals = run_command(find_program('python3', 'python', native: true), '-c',
+  'import re, sys\nwith open(sys.argv[-1]) as f: text = f.read()\nsys.exit(0 if re.search(r\'^[ \\t]*#[ \\t]*define[ \\t]+GAOL_FLOAT_INTERVALS([ \\t]|$)\', text, re.M) else 1)',
+  join_paths(meson.current_source_dir(), '..', 'gaol', 'gaol_config.h'),
+  check: false).returncode() == 0
+if gaol_float_intervals
+  gaol_tests += ['intervalf']
+  if conf_data.get('GAOL_USING_SSE3_INSTRUCTIONS', 0) == 1
+    gaol_tests += ['interval2f']
+  endif
+endif
 # The rounding direction after the automatic cleanup of GAOL, read by a
 # function registered in a constructor of priority 101, which ELF runs before
 # GAOL initializes itself: a static libgaol only, a shared one initializing

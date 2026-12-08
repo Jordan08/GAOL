@@ -13,8 +13,8 @@
 # (GAOL_TESTS_CXXFLAGS, see CMakeLists.txt), and linked with the static
 # libgaol just built (-static: a libtool library not installed, which makes it
 # take the static library where one is built; with --disable-static it links
-# the shared one). Exit status 77 is a test skipped (intervalf and interval2f
-# where the intervals of floats are not compiled).
+# the shared one). Exit status 77 is a test skipped (bad_snprintf where the
+# functions it replaces are not called).
 #
 # make perf measures GAOL v5 on the benchmark of doc/compare/performance.md
 # (doc/compare/code/run_perf.sh).
@@ -49,7 +49,17 @@ GAOL_TESTS = interval_ieee_basic arithmetic elementary rounding_direction number
 	static_initialization debugging fast_math_link test_ibex_codac u128_select \
 	arithmetic_operators assignment constants constructor float_functions \
 	generic_functions input_output interval_functions misc non_arithmetic \
-	relations reverse_mappings trigonometric intervalf interval2f
+	relations reverse_mappings trigonometric
+# intervalf and interval2f: built and run only where a developer of GAOL
+# defines GAOL_FLOAT_INTERVALS in gaol/gaol_config.h, interval2f where the SSE3
+# instructions are used, and otherwise neither run nor reported skipped (GAOL
+# v5; see CMakeLists.txt): configure reads the line of gaol_config.h
+if GAOL_FLOAT_INTERVALS_TESTS
+GAOL_TESTS += intervalf
+endif
+if GAOL_INTERVAL2F_TESTS
+GAOL_TESTS += interval2f
+endif
 # u128_select: a program in C, as the sources of CORE-MATH are, which only
 # includes gaol/math/gaol_u128.h and links nothing of GAOL (GAOL v5)
 u128_select_SOURCES = u128_select.c

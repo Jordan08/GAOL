@@ -91,12 +91,24 @@ set(GAOL_TESTS
   relations
   reverse_mappings
   trigonometric
-  # The intervals of floats, which only a developer of GAOL compiles (see
-  # gaol/gaol_config.h): without GAOL_FLOAT_INTERVALS, the tests are skipped
-  # (exit status 77)
-  intervalf
-  interval2f
 )
+# intervalf and interval2f: the intervals of floats, which only a developer of
+# GAOL compiles, defining GAOL_FLOAT_INTERVALS in gaol/gaol_config.h. Their
+# tests are built and run only then, interval2f where the SSE3 instructions are
+# used, as gaol/core/gaol_interval_core.cpp compiles it; otherwise ctest neither
+# runs them nor reports them skipped (GAOL v5: they were built everywhere, and
+# skipped, exit status 77). configure and meson read the same line of
+# gaol_config.h, and a change of the file configures again
+file(STRINGS "${PROJECT_SOURCE_DIR}/gaol/gaol_config.h" _gaol_float_intervals
+  REGEX "^[ \t]*#[ \t]*define[ \t]+GAOL_FLOAT_INTERVALS([ \t]|$)")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  "${PROJECT_SOURCE_DIR}/gaol/gaol_config.h")
+if(_gaol_float_intervals)
+  list(APPEND GAOL_TESTS intervalf)
+  if(GAOL_USING_SSE3_INSTRUCTIONS)
+    list(APPEND GAOL_TESTS interval2f)
+  endif()
+endif()
 # The rounding direction after the automatic cleanup of GAOL, read after the
 # end of main() by a function registered in a constructor of priority 101,
 # which ELF runs before GAOL initializes itself (GAOL v5): a static libgaol
