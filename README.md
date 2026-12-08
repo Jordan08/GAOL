@@ -19,15 +19,6 @@ GAOL is a C++ [Interval Arithmetic](https://en.wikipedia.org/wiki/Interval_arith
 
 ## What is GAOL?
 
-GAOL v5, this version of [GAOL](https://github.com/goualard-f/GAOL), adds a CMake build,
-tests of the bounds GAOL computes, and the changes GAOL needs to compile and
-compute right on every system it can: Linux, macOS and Windows, on x86, x86_64,
-ARM, arm64 and the other processors of Debian. It was written for
-[Codac](https://github.com/codac-team/codac) and
-[IBEX](https://github.com/ibex-team/ibex-lib), whose intervals are built upon
-GAOL. The autotools and meson builds of GAOL are kept, and the three builds
-configure GAOL the same way (see [The three builds](doc/three-builds.md)).
-
 GAOL v5 follows [IEEE 1788-2015](https://doi.org/10.1109/IEEESTD.2015.7140721),
 the standard for interval arithmetic, in the operations GAOL provides: the
 empty set, infinite bounds, the domains of the functions, the comparisons,
@@ -46,9 +37,7 @@ cmake --build build --target install
 ```
 
 The target `test` prints `100% tests passed, 0 tests failed out of N`, where
-N depends on the compiler, then lists `intervalf` and `interval2f` as not run
-(Skipped): they test the intervals of floats, which only a developer of GAOL
-compiles. GAOL is
+N depends on the compiler. GAOL is
 installed in `$HOME/.local`, which needs no administrator rights; another
 directory will do, and without `-DCMAKE_INSTALL_PREFIX`, GAOL goes in
 `/usr/local` on Linux and macOS.
@@ -172,7 +161,7 @@ A program uses GAOL v5 through one of two namespaces, which hold the same
 `interval` and compute with the same functions:
 
 - `gaol`, GAOL under its own names, to stay compatible with GAOL 4: a program
-  written for GAOL 4, or for IBEX and Codac, keeps most of its names and, but
+  written for GAOL 4, or for [IBEX](https://github.com/ibex-team/ibex-lib) and [Codac](https://github.com/codac-team/codac/), keeps most of its names and, but
   for the results that change, its results ([What differs from
   GAOL](doc/differences.md) gives the names that are gone and the results that
   change);
