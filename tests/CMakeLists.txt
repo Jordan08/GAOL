@@ -94,11 +94,12 @@ set(GAOL_TESTS
 )
 # intervalf and interval2f: the intervals of floats, which only a developer of
 # GAOL compiles, defining GAOL_FLOAT_INTERVALS in gaol/gaol_config.h. Their
-# tests are built and run only then, interval2f where the SSE3 instructions are
-# used, as gaol/core/gaol_interval_core.cpp compiles it; otherwise ctest neither
-# runs them nor reports them skipped (GAOL v5: they were built everywhere, and
-# skipped, exit status 77). configure and meson read the same line of
-# gaol_config.h, and a change of the file configures again
+# tests are built and run only then, interval2f where the build uses the SSE3
+# instructions, as gaol/core/gaol_interval_core.cpp compiles it (not in a
+# universal build of macOS, whose arm64 part, run here, would skip it);
+# otherwise ctest neither runs them nor reports them skipped (GAOL v5: they were
+# built everywhere, and skipped, exit status 77). configure and meson read the
+# same line of gaol_config.h, and a change of the file configures again
 file(STRINGS "${PROJECT_SOURCE_DIR}/gaol/gaol_config.h" _gaol_float_intervals
   REGEX "^[ \t]*#[ \t]*define[ \t]+GAOL_FLOAT_INTERVALS([ \t]|$)")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS

@@ -1058,7 +1058,8 @@ and which builds with \option{GAOL\_PRESERVE\_ROUNDING} write MXCSR alone
 (\code{test\_rounding\_macros\_\allowbreak write\_mxcsr\_alone}).\newinvfive{}
 \code{intervalf} and \code{interval2f} test the intervals of floats where a
 developer compiles them (\code{GAOL\_FLOAT\_INTERVALS}), \code{interval2f}
-where the SSE3 instructions are used: the three builds read the line of
+where the build uses the SSE3 instructions (not in a universal build of macOS,
+whose arm64 part would skip it): the three builds read the line of
 \file{gaol/gaol\_config.h}, build and run them only then, and otherwise leave
 them out, which no report of the tests shows. \file{check/fpu.cpp}, an empty test,
 \file{check/essai.cpp} and \file{check/performances.cpp}, the benchmark of

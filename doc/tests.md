@@ -2136,7 +2136,8 @@ which `numbers` checks there too.
   skipped the six after it (GAOL v5). `intervalf` and `interval2f` test
   the intervals of floats where a developer of GAOL compiles them
   (`GAOL_FLOAT_INTERVALS`, see `gaol/gaol_config.h`), `interval2f` where the
-  SSE3 instructions are used: the three builds read the line of
+  build uses the SSE3 instructions (not in a universal build of macOS, whose
+  arm64 part would skip it): the three builds read the line of
   `gaol_config.h` and build and run them only then, and otherwise leave them
   out, which no test report shows (GAOL v5: they were built and skipped, exit
   status 77). `constructor`, `assignment`, `arithmetic_operators` and

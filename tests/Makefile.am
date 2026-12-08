@@ -14,7 +14,8 @@
 # libgaol just built (-static: a libtool library not installed, which makes it
 # take the static library where one is built; with --disable-static it links
 # the shared one). Exit status 77 is a test skipped (bad_snprintf where the
-# functions it replaces are not called).
+# functions it replaces are not called, refused_options.sh with a compiler that
+# defines no __GNUC__).
 #
 # make perf measures GAOL v5 on the benchmark of doc/compare/performance.md
 # (doc/compare/code/run_perf.sh).
@@ -51,9 +52,10 @@ GAOL_TESTS = interval_ieee_basic arithmetic elementary rounding_direction number
 	generic_functions input_output interval_functions misc non_arithmetic \
 	relations reverse_mappings trigonometric
 # intervalf and interval2f: built and run only where a developer of GAOL
-# defines GAOL_FLOAT_INTERVALS in gaol/gaol_config.h, interval2f where the SSE3
-# instructions are used, and otherwise neither run nor reported skipped (GAOL
-# v5; see CMakeLists.txt): configure reads the line of gaol_config.h
+# defines GAOL_FLOAT_INTERVALS in gaol/gaol_config.h, interval2f where the build
+# uses the SSE3 instructions (not in a universal build of macOS), and otherwise
+# neither run nor reported skipped (GAOL v5; see CMakeLists.txt): configure
+# reads the line of gaol_config.h
 if GAOL_FLOAT_INTERVALS_TESTS
 GAOL_TESTS += intervalf
 endif

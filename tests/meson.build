@@ -16,9 +16,10 @@
 # literals of the tests (those of gaol_tests.h, which all but u128.cpp include,
 # of the *_values.h, and of several of the programs; see CMakeLists.txt), and
 # linked with the static libgaol, as CMake links them. Exit status 77 is a test
-# skipped (bad_snprintf where the functions it replaces are not called).
-# check/, which built the unit tests of GAOL 4 with CppUnit, is gone: they are
-# among these (GAOL v5).
+# skipped (bad_snprintf where the functions it replaces are not called,
+# refused_options with a compiler that defines no __GNUC__). check/, which built
+# the unit tests of GAOL 4 with CppUnit, is gone: they are among these (GAOL
+# v5).
 gaol_tests = [
   # The arithmetic of gaol_ieee1788 on intervals of doubles written out, a test
   # to read first (GAOL v5)
@@ -34,16 +35,18 @@ gaol_tests = [
   'relations', 'reverse_mappings', 'trigonometric',
 ]
 # intervalf and interval2f: built and run only where a developer of GAOL
-# defines GAOL_FLOAT_INTERVALS in gaol/gaol_config.h, interval2f where the SSE3
-# instructions are used, and otherwise neither run nor reported skipped (GAOL
-# v5; see CMakeLists.txt). The line of gaol_config.h is read, as CMake and
-# configure read it; a change of the file configures again: meson follows the
-# files that configure_file() reads, not those of run_command()
+# defines GAOL_FLOAT_INTERVALS in gaol/gaol_config.h, interval2f where the build
+# uses the SSE3 instructions (not in a universal build of macOS), and otherwise
+# neither run nor reported skipped (GAOL v5; see CMakeLists.txt). The line of
+# gaol_config.h is read, as CMake and configure read it, as bytes (latin-1),
+# whatever the locale; a file that cannot be read stops the configuration. A
+# change of the file configures again: meson follows the files that
+# configure_file() reads, not those of run_command()
 configure_file(input: '../gaol/gaol_config.h', output: 'gaol_config.h.read', copy: true)
 gaol_float_intervals = run_command(find_program('python3', 'python', native: true), '-c',
-  'import re, sys\nwith open(sys.argv[-1]) as f: text = f.read()\nsys.exit(0 if re.search(r\'^[ \\t]*#[ \\t]*define[ \\t]+GAOL_FLOAT_INTERVALS([ \\t]|$)\', text, re.M) else 1)',
+  'import re, sys\nwith open(sys.argv[-1], encoding=\'latin-1\') as f: text = f.read()\nprint(\'yes\' if re.search(r\'^[ \\t]*#[ \\t]*define[ \\t]+GAOL_FLOAT_INTERVALS([ \\t]|$)\', text, re.M) else \'no\')',
   join_paths(meson.current_source_dir(), '..', 'gaol', 'gaol_config.h'),
-  check: false).returncode() == 0
+  check: true).stdout().strip() == 'yes'
 if gaol_float_intervals
   gaol_tests += ['intervalf']
   if conf_data.get('GAOL_USING_SSE3_INSTRUCTIONS', 0) == 1

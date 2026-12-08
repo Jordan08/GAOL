@@ -104,10 +104,10 @@ PRE_UNINSTALL = :
 POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
-# With the unit tests, configure reads gaol/gaol_config.h too, whether a
-# developer of GAOL defines GAOL_FLOAT_INTERVALS there (intervalf and
-# interval2f, tests/Makefile.am): make runs it again when the file changes, as
-# CMake and meson configure again (GAOL v5)
+# configure reads gaol/gaol_config.h too, whether a developer of GAOL defines
+# GAOL_FLOAT_INTERVALS there (intervalf and interval2f, tests/Makefile.am): with
+# the unit tests, make runs it again when the file changes, as CMake and meson
+# configure again (GAOL v5)
 @WITH_TESTS_TRUE@am__append_1 = $(top_srcdir)/gaol/gaol_config.h
 subdir = .
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
