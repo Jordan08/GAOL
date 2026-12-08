@@ -68,7 +68,7 @@ runs:
       shell: bash
       run: |
         case "${{ inputs.arch }}" in x64|Win32) expected=sse2 ;; ARM64) expected=neon ;; *) expected=fpu ;; esac
-        case "${{ inputs.opts }}" in *GAOL_SIMD=OFF*) expected=fpu ;; esac
+        case "${{ inputs.opts }}" in *GAOL_SIMD=OFF*|*GAOL_SSE2=OFF*) expected=fpu ;; esac
         sh .github/scripts/check-intervals.sh build/gaol/gaol_configuration.h $expected
     # On x64, the processor of the runner, and whether the arithmetic takes
     # the AVX-512 path, which the configuration decides from the

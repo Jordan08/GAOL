@@ -33,6 +33,14 @@ inputs:
   tools:
     description: The key tools of the row of the matrix of the job
     default: ''
+  x87:
+    description: >-
+      'true' for GAOL built for a 32-bit x86 processor without SSE2, whose
+      doubles it computes on the x87 unit (opts -DGAOL_SSE2=OFF): the FPU
+      intervals are expected, no instruction of the library reads an SSE
+      register or MXCSR, and no object of the library calls the fma() of the
+      C library, gaol_fma_upward() taking its place there (GAOL v5)
+    default: ''
 runs:
   using: composite
   steps:
@@ -94,6 +102,13 @@ runs:
           apk) tools='apk add --no-cache build-base cmake linux-headers ca-certificates > /dev/null' ;;
           *) tools='true' ;;
         esac
+        # GAOL built for a processor without SSE2 (GAOL v5): see the input x87.
+        # The library is /tmp/build/libgaol.a; the mnemonics are matched, not
+        # the names of symbols
+        x87_check=true
+        if [ "${{ inputs.x87 }}" = true ]; then
+          x87_check='objdump -d /tmp/build/libgaol.a > /tmp/libgaol.s && test -s /tmp/libgaol.s && if grep -E "[[:space:]](st|ld)mxcsr[[:space:]]|%[xyz]mm[0-9]" /tmp/libgaol.s; then echo "::error::the library built for the x87 unit holds SSE instructions"; exit 1; fi && sh .github/scripts/check-no-fma-call.sh /tmp/build/CMakeFiles/gaol.dir /tmp/build/CMakeFiles/gaol_core_math.dir'
+        fi
         docker run --rm --platform ${{ inputs.platform }} -v "$PWD:/gaol" -w /gaol -e CTEST_PARALLEL_LEVEL -e CTEST_OUTPUT_ON_FAILURE ${{ inputs.image }} sh -c "
           set -e
           $tools
@@ -104,8 +119,10 @@ runs:
           $comma_generate
           cmake -S . -B /tmp/build -DCMAKE_BUILD_TYPE=Release -DWITH_TESTS=ON ${{ inputs.opts }} $gcc_options
           case \$(c++ -dumpmachine) in aarch64-*) expected=neon ;; x86_64-*|i?86-*) expected=sse2 ;; arm*|s390x-*|powerpc64le-*|ppc64le-*|riscv64-*) expected=fpu ;; *) expected=any ;; esac
+          if [ '${{ inputs.x87 }}' = true ]; then expected=fpu; fi
           if [ \$expected != any ]; then sh .github/scripts/check-intervals.sh /tmp/build/gaol/gaol_configuration.h \$expected; fi
           cmake --build /tmp/build -j 4
+          $x87_check
           cmake --build /tmp/build --target test
           $comma_check
           cd /tmp/build

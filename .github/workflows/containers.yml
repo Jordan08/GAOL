@@ -57,7 +57,7 @@ env:
 jobs:
 
   c1:
-    name: 'Containers x86_64 and i386, Debian, Alpine, manylinux (10 configurations)'
+    name: 'Containers x86_64 and i386, Debian, Alpine, manylinux (11 configurations)'
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
@@ -119,6 +119,20 @@ jobs:
           image: 'debian:bookworm'
           tools: 'apt'
           opts: '-DGAOL_PRESERVE_ROUNDING=ON'
+      # GAOL built for a 32-bit x86 processor without SSE2, which computes its
+      # doubles on the x87 unit with -ffloat-store (GAOL v5)
+      - id: c11
+        name: 'Debian 12 Bookworm i386, doubles on the x87 unit (no SSE2)'
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/containers-container
+        timeout-minutes: 180
+        with:
+          desc: 'Debian 12 Bookworm i386, doubles on the x87 unit (no SSE2)'
+          platform: 'linux/386'
+          image: 'debian:bookworm'
+          tools: 'apt'
+          opts: '-DGAOL_SSE2=OFF'
+          x87: 'true'
       - id: c6
         name: 'Debian 12 Bookworm armel (floating point in software), GAOL stops'
         if: ${{ !cancelled() }}
@@ -178,7 +192,7 @@ jobs:
         shell: bash
         env:
           OUTCOMES: >-
-            c1=${{ steps.c1.outcome }} c2=${{ steps.c2.outcome }} c3=${{ steps.c3.outcome }} c4=${{ steps.c4.outcome }} c5=${{ steps.c5.outcome }} c6=${{ steps.c6.outcome }} c7=${{ steps.c7.outcome }} c8=${{ steps.c8.outcome }} c9=${{ steps.c9.outcome }} c10=${{ steps.c10.outcome }}
+            c1=${{ steps.c1.outcome }} c2=${{ steps.c2.outcome }} c3=${{ steps.c3.outcome }} c4=${{ steps.c4.outcome }} c5=${{ steps.c5.outcome }} c6=${{ steps.c6.outcome }} c7=${{ steps.c7.outcome }} c8=${{ steps.c8.outcome }} c9=${{ steps.c9.outcome }} c10=${{ steps.c10.outcome }} c11=${{ steps.c11.outcome }}
         run: |
           status=0
           printf '### %s\n\n| Configuration | Result |\n| --- | --- |\n' 'Containers x86_64 and i386, Debian, Alpine, manylinux' >> "$GITHUB_STEP_SUMMARY"
@@ -194,6 +208,7 @@ jobs:
               c8) name='manylinux_2_28 x86_64' ;;
               c9) name='Debian 13 Trixie i386 (GCC 14.2)' ;;
               c10) name='Debian 14 Forky i386 (GCC 15)' ;;
+              c11) name='Debian 12 Bookworm i386, doubles on the x87 unit (no SSE2)' ;;
             esac
             printf '| %s | %s |\n' "$name" "${kv#*=}" >> "$GITHUB_STEP_SUMMARY"
             [ "${kv#*=}" = success ] || status=1
