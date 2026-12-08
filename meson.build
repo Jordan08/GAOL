@@ -88,7 +88,7 @@ micro_version = gaol_version[2].to_int()
 configure_file(input: 'VERSION.txt', output: 'VERSION.txt', copy: true)
 # Where to report bugs, and the page of GAOL v5, which configure --help gives
 # too (AC_INIT of configure.ac) (GAOL v5)
-gaol_bug_report = 'jordan.ninin@ensta.fr'
+gaol_bug_report = 'https://github.com/Jordan08/GAOL/issues'
 gaol_url = 'https://github.com/Jordan08/GAOL'
 
 ## Main compiler and linker configs

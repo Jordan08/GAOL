@@ -54,9 +54,9 @@ dnl KILL, which m4 discards, so that a change of VERSION.txt generates configure
 dnl again, and makes make do it in maintainer mode (GAOL v5)
 m4_divert_push([KILL])m4_include([VERSION.txt])m4_divert_pop([KILL])
 
-# configure --help ends with the address for the bug reports and the page of
-# GAOL v5 (GAOL v5)
-AC_INIT([gaol],[gaol_m4_version],[jordan.ninin@ensta.fr],[gaol],[https://github.com/Jordan08/GAOL])
+# configure --help ends with where to report bugs, the issues of GAOL v5, and
+# the page of GAOL v5 (GAOL v5)
+AC_INIT([gaol],[gaol_m4_version],[https://github.com/Jordan08/GAOL/issues],[gaol],[https://github.com/Jordan08/GAOL])
 # make dist gives gaol-<version>.tar.gz, the files that the EXTRA_DIST of the
 # Makefile.am list with those automake distributes itself: the archive that
 # package_source of CMake and meson dist --formats gztar give (GAOL v5: it was
