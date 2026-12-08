@@ -1009,6 +1009,21 @@ AC_SUBST([GAOL_TESTS_CXXFLAGS])
 # tests/rounding_direction.cpp, which is compiled without the flag of the fused
 # multiply-add instructions, is told that the library has it (GAOL v5)
 AM_CONDITIONAL([GAOL_LIBRARY_FMA], [test -n "${gaol_fma_flags}"])
+# intervalf and interval2f, the tests of the intervals of floats: built and run
+# only where a developer of GAOL defines GAOL_FLOAT_INTERVALS in
+# gaol/gaol_config.h, interval2f where the build uses the SSE3 instructions
+# (not in a universal build of macOS, has_sse3 being no there), as
+# tests/CMakeLists.txt and tests/meson.build read the same line of the file
+# ([[:space:]] after the name: the CR of a file checked out with CRLF line
+# endings, which CMake and Python drop). Not an option: make runs configure
+# again when the file changes (CONFIG_STATUS_DEPENDENCIES of Makefile.am, with
+# --with-tests) (GAOL v5)
+gaol_float_intervals=no
+if grep -E ['^[[:blank:]]*#[[:blank:]]*define[[:blank:]]+GAOL_FLOAT_INTERVALS([[:space:]]|$)'] "${srcdir}/gaol/gaol_config.h" >/dev/null 2>&1; then
+    gaol_float_intervals=yes
+fi
+AM_CONDITIONAL([GAOL_FLOAT_INTERVALS_TESTS], [test "${gaol_float_intervals}" = yes])
+AM_CONDITIONAL([GAOL_INTERVAL2F_TESTS], [test "${gaol_float_intervals}" = yes && test "${has_sse3}" = yes])
 
 # --with-examples: the examples of examples/, built by make and run by make
 # check, as WITH_EXAMPLES of CMake and with-examples of meson (GAOL v5)

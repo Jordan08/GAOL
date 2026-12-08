@@ -29,8 +29,9 @@
 # (GAOL_TESTS_CXXFLAGS, see CMakeLists.txt), and linked with the static
 # libgaol just built (-static: a libtool library not installed, which makes it
 # take the static library where one is built; with --disable-static it links
-# the shared one). Exit status 77 is a test skipped (intervalf and interval2f
-# where the intervals of floats are not compiled).
+# the shared one). Exit status 77 is a test skipped (bad_snprintf where the
+# functions it replaces are not called, refused_options.sh with a compiler that
+# defines no __GNUC__).
 #
 # make perf measures GAOL v5 on the benchmark of doc/compare/performance.md
 # (doc/compare/code/run_perf.sh).
@@ -118,6 +119,13 @@ PRE_UNINSTALL = :
 POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
+# intervalf and interval2f: built and run only where a developer of GAOL
+# defines GAOL_FLOAT_INTERVALS in gaol/gaol_config.h, interval2f where the build
+# uses the SSE3 instructions (not in a universal build of macOS), and otherwise
+# neither run nor reported skipped (GAOL v5; see CMakeLists.txt): configure
+# reads the line of gaol_config.h
+@GAOL_FLOAT_INTERVALS_TESTS_TRUE@am__append_1 = intervalf
+@GAOL_INTERVAL2F_TESTS_TRUE@am__append_2 = interval2f
 
 # The rounding direction after the automatic cleanup of GAOL, read by a
 # function registered in a constructor of priority 101, which ELF runs before
@@ -128,12 +136,12 @@ host_triplet = @host@
 # of GNU reach (GAOL v5). Both with a static libgaol only (as CMake and meson):
 # a shared one initializes itself before that constructor runs, and is out of
 # the reach of --wrap, so that configure --disable-static leaves them out
-@GAOL_STATIC_LIBRARY_TRUE@@HOST_LINUX_TRUE@am__append_1 = automatic_cleanup bad_snprintf
-@GAOL_TAKES_FAST_MATH_OPTIONS_TRUE@am__append_2 = project_options_fast_math project_options_finite_math_only
-@GAOL_TAKES_NO_HONOR_OPTIONS_TRUE@am__append_3 = project_options_no_honor_nans project_options_no_honor_infinities
-@WITH_TESTS_TRUE@noinst_PROGRAMS = $(am__EXEEXT_2) \
-@WITH_TESTS_TRUE@	gaol_performance$(EXEEXT) $(am__EXEEXT_5)
-@WITH_TESTS_TRUE@TESTS = $(am__EXEEXT_2) $(am__EXEEXT_5) \
+@GAOL_STATIC_LIBRARY_TRUE@@HOST_LINUX_TRUE@am__append_3 = automatic_cleanup bad_snprintf
+@GAOL_TAKES_FAST_MATH_OPTIONS_TRUE@am__append_4 = project_options_fast_math project_options_finite_math_only
+@GAOL_TAKES_NO_HONOR_OPTIONS_TRUE@am__append_5 = project_options_no_honor_nans project_options_no_honor_infinities
+@WITH_TESTS_TRUE@noinst_PROGRAMS = $(am__EXEEXT_4) \
+@WITH_TESTS_TRUE@	gaol_performance$(EXEEXT) $(am__EXEEXT_7)
+@WITH_TESTS_TRUE@TESTS = $(am__EXEEXT_4) $(am__EXEEXT_7) \
 @WITH_TESTS_TRUE@	refused_options.sh
 subdir = tests
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
@@ -148,9 +156,11 @@ mkinstalldirs = $(install_sh) -d
 CONFIG_HEADER = $(top_builddir)/gaol/gaol_configuration.h
 CONFIG_CLEAN_FILES =
 CONFIG_CLEAN_VPATH_FILES =
-@GAOL_STATIC_LIBRARY_TRUE@@HOST_LINUX_TRUE@am__EXEEXT_1 = automatic_cleanup$(EXEEXT) \
+@GAOL_FLOAT_INTERVALS_TESTS_TRUE@am__EXEEXT_1 = intervalf$(EXEEXT)
+@GAOL_INTERVAL2F_TESTS_TRUE@am__EXEEXT_2 = interval2f$(EXEEXT)
+@GAOL_STATIC_LIBRARY_TRUE@@HOST_LINUX_TRUE@am__EXEEXT_3 = automatic_cleanup$(EXEEXT) \
 @GAOL_STATIC_LIBRARY_TRUE@@HOST_LINUX_TRUE@	bad_snprintf$(EXEEXT)
-am__EXEEXT_2 = interval_ieee_basic$(EXEEXT) arithmetic$(EXEEXT) \
+am__EXEEXT_4 = interval_ieee_basic$(EXEEXT) arithmetic$(EXEEXT) \
 	elementary$(EXEEXT) rounding_direction$(EXEEXT) \
 	numbers$(EXEEXT) other_functions$(EXEEXT) ieee1788$(EXEEXT) \
 	reverse$(EXEEXT) u128$(EXEEXT) core_math$(EXEEXT) \
@@ -164,12 +174,12 @@ am__EXEEXT_2 = interval_ieee_basic$(EXEEXT) arithmetic$(EXEEXT) \
 	input_output$(EXEEXT) interval_functions$(EXEEXT) \
 	misc$(EXEEXT) non_arithmetic$(EXEEXT) relations$(EXEEXT) \
 	reverse_mappings$(EXEEXT) trigonometric$(EXEEXT) \
-	intervalf$(EXEEXT) interval2f$(EXEEXT) $(am__EXEEXT_1)
-@GAOL_TAKES_FAST_MATH_OPTIONS_TRUE@am__EXEEXT_3 = project_options_fast_math$(EXEEXT) \
+	$(am__EXEEXT_1) $(am__EXEEXT_2) $(am__EXEEXT_3)
+@GAOL_TAKES_FAST_MATH_OPTIONS_TRUE@am__EXEEXT_5 = project_options_fast_math$(EXEEXT) \
 @GAOL_TAKES_FAST_MATH_OPTIONS_TRUE@	project_options_finite_math_only$(EXEEXT)
-@GAOL_TAKES_NO_HONOR_OPTIONS_TRUE@am__EXEEXT_4 = project_options_no_honor_nans$(EXEEXT) \
+@GAOL_TAKES_NO_HONOR_OPTIONS_TRUE@am__EXEEXT_6 = project_options_no_honor_nans$(EXEEXT) \
 @GAOL_TAKES_NO_HONOR_OPTIONS_TRUE@	project_options_no_honor_infinities$(EXEEXT)
-am__EXEEXT_5 = $(am__EXEEXT_3) $(am__EXEEXT_4)
+am__EXEEXT_7 = $(am__EXEEXT_5) $(am__EXEEXT_6)
 PROGRAMS = $(noinst_PROGRAMS)
 arithmetic_SOURCES = arithmetic.cpp
 arithmetic_OBJECTS = arithmetic.$(OBJEXT)
@@ -908,8 +918,8 @@ GAOL_TESTS = interval_ieee_basic arithmetic elementary \
 	u128_select arithmetic_operators assignment constants \
 	constructor float_functions generic_functions input_output \
 	interval_functions misc non_arithmetic relations \
-	reverse_mappings trigonometric intervalf interval2f \
-	$(am__append_1)
+	reverse_mappings trigonometric $(am__append_1) $(am__append_2) \
+	$(am__append_3)
 # u128_select: a program in C, as the sources of CORE-MATH are, which only
 # includes gaol/math/gaol_u128.h and links nothing of GAOL (GAOL v5)
 u128_select_SOURCES = u128_select.c
@@ -954,7 +964,7 @@ GAOL_TEST_TIMEOUT = 300
 # -fno-honor-infinities, before the flags of gaol.pc, whose -fno-fast-math
 # turns it off (GAOL v5; see CMakeLists.txt): those the C++ compiler takes,
 # which configure tells (GAOL_TAKES_FAST_MATH_OPTIONS, GAOL_TAKES_NO_HONOR_OPTIONS)
-GAOL_PROJECT_OPTIONS_TESTS = $(am__append_2) $(am__append_3)
+GAOL_PROJECT_OPTIONS_TESTS = $(am__append_4) $(am__append_5)
 project_options_fast_math_SOURCES = project_options.cpp
 project_options_fast_math_CXXFLAGS = -ffast-math $(AM_CXXFLAGS)
 project_options_finite_math_only_SOURCES = project_options.cpp

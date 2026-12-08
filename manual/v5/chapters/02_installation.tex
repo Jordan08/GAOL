@@ -625,7 +625,9 @@ its meson build, and the CMake build gives the same, apart from the errors corre
 \item[$\bullet$] \textbf{Without the intervals of floats},
   \code{gaol::intervalf} and \code{gaol::interval2f} (SSE3), unfinished, for
   which no build has an option: only a developer of GAOL compiles them,
-  defining \code{GAOL\_FLOAT\_INTERVALS} in \file{gaol/gaol\_config.h}.
+  defining \code{GAOL\_FLOAT\_INTERVALS} in \file{gaol/gaol\_config.h}, and
+  the three builds, which read that line, then build and run their tests,
+  \code{intervalf} and \code{interval2f}, which they leave out otherwise.
 \item[$\bullet$] \textbf{With exceptions, the rounding direction left upward,
   and silent}: no line on the standard error when GAOL initializes and cleans
   up, unless \code{GAOL\_VERBOSE\_MODE} (\option{-DGAOL\_VERBOSE\_MODE=ON},
@@ -704,9 +706,10 @@ In the root directory of the sources:
 \noindent
 With Visual Studio and Xcode the target is \cmd{RUN\_TESTS}: \cmd{cmake --build
 build --config Release --target RUN\_TESTS}. On Linux with the static library
-and the SSE2 intervals, the test step runs 54 tests with GCC 12 or later (the FPU intervals give
-three fewer, the shared library two fewer), of which \code{intervalf} and \code{interval2f} are skipped, the
-intervals of floats being compiled only by a developer of GAOL. CMake 3.14 or
+and the SSE2 intervals, the test step runs 59 tests with GCC 12 or later (the FPU intervals give
+three fewer, the shared library two fewer), none of them skipped: the tests of the
+intervals of floats, \code{intervalf} and \code{interval2f}, are built only where a
+developer of GAOL compiles these intervals. CMake 3.14 or
 later is needed, 3.15 for the last command, which 3.14 replaces with
 \cmd{cmake --build build --config Release --target install}. The build compiles the thirty-eight sources of
 CORE-MATH that GAOL uses into \file{libgaol}, which is a static library unless

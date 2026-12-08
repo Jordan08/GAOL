@@ -28,6 +28,13 @@ AM_DISTCHECK_CONFIGURE_FLAGS = --with-tests --with-examples
 # configure again. With --enable-maintainer-mode, make also generates configure
 # again (the m4_include of VERSION.txt in configure.ac) (GAOL v5)
 CONFIG_STATUS_DEPENDENCIES = $(top_srcdir)/VERSION.txt
+# configure reads gaol/gaol_config.h too, whether a developer of GAOL defines
+# GAOL_FLOAT_INTERVALS there (intervalf and interval2f, tests/Makefile.am): with
+# the unit tests, make runs it again when the file changes, as CMake and meson
+# configure again (GAOL v5)
+if WITH_TESTS
+CONFIG_STATUS_DEPENDENCIES += $(top_srcdir)/gaol/gaol_config.h
+endif
 
 # The licences, in $(docdir) (share/doc/gaol), as CMake and meson install them:
 # GAOL, under the GNU LGPL v2 (COPYING.LIB), and the functions of CORE-MATH

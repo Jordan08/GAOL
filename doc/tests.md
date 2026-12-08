@@ -2135,8 +2135,12 @@ which `numbers` checks there too.
   an interval: the exception went to a `try` around the checks, which
   skipped the six after it (GAOL v5). `intervalf` and `interval2f` test
   the intervals of floats where a developer of GAOL compiles them
-  (`GAOL_FLOAT_INTERVALS`, see `gaol/gaol_config.h`), and are skipped otherwise
-  (exit status 77). `constructor`, `assignment`, `arithmetic_operators` and
+  (`GAOL_FLOAT_INTERVALS`, see `gaol/gaol_config.h`), `interval2f` where the
+  build uses the SSE3 instructions (not in a universal build of macOS, whose
+  arm64 part would skip it): the three builds read the line of
+  `gaol_config.h` and build and run them only then, and otherwise leave them
+  out, which no test report shows (GAOL v5: they were built and skipped, exit
+  status 77). `constructor`, `assignment`, `arithmetic_operators` and
   `relations` also check the integers (GAOL v5): `interval(n)` and
   `interval(a, b)` around 2^53, 2^63 and 2^64, for integers of every width
   and in the four rounding directions, and empty for bounds in the wrong
