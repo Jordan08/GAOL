@@ -88,8 +88,11 @@ program started with (see
 - CMake 3.14 or later (`cmake --version`); or `make` for the autotools build,
   whose `configure` is in the repository; or meson 0.53.2 or later, with
   Ninja (see [Build GAOL](doc/building.md)).
-- On 32-bit x86, a processor with SSE2: GAOL does not compute on the x87
-  unit, whose extended precision gives wrong bounds.
+- On 32-bit x86, a processor with SSE2 for the tightest intervals. Without
+  SSE2, GAOL computes on the x87 unit with GCC and `-ffloat-store`, or Visual
+  C++ and `/arch:IA32`, and the configuration warns that nothing ensures there
+  that every interval is the tightest one (see
+  [Building GAOL](doc/building.md#what-the-configuration-decides)).
 - Nothing else: CORE-MATH is compiled into `libgaol`, and the tests and the
   examples need no other library.
 
@@ -331,8 +334,8 @@ Not planned: decorated intervals (issue
 [#67](https://github.com/Jordan08/GAOL/issues/67)); GAOL has bare intervals
 only (see [Using GAOL](doc/using.md#the-names-of-ieee-1788-2015)). Out of
 scope: intervals of floats (`intervalf`, `interval2f`), which only a
-developer of GAOL compiles; computing on the x87 unit of 32-bit x86; and the
-interprocedural optimization (`-flto`) as an option of the build (see
+developer of GAOL compiles, and the interprocedural optimization (`-flto`) as
+an option of the build (see
 [The three builds](doc/three-builds.md#interprocedural-optimization-is-not-offered)).
 
 ## Contributing
