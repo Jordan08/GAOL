@@ -560,6 +560,10 @@ if use_x87
     endif
   endif
   conf_data.set('GAOL_USING_X87_UNIT', 1)
+  if msvc
+    # Visual C++ has no -ffloat-store (see CMakeLists.txt)
+    warning('With Visual C++ (/arch:IA32), which has no -ffloat-store, the x87 unit keeps the intermediate values of an expression with its 15-bit exponent: at the edges of the range of the doubles (subnormal numbers, results beyond DBL_MAX, integer powers beyond 2^64), some functions give wrong values, whose bounds may not enclose the exact results (cancel_minus() and cancel_plus() next to DBL_MAX, the floors of the division of a subnormal by pi, pown() beyond the long longs, atan2_rel()). Build GAOL with GCC, or for a processor with SSE2, where they are right.')
+  endif
   warning('GAOL computes its doubles on the x87 unit, for a 32-bit x86 processor without SSE2: on this kind of processor, nothing ensures that every interval GAOL computes is the tightest one (results rounded to nearest are rounded twice, in the registers of the x87 unit and then to a double). Built for a processor with SSE2, GAOL computes with SSE2.')
 endif
 if target_x86

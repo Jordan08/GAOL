@@ -345,7 +345,12 @@
    nonetheless (GAOL v5): with GCC and -ffloat-store, which stores each double
    variable in memory and so rounds it to a double, and -fexcess-precision=fast,
    without which GCC 13 and later keep the temporaries of an expression in long
-   double in the strict modes of C++; or with Visual C++ and /arch:IA32.
+   double in the strict modes of C++; or with Visual C++ and /arch:IA32,
+   which has no -ffloat-store and keeps the intermediate values of an
+   expression with the 15-bit exponent of the x87 registers: some functions
+   give wrong values at the edges of the range of the doubles there, whose
+   bounds may not enclose the exact results, which a second warning of the
+   configuration says (see CMakeLists.txt).
    Rounded upward twice, first in the registers and then to a double, a result
    is rounded upward once: CORE-MATH, with gaol_fma_upward() for fma()
    (GAOL_SOFT_FMA below), gave the right double upward at 2.4 million random

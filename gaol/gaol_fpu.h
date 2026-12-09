@@ -50,9 +50,11 @@
 
 /* GAOL_RND_X87_ONLY: 1 on a 32-bit x86 processor whose doubles are computed on
 the x87 unit, built for a processor without SSE2 (GAOL_USING_X87_UNIT, see
-gaol/gaol_config.h): GAOL reads and writes the control word of the x87 unit
-alone, and never MXCSR, which the processors before the Pentium III have not
-and which rounds none of GAOL's doubles there (GAOL v5), whatever the code
+gaol/gaol_config.h): GAOL reads and writes the control word of the x87 unit,
+and MXCSR, which the processors before the Pentium III have not and which
+rounds none of GAOL's doubles there, only with Visual C++ where the processor
+has it, its C runtime computing with SSE2 (gaol_x86_has_sse() of
+gaol/gaol_fpu_fenv.h; GAOL v5), whatever the code
 including this header is compiled for, so that its inline functions are those
 of the library (GAOL_RND_SSE_REGISTER is 0 there, even with -msse2). There is
 no mode flushing the subnormal numbers to zero on the x87 unit. Always
