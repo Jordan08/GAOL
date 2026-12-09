@@ -133,7 +133,7 @@ The standard options of each tool do the rest:
 | `WITH_TESTS` | `--with-tests` | `-Dwith-tests=true` | off | Build the unit tests of `tests/`, which `make test` and `make check` run (see [below](#tests-examples-performance-and-the-parser)) |
 | `WITH_EXAMPLES` | `--with-examples` | `-Dwith-examples=true` | off | Build the examples of `examples/`, which `make check` runs |
 | `WITH_DOC` | `make -C manual pdf` (no option) | `-Dwith-doc=true` | off | Add the target `pdf`, which builds the manual of GAOL v5 with pdflatex, bibtex and makeindex, in `manual/Manual_GAOLv5.pdf` (see [below](#tests-examples-performance-and-the-parser)) |
-| `BUILD_SHARED_LIBS` | `--enable-shared` | `-Ddefault_library=shared` | off | A static library `libgaol.a`; on, the shared library `libgaol.so.<major>.<minor>.<micro>` (`libgaol.so.5.1.0` for GAOL 5.1.0, soname `libgaol.so.5`). With configure the static library is built too unless `--disable-static` (as with `-Ddefault_library=both` of meson); always static with Visual C++ (GAOL v5: configure and meson built both by default) |
+| `BUILD_SHARED_LIBS` | `--enable-shared` | `-Ddefault_library=shared` | off | A static library `libgaol.a`; on, the shared library `libgaol.so.<major>.<minor>.<micro>` (`libgaol.so.5.2.0` for GAOL 5.2.0, soname `libgaol.so.5`). With configure the static library is built too unless `--disable-static` (as with `-Ddefault_library=both` of meson); always static with Visual C++ (GAOL v5: configure and meson built both by default) |
 | `CMAKE_BUILD_TYPE` | `--enable-debug` | `--buildtype=debug` | `Release` | `Debug` (in any case, `debug` too, as CMake reads it) builds GAOL without optimization, with debugging information, and without `NDEBUG`, so that `assert()` stays active; the Release build is `-O3` and `NDEBUG`, and for the library alone `-funroll-loops -fomit-frame-pointer -fexpensive-optimizations` and `-falign-functions=64` (not for the tests, the examples and the benchmarks, which are compiled as the code using GAOL; GAOL v5: configure and meson gave them to everything). With configure, `--enable-debug` brought into another project with `AC_CONFIG_SUBDIRS` is the `--enable-debug` of its configure, which passes on its options (and which that configure may read too), for the tests of GAOL as well. Brought in as a subproject by a project that leaves the build type to its default, GAOL is built in release (see [Using GAOL](using.md#from-pkg-config)) |
 | `CMAKE_POSITION_INDEPENDENT_CODE` | `--enable-pic` (`--disable-pic`; `--with-pic` too) | `-Db_staticpic=true` | on | Compile GAOL as position-independent code (`-fPIC`), which linking it into a shared library needs (the three builds compile a shared library so whatever the setting, configure refusing `--disable-pic` with `--enable-shared`); a project building GAOL with FetchContent that sets it is followed (GAOL v5: configure compiled the static library without it) |
 | `CMAKE_OSX_ARCHITECTURES` | `-arch` several times in `CFLAGS`, `CXXFLAGS` and `LDFLAGS` | `-arch` several times in `-Dc_args`, `-Dcpp_args`, `-Dc_link_args` and `-Dcpp_link_args` | the machine's | A universal build of macOS, one configuration compiled for each architecture: SSE2 for x86_64 and NEON for arm64, where `GAOL_SIMD` allows them, and no fused multiply-add instructions nor AVX-512 path (GAOL v5: CMake only; configure and meson are not checked on a Mac of ours, only by the continuous integration). The generator of Xcode, which builds arm64 and x86_64 by itself when no list is given, is given the architecture of the machine, as the other generators build for it; the list `arm64;x86_64` asks for the universal build |
@@ -508,7 +508,7 @@ dependency tracking of automake, which the compilers do not take with several
 `-arch`, is turned off then.
 
 `make` builds `libgaol.a`, and with `--enable-shared` the shared library
-`libgaol.so.<major>.<minor>.<micro>` too (`libgaol.so.5.1.0` for GAOL 5.1.0),
+`libgaol.so.<major>.<minor>.<micro>` too (`libgaol.so.5.2.0` for GAOL 5.2.0),
 whose soname is `libgaol.so.5`, as CMake (`BUILD_SHARED_LIBS`) and meson name
 them; it was `libgaol-5.0.so.0`. It built the shared library by default before
 GAOL v5. `configure --help` ends with where to report bugs, the issues of
@@ -639,7 +639,7 @@ The three builds have the same targets:
   manual_gaolv5.tex`, then `bibtex manual_gaolv5`, `makeindex manual_gaolv5.idx
   -o manual_gaolv5.ind` and `pdflatex` twice. Without `gaol_version.tex`, which
   the builds write, the title page takes the version of `VERSION.txt`, the
-  edition 5.1 and today's date; git ignores the files LaTeX writes there.
+  edition 5.2 and today's date; git ignores the files LaTeX writes there.
 
 ## The configuration of GAOL
 

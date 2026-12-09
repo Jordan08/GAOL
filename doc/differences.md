@@ -3171,7 +3171,7 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     and the parser by `make maintainer-clean`, which no build could make
     again without flex and bison.
   - **The shared library** is `libgaol.so.<major>.<minor>.<micro>`
-    (`libgaol.so.5.1.0` for GAOL 5.1.0), whose soname is `libgaol.so.5`, with
+    (`libgaol.so.5.2.0` for GAOL 5.2.0), whose soname is `libgaol.so.5`, with
     configure (`libgaol-5.0.so.0` before), meson (no version before) and CMake,
     which builds it with `BUILD_SHARED_LIBS` (a static library only before). The
     three builds make the static library alone by default, compiled as
