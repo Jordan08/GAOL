@@ -981,9 +981,9 @@ the C runtime computes its own functions with SSE2 there, and its
 \code{fegetround()} gives $-1$ when the two units differ. Computing on the
 x87 unit, GAOL writes the field RC of its control word alone, and leaves its
 field PC, the precision of the unit, as the program has it: 64 bits by
-default with glibc, and 53 with Visual C++, where CORE-MATH gave no wrong
-result rounded upward at 2.4 million random arguments (GCC~12.2). A program
-may set 24 bits (Direct3D~9 does, unless it is given
+default with glibc, and 53 with Visual C++; at either precision, CORE-MATH
+gave no wrong result rounded upward at 2.4 million random arguments
+(GCC~12.2). A program may set 24 bits (Direct3D~9 does, unless it is given
 \code{D3DCREATE\_FPU\_PRESERVE}): 93~\% of the results of CORE-MATH rounded
 upward are then wrong, and so are the bounds of GAOL
 (\pxref{sec:install-decides}).\newinvfive

@@ -1888,32 +1888,31 @@ doubles there, and is left as it is. With Visual C++, MXCSR is read and written
 with the control word where the processor has it (`cpuid`), as with
 `/arch:SSE2`: the C runtime computes its own functions with SSE2 there, and its
 `fegetround()` gives -1 when the two units differ. Computing on the x87 unit,
-GAOL writes the field RC of its control word alone, and leaves its field PC,
-the precision of the unit, as the program has it: 64 bits by default with
-glibc, and 53 with Visual C++, where CORE-MATH gave no wrong result rounded
+GAOL writes the field RC of its control word alone, and leaves its field PC, the
+precision of the unit, as the program has it: 64 bits by default with glibc, and
+53 with Visual C++; at either precision, CORE-MATH gave no wrong result rounded
 upward at 2.4 million random arguments (GCC 12.2). A program may set 24 bits
 (Direct3D 9 does, unless it is given `D3DCREATE_FPU_PRESERVE`): 93 % of the
 results of CORE-MATH rounded upward are then wrong, and so are the bounds of
-GAOL (see [Building GAOL](building.md#what-the-configuration-decides)). The
-call of `fegetround()` took about 80 ns with Visual C++ for x86: `x + y` took
-81 to 100 ns, and a line of 15
-additions 1 211 to 1 546 ns, in the step of the continuous integration that runs
-`gaol_performance`. The registers are written (`fldcw`, `ldmxcsr`) only when the
-direction of one is not upward or a flush mode is set, and the one that differs
-only; MXCSR is written once for the direction and the flush modes. With
-`GAOL_PRESERVE_ROUNDING`, an operation reads them once at its start, and writes
-back at its end what it found, in the register that differs from what the
-operation left: a program that computes upward already, with the flush modes
-clear, pays no write. The SSE2 operations (`+`, `-`, `*`, `/`, `sqr()`...),
-which use no x87 instruction, keep MXCSR alone with `GAOL_PRESERVE_ROUNDING` and
-leave the x87 unit as it is, and write it only if it is not upward with the
-flush modes clear, and give back what they found only if it was not (GAOL v5):
-a program that computes upward already pays no write there either, `x + y`
-taking 1.7 ns rather than 8.2 and `x * y` 2.5 rather than 8.3 (GCC 15.2, an
-i7-1185G7, the best of 15 runs of a loop; a program to nearest pays 0.2 ns
-more, 8.4 for `x + y`). `round_upward()`, `round_nearest()` and
-`round_downward()` write the register whose direction is not the one they set
-(both, as `fesetround()` does, when neither is), and `gaol::cleanup()` and
+GAOL (see [Building GAOL](building.md#what-the-configuration-decides)). The call
+of `fegetround()` took about 80 ns with Visual C++ for x86: `x + y` took 81 to
+100 ns, and a line of 15 additions 1 211 to 1 546 ns, in the step of the
+continuous integration that runs `gaol_performance`. The registers are written
+(`fldcw`, `ldmxcsr`) only when the direction of one is not upward or a flush
+mode is set, and the one that differs only; MXCSR is written once for the
+direction and the flush modes. With `GAOL_PRESERVE_ROUNDING`, an operation reads
+them once at its start, and writes back at its end what it found, in the
+register that differs from what the operation left: a program that computes
+upward already, with the flush modes clear, pays no write. The SSE2 operations
+(`+`, `-`, `*`, `/`, `sqr()`...), which use no x87 instruction, keep MXCSR alone
+with `GAOL_PRESERVE_ROUNDING` and leave the x87 unit as it is, and write it only
+if it is not upward with the flush modes clear, and give back what they found
+only if it was not (GAOL v5): a program that computes upward already pays no
+write there either, `x + y` taking 1.7 ns rather than 8.2 and `x * y` 2.5 rather
+than 8.3 (GCC 15.2, an i7-1185G7, the best of 15 runs of a loop; a program to
+nearest pays 0.2 ns more, 8.4 for `x + y`). `round_upward()`, `round_nearest()`
+and `round_downward()` write the register whose direction is not the one they
+set (both, as `fesetround()` does, when neither is), and `gaol::cleanup()` and
 `gaol::restore_rounding()` set back the direction that `gaol::init()` found in
 each unit. The values are those of the hardware (0x0800 for upward in the
 control word, 0x4000 in MXCSR), not the `FE_*` constants of `<fenv.h>`, which

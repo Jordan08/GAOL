@@ -15,7 +15,9 @@
 	where they gave an electronic address.  doc/building.md,
 	manual/v5/chapters (02_installation) (#488).
 	* tests/CMakeLists.txt, tests/Makefile.am, tests/meson.build,
-	configure.ac, Makefile.am: the tests intervalf and interval2f are
+	configure.ac, Makefile.am, gaol/gaol_config.h (comment),
+	tests/intervalf.cpp, tests/interval2f.cpp: the tests intervalf and
+	interval2f are
 	built and run only where a developer of GAOL defines
 	GAOL_FLOAT_INTERVALS in gaol/gaol_config.h (interval2f where the SSE3
 	instructions are used), which the three builds read, configuring
@@ -24,6 +26,8 @@
 	doc/continuous-integration.md, manual/v5/chapters (02_installation,
 	14_tests_ci) (#489).
 	* CMakeLists.txt, configure.ac, meson.build, meson_options.txt,
+	gaol/meson.build, cmake/gaol_configuration.h.in,
+	gaol/gaol_configuration.h.in, gaol/gaol_configuration_meson.h.in,
 	gaol/gaol_config.h, gaol/gaol_fpu.h, gaol/gaol_fpu_fenv.h,
 	gaol/math/gaol_core_math_port.h, gaol/math/gaol_fma.h: GAOL builds
 	for a 32-bit x86 processor without SSE2, where it computed with SSE2
@@ -52,7 +56,10 @@
 	bits, and tests/extended_precision.cpp the bounds of tan, sin, tanh
 	and exp2 at tiny arguments; refused_x87_unit_with_sse2
 	(tests/CMakeLists.txt) and tests/refused_options.sh check that the
-	code computing with SSE2 is refused with such a GAOL.
+	code computing with SSE2 is refused with such a GAOL;
+	tests/core_math.cpp, tests/find_package, tests/fp_strict,
+	.github/audit and .github/scripts (headers.sh, tests.sh) handle that
+	build too.
 	.github/workflows/containers.yml: the configuration "Debian 12
 	Bookworm i386, doubles on the x87 unit (no SSE2)" builds and tests
 	it with GCC.  README.md, doc/building.md, doc/three-builds.md,
@@ -123,7 +130,9 @@
 	keeps the soname libgaol.so.5.
 	* configure.ac, CMakeLists.txt, manual/meson.build,
 	manual/v5/manual_gaolv5.tex: the manual of GAOL v5 is its edition 5.2,
-	of 9 December 2026 (5.1, of 6 December, for 5.1.0).
+	of 9 December 2026 (5.1, of 6 December, for 5.1.0); doc/building.md
+	and manual/v5/chapters (02_installation) give the edition 5.2 to a
+	manual compiled by hand.
 	* doc/building.md, doc/three-builds.md, doc/differences.md,
 	manual/v5/chapters (02_installation): the shared library of 5.2.0,
 	given as an example, is libgaol.so.5.2.0.

@@ -494,9 +494,9 @@ These are [the options](#the-options) of the three builds, and
 `--enable-optimize` (the Release build, which is the default, and `-O` with
 `--disable-optimize`) and `--enable-arm64` (GAOL v5: the NEON intervals follow
 `--enable-simd`) are no longer options; `--enable-verbose-mode` and `--enable-exceptions` of GAOL 4 are [settings of the
-developers](#the-settings-of-the-developers), as `--enable-fma` and
-`--enable-prefer-avx512` of its earlier days and `--disable-sse2`, which
-`--help` does not list; the
+developers](#the-settings-of-the-developers), as are `--enable-fma` and
+`--enable-prefer-avx512`, options in its earlier days, and `--disable-sse2`,
+none of which `--help` lists; the
 other options of GAOL 4 (`--with-mathlib`, `--with-mathlib-include`,
 `--with-mathlib-lib`, `--with-cppunit-include`, `--with-cppunit-lib`,
 `--enable-fast-math`, `--enable-asm`, `--enable-relations`) are gone, and
@@ -548,10 +548,10 @@ Ubuntu 20.04, `ninja -C build` builds GAOL as well. The options
 These are [the options](#the-options) of the three builds. `enable-fma`,
 `enable-prefer-avx512`, `enable-debug`, `enable-exception`,
 `enable-verbose-mode`, `machine-runs-fma`, `machine-runs-avx512` and
-`enable-sse2` are [settings of the developers](#the-settings-of-the-developers), which
-`meson configure` lists with the mark [developers]; `enable-arm64` (GAOL v5:
-the NEON intervals follow `enable-simd`) is gone. A universal build of macOS is
-configured with `-arch` several times in `c_args`, `cpp_args`, `c_link_args`
+`enable-sse2` are [settings of the developers](#the-settings-of-the-developers),
+which `meson configure` lists with the mark [developers]; `enable-arm64` (GAOL
+v5: the NEON intervals follow `enable-simd`) is gone. A universal build of macOS
+is configured with `-arch` several times in `c_args`, `cpp_args`, `c_link_args`
 and `cpp_link_args` (GAOL v5).
 
 meson builds `libgaol.a`, and with `-Ddefault_library=shared` the shared library
