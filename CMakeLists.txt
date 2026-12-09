@@ -1121,20 +1121,22 @@ else()
   set(GAOL_CORE_MATH_FLAGS "-include;${CMAKE_CURRENT_SOURCE_DIR}/gaol/math/gaol_core_math_port.h")
   # CORE-MATH asks for its computations to be rounded to double precision
   # (FLT_EVAL_METHOD = 0, see 3rd/math-core/README.md). GAOL gets that on x86
-  # by computing with SSE2, which gaol/gaol_config.h refuses to do without, and
-  # this asks the compiler for it as well, where it has the flag. It is for C
-  # only: GCC answers "sorry, unimplemented" for C++.
-  # Not where the doubles are computed on the x87 unit (GAOL_USING_X87_UNIT,
-  # GAOL v5), where it rounds to a double at each assignment and cast but
-  # leaves an expression of constants in extended precision: GCC 9.4 computed
-  # 0x1p-1074 * 0.5 at compile time, rounded to nearest, and exp2(-2000)
-  # rounded upward was 0 (23 812 of 2.4 million results of CORE-MATH rounded
-  # upward were wrong; with GCC 12.2, none); -ffloat-store, which rounds the
-  # variables, gave none with either.
-  check_c_compiler_flag("-fexcess-precision=standard" GAOL_C_SUPPORTS_EXCESS_PRECISION)
-  if(GAOL_C_SUPPORTS_EXCESS_PRECISION AND NOT GAOL_USING_X87_UNIT)
-    list(APPEND GAOL_CORE_MATH_FLAGS "-fexcess-precision=standard")
-  endif()
+  # by computing with SSE2. On the x87 unit (GAOL_USING_X87_UNIT),
+  # FLT_EVAL_METHOD stays 2: -ffloat-store rounds each variable to a double,
+  # which keeps the results rounded upward right, but not all those rounded to
+  # nearest. The -fexcess-precision=standard that this README suggests is not
+  # given (GAOL v5). Where FLT_EVAL_METHOD is 0, it changed no result: the same
+  # objects of CORE-MATH with and without it on x86-64 (GCC 15, Clang 18 and
+  # 21), aarch64 and armhf (GCC 12.2); on x86 with SSE2, other code for 11 or 12
+  # functions of 38 (GCC 12.2 to 16.2, with and without -mfma), in the
+  # conversions of integers to doubles only, which GCC still makes there with
+  # the x87 unit (fild, fstp), and the same results (400 000 arguments in each
+  # of the four rounding directions). On the x87 unit, it rounds to a double at
+  # each assignment and cast but leaves an expression of constants in extended
+  # precision: GCC 9.4 computed 0x1p-1074 * 0.5 at compile time, rounded to
+  # nearest, and exp2(-2000) rounded upward was 0 (23 812 of 2.4 million results
+  # of CORE-MATH rounded upward were wrong; with GCC 12.2, none); -ffloat-store
+  # gave none with either.
 endif()
 
 message(STATUS "Elementary functions: CORE-MATH, from 3rd/math-core (correctly rounded)")

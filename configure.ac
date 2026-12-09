@@ -924,15 +924,11 @@ AC_SUBST([CORE_MATH_NO_LTO])
 
 # CORE-MATH asks for its computations to be rounded to double precision
 # (FLT_EVAL_METHOD = 0, see 3rd/math-core/README.md), which GAOL gets on x86 by
-# computing with SSE2 and which this asks the compiler for as well; not on the
-# x87 unit, where GCC 9 computes expressions of constants with it at compile
-# time, rounded to nearest (GAOL v5, see CMakeLists.txt)
-GAOL_CHECK_C_FLAG([-fexcess-precision=standard], [core_math_takes_excess_precision])
-CORE_MATH_EXCESS_PRECISION=""
-if test "${core_math_takes_excess_precision}" = yes && test "${using_x87}" != yes; then
-   CORE_MATH_EXCESS_PRECISION="-fexcess-precision=standard"
-fi
-AC_SUBST([CORE_MATH_EXCESS_PRECISION])
+# computing with SSE2 (on the x87 unit, -ffloat-store keeps the results rounded
+# upward right, not all those rounded to nearest); not with
+# -fexcess-precision=standard, which changed no result where FLT_EVAL_METHOD is
+# 0, and with which GCC 9 computed expressions of constants on the x87 unit at
+# compile time, rounded to nearest (GAOL v5, see CMakeLists.txt)
 
 AC_MSG_NOTICE([elementary functions: CORE-MATH, from 3rd/math-core (correctly rounded)])
 

@@ -1747,9 +1747,8 @@ which `numbers` checks there too.
   `exp2m1`, `exp10m1`, `sinpi`, `cospi` and `tanpi`), and on x86-64 with
   `-mfpmath=387` and GCC 9 (76 of its 300 checks). Built for a processor
   without SSE2 (`GAOL_USING_X87_UNIT`, GAOL v5), GAOL computes there with
-  `-ffloat-store -fexcess-precision=fast`, without
-  `-fexcess-precision=standard` for CORE-MATH and with `gaol_fma_upward()`
-  for `fma()`, and the test checks CORE-MATH rounded upward alone, as where
+  `-ffloat-store -fexcess-precision=fast` and with `gaol_fma_upward()` for
+  `fma()`, and the test checks CORE-MATH rounded upward alone, as where
   that function is taken elsewhere: it and GAOL's bounds pass, where 14
   checks upward and 16 bounds failed without `-ffloat-store` (GCC 12 on
   Debian 12 i386). The bounds of `tan`, `sin`, `tanh` and `exp2` at tiny
