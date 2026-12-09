@@ -1968,8 +1968,11 @@ which `numbers` checks there too.
   **`refused_options.sh`** and **`refused_options`** compile
   `tests/refused_options.cpp` with `-D_M_ARM64EC=1`, which stands for ARM64EC,
   the 64-bit ARM code of Windows that keeps the conventions of x64, and the
-  compilation has to fail with the message of `gaol/gaol_config.h`: GAOL would
-  take its paths for x64 there, and no build targets it (GAOL v5).
+  compilation has to fail with the message of `gaol/gaol_config.h`, which says
+  how to build for ARM64 instead (`-A ARM64 rather than -A ARM64EC`): GAOL would
+  take its paths for x64 there, and no build targets it (GAOL v5). The three
+  builds refuse it when configuring too, which `.github/scripts/refused-targets.sh`
+  checks (below).
   **`refused_x87_unit_with_sse2`** (CMake build, on x86 with GCC or Clang, but
   where GAOL computes on the x87 unit) and the same check in
   **`refused_options.sh`** and **`refused_options`** compile
@@ -2011,13 +2014,31 @@ which `numbers` checks there too.
   headers, and says what the headers of such a toolchain say (`__MINGW32__`,
   `__MINGW64_VERSION_MAJOR`, `_UCRT`, `__aarch64__` or `__arm__`, and no
   `__x86_64__`): 32-bit ARM with mingw-w64 11 and 64-bit ARM with mingw-w64 12
-  without `_UCRT` have to fail with the message of the header; 64-bit ARM with
+  without `_UCRT` have to fail with the message of the header, and what it says
+  to build with instead (a build for 64-bit ARM with MSYS2 CLANGARM64; a
+  mingw-w64 that links the UCRT); 64-bit ARM with
   mingw-w64 11, and with 12 saying `_UCRT` (the `fma()` and `round()` of
   `ucrtbase.dll`), have to compile. Those macros are defined by hand on an x86
   system: the tests check the logic of the refusal, not a real toolchain for
   ARM, which no job builds for the two refused cases. The job of `windows.yml` that builds
   llvm-mingw 20230320 on the arm64 runners is the test of the second case, with
   the toolchain itself (GAOL v5).
+- **`.github/scripts/refused-targets.sh`** (not a test of the builds: the
+  configuration "Refused targets of Windows" of `build-systems.yml` runs it, on
+  x86, and it runs by hand from the root of the tree): the targets of Windows
+  that `gaol/gaol_config.h` refuses, ARM64EC, Windows on 32-bit ARM with a
+  compiler other than Visual C++, and mingw-w64 for 64-bit ARM of version 12 or
+  later linked with `msvcrt.dll`, are refused by the three builds when
+  configuring (GAOL v5). The script configures CMake, `configure` and meson
+  with the macros of each target defined by hand (`-D_M_ARM64EC=1`;
+  `-D_WIN32=1 -D__MINGW32__=1 -D__arm__=1`, and `-D_WIN32=1 -D__arm__=1` with
+  Clang where `clang` is installed; `-D_WIN32=1 -D__MINGW32__=1
+  -D__MINGW64_VERSION_MAJOR=12 -D__aarch64__=1`), for the C compiler alone and
+  for the C++ compiler alone, and each of these 24 configurations has to fail,
+  its messages naming the compiler, the target and what to build instead. The
+  neighbours that GAOL takes, mingw-w64 12 for 64-bit ARM linking the UCRT
+  (`-D_UCRT=1` too), mingw-w64 11 for 64-bit ARM, and Visual C++ for 32-bit ARM
+  (`-D_WIN32=1 -D_M_ARM=7`), have to configure, in the three builds.
 - **`cpack_stale_configure`** (CMake build, on a Unix system that builds for
   itself, where the tree has a `configure`): a script, not a program
   (`tests/cpack_stale_configure.cmake`). CPack puts `configure` in the archive

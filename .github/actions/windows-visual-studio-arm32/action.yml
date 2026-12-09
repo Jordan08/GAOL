@@ -1,0 +1,112 @@
+# Visual C++ for 32-bit ARM (-A ARM), which GAOL accepts, is built here and
+# nothing is run (GAOL v5): no hosted runner runs a program for 32-bit ARM
+# Windows (the Windows 11 25H2 of the arm64 runners, on Azure Cobalt 100, says
+# "The specified executable is not a valid application for this OS platform"),
+# so that no job checks the bounds GAOL computes there. The Windows SDK
+# 10.0.26100 no longer builds for 32-bit ARM (MSB8087), and the image
+# windows-2025-vs2026 has no other SDK and no tools of Visual Studio 2026 for
+# 32-bit ARM (-A ARM stops there: "The BaseOutputPath/OutputPath property is
+# not set for project 'VCTargetsPath.vcxproj'"): Visual Studio 2022 with the
+# SDK 10.0.22621, which the image windows-2022 has. Its CL.exe (MSVC 19.44)
+# crashes (exit code -1073741819, an access violation) on tests/reverse.cpp
+# and tests/compoundm1.cpp: these two programs may be missing for that reason,
+# and no other error and no other missing program are taken. CMake gives
+# Visual C++ no /EHsc for 32-bit ARM (Modules/Platform/Windows-MSVC.cmake), and
+# the compiler then warns C4530 and does not unwind the exceptions:
+# CMakeLists.txt gives it /EHsc, and a warning C4530 fails the configuration.
+# The steps of the job visual-studio-arm32 of windows.yml, for one
+# configuration of the group of the job that calls this action (GAOL v5).
+name: windows-visual-studio-arm32
+description: The job visual-studio-arm32 of windows.yml for one configuration
+inputs:
+  desc:
+    description: The key desc of the row of the matrix of the job
+    default: ''
+runs:
+  using: composite
+  steps:
+    # In a group of configurations the job runs several of them: each
+    # starts from the tree as git has it, and from a temporary directory
+    # without what the previous ones left in it (GAOL v5)
+    - name: The tree and the temporary directory as the job found them
+      shell: bash
+      env:
+        DESC: ${{ inputs.desc }}
+      run: |
+        printf '\n## %s\n\n' "$DESC" >> "$GITHUB_STEP_SUMMARY"
+        if [ "$RUNNER_OS" = Linux ]; then
+          # the containers write as root in the tree
+          sudo chown -R "$(id -u):$(id -g)" .
+        fi
+        git clean -ffdx -q
+        git reset --hard -q
+        for name in gaol gaol_installed.lib configure.log no-python build-no-python audit multi multi.log; do rm -rf "${RUNNER_TEMP:?}/$name"; done
+        test -z "$(git status --porcelain --ignored)"
+    - name: Configure for 32-bit ARM, with the SDK 10.0.22621
+      shell: bash -e {0}
+      run: |
+        set -o pipefail
+        cmake -S . -B build -G "Visual Studio 17 2022" -A "ARM,version=10.0.22621.0" -DWITH_TESTS=ON -DWITH_EXAMPLES=ON | tee configure.log
+        grep "The CXX compiler identification is MSVC" configure.log
+        grep "Selecting Windows SDK version 10.0.22621.0" configure.log
+        # The FPU intervals: neither SSE2 nor NEON on 32-bit ARM
+        sh .github/scripts/check-intervals.sh build/gaol/gaol_configuration.h fpu
+    - name: Build the library, the tests and the examples, and run nothing
+      shell: bash -e {0}
+      run: |
+        set +e
+        cmake --build build --config Release -j 4 2>&1 | tee build.log
+        set -e
+        # The errors of the build, those of the compiler, the linker and
+        # MSBuild (error C2065:, command line error D8016:, error LNK2019:,
+        # error MSB6006:, error :): the crash of CL.exe on the two programs
+        # above, and nothing else
+        grep -E "error [A-Z]+[0-9]+:|: error :" build.log > errors.log || true
+        unexpected=$(grep -v -E '"CL.exe" exited with code -1073741819\. \[[^]]*\\gaol_test_(reverse|compoundm1)\.vcxproj\]' errors.log || true)
+        if [ -n "$unexpected" ]; then
+          printf '%s\n' "$unexpected"
+          echo "Errors other than the crash of CL.exe on tests/reverse.cpp and tests/compoundm1.cpp"
+          exit 1
+        fi
+        crashed=$(grep -o -E 'gaol_test_(reverse|compoundm1)' errors.log | sort -u | tr '\n' ' ')
+        echo "CL.exe crashed on: ${crashed:-nothing}"
+        printf 'CL.exe crashed on: %s\n\n' "${crashed:-nothing}" >> "$GITHUB_STEP_SUMMARY"
+        test -f build/Release/gaol.lib
+        # GAOL compiled with the unwind semantics of the exceptions (/EHsc,
+        # which CMakeLists.txt gives here)
+        unwind=$(grep -c "warning C4530" build.log || true)
+        if [ "$unwind" -gt 0 ]; then
+          echo "::error::$unwind warnings C4530: compiled without /EHsc, the exceptions do not unwind"
+          exit 1
+        fi
+        # (the generator writes /EHsc as <ExceptionHandling>Sync)
+        grep -q -E "/EHsc|<ExceptionHandling>Sync</ExceptionHandling>" build/gaol.vcxproj || {
+          echo "::error::no /EHsc in build/gaol.vcxproj"
+          exit 1
+        }
+    # Each program of the build (each project of tests/ and examples/ whose
+    # type is Application) is there, but the two above where CL.exe crashed,
+    # and is code for 32-bit ARM: the machine of its PE header is 0x01C4
+    # (ARMNT)
+    - name: The programs are all there, and for 32-bit ARM
+      shell: pwsh
+      run: |
+        $tolerated = @('gaol_test_reverse', 'gaol_test_compoundm1')
+        $built = 0
+        foreach ($dir in 'tests', 'examples') {
+          $projects = Get-ChildItem "build/$dir" -Filter *.vcxproj | Where-Object { (Get-Content $_.FullName -Raw) -match '<ConfigurationType>Application</ConfigurationType>' }
+          foreach ($project in $projects) {
+            $program = "build/$dir/Release/$($project.BaseName).exe"
+            if (-not (Test-Path $program)) {
+              if ($tolerated -contains $project.BaseName) { continue }
+              Write-Host "$program is missing"; exit 1
+            }
+            $bytes = [IO.File]::ReadAllBytes($program)
+            $machine = [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 0x3C) + 4)
+            if ($machine -ne 0x01C4) { Write-Host ("{0}: machine 0x{1:X4}, not ARMNT" -f $program, $machine); exit 1 }
+            $built++
+          }
+        }
+        if ($built -eq 0) { Write-Host "no program found"; exit 1 }
+        Write-Host "$built programs for 32-bit ARM (ARMNT), none run"
+        "$built programs for 32-bit ARM (ARMNT), none run" >> $env:GITHUB_STEP_SUMMARY

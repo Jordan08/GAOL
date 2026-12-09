@@ -117,10 +117,11 @@ with the sources (Section~\ref{sec:install-maintainers}).
 \cindex{compiler!refused}%
 
 Each of the compilers and options below gave bounds not enclosing the exact
-results, or cannot be shown to enclose them. The three builds refuse Clang for
-32-bit ARM processors and the compilers of the second item when configuring,
+results, or cannot be shown to enclose them. The three builds refuse the
+compilers of the first three items, and ARM64EC, when configuring,
 the C compiler, which builds CORE-MATH, as well as the C++ compiler, with a
-message naming what to use instead. They keep the options
+message saying what to use instead (the third item and ARM64EC were refused
+when compiling only).\newinvfive{} They keep the options
 away by giving GAOL the flags of interval arithmetic (\pxref{sec:three-builds}),
 after the flags of the user, so that these cannot undo them. CMake and meson
 also stop, and say why, where a flag of the user (\option{CMAKE\_CXX\_FLAGS},
@@ -130,21 +131,29 @@ option \ldots{} is valid for C/ObjC but not for C++'' does: GAOL would be
 built without them, and gave wrong bounds then; \cmd{configure} checks each
 flag alone.\newinvfive{}
 The header \file{gaol/gaol\_config.h} refuses them again when compiling, for
-the code including the headers of GAOL too, all but the second one, which no
+the code including the headers of GAOL too, with what to use instead, all but
+the second one, which no
 macro of the compiler shows, and \option{/fp:strict}, which the sources of GAOL
-alone ask for; it alone refuses the other compilers of the list,
-the MinGW-w64 for ARM of the third item, and the x87 unit, and the SSE2 intervals
+alone ask for; it alone refuses the x87 unit, and the SSE2 intervals
 on 32-bit Windows compiled without \option{-faligned-new=8}, whose programs
 crashed rather than give wrong bounds.
 
 \begin{itemize}
 \item[$\bullet$] \textbf{Clang for 32-bit ARM processors.} It does not honour
   the rounding direction there: built by Clang 21, 4556 of 16000 random
-  products, squares and cubes did not enclose their exact values. GCC does.
+  products, squares and cubes did not enclose their exact values. GCC does:
+  \option{-DCMAKE\_C\_COMPILER=gcc -DCMAKE\_CXX\_COMPILER=g++}
+  (\code{CC=gcc CXX=g++} for \cmd{configure} and meson), or
+  \cmd{arm-linux-gnueabihf-g++} to cross-compile; for Windows, which GCC does
+  not target on 32-bit ARM, see the third item.
 \item[$\bullet$] \textbf{A compiler saying of \option{-frounding-math}
   ``overriding currently unsupported rounding mode on this target''}, as
   Clang 14 for 64-bit ARM. Bounds of \code{pow()} and \code{nth\_root()} did
-  not enclose the exact values. Clang 18 honours the rounding direction there.
+  not enclose the exact values. Clang 18 honours the rounding direction there,
+  and the messages say to build with it or with GCC:
+  \option{-DCMAKE\_C\_COMPILER=clang-18 -DCMAKE\_CXX\_COMPILER=clang++-18}
+  (\code{CC=clang-18 CXX=clang++-18} for \cmd{configure} and meson), in a new
+  build directory.\newinvfive
 \item[$\bullet$] \textbf{MinGW-w64 for 32-bit ARM, and for 64-bit ARM of
   version 12 or later linked with \file{msvcrt.dll}} rather than the UCRT. The
   \code{fma()} and \code{round()} of mingw-w64's own math library, which these
@@ -155,18 +164,41 @@ crashed rather than give wrong bounds.
   \code{gaol\_round()}, and \code{gaol\_fma\_upward()} is for x86 only, a processor for
   64-bit ARM having the instruction; Clang for 32-bit ARM is refused anyway,
   and no toolchain for 64-bit ARM links \file{msvcrt.dll}, so that this case
-  was not built. No job builds these toolchains: the refusal is tested with
-  the macros of such a toolchain defined by hand on an x86 system
-  (\code{refused\_mingw\_arm32} and \code{refused\_mingw\_arm64\_msvcrt}),
-  which checks the logic of the refusal and not a real toolchain for ARM.
+  was not built. When configuring, the builds refuse Windows on 32-bit ARM with
+  any compiler but Visual C++. Instead: Windows~11 runs on 64-bit ARM
+  processors, so a build for 64-bit ARM, with MSYS2 CLANGARM64, llvm-mingw in
+  its UCRT variant, or Visual Studio (\option{-A ARM64}); on a processor that
+  has 32-bit ARM only, Linux with GCC (armhf); on 64-bit ARM, a mingw-w64 of
+  version 12 or later that links the UCRT, mingw-w64~11, or Visual
+  Studio.\newinvfive{} No job builds these toolchains: the refusals are tested
+  with the macros of such a toolchain defined by hand on an x86 system
+  (\code{refused\_mingw\_arm32} and \code{refused\_mingw\_arm64\_msvcrt}
+  when compiling, \file{.github/scripts/refused-targets.sh} when
+  configuring), which checks the logic of the refusals and not a real
+  toolchain for ARM.
   mingw-w64 for 64-bit ARM before version 12 is accepted: llvm-mingw 20230320
   (Clang~16, mingw-w64~11) is built and tested, with the instruction and
   \code{gaol\_round()}, and so are MSYS2 CLANGARM64 and llvm-mingw 20250305,
-  which link the UCRT.
+  which link the UCRT. Visual C++ for 32-bit ARM (\option{-A ARM}) is
+  accepted, and nothing checks its bounds: no runner of GitHub runs a program
+  for 32-bit ARM Windows, and a configuration of the continuous integration
+  only builds GAOL, its tests and its examples there, with Visual Studio 2022
+  and the Windows SDK 10.0.22621, the SDK 10.0.26100 no longer building for
+  32-bit ARM.\newinvfive
+\item[$\bullet$] \textbf{ARM64EC}, the 64-bit ARM code of Windows that keeps
+  the conventions of x64. GAOL would take its paths for x64 there, which set
+  the rounding direction through the MXCSR of the SSE instructions, not known
+  to reach the FPCR that rounds the ARM64 instructions the code runs. Instead,
+  GAOL and the code using it are built for ARM64, where GAOL computes with the
+  NEON instructions: \option{-A ARM64} rather than \option{-A ARM64EC} with
+  the Visual Studio generators of CMake; otherwise the environment of
+  \cmd{vcvarsall.bat arm64} without \option{/arm64EC}; with clang-cl,
+  \option{--target=aarch64-pc-windows-msvc}.\newinvfive
 \item[$\bullet$] \textbf{\option{-ffast-math}, \option{-Ofast} and
   \option{/fp:fast}.} The compiler then rounds to nearest and drops the checks
   of NaN and infinities. \option{-Ofast} is not refused where
   \option{-fno-fast-math} turns its fast-math optimizations off (below).
+  Instead: without the option, or with \option{-fno-fast-math} after it.
 \item[$\bullet$] \textbf{\option{-ffinite-math-only}}, which
   \option{-ffast-math} and \option{-Ofast} turn on. The compiler then takes
   NaN and infinities never to occur, in the inline functions of GAOL too: the

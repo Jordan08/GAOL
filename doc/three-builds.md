@@ -465,32 +465,62 @@ there is no option for this.
 ## Compilers and options refused
 
 Each of these gave bounds not enclosing the exact results, or worse. The three
-builds refuse the compilers of the first two rows when configuring, the C
+builds refuse the compilers of the first three rows when configuring, the C
 compiler, which builds CORE-MATH, as well as the C++ compiler, with a
-message naming what to use instead, and keep the options of the last four away
+message saying what to use instead (the last column; GAOL v5: the third row
+was refused when compiling only, and the message of the second row named no
+command), and keep the options of the last four away
 by giving GAOL the flags above. `gaol/gaol_config.h`
 refuses them again at compile time, for the code including GAOL's headers too,
-all but the second row, which no macro of the compiler shows, and the sixth,
-`/fp:strict`, which the sources of GAOL alone ask for; the third row, ARM,
-it alone refuses, when compiling:
+with what to use instead, all but the second row, which no macro of the
+compiler shows, and the sixth, `/fp:strict`, which the sources of GAOL alone
+ask for:
 
-| Refused | Because |
-|---|---|
-| Clang for 32-bit ARM processors | It does not honour the rounding direction there: built by Clang 21, 4556 of 16000 random products, squares and cubes did not enclose their exact values. GCC does. |
-| A compiler saying of `-frounding-math` "overriding currently unsupported rounding mode on this target", as Clang 14 for 64-bit ARM | Bounds of `pow()` and `nth_root()` did not enclose the exact values. Clang 18 honours the rounding direction there. |
-| MinGW-w64 for 32-bit ARM, and for 64-bit ARM of version 12 or later linked with `msvcrt.dll` rather than the UCRT (no job builds these toolchains; the refusal is tested with the macros of such a toolchain defined by hand on an x86 system, by `refused_mingw_arm32` and `refused_mingw_arm64_msvcrt`, which check the logic of the refusal and not a real toolchain for ARM; mingw-w64 for 64-bit ARM before version 12 is accepted, below, and MSYS2 CLANGARM64, which links the UCRT, is built and tested) | Its `fma()` and `round()` are those of mingw-w64's own math library, which are wrong on x86 (below), and `round()` depends on the rounding direction there too, computed in doubles. GAOL v5 calls its own `gaol_round()`; the `fma()` of 32-bit ARM is not fused (`fmacd`, which is `vmla.f64`, a product and a sum each rounded) and Clang for 32-bit ARM is refused anyway, and no toolchain for 64-bit ARM links `msvcrt.dll`, so that this case was not built. |
-| `-ffast-math`, `-Ofast`, `/fp:fast` | The compiler then rounds to nearest and drops the checks of NaN and infinities. `-Ofast` is not refused where `-fno-fast-math` turns its fast-math optimizations off (below). Linking with them, or with `-funsafe-math-optimizations`, is a matter of its own (below). |
-| `-ffinite-math-only`, which `-ffast-math` and `-Ofast` turn on | The compiler then takes NaN and infinities never to occur, in GAOL's inline functions too: the empty interval has NaN bounds, and `([1, 2] & [3, 4]).is_empty()` is false (GCC 9.4 and 13 at `-O0`, `-O2` and `-O3`; Clang 18 at `-O0`, and at `-O2` and `-O3` when the bounds are `volatile`). |
-| GAOL itself compiled by Visual C++, or by clang-cl from Clang 16, without `/fp:strict` (`/fp:precise`, their default), which `gaol/math/gaol_double_op.h` and `gaol/math/gaol_core_math_port.h` refuse, headers of its sources; the code using GAOL is compiled with the model of its project, but `/fp:fast` (GAOL v5; `gaol/gaol_config.h` refused it without `/fp:strict`, which `gaol::gaol` gave it) | They then assume rounding to nearest, and may evaluate or rewrite floating-point operations accordingly (clang-cl compiles with `-fno-rounding-math -ffp-contract=on`; GAOL v5 did not refuse it at first): no test gave a wrong bound so, but nothing certifies the bounds (see [What differs from GAOL](differences.md)). |
-| Doubles computed on the x87 unit of 32-bit x86 processors (without `-msse2 -mfpmath=sse`, or `/arch:SSE2`) | CORE-MATH assumes every operation on doubles rounded to a double. Computed in extended precision, its results rounded to nearest are rounded twice, and 175 arguments gave the other neighbour of the exact value with GCC 12 on Debian 12 i386; with GCC 9, which rounds to nearest at compile time the constants CORE-MATH rounds in the direction in effect, GAOL's bounds of `exp2(-1075)`, `expm1(-800)` or `atan2()` of a tiny and a huge number did not enclose the exact values. `tests/extended_precision.cpp` checks these arguments. Built for a processor without SSE2, where the machine building does not run SSE2 or `GAOL_SSE2=OFF` asks for it, GAOL computes there nonetheless (`GAOL_USING_X87_UNIT`, GAOL v5): with GCC, `-ffloat-store`, which stores each double variable and so rounds it to a double, and `-fexcess-precision=fast`, without which GCC 13 and later keep the temporaries of an expression in `long double` in the strict modes of C++ (a lower bound `-(y - x)` was rounded upward after the negation), both given to the code using GAOL too, and without `-fexcess-precision=standard` for CORE-MATH, with which GCC 9.4 computed those constants at compile time; or with Visual C++ and `/arch:IA32`. `fma()` is `gaol_fma_upward()` there, computed with integers: the `fma()` of glibc for 32-bit x86 is the instruction of the SSE registers on a processor that has it, rounded to nearest in MXCSR, which GAOL leaves alone (the upper bound of `tan([2^-30])` was 2^-30). Rounded upward twice, a result is rounded upward once: at 2.4 million random arguments, CORE-MATH gave no wrong result upward with GCC 12.2, the precision of the x87 unit at 64 bits (glibc's default) or 53 (Visual C++'s), rather than 30 to 40 % of wrong ones without `-ffloat-store` (GCC 9.4 and 12.2), and 93 % at 24 bits, which a program may set; rounded to nearest, one result in about 5000 is the other neighbour of the exact value, and nothing ensures there that every interval is the tightest one, which a warning of the configuration says. Clang, which ignores `-ffloat-store`, MinGW-w64 and Cygwin are refused there; with Visual C++ (`/arch:IA32`), which has no `-ffloat-store` and keeps the intermediate values of an expression with the 15-bit exponent of the x87 registers, some functions give wrong values at the edges of the range of the doubles, whose bounds may not enclose the exact results (22 checks of the tests: `cancel_minus()` and `cancel_plus()` next to `DBL_MAX`, the floors of the division of a subnormal by pi, `pown()` beyond the long longs, `atan2_rel()`), which a second warning of the configuration says; no job of the continuous integration builds that configuration (GAOL v5). |
+| Refused | Because | Instead |
+|---|---|---|
+| Clang for 32-bit ARM processors | It does not honour the rounding direction there: built by Clang 21, 4556 of 16000 random products, squares and cubes did not enclose their exact values. GCC does. | GCC, which honours the rounding direction there: `-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++` (`CC=gcc CXX=g++` for `configure` and meson), or `arm-linux-gnueabihf-gcc` and `arm-linux-gnueabihf-g++` to cross-compile. For Windows, which GCC does not target on 32-bit ARM, the third row. |
+| A compiler saying of `-frounding-math` "overriding currently unsupported rounding mode on this target", as Clang 14 for 64-bit ARM | Bounds of `pow()` and `nth_root()` did not enclose the exact values. Clang 18 honours the rounding direction there. | GCC, or Clang 18 or later: `-DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18` (`CC=clang-18 CXX=clang++-18` for `configure` and meson), in a new build directory. |
+| MinGW-w64 for 32-bit ARM, and for 64-bit ARM of version 12 or later linked with `msvcrt.dll` rather than the UCRT (no job builds these toolchains; the refusals are tested with the macros of such a toolchain defined by hand on an x86 system, when compiling by `refused_mingw_arm32` and `refused_mingw_arm64_msvcrt`, when configuring by `.github/scripts/refused-targets.sh`, which check the logic of the refusals and not a real toolchain for ARM; mingw-w64 for 64-bit ARM before version 12 is accepted, below, and MSYS2 CLANGARM64, which links the UCRT, is built and tested) | Its `fma()` and `round()` are those of mingw-w64's own math library, which are wrong on x86 (below), and `round()` depends on the rounding direction there too, computed in doubles. GAOL v5 calls its own `gaol_round()`; the `fma()` of 32-bit ARM is not fused (`fmacd`, which is `vmla.f64`, a product and a sum each rounded) and Clang for 32-bit ARM is refused anyway, and no toolchain for 64-bit ARM links `msvcrt.dll`, so that this case was not built. | On 32-bit ARM, Windows with any compiler but Visual C++ is refused (Clang there being refused anyway): Windows 11 runs on 64-bit ARM processors, so a build for 64-bit ARM, with MSYS2 CLANGARM64, llvm-mingw in its UCRT variant or Visual Studio (`-A ARM64`); on a processor that has 32-bit ARM only, Linux with GCC (armhf). On 64-bit ARM, a mingw-w64 of version 12 or later that links the UCRT (MSYS2 CLANGARM64, llvm-mingw in its UCRT variant), mingw-w64 11, or Visual Studio (`-A ARM64`). |
+| `-ffast-math`, `-Ofast`, `/fp:fast` | The compiler then rounds to nearest and drops the checks of NaN and infinities. `-Ofast` is not refused where `-fno-fast-math` turns its fast-math optimizations off (below). Linking with them, or with `-funsafe-math-optimizations`, is a matter of its own (below). | Without the option, or with `-fno-fast-math` after it; `/fp:precise` (the default) or `/fp:strict`. |
+| `-ffinite-math-only`, which `-ffast-math` and `-Ofast` turn on | The compiler then takes NaN and infinities never to occur, in GAOL's inline functions too: the empty interval has NaN bounds, and `([1, 2] & [3, 4]).is_empty()` is false (GCC 9.4 and 13 at `-O0`, `-O2` and `-O3`; Clang 18 at `-O0`, and at `-O2` and `-O3` when the bounds are `volatile`). | Without the option that turns it on, or with `-fno-fast-math` after it. |
+| GAOL itself compiled by Visual C++, or by clang-cl from Clang 16, without `/fp:strict` (`/fp:precise`, their default), which `gaol/math/gaol_double_op.h` and `gaol/math/gaol_core_math_port.h` refuse, headers of its sources; the code using GAOL is compiled with the model of its project, but `/fp:fast` (GAOL v5; `gaol/gaol_config.h` refused it without `/fp:strict`, which `gaol::gaol` gave it) | They then assume rounding to nearest, and may evaluate or rewrite floating-point operations accordingly (clang-cl compiles with `-fno-rounding-math -ffp-contract=on`; GAOL v5 did not refuse it at first): no test gave a wrong bound so, but nothing certifies the bounds (see [What differs from GAOL](differences.md)). | `/fp:strict`, which the three builds give the sources of GAOL. |
+| Doubles computed on the x87 unit of 32-bit x86 processors (without `-msse2 -mfpmath=sse`, or `/arch:SSE2`) | CORE-MATH assumes every operation on doubles rounded to a double. Computed in extended precision, its results rounded to nearest are rounded twice, and 175 arguments gave the other neighbour of the exact value with GCC 12 on Debian 12 i386; with GCC 9, which rounds to nearest at compile time the constants CORE-MATH rounds in the direction in effect, GAOL's bounds of `exp2(-1075)`, `expm1(-800)` or `atan2()` of a tiny and a huge number did not enclose the exact values. `tests/extended_precision.cpp` checks these arguments. Built for a processor without SSE2, where the machine building does not run SSE2 or `GAOL_SSE2=OFF` asks for it, GAOL computes there nonetheless (`GAOL_USING_X87_UNIT`, GAOL v5): with GCC, `-ffloat-store`, which stores each double variable and so rounds it to a double, and `-fexcess-precision=fast`, without which GCC 13 and later keep the temporaries of an expression in `long double` in the strict modes of C++ (a lower bound `-(y - x)` was rounded upward after the negation), both given to the code using GAOL too, and without `-fexcess-precision=standard` for CORE-MATH, with which GCC 9.4 computed those constants at compile time; or with Visual C++ and `/arch:IA32`. `fma()` is `gaol_fma_upward()` there, computed with integers: the `fma()` of glibc for 32-bit x86 is the instruction of the SSE registers on a processor that has it, rounded to nearest in MXCSR, which GAOL leaves alone (the upper bound of `tan([2^-30])` was 2^-30). Rounded upward twice, a result is rounded upward once: at 2.4 million random arguments, CORE-MATH gave no wrong result upward with GCC 12.2, the precision of the x87 unit at 64 bits (glibc's default) or 53 (Visual C++'s), rather than 30 to 40 % of wrong ones without `-ffloat-store` (GCC 9.4 and 12.2), and 93 % at 24 bits, which a program may set; rounded to nearest, one result in about 5000 is the other neighbour of the exact value, and nothing ensures there that every interval is the tightest one, which a warning of the configuration says. Clang, which ignores `-ffloat-store`, MinGW-w64 and Cygwin are refused there; with Visual C++ (`/arch:IA32`), which has no `-ffloat-store` and keeps the intermediate values of an expression with the 15-bit exponent of the x87 registers, some functions give wrong values at the edges of the range of the doubles, whose bounds may not enclose the exact results (22 checks of the tests: `cancel_minus()` and `cancel_plus()` next to `DBL_MAX`, the floors of the division of a subnormal by pi, `pown()` beyond the long longs, `atan2_rel()`), which a second warning of the configuration says; no job of the continuous integration builds that configuration (GAOL v5). | `-msse2 -mfpmath=sse`, or `/arch:SSE2`, on a processor that has SSE2; on one without it, the build for the x87 unit above (GCC, or Visual C++ with `/arch:IA32`). |
 
 `gaol/gaol_config.h` refuses ARM64EC too (`_M_ARM64EC`, GAOL v5), the 64-bit
-ARM code of Windows that keeps the conventions of x64, which no build of GAOL
-targets: GAOL would take its paths for x64 there, which set the rounding
+ARM code of Windows that keeps the conventions of x64, and the three builds
+refuse it when configuring: no build of GAOL
+targets it, GAOL would take its paths for x64 there, which set the rounding
 direction through the MXCSR of the SSE instructions, not known to reach the
-FPCR that rounds the ARM64 instructions the code runs. A build for ARM64
-computes with the NEON instructions. The test `refused_arm64ec` and
-`tests/refused_options.sh` define `_M_ARM64EC` and check the refusal.
+FPCR that rounds the ARM64 instructions the code runs. Their messages say to
+build GAOL, and the code using it, for ARM64, which computes with the NEON
+instructions: `-A ARM64` rather than `-A ARM64EC` with the Visual Studio
+generators of CMake; with another generator, `configure` or meson, the
+environment of `vcvarsall.bat arm64` (`x64_arm64` on an x64 machine), without
+`/arm64EC` in the flags; with clang-cl, `--target=aarch64-pc-windows-msvc`
+rather than `arm64ec-pc-windows-msvc`. The test `refused_arm64ec` and
+`tests/refused_options.sh` define `_M_ARM64EC` and check the refusal of
+`gaol/gaol_config.h` and what it says to do,
+`.github/scripts/refused-targets.sh` the refusals of the three builds.
+
+Visual C++ for 32-bit ARM (`-A ARM`) is not refused, and nothing checks the
+bounds GAOL computes with it (GAOL v5): a configuration of `windows.yml`
+builds GAOL, its tests and its examples with Visual Studio 2022 and runs
+nothing, no runner of GitHub running a program for 32-bit ARM Windows (the
+Windows 11 25H2 of the arm64 runners refuses it: "The specified executable is
+not a valid application for this OS platform"). The Windows SDK 10.0.26100
+no longer builds for 32-bit ARM (MSB8087), and the image `windows-2025-vs2026`
+has no other SDK and no tools of Visual Studio 2026 for 32-bit ARM (`-A ARM`
+stops there: "The BaseOutputPath/OutputPath property is not set for project
+'VCTargetsPath.vcxproj'"): the configuration asks for the SDK 10.0.22621
+(`-A "ARM,version=10.0.22621.0"`). Its `CL.exe` (MSVC 19.44) crashes, an
+access violation, on `tests/reverse.cpp` and `tests/compoundm1.cpp`, which
+the configuration tolerates, and nothing else. CMake gives Visual C++ no
+`/EHsc` for 32-bit ARM (`Modules/Platform/Windows-MSVC.cmake`), and the
+compiler then warned C4530 and did not run the destructors of the automatic
+objects an exception passes through, those of the guards that set the
+rounding direction back when a reading throws: `CMakeLists.txt` gives it
+`/EHsc`, as meson does, unless `CMAKE_CXX_FLAGS` asks for another `/EH`
+model, and a C4530 fails the configuration (GAOL v5).
 
 `-fno-fast-math` turns `-ffast-math` and `-ffinite-math-only` off when it comes
 after them on the command line, and not when it comes before them. `gaol.pc`,
@@ -725,10 +755,13 @@ not see (`gaol/gaol_mingw_own_math.h` takes a mingw-w64 that calls itself 12
 and links the UCRT to have the `fma()` and `round()` of `ucrtbase.dll`); no job
 builds them. A toolchain
 for 32-bit ARM, and one for 64-bit ARM of version 12 or later linking
-`msvcrt.dll`, which no job builds, stay refused. The refusal is tested with the
+`msvcrt.dll`, which no job builds, stay refused, by `gaol/gaol_config.h` when
+compiling and by the three builds when configuring, with what to build with
+instead (see [Compilers and options refused](#compilers-and-options-refused)).
+The refusals are tested with the
 macros of such a toolchain defined by hand on an x86 system
-(`tests/refused_mingw_arm.cpp`): that checks the logic of the refusal, not a
-real toolchain for ARM.
+(`tests/refused_mingw_arm.cpp`, `.github/scripts/refused-targets.sh`): that
+checks the logic of the refusals, not a real toolchain for ARM.
 
 ### Linking with `-Ofast`, `-ffast-math` or `-funsafe-math-optimizations`
 

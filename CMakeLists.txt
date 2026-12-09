@@ -262,6 +262,20 @@ endif()
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_C_STANDARD 99)
 
+# The unwind semantics of the C++ exceptions with Visual C++ (GAOL v5): CMake
+# puts /EHsc in CMAKE_CXX_FLAGS on every architecture but 32-bit ARM
+# (Modules/Platform/Windows-MSVC.cmake), where Visual C++ then warned C4530 and
+# did not run the destructors of the automatic objects an exception passes
+# through, among them the rounding_guard that sets the rounding direction back
+# when a reading throws (gaol/core/gaol_interval_io.cpp, the lexer). GAOL, its
+# tests and its examples get /EHsc there, as meson gives it with every
+# architecture, unless CMAKE_CXX_FLAGS asks for another /EH model. The
+# configuration "Visual Studio 2022 ARM (32-bit)" of windows.yml fails on a
+# C4530.
+if(MSVC AND NOT CMAKE_CXX_FLAGS MATCHES "(^| )[/-]EH")
+  string(APPEND CMAKE_CXX_FLAGS " /EHsc")
+endif()
+
 
 ################################################################################
 # The compilation flags of interval arithmetic
@@ -274,6 +288,87 @@ set(CMAKE_C_STANDARD 99)
 # CORE-MATH, and to the code using GAOL only those its headers need
 # (GAOL_USER_FLAGS below): no inline function of GAOL's headers rounds (GAOL v5,
 # which gave them all to the targets linking gaol::gaol).
+
+# The targets of Windows that gaol/gaol_config.h refuses when compiling are
+# refused when configuring too, with what to build instead (GAOL v5: the
+# configuration went on, and the build stopped at the first source of GAOL):
+#  - ARM64EC, the 64-bit ARM code of Windows that keeps the conventions of x64;
+#  - Windows on 32-bit ARM with a compiler other than Visual C++: mingw-w64,
+#    whose own fma() is not fused there, or Clang, which does not honour the
+#    rounding direction there (Clang for 32-bit ARM is refused below on every
+#    system, with the advice for Linux; here the advice is for Windows);
+#  - mingw-w64 for 64-bit ARM of version 12 or later linked with msvcrt.dll,
+#    whose fma() and round() are those of mingw-w64's own math library
+#    (GAOL_MINGW_OWN_MATH of gaol/gaol_mingw_own_math.h, which the checks
+#    include), and which no build has tested.
+# The C compiler, which builds CORE-MATH, is checked as well as the C++ one.
+# configure.ac and meson.build make the same checks with the same messages,
+# but for the commands of their build. A refusal takes its check out of the
+# cache, so that the next configuration of the directory makes it again.
+# .github/scripts/refused-targets.sh configures the three builds with the
+# macros of these targets defined by hand, and checks the messages.
+# gaol_refuse_target(<name> <condition> <target> <reason> <instead>): the
+# configuration stops where the condition holds for the C or the C++ compiler
+function(gaol_refuse_target name condition target reason instead)
+  set(CMAKE_REQUIRED_INCLUDES "${PROJECT_SOURCE_DIR}")
+  set(_source "#include \"gaol/gaol_mingw_own_math.h\"
+#if ${condition}
+#error ${target}
+#endif
+int main(void) { return 0; }")
+  foreach(_lang C CXX)
+    if(_lang STREQUAL "C")
+      check_c_source_compiles("${_source}" GAOL_C_NOT_${name})
+      set(_lang_name "C")
+    else()
+      check_cxx_source_compiles("${_source}" GAOL_CXX_NOT_${name})
+      set(_lang_name "C++")
+    endif()
+    if(NOT GAOL_${_lang}_NOT_${name})
+      unset(GAOL_${_lang}_NOT_${name} CACHE)
+      message(FATAL_ERROR
+        "GAOL cannot be built with the ${_lang_name} compiler ${CMAKE_${_lang}_COMPILER} "
+        "(${CMAKE_${_lang}_COMPILER_ID} ${CMAKE_${_lang}_COMPILER_VERSION}) for ${target}.\n"
+        "${reason}\n${instead}")
+    endif()
+  endforeach()
+endfunction()
+string(CONCAT _gaol_reason
+  "ARM64EC, the 64-bit ARM code of Windows that keeps the conventions of x64, is no target of GAOL: GAOL "
+  "would take its paths for x64 there, which set the rounding direction through the MXCSR of the SSE "
+  "instructions, not known to reach the FPCR that rounds the ARM64 instructions the code runs.")
+string(CONCAT _gaol_instead
+  "Build GAOL, and the code using it, for ARM64, where GAOL computes with the NEON instructions, in a new "
+  "build directory: with the Visual Studio generators, -A ARM64 rather than -A ARM64EC; with another "
+  "generator, in the environment of vcvarsall.bat arm64 (x64_arm64 on an x64 machine), without /arm64EC in "
+  "CMAKE_C_FLAGS and CMAKE_CXX_FLAGS; with clang-cl, --target=aarch64-pc-windows-msvc rather than "
+  "arm64ec-pc-windows-msvc.")
+gaol_refuse_target(ARM64EC "defined(_M_ARM64EC)" "ARM64EC" "${_gaol_reason}" "${_gaol_instead}")
+string(CONCAT _gaol_reason
+  "On 32-bit ARM processors the fma() of mingw-w64's own math library, which a mingw-w64 before version 12, "
+  "or linked with msvcrt.dll, gives GAOL, is not fused (fmacd, which is vmla.f64, a product and a sum each "
+  "rounded), and Clang, the compiler of mingw-w64 there and clang-cl, does not honour the rounding direction: "
+  "the intervals GAOL computes would not enclose the values they should.")
+string(CONCAT _gaol_instead
+  "Windows 11 runs on 64-bit ARM processors: build GAOL for 64-bit ARM, with MSYS2 CLANGARM64, llvm-mingw in "
+  "its UCRT variant, or Visual Studio (-A ARM64), in a new build directory. On a processor that has 32-bit "
+  "ARM only, build GAOL under Linux with GCC (armhf).")
+gaol_refuse_target(WINDOWS_ARM32
+  "defined(_WIN32) && (defined(__arm__) || defined(_M_ARM)) && !defined(__aarch64__) && (defined(__MINGW32__) || defined(__clang__))"
+  "Windows on a 32-bit ARM processor" "${_gaol_reason}" "${_gaol_instead}")
+string(CONCAT _gaol_reason
+  "This mingw-w64, of version 12 or later and linked with msvcrt.dll rather than the UCRT, gives GAOL the "
+  "fma() and round() of mingw-w64's own math library: on 64-bit ARM only mingw-w64 before version 12 is "
+  "tested so (llvm-mingw 20230320), and no toolchain of version 12 or later linking msvcrt.dll is known to "
+  "build GAOL there.")
+string(CONCAT _gaol_instead
+  "Build GAOL with a mingw-w64 of version 12 or later that links the UCRT (MSYS2 CLANGARM64, or llvm-mingw in "
+  "its UCRT variant), with mingw-w64 11, or with Visual Studio (-A ARM64), in a new build directory.")
+gaol_refuse_target(MINGW_ARM64_MSVCRT
+  "GAOL_MINGW_OWN_MATH && defined(__aarch64__) && __MINGW64_VERSION_MAJOR >= 12"
+  "this mingw-w64 for 64-bit ARM" "${_gaol_reason}" "${_gaol_instead}")
+unset(_gaol_reason)
+unset(_gaol_instead)
 
 # Clang does not honour the rounding direction on 32-bit ARM processors: it
 # does not support -frounding-math there ("overriding currently unsupported
@@ -661,7 +756,10 @@ else()
     "(built by Clang 14 for 64-bit ARM processors, bounds of pow() and nth_root() did not). The C compiler "
     "builds CORE-MATH and the C++ compiler the rest of GAOL: neither may be such a compiler.\n"
     "Build GAOL with a compiler that honours the rounding direction on this target, such as GCC or a later "
-    "version of Clang (Clang 18 does on 64-bit ARM processors), in a new build directory.")
+    "version of Clang (Clang 18 does on 64-bit ARM processors), in a new build directory, for instance:\n"
+    "  cmake -S . -B build -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18\n"
+    "(the clang-18 of Ubuntu 24.04, or any later version), or, where no such Clang is installed,\n"
+    "  cmake -S . -B build -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++")
   if(GAOL_COMPILER_SUPPORTS_FROUNDING_MATH)
     set(CMAKE_REQUIRED_FLAGS "-frounding-math")
     check_cxx_source_compiles("int main() { return 0; }" GAOL_COMPILER_HONOURS_ROUNDING_MATH

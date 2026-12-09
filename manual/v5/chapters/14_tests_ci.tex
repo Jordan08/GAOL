@@ -277,7 +277,8 @@ check applies.
     \option{-funsafe-math-optimizations} and \option{-freciprocal-math},
     where the compiler shows them by a macro (GCC~12 and later)\\
   \code{refused\_arm64ec} (CMake) & The compilation refused for ARM64EC,
-    \code{\_M\_ARM64EC} defined by hand\\
+    \code{\_M\_ARM64EC} defined by hand, the message saying how to build for
+    ARM64 instead\\
   \code{refused\_mingw\_arm32},\newline
     \code{refused\_mingw\_\allowbreak arm64\_msvcrt},\newline
     \code{mingw\_arm64\_\allowbreak before\_12\_\allowbreak accepted},\newline
@@ -1410,8 +1411,8 @@ the platforms GAOL supports is in the chapter on the installation
     macOS 15, 26, 27 & arm64, x86\_64 (natively or under Rosetta), a
       universal build & AppleClang, the Clang of LLVM, GCC; CMake,
       autotools, meson, the generator of Xcode; the sanitizers\\
-    Windows & x86, x64, arm64 & Visual Studio 2022 and 2026 (Release and
-      Debug); clang-cl; MinGW-w64 15, 14, 13, 12 and 11 (x86, x64);
+    Windows & x86, x64, arm64, and 32-bit ARM built only & Visual Studio
+      2022 and 2026 (Release and Debug; 2022 for 32-bit ARM); clang-cl; MinGW-w64 15, 14, 13, 12 and 11 (x86, x64);
       MSYS2 UCRT64 (GCC), MINGW64 (GCC, Clang), CLANG64 and CLANGARM64
       (Clang), MINGW32 (GCC; autotools, meson); llvm-mingw 20230320
       and 20250305 (Clang 16 and 20, arm64); Cygwin (GCC, x86-64); Clang
@@ -1473,7 +1474,11 @@ arm64, in Release and Debug. On x64 and x86 the intervals are the SSE2 ones
 arm64 the NEON ones, with Visual C++ and clang-cl, which a step of each job
 checks.\newinvfive{} A job on x86 and two on arm64 ask for the FPU intervals
 (\option{GAOL\_SIMD=OFF}), so that their code, and the rounding direction
-they keep through the x87 unit and MXCSR, stay covered. Four x64 configurations
+they keep through the x87 unit and MXCSR, stay covered. A configuration
+builds GAOL, its tests and its examples with Visual Studio 2022 for 32-bit
+ARM (\option{-A ARM,version=10.0.22621.0}, the FPU intervals) and runs
+nothing, no runner running a program for 32-bit ARM Windows
+(\pxref{sec:refused}).\newinvfive{} Four x64 configurations
 ask for the AVX-512 path (\option{GAOL\_PREFER\_AVX512}), three with Visual C++
 (2022 Debug, 2026 Release, 2026 Release with \option{/W4 /WX}) and one with
 clang-cl, which they take where the
@@ -1786,17 +1791,20 @@ September 2026, building it past its refusal.
     (Debian sid), GAOL v5 fails \code{arithmetic}, \code{elementary},
     \code{reverse}, \code{other\_functions} and \code{rounding\_direction};
     the products are not the tightest in any direction. & Refused by the
-    three builds and by \file{gaol/gaol\_config.h}; a job checks that CMake,
-    \cmd{configure} and meson refuse it, for the C compiler alone as for the
-    C++ compiler alone. GCC builds the armhf jobs.\\
+    three builds and by \file{gaol/gaol\_config.h}, which say to build with
+    GCC; a job checks that CMake, \cmd{configure} and meson refuse it, for the
+    C compiler alone as for the C++ compiler alone, and say so. GCC builds the
+    armhf jobs.\\
   Clang 14 on 64-bit ARM, and any compiler saying of
     \option{-frounding-math} ``overriding currently unsupported rounding
     mode on this target'' & Wrong bounds: Clang 14 does not honour the
     rounding direction on 64-bit ARM, and says so. GAOL v5 fails
     \code{arithmetic}, \code{elementary}, \code{reverse} and
     \code{other\_functions} in Release, and \code{elementary} in Debug.
-    Clang 18 honours it. & Refused by the three builds; a job checks it for
-    the C compiler alone, the C++ compiler alone and both. Ubuntu 22.04
+    Clang 18 honours it. & Refused by the three builds, which say to build
+    with GCC or Clang 18; a job checks it for the C compiler alone, the C++
+    compiler alone and both, that the messages name Clang 18, and that the
+    three builds accept Clang 18.\newinvfive{} Ubuntu 22.04
     arm64 is built with GCC only.\\
   MinGW-w64 for 32-bit ARM, and for 64-bit ARM of version 12 or later linked
     with \file{msvcrt.dll} rather than the UCRT & Not built. Its \code{fma()}
@@ -1806,17 +1814,36 @@ September 2026, building it past its refusal.
     \code{fma()} of 32-bit ARM is not fused (a product and a sum each
     rounded). On 64-bit ARM the \code{fma()} is the instruction \code{fmadd};
     no toolchain links \file{msvcrt.dll} there (llvm-mingw has none), so that
-    the case is not built. & Refused by \file{gaol/gaol\_config.h}. The refusal
-    is tested with the macros of such a toolchain defined by hand on an x86
+    the case is not built. & Refused by \file{gaol/gaol\_config.h}, and by
+    the three builds when configuring, which refuse Windows on 32-bit ARM with
+    any compiler but Visual C++, each saying what to build with
+    instead.\newinvfive{} The refusals
+    are tested with the macros of such a toolchain defined by hand on an x86
     system that is not Windows (\code{refused\_mingw\_arm32} and
     \code{refused\_mingw\_arm64\_msvcrt}, and the end of
-    \file{refused\_options.sh} for the autotools and meson builds): that checks
-    the logic of the refusal, not a real toolchain for ARM, which no job
+    \file{refused\_options.sh} for the autotools and meson builds;
+    \file{.github/\allowbreak scripts/\allowbreak refused-targets.sh} for the three builds when
+    configuring): that checks
+    the logic of the refusals, not a real toolchain for ARM, which no job
     builds. mingw-w64 for 64-bit ARM before version 12 is accepted:
     llvm-mingw 20230320 (Clang~16, mingw-w64~11) is built and tested, with the
     instruction and \code{gaol\_round()}; MSYS2 CLANGARM64, which links the
     UCRT, is built and tested too. On x86 the same toolchains are built and
     tested, with the instruction and with \code{gaol\_fma()}.\\
+  ARM64EC & Not targeted: GAOL would take its paths for x64 there, which set
+    the rounding direction through MXCSR, not known to reach the FPCR of the
+    processor. & Refused by \file{gaol/gaol\_config.h}, and by the three
+    builds when configuring, which say to build for ARM64
+    (\option{-A ARM64}).\newinvfive{} Tested with \code{\_M\_ARM64EC}
+    defined by hand.\\
+  Visual C++ for 32-bit ARM & Not run: no runner of GitHub runs a program
+    for 32-bit ARM Windows (Windows 11 25H2 of the arm64 runners), the
+    Windows SDK 10.0.26100 no longer builds for it, and the image of Visual
+    Studio 2026 has no other SDK and no tools for it. & Accepted, and built
+    only: a
+    configuration builds the library, the tests and the examples with Visual
+    Studio 2022 and the SDK 10.0.22621, and runs none; its \cmd{CL.exe}
+    crashes on two tests, which the configuration tolerates.\newinvfive\\
   GAOL itself built by Visual C++, or by clang-cl from Clang 16, without
     \option{/fp:strict}
     (\option{/fp:precise}, their default) & Bounds not certified: they then

@@ -22,7 +22,12 @@
 # preserve the rounding direction, run the examples too (GAOL v5). One job
 # builds and tests GAOL with meson 0.53.2, the oldest meson the build takes
 # (GAOL v5). One job makes the archive of the sources with the three builds, and
-# checks that they hold the same files (GAOL v5).
+# checks that they hold the same files (GAOL v5). One job checks that the three
+# builds refuse, when configuring, the targets of Windows that
+# gaol/gaol_config.h refuses (ARM64EC, Windows on 32-bit ARM with a compiler
+# other than Visual C++, mingw-w64 for 64-bit ARM of version 12 or later linked
+# with msvcrt.dll), their macros defined by hand, and say what to build instead
+# (.github/scripts/refused-targets.sh, GAOL v5).
 #
 # A job is a group of configurations that run one after the other on the
 # same image of runner, each one an action of .github/actions/ called
@@ -75,7 +80,7 @@ env:
 jobs:
 
   b1:
-    name: 'Ubuntu 24.04 x86_64, the three builds (8 configurations)'
+    name: 'Ubuntu 24.04 x86_64, the three builds (9 configurations)'
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
@@ -144,12 +149,19 @@ jobs:
         with:
           desc: 'Autotools, Ubuntu 24.04 x86_64'
           configure: ''
+      - id: c9
+        name: 'Refused targets of Windows, Ubuntu 24.04 x86_64'
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/buildsystems-refused-targets
+        timeout-minutes: 30
+        with:
+          desc: 'Refused targets of Windows, Ubuntu 24.04 x86_64'
       - name: Results of the configurations
         if: ${{ always() }}
         shell: bash
         env:
           OUTCOMES: >-
-            c1=${{ steps.c1.outcome }} c2=${{ steps.c2.outcome }} c3=${{ steps.c3.outcome }} c4=${{ steps.c4.outcome }} c5=${{ steps.c5.outcome }} c6=${{ steps.c6.outcome }} c7=${{ steps.c7.outcome }} c8=${{ steps.c8.outcome }}
+            c1=${{ steps.c1.outcome }} c2=${{ steps.c2.outcome }} c3=${{ steps.c3.outcome }} c4=${{ steps.c4.outcome }} c5=${{ steps.c5.outcome }} c6=${{ steps.c6.outcome }} c7=${{ steps.c7.outcome }} c8=${{ steps.c8.outcome }} c9=${{ steps.c9.outcome }}
         run: |
           status=0
           printf '### %s\n\n| Configuration | Result |\n| --- | --- |\n' 'Ubuntu 24.04 x86_64, the three builds' >> "$GITHUB_STEP_SUMMARY"
@@ -163,6 +175,7 @@ jobs:
               c6) name='Meson, Ubuntu 24.04 x86_64' ;;
               c7) name='Meson, Ubuntu 24.04 x86_64, GAOL as a subproject' ;;
               c8) name='Autotools, Ubuntu 24.04 x86_64' ;;
+              c9) name='Refused targets of Windows, Ubuntu 24.04 x86_64' ;;
             esac
             printf '| %s | %s |\n' "$name" "${kv#*=}" >> "$GITHUB_STEP_SUMMARY"
             [ "${kv#*=}" = success ] || status=1
