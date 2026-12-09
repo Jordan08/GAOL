@@ -52,7 +52,9 @@ assumes rounding to nearest. clang-cl before 16 does not tell its model, and is
 not checked. Here, in a header of the sources that the ones that compute
 include, rather than in gaol/gaol_config.h, which the code using GAOL includes
 too (GAOL v5): that code is compiled with the model of its project, /fp:precise
-by default. gaol/math/gaol_core_math_port.h checks the sources of CORE-MATH */
+by default, and with the /fp:strict that gaol::gaol and gaol_dep give it
+without GAOL_PRESERVE_ROUNDING. gaol/math/gaol_core_math_port.h checks the
+sources of CORE-MATH */
 #if defined(_MSC_VER) && (!defined(__clang__) || __clang_major__ >= 16) && !defined(_M_FP_STRICT)
 #  error "GAOL cannot be compiled by Visual C++ or clang-cl without /fp:strict: they then assume rounding to nearest, and may evaluate or rewrite floating-point operations accordingly, so that the bounds GAOL computes would not be certified"
 #endif

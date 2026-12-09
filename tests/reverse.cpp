@@ -1004,7 +1004,8 @@ namespace
     whether 1 + 2^-60 rounds upward, and whether a subnormal sum is kept. The
     registers are read before the two sums, whose flags they would show; the
     sums are stored into volatile doubles, which has them computed here: the
-    file is compiled without -frounding-math, and a compiler could move them
+    file may be compiled without -frounding-math (gaol::gaol does not give it
+    with GAOL_PRESERVE_ROUNDING), and a compiler could move them
     after a later call into GAOL, which sets the direction and the flush bits
   */
   struct ProcessorState

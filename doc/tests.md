@@ -1967,7 +1967,9 @@ which `numbers` checks there too.
   leave `__FAST_MATH__` undefined and `__FINITE_MATH_ONLY__` at 1 (GAOL v5).
   `tests/fp_strict` is the check of the floating-point models of Visual C++ and
   clang-cl: the headers compile with `/fp:strict`, `/fp:precise` and without
-  `/fp` option, as the code using GAOL does, and are refused with `/fp:fast`; a
+  `/fp` option, as the code using GAOL does (it gets `/fp:strict` from
+  `gaol::gaol` without `GAOL_PRESERVE_ROUNDING`), and are refused with
+  `/fp:fast`; a
   header of the sources of GAOL is refused without `/fp:strict` (GAOL v5, where
   the headers were).
   **`refused_arm64ec`** (CMake build) and the same check in
@@ -2340,7 +2342,9 @@ The three builds compile them with `WITH_TESTS` (CMake), `--with-tests`
 the examples of `examples/` too, where they are built (see
 [Building GAOL](building.md#tests-examples-performance-and-the-parser)). They are
 compiled as the code using GAOL, without the flags of interval arithmetic
-(GAOL v5), but `compoundm1`, `core_math` and `extended_precision`, which compute
+(GAOL v5; with the `-frounding-math`, or `/fp:strict`, that `gaol::gaol`,
+`gaol.pc` and `gaol_dep` give without `GAOL_PRESERVE_ROUNDING`), but
+`compoundm1`, `core_math` and `extended_precision`, which compute
 with sources of the library in the four rounding directions, and `misc`, which
 reads the macros that these flags decide. Built
 without exceptions (configure `--disable-exceptions`, meson
@@ -2361,14 +2365,14 @@ and 1 044 of `elementary` with SSE4.1, `round_ties_to_away([-1.5])` being [-1].
 v5), which meson refused. Its test `flags` checks that `gaol_dep` and `gaol.pc`
 give their compilation and their link none of the flags GAOL is compiled with
 but `-fno-fast-math`, with GCC and Clang, `-frounding-math` (`/fp:strict` with
-Visual C++ and clang-cl) without `enable-preserve-rounding` and not with it,
-and the flags of the `Cflags` of `gaol.pc`, `-fno-fast-math`,
-`-frounding-math` or `/fp:strict` and those of 32-bit x86 (GAOL v5; it checked
-that they had them all), as `tests/find_package` and `tests/fetch_content` check it
-of `gaol::gaol` when they are configured, and `.github/scripts/tests.sh` of
-`gaol.pc` (it fails where `gaol.pc` was installed and `pkg-config` is missing,
-which skipped the check in the Debian containers of `build-systems.yml`; GAOL
-v5); and its test `release` that GAOL is built in release in
+Visual C++ and clang-cl) without `enable-preserve-rounding` and not with it, and
+the flags of the `Cflags` of `gaol.pc`, `-fno-fast-math`, `-frounding-math` or
+`/fp:strict` and those of 32-bit x86 (GAOL v5; it checked that they had them
+all), as `tests/find_package` and `tests/fetch_content` check it of `gaol::gaol`
+when they are configured, and `.github/scripts/tests.sh` of `gaol.pc` (it fails
+where `gaol.pc` was installed and `pkg-config` is missing, which skipped the
+check in the Debian containers of `build-systems.yml`; GAOL v5); and its test
+`release` that GAOL is built in release in
 the default build type of meson, debug: `tests/release_flags.py` checks that
 the sources of GAOL and CORE-MATH are compiled with `-O3` and `NDEBUG`, and
 that `GAOL_DEBUGGING` is 0. The continuous integration runs it on

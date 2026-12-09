@@ -180,7 +180,9 @@ crashed rather than give wrong bounds.
   \file{gaol/math/gaol\_double\_op.h} and
   \file{gaol/math/gaol\_core\_math\_port.h} refuse, headers of its sources; the
   code using GAOL is compiled with the model of its project, but
-  \option{/fp:fast} (\file{gaol/gaol\_config.h} refused it without
+  \option{/fp:fast}, and with the \option{/fp:strict} that \code{gaol::gaol}
+  and \code{gaol\_dep} give it without \option{GAOL\_PRESERVE\_ROUNDING}
+  (\file{gaol/gaol\_config.h} refused it without
   \option{/fp:strict}, which \code{gaol::gaol} gave it).\newinvfive{} They then
   assume rounding to nearest, and may evaluate or rewrite floating-point
   operations accordingly; clang-cl compiles with \option{-fno-rounding-math
@@ -266,7 +268,8 @@ none of them: the instruction, or \code{gaol\_fma()}.
 them on the command line, and not when it comes before them. \file{gaol.pc},
 \code{gaol::gaol} and \code{gaol\_dep} give it to the code using GAOL, with GCC
 and Clang, after the flags of the project (they gave it with the other flags of
-interval arithmetic, which they no longer give): a project that has
+interval arithmetic, of which they give \option{-frounding-math} alone now,
+without \option{GAOL\_PRESERVE\_ROUNDING}): a project that has
 \option{-ffast-math} among its flags compiles its sources that include GAOL
 so, and is refused where \option{-fno-fast-math} does not come after it (the
 \code{cpp\_args} of a meson target, which meson puts after the arguments of the
@@ -376,9 +379,12 @@ one.\newinvfive
   \option{-fno-fast-math}, with Clang, for the sources of GAOL.} The macros show
   nothing, but \option{-frounding-math} stays off, and the compiler takes the
   rounding direction to be to nearest. The three builds put their flags after
-  those of the user. The code using GAOL is compiled without
-  \option{-frounding-math}, and \file{tests/rounding\_direction.cpp} passes
-  there after \option{-ffast-math -fno-fast-math} (Clang 18 and 21) and
+  those of the user. The code using GAOL, compiled without
+  \option{-frounding-math} with \option{GAOL\_PRESERVE\_ROUNDING} (without it,
+  \option{-frounding-math} comes after \option{-fno-fast-math}), is right:
+  compiled without \option{-frounding-math},
+  \file{tests/rounding\_direction.cpp} passes
+  after \option{-ffast-math -fno-fast-math} (Clang 18 and 21) and
   \option{-Ofast -fno-fast-math} (Clang 21), where it failed 54 and 126 of its
   checks with Clang 18:\newinvfive{} operations with an empty operand raised the
   invalid-operation flag, the relations in loops among them

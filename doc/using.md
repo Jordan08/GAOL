@@ -38,7 +38,8 @@ What is left to the project:
 
 - **`-fno-fast-math`**, with GCC and Clang, which `gaol::gaol`, `gaol.pc` and
   `gaol_dep` give after the flags of the project (GAOL v5; GAOL 5.0 gave it
-  with the other flags of interval arithmetic, which they no longer give): it
+  with the other flags of interval arithmetic, which they no longer give but
+  `-frounding-math`, below): it
   turns off the fast-math options that the project may have and that the
   inline functions of the headers do not stand, `-ffast-math`, `-Ofast` and
   `-ffinite-math-only`, which `gaol/gaol_config.h` refuses where the compiler
@@ -290,7 +291,8 @@ Each build installs `gaol.pc` in the `pkgconfig` directory of its library
 directory (`<prefix>/lib/pkgconfig`, or `lib64` or `lib/<multiarch>` rather than
 `lib` on the systems whose libraries go there), except the CMake build with
 Visual C++. Its `Cflags` carries the include directory, `-fno-fast-math` with
-GCC and Clang, and the flags of 32-bit x86 above there, and `Libs` GAOL itself,
+GCC and Clang, `-frounding-math` without `GAOL_PRESERVE_ROUNDING`, and the
+flags of 32-bit x86 above there, and `Libs` GAOL itself,
 CORE-MATH being compiled into `libgaol`
 (GAOL v5; they carried the flags of interval arithmetic, and `-mno-daz-ftz`,
 which another compiler could refuse). It names no math library
@@ -2207,12 +2209,13 @@ bounds.
   `x.straddles_zero()` took 0.8 and 1.3 ns per element rather than 0.5 ns with
   GCC 13 on x86-64, about as long as with GCC 9.4, which did not vectorize
   them and took as long as before. Clang, in a program compiled without
-  `-frounding-math`, as all now are, makes signaling predicates of the quiet
-  comparisons of `<cmath>` too (`cmplesd`, `cmplepd`, and `fcmge` on 64-bit
-  ARM): the comparisons of the headers are the intrinsics of `ucomisd` on x86 and
-  an asm statement of `fcmp` on 64-bit ARM, elsewhere the bits of the two doubles
-  are compared as integers, and `tests/rounding_direction.cpp`, compiled without
-  the flag, passes (GAOL v5). A
+  `-frounding-math`, as one is with `GAOL_PRESERVE_ROUNDING` or without
+  `gaol::gaol`, `gaol.pc` and `gaol_dep`, makes signaling predicates of the
+  quiet comparisons of `<cmath>` too (`cmplesd`, `cmplepd`, and `fcmge` on
+  64-bit ARM): the comparisons of the headers are the intrinsics of `ucomisd` on
+  x86 and an asm statement of `fcmp` on 64-bit ARM, elsewhere the bits of the
+  two doubles are compared as integers, and `tests/rounding_direction.cpp`,
+  compiled without the flag, passes (GAOL v5). A
   choice the program makes on a relation, `x.set_contains(y) ? a : b`, and a loop of relations other than those of
   `tests/rounding_direction.cpp` are not known to raise the exception, but
   nothing keeps a compiler from compiling them so.

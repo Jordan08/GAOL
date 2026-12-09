@@ -136,7 +136,8 @@ jobs:
       # asinpi (3rd/README.md, item 6): tests/core_math.cpp checks them.
       # The sources of GAOL refuse it without /fp:strict from Clang 16, as
       # they refuse Visual C++, and its headers do not, the code using GAOL
-      # being given no flag: tests/fp_strict checks both (GAOL v5).
+      # being given /fp:strict only without GAOL_PRESERVE_ROUNDING:
+      # tests/fp_strict checks both (GAOL v5).
       - id: c4
         name: 'Visual Studio 2022 clang-cl x64 Release'
         if: ${{ !cancelled() }}

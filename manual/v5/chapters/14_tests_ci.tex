@@ -153,7 +153,10 @@ reader refuses.\newinvfive
 GAOL, and \file{.github/scripts/tests.sh} with a GAOL installed by
 \cmd{configure} or meson, with the flags of interval arithmetic and, for four
 of them, without. The three builds compile the tests as the code using GAOL,
-without these flags, but \code{compoundm1},
+without these flags (with the \option{-frounding-math}, or
+\option{/fp:strict}, that \code{gaol::gaol}, \file{gaol.pc} and
+\code{gaol\_dep} give without \option{GAOL\_PRESERVE\_ROUNDING}), but
+\code{compoundm1},
 \code{core\_math} and \code{extended\_precision}, which compute with sources of
 the library in the four rounding directions, and \code{misc}, which reads the
 macros that these flags decide.\newinvfive{} \file{tests/fetch\_content} builds them with a GAOL
@@ -503,7 +506,7 @@ relation holds, which a compiler vectorizes or if-converts: GCC 9.4 and 13 at
 POWER8 and GCC 11 to 15 for 64-bit ARM made some of them raise the
 exception with the FPU intervals, and Clang 18 and 20 at
 \option{-O3 -march=native} without \option{-frounding-math}, as the program is
-now compiled, so that the
+compiled with \option{GAOL\_PRESERVE\_ROUNDING}, so that the
 teeth of these loops depend on the processor the code is compiled for. The
 midpoints of five intervals with a bound of $2^{1023}$ or more have to be
 right and raise no overflow flag, the sum of the bounds having overflowed;
@@ -1833,7 +1836,9 @@ September 2026, building it past its refusal.
     operations accordingly, while GAOL computes rounding upward. & Refused
     by the headers of its sources (\file{gaol/math/gaol\_double\_op.h},
     \file{gaol/math/gaol\_core\_math\_port.h}); the code using GAOL is compiled
-    with the model of its project, \option{/fp:fast} refused, and each Visual
+    with the model of its project, \option{/fp:fast} refused, and with the
+    \option{/fp:strict} that \code{gaol::gaol} gives it without
+    \option{GAOL\_PRESERVE\_ROUNDING}, and each Visual
     Studio job
     checks both (\file{tests/fp\_strict}), those of clang-cl
     included.\newinvfive\\

@@ -1212,8 +1212,10 @@ namespace
     only happens in a build GAOL refuses to support, a program and a library
     both without -frounding-math (compiled with -flto): the library is compiled
     with it, and neither GCC nor Clang inlines its functions into those of a
-    program compiled without it, as the one of this test is (GAOL v5; gaol::gaol
-    gave it -frounding-math).
+    program compiled without it, as the one of this test is with
+    GAOL_PRESERVE_ROUNDING; without it, gaol::gaol gives the program
+    -frounding-math too, with which the compiler folds nothing inexact either
+    (GAOL v5; GAOL 5.0 gave it -frounding-math in every build).
   */
   interval literal_sum() { return interval(0.1) + interval(0.2); }
   interval literal_difference() { return interval(1.0) - interval(0.1); }

@@ -196,8 +196,9 @@ endif()
 # extended_precision, which compute with gaol/math/gaol_compoundm1.h and
 # CORE-MATH themselves, in the four rounding directions, and misc, which reads
 # the macros that the flags of the library decide (GAOL_RND_MXCSR_ONLY), are
-# compiled with those flags, as the sources of gaol/ are. gaol::gaol gives no
-# flag to the others (GAOL v5)
+# compiled with those flags, as the sources of gaol/ are. gaol::gaol gives the
+# others -fno-fast-math, and -frounding-math (/fp:strict) without
+# GAOL_PRESERVE_ROUNDING, alone (GAOL v5)
 set(GAOL_TESTS_OF_THE_SOURCES compoundm1 core_math extended_precision misc)
 foreach(test ${GAOL_TESTS_OF_THE_SOURCES})
   target_compile_options(gaol_test_${test} PRIVATE ${GAOL_INTERVAL_FLAGS} ${GAOL_FMA_FLAGS})

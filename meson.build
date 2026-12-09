@@ -1068,7 +1068,8 @@ endif
 # program, gaol_bench, is a target of its own, not built by default, on every
 # system, as with CMake and configure, where .github/scripts/performance-ab.sh
 # builds it, with the flags of interval arithmetic and the fused multiply-add
-# instructions, which gaol_dep no longer gives but -fno-fast-math (GAOL v5), as
+# instructions, which gaol_dep no longer gives but -fno-fast-math and
+# -frounding-math (GAOL v5), as
 # doc/compare/code/env.sh gives them to the programs of the benchmark.
 bash = find_program('bash', required: false)
 if not get_option('enable-debug')
@@ -1105,8 +1106,10 @@ install_data('3rd/math-core/LICENSE', install_dir: get_option('datadir') / 'doc'
   rename: ['LICENSE.CORE-MATH'])
 
 ## The pkg-config file (pkg-config --cflags --libs gaol): the include directory and
-## the library, -fno-fast-math with GCC and Clang, and on 32-bit x86 the flags
-## that the headers need (GAOL v5; it gave the flags of interval arithmetic).
+## the library, -fno-fast-math with GCC and Clang, -frounding-math (/fp:strict
+## with Visual C++ and clang-cl) without enable-preserve-rounding, and on 32-bit
+## x86 the flags that the headers need (GAOL v5; it gave the flags of interval
+## arithmetic).
 ## In a meson project: gaol_dep = dependency('gaol')
 pkg = import('pkgconfig')
 pkg.generate(
