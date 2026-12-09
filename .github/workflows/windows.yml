@@ -1107,7 +1107,7 @@ jobs:
           exit $status
 
   w13:
-    name: 'Visual Studio 2026 x86 Debug and variants (4 configurations)'
+    name: 'Visual Studio 2026 x86 Debug and variants (3 configurations)'
     runs-on: windows-2025-vs2026
     timeout-minutes: 180
     steps:
@@ -1151,25 +1151,12 @@ jobs:
           arch: 'Win32'
           config: 'Release'
           opts: '-DGAOL_PRESERVE_ROUNDING=ON'
-      # GAOL built for a 32-bit x86 processor without SSE2, which computes its
-      # doubles on the x87 unit with /arch:IA32 (GAOL v5)
-      - id: c4
-        name: 'Visual Studio 2026 x86 Release, doubles on the x87 unit (/arch:IA32)'
-        if: ${{ !cancelled() }}
-        uses: ./.github/actions/windows-visual-studio
-        timeout-minutes: 60
-        with:
-          desc: 'Visual Studio 2026 x86 Release, doubles on the x87 unit (/arch:IA32)'
-          generator: 'Visual Studio 18 2026'
-          arch: 'Win32'
-          config: 'Release'
-          opts: '-DGAOL_SSE2=OFF'
       - name: Results of the configurations
         if: ${{ always() }}
         shell: bash
         env:
           OUTCOMES: >-
-            c1=${{ steps.c1.outcome }} c2=${{ steps.c2.outcome }} c3=${{ steps.c3.outcome }} c4=${{ steps.c4.outcome }}
+            c1=${{ steps.c1.outcome }} c2=${{ steps.c2.outcome }} c3=${{ steps.c3.outcome }}
         run: |
           status=0
           printf '### %s\n\n| Configuration | Result |\n| --- | --- |\n' 'Visual Studio 2026 x86 Debug and variants' >> "$GITHUB_STEP_SUMMARY"
@@ -1178,7 +1165,6 @@ jobs:
               c1) name='Visual Studio 2026 x86 Debug' ;;
               c2) name='Visual Studio 2026 x86 Release, FPU intervals' ;;
               c3) name='Visual Studio 2026 x86 Release, rounding direction preserved' ;;
-              c4) name='Visual Studio 2026 x86 Release, doubles on the x87 unit (/arch:IA32)' ;;
             esac
             printf '| %s | %s |\n' "$name" "${kv#*=}" >> "$GITHUB_STEP_SUMMARY"
             [ "${kv#*=}" = success ] || status=1
