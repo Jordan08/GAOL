@@ -700,7 +700,6 @@ GAOL_LIBRARY_CFLAGS
 GAOL_LIBRARY_CXXFLAGS
 GAOL_ALIGN_CFLAGS
 GAOL_ALIGN_CXXFLAGS
-CORE_MATH_EXCESS_PRECISION
 CORE_MATH_NO_LTO
 GAOL_C_STD
 GAOL_MSVC_CPPFLAGS
@@ -20828,52 +20827,10 @@ fi
 
 # CORE-MATH asks for its computations to be rounded to double precision
 # (FLT_EVAL_METHOD = 0, see 3rd/math-core/README.md), which GAOL gets on x86 by
-# computing with SSE2 and which this asks the compiler for as well; not on the
-# x87 unit, where GCC 9 computes expressions of constants with it at compile
-# time, rounded to nearest (GAOL v5, see CMakeLists.txt)
-ac_ext=c
-ac_cpp='$CPP $CPPFLAGS'
-ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
-ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
-ac_compiler_gnu=$ac_cv_c_compiler_gnu
-
-gaol_save_CFLAGS=$CFLAGS
-CFLAGS="-Werror -fexcess-precision=standard"
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the C compiler accepts -fexcess-precision=standard" >&5
-printf %s "checking whether the C compiler accepts -fexcess-precision=standard... " >&6; }
-cat confdefs.h - <<_ACEOF >conftest.$ac_ext
-/* end confdefs.h.  */
-
-int
-main (void)
-{
-
-  ;
-  return 0;
-}
-_ACEOF
-if ac_fn_c_try_compile "$LINENO"
-then :
-  core_math_takes_excess_precision=yes
-else case e in #(
-  e) core_math_takes_excess_precision=no ;;
-esac
-fi
-rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: ${core_math_takes_excess_precision}" >&5
-printf "%s\n" "${core_math_takes_excess_precision}" >&6; }
-CFLAGS=$gaol_save_CFLAGS
-ac_ext=c
-ac_cpp='$CPP $CPPFLAGS'
-ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
-ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
-ac_compiler_gnu=$ac_cv_c_compiler_gnu
-
-CORE_MATH_EXCESS_PRECISION=""
-if test "${core_math_takes_excess_precision}" = yes && test "${using_x87}" != yes; then
-   CORE_MATH_EXCESS_PRECISION="-fexcess-precision=standard"
-fi
-
+# computing with SSE2, and on the x87 unit with -ffloat-store; not with
+# -fexcess-precision=standard, which changed no result where FLT_EVAL_METHOD is
+# 0, and with which GCC 9 computed expressions of constants on the x87 unit at
+# compile time, rounded to nearest (GAOL v5, see CMakeLists.txt)
 
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: elementary functions: CORE-MATH, from 3rd/math-core (correctly rounded)" >&5
 printf "%s\n" "$as_me: elementary functions: CORE-MATH, from 3rd/math-core (correctly rounded)" >&6;}

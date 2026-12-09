@@ -40,7 +40,8 @@ FLAGS = ('-frounding-math', '-ffp-contract=off', '-fno-fast-math', '-ffloat-stor
          '-mfpu=neon-vfpv4', '-mfloat-abi=hard', '-faligned-new=8', '-mprefer-vector-width=128')
 
 
-# The flags and macros of the C sources, those of CORE-MATH, which the three builds compile alike (GAOL v5)
+# The flags and macros of the C sources, those of CORE-MATH, which the three builds compile alike (GAOL v5);
+# -fexcess-precision=standard, which none gives (see CMakeLists.txt), stays in the list, so that one giving it is seen
 C_FLAGS = ('-frounding-math', '-ffp-contract=off', '-fno-fast-math', '-ffloat-store', '-mfpmath=sse', '-msse2',
            '-msse3', '-fvisibility=hidden', '-funroll-loops', '-fomit-frame-pointer', '-fexpensive-optimizations',
            '-falign-functions=64', '-Wall', '-Wconversion', '-mfma', '/arch:AVX2', '-mfpu=neon-vfpv4', '-mfloat-abi=hard',

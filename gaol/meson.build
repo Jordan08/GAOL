@@ -59,12 +59,9 @@ if msvc
 else
   core_math_args = ['-include', core_math_port]
   # CORE-MATH asks for its computations to be rounded to double precision
-  # (FLT_EVAL_METHOD = 0, see 3rd/math-core/README.md); not on the x87 unit,
-  # where GCC 9 computes expressions of constants with it at compile time,
-  # rounded to nearest (GAOL v5, see CMakeLists.txt)
-  if c_comp.has_argument('-fexcess-precision=standard') and not use_x87
-    core_math_args += ['-fexcess-precision=standard']
-  endif
+  # (FLT_EVAL_METHOD = 0, see 3rd/math-core/README.md), which GAOL gets on x86
+  # with SSE2, and on the x87 unit with -ffloat-store; not with
+  # -fexcess-precision=standard (GAOL v5, see CMakeLists.txt)
 endif
 
 # The sources use the GNU extensions of C (the inline asm of atan2's tint.h),
