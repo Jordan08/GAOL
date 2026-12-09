@@ -427,7 +427,11 @@ endif()
 # cpack_stale_configure; not on Windows, not in a cross-compilation), on every
 # architecture: it asks of a platform what its own checks found. It configures
 # directories of its own and builds nothing, so it needs not the lock of the
-# compile tests, which build in the directory of this build.
+# compile tests, which build in the directory of this build. Its time limit,
+# 1100 s, covers a slow runner of macOS with the generator Xcode: there it took
+# 198 to 583 s in 84 runs from 1 to 8 December 2026, and once more than 600 s,
+# the former limit, on a runner about 1.7 times slower than usual, at which
+# speed the slowest of those runs would take about 1020 s.
 if(CMAKE_HOST_UNIX AND NOT CMAKE_CROSSCOMPILING)
   add_test(NAME automatic_configuration
     COMMAND "${CMAKE_COMMAND}"
@@ -438,7 +442,7 @@ if(CMAKE_HOST_UNIX AND NOT CMAKE_CROSSCOMPILING)
       "-DGAOL_C_COMPILER=${_gaol_C_compiler}"
       "-DGAOL_CXX_COMPILER=${_gaol_CXX_compiler}"
       -P "${CMAKE_CURRENT_SOURCE_DIR}/automatic_configuration.cmake")
-  set_tests_properties(automatic_configuration PROPERTIES LABELS unit TIMEOUT 600)
+  set_tests_properties(automatic_configuration PROPERTIES LABELS unit TIMEOUT 1100)
 endif()
 
 # Commented out: the tests run no thread (GAOL v5)
