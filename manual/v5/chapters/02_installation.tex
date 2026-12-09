@@ -718,7 +718,7 @@ its meson build, and the CMake build gives the same, apart from the errors corre
 \item[$\bullet$] \textbf{The same shared library.} Where the build makes one
   (\cmd{configure}, meson, CMake with \option{BUILD\_SHARED\_LIBS}), the shared
   library is \file{libgaol.so.\allowbreak\var{major}.\var{minor}.\var{micro}}
-  (\file{libgaol.so.5.1.0} for GAOL 5.1.0), whose soname is
+  (\file{libgaol.so.5.2.0} for GAOL 5.2.0), whose soname is
   \file{libgaol.so.5}; it was
   \file{libgaol-5.0.so.0} with \cmd{configure} in the earlier versions of GAOL
   v5, and meson gave no version. On macOS the three builds make
@@ -2034,7 +2034,7 @@ builds have the same targets (Table~\ref{tab:install-targets}).
   \cmd{pdflatex manual\_gaolv5.tex}, then \cmd{bibtex manual\_gaolv5},
   \cmd{makeindex manual\_gaolv5.idx -o manual\_gaolv5.ind} and \cmd{pdflatex}
   twice; without \file{gaol\_version.tex}, which the builds write, the title
-  page takes the version of \file{VERSION.txt}, the edition 5.1 and today's
+  page takes the version of \file{VERSION.txt}, the edition 5.2 and today's
   date.
 \end{itemize}
 
