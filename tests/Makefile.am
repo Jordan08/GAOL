@@ -4,7 +4,8 @@
 # make test run them (see ../Makefile.am). They are compiled as any code using
 # GAOL, without the flags of interval arithmetic that configure gives the library
 # (GAOL_USER_CXXFLAGS, for CXXFLAGS, and GAOL_PC_CFLAGS, the flags of gaol.pc,
-# -fno-fast-math and those of 32-bit x86, after them; GAOL v5), but the four
+# -fno-fast-math, -frounding-math without --enable-preserve-rounding and those
+# of 32-bit x86, after them; GAOL v5), but the four
 # that call its sources and its headers
 # that are not installed (GAOL_INTERVAL_CXXFLAGS, see CMakeLists.txt), in C++17
 # for the hexadecimal floating literals of the tests (those of gaol_tests.h,
@@ -13,8 +14,9 @@
 # (GAOL_TESTS_CXXFLAGS, see CMakeLists.txt), and linked with the static
 # libgaol just built (-static: a libtool library not installed, which makes it
 # take the static library where one is built; with --disable-static it links
-# the shared one). Exit status 77 is a test skipped (intervalf and interval2f
-# where the intervals of floats are not compiled).
+# the shared one). Exit status 77 is a test skipped (bad_snprintf where the
+# functions it replaces are not called, refused_options.sh with a compiler that
+# defines no __GNUC__).
 #
 # make perf measures GAOL v5 on the benchmark of doc/compare/performance.md
 # (doc/compare/code/run_perf.sh).
@@ -49,7 +51,18 @@ GAOL_TESTS = interval_ieee_basic arithmetic elementary rounding_direction number
 	static_initialization debugging fast_math_link test_ibex_codac u128_select \
 	arithmetic_operators assignment constants constructor float_functions \
 	generic_functions input_output interval_functions misc non_arithmetic \
-	relations reverse_mappings trigonometric intervalf interval2f
+	relations reverse_mappings trigonometric
+# intervalf and interval2f: built and run only where a developer of GAOL
+# defines GAOL_FLOAT_INTERVALS in gaol/gaol_config.h, interval2f where the build
+# uses the SSE3 instructions (not in a universal build of macOS), and otherwise
+# neither run nor reported skipped (GAOL v5; see CMakeLists.txt): configure
+# reads the line of gaol_config.h
+if GAOL_FLOAT_INTERVALS_TESTS
+GAOL_TESTS += intervalf
+endif
+if GAOL_INTERVAL2F_TESTS
+GAOL_TESTS += interval2f
+endif
 # u128_select: a program in C, as the sources of CORE-MATH are, which only
 # includes gaol/math/gaol_u128.h and links nothing of GAOL (GAOL v5)
 u128_select_SOURCES = u128_select.c

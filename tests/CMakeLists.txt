@@ -8,8 +8,9 @@
 # intervals (see unit_tests.h); test_ibex_codac runs the cases of the unit tests
 # of IBEX and of Codac on their intervals, against the exact results. They are
 # compiled as any code using GAOL, which gaol::gaol gives no flag but
-# -fno-fast-math and those of 32-bit x86 (GAOL v5: with the flags of interval
-# arithmetic, which it carried), and in
+# -fno-fast-math, -frounding-math (/fp:strict) without GAOL_PRESERVE_ROUNDING
+# and those of 32-bit x86 (GAOL v5: with the flags of interval arithmetic,
+# which it carried), and in
 # C++17 for the hexadecimal floating literals of the tests, such as 0x1p-1060:
 # those of gaol_tests.h, which all but u128.cpp and interval_ieee_basic.cpp
 # include, of the *_values.h, and of several of the programs. Four of them,
@@ -91,12 +92,25 @@ set(GAOL_TESTS
   relations
   reverse_mappings
   trigonometric
-  # The intervals of floats, which only a developer of GAOL compiles (see
-  # gaol/gaol_config.h): without GAOL_FLOAT_INTERVALS, the tests are skipped
-  # (exit status 77)
-  intervalf
-  interval2f
 )
+# intervalf and interval2f: the intervals of floats, which only a developer of
+# GAOL compiles, defining GAOL_FLOAT_INTERVALS in gaol/gaol_config.h. Their
+# tests are built and run only then, interval2f where the build uses the SSE3
+# instructions, as gaol/core/gaol_interval_core.cpp compiles it (not in a
+# universal build of macOS, whose arm64 part, run here, would skip it);
+# otherwise ctest neither runs them nor reports them skipped (GAOL v5: they were
+# built everywhere, and skipped, exit status 77). configure and meson read the
+# same line of gaol_config.h, and a change of the file configures again
+file(STRINGS "${PROJECT_SOURCE_DIR}/gaol/gaol_config.h" _gaol_float_intervals
+  REGEX "^[ \t]*#[ \t]*define[ \t]+GAOL_FLOAT_INTERVALS([ \t]|$)")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  "${PROJECT_SOURCE_DIR}/gaol/gaol_config.h")
+if(_gaol_float_intervals)
+  list(APPEND GAOL_TESTS intervalf)
+  if(GAOL_USING_SSE3_INSTRUCTIONS)
+    list(APPEND GAOL_TESTS interval2f)
+  endif()
+endif()
 # The rounding direction after the automatic cleanup of GAOL, read after the
 # end of main() by a function registered in a constructor of priority 101,
 # which ELF runs before GAOL initializes itself (GAOL v5): a static libgaol
@@ -182,8 +196,9 @@ endif()
 # extended_precision, which compute with gaol/math/gaol_compoundm1.h and
 # CORE-MATH themselves, in the four rounding directions, and misc, which reads
 # the macros that the flags of the library decide (GAOL_RND_MXCSR_ONLY), are
-# compiled with those flags, as the sources of gaol/ are. gaol::gaol gives no
-# flag to the others (GAOL v5)
+# compiled with those flags, as the sources of gaol/ are. gaol::gaol gives the
+# others -fno-fast-math, and -frounding-math (/fp:strict) without
+# GAOL_PRESERVE_ROUNDING, alone (GAOL v5)
 set(GAOL_TESTS_OF_THE_SOURCES compoundm1 core_math extended_precision misc)
 foreach(test ${GAOL_TESTS_OF_THE_SOURCES})
   target_compile_options(gaol_test_${test} PRIVATE ${GAOL_INTERVAL_FLAGS} ${GAOL_FMA_FLAGS})
@@ -334,12 +349,29 @@ endif()
 
 # ARM64EC, which gaol/gaol_config.h refuses and no build targets (GAOL v5): the
 # test refused_arm64ec compiles refused_options.cpp with _M_ARM64EC defined by
-# hand, and the compilation has to fail with the message of the refusal, with
-# GCC or Clang (Visual C++ and clang-cl would define _M_X64 and the rest of the
-# target, which a definition alone does not give). tests/refused_options.sh
-# makes the same check in the autotools and meson builds.
+# hand, and the compilation has to fail with the message of the refusal, and
+# say how to build for ARM64 instead. With GCC or Clang only: Visual C++ and
+# clang-cl would define _M_X64 and the rest of the target, which a definition
+# alone does not give. tests/refused_options.sh makes the same check in the
+# autotools and meson builds.
 if(NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  gaol_refused_test(refused_arm64ec -D_M_ARM64EC=1 "GAOL cannot be compiled for ARM64EC")
+  gaol_refused_test(refused_arm64ec -D_M_ARM64EC=1
+    "GAOL cannot be compiled for ARM64EC.*-A ARM64 rather than -A ARM64EC")
+endif()
+
+# A GAOL that computes its doubles on the x87 unit, built for a 32-bit x86
+# processor without SSE2 (GAOL_USING_X87_UNIT, GAOL v5), refuses the code that
+# computes its doubles with SSE2, whose inline functions would round in a
+# direction GAOL does not set, and Clang: the test refused_x87_unit_with_sse2
+# compiles refused_options.cpp with GAOL_USING_X87_UNIT defined by hand, on an
+# x86 target whose doubles are computed with SSE2 (every build there but the
+# one for the x87 unit), and the compilation has to fail with the message of
+# the refusal. tests/refused_options.sh makes the same check in the autotools
+# and meson builds.
+if(NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang" AND NOT GAOL_USING_X87_UNIT
+   AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64|i[3-6]86|x86)$")
+  gaol_refused_test(refused_x87_unit_with_sse2 -DGAOL_USING_X87_UNIT=1
+                    "This GAOL computes its doubles on the x87 unit")
 endif()
 
 # mingw-w64 for ARM, which gaol/gaol_config.h accepts for 64-bit ARM before
@@ -348,11 +380,13 @@ endif()
 # which no job builds (GAOL v5): refused_mingw_arm.cpp, which includes that
 # header alone, says on an x86 system of GCC or Clang what the headers of the
 # toolchain say (tests/refused_mingw_arm.cpp), and the compilation has to fail
-# with the message of the refusal for the first two tests, and to succeed for
-# the last two. Not on Windows, whose headers already say mingw-w64, nor on an
-# ARM system, which would not be told apart from the target. The autotools and
-# meson builds run the same checks with tests/refused_options.sh.
-if(NOT WIN32 AND NOT CYGWIN AND NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang"
+# with the message of the refusal, which says what to build with instead, for
+# the first two tests, and to succeed for the last two. Not on Windows, whose
+# headers already say mingw-w64, nor on an ARM system, which would not be told
+# apart from the target, nor where GAOL computes its doubles on the x87 unit,
+# which refuses mingw-w64 first (GAOL v5). The autotools and meson builds run
+# the same checks with tests/refused_options.sh.
+if(NOT WIN32 AND NOT CYGWIN AND NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang" AND NOT GAOL_USING_X87_UNIT
    AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64|i[3-6]86|x86)$")
   function(gaol_mingw_arm_test name message bits major)
     gaol_compile_test(${name} refused_mingw_arm.cpp "${message}")
@@ -360,8 +394,11 @@ if(NOT WIN32 AND NOT CYGWIN AND NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|
     target_compile_definitions(gaol_${name} PRIVATE GAOL_TEST_MINGW_ARM_BITS=${bits}
                                GAOL_TEST_MINGW_MAJOR=${major} ${ARGN})
   endfunction()
-  gaol_mingw_arm_test(refused_mingw_arm32 "GAOL cannot be compiled with this mingw-w64 for ARM" 32 11)
-  gaol_mingw_arm_test(refused_mingw_arm64_msvcrt "GAOL cannot be compiled with this mingw-w64 for ARM" 64 12)
+  set(_refused "GAOL cannot be compiled with this mingw-w64 for ARM")
+  gaol_mingw_arm_test(refused_mingw_arm32
+    "${_refused}.*build GAOL for 64-bit ARM, with MSYS2 CLANGARM64" 32 11)
+  gaol_mingw_arm_test(refused_mingw_arm64_msvcrt
+    "${_refused}.*a mingw-w64 of version 12 or later that links the UCRT" 64 12)
   gaol_mingw_arm_test(mingw_arm64_before_12_accepted "" 64 11)
   gaol_mingw_arm_test(mingw_arm64_ucrt_accepted "" 64 12 GAOL_TEST_MINGW_UCRT=1)
 endif()
@@ -414,7 +451,11 @@ endif()
 # cpack_stale_configure; not on Windows, not in a cross-compilation), on every
 # architecture: it asks of a platform what its own checks found. It configures
 # directories of its own and builds nothing, so it needs not the lock of the
-# compile tests, which build in the directory of this build.
+# compile tests, which build in the directory of this build. Its time limit,
+# 1100 s, covers a slow runner of macOS with the generator Xcode: there it took
+# 198 to 583 s in 84 runs from 1 to 8 December 2026, and once more than 600 s,
+# the former limit, on a runner about 1.7 times slower than usual, at which
+# speed the slowest of those runs would take about 1020 s.
 if(CMAKE_HOST_UNIX AND NOT CMAKE_CROSSCOMPILING)
   add_test(NAME automatic_configuration
     COMMAND "${CMAKE_COMMAND}"
@@ -425,7 +466,7 @@ if(CMAKE_HOST_UNIX AND NOT CMAKE_CROSSCOMPILING)
       "-DGAOL_C_COMPILER=${_gaol_C_compiler}"
       "-DGAOL_CXX_COMPILER=${_gaol_CXX_compiler}"
       -P "${CMAKE_CURRENT_SOURCE_DIR}/automatic_configuration.cmake")
-  set_tests_properties(automatic_configuration PROPERTIES LABELS unit TIMEOUT 600)
+  set_tests_properties(automatic_configuration PROPERTIES LABELS unit TIMEOUT 1100)
 endif()
 
 # Commented out: the tests run no thread (GAOL v5)

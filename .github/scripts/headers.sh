@@ -52,7 +52,13 @@ else
   flags="-I$prefix/include ${TEST_FLAGS:--O2 -frounding-math -fno-fast-math -ffp-contract=off}"
   case "$($cxx -dumpmachine 2> /dev/null)" in
     i?86-*mingw*|i?86-*windows*) flags="$flags -msse2 -mfpmath=sse -faligned-new=8" ;;
-    i?86-*) flags="$flags -msse2 -mfpmath=sse" ;;
+    i?86-*)
+      # A GAOL built for a processor without SSE2 computes on the x87 unit (GAOL v5)
+      if grep -q '^#define GAOL_USING_X87_UNIT 1' "$prefix/include/gaol/gaol_configuration.h"; then
+        flags="$flags -mfpmath=387 -ffloat-store -fexcess-precision=fast"
+      else
+        flags="$flags -msse2 -mfpmath=sse"
+      fi ;;
   esac
 fi
 flags="-std=c++11 $flags -Wall -Wextra -Wold-style-cast -Wundef -Werror"

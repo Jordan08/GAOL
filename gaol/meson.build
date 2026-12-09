@@ -59,10 +59,10 @@ if msvc
 else
   core_math_args = ['-include', core_math_port]
   # CORE-MATH asks for its computations to be rounded to double precision
-  # (FLT_EVAL_METHOD = 0, see 3rd/math-core/README.md)
-  if c_comp.has_argument('-fexcess-precision=standard')
-    core_math_args += ['-fexcess-precision=standard']
-  endif
+  # (FLT_EVAL_METHOD = 0, see 3rd/math-core/README.md), which GAOL gets on x86
+  # with SSE2 (on the x87 unit, -ffloat-store keeps the results rounded upward
+  # right, not all those rounded to nearest); not with
+  # -fexcess-precision=standard (GAOL v5, see CMakeLists.txt)
 endif
 
 # The sources use the GNU extensions of C (the inline asm of atan2's tint.h),
@@ -78,8 +78,9 @@ if not msvc
   core_math_overrides += ['c_std=gnu99']
 endif
 # The flags of interval arithmetic are given to the two libraries as their own
-# arguments too (interval_c_args and interval_cpp_args, see meson.build), which meson
-# puts after those of the user: a flag of the user cannot undo them (GAOL v5).
+# arguments (interval_c_args and interval_cpp_args, see meson.build), which
+# meson puts after those of the user: a flag of the user cannot undo them (GAOL
+# v5).
 #
 # The sources of CORE-MATH are position-independent code as GAOL's own are: as
 # b_staticpic says, as configure (libtool) and CMake compile them in the static
@@ -273,8 +274,10 @@ endif
 
 # GAOL, for the examples of this build, and for a meson project bringing GAOL
 # in as a subproject: the include directory, the library, and the flags gaol.pc
-# gives: -fno-fast-math with GCC and Clang, and those of a 32-bit x86
-# processor (GAOL v5; those of interval arithmetic, and a link option)
+# gives: -fno-fast-math with GCC and Clang, -frounding-math (/fp:strict with
+# Visual C++ and clang-cl) without enable-preserve-rounding, and those of a
+# 32-bit x86 processor (GAOL v5; those of interval arithmetic, and a link
+# option)
 gaol_dep = declare_dependency(
   link_with: gaollib,
   include_directories: include_directories('..'),

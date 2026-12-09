@@ -43,7 +43,8 @@ endforeach()
 
 # What gaol::gaol gives the code using GAOL: its include directory and the
 # library, -fno-fast-math with GCC and Clang, which it has to give (GAOL v5:
-# after the options of the project, it turns off their fast-math options), and
+# after the options of the project, it turns off their fast-math options),
+# -frounding-math or /fp:strict without GAOL_PRESERVE_ROUNDING (below), and
 # no other flag of compilation, definition or option of link (GAOL v5), but on
 # a 32-bit x86 processor, where doubles have to be computed with SSE2 and, on
 # Windows, the memory of the SSE2 intervals to be aligned. The coverage builds
@@ -62,6 +63,29 @@ if(_value)
   list(APPEND _gaol_given ${_value})
 endif()
 list(REMOVE_ITEM _gaol_given "--coverage" "-fprofile-update=atomic")
+# -frounding-math with GCC and Clang, /fp:strict with Visual C++ and clang-cl,
+# which gaol::gaol gives without GAOL_PRESERVE_ROUNDING, and only then: GAOL
+# leaves the doubles of the program rounded upward from its initialization on
+# (GAOL v5)
+set(_gaol_rounding_flag "")
+if(MSVC)
+  set(_gaol_rounding_flag /fp:strict)
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  set(_gaol_rounding_flag -frounding-math)
+endif()
+# Whether GAOL is built so: the option of the GAOL brought in
+set(_gaol_preserve_rounding OFF)
+if(GAOL_PRESERVE_ROUNDING)
+  set(_gaol_preserve_rounding ON)
+endif()
+if(_gaol_rounding_flag)
+  if(_gaol_preserve_rounding AND _gaol_rounding_flag IN_LIST _gaol_given)
+    message(FATAL_ERROR "gaol::gaol gives ${_gaol_rounding_flag} to the code using GAOL, built with GAOL_PRESERVE_ROUNDING")
+  elseif(NOT _gaol_preserve_rounding AND NOT _gaol_rounding_flag IN_LIST _gaol_given)
+    message(FATAL_ERROR "gaol::gaol does not give ${_gaol_rounding_flag} to the code using GAOL, built without GAOL_PRESERVE_ROUNDING")
+  endif()
+  list(REMOVE_ITEM _gaol_given "${_gaol_rounding_flag}")
+endif()
 if(NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   if(NOT "-fno-fast-math" IN_LIST _gaol_given)
     message(FATAL_ERROR "gaol::gaol does not give -fno-fast-math to the code using GAOL")

@@ -46,7 +46,8 @@ write the register back. The exit status is 1 for a finding.
 
 [check_inline.py](check_inline.py) reads the other side of the library, the
 inline functions of the headers it installs, which the code using GAOL compiles
-with the flags of its own project, `-frounding-math` not being among them: none
+with the flags of its own project, `-frounding-math` not being among them with
+`GAOL_PRESERVE_ROUNDING` (`gaol::gaol` and `gaol.pc` give it without): none
 may compute with the rounding direction. It has GCC emit every inline function
 that is no template (`-fkeep-inline-functions`), without the flags of interval
 arithmetic, for x86-64 and for x86-64-v3, and fails for a function of GAOL with

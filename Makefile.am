@@ -28,6 +28,13 @@ AM_DISTCHECK_CONFIGURE_FLAGS = --with-tests --with-examples
 # configure again. With --enable-maintainer-mode, make also generates configure
 # again (the m4_include of VERSION.txt in configure.ac) (GAOL v5)
 CONFIG_STATUS_DEPENDENCIES = $(top_srcdir)/VERSION.txt
+# configure reads gaol/gaol_config.h too, whether a developer of GAOL defines
+# GAOL_FLOAT_INTERVALS there (intervalf and interval2f, tests/Makefile.am): with
+# the unit tests, make runs it again when the file changes, as CMake and meson
+# configure again (GAOL v5)
+if WITH_TESTS
+CONFIG_STATUS_DEPENDENCIES += $(top_srcdir)/gaol/gaol_config.h
+endif
 
 # The licences, in $(docdir) (share/doc/gaol), as CMake and meson install them:
 # GAOL, under the GNU LGPL v2 (COPYING.LIB), and the functions of CORE-MATH
@@ -109,6 +116,7 @@ EXTRA_DIST = \
 	.github/actions/buildsystems-meson-oldest/action.yml \
 	.github/actions/buildsystems-meson-subproject/action.yml \
 	.github/actions/buildsystems-msys2/action.yml \
+	.github/actions/buildsystems-refused-targets/action.yml \
 	.github/actions/containers-armel-soft-float/action.yml \
 	.github/actions/containers-clang-arm32/action.yml \
 	.github/actions/containers-container/action.yml \
@@ -141,6 +149,7 @@ EXTRA_DIST = \
 	.github/actions/windows-mingw/action.yml \
 	.github/actions/windows-msys2/action.yml \
 	.github/actions/windows-visual-studio/action.yml \
+	.github/actions/windows-visual-studio-arm32/action.yml \
 	.github/actions/windows-visual-studio-sde/action.yml \
 	.github/actions/windows-warnings/action.yml \
 	.github/audit/README.md \
@@ -162,6 +171,7 @@ EXTRA_DIST = \
 	.github/scripts/library-flags.sh \
 	.github/scripts/newlib-fe-values.h \
 	.github/scripts/performance-ab.sh \
+	.github/scripts/refused-targets.sh \
 	.github/scripts/sde-tests.sh \
 	.github/scripts/test-coverage-summary.py \
 	.github/scripts/test-performance-tools.py \
@@ -243,6 +253,8 @@ EXTRA_DIST = \
 	doc/compare/tang2021/run.sh \
 	doc/continuous-integration.md \
 	doc/differences.md \
+	doc/images/first-program.py \
+	doc/images/first-program.svg \
 	doc/math-libraries.md \
 	doc/simd.md \
 	doc/tests.md \

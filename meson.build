@@ -88,7 +88,7 @@ micro_version = gaol_version[2].to_int()
 configure_file(input: 'VERSION.txt', output: 'VERSION.txt', copy: true)
 # Where to report bugs, and the page of GAOL v5, which configure --help gives
 # too (AC_INIT of configure.ac) (GAOL v5)
-gaol_bug_report = 'jordan.ninin@ensta.fr'
+gaol_bug_report = 'https://github.com/Jordan08/GAOL/issues'
 gaol_url = 'https://github.com/Jordan08/GAOL'
 
 ## Main compiler and linker configs
@@ -272,11 +272,44 @@ endif
 # unsupported rounding mode on this target"), as Clang 14 for 64-bit ARM. Both
 # the C++ compiler and the C compiler are checked: the C compiler builds
 # CORE-MATH, whose bounds the C++ compiler's refusal in gaol/gaol_config.h does
-# not reach (GAOL v5)
+# not reach (GAOL v5).
+# Before them, the targets of Windows that gaol/gaol_config.h refuses when
+# compiling, with what to build instead, as CMakeLists.txt refuses them (see
+# there; GAOL v5): ARM64EC, Windows on 32-bit ARM with a compiler other than
+# Visual C++, and mingw-w64 for 64-bit ARM of version 12 or later linked with
+# msvcrt.dll (GAOL_MINGW_OWN_MATH of gaol/gaol_mingw_own_math.h, which the
+# checks include). Each row: the condition, the target, the end of the name of
+# the check, why, and what to build instead
+refused_targets = [
+    ['defined(_M_ARM64EC)',
+     'ARM64EC',
+     'does not target ARM64EC',
+     'ARM64EC, the 64-bit ARM code of Windows that keeps the conventions of x64, is no target of GAOL: GAOL would take its paths for x64 there, which set the rounding direction through the MXCSR of the SSE instructions, not known to reach the FPCR that rounds the ARM64 instructions the code runs.',
+     'Build GAOL, and the code using it, for ARM64, where GAOL computes with the NEON instructions: in the environment of vcvarsall.bat arm64 (x64_arm64 on an x64 machine), without /arm64EC in c_args and cpp_args (or CFLAGS and CXXFLAGS); with clang-cl, --target=aarch64-pc-windows-msvc rather than arm64ec-pc-windows-msvc.'],
+    ['defined(_WIN32) && (defined(__arm__) || defined(_M_ARM)) && !defined(__aarch64__) && (defined(__MINGW32__) || defined(__clang__))',
+     'Windows on a 32-bit ARM processor',
+     'does not target Windows on a 32-bit ARM processor, or is Visual C++',
+     'On 32-bit ARM processors the fma() of mingw-w64\'s own math library, which a mingw-w64 before version 12, or linked with msvcrt.dll, gives GAOL, is not fused (fmacd, which is vmla.f64, a product and a sum each rounded), and Clang, the compiler of mingw-w64 there and clang-cl, does not honour the rounding direction: the intervals GAOL computes would not enclose the values they should.',
+     'Windows 11 runs on 64-bit ARM processors: build GAOL for 64-bit ARM, with MSYS2 CLANGARM64, llvm-mingw in its UCRT variant, or Visual Studio (with CMake, -A ARM64). On a processor that has 32-bit ARM only, build GAOL under Linux with GCC (armhf).'],
+    ['GAOL_MINGW_OWN_MATH && defined(__aarch64__) && __MINGW64_VERSION_MAJOR >= 12',
+     'this mingw-w64 for 64-bit ARM',
+     'is no mingw-w64 for 64-bit ARM of version 12 or later linked with msvcrt.dll',
+     'This mingw-w64, of version 12 or later and linked with msvcrt.dll rather than the UCRT, gives GAOL the fma() and round() of mingw-w64\'s own math library: on 64-bit ARM only mingw-w64 before version 12 is tested so (llvm-mingw 20230320), and no toolchain of version 12 or later linking msvcrt.dll is known to build GAOL there.',
+     'Build GAOL with a mingw-w64 of version 12 or later that links the UCRT (MSYS2 CLANGARM64, or llvm-mingw in its UCRT variant), with mingw-w64 11, or with Visual Studio (with CMake, -A ARM64).']
+]
 foreach lang_compiler : [['C++', cpp_comp], ['C', c_comp]]
   lang_name = lang_compiler[0]
   lang_comp = lang_compiler[1]
   lang_comp_name = lang_comp.get_id() + ' ' + lang_comp.version()
+  foreach refused : refused_targets
+    if not lang_comp.compiles('#include "gaol/gaol_mingw_own_math.h"\n#if ' + refused[0] + '\n#error ' + refused[1]
+                              + '\n#endif\nint main(void) { return 0; }\n',
+                              include_directories: include_directories('.'),
+                              name: 'the ' + lang_name + ' compiler ' + refused[2])
+      error('GAOL cannot be built with the ' + lang_name + ' compiler ' + lang_comp_name + ' for ' + refused[1] + '.\n'
+        + refused[3] + '\n' + refused[4])
+    endif
+  endforeach
   if not lang_comp.compiles('''
 #if defined(__arm__) && !defined(__aarch64__) && defined(__clang__)
 #error Clang for a 32-bit ARM processor
@@ -307,7 +340,7 @@ int main(void) { return 0; }
                               name: 'the ' + lang_name + ' compiler honours the rounding direction on this target')
       error('GAOL cannot be built with the ' + lang_name + ' compiler ' + lang_comp_name + ' for this target.\n'
         + 'This compiler does not honour the rounding direction on this target, and says so of -frounding-math (overriding currently unsupported rounding mode on this target). GAOL computes with the rounding direction set upward, so that the intervals it computes would not enclose the values they should (built by Clang 14 for 64-bit ARM processors, bounds of pow() and nth_root() did not). The C compiler builds CORE-MATH and the C++ compiler the rest of GAOL: neither may be such a compiler.\n'
-        + 'Build GAOL with a compiler that honours the rounding direction on this target, such as GCC or a later version of Clang (Clang 18 does on 64-bit ARM processors).')
+        + 'Build GAOL with a compiler that honours the rounding direction on this target, such as GCC or a later version of Clang (Clang 18 does on 64-bit ARM processors), for instance: CC=clang-18 CXX=clang++-18 meson setup <directory> (the clang-18 of Ubuntu 24.04, or any later version), or, where no such Clang is installed, CC=gcc CXX=g++ meson setup <directory>.')
     endif
   endif
 endforeach
@@ -326,10 +359,15 @@ endforeach
 # and gaol_dep give the code using GAOL: -fno-fast-math with GCC and Clang,
 # which after the flags of the project turns off -ffast-math,
 # -ffinite-math-only, and -fno-honor-nans and -fno-honor-infinities of Clang,
-# which no macro shows and which break the inline functions of GAOL, and the
-# flags of a 32-bit x86 processor below (GAOL v5; it was all these flags, which
-# the project's arguments gave the tests and the examples too, then none but
-# those of 32-bit x86 after #449): they are compiled without the first two, but
+# which no macro shows and which break the inline functions of GAOL; without
+# enable-preserve-rounding, -frounding-math after it with GCC and Clang, and
+# /fp:strict with Visual C++ and clang-cl, for the doubles of the program, which
+# GAOL leaves rounded upward from its initialization on, and which GCC would
+# otherwise compute in part when compiling, to nearest (as CMakeLists.txt gives
+# them, where the reason is); and the flags of a 32-bit x86 processor below
+# (GAOL v5; it was all these flags, which the project's arguments gave the tests
+# and the examples too, then none but those of 32-bit x86 after #449): the tests
+# and the examples are compiled with pc_cflags, without -ffp-contract=off, but
 # the tests of the sources (tests/meson.build) and gaol_bench, the benchmark of
 # make perf.
 pc_cflags = []
@@ -345,6 +383,13 @@ foreach flag : ['-frounding-math', '-ffp-contract=off', '-fno-fast-math']
 endforeach
 if cpp_comp.get_argument_syntax() == 'gcc' and cpp_comp.has_argument('-fno-fast-math')
   pc_cflags += ['-fno-fast-math']
+endif
+if not preserve_rounding
+  if msvc
+    pc_cflags += ['/fp:strict']
+  elif cpp_comp.has_argument('-frounding-math')
+    pc_cflags += ['-frounding-math']
+  endif
 endif
 # GCC and Clang take the three flags: a check that fails with them was made to
 # fail by the flags given to the compiler, cpp_args, c_args, CXXFLAGS or CFLAGS
@@ -462,7 +507,8 @@ endif
 # (gaol_interval_sse_impl.h), -msse3 is given where the compiler takes it, and on
 # 32-bit x86 the doubles are computed with SSE2
 # (-mfpmath=sse) rather than on the x87 unit, where CORE-MATH rounds some
-# results twice and some bounds are wrong (see CMakeLists.txt). Visual C++
+# results twice and some bounds are wrong (see CMakeLists.txt), but for a
+# processor without SSE2 (above, GAOL v5). Visual C++
 # and clang-cl take the SSE2 intervals on x64, where no flag is to be given
 # (cl does not know -msse2; GAOL v5). On 32-bit Windows, where the memory of
 # new is aligned on 8 bytes and an SSE2 interval needs 16, the SSE2 intervals
@@ -499,14 +545,80 @@ int main() { return 0; }
 int main() { return 0; }
 ''', name: 'the target is a 32-bit x86 processor')
 endif
+# On a 32-bit x86 processor without SSE2 (GAOL v5), the doubles are computed on
+# the x87 unit, with GCC and -ffloat-store (below) or with Visual C++ and
+# /arch:IA32 (GAOL_USING_X87_UNIT, see CMakeLists.txt): when the machine
+# building does not run a program compiled for SSE2, or on enable-sse2=false, a
+# setting of the developers (GAOL_SSE2=OFF of CMake; true keeps SSE2 on a
+# machine without it). In a cross build, SSE2 stays.
+use_x87 = false
+sse2_setting = get_option('enable-sse2')
+if target_x86_32
+  if sse2_setting == 'false'
+    use_x87 = true
+    message('Doubles computed on the x87 unit: enable-sse2=false')
+  elif sse2_setting == 'auto' and not meson.is_cross_build()
+    sse2_run_args = msvc ? ['/arch:SSE2'] : ['-msse2', '-mfpmath=sse']
+    # After a program without SSE2: where none runs (a runtime library missing),
+    # SSE2 stays, as in a cross build (see CMakeLists.txt). Not for clang-cl,
+    # which CMake does not check either
+    plain_run = cpp_comp.run('int main() { volatile double a = 1.0; return a == 1.0 ? 0 : 1; }',
+                             name: 'this machine runs a program')
+    if (plain_run.compiled() and plain_run.returncode() == 0) and (cpp_comp.get_id() == 'msvc' or (not msvc and cpp_comp.has_multi_arguments(sse2_run_args)))
+      sse2_run = cpp_comp.run('''
+#include <emmintrin.h>
+int main() {
+  volatile double a = 1.0, b = 0.5;
+  return _mm_cvtsd_f64(_mm_add_sd(_mm_set_sd(a), _mm_set_sd(b))) == 1.5 ? 0 : 1;
+}
+''', args: sse2_run_args, name: 'this machine runs a program compiled for SSE2')
+      if not (sse2_run.compiled() and sse2_run.returncode() == 0)
+        use_x87 = true
+        message('Doubles computed on the x87 unit: this machine does not run a program compiled with ' + ' '.join(sse2_run_args))
+      endif
+    endif
+  endif
+elif sse2_setting == 'false'
+  warning('enable-sse2=false is read on a 32-bit x86 target only, and this one is not: it changes nothing')
+endif
+if use_x87
+  if msvc and cpp_comp.get_id() != 'msvc'
+    error('enable-sse2=false: clang-cl does not compute GAOL\'s doubles on the x87 unit, which Visual C++ (cl) and GCC do (/arch:IA32 with cl)')
+  elif not msvc and (cpp_comp.get_id() != 'gcc' or c_comp.get_id() != 'gcc' or os_win or host_machine.system() == 'cygwin')
+    error('GAOL computes its doubles on the x87 unit of a 32-bit x86 processor without SSE2 with GCC only, and not with MinGW-w64 or Cygwin: Clang ignores -ffloat-store, which rounds each double variable to a double there, and no job of the continuous integration runs MinGW-w64 or Cygwin there. Build GAOL with GCC, or for a processor with SSE2.')
+  endif
+  x86_args = msvc ? ['/arch:IA32'] : ['-mfpmath=387']
+  interval_c_args += x86_args
+  interval_cpp_args += x86_args
+  # And -ffloat-store for the code using GAOL with GCC, so that it computes its
+  # doubles as GAOL does (-ffloat-store of GAOL's sources is given below);
+  # -fexcess-precision=fast, without which GCC 13 and later keep the temporaries
+  # in long double in the strict modes of C++ (see CMakeLists.txt)
+  pc_cflags += msvc ? x86_args : x86_args + ['-ffloat-store']
+  if not msvc
+    if cpp_comp.has_argument('-fexcess-precision=fast')
+      interval_cpp_args += ['-fexcess-precision=fast']
+      pc_cflags += ['-fexcess-precision=fast']
+    endif
+    if c_comp.has_argument('-fexcess-precision=fast')
+      interval_c_args += ['-fexcess-precision=fast']
+    endif
+  endif
+  conf_data.set('GAOL_USING_X87_UNIT', 1)
+  if msvc
+    # Visual C++ has no -ffloat-store (see CMakeLists.txt)
+    warning('With Visual C++ (/arch:IA32), which has no -ffloat-store, the x87 unit keeps the intermediate values of an expression with its 15-bit exponent: at the edges of the range of the doubles (subnormal numbers, results beyond DBL_MAX, integer powers beyond 2^64), some functions give wrong values, whose bounds may not enclose the exact results (cancel_minus() and cancel_plus() next to DBL_MAX, the floors of the division of a subnormal by pi, pown() beyond the long longs, atan2_rel()). Build GAOL with GCC, or for a processor with SSE2, where they are right.')
+  endif
+  warning('GAOL computes its doubles on the x87 unit, for a 32-bit x86 processor without SSE2: on this kind of processor, nothing ensures that every interval GAOL computes is the tightest one (results rounded to nearest are rounded twice, in the registers of the x87 unit and then to a double). Built for a processor with SSE2, GAOL computes with SSE2.')
+endif
 if target_x86
-  if target_x86_32 and cpp_comp.has_multi_arguments('-msse2', '-mfpmath=sse')
+  if target_x86_32 and not use_x87 and cpp_comp.has_multi_arguments('-msse2', '-mfpmath=sse')
     x86_args = ['-msse2', '-mfpmath=sse']
     interval_c_args += x86_args
     interval_cpp_args += x86_args
     pc_cflags += x86_args
   endif
-  sse2_possible = simd
+  sse2_possible = simd and not use_x87
   if simd and target_x86_32 and os_win
     # Visual C++, clang-cl, and Clang with its driver for a target of Visual C++
     # (msvc is false for it): the macro tells, as it tells the STL
@@ -765,6 +877,10 @@ endif
 fma_args = []
 if get_option('enable-fma') and universal
   message('Fused multiply-add instructions left out: universal build of macOS, -mfma fails for its arm64 part, which has them without a flag')
+elif get_option('enable-fma') and use_x87
+  # They compute in the SSE registers, which a processor without SSE2 has not
+  # (GAOL v5, see CMakeLists.txt)
+  message('Fused multiply-add instructions left out: the doubles are computed on the x87 unit')
 elif get_option('enable-fma')
   if msvc
     msvc_x64 = cpp_comp.compiles('''
@@ -985,7 +1101,8 @@ endif
 # program, gaol_bench, is a target of its own, not built by default, on every
 # system, as with CMake and configure, where .github/scripts/performance-ab.sh
 # builds it, with the flags of interval arithmetic and the fused multiply-add
-# instructions, which gaol_dep no longer gives but -fno-fast-math (GAOL v5), as
+# instructions, which gaol_dep no longer gives but -fno-fast-math and
+# -frounding-math (GAOL v5), as
 # doc/compare/code/env.sh gives them to the programs of the benchmark.
 bash = find_program('bash', required: false)
 if not get_option('enable-debug')
@@ -1022,8 +1139,10 @@ install_data('3rd/math-core/LICENSE', install_dir: get_option('datadir') / 'doc'
   rename: ['LICENSE.CORE-MATH'])
 
 ## The pkg-config file (pkg-config --cflags --libs gaol): the include directory and
-## the library, -fno-fast-math with GCC and Clang, and on 32-bit x86 the flags
-## that the headers need (GAOL v5; it gave the flags of interval arithmetic).
+## the library, -fno-fast-math with GCC and Clang, -frounding-math (/fp:strict
+## with Visual C++ and clang-cl) without enable-preserve-rounding, and on 32-bit
+## x86 the flags that the headers need (GAOL v5; it gave the flags of interval
+## arithmetic).
 ## In a meson project: gaol_dep = dependency('gaol')
 pkg = import('pkgconfig')
 pkg.generate(

@@ -127,13 +127,13 @@ The standard options of each tool do the rest:
 
 | CMake | configure | meson | Default | |
 |---|---|---|---|---|
-| `GAOL_PRESERVE_ROUNDING` | `--enable-preserve-rounding` | `-Denable-preserve-rounding=true` | off | Restore the rounding direction found after each operation, rather than leaving it upward (see [The rounding direction](using.md#the-rounding-direction)) |
+| `GAOL_PRESERVE_ROUNDING` | `--enable-preserve-rounding` | `-Denable-preserve-rounding=true` | off | Restore the rounding direction found after each operation, rather than leaving it upward (see [The rounding direction](using.md#the-rounding-direction)); off, `gaol::gaol`, `gaol.pc` and `gaol_dep` give the code using GAOL `-frounding-math` (`/fp:strict` with Visual C++ and clang-cl), for its doubles computed upward (see [Using GAOL](using.md#using-gaol); GAOL v5) |
 | `GAOL_SIMD` | `--enable-simd` | `-Denable-simd=true` | on | Compute the intervals with the vector instructions of the processor, as soon as it has them: SSE2 on x86 (`-msse2 -msse3`, no flag with Visual C++ and clang-cl for x64; on 32-bit Windows with GCC and Clang, with `-faligned-new=8`, which `gaol::gaol` gives to the code using GAOL too, and with Visual C++ and clang-cl, whose intervals keep their two bounds as two doubles, which need no aligned memory), NEON on 64-bit ARM with every compiler (GCC, Clang and AppleClang under Linux and macOS, clang-cl, Visual C++, the Clang of MinGW-w64 and MSYS2; no flag; GAOL v5: `GAOL_ARM64`, `--enable-arm64` and `enable-arm64` were an option of their own, independent of `GAOL_SIMD`). Off, or on any other processor (32-bit ARM, POWER, s390x, RISC-V...), the FPU computes them (see [The three builds](three-builds.md)) |
 | `GAOL_COVERAGE` | `--enable-coverage` | `-Denable-coverage=true` | off | Compile GAOL and its tests with the counters of gcov, and add the target that runs the tests and writes `coverage/coverage.html` and the page of conclusions [coverage/README.md](../coverage/README.md): `cmake --build <build> --target coverage`, `make coverage`, `ninja -C <build> gaol-coverage` (meson keeps `coverage` for its own report). GCC and Clang, with the Debug build, `gcovr` and Python 3; the tests have to be built (`WITH_TESTS`, `--with-tests`, `with-tests`) |
 | `WITH_TESTS` | `--with-tests` | `-Dwith-tests=true` | off | Build the unit tests of `tests/`, which `make test` and `make check` run (see [below](#tests-examples-performance-and-the-parser)) |
 | `WITH_EXAMPLES` | `--with-examples` | `-Dwith-examples=true` | off | Build the examples of `examples/`, which `make check` runs |
 | `WITH_DOC` | `make -C manual pdf` (no option) | `-Dwith-doc=true` | off | Add the target `pdf`, which builds the manual of GAOL v5 with pdflatex, bibtex and makeindex, in `manual/Manual_GAOLv5.pdf` (see [below](#tests-examples-performance-and-the-parser)) |
-| `BUILD_SHARED_LIBS` | `--enable-shared` | `-Ddefault_library=shared` | off | A static library `libgaol.a`; on, the shared library `libgaol.so.<major>.<minor>.<micro>` (`libgaol.so.5.1.0` for GAOL 5.1.0, soname `libgaol.so.5`). With configure the static library is built too unless `--disable-static` (as with `-Ddefault_library=both` of meson); always static with Visual C++ (GAOL v5: configure and meson built both by default) |
+| `BUILD_SHARED_LIBS` | `--enable-shared` | `-Ddefault_library=shared` | off | A static library `libgaol.a`; on, the shared library `libgaol.so.<major>.<minor>.<micro>` (`libgaol.so.5.2.0` for GAOL 5.2.0, soname `libgaol.so.5`). With configure the static library is built too unless `--disable-static` (as with `-Ddefault_library=both` of meson); always static with Visual C++ (GAOL v5: configure and meson built both by default) |
 | `CMAKE_BUILD_TYPE` | `--enable-debug` | `--buildtype=debug` | `Release` | `Debug` (in any case, `debug` too, as CMake reads it) builds GAOL without optimization, with debugging information, and without `NDEBUG`, so that `assert()` stays active; the Release build is `-O3` and `NDEBUG`, and for the library alone `-funroll-loops -fomit-frame-pointer -fexpensive-optimizations` and `-falign-functions=64` (not for the tests, the examples and the benchmarks, which are compiled as the code using GAOL; GAOL v5: configure and meson gave them to everything). With configure, `--enable-debug` brought into another project with `AC_CONFIG_SUBDIRS` is the `--enable-debug` of its configure, which passes on its options (and which that configure may read too), for the tests of GAOL as well. Brought in as a subproject by a project that leaves the build type to its default, GAOL is built in release (see [Using GAOL](using.md#from-pkg-config)) |
 | `CMAKE_POSITION_INDEPENDENT_CODE` | `--enable-pic` (`--disable-pic`; `--with-pic` too) | `-Db_staticpic=true` | on | Compile GAOL as position-independent code (`-fPIC`), which linking it into a shared library needs (the three builds compile a shared library so whatever the setting, configure refusing `--disable-pic` with `--enable-shared`); a project building GAOL with FetchContent that sets it is followed (GAOL v5: configure compiled the static library without it) |
 | `CMAKE_OSX_ARCHITECTURES` | `-arch` several times in `CFLAGS`, `CXXFLAGS` and `LDFLAGS` | `-arch` several times in `-Dc_args`, `-Dcpp_args`, `-Dc_link_args` and `-Dcpp_link_args` | the machine's | A universal build of macOS, one configuration compiled for each architecture: SSE2 for x86_64 and NEON for arm64, where `GAOL_SIMD` allows them, and no fused multiply-add instructions nor AVX-512 path (GAOL v5: CMake only; configure and meson are not checked on a Mac of ours, only by the continuous integration). The generator of Xcode, which builds arm64 and x86_64 by itself when no list is given, is given the architecture of the machine, as the other generators build for it; the list `arm64;x86_64` asks for the universal build |
@@ -169,6 +169,37 @@ machine does, and the headers hold the type of intervals it chose.
   1 and -1 do not take the packed kernel that uses the instruction; a build for
   x86_64 alone (`CMAKE_OSX_ARCHITECTURES=x86_64`) takes `-mfma` where the
   machine building runs a program compiled with it.
+- **The doubles of a 32-bit x86 processor without SSE2** (GAOL v5): they are
+  computed with SSE2 (`-msse2 -mfpmath=sse`, `/arch:SSE2` with Visual C++)
+  wherever the machine building runs a program compiled for it, and on the x87
+  unit where it does not, which a warning of the configuration says: with GCC,
+  `-ffloat-store`, which stores each double variable in memory and so rounds
+  it to a double, and `-fexcess-precision=fast`, which keeps GCC 13 and later
+  from leaving the temporaries in `long double` (`-mfpmath=387 -ffloat-store
+  -fexcess-precision=fast`, which `gaol::gaol`, `gaol.pc` and `gaol_dep` give
+  to the code using GAOL too), or with Visual C++ and `/arch:IA32`; Clang,
+  which ignores `-ffloat-store`, and MinGW-w64 and Cygwin, which no job runs
+  there, are refused. With Visual C++ (`/arch:IA32`), which has no
+  `-ffloat-store` and keeps the intermediate values of an expression with the
+  15-bit exponent of the x87 registers, some functions give wrong values at
+  the edges of the range of the doubles, whose bounds may not enclose the
+  exact results (22 checks of the tests: `cancel_minus()` and `cancel_plus()`
+  next to `DBL_MAX`, the floors of the division of a subnormal by pi, `pown()`
+  beyond the long longs, `atan2_rel()`), which a second warning of the
+  configuration says; no job of the continuous integration builds that
+  configuration (GAOL v5). The intervals are then those of the FPU, without
+  the fused multiply-add instructions, which compute in the SSE registers, and
+  `fma()` is `gaol_fma_upward()`, computed with integers. Rounded upward
+  twice, in the registers and then to a double, a result is rounded upward
+  once; rounded to nearest twice, a result can be the other neighbour of the
+  exact value, so that on this kind of processor nothing ensures that every
+  interval GAOL computes is the tightest one. GAOL leaves the precision of the
+  x87 unit as the program has it, 64 bits by default with glibc and 53 with
+  Visual C++; at 24 bits the bounds are wrong (see [The three
+  builds](three-builds.md#compilers-and-options-refused)). A program that does
+  not run, with the flags of the machine and without SSE2, keeps SSE2, as a
+  cross-compilation does; `-DGAOL_SSE2=OFF` asks for the x87 unit (see [The
+  settings of the developers](#the-settings-of-the-developers)).
 - **The AVX-512 path** (was `GAOL_PREFER_AVX512`, `--enable-prefer-avx512`,
   `enable-prefer-avx512`): +, -, *, /, sqr, sqrt and, with FMA, the integer
   powers beyond 1 and -1 within the range of their kernel (see
@@ -239,6 +270,7 @@ cache unless they were given.
 | CMake | configure | meson | |
 |---|---|---|---|
 | `-DGAOL_FMA=OFF` | `--disable-fma` | `-Denable-fma=false` | No fused multiply-add instructions: a library for any processor of the architecture |
+| `-DGAOL_SSE2=OFF`, `=ON` | `--disable-sse2`, `--enable-sse2` | `-Denable-sse2=false`, `=true` | On a 32-bit x86 target, the doubles computed on the x87 unit, with GCC and `-ffloat-store` or with Visual C++ and `/arch:IA32`: a library for any 32-bit x86 processor, those without SSE2 included, where nothing ensures that every interval is the tightest one (a warning says so); or with SSE2 on a machine building that has none. Elsewhere it changes nothing, with a warning (GAOL v5) |
 | `-DGAOL_PREFER_AVX512=ON`, `=OFF` | `--enable-prefer-avx512`, `--disable-prefer-avx512` | `-Denable-prefer-avx512=true`, `=false` | The AVX-512 path asked for without `GAOL_PRESERVE_ROUNDING`, or refused with it (a package for any processor); asked for where the compiler cannot take it, an error |
 | `-DGAOL_U128_EMULATION=ON` | `CPPFLAGS=-DGAOL_U128_FORCE_EMULATION=1` | `-Dc_args=-DGAOL_U128_FORCE_EMULATION=1 -Dcpp_args=-DGAOL_U128_FORCE_EMULATION=1` | The two 64-bit halves where the compiler has a 128-bit type: the code of Visual C++ and of the 32-bit targets on an ordinary machine |
 | `-DGAOL_FMA_SOFTWARE=ON` | `CPPFLAGS=-DGAOL_FMA_FORCE_SOFTWARE=1` | `-Dc_args=-DGAOL_FMA_FORCE_SOFTWARE=1 -Dcpp_args=-DGAOL_FMA_FORCE_SOFTWARE=1` | `fma()` computed by `gaol_fma_upward()` (`gaol/math/gaol_fma.h`), with integers, rounded upward, whatever the machine has: what GAOL does where the `fma()` of the C library is wrong (mingw-w64 before version 12 or linked with `msvcrt.dll`, Cygwin) and the build has no fused multiply-add instruction (`-DGAOL_FMA=OFF` with it, for a library for any processor of the architecture) |
@@ -261,7 +293,7 @@ go.
 ## With CMake
 
 ```bash
-cmake -S . -B build -DCMAKE_INSTALL_PREFIX=<prefix> -DWITH_TESTS=ON
+cmake -S . -B build -DCMAKE_INSTALL_PREFIX="$HOME/.local" -DWITH_TESTS=ON
 cmake --build build --config Release
 cmake --build build --target test      # make test with the Makefiles of CMake
 cmake --install build --config Release
@@ -406,7 +438,7 @@ developers](#the-settings-of-the-developers).
 ## With autotools
 
 ```bash
-./configure --prefix=<prefix> --with-tests
+./configure --prefix="$HOME/.local" --with-tests
 make
 make test
 make install
@@ -462,8 +494,9 @@ These are [the options](#the-options) of the three builds, and
 `--enable-optimize` (the Release build, which is the default, and `-O` with
 `--disable-optimize`) and `--enable-arm64` (GAOL v5: the NEON intervals follow
 `--enable-simd`) are no longer options; `--enable-verbose-mode` and `--enable-exceptions` of GAOL 4 are [settings of the
-developers](#the-settings-of-the-developers), as `--enable-fma` and
-`--enable-prefer-avx512` of its earlier days, which `--help` does not list; the
+developers](#the-settings-of-the-developers), as are `--enable-fma` and
+`--enable-prefer-avx512`, options in its earlier days, and `--disable-sse2`,
+none of which `--help` lists; the
 other options of GAOL 4 (`--with-mathlib`, `--with-mathlib-include`,
 `--with-mathlib-lib`, `--with-cppunit-include`, `--with-cppunit-lib`,
 `--enable-fast-math`, `--enable-asm`, `--enable-relations`) are gone, and
@@ -476,17 +509,17 @@ dependency tracking of automake, which the compilers do not take with several
 `-arch`, is turned off then.
 
 `make` builds `libgaol.a`, and with `--enable-shared` the shared library
-`libgaol.so.<major>.<minor>.<micro>` too (`libgaol.so.5.1.0` for GAOL 5.1.0),
+`libgaol.so.<major>.<minor>.<micro>` too (`libgaol.so.5.2.0` for GAOL 5.2.0),
 whose soname is `libgaol.so.5`, as CMake (`BUILD_SHARED_LIBS`) and meson name
 them; it was `libgaol-5.0.so.0`. It built the shared library by default before
-GAOL v5. `configure --help` ends with the address for the bug reports,
-jordan.ninin@ensta.fr, and the page of GAOL v5,
-https://github.com/Jordan08/GAOL.
+GAOL v5. `configure --help` ends with where to report bugs, the issues of
+GAOL v5 (https://github.com/Jordan08/GAOL/issues), and the page of GAOL v5
+(https://github.com/Jordan08/GAOL).
 
 ## With meson
 
 ```bash
-meson setup build --prefix=<prefix> -Dwith-tests=true
+meson setup build --prefix="$HOME/.local" -Dwith-tests=true
 meson compile -C build
 meson test -C build
 meson install -C build
@@ -514,11 +547,11 @@ Ubuntu 20.04, `ninja -C build` builds GAOL as well. The options
 
 These are [the options](#the-options) of the three builds. `enable-fma`,
 `enable-prefer-avx512`, `enable-debug`, `enable-exception`,
-`enable-verbose-mode`, `machine-runs-fma` and `machine-runs-avx512` are
-[settings of the developers](#the-settings-of-the-developers), which
-`meson configure` lists with the mark [developers]; `enable-arm64` (GAOL v5:
-the NEON intervals follow `enable-simd`) is gone. A universal build of macOS is
-configured with `-arch` several times in `c_args`, `cpp_args`, `c_link_args`
+`enable-verbose-mode`, `machine-runs-fma`, `machine-runs-avx512` and
+`enable-sse2` are [settings of the developers](#the-settings-of-the-developers),
+which `meson configure` lists with the mark [developers]; `enable-arm64` (GAOL
+v5: the NEON intervals follow `enable-simd`) is gone. A universal build of macOS
+is configured with `-arch` several times in `c_args`, `cpp_args`, `c_link_args`
 and `cpp_link_args` (GAOL v5).
 
 meson builds `libgaol.a`, and with `-Ddefault_library=shared` the shared library
@@ -526,9 +559,9 @@ meson builds `libgaol.a`, and with `-Ddefault_library=shared` the shared library
 `libgaol.so.5`, as configure and CMake name them; with Visual C++, the static
 library alone, as CMake does, and `gaol_dep` and `gaol.pc` no longer give the
 code using it `__GAOL_PUBLIC__` defined empty (GAOL v5, see [Using
-GAOL](using.md#from-cmake)). The summary of `meson setup` gives the address for
-the bug reports, jordan.ninin@ensta.fr, and the page of GAOL v5,
-https://github.com/Jordan08/GAOL. The option `check-perf` and the options
+GAOL](using.md#from-cmake)). The summary of `meson setup` gives where to report
+bugs, the issues of GAOL v5 (https://github.com/Jordan08/GAOL/issues), and the page of
+GAOL v5 (https://github.com/Jordan08/GAOL). The option `check-perf` and the options
 `enable-relations`, `with-test` and `enable-arm64`, gone, are refused.
 
 `meson setup` runs Python once, in `project()`, to read `VERSION.txt` (see
@@ -607,7 +640,7 @@ The three builds have the same targets:
   manual_gaolv5.tex`, then `bibtex manual_gaolv5`, `makeindex manual_gaolv5.idx
   -o manual_gaolv5.ind` and `pdflatex` twice. Without `gaol_version.tex`, which
   the builds write, the title page takes the version of `VERSION.txt`, the
-  edition 5.1 and today's date; git ignores the files LaTeX writes there.
+  edition 5.2 and today's date; git ignores the files LaTeX writes there.
 
 ## The configuration of GAOL
 
@@ -652,6 +685,7 @@ now true of each of them.
 | `GAOL_USING_NEON_INSTRUCTIONS` | The intervals computed with NEON (64-bit ARM, with every compiler; not 32-bit ARM) (GAOL v5; `GAOL_ARM64`, `--enable-arm64` and `enable-arm64` were options of their own) | `GAOL_SIMD` (default) | `--enable-simd` (default) | `enable-simd` (default) |
 | `GAOL_USING_SSE3_INSTRUCTIONS` | And compiled with `-msse3` | where the compiler takes it | where the compiler takes it | where the compiler takes it |
 | `GAOL_UNIVERSAL_SSE2`, `GAOL_UNIVERSAL_NEON` | A universal build of macOS (several architectures in `CMAKE_OSX_ARCHITECTURES`, or `-arch` several times in the flags of configure and meson): the three macros above are then those of the architecture being compiled, `GAOL_USING_SSE2_INSTRUCTIONS` and `GAOL_USING_SSE3_INSTRUCTIONS` for x86_64 and `GAOL_USING_NEON_INSTRUCTIONS` for arm64, where `GAOL_SIMD` allows them; the fused multiply-add (`GAOL_USING_FMA_INSTRUCTIONS`) and the AVX-512 path stay off, their tests failing for one of the architectures (GAOL v5) | `CMAKE_OSX_ARCHITECTURES` | `-arch` several times | `-arch` several times |
+| `GAOL_USING_X87_UNIT` | The doubles computed on the x87 unit of a 32-bit x86 processor without SSE2, with GCC and `-ffloat-store -fexcess-precision=fast` or with Visual C++ and `/arch:IA32`, and `fma()` computed by `gaol_fma_upward()`: the code using GAOL has to compute there too, which `gaol/gaol_config.h` checks (GAOL v5) | the machine building, or `GAOL_SSE2=OFF` | the machine building, or `--disable-sse2` | the machine building, or `enable-sse2=false` |
 | `GAOL_USING_FMA_INSTRUCTIONS` | The library compiled for x86 with the fused multiply-add instructions (`-mfma`, `/arch:AVX2`), which then runs only on a processor that has them: `gaol_fma()` is the instruction in an asm statement of the code using GAOL that GCC or Clang compiles, a call of the library otherwise; a 64-bit ARM has it whatever this macro (GAOL v5) | where the machine building runs them (`GAOL_FMA=OFF`, a setting of the developers) | where the machine building runs them (`--disable-fma`) | where the machine building runs them (`enable-fma=false`) |
 | `GAOL_HAVE_AVX512_TARGET` | The compiler takes `__attribute__((target("avx512f")))` and `__builtin_cpu_supports("avx512f")`, which the AVX-512 path of +, -, *, /, sqr, sqrt and, with FMA, the integer powers beyond 1 and -1 within the range of their kernel (see [The AVX-512 path](using.md#the-avx-512-path)) needs, on the 64-bit ABI of x86-64 (not x32, whose pointers have 32 bits); never GCC for Windows (MinGW-w64, Cygwin), which does not align the stack for the AVX-512 registers (GCC bug 54412); Visual C++ for x64 takes the instructions in any function and tells the processor by `cpuid` and `xgetbv`, clang-cl has the attribute and does the same (GAOL v5) | checked | checked | checked |
 | `GAOL_HAVE_VISIBILITY_OPTIONS` | The library is compiled with `-fvisibility=hidden` | checked | checked | checked |

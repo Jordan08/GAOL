@@ -202,6 +202,31 @@ rounding downward (see gaol/math/gaol_round.h, which reads the bits instead).
 #endif /* mingw-w64 whose round() is its own */
 
 /*---------------------------------------------------------------------------
+The doubles computed on the x87 unit
+
+GAOL_CORE_MATH_X87: 1 where the doubles are computed on the x87 unit of a
+32-bit x86 processor without SSE2, which GAOL is built for with GCC and
+-ffloat-store or with Visual C++ and /arch:IA32 (GAOL_USING_X87_UNIT of
+gaol/gaol_config.h, which these sources do not include; GAOL v5). There the
+direction is read from the control word of the x87 unit, the square root is
+fsqrt, fma() is gaol_fma_upward(), and MXCSR is left alone (below).
+--------------------------------------------------------------------------*/
+
+#if (defined(__i386__) || defined(_M_IX86)) && !defined(__x86_64__) \
+    && !defined(__SSE2_MATH__) && !(defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#  define GAOL_CORE_MATH_X87 1
+#else
+#  define GAOL_CORE_MATH_X87 0
+#endif
+/* Clang ignores -ffloat-store, without which 30 to 40 % of the results of
+CORE-MATH rounded upward were wrong on the x87 unit: the three builds refuse it
+there, and so does this header, should CORE-MATH be compiled by Clang and the
+rest of GAOL by GCC (GAOL v5) */
+#if GAOL_CORE_MATH_X87 && defined(__clang__)
+#error "CORE-MATH cannot be compiled by Clang for the x87 unit of a 32-bit x86 processor without SSE2: Clang ignores -ffloat-store (see gaol/gaol_config.h)"
+#endif
+
+/*---------------------------------------------------------------------------
 fma() of the C library, which is wrong, where the build has no instruction
 
 The sources call __builtin_fma(), which is one instruction with -mfma
@@ -216,7 +241,14 @@ runs in (it is not right in another one, as the sources of CORE-MATH are only
 called by GAOL's functions, and in the direction in effect by tests/core_math.cpp
 only where the build has no such replacement), and so is it everywhere with
 GAOL_FMA_FORCE_SOFTWARE=1, the way the continuous integration runs that
-function on an ordinary machine. GAOL_SOFT_FMA of gaol/gaol_config.h
+function on an ordinary machine. And where the doubles are computed on the x87
+unit (GAOL_CORE_MATH_X87, GAOL v5): there is no instruction there, and the
+fma() of glibc for 32-bit x86 is the instruction of the SSE registers on a
+processor that has it, rounded in the direction of MXCSR, which GAOL leaves
+to nearest there (the upper bound of tan([2^-30]) was 2^-30, below tan(2^-30),
+the source of tan returning fma(x, 2^-54, x) at so small an x), and computes in
+long double elsewhere, which is wrong where a program sets the precision of
+the x87 unit to 53 bits (one result in 2000 upward). GAOL_SOFT_FMA of gaol/gaol_config.h
 is the same test, which these C sources cannot read: the two are to be changed
 together, as no test compares them (tests/core_math.cpp compares GAOL_SOFT_FMA
 with its own copy of these lines, which a change made here alone leaves the
@@ -227,7 +259,9 @@ or the call of a library whose fma() is right.
 #if (defined(GAOL_FMA_FORCE_SOFTWARE) && GAOL_FMA_FORCE_SOFTWARE \
      && (!defined(_MSC_VER) || defined(__clang__))) \
     || ((GAOL_MINGW_OWN_MATH || defined(__CYGWIN__)) && !defined(__FMA__) \
-        && (defined(__x86_64__) || defined(__i386__)))
+        && (defined(__x86_64__) || defined(__i386__))) \
+    || ((defined(__i386__) || defined(_M_IX86)) && !defined(__x86_64__) \
+        && !defined(__SSE2_MATH__) && !(defined(_M_IX86_FP) && _M_IX86_FP >= 2))
 #include "gaol/math/gaol_fma.h"
 #define __builtin_fma(x, y, z) gaol_fma_upward((x), (y), (z))
 #endif /* a library whose fma() is wrong, and no instruction */
@@ -249,8 +283,8 @@ of an empty interval, which are NaN and which is_empty() compares with <=, an
 operation that signals invalid.
 
 So on a 32-bit x86 Windows the two are written here, on MXCSR, where GAOL's
-doubles are computed (gaol/gaol_config.h refuses an x86 target whose doubles
-are not), and the mask bits are left exactly as they are. Each FE_* flag is
+doubles are computed (but on the x87 unit, below), and the mask bits are left
+exactly as they are. Each FE_* flag is
 mapped to its bit of MXCSR: the values of mingw-w64 up to 12 are those bits,
 as glibc's for x86, but those of the UCRT, which Visual C++ and clang-cl
 take, and of mingw-w64 from 13 on, which took them, are not (FE_INEXACT 0x01
@@ -261,7 +295,11 @@ after an exact result such as hypot(3, 4) (simulated on Linux with the
 values of the UCRT; tests/core_math.cpp checks exact results raise none).
 --------------------------------------------------------------------------*/
 
-#if defined(_WIN32) && (defined(__i386__) || defined(_M_IX86)) && !defined(__x86_64__)
+/* Not where the doubles are computed on the x87 unit (GAOL_CORE_MATH_X87,
+GAOL v5): MXCSR holds none of their flags there, and the processors before the
+Pentium III have none; the functions of the UCRT, the only C library of Windows
+GAOL computes there with (Visual C++), read and write the x87 unit */
+#if defined(_WIN32) && (defined(__i386__) || defined(_M_IX86)) && !defined(__x86_64__) && !GAOL_CORE_MATH_X87
 
 #include <fenv.h>
 #include <xmmintrin.h>
@@ -452,11 +490,11 @@ acospi). pow(x, 0.5) was then below the root rounding upward, and above it
 rounding downward, at subnormal x, and GAOL's upper bound of
 pow([0x0.0000100020002p-1022], 0.5) did not enclose the root
 (tests/core_math.cpp, Visual C++ x86, and MinGW-w64 15 x86 Debug). The
-square root of SSE2 is taken instead on every 32-bit x86, with every
-compiler, every C library and at every optimization level, which rounds in
-the direction of MXCSR, as every other operation on doubles does there
-(gaol/gaol_config.h refuses an x86 target that does not compute its doubles
-with SSE2, and the three builds give these sources -msse2 -mfpmath=sse).
+square root of SSE2 is taken instead on every 32-bit x86 that computes its
+doubles with SSE2, with every compiler, every C library and at every
+optimization level, which rounds in the direction of MXCSR, as every other
+operation on doubles does there (the three builds give these sources -msse2
+-mfpmath=sse but for a processor without SSE2, GAOL_CORE_MATH_X87 above).
 Elsewhere than on Windows, the square root of the C library, fsqrt on the
 x87 unit with glibc and musl, is right as long as the x87 unit rounds as
 MXCSR, which round_upward_if_needed() of gaol/gaol_fpu.h sees to before
@@ -470,13 +508,33 @@ returning that root for y = 0.5 where its first phase cannot round; rsqrt
 and asinpi correct the root they take, and do not show its rounding).
 --------------------------------------------------------------------------*/
 
-#if (defined(__i386__) || defined(_M_IX86)) && !defined(__x86_64__)
+/* The square root, fsqrt, on the x87 unit (GAOL_CORE_MATH_X87, above), is
+rounded in the direction of its control word, upward twice where it is kept in
+a register before it is stored, which is upward once: GCC writes it for the
+builtin, and Visual C++, which would call the sqrt() of its C library, rounded
+to nearest in every direction, has it in inline assembly (GAOL v5). */
+#if (defined(__i386__) || defined(_M_IX86)) && !defined(__x86_64__) && !GAOL_CORE_MATH_X87
 
 #include <emmintrin.h>
 
 static inline double gaol_sqrt(double x)
 {
   return _mm_cvtsd_f64(_mm_sqrt_sd(_mm_set_sd(x), _mm_set_sd(x)));
+}
+
+#define __builtin_sqrt(x) gaol_sqrt(x)
+
+#elif GAOL_CORE_MATH_X87 && defined(_MSC_VER) && !defined(__clang__)
+
+static inline double gaol_sqrt(double x)
+{
+  double r;
+  __asm {
+    fld x
+    fsqrt
+    fstp r
+  }
+  return r;
 }
 
 #define __builtin_sqrt(x) gaol_sqrt(x)
@@ -521,12 +579,38 @@ agree when it runs and the answer has been the same; but fegetround() is a
 call into the C library, about 80 ns with Visual C++ for x86 (which gives -1
 when the units differ), and cbrt and asinpi call it on every call.
 MXCSR is read by one instruction, stmxcsr, and is the register of the doubles
-of CORE-MATH there as on x86-64 (gaol/gaol_config.h refuses an x86 target
-that computes its doubles elsewhere). tests/core_math.cpp calls pow and cbrt
-with the x87 unit and MXCSR differing, which only this reading gets right.
+of CORE-MATH there as on x86-64, but where they are computed on the x87 unit
+(GAOL_CORE_MATH_X87), whose control word is read then. tests/core_math.cpp
+calls pow and cbrt with the x87 unit and MXCSR differing, which only this
+reading gets right.
 --------------------------------------------------------------------------*/
 
-#if defined(__x86_64__) || defined(_M_X64) || defined(__i386__) || defined(_M_IX86)
+#if GAOL_CORE_MATH_X87
+
+#include <fenv.h>
+
+/* The field RC of the control word of the x87 unit, bits 11 and 10, which
+rounds the doubles there (GAOL v5; see GAOL_CORE_MATH_X87 above) */
+static inline int gaol_fegetround(void)
+{
+  unsigned short cw;
+#if defined(_MSC_VER) && !defined(__clang__)
+  __asm fnstcw cw
+#else
+  __asm__ __volatile__ ("fnstcw %0" : "=m" (cw));
+#endif
+  switch (cw & 0x0c00u) {
+    case 0x0000u: return FE_TONEAREST;
+    case 0x0400u: return FE_DOWNWARD;
+    case 0x0800u: return FE_UPWARD;
+    default: return FE_TOWARDZERO;
+  }
+}
+
+#undef fegetround
+#define fegetround gaol_fegetround
+
+#elif defined(__x86_64__) || defined(_M_X64) || defined(__i386__) || defined(_M_IX86)
 
 #include <fenv.h>
 #include <xmmintrin.h>
@@ -559,7 +643,9 @@ What Visual C++ has not of GCC and Clang
 #pragma warning(disable: 4244 4267 4146 4305 4723)
 
 #define __builtin_expect(x, y) (x)
+#ifndef __builtin_fma /* gaol_fma_upward() on the x87 unit (above) */
 #define __builtin_fma(x, y, z) fma(x, y, z)
+#endif
 #define __builtin_fabs(x) fabs(x)
 #define __builtin_copysign(x, y) copysign(x, y)
 #define __builtin_floor(x) floor(x)

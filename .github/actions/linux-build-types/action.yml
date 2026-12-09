@@ -69,8 +69,11 @@ runs:
         for path, flags in commands('build-debug'):
             if path.startswith(tests):
                 assert '-O3' in flags and '-DNDEBUG' in flags, (path, flags); seen += 1
-                # And those of the sources of the library alone have its flags (GAOL v5)
-                assert ('-frounding-math' in flags) == (os.path.basename(path) in of_the_sources), (path, flags)
+                # And those of the sources of the library alone have its flags (GAOL v5);
+                # all have -frounding-math, which gaol::gaol gives without
+                # GAOL_PRESERVE_ROUNDING (GAOL v5)
+                assert ('-ffp-contract=off' in flags) == (os.path.basename(path) in of_the_sources), (path, flags)
+                assert '-frounding-math' in flags, (path, flags)
         for path, flags in commands('build-fetch-content-release-debug'):
             if path.startswith(gaol):
                 assert '-DPROJECT_RELEASE' in flags and '-DPROJECT_DEBUG' not in flags, (path, flags); seen += 1

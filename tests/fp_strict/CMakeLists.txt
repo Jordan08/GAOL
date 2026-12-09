@@ -6,7 +6,9 @@
 # or with clang-cl from Clang 16, which defines the same macros of the
 # floating-point model: it has to compile with /fp:strict, with /fp:precise and
 # without any /fp option, the default of both, as the code using GAOL is given
-# none, and gaol/gaol_config.h has to refuse it with /fp:fast. A file including
+# none with GAOL_PRESERVE_ROUNDING (gaol::gaol gives /fp:strict without it, for
+# the doubles of the program), and gaol/gaol_config.h has to refuse it with
+# /fp:fast. A file including
 # gaol/math/gaol_double_op.h, a header of the sources of GAOL, has to compile with
 # /fp:strict, and to be refused with the three others: GAOL itself is compiled
 # with /fp:strict (GAOL v5: gaol/gaol_config.h refused the code using GAOL
@@ -57,6 +59,13 @@ set(_cxx_flags "${CMAKE_CXX_FLAGS}")
 set(_arch "")
 if(_clang_cl AND CMAKE_SIZEOF_VOID_P EQUAL 4 AND CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "^[Xx]86$")
   set(_arch "-msse2")
+endif()
+# A GAOL built for a 32-bit x86 processor without SSE2 computes its doubles on
+# the x87 unit, and gaol::gaol gives /arch:IA32 (GAOL v5): without it,
+# gaol/gaol_config.h refuses the code that computes with SSE2
+get_target_property(_gaol_options gaol::gaol INTERFACE_COMPILE_OPTIONS)
+if(_gaol_options AND "/arch:IA32" IN_LIST _gaol_options)
+  set(_arch "/arch:IA32")
 endif()
 foreach(kind headers library)
   foreach(model strict precise default fast)

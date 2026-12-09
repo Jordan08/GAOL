@@ -108,7 +108,9 @@
    instructions are used (GAOL_USING_SSE3_INSTRUCTIONS), and the code using them
    includes their headers, gaol/float/gaol_intervalf.h and
    gaol/float/gaol_interval2f.h, which the builds do not install and
-   gaol/gaol does not include.
+   gaol/gaol does not include. The three builds read the line below: where it
+   defines GAOL_FLOAT_INTERVALS, they build and run the tests intervalf and
+   interval2f (tests/CMakeLists.txt), which they leave out otherwise.
    --------------------------------------------------------------------------- */
 
 /* #define GAOL_FLOAT_INTERVALS 1 */
@@ -334,14 +336,56 @@
 #if defined(_M_FP_FAST)
 #  error "GAOL cannot be compiled with /fp:fast: the bounds it computes would not enclose the exact results (use /fp:precise, the default, or /fp:strict)"
 #endif
-#if (defined(__i386__) || defined(__x86_64__)) && defined(__GNUC__) && !defined(__SSE2_MATH__)
-#  error "GAOL needs doubles computed with SSE2 on x86 processors (-msse2 -mfpmath=sse): computed on the x87 unit, in extended precision, CORE-MATH rounds some results twice and some of its bounds are wrong (see tests/extended_precision.cpp)"
-#endif
-#if defined(_M_IX86_FP) && (_M_IX86_FP < 2)
-#  error "GAOL needs doubles computed with SSE2 on x86 processors (/arch:SSE2): computed on the x87 unit, in extended precision, CORE-MATH rounds some results twice and some of its bounds are wrong (see tests/extended_precision.cpp)"
+/* The doubles of an x86 processor are computed with SSE2 wherever it has it.
+   Computed on the x87 unit, in extended precision, CORE-MATH rounded some
+   results twice and gave some wrong bounds (tests/extended_precision.cpp).
+   On a 32-bit x86 processor without SSE2 (GAOL_USING_X87_UNIT: the machine
+   building does not run SSE2, or GAOL_SSE2=OFF, --disable-sse2,
+   -Denable-sse2=false asks for it), GAOL computes them on the x87 unit
+   nonetheless (GAOL v5): with GCC and -ffloat-store, which stores each double
+   variable in memory and so rounds it to a double, and -fexcess-precision=fast,
+   without which GCC 13 and later keep the temporaries of an expression in long
+   double in the strict modes of C++; or with Visual C++ and /arch:IA32,
+   which has no -ffloat-store and keeps the intermediate values of an
+   expression with the 15-bit exponent of the x87 registers: some functions
+   give wrong values at the edges of the range of the doubles there, whose
+   bounds may not enclose the exact results, which a second warning of the
+   configuration says (see CMakeLists.txt).
+   Rounded upward twice, first in the registers and then to a double, a result
+   is rounded upward once: CORE-MATH, with gaol_fma_upward() for fma()
+   (GAOL_SOFT_FMA below), gave the right double upward at 2.4 million random
+   arguments with GCC 12.2, the precision of the x87 unit at 64 or 53 bits,
+   rather than 30 to 40 % of wrong ones without -ffloat-store (GCC 9.4 and
+   12.2). Rounded to nearest twice, one result in about 5000 is the other
+   neighbour of the exact value: nothing ensures there that every interval GAOL
+   computes is the tightest one, which the three builds say when they
+   configure. The precision of the x87 unit is the program's: 64 bits by
+   default with glibc, 53 with the C runtime of Visual C++; at 24 bits, which a
+   program may set, 93 % of the results of CORE-MATH rounded upward were wrong
+   (see doc/three-builds.md).
+   - The code using such a GAOL computes its doubles on the x87 unit as well
+     (gaol::gaol, gaol.pc and gaol_dep give it -mfpmath=387 -ffloat-store
+     -fexcess-precision=fast with GCC, /arch:IA32 with Visual C++), as the code
+     using a GAOL built for SSE2 computes with SSE2: the configuration of the
+     headers is the library's.
+   - Clang, which ignores -ffloat-store, and MinGW-w64 and Cygwin, which no job
+     runs on the x87 unit, are refused. */
+#if GAOL_USING_X87_UNIT
+#  if defined(__clang__) || defined(__MINGW32__) || defined(__CYGWIN__)
+#    error "This GAOL computes its doubles on the x87 unit, built for a 32-bit x86 processor without SSE2, which it does with GCC (but MinGW-w64 and Cygwin, not tested there) and with Visual C++ only: Clang ignores -ffloat-store"
+#  elif defined(__SSE2_MATH__) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#    error "This GAOL computes its doubles on the x87 unit, built for a 32-bit x86 processor without SSE2: the code using it has to compute its doubles there too (-mfpmath=387 -ffloat-store -fexcess-precision=fast with GCC, /arch:IA32 with Visual C++, which gaol::gaol, gaol.pc and gaol_dep give), the configuration of GAOL's headers being the library's"
+#  endif
+#else
+#  if (defined(__i386__) || defined(__x86_64__)) && defined(__GNUC__) && !defined(__SSE2_MATH__)
+#    error "GAOL needs doubles computed with SSE2 on x86 processors (-msse2 -mfpmath=sse): computed on the x87 unit, in extended precision, CORE-MATH rounds some results twice and some of its bounds are wrong (see tests/extended_precision.cpp). For a 32-bit x86 processor without SSE2, build GAOL for its x87 unit with GCC: GAOL_SSE2=OFF, --disable-sse2 or -Denable-sse2=false"
+#  endif
+#  if defined(_M_IX86_FP) && (_M_IX86_FP < 2)
+#    error "GAOL needs doubles computed with SSE2 on x86 processors (/arch:SSE2): computed on the x87 unit, in extended precision, CORE-MATH rounds some results twice and some of its bounds are wrong (see tests/extended_precision.cpp). For a 32-bit x86 processor without SSE2, build GAOL for its x87 unit: GAOL_SSE2=OFF, which gives /arch:IA32"
+#  endif
 #endif
 #if defined(__arm__) && !defined(__aarch64__) && defined(__clang__)
-#  error "GAOL cannot be compiled by Clang for 32-bit ARM processors: Clang does not honour the rounding direction there (see CMakeLists.txt)"
+#  error "GAOL cannot be compiled by Clang for 32-bit ARM processors: Clang does not honour the rounding direction there (see CMakeLists.txt). Compile GAOL, and the code using it, with GCC, which honours it (g++, or arm-linux-gnueabihf-g++ to cross-compile); for Windows, which GCC does not target on 32-bit ARM, build for 64-bit ARM (MSYS2 CLANGARM64, or -A ARM64 with Visual Studio)"
 #endif
 /* ARM64EC, the 64-bit ARM code of Windows that keeps the conventions of x64,
    for which Visual C++ and clang-cl define _M_ARM64EC along with _M_X64:
@@ -352,7 +396,7 @@
    nothing refused it). The test refused_arm64ec (tests/CMakeLists.txt) and
    tests/refused_options.sh define _M_ARM64EC and check the refusal. */
 #if defined(_M_ARM64EC)
-#  error "GAOL cannot be compiled for ARM64EC: its paths for x64 would set the rounding direction through the MXCSR, which is not known to reach the FPCR of the processor there, and no build of GAOL targets ARM64EC (build for ARM64, where GAOL computes with the NEON instructions)"
+#  error "GAOL cannot be compiled for ARM64EC: its paths for x64 would set the rounding direction through the MXCSR, which is not known to reach the FPCR of the processor there, and no build of GAOL targets ARM64EC. Build GAOL, and the code using it, for ARM64, where GAOL computes with the NEON instructions: -A ARM64 rather than -A ARM64EC with the Visual Studio generators of CMake; with another generator, the environment of vcvarsall.bat arm64 (x64_arm64 on an x64 machine) without /arm64EC in the flags; with clang-cl, --target=aarch64-pc-windows-msvc rather than arm64ec-pc-windows-msvc"
 #endif
 /* 1 with Visual C++ (cl) for 64-bit ARM, whose NEON header is
    <arm_neon.h> as the others', and which reads and writes the control register
@@ -554,8 +598,16 @@
    the code of the build, which -mfma gives (__FMA__): GAOL_FMA=OFF, or a
    processor without it, for which the three builds do not take -mfma. On x86
    only: the one platform where these toolchains run on a processor without
-   the instruction (an ARM64 has it). Where the instruction is taken, or the
-   library's fma() is right, it is 0: nothing changes. Always defined, to 0 or
+   the instruction (an ARM64 has it). And where the doubles are computed on the
+   x87 unit, a 32-bit x86 processor without SSE2 (GAOL_USING_X87_UNIT, GAOL
+   v5), with every C library: there is no instruction there, and the fma() of
+   glibc for 32-bit x86 is the instruction of the SSE registers on a processor
+   that has it, rounded in the direction of MXCSR, which GAOL leaves to nearest
+   there (the upper bound of tan([2^-30]) was 2^-30, below tan(2^-30)), and
+   computes in long double elsewhere, wrong where the program sets the
+   precision of the x87 unit to 53 bits (see gaol/math/gaol_core_math_port.h).
+   Where the instruction is taken, or the library's fma() is right, it is 0:
+   nothing changes. Always defined, to 0 or
    1. GAOL_FMA_FORCE_SOFTWARE=1, given to the C and C++ compilers, makes it 1
    on any platform but Visual C++ (cl, which has no __builtin_fma()): the
    continuous integration runs gaol_fma_upward() so on an ordinary machine, with the
@@ -575,15 +627,24 @@
 #if (defined(GAOL_FMA_FORCE_SOFTWARE) && GAOL_FMA_FORCE_SOFTWARE \
      && (!defined(_MSC_VER) || defined(__clang__))) \
     || ((GAOL_MINGW_OWN_MATH || defined(__CYGWIN__)) && !defined(__FMA__) \
-        && (defined(__x86_64__) || defined(__i386__)))
+        && (defined(__x86_64__) || defined(__i386__))) \
+    || ((defined(__i386__) || defined(_M_IX86)) && !defined(__x86_64__) \
+        && !defined(__SSE2_MATH__) && !(defined(_M_IX86_FP) && _M_IX86_FP >= 2))
 #  define GAOL_SOFT_FMA 1
 #else
 #  define GAOL_SOFT_FMA 0
 #endif
+/* The refusal says what to build with instead (GAOL v5), one message for
+   32-bit ARM and one for 64-bit ARM; the three builds refuse these toolchains
+   when configuring too, with the same advice (CMakeLists.txt) */
 #if defined(__MINGW32__) && defined(__MINGW64_VERSION_MAJOR) \
     && !defined(__x86_64__) && !defined(__i386__) && GAOL_MINGW_OWN_MATH \
-    && !(defined(__aarch64__) && __MINGW64_VERSION_MAJOR < 12)
-#  error "GAOL cannot be compiled with this mingw-w64 for ARM: its fma() and round() are those of mingw-w64's own math library, whose round() GAOL v5 replaces with its own gaol_round(). On 32-bit ARM its fma() is not fused (fmacd is vmla.f64, a product and a sum each rounded); on 64-bit ARM only mingw-w64 before version 12 is tested (llvm-mingw 20230320), not 12 or later linked with msvcrt.dll rather than the UCRT. For 64-bit ARM, build GAOL with a mingw-w64 of version 12 or later linking the UCRT, with mingw-w64 11, or with Visual Studio; for 32-bit ARM no mingw-w64 builds it, Clang, its only compiler there, being refused"
+    && !defined(__aarch64__)
+#  error "GAOL cannot be compiled with this mingw-w64 for ARM: its fma() and round() are those of mingw-w64's own math library, whose round() GAOL v5 replaces with its own gaol_round(), and on 32-bit ARM its fma() is not fused (fmacd is vmla.f64, a product and a sum each rounded); no other mingw-w64 builds GAOL for 32-bit ARM, Clang, its only compiler there, being refused. Windows 11 runs on 64-bit ARM processors: build GAOL for 64-bit ARM, with MSYS2 CLANGARM64, llvm-mingw in its UCRT variant, or Visual Studio (-A ARM64); on a processor that has 32-bit ARM only, build it under Linux with GCC (armhf)"
+#elif defined(__MINGW32__) && defined(__MINGW64_VERSION_MAJOR) \
+    && !defined(__x86_64__) && !defined(__i386__) && GAOL_MINGW_OWN_MATH \
+    && __MINGW64_VERSION_MAJOR >= 12
+#  error "GAOL cannot be compiled with this mingw-w64 for ARM: its fma() and round() are those of mingw-w64's own math library, and on 64-bit ARM only mingw-w64 before version 12 is tested (llvm-mingw 20230320), not 12 or later linked with msvcrt.dll rather than the UCRT. Build GAOL with a mingw-w64 of version 12 or later that links the UCRT (MSYS2 CLANGARM64, or llvm-mingw in its UCRT variant), with mingw-w64 11, or with Visual Studio (-A ARM64)"
 #endif
 
 #endif /* GAOL_CONFIG_H */

@@ -96,9 +96,11 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     the same instruction in the objects of GAOL), so that GAOL calls the
     instruction, and `gaol_round()` for `round()`. Refused, with no toolchain
     built: 32-bit ARM, whose `fma()` is not fused, and mingw-w64 12 or later
-    linked with `msvcrt.dll` on 64-bit ARM, which no toolchain does; the refusal
-    is tested with the macros of such a toolchain defined by hand on x86, which
-    checks its logic and not a real toolchain.
+    linked with `msvcrt.dll` on 64-bit ARM, which no toolchain does; the three
+    builds refuse them when they configure too, with what to use instead
+    (after 5.1.0). The refusal is tested with the macros of such a toolchain
+    defined by hand on x86, which checks its logic and not a real
+    toolchain.
   - `tests/core_math.cpp` checks the `fma()` and `round()` of the C library in
     the four rounding directions, against exact rational arithmetic, then the
     bounds against CORE-MATH called in the downward and the upward rounding,
@@ -164,7 +166,9 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
       Shewchuk and of Triangle leaves, the upper bound of `pow` was below the
       exact value for about half of the arguments with a subnormal result.
       `gaol/math/gaol_core_math_port.h` gives the sources a `fegetround()` that
-      reads MXCSR on x86, 32-bit and 64-bit, and the sources are unchanged
+      reads MXCSR on x86, 32-bit and 64-bit (the control word of the x87 unit
+      where GAOL computes its doubles there, after 5.1.0), and the sources are
+      unchanged
       there; `tests/rounding_direction.cpp` checks `pow` in the six states of
       the two units. On 32-bit x86 that spares `cbrt` and `asinpi` a call of the
       `fegetround()` of the C library at each bound, and a few other functions
@@ -207,7 +211,9 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     `pow([0x0.0000100020002p-1022], [0.5])` did not enclose the root, and
     `pow(x, 0.5)` was below the root rounding upward at a subnormal x. CORE-MATH
     takes its square root from the SSE2 instructions, in the direction of MXCSR,
-    on every 32-bit x86 (`gaol/math/gaol_core_math_port.h`); the `sqrt()` of
+    on every 32-bit x86 that computes its doubles with SSE2, and from `fsqrt`
+    where GAOL computes them on the x87 unit (after 5.1.0)
+    (`gaol/math/gaol_core_math_port.h`); the `sqrt()` of
     glibc and musl is the `fsqrt` of the x87 unit, right as long as that unit
     rounds as MXCSR does, which GAOL sees to, so that there the change drops a
     dependency and changes no result. On 32-bit ARM, `exact_pow()` converted its
@@ -377,12 +383,14 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   precision; on x86-64 processors and, with GCC and Clang, on ARM ones it is
   1 + (2^-1060 + 0), which shows the modes that flush the subnormal numbers to
   zero as well (below). The NEON intervals of 64-bit ARM processors read the
-  register FPCR instead, and a 32-bit x86 processor the control registers of
-  the two units that round (below). Reading the direction with the SSE register
-  and `fegetround()` rather than by an addition made `x + y` take 800 ns rather
-  than 2.8 ns under Rosetta 2, 82 to 98 ns rather than 2.6 to 4 ns with 32-bit
-  Visual C++, and 48 ns rather than 6.4 ns with 32-bit MinGW-w64 15.2; and Clang
-  18 read MXCSR once for a whole loop that changed the rounding direction.
+  register FPCR instead, and a 32-bit x86 processor the control registers of the
+  two units that round (below; with GCC, the control word of the x87 unit alone
+  where GAOL computes its doubles there, after 5.1.0). Reading the direction
+  with the SSE register and `fegetround()` rather than by an addition made
+  `x + y` take 800 ns rather than 2.8 ns under Rosetta 2, 82 to 98 ns rather
+  than 2.6 to 4 ns with 32-bit Visual C++, and 48 ns rather than 6.4 ns with
+  32-bit MinGW-w64 15.2; and Clang 18 read MXCSR once for a whole loop that
+  changed the rounding direction.
   - **Once per function of intervals.** The bounds of the elementary
     functions at doubles are computed by the functions of namespace `upward`
     (`gaol/math/gaol_double_op.h`), which take the direction to be upward
@@ -605,8 +613,10 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   the reading of an interval would lose the flags the program had raised, and
   its `fegetround()` joins by OR the rounding fields of the x87 unit and of
   MXCSR, which is the direction of both only where they agree. On a 32-bit x86
-  processor GAOL also reads them in line, the control word of the x87 unit with
-  `fnstcw` and MXCSR with `stmxcsr`, in one asm statement (inline assembly with
+  processor GAOL also reads them in line (with GCC, the control word alone
+  where GAOL computes its doubles on the x87 unit, after 5.1.0), the control
+  word of the x87 unit with `fnstcw` and MXCSR with `stmxcsr`, in one asm
+  statement (inline assembly with
   Visual C++ for x86), rather than through `fegetround()`, a call that took
   about 80 ns with Visual C++ for x86: the check of each operation compares the
   two, and writes (`fldcw`, `ldmxcsr`) only the register that is not upward,
@@ -2449,6 +2459,42 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   Release), `x + y` takes 3.0 ns rather than 9.1 ns, `x * y` 4.9 ns rather than
   18.3 ns, `sqrt(x)` 8.3 ns rather than 41.3 ns, and `log(x)` 73 ns rather than
   110 ns.
+- **GAOL builds for a 32-bit x86 processor without SSE2** (after 5.1.0),
+  where it computed with SSE2 alone and refused the x87 unit: its doubles are
+  computed on the x87 unit, with GCC and
+  `-ffloat-store -fexcess-precision=fast`, or with Visual C++ and `/arch:IA32`,
+  where the machine building does not run SSE2, or on `-DGAOL_SSE2=OFF`
+  (`--disable-sse2`, `-Denable-sse2=false`), a setting of the developers
+  (`GAOL_USING_X87_UNIT`, see [Building
+  GAOL](building.md#what-the-configuration-decides)). The configuration warns
+  that nothing ensures there that every interval is the tightest one: rounded
+  upward twice, in the registers and then to a double, a result is rounded
+  upward once, but rounded to nearest twice, one result in about 5000 is the
+  other neighbour of the exact value. `gaol::gaol`, `gaol.pc` and `gaol_dep`
+  give the code using GAOL `-mfpmath=387 -ffloat-store -fexcess-precision=fast`
+  with GCC there, and `/arch:IA32` with Visual C++, and `gaol/gaol_config.h`
+  checks that it computes on the x87 unit too. `fma()` is `gaol_fma_upward()`,
+  computed with integers: the `fma()` of glibc for 32-bit x86 is the instruction
+  of the SSE registers on a processor that has it, rounded to nearest in MXCSR
+  (the upper bound of `tan([2^-30])` was 2^-30). With GCC, GAOL reads and writes
+  the
+  control word of the x87 unit alone. It leaves the precision of the unit as
+  the program has it: at 64 bits (glibc's default) or 53 (Visual C++'s),
+  CORE-MATH gave no wrong result upward at 2.4 million random arguments with
+  GCC 12.2, rather than 30 to 40 % of wrong ones without `-ffloat-store`, and
+  at 24 bits, which a program may set, 93 % are wrong. Clang, which ignores
+  `-ffloat-store`, MinGW-w64 and Cygwin are refused there. With Visual C++,
+  which keeps the intermediate values of an expression with the 15-bit
+  exponent of the x87 registers, 22 checks of the tests give wrong values at
+  the edges of the range of the doubles (`cancel_minus()` and `cancel_plus()`
+  next to `DBL_MAX`, the floors of the division of a subnormal by pi, `pown()`
+  beyond the long longs, `atan2_rel()`), which a second warning says, and no
+  job of the continuous integration builds it; with GCC, the configuration
+  "Debian 12 Bookworm i386, doubles on the x87 unit (no SSE2)" builds and
+  tests it. A subnormal read with the underflow exception unmasked stops the
+  program there, the store of an x87 register signalling every subnormal (see
+  [Using GAOL](using.md#the-floating-point-exceptions); see [Compilers and
+  options refused](three-builds.md#compilers-and-options-refused)).
 - **The memory of GAOL's SSE2 intervals** is released with the function
   matching the one that allocated it (`GAOL_MEMFREE()` in `gaol/gaol_port.h`):
   `_aligned_malloc()` and `_aligned_free()` on Windows, where `malloc()` aligns
@@ -2490,16 +2536,17 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   of GAOL, by `gaol/math/gaol_double_op.h` and
   `gaol/math/gaol_core_math_port.h`, and `/fp:fast` by `gaol/gaol_config.h`;
   the code using GAOL is compiled with the model of its project, but
-  `/fp:fast` (up to 5.0.2, `gaol/gaol_config.h` refused it without
-  `/fp:strict`, which `gaol::gaol` gave it). Built with `/fp:strict` for GAOL
-  and without it for the tests, `rounding_direction` and `other_functions`
-  crashed with Visual Studio 2022 on x86 and x64: `round_upward_if_needed()`
-  initialized its 2^-60 as `1.0/2^60`, which Visual C++ computed when the
-  function first ran with `/fp:strict`, and at compile time, in read-only
-  memory, without; the linker kept one copy, and GAOL wrote into it. 2^-60 is
-  now a literal, and the tests pass so. Built without `/fp:strict` everywhere,
-  they passed too, but Visual C++ then assumes rounding to nearest, and nothing
-  certifies the bounds.
+  `/fp:fast`, and with the `/fp:strict` that `gaol::gaol` and `gaol_dep` give
+  it without `GAOL_PRESERVE_ROUNDING` (after 5.1.0; up to 5.0.2,
+  `gaol/gaol_config.h` refused it without `/fp:strict`, which `gaol::gaol`
+  gave it). Built with `/fp:strict` for GAOL and without it for the tests,
+  `rounding_direction` and `other_functions` crashed with Visual Studio 2022 on
+  x86 and x64: `round_upward_if_needed()` initialized its 2^-60 as `1.0/2^60`,
+  which Visual C++ computed when the function first ran with `/fp:strict`, and
+  at compile time, in read-only memory, without; the linker kept one copy, and
+  GAOL wrote into it. 2^-60 is now a literal, and the tests pass so. Built
+  without `/fp:strict` everywhere, they passed too, but Visual C++ then assumes
+  rounding to nearest, and nothing certifies the bounds.
   clang-cl from Clang 16 defines the same macros of the floating-point model as
   Visual C++ (`_M_FP_STRICT` with `/fp:strict` alone, `_M_FP_PRECISE` by
   default): without `/fp:strict` it compiles with
@@ -2512,8 +2559,9 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   rounding some results twice. `-msse2` makes it compute them in SSE2
   (`_M_IX86_FP` 2, `FLT_EVAL_METHOD` 0), as Visual C++ does by default. CMake
   and meson give it to GAOL and to the code using GAOL (`gaol::gaol`,
-  `gaol.pc`), which is given no other flag with clang-cl (up to 5.0.2, it was
-  given it with the other flags of interval arithmetic).
+  `gaol.pc`), which is given no other flag with clang-cl but `/fp:strict`
+  without `GAOL_PRESERVE_ROUNDING` (after 5.1.0; up to 5.0.2, it was given it
+  with the other flags of interval arithmetic).
 - **`-ffinite-math-only` is refused** by `gaol/gaol_config.h`, as `-ffast-math`
   and `/fp:fast` are; GAOL 4 refused none of them. `-ffast-math` and `-Ofast`
   turn it on, and the compiler then takes NaN and infinities never to occur, in
@@ -2536,11 +2584,12 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     the flags of the project. With Clang, `-ffast-math` and `-Ofast` turn
     `-frounding-math` off too, which `-fno-fast-math` does not turn on again:
     the three builds put all the flags of GAOL after those of the user, and the
-    code using GAOL, compiled without `-frounding-math`, passes
-    `tests/rounding_direction.cpp` after `-ffast-math -fno-fast-math` (Clang 18
-    and 21) and `-Ofast -fno-fast-math` (Clang 21), where 54 and 126 of its
-    292728 checks then failed with Clang 18 (an empty operand raised the
-    invalid-operation flag).
+    code using GAOL is right: without `GAOL_PRESERVE_ROUNDING`,
+    `-frounding-math` comes after `-fno-fast-math` (after 5.1.0), and compiled
+    without `-frounding-math`, `tests/rounding_direction.cpp` passes after
+    `-ffast-math -fno-fast-math` (Clang 18 and 21) and `-Ofast -fno-fast-math`
+    (Clang 21), where 54 and 126 of its 292728 checks then failed with Clang 18
+    (an empty operand raised the invalid-operation flag).
   - **With GCC from version 12, more options are refused.**
     `gaol/gaol_config.h` refuses `-fno-signed-zeros`, `-fno-trapping-math`,
     `-fassociative-math` and `-freciprocal-math` too, and so
@@ -2598,14 +2647,45 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
 - **ARM64EC is refused** by `gaol/gaol_config.h` (`_M_ARM64EC`), the ARM64
   code of Windows that keeps the conventions of x64: GAOL would take its x64
   paths there, which set the rounding direction in MXCSR, and no build aims at
-  that target. The comments said that it was refused.
+  that target. The comments said that it was refused. The three builds
+  refuse it when they configure too (after 5.1.0), with the C compiler as with
+  the C++ compiler, as they refuse Windows on 32-bit ARM with another compiler
+  than Visual C++ and mingw-w64 12 or later linked with `msvcrt.dll` on 64-bit
+  ARM, which `gaol/gaol_config.h` alone refused, when compiling.
+- **The refusals say what to use instead** (after 5.1.0), in the messages of
+  the three builds and in those of `gaol/gaol_config.h`, which the code using
+  GAOL sees too: GCC for Clang on 32-bit ARM (`g++`, or
+  `arm-linux-gnueabihf-g++` when cross-compiling); Clang 18 or GCC for Clang
+  14 on 64-bit ARM, with the commands of the three builds; for Windows on
+  32-bit ARM, a build for 64-bit ARM (MSYS2 CLANGARM64, llvm-mingw in its UCRT
+  variant, or Visual Studio with `-A ARM64`), or Linux with GCC on a processor
+  that has 32-bit ARM only; for mingw-w64 12 or later linked with `msvcrt.dll`
+  on 64-bit ARM, a mingw-w64 that links the UCRT, mingw-w64 11 or Visual
+  Studio; for ARM64EC, `-A ARM64` rather than `-A ARM64EC` with the Visual
+  Studio generators of CMake, the environment of `vcvarsall.bat arm64` without
+  `/arm64EC`, or `--target=aarch64-pc-windows-msvc` with clang-cl. In the
+  continuous integration, the configuration that checks the refusal of Clang 14
+  on 64-bit ARM configures the three builds with Clang 18 too, and
+  `.github/scripts/refused-targets.sh` configures them with the macros of each
+  target refused defined by hand, and of the neighbours that GAOL accepts.
+- **Visual C++ for 32-bit ARM is compiled with `/EHsc`** (after 5.1.0), which
+  CMake gives Visual C++ on the other architectures only: GAOL was compiled
+  there without the unwinding of exceptions (warning C4530), and the guards
+  that set the rounding direction back when a reading throws did not run.
+  `CMakeLists.txt` gives it unless `CMAKE_CXX_FLAGS` asks for another `/EH`
+  model, as meson does. A configuration of the continuous integration
+  compiles GAOL, its tests and its examples with Visual Studio 2022 for 32-bit
+  ARM (but two tests, on which its `CL.exe` crashes), fails on a C4530, and
+  runs none of them, no runner running a program for 32-bit ARM: nothing
+  checks the bounds of GAOL there.
 - **GCC 12.2 for a 64-bit ARM target** (Debian 12, GCC 12.2.0) writes
   `denorm_min()` on 16 bytes in a list of doubles, with `-frounding-math`, and
   reads the constants that follow it 8 bytes too early (issue #374): the three
   builds give `-fno-section-anchors` to GAOL, to CORE-MATH and to the tests
   compiled as they are with GCC 12 (up to 5.0.2, to all the tests, to the
-  examples and to the code that uses GAOL, `gaol::gaol` and `gaol.pc`, too,
-  which are compiled without `-frounding-math` now), and `tests/numbers.cpp`
+  examples and to the code that uses GAOL, `gaol::gaol` and `gaol.pc`, too;
+  these are given `-frounding-math` again without `GAOL_PRESERVE_ROUNDING`
+  after 5.1.0, but not `-fno-section-anchors`), and `tests/numbers.cpp`
   writes that double as a literal. GCC 11.4, 13.3 and 14.2 for 64-bit ARM are
   right; 13.1 and 13.2 have not been tried there, and the builds do not give
   them the option.
@@ -2695,6 +2775,24 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   went into the library may clash with them at the link of the static library.
   The version that brings these changes is 5.1.0, whose shared library keeps
   the soname `libgaol.so.5`.
+- **The code using GAOL is given `-frounding-math` again** (after 5.1.0),
+  after `-fno-fast-math`, with GCC and Clang, and `/fp:strict` with Visual C++
+  and clang-cl, where GAOL is built without `GAOL_PRESERVE_ROUNDING`
+  (`--enable-preserve-rounding`, `-Denable-preserve-rounding=true`), as it is
+  by default: `gaol::gaol`, `gaol.pc` and `gaol_dep` give them. GAOL 5.1.0
+  gave neither, and GAOL 5.0 gave them with the other flags of interval
+  arithmetic. GAOL leaves the rounding direction upward for the whole program,
+  and without them the compiler computes some of the doubles of the program
+  when compiling, to nearest: GCC 15 counted when compiling the 501 turns of
+  `for (double t = 0; t < 5; t += 1e-2)`, which the program ran upward, the
+  last one with t = 5.0000000000001155, outside the condition of the loop (two
+  tests of Codac). With `GAOL_PRESERVE_ROUNDING`, which gives the program its
+  direction back after each operation, neither is given. `-ffp-contract=off`
+  and `-fno-section-anchors` are not given (see [Using
+  GAOL](using.md#using-gaol)). `tests/arithmetic.cpp` checks that loop, and
+  `tests/find_package`, `tests/fetch_content`,
+  `tests/meson_subproject/check_flags.py` and `.github/scripts/tests.sh` check
+  that the flag is given without `GAOL_PRESERVE_ROUNDING`, and not with it.
 - **What `fma()` computed by GAOL costs, against GAOL 4 and against the
   instruction** (i7-1185G7, GCC 15, `-O3`; ns per operation on the interval
   [x, 1.001 x], operands drawn at random, median of 6 alternating runs on one
@@ -2784,7 +2882,11 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   `gaol/float/` too with `gaol_generator_mul_i2f.py`, the script that writes the
   cases of the product of `interval2f`, are not installed, `gaol/gaol` does not
   include them, and their tests, `tests/intervalf.cpp` and
-  `tests/interval2f.cpp`, are skipped.
+  `tests/interval2f.cpp`, are built and run only where the macro is defined
+  (`interval2f` where the SSE3 instructions are used): the three builds read
+  that line of `gaol/gaol_config.h`, and configure again when the file
+  changes. Elsewhere they are neither built nor run, nor reported as skipped
+  (after 5.1.0; up to 5.1.0 they were built and skipped).
 - **The three builds make the same archive of the sources, and CMake makes the
   packages** (CPack, see [Building
   GAOL](building.md#the-archive-of-the-sources-and-the-packages)):
@@ -2879,13 +2981,16 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   itself, against the declaration of the C library. The file is gone (see
   above), and the macro with it. meson installs the headers for MinGW and
   Visual C++, as configure now does too. Both install a `gaol.pc`, which gives
-  the code using GAOL `-fno-fast-math` with GCC and Clang and, on 32-bit x86,
-  `-msse2 -mfpmath=sse` (`-msse2` with clang-cl) and `-faligned-new=8` on
-  Windows, not the other flags of interval arithmetic, which GAOL alone is
-  compiled with (up to 5.0.2, it gave them all, and `-mno-daz-ftz`). The meson
-  build no longer requires flex and bison: it compiles the lexer and the parser
-  committed, as CMake does, and its generators, whose output nothing compiled,
-  are gone.
+  the code using GAOL `-fno-fast-math` with GCC and Clang, `-frounding-math`
+  (`/fp:strict` with Visual C++ and clang-cl) without `GAOL_PRESERVE_ROUNDING`
+  (after 5.1.0) and, on 32-bit x86, `-msse2 -mfpmath=sse` (`-msse2` with
+  clang-cl; for the x87 unit, `-mfpmath=387 -ffloat-store
+  -fexcess-precision=fast` with GCC and `/arch:IA32` with Visual C++, after
+  5.1.0) and `-faligned-new=8` on Windows, not the other flags of interval
+  arithmetic, which GAOL alone is compiled with (up to 5.0.2, it gave them all,
+  and `-mno-daz-ftz`). The meson build no longer requires flex and bison: it
+  compiles the lexer and the parser committed, as CMake does, and its
+  generators, whose output nothing compiled, are gone.
 - **The three builds are alike** (GAOL v5, see [Building GAOL](building.md)
   and [The three builds](three-builds.md)):
   - **The same macros in `gaol/gaol_configuration.h`**, and nothing else (but
@@ -2972,6 +3077,16 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     the third flags, configure left the standard to the compiler (C23 with
     GCC 15) and meson took `gnu11`, and the audit of the three builds compared
     the flags of the C++ sources only (see [The three builds](three-builds.md)).
+    `-fexcess-precision=standard`, which the three builds gave them wherever
+    the C compiler took it, as the README of CORE-MATH proposes for the x87
+    unit, is given nowhere (after 5.1.0). Where `FLT_EVAL_METHOD` is 0 it
+    changed no result: the 38 objects were the same with and without it on
+    x86-64, 64-bit ARM and armhf, and on 32-bit x86 with SSE2, where GCC 12.2
+    still converts 64-bit integers with the x87 unit, it changed those
+    conversions in 11 or 12 of them, whose results were the same at 19.2
+    million calls. On the x87 unit, GCC 9.4 computed with it, to nearest when
+    compiling, constants that CORE-MATH rounds in the direction in effect
+    (`exp2(-2000)` upward was 0).
     A shared `libgaol` exports from these C sources only the 38 functions
     `gaol_cr_*` of `gaol/math/gaol_core_math.h`, the same with the three builds.
   - **The flags of the library alone.** `-funroll-loops -fomit-frame-pointer
@@ -3064,7 +3179,7 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     and the parser by `make maintainer-clean`, which no build could make
     again without flex and bison.
   - **The shared library** is `libgaol.so.<major>.<minor>.<micro>`
-    (`libgaol.so.5.1.0` for GAOL 5.1.0), whose soname is `libgaol.so.5`, with
+    (`libgaol.so.5.2.0` for GAOL 5.2.0), whose soname is `libgaol.so.5`, with
     configure (`libgaol-5.0.so.0` before), meson (no version before) and CMake,
     which builds it with `BUILD_SHARED_LIBS` (a static library only before). The
     three builds make the static library alone by default, compiled as
@@ -3115,8 +3230,10 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     nothing since `GAOL_PUBLIC` is empty (configure builds it by default).
   - **The version is 5.0.0 everywhere**: configure gave `"5.0.0"`, its quotes
     included, to `PACKAGE_VERSION`. `configure --help` and the summary of
-    meson give the address for the bug reports, jordan.ninin@ensta.fr, and
-    the page of GAOL v5, https://github.com/Jordan08/GAOL.
+    meson give where to report bugs, the issues of GAOL v5,
+    https://github.com/Jordan08/GAOL/issues (up to 5.1.0, the address
+    jordan.ninin@ensta.fr), and the page of GAOL v5,
+    https://github.com/Jordan08/GAOL.
     The version is in `VERSION.txt` alone, where GAOL 4 wrote it in
     `configure.ac`, in `meson.build` and, for Visual C++ and MinGW, in two
     headers, and the three builds read it by the same rules: the six blanks of

@@ -1,3 +1,144 @@
+2026-12-09  Jordan Ninin  <jordan.ninin@ensta.fr>
+
+	GAOL 5.2.0: -frounding-math (/fp:strict with Visual C++ and
+	clang-cl) given again to the code using GAOL built without
+	GAOL_PRESERVE_ROUNDING, GAOL built for a 32-bit x86 processor
+	without SSE2, the refusals of compilers and targets that say what to
+	use instead, -fexcess-precision=standard given nowhere, the issues of
+	GAOL v5 as where to report bugs, and the tests of the intervals of
+	floats where these are compiled (pull requests #488, #489 and #491
+	to #494).
+
+	* configure.ac, meson.build: configure --help and the summary of
+	meson give the issues of GAOL v5,
+	https://github.com/Jordan08/GAOL/issues, as where to report bugs,
+	where they gave an electronic address.  doc/building.md,
+	manual/v5/chapters (02_installation) (#488).
+	* tests/CMakeLists.txt, tests/Makefile.am, tests/meson.build,
+	configure.ac, Makefile.am, gaol/gaol_config.h (comment),
+	tests/intervalf.cpp, tests/interval2f.cpp: the tests intervalf and
+	interval2f are
+	built and run only where a developer of GAOL defines
+	GAOL_FLOAT_INTERVALS in gaol/gaol_config.h (interval2f where the SSE3
+	instructions are used), which the three builds read, configuring
+	again when the file changes; elsewhere they are neither built, nor
+	run, nor reported as skipped.  doc/tests.md, doc/three-builds.md,
+	doc/continuous-integration.md, manual/v5/chapters (02_installation,
+	14_tests_ci) (#489).
+	* CMakeLists.txt, configure.ac, meson.build, meson_options.txt,
+	gaol/meson.build, cmake/gaol_configuration.h.in,
+	gaol/gaol_configuration.h.in, gaol/gaol_configuration_meson.h.in,
+	gaol/gaol_config.h, gaol/gaol_fpu.h, gaol/gaol_fpu_fenv.h,
+	gaol/math/gaol_core_math_port.h, gaol/math/gaol_fma.h: GAOL builds
+	for a 32-bit x86 processor without SSE2, where it computed with SSE2
+	alone: its doubles are computed on the x87 unit, with GCC and
+	-ffloat-store -fexcess-precision=fast, or with Visual C++ and
+	/arch:IA32, where the machine building does not run SSE2, or on
+	-DGAOL_SSE2=OFF (--disable-sse2, -Denable-sse2=false), a setting of
+	the developers (GAOL_USING_X87_UNIT).  The configuration warns that
+	nothing ensures there that every interval is the tightest one: a
+	result rounded upward twice, in the registers and then to a double,
+	is rounded upward once, but one rounded to nearest twice is the other
+	neighbour of the exact value once in about 5000.  gaol::gaol,
+	gaol.pc and gaol_dep give the code using GAOL
+	-mfpmath=387 -ffloat-store -fexcess-precision=fast with GCC and
+	/arch:IA32 with Visual C++ there.  fma() is gaol_fma_upward(), the
+	fma() of glibc being the instruction of the SSE registers, rounded to
+	nearest, on a processor that has it (the upper bound of
+	tan([2^-30]) was 2^-30).  With GCC, GAOL reads and writes the control
+	word of the x87 unit alone; it leaves the precision of the unit as
+	the program has it (at 24 bits, 93 % of the results of CORE-MATH
+	rounded upward are wrong).  Clang, MinGW-w64 and Cygwin are refused
+	there.  With Visual C++, 22 checks of the tests give wrong values at
+	the edges of the range of the doubles, which a second warning says.
+	tests/rounding_direction.cpp checks there that the field RC alone
+	changes, from the four directions and the precisions 64, 53 and 24
+	bits, and tests/extended_precision.cpp the bounds of tan, sin, tanh
+	and exp2 at tiny arguments; refused_x87_unit_with_sse2
+	(tests/CMakeLists.txt) and tests/refused_options.sh check that the
+	code computing with SSE2 is refused with such a GAOL;
+	tests/core_math.cpp, tests/find_package, tests/fp_strict,
+	.github/audit and .github/scripts (headers.sh, tests.sh) handle that
+	build too.
+	.github/workflows/containers.yml: the configuration "Debian 12
+	Bookworm i386, doubles on the x87 unit (no SSE2)" builds and tests
+	it with GCC.  README.md, doc/building.md, doc/three-builds.md,
+	doc/using.md, doc/tests.md, doc/continuous-integration.md (#491).
+	* gaol/gaol_config.h, CMakeLists.txt, configure.ac, meson.build: the
+	refusals of compilers and targets say what to use instead: GCC for
+	Clang on 32-bit ARM, Clang 18 or GCC for Clang 14 on 64-bit ARM, with
+	the commands of the three builds, a build for 64-bit ARM (or Linux
+	with GCC) for Windows on 32-bit ARM, a mingw-w64 that links the UCRT
+	for mingw-w64 12 or later linked with msvcrt.dll on 64-bit ARM, and
+	-A ARM64 (or vcvarsall.bat arm64, or --target=aarch64-pc-windows-msvc)
+	for ARM64EC.  The three builds refuse ARM64EC, Windows on 32-bit ARM
+	with another compiler than Visual C++, and mingw-w64 12 or later
+	linked with msvcrt.dll on 64-bit ARM when they configure, which
+	gaol/gaol_config.h alone refused, when compiling.  CMakeLists.txt
+	gives Visual C++ for 32-bit ARM /EHsc, which CMake omits on that
+	architecture: GAOL was compiled there without the unwinding of
+	exceptions, and the rounding direction was not set back when a
+	reading threw.  tests/CMakeLists.txt, tests/refused_options.sh,
+	.github/scripts/refused-targets.sh, .github/workflows (build-systems,
+	linux, windows), .github/actions: the refusals are checked in the
+	three builds, the configuration of Clang 14 for 64-bit ARM accepts
+	Clang 18, and Visual Studio 2022 compiles GAOL for 32-bit ARM without
+	running anything.  doc/three-builds.md, doc/tests.md, doc/tools.md,
+	doc/continuous-integration.md, manual/v5/chapters (02_installation,
+	14_tests_ci) (#492).
+	* CMakeLists.txt, configure.ac, 3rd/Makefile.am, gaol/meson.build,
+	.github/audit/compare.py: -fexcess-precision=standard, which the
+	three builds gave the C sources of CORE-MATH wherever the C compiler
+	took it, is given nowhere.  It changed no result where
+	FLT_EVAL_METHOD is 0, and on the x87 unit GCC 9.4 computed with it,
+	to nearest when compiling, constants that CORE-MATH rounds in the
+	direction in effect (exp2(-2000) upward was 0; #491 had left it out
+	there).  doc/three-builds.md, doc/tests.md,
+	doc/continuous-integration.md (#491, #493).
+	* CMakeLists.txt, cmake/gaolConfig.cmake.in, cmake/gaol.pc.in,
+	configure.ac, gaol.pc.in, meson.build, gaol/meson.build: without
+	GAOL_PRESERVE_ROUNDING (--enable-preserve-rounding,
+	-Denable-preserve-rounding=true), the default, gaol::gaol, gaol.pc
+	and gaol_dep give the code using GAOL -frounding-math again, after
+	-fno-fast-math, with GCC and Clang, and /fp:strict with Visual C++
+	and clang-cl; 5.1.0 gave neither, and 5.0 gave them with the other
+	flags of interval arithmetic.  GAOL leaves the rounding direction
+	upward for the whole program, and without them GCC 15 counted when
+	compiling, to nearest, the 501 turns of
+	for (double t = 0; t < 5; t += 1e-2), which the program ran upward,
+	the last one with t = 5.0000000000001155, outside the condition of
+	the loop (two tests of Codac).  With GAOL_PRESERVE_ROUNDING, neither
+	is given.  -ffp-contract=off and -fno-section-anchors are not given.
+	tests/arithmetic.cpp checks that loop; tests/find_package,
+	tests/fetch_content, tests/meson_subproject/check_flags.py and
+	.github/scripts/tests.sh check that the flag is given without
+	GAOL_PRESERVE_ROUNDING and not with it.  README.md, doc/using.md,
+	doc/building.md, doc/three-builds.md, doc/tests.md, doc/tools.md,
+	doc/continuous-integration.md, examples, manual/v5/chapters
+	(02_installation, 03_using, 04_rounding, 14_tests_ci, 15_migration)
+	(#494).
+	* doc/differences.md: the changes of #488, #489 and #491 to #494.
+	doc/using.md: the precision of the x87 unit, which GAOL leaves as the
+	program has it.  doc/building.md: GAOL_USING_X87_UNIT after the
+	macros of a universal build of macOS, whose row names "the three
+	macros above", and --disable-sse2 and enable-sse2 among the settings
+	of the developers.  manual/v5/chapters (02_installation, 03_using,
+	04_rounding, 14_tests_ci, 15_migration): GAOL built for the x87 unit,
+	where the manual still refused it (#491).
+
+	* VERSION.txt, configure: the version is 5.2.0.  The shared library
+	keeps the soname libgaol.so.5.
+	* configure.ac, CMakeLists.txt, manual/meson.build,
+	manual/v5/manual_gaolv5.tex: the manual of GAOL v5 is its edition 5.2,
+	of 9 December 2026 (5.1, of 6 December, for 5.1.0); doc/building.md
+	and manual/v5/chapters (02_installation) give the edition 5.2 to a
+	manual compiled by hand.
+	* doc/building.md, doc/three-builds.md, doc/differences.md,
+	manual/v5/chapters (02_installation): the shared library of 5.2.0,
+	given as an example, is libgaol.so.5.2.0.
+	* manual/Manual_GAOLv5.pdf: rebuilt for 5.2.0, with the texts of #488,
+	#489 and #491 to #494 and those of this entry.
+
 2026-12-06  Jordan Ninin  <jordan.ninin@ensta.fr>
 
 	GAOL 5.1.0: findings of the review of 19 and 20 November in the

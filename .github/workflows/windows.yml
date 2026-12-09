@@ -40,6 +40,10 @@
 # there, and the job checks the code of it, GAOL v5), and with llvm-mingw
 # 20250305 (Clang 20, a mingw-w64 calling itself 13 whose functions of <fenv.h>
 # take FPCR for the exception flags, as those of the first do, GAOL v5).
+# Builds GAOL, its tests and its examples with Visual Studio 2022 for 32-bit ARM
+# (-A ARM, the SDK 10.0.22621), and runs nothing: no runner runs a program for
+# 32-bit ARM Windows, and CL.exe crashes on two tests, which the job tolerates
+# (GAOL v5).
 #
 # A job is a group of configurations that run one after the other on the
 # same image of runner, each one an action of .github/actions/ called
@@ -136,7 +140,8 @@ jobs:
       # asinpi (3rd/README.md, item 6): tests/core_math.cpp checks them.
       # The sources of GAOL refuse it without /fp:strict from Clang 16, as
       # they refuse Visual C++, and its headers do not, the code using GAOL
-      # being given no flag: tests/fp_strict checks both (GAOL v5).
+      # being given /fp:strict only without GAOL_PRESERVE_ROUNDING:
+      # tests/fp_strict checks both (GAOL v5).
       - id: c4
         name: 'Visual Studio 2022 clang-cl x64 Release'
         if: ${{ !cancelled() }}
@@ -171,9 +176,9 @@ jobs:
           exit $status
 
   w2:
-    name: 'Visual Studio 2022 x86 and clang-cl x64 Debug (3 configurations)'
+    name: 'Visual Studio 2022 x86, clang-cl x64 Debug and ARM built only (4 configurations)'
     runs-on: windows-2022
-    timeout-minutes: 180
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v7
       - id: c1
@@ -208,20 +213,28 @@ jobs:
           clang_cl: 'true'
           arch: 'x64'
           config: 'Debug'
+      - id: c4
+        name: 'Visual Studio 2022 ARM (32-bit) Release, built only'
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/windows-visual-studio-arm32
+        timeout-minutes: 60
+        with:
+          desc: 'Visual Studio 2022 ARM (32-bit) Release, built only'
       - name: Results of the configurations
         if: ${{ always() }}
         shell: bash
         env:
           OUTCOMES: >-
-            c1=${{ steps.c1.outcome }} c2=${{ steps.c2.outcome }} c3=${{ steps.c3.outcome }}
+            c1=${{ steps.c1.outcome }} c2=${{ steps.c2.outcome }} c3=${{ steps.c3.outcome }} c4=${{ steps.c4.outcome }}
         run: |
           status=0
-          printf '### %s\n\n| Configuration | Result |\n| --- | --- |\n' 'Visual Studio 2022 x86 and clang-cl x64 Debug' >> "$GITHUB_STEP_SUMMARY"
+          printf '### %s\n\n| Configuration | Result |\n| --- | --- |\n' 'Visual Studio 2022 x86, clang-cl x64 Debug and ARM built only' >> "$GITHUB_STEP_SUMMARY"
           for kv in $OUTCOMES; do
             case "${kv%%=*}" in
               c1) name='Visual Studio 2022 x86 Debug' ;;
               c2) name='Visual Studio 2022 x86 Release' ;;
               c3) name='Visual Studio 2022 clang-cl x64 Debug' ;;
+              c4) name='Visual Studio 2022 ARM (32-bit) Release, built only' ;;
             esac
             printf '| %s | %s |\n' "$name" "${kv#*=}" >> "$GITHUB_STEP_SUMMARY"
             [ "${kv#*=}" = success ] || status=1

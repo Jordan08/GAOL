@@ -175,7 +175,13 @@ which `numbers` checks there too.
   (`[0.5]` against `[4.9e-324, 1e-300]`) or beyond the largest double
   (`[DBL_MAX]` against `[0.5]` and `[1]`): GCC at `-O3` computed the terms of
   their TwoSum after the direction was set back to upward, where it is no
-  longer exact (GAOL v5).
+  longer exact (GAOL v5). Without `GAOL_PRESERVE_ROUNDING`, a loop of the
+  program on a double, `for (double t = 0; t < 5; t += 1e-2)`, run in the
+  direction upward that GAOL leaves, has to keep its condition in every turn:
+  compiled without `-frounding-math`, which `gaol::gaol`, `gaol.pc` and
+  `gaol_dep` give there, GCC 15 counted its turns when compiling, to nearest,
+  501, and the last one had t = 5.0000000000001155 (GAOL v5; not checked with
+  Visual C++ without `/fp:strict`).
 - **`elementary`:** `exp`, `log`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`,
   `sinh`, `cosh`, `tanh`, `asinh`, `acosh`, `atanh`, `sqrt` and
   `pow` at doubles, at intervals, and at intervals whose images
@@ -277,7 +283,12 @@ which `numbers` checks there too.
   16 states of the field RC and the two flush modes of MXCSR, with other bits
   that must not change: the field RC is the direction asked, and no other bit
   changes, the flush modes and the exception flags among them (and, for 32-bit
-  x86, the same of the control word of the x87 unit). On an x86-64 processor,
+  x86, the same of the control word of the x87 unit). Where GAOL computes its
+  doubles on the x87 unit, built for a processor without SSE2
+  (`GAOL_USING_X87_UNIT`, GAOL v5), they are called from the four directions
+  of the control word, with its precision at 64, 53 and 24 bits: the field RC
+  is the direction asked, and no other bit changes; MXCSR is not read, which
+  such a processor may not have. On an x86-64 processor,
   `get_rounding()`, `set_rounding()` and `set_rounding_and_flush_modes()` are
   called in the six states above, with each flush mode and with other bits in
   the registers (the precision of the control word, the exception flags of
@@ -1740,7 +1751,19 @@ which `numbers` checks there too.
   with mpmath at 5000 bits. Built on the x87 unit, the test fails on Debian 12
   i386 with GCC 12 (22 checks rounded to nearest, tried without `expm1`,
   `exp2m1`, `exp10m1`, `sinpi`, `cospi` and `tanpi`), and on x86-64 with
-  `-mfpmath=387` and GCC 9 (76 of its 300 checks).
+  `-mfpmath=387` and GCC 9 (76 of its 300 checks). Built for a processor
+  without SSE2 (`GAOL_USING_X87_UNIT`, GAOL v5), GAOL computes there with
+  `-ffloat-store -fexcess-precision=fast` and with `gaol_fma_upward()` for
+  `fma()`, and the test checks CORE-MATH rounded upward alone, as where
+  that function is taken elsewhere: it and GAOL's bounds pass, where 14
+  checks upward and 16 bounds failed without `-ffloat-store` (GCC 12 on
+  Debian 12 i386). The bounds of `tan`, `sin`, `tanh` and `exp2` at tiny
+  arguments (2^-30, 2^-200, 2^-1000, and their opposites), where the sources
+  of CORE-MATH return `fma(x, 2^-54, x)` and the like, are checked against
+  `tan(x) > x`, `sin(x) < x`, `tanh(x) < x` and `2^x > 1`: on the x87 unit
+  with the `fma()` of glibc, the instruction of the SSE registers rounded to
+  nearest on a processor that has it, the upper bound of `tan([2^-30])` was
+  2^-30 (GAOL v5).
 - **`reverse`:** the relational functions against the reverse functions of
   IEEE 1788-2015 (10.5.4, Table 10.1): `sqrt_rel` (`sqrRev`), `invabs_rel`
   (`absRev`), `nth_root_rel` (`pownRev`, for every integer p, GAOL v5),
@@ -1943,15 +1966,29 @@ which `numbers` checks there too.
   leave `__FAST_MATH__` undefined and `__FINITE_MATH_ONLY__` at 1 (GAOL v5).
   `tests/fp_strict` is the check of the floating-point models of Visual C++ and
   clang-cl: the headers compile with `/fp:strict`, `/fp:precise` and without
-  `/fp` option, as the code using GAOL does, and are refused with `/fp:fast`; a
+  `/fp` option, as the code using GAOL does (it gets `/fp:strict` from
+  `gaol::gaol` without `GAOL_PRESERVE_ROUNDING`), and are refused with
+  `/fp:fast`; a
   header of the sources of GAOL is refused without `/fp:strict` (GAOL v5, where
   the headers were).
   **`refused_arm64ec`** (CMake build) and the same check in
   **`refused_options.sh`** and **`refused_options`** compile
   `tests/refused_options.cpp` with `-D_M_ARM64EC=1`, which stands for ARM64EC,
   the 64-bit ARM code of Windows that keeps the conventions of x64, and the
-  compilation has to fail with the message of `gaol/gaol_config.h`: GAOL would
-  take its paths for x64 there, and no build targets it (GAOL v5).
+  compilation has to fail with the message of `gaol/gaol_config.h`, which says
+  how to build for ARM64 instead (`-A ARM64 rather than -A ARM64EC`): GAOL would
+  take its paths for x64 there, and no build targets it (GAOL v5). The three
+  builds refuse it when configuring too, which `.github/scripts/refused-targets.sh`
+  checks (below).
+  **`refused_x87_unit_with_sse2`** (CMake build, on x86 with GCC or Clang, but
+  where GAOL computes on the x87 unit) and the same check in
+  **`refused_options.sh`** and **`refused_options`** compile
+  `tests/refused_options.cpp` with `-DGAOL_USING_X87_UNIT=1`, which stands for
+  a GAOL built for a 32-bit x86 processor without SSE2, by code that computes
+  its doubles with SSE2, whose inline functions would round in a direction
+  GAOL does not set there: the compilation has to fail with the message of
+  `gaol/gaol_config.h`, the one that refuses Clang where Clang compiles
+  (GAOL v5).
 - **`refused_aligned_new`, `refused_aligned_new_cxx17` and
   `refused_aligned_new_positive`** (CMake build, where the intervals are the SSE2
   ones, on a system that is not Windows, with GCC or Clang, and not where
@@ -1984,13 +2021,31 @@ which `numbers` checks there too.
   headers, and says what the headers of such a toolchain say (`__MINGW32__`,
   `__MINGW64_VERSION_MAJOR`, `_UCRT`, `__aarch64__` or `__arm__`, and no
   `__x86_64__`): 32-bit ARM with mingw-w64 11 and 64-bit ARM with mingw-w64 12
-  without `_UCRT` have to fail with the message of the header; 64-bit ARM with
+  without `_UCRT` have to fail with the message of the header, and what it says
+  to build with instead (a build for 64-bit ARM with MSYS2 CLANGARM64; a
+  mingw-w64 that links the UCRT); 64-bit ARM with
   mingw-w64 11, and with 12 saying `_UCRT` (the `fma()` and `round()` of
   `ucrtbase.dll`), have to compile. Those macros are defined by hand on an x86
   system: the tests check the logic of the refusal, not a real toolchain for
   ARM, which no job builds for the two refused cases. The job of `windows.yml` that builds
   llvm-mingw 20230320 on the arm64 runners is the test of the second case, with
   the toolchain itself (GAOL v5).
+- **`.github/scripts/refused-targets.sh`** (not a test of the builds: the
+  configuration "Refused targets of Windows" of `build-systems.yml` runs it, on
+  x86, and it runs by hand from the root of the tree): the targets of Windows
+  that `gaol/gaol_config.h` refuses, ARM64EC, Windows on 32-bit ARM with a
+  compiler other than Visual C++, and mingw-w64 for 64-bit ARM of version 12 or
+  later linked with `msvcrt.dll`, are refused by the three builds when
+  configuring (GAOL v5). The script configures CMake, `configure` and meson
+  with the macros of each target defined by hand (`-D_M_ARM64EC=1`;
+  `-D_WIN32=1 -D__MINGW32__=1 -D__arm__=1`, and `-D_WIN32=1 -D__arm__=1` with
+  Clang where `clang` is installed; `-D_WIN32=1 -D__MINGW32__=1
+  -D__MINGW64_VERSION_MAJOR=12 -D__aarch64__=1`), for the C compiler alone and
+  for the C++ compiler alone, and each of these 24 configurations has to fail,
+  its messages naming the compiler, the target and what to build instead. The
+  neighbours that GAOL takes, mingw-w64 12 for 64-bit ARM linking the UCRT
+  (`-D_UCRT=1` too), mingw-w64 11 for 64-bit ARM, and Visual C++ for 32-bit ARM
+  (`-D_WIN32=1 -D_M_ARM=7`), have to configure, in the three builds.
 - **`cpack_stale_configure`** (CMake build, on a Unix system that builds for
   itself, where the tree has a `configure`): a script, not a program
   (`tests/cpack_stale_configure.cmake`). CPack puts `configure` in the archive
@@ -2135,8 +2190,12 @@ which `numbers` checks there too.
   an interval: the exception went to a `try` around the checks, which
   skipped the six after it (GAOL v5). `intervalf` and `interval2f` test
   the intervals of floats where a developer of GAOL compiles them
-  (`GAOL_FLOAT_INTERVALS`, see `gaol/gaol_config.h`), and are skipped otherwise
-  (exit status 77). `constructor`, `assignment`, `arithmetic_operators` and
+  (`GAOL_FLOAT_INTERVALS`, see `gaol/gaol_config.h`), `interval2f` where the
+  build uses the SSE3 instructions (not in a universal build of macOS, whose
+  arm64 part would skip it): the three builds read the line of
+  `gaol_config.h` and build and run them only then, and otherwise leave them
+  out, which no test report shows (GAOL v5: they were built and skipped, exit
+  status 77). `constructor`, `assignment`, `arithmetic_operators` and
   `relations` also check the integers (GAOL v5): `interval(n)` and
   `interval(a, b)` around 2^53, 2^63 and 2^64, for integers of every width
   and in the four rounding directions, and empty for bounds in the wrong
@@ -2303,7 +2362,9 @@ The three builds compile them with `WITH_TESTS` (CMake), `--with-tests`
 the examples of `examples/` too, where they are built (see
 [Building GAOL](building.md#tests-examples-performance-and-the-parser)). They are
 compiled as the code using GAOL, without the flags of interval arithmetic
-(GAOL v5), but `compoundm1`, `core_math` and `extended_precision`, which compute
+(GAOL v5; with the `-frounding-math`, or `/fp:strict`, that `gaol::gaol`,
+`gaol.pc` and `gaol_dep` give without `GAOL_PRESERVE_ROUNDING`), but
+`compoundm1`, `core_math` and `extended_precision`, which compute
 with sources of the library in the four rounding directions, and `misc`, which
 reads the macros that these flags decide. Built
 without exceptions (configure `--disable-exceptions`, meson
@@ -2323,13 +2384,15 @@ and 1 044 of `elementary` with SSE4.1, `round_ties_to_away([-1.5])` being [-1].
 `tests/meson_subproject` with a GAOL brought in as a meson subproject (GAOL
 v5), which meson refused. Its test `flags` checks that `gaol_dep` and `gaol.pc`
 give their compilation and their link none of the flags GAOL is compiled with
-but `-fno-fast-math`, with GCC and Clang, and the flags of the `Cflags` of
-`gaol.pc`, `-fno-fast-math` and those of 32-bit x86 (GAOL v5; it checked that
-they had them all), as `tests/find_package` and `tests/fetch_content` check it
-of `gaol::gaol` when they are configured, and `.github/scripts/tests.sh` of
-`gaol.pc` (it fails where `gaol.pc` was installed and `pkg-config` is missing,
-which skipped the check in the Debian containers of `build-systems.yml`; GAOL
-v5); and its test `release` that GAOL is built in release in
+but `-fno-fast-math`, with GCC and Clang, `-frounding-math` (`/fp:strict` with
+Visual C++ and clang-cl) without `enable-preserve-rounding` and not with it, and
+the flags of the `Cflags` of `gaol.pc`, `-fno-fast-math`, `-frounding-math` or
+`/fp:strict` and those of 32-bit x86 (GAOL v5; it checked that they had them
+all), as `tests/find_package` and `tests/fetch_content` check it of `gaol::gaol`
+when they are configured, and `.github/scripts/tests.sh` of `gaol.pc` (it fails
+where `gaol.pc` was installed and `pkg-config` is missing, which skipped the
+check in the Debian containers of `build-systems.yml`; GAOL v5); and its test
+`release` that GAOL is built in release in
 the default build type of meson, debug: `tests/release_flags.py` checks that
 the sources of GAOL and CORE-MATH are compiled with `-O3` and `NDEBUG`, and
 that `GAOL_DEBUGGING` is 0. The continuous integration runs it on

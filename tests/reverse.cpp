@@ -1004,7 +1004,8 @@ namespace
     whether 1 + 2^-60 rounds upward, and whether a subnormal sum is kept. The
     registers are read before the two sums, whose flags they would show; the
     sums are stored into volatile doubles, which has them computed here: the
-    file is compiled without -frounding-math, and a compiler could move them
+    file may be compiled without -frounding-math (gaol::gaol does not give it
+    with GAOL_PRESERVE_ROUNDING), and a compiler could move them
     after a later call into GAOL, which sets the direction and the flush bits
   */
   struct ProcessorState
@@ -1211,8 +1212,15 @@ namespace
     double b[2];
     for (double& d : b) {
       const int kind = random.integer(0, 9);
-      d = (kind == 0) ? 0.0 : (kind == 1) ? ((random.integer(0, 1) == 0) ? -inf : inf)
-        : (kind == 2 && subnormals) ? random.subnormal() : random(emin, emax);
+      if (kind == 0) {
+        d = 0.0;
+      } else if (kind == 1) {
+        d = (random.integer(0, 1) == 0) ? -inf : inf;
+      } else if (kind == 2 && subnormals) {
+        d = random.subnormal();
+      } else {
+        d = random(emin, emax);
+      }
     }
     const interval v = gaol_tests::hull(b[0], b[1]);
     return v.is_empty() ? interval(-1.0, 1.0) : v;

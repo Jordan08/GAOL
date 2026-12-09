@@ -10,15 +10,18 @@
 #
 # Built where with-tests is true; each is a test of the suite unit, which meson
 # test (make test) and meson test --setup check (make check) run. They are
-# compiled as any code using GAOL, without the flags of interval arithmetic, but
+# compiled as any code using GAOL, without the flags of interval arithmetic but
+# -frounding-math (/fp:strict) that gaol_dep gives without
+# enable-preserve-rounding, but
 # the four that call the sources of the library and its headers that are not
 # installed (GAOL v5; see CMakeLists.txt), in C++17 for the hexadecimal floating
 # literals of the tests (those of gaol_tests.h, which all but u128.cpp include,
 # of the *_values.h, and of several of the programs; see CMakeLists.txt), and
 # linked with the static libgaol, as CMake links them. Exit status 77 is a test
-# skipped (intervalf and interval2f where the intervals of floats are not
-# compiled). check/, which built the unit tests of GAOL 4 with CppUnit, is
-# gone: they are among these (GAOL v5).
+# skipped (bad_snprintf where the functions it replaces are not called,
+# refused_options with a compiler that defines no __GNUC__). check/, which built
+# the unit tests of GAOL 4 with CppUnit, is gone: they are among these (GAOL
+# v5).
 gaol_tests = [
   # The arithmetic of gaol_ieee1788 on intervals of doubles written out, a test
   # to read first (GAOL v5)
@@ -31,8 +34,27 @@ gaol_tests = [
   # The unit tests of GAOL 4 (unit_tests.h)
   'arithmetic_operators', 'assignment', 'constants', 'constructor', 'float_functions',
   'generic_functions', 'input_output', 'interval_functions', 'misc', 'non_arithmetic',
-  'relations', 'reverse_mappings', 'trigonometric', 'intervalf', 'interval2f',
+  'relations', 'reverse_mappings', 'trigonometric',
 ]
+# intervalf and interval2f: built and run only where a developer of GAOL
+# defines GAOL_FLOAT_INTERVALS in gaol/gaol_config.h, interval2f where the build
+# uses the SSE3 instructions (not in a universal build of macOS), and otherwise
+# neither run nor reported skipped (GAOL v5; see CMakeLists.txt). The line of
+# gaol_config.h is read, as CMake and configure read it, as bytes (latin-1),
+# whatever the locale; a file that cannot be read stops the configuration. A
+# change of the file configures again: meson follows the files that
+# configure_file() reads, not those of run_command()
+configure_file(input: '../gaol/gaol_config.h', output: 'gaol_config.h.read', copy: true)
+gaol_float_intervals = run_command(find_program('python3', 'python', native: true), '-c',
+  'import re, sys\nwith open(sys.argv[-1], encoding=\'latin-1\') as f: text = f.read()\nprint(\'yes\' if re.search(r\'^[ \\t]*#[ \\t]*define[ \\t]+GAOL_FLOAT_INTERVALS([ \\t]|$)\', text, re.M) else \'no\')',
+  join_paths(meson.current_source_dir(), '..', 'gaol', 'gaol_config.h'),
+  check: true).stdout().strip() == 'yes'
+if gaol_float_intervals
+  gaol_tests += ['intervalf']
+  if conf_data.get('GAOL_USING_SSE3_INSTRUCTIONS', 0) == 1
+    gaol_tests += ['interval2f']
+  endif
+endif
 # The rounding direction after the automatic cleanup of GAOL, read by a
 # function registered in a constructor of priority 101, which ELF runs before
 # GAOL initializes itself: a static libgaol only, a shared one initializing
@@ -54,7 +76,8 @@ endif
 if cpp_comp.has_argument('-Wno-psabi')
   tests_args += ['-Wno-psabi']
 endif
-# Compiled with the flags gaol.pc gives, -fno-fast-math and those of 32-bit x86,
+# Compiled with the flags gaol.pc gives, -fno-fast-math, -frounding-math
+# (/fp:strict) without enable-preserve-rounding and those of 32-bit x86,
 # which a dependency gives after cpp_args and CXXFLAGS: a flag of the user
 # cannot undo them, as with CMake and configure (GAOL v5)
 tests_dep = declare_dependency(
@@ -63,10 +86,10 @@ tests_dep = declare_dependency(
   compile_args: pc_cflags + tests_args,
   dependencies: deps,
 )
+# The tests of the sources of the library, compiled with its flags (GAOL v5; see
+# tests/CMakeLists.txt)
 tests_of_the_sources = ['compoundm1', 'core_math', 'extended_precision', 'misc']
 foreach t : gaol_tests
-  # fast_math_link: -ffast-math to its link only, its source being compiled as
-  # any code using GAOL (GAOL v5)
   test_cpp_args = tests_of_the_sources.contains(t) ? interval_cpp_args : []
   test_link_args = []
   # The library has the fused multiply-add instructions, which
@@ -81,6 +104,8 @@ foreach t : gaol_tests
   if t == 'bad_snprintf'
     test_link_args += ['-Wl,--wrap=snprintf', '-Wl,--wrap=__snprintf_chk']
   endif
+  # fast_math_link: -ffast-math to its link only, its source being compiled as
+  # any code using GAOL (GAOL v5)
   if t == 'fast_math_link'
     if not msvc
       test_link_args += ['-ffast-math']

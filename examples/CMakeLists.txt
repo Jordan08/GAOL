@@ -68,7 +68,8 @@ foreach(ex ${GAOL_EXAMPLES})
 endforeach()
 # 13_rounding_environment computes doubles of its own in two rounding directions,
 # error-free transformations among them: the flags that keep the compiler from
-# rewriting them are those of the program, as gaol::gaol gives none (GAOL v5).
+# rewriting them are those of the program, as gaol::gaol gives -frounding-math
+# without GAOL_PRESERVE_ROUNDING alone, and never -ffp-contract=off (GAOL v5).
 # Without -ffp-contract=off, a compiler with the fused multiply-add instructions
 # makes Dekker's product exact upward too, where the example shows it is not
 if(MSVC)

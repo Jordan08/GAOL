@@ -230,19 +230,17 @@ namespace gaol_core {
     }
     GAOL_RND_ENTER();
     interval res;
-    {
-      // |n| without a signed negation, which overflows at LLONG_MIN
-      const unsigned long long magnitude = (n < 0) ? 0ull - static_cast<unsigned long long>(n) : static_cast<unsigned long long>(n);
-      // high: |n| with the bits below its 53 highest cleared, a double, and
-      // nl = 0 where n is one, 2^53 + 2 included
-      int dropped = 0;
-      for (unsigned long long v = magnitude >> 53; v != 0u; v >>= 1) {
-        ++dropped;
-      }
-      const unsigned long long high = (magnitude >> dropped) << dropped;
-      const double nh = static_cast<double>(high), nl = static_cast<double>(magnitude - high); // exact
-      res = pown_beyond_upward(I, (n < 0) ? -nh : nh, (n < 0) ? -nl : nl, (magnitude & 1u) != 0u);
+    // |n| without a signed negation, which overflows at LLONG_MIN
+    const unsigned long long magnitude = (n < 0) ? 0ull - static_cast<unsigned long long>(n) : static_cast<unsigned long long>(n);
+    // high: |n| with the bits below its 53 highest cleared, a double, and
+    // nl = 0 where n is one, 2^53 + 2 included
+    int dropped = 0;
+    for (unsigned long long v = magnitude >> 53; v != 0u; v >>= 1) {
+      ++dropped;
     }
+    const unsigned long long high = (magnitude >> dropped) << dropped;
+    const double nh = static_cast<double>(high), nl = static_cast<double>(magnitude - high); // exact
+    res = pown_beyond_upward(I, (n < 0) ? -nh : nh, (n < 0) ? -nl : nl, (magnitude & 1u) != 0u);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;

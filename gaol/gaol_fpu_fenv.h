@@ -36,7 +36,9 @@ Only the x87 unit has a precision to set, and it computes none of GAOL's
 doubles but exact ones and square roots GAOL corrects (the ldexp() of
 mingw-w64, fscale, and the sqrt() of the C library, GAOL v5): gaol_config.h
 refuses doubles computed on it, and the three builds give -msse2
--mfpmath=sse on 32-bit x86.
+-mfpmath=sse on 32-bit x86, but for a processor without SSE2, where GAOL
+computes on the x87 unit and reads and writes its control word alone
+(GAOL_RND_X87_ONLY of gaol_fpu.h, GAOL v5).
 
 Since then:
 - get_rounding() and set_rounding() (gaol_fpu.h) read and write the rounding
@@ -110,6 +112,10 @@ differing too.
 #if ((defined(__i386__) || defined(__x86_64__)) && (defined(__GNUC__) || defined(__clang__))) \
     || (defined(_MSC_VER) && (defined(_M_IX86) || defined(_M_X64)))
 #  include <xmmintrin.h>
+#endif
+// __cpuid(), with Visual C++ for x86 on the x87 unit (gaol_x86_has_sse() below)
+#if GAOL_RND_X87_ONLY && defined(_MSC_VER) && !defined(__clang__)
+#  include <intrin.h>
 #endif
 
 
@@ -258,10 +264,19 @@ namespace gaol_core {
   GAOL_INLINE void gaol_read_x86_control(unsigned int& x87_cw, unsigned int& mxcsr)
   {
     unsigned short cw;
+    #if GAOL_RND_X87_ONLY
+    // The doubles computed on the x87 unit: its control word alone, and MXCSR
+    // given as upward with no flush mode, so that it is never written
+    // (x86_registers below), which a processor without SSE has not (GAOL v5)
+    __asm__ __volatile__ ("fnstcw %0" : "=m" (cw));
+    x87_cw = cw;
+    mxcsr = sse_rc_upward;
+    #else
     unsigned int csr;
     __asm__ __volatile__ ("fnstcw %0\n\tstmxcsr %1" : "=m" (cw), "=m" (csr));
     x87_cw = cw;
     mxcsr = csr;
+    #endif
   }
 
   //! Writes the whole control word of the x87 unit
@@ -284,9 +299,42 @@ namespace gaol_core {
   of its C runtime costs about 80 ns). Not for x64, which has no inline
   assembly and does not use the x87 unit
   */
+  #    if GAOL_RND_X87_ONLY
+  /*
+    Whether the processor has SSE, and MXCSR, with Visual C++ on the x87 unit
+    (/arch:IA32, GAOL v5). GAOL computes its doubles on the x87 unit there, but
+    the C runtime of Visual C++ computes its own functions with SSE2 where the
+    processor has it, in the direction of MXCSR, and its fegetround() gives -1
+    when the two units differ: with the control word alone, 566 checks of 6
+    tests failed in the continuous integration, 22 of them with MXCSR too.
+    So MXCSR is read and written with the control word where the processor has
+    it, as with /arch:SSE2, and left alone on a processor without SSE (before
+    the Pentium III), which cpuid tells once. The 22 are at the edges of the
+    range of the doubles, where Visual C++, which has no -ffloat-store, keeps
+    intermediate values with the 15-bit exponent of the x87 registers (see the
+    warning of CMakeLists.txt)
+  */
+  GAOL_INLINE bool gaol_x86_has_sse()
+  {
+    static const bool has_sse = [] {
+      int registers[4];
+      __cpuid(registers, 1);
+      return (registers[3] & (1 << 25)) != 0; // EDX bit 25: SSE
+    }();
+    return has_sse;
+  }
+  #    endif
+
   GAOL_INLINE void gaol_read_x86_control(unsigned int& x87_cw, unsigned int& mxcsr)
   {
     unsigned short cw;
+    #if GAOL_RND_X87_ONLY
+    // The control word, and MXCSR where the processor has it (/arch:IA32,
+    // gaol_x86_has_sse() above, GAOL v5)
+    __asm fnstcw cw
+    x87_cw = cw;
+    mxcsr = gaol_x86_has_sse() ? _mm_getcsr() : sse_rc_upward;
+    #else
     unsigned int csr;
     __asm {
       fnstcw cw
@@ -294,6 +342,7 @@ namespace gaol_core {
     }
     x87_cw = cw;
     mxcsr = csr;
+    #endif
   }
 
   //! Writes the whole control word of the x87 unit
@@ -314,7 +363,14 @@ namespace gaol_core {
   {
     void read_control(unsigned int& x87_cw, unsigned int& mxcsr) const { gaol_read_x86_control(x87_cw, mxcsr); }
     void write_x87_control(unsigned int x87_cw) const { gaol_write_x87_control(x87_cw); }
+    #if GAOL_RND_X87_ONLY && defined(_MSC_VER) && !defined(__clang__)
+    // Where the processor has it (see gaol_x86_has_sse())
+    void write_mxcsr(unsigned int mxcsr) const { if (gaol_x86_has_sse()) { _mm_setcsr(mxcsr); } }
+    #elif GAOL_RND_X87_ONLY
+    void write_mxcsr(unsigned int) const { } // left alone (see gaol_read_x86_control())
+    #else
     void write_mxcsr(unsigned int mxcsr) const { _mm_setcsr(mxcsr); }
+    #endif
   };
 
   /*

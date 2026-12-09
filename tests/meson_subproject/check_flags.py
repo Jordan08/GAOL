@@ -7,14 +7,22 @@ Fails if a command of compile_commands.json that compiles a source of the
 project, not of its subprojects, or a command of build.ninja that links an
 executable of it, holds one of the flags GAOL is compiled with (-frounding-math,
 -ffp-contract=off, /fp:strict, -mfma, /arch:AVX2, -mprefer-vector-width=128,
--fno-section-anchors, -ffloat-store) or the option -mno-daz-ftz, or if the
-gaol.pc the subproject GAOL wrote in meson-private does: gaol_dep gives the
-include directory and the library, and the flags of gaol.pc, which the commands
-of the project have to hold: -fno-fast-math with GCC and Clang (GAOL v5: it
-turns off the fast-math options of the project, which come before it), and
-those of a 32-bit x86 processor (see doc/using.md). With GCC and Clang, also
-fails if gaol.pc does not give -fno-fast-math. Also fails if no source of GAOL
-is compiled with -frounding-math or /fp:strict, the check then reading nothing.
+-fno-section-anchors, -ffloat-store, -msse3, -mfpu=neon-vfpv4, -mfloat-abi=hard)
+or the option -mno-daz-ftz that the gaol.pc the subproject GAOL wrote in
+meson-private does not give, or if that gaol.pc gives one of them but
+-frounding-math (/fp:strict with Visual C++ and clang-cl) without
+enable-preserve-rounding: gaol_dep gives the include directory and the library,
+and the flags of gaol.pc, which the commands of the project have to hold:
+-fno-fast-math with GCC and Clang (GAOL v5: it turns off the fast-math options
+of the project, which come before it), -frounding-math or /fp:strict where GAOL
+leaves the doubles of the program rounded upward, without
+enable-preserve-rounding (GAOL v5), and those of a 32-bit x86 processor (see
+doc/using.md). With GCC and Clang, also fails if gaol.pc does not give
+-fno-fast-math, and if it does not give -frounding-math (/fp:strict with Visual
+C++ and clang-cl) without enable-preserve-rounding, or gives it with it. Also
+fails if no source of GAOL is compiled with -frounding-math or /fp:strict, the
+check then reading nothing, or if the option enable-preserve-rounding of the
+subproject is not in meson-info/intro-buildoptions.json.
 
 Copyright (c) 2026 ENSTA, France
 
@@ -32,15 +40,29 @@ GAOLS_OWN = ('-frounding-math', '-ffp-contract=off', '/fp:strict', '-mfma', '/ar
              '-mprefer-vector-width=128', '-fno-section-anchors', '-ffloat-store', '-mno-daz-ftz', '-msse3',
              '-mfpu=neon-vfpv4', '-mfloat-abi=hard')
 
+# The flag of the doubles of the program, which gaol.pc gives without
+# enable-preserve-rounding (GAOL v5)
+ROUNDING = ('-frounding-math', '/fp:strict')
+
 build, source = sys.argv[1], sys.argv[2]
 failed = 0
+with open(os.path.join(build, 'meson-info', 'intro-buildoptions.json')) as options:
+    preserve = [o['value'] for o in json.load(options) if o['name'] == 'gaol:enable-preserve-rounding']
+if not preserve:
+    print('no option gaol:enable-preserve-rounding in meson-info/intro-buildoptions.json')
+    sys.exit(1)
+preserve = preserve[0]
 with open(os.path.join(build, 'meson-private', 'gaol.pc')) as pc:
     lines = pc.read().splitlines()
 cflags = [line for line in lines if line.startswith('Cflags:')][0]
 libs = [line for line in lines if line.startswith('Libs:')][0]
 flags = [f for f in shlex.split(cflags[len('Cflags:'):])
          if not f.startswith('-I')]
-for f in flags + shlex.split(libs[len('Libs:'):]):
+for f in flags:
+    if f in GAOLS_OWN and (preserve or f not in ROUNDING):
+        failed += 1
+        print('gaol.pc gives %s%s' % (f, ' with enable-preserve-rounding' if f in ROUNDING else ''))
+for f in shlex.split(libs[len('Libs:'):]):
     if f in GAOLS_OWN:
         failed += 1
         print('gaol.pc gives %s' % f)
@@ -58,7 +80,7 @@ for command in commands:
         gcc_like = gcc_like or '-frounding-math' in words
         continue
     checked += 1
-    given = [f for f in GAOLS_OWN if f in words]
+    given = [f for f in GAOLS_OWN if f in words and f not in flags]
     missing = [f for f in flags if f not in words]
     if given:
         failed += 1
@@ -71,9 +93,15 @@ for command in commands:
 if gcc_like and '-fno-fast-math' not in flags:
     failed += 1
     print('gaol.pc does not give -fno-fast-math')
-print('%d command(s) of the project checked: none of the flags of GAOL, %s of gaol.pc; '
-      '%d source(s) of GAOL compiled with them'
-      % (checked, ' '.join(flags) or 'no flag', of_gaol))
+# And -frounding-math (/fp:strict with Visual C++ and clang-cl) without
+# enable-preserve-rounding (GAOL v5)
+rounding = '-frounding-math' if gcc_like else '/fp:strict'
+if not preserve and of_gaol and rounding not in flags:
+    failed += 1
+    print('gaol.pc does not give %s without enable-preserve-rounding' % rounding)
+print('%d command(s) of the project checked: none of the flags of GAOL that gaol.pc does not give, '
+      '%s of gaol.pc (enable-preserve-rounding %s); %d source(s) of GAOL compiled with them'
+      % (checked, ' '.join(flags) or 'no flag', 'true' if preserve else 'false', of_gaol))
 
 # The links of the executables of the project: a statement "build <target>:
 # cpp_LINKER ..." of build.ninja, whose variable LINK_ARGS follows on an
@@ -90,8 +118,8 @@ for statement in statements[1:]:
     args = [line.strip()[len('LINK_ARGS = '):] for line in rest.split('\n')
             if line.startswith(' ') and line.strip().startswith('LINK_ARGS = ')]
     linked += 1
-    given = [f for f in GAOLS_OWN
-             if f in shlex.split(args[0] if args else '')]
+    words = shlex.split(args[0] if args else '')
+    given = [f for f in GAOLS_OWN if f in words]
     if given:
         failed += 1
         print('%s is linked with %s' % (target, ' '.join(given)))

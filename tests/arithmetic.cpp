@@ -1212,8 +1212,10 @@ namespace
     only happens in a build GAOL refuses to support, a program and a library
     both without -frounding-math (compiled with -flto): the library is compiled
     with it, and neither GCC nor Clang inlines its functions into those of a
-    program compiled without it, as the one of this test is (GAOL v5; gaol::gaol
-    gave it -frounding-math).
+    program compiled without it, as the one of this test is with
+    GAOL_PRESERVE_ROUNDING; without it, gaol::gaol gives the program
+    -frounding-math too, with which the compiler folds nothing inexact either
+    (GAOL v5; GAOL 5.0 gave it -frounding-math in every build).
   */
   interval literal_sum() { return interval(0.1) + interval(0.2); }
   interval literal_difference() { return interval(1.0) - interval(0.1); }
@@ -2168,17 +2170,16 @@ namespace
     // The powers of 1 + 2^-52, within 2K of a double: their bounds show the bound K of the error of 1/c^m
     // (pown_bound_inverse(), and pown_er_bound_inverse() on the AVX-512 path), the first its constant term
     // and the second its term in m^3. One of the two bounds is one double beyond the tightest, the lower
-    // one, 0x1.ffffffffffffcp-1, then the upper one, 0x1.fffff00000402p-1, the same in every build (GAOL v5)
-    const struct { int n; double lo, hi; } near_a_double[] = {
-      { -2, 0x1.ffffffffffffbp-1, 0x1.ffffffffffffdp-1 },
-      { -2147483647, 0x1.fffff00000401p-1, 0x1.fffff00000403p-1 },
-    };
-    for (const auto& c : near_a_double) {
-      const interval x(1.0 + 0x1p-52), r = pow(x, c.n);
+    // one, 0x1.ffffffffffffcp-1, then the upper one, 0x1.fffff00000402p-1, the same in every build (GAOL v5).
+    // One call per case: GCC 12.2 for aarch64 misread loops over local tables of structures
+    const auto near_a_double = [](int n, double lo, double hi) {
+      const interval x(1.0 + 0x1p-52), r = pow(x, n);
       check("pow([1 + 2^-52], n) for n < 0: one double beyond the tightest, as K says",
-            !r.is_empty() && r.left() == c.lo && r.right() == c.hi,
-            [&] { return "pow(" + hex(x) + ", " + std::to_string(c.n) + ") = " + hex(r); });
-    }
+            !r.is_empty() && r.left() == lo && r.right() == hi,
+            [&] { return "pow(" + hex(x) + ", " + std::to_string(n) + ") = " + hex(r); });
+    };
+    near_a_double(-2, 0x1.ffffffffffffbp-1, 0x1.ffffffffffffdp-1);
+    near_a_double(-2147483647, 0x1.fffff00000401p-1, 0x1.fffff00000403p-1);
   }
 
   // The n-th roots at special values: the rootn of IEEE 1788-2015 (Table
@@ -2513,11 +2514,53 @@ namespace
           cancel_plus(interval(largest), interval(-0.5)).set_eq(interval(std::nextafter(largest, 0.0), largest)),
           [&] { return hex(cancel_plus(interval(largest), interval(-0.5))); });
   }
+
+#if !GAOL_PRESERVE_ROUNDING
+  /*
+    A loop of the program on a double, whose turns run in the direction upward
+    that GAOL leaves from its initialization on (GAOL v5): gaol::gaol, gaol.pc
+    and gaol_dep give the code using GAOL -frounding-math (/fp:strict with
+    Visual C++ and clang-cl) without GAOL_PRESERVE_ROUNDING, with which the
+    compiler computes the doubles of the program in the direction in effect.
+    Without it, GCC 15 (-O1 to -O3) counted the turns of the loop below when
+    compiling, to nearest, 501, which the program ran upward: the last one had
+    t = 5.0000000000001155, outside the condition t < 5 of the loop (two tests
+    of Codac built on GAOL 5.1.0, December 2026); Clang 18 and 21 did not count
+    them. Each t is read back through a volatile, so that the check does not
+    take the condition of the loop for granted. Not in rounding_direction,
+    which .github/scripts/tests.sh compiles without the flags too.
+  */
+  void loop_of_the_program_upward()
+  {
+#if defined(_MSC_VER) && !defined(__clang__) && !defined(_M_FP_STRICT)
+    std::printf("Visual C++ without /fp:strict, which gaol::gaol and gaol.pc give: "
+                "the loop of the program upward is not checked\n");
+#else
+    int turns = 0;
+    int outside = 0;
+    double last = 0.0;
+    for (double t = 0.0; t < 5.0; t += 1e-2) {
+      volatile double seen = t;
+      last = seen;
+      outside += !(last < 5.0);
+      ++turns;
+    }
+    check("a loop of the program upward, after gaol::init(): every turn within its condition t < 5", outside == 0,
+          [&] {
+            return std::to_string(turns) + " turns, " + std::to_string(outside) + " outside, the last with t = "
+                   + hex(last);
+          });
+#endif
+  }
+#endif
 }
 
 int main()
 {
   gaol::init();
+#if !GAOL_PRESERVE_ROUNDING
+  loop_of_the_program_upward();
+#endif
   Random random;
   operations_on_doubles("exponents from -30 to 30", [&] { return random(-30, 30); });
   operations_on_doubles("any doubles", [&] { return random.any(); });

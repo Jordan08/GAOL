@@ -133,6 +133,17 @@
 #  define GAOL_TESTS_X86_32 0
 #endif
 
+// A 32-bit x86 processor whose doubles are computed on the x87 unit, where the
+// library reads and writes its control word alone (GAOL_USING_X87_UNIT,
+// GAOL v5), and so do the tests below: MXCSR is never read, which a processor
+// without SSE has not
+#if !defined(GAOL_TESTS_SSE) && (defined(__i386__) || defined(_M_IX86)) \
+    && (defined(__GNUC__) || defined(__clang__) || defined(_MSC_VER))
+#  define GAOL_TESTS_X87_ONLY 1
+#else
+#  define GAOL_TESTS_X87_ONLY 0
+#endif
+
 // x86-64, where the library reads and writes the control word of the x87 unit
 // (GCC, Clang, clang-cl) and MXCSR directly, and the register that differs only
 // (GAOL v5); Visual C++ has MXCSR alone there, and the
@@ -1012,7 +1023,70 @@ namespace
 #  endif // GAOL_RND_X86_DIRECT
 #endif // GAOL_TESTS_X86_32
 
-#if GAOL_RND_X86_REGISTERS
+#if GAOL_RND_X86_REGISTERS && GAOL_TESTS_X87_ONLY
+  unsigned int read_x87_control_word()
+  {
+    unsigned short cw;
+#  if defined(__GNUC__) || defined(__clang__)
+    __asm__ __volatile__ ("fnstcw %0" : "=m" (cw));
+#  else
+    __asm fnstcw cw
+#  endif
+    return cw;
+  }
+
+  void write_x87_control_word(unsigned int word)
+  {
+    unsigned short cw = static_cast<unsigned short>(word);
+#  if defined(__GNUC__) || defined(__clang__)
+    __asm__ __volatile__ ("fldcw %0" : : "m" (cw) : "memory");
+#  else
+    __asm fldcw cw
+#  endif
+  }
+
+  /*
+    round_upward(), round_nearest() and round_downward() on a processor whose
+    doubles are computed on the x87 unit (GAOL_USING_X87_UNIT, GAOL v5): the
+    field RC of the control word is the direction asked, and no other bit of
+    it changes, the precision control among them (64, 53 and 24 bits), from
+    each of the four directions. MXCSR is not read: the library leaves it
+    alone there, and a processor without SSE has none.
+  */
+  void round_functions_change_the_x87_direction_only()
+  {
+    struct Function
+    {
+      const char *name;
+      void (*run)();
+      unsigned int x87_rc; // the field, as the hardware has it
+    };
+    static const Function functions[] = {
+      { "round_upward()", [] { gaol_core::round_upward(); }, 2u },
+      { "round_nearest()", [] { gaol_core::round_nearest(); }, 0u },
+      { "round_downward()", [] { gaol_core::round_downward(); }, 1u },
+    };
+    // Every exception masked, the precision control at 64, 53 and 24 bits
+    static const unsigned int others[] = { 0x037fu, 0x027fu, 0x007fu };
+    const unsigned int saved_cw = read_x87_control_word();
+    for (const Function& fn : functions) {
+      for (unsigned int other : others) {
+        for (unsigned int rc = 0u; rc < 4u; ++rc) {
+          write_x87_control_word((other & ~0x0c00u) | (rc << 10));
+          const unsigned int cw = read_x87_control_word();
+          fn.run();
+          const unsigned int cw_after = read_x87_control_word();
+          write_x87_control_word(saved_cw);
+          check(std::string(fn.name) + ": the field RC of the control word is the direction asked and nothing else changes",
+                ((cw_after >> 10) & 3u) == fn.x87_rc && (cw_after & ~0x0c00u) == (cw & ~0x0c00u),
+                [&] { return std::string("control word ") + x86_hex(cw) + ": " + x86_hex(cw_after); });
+        }
+      }
+    }
+  }
+#endif
+
+#if GAOL_RND_X86_REGISTERS && defined(GAOL_TESTS_SSE)
   /*
     round_upward(), round_nearest() and round_downward() on the processor
     (GAOL v5): the field RC of MXCSR is the direction
@@ -3709,8 +3783,11 @@ int main()
   x86_registers_simulated();
   mxcsr_only_registers_simulated();
   sse_register_simulated();
-#if GAOL_RND_X86_REGISTERS
+#if GAOL_RND_X86_REGISTERS && defined(GAOL_TESTS_SSE)
   round_functions_change_the_direction_only();
+#endif
+#if GAOL_RND_X86_REGISTERS && GAOL_TESTS_X87_ONLY
+  round_functions_change_the_x87_direction_only();
 #endif
 #if defined(GAOL_TESTS_SSE)
   nth_root_rel_beyond_the_ints_under_denormals_are_zero();
@@ -5584,15 +5661,17 @@ int main()
   // A function for 32-bit x86 returns its double in a register of the x87 unit,
   // whose store signals every subnormal, exact or not, when the underflow
   // exception is enabled: without inlining (-O0, -fno-inline), the small functions
-  // that give a bound, left() and the others, are calls, in the test and in the library
-#  if defined(__i386__) && defined(__NO_INLINE__)
+  // that give a bound, left() and the others, are calls, in the test and in the library;
+  // and where GAOL computes its doubles on the x87 unit (GAOL_USING_X87_UNIT,
+  // GAOL v5), each double variable is stored from it (-ffloat-store)
+#  if defined(__i386__) && (defined(__NO_INLINE__) || GAOL_USING_X87_UNIT)
   const bool returned_doubles_trap = true;
 #  else
   const bool returned_doubles_trap = false;
 #  endif
   if (returned_doubles_trap) {
-    std::printf("Without inlining on 32-bit x86, a function returning a subnormal underflows: the readings with the "
-                "underflow exception enabled are not checked\n");
+    std::printf("Without inlining on 32-bit x86, or with the doubles computed on the x87 unit, a store of a "
+                "subnormal underflows: the readings with the underflow exception enabled are not checked\n");
   } else if (run_with_exceptions_enabled(FE_UNDERFLOW, underflow_operation) != trapped) {
     std::printf("The processor does not trap an underflow here: the readings with the underflow exception "
                 "enabled are not checked\n");
@@ -5895,25 +5974,14 @@ int main()
       that set the direction do: they leave the direction as they found it, or
       upward, and as they found it only with GAOL_PRESERVE_ROUNDING, and the
       modes cleared, or as they found them with it (the powers of the AVX-512
-      path, which check no direction, take no empty operand).
+      path, which check no direction, take no empty operand). One call per
+      case: GCC 12.2 for aarch64 misread loops over local tables of structures.
     */
-    const EmptyForm checked_forms[] = {
-      { "pow(empty, 0)", [] { return pow(E(), 0); } },
-      { "pow(empty, 1)", [] { return pow(E(), 1); } },
-      { "pow(empty, -1)", [] { return pow(E(), -1); } },
-      { "pow(empty, 3)", [] { return pow(E(), 3); } },
-      { "pow(empty, -3)", [] { return pow(E(), -3); } },
-      { "pow(empty, 1000)", [] { return pow(E(), 1000); } },
-      { "pow(empty, 3u)", [] { return pow(E(), 3u); } },
-      { "pow(empty, 3LL)", [] { return pow(E(), 3LL); } },
-      { "pow(empty, -3LL)", [] { return pow(E(), -3LL); } },
-      { "gaol_ieee1788::pown(empty, 3)", [] { return gaol_ieee1788::pown(E(), 3); } },
-    };
-    for (const Direction& d : directions) {
-      for (const EmptyForm& f : checked_forms) {
+    const auto checked_form = [&](const char *name, interval (*form)()) {
+      for (const Direction& d : directions) {
         set(d);
         const State before = state();
-        const interval r = f.form();
+        const interval r = form();
         const State after = state();
 #if GAOL_PRESERVE_ROUNDING
         const bool as_it_should = after == before;
@@ -5923,19 +5991,17 @@ int main()
         check("an empty operand of an integer power leaves the direction as it was, or upward without GAOL_PRESERVE_ROUNDING",
               r.is_empty() && as_it_should,
               [&] {
-                return std::string(f.name) + " with the program " + d.name + ": " + text(after) + " after it, "
+                return std::string(name) + " with the program " + d.name + ": " + text(after) + " after it, "
                   + text(before) + " before";
               });
       }
-    }
 #if GAOL_TESTS_FLUSH
-    for (const FlushMode& m : flush_modes_honoured) {
-      for (const Direction& d : directions) {
-        for (const EmptyForm& f : checked_forms) {
+      for (const FlushMode& m : flush_modes_honoured) {
+        for (const Direction& d : directions) {
           set(d);
           set_flush_bits(m.bits);
           const unsigned int found = flush_bits();
-          const interval r = f.form();
+          const interval r = form();
           const unsigned int left = flush_bits();
           set_flush_bits(0u);
 #if GAOL_PRESERVE_ROUNDING
@@ -5946,13 +6012,23 @@ int main()
           check("an empty operand of an integer power: flush-to-zero modes cleared, or restored with GAOL_PRESERVE_ROUNDING",
                 r.is_empty() && left == expected,
                 [&] {
-                  return std::string(f.name) + " with " + m.name + " set and the program " + d.name + ": modes "
+                  return std::string(name) + " with " + m.name + " set and the program " + d.name + ": modes "
                     + std::to_string(left) + " after it, " + std::to_string(found) + " before";
                 });
         }
       }
-    }
 #endif
+    };
+    checked_form("pow(empty, 0)", [] { return pow(E(), 0); });
+    checked_form("pow(empty, 1)", [] { return pow(E(), 1); });
+    checked_form("pow(empty, -1)", [] { return pow(E(), -1); });
+    checked_form("pow(empty, 3)", [] { return pow(E(), 3); });
+    checked_form("pow(empty, -3)", [] { return pow(E(), -3); });
+    checked_form("pow(empty, 1000)", [] { return pow(E(), 1000); });
+    checked_form("pow(empty, 3u)", [] { return pow(E(), 3u); });
+    checked_form("pow(empty, 3LL)", [] { return pow(E(), 3LL); });
+    checked_form("pow(empty, -3LL)", [] { return pow(E(), -3LL); });
+    checked_form("gaol_ieee1788::pown(empty, 3)", [] { return gaol_ieee1788::pown(E(), 3); });
     set(directions[0]);
   }
 

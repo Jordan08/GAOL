@@ -10,7 +10,9 @@ Part of the documentation of [GAOL v5](../README.md#documentation).
 
 The code that includes GAOL's headers is compiled with the flags of its own
 project: `gaol::gaol`, `gaol.pc` and `gaol_dep` give it the include directory
-and the library, `-fno-fast-math` with GCC and Clang (below), and no other flag
+and the library, `-fno-fast-math` with GCC and Clang, `-frounding-math`
+(`/fp:strict` with Visual C++ and clang-cl) where GAOL is built without
+`GAOL_PRESERVE_ROUNDING` (below), and no other flag
 but on 32-bit x86 (GAOL v5; they gave it the flags of interval arithmetic,
 `-frounding-math`, `-ffp-contract=off`, `/fp:strict`, `-mfma`..., and the link
 option `-mno-daz-ftz`). What rounds is in the library,
@@ -36,7 +38,8 @@ What is left to the project:
 
 - **`-fno-fast-math`**, with GCC and Clang, which `gaol::gaol`, `gaol.pc` and
   `gaol_dep` give after the flags of the project (GAOL v5; GAOL 5.0 gave it
-  with the other flags of interval arithmetic, which they no longer give): it
+  with the other flags of interval arithmetic, which they no longer give but
+  `-frounding-math`, below): it
   turns off the fast-math options that the project may have and that the
   inline functions of the headers do not stand, `-ffast-math`, `-Ofast` and
   `-ffinite-math-only`, which `gaol/gaol_config.h` refuses where the compiler
@@ -62,11 +65,35 @@ What is left to the project:
     `errno`), and, with Clang 21, `-fcx-limited-range` and
     `-fcomplex-arithmetic=`, of which Clang warns (`-Woverriding-option`, an
     error under `-Werror`).
+- **`-frounding-math`**, with GCC and Clang, after `-fno-fast-math`, and
+  **`/fp:strict`** with Visual C++ and clang-cl, which `gaol::gaol`, `gaol.pc`
+  and `gaol_dep` give where GAOL is built without `GAOL_PRESERVE_ROUNDING`
+  (`--enable-preserve-rounding`, `-Denable-preserve-rounding=true`), as it is
+  by default (GAOL v5; GAOL 5.0 gave them with the other flags of interval
+  arithmetic, and GAOL 5.1.0 neither). GAOL then leaves the rounding direction
+  upward for the whole program, from its initialization on (see
+  [What the upward rounding does to the program](#what-the-upward-rounding-does-to-the-program)),
+  and with them the compiler computes the doubles of the program in the
+  direction in effect when it runs. Without them, it computes some of them when
+  compiling, to nearest: GCC 15, from `-O1`, counted when compiling the turns
+  of `for (double t = 0; t < 5; t += 1e-2)`, 501, which the program ran upward,
+  the last one with t = 5.0000000000001155, outside the condition of the loop
+  (`tests/arithmetic.cpp` checks it). Built with
+  `GAOL_PRESERVE_ROUNDING`, GAOL gives the program its direction back after
+  each operation, and gives neither flag. They come where `-fno-fast-math`
+  comes (above). `-ffp-contract=off` is not given (see the program that
+  rounds its own doubles, below), nor `-fno-section-anchors`, which GAOL's own
+  sources get from GCC 12 for 64-bit ARM (see the defect of GCC below).
 - **On 32-bit x86**, flags that `gaol::gaol`, `gaol.pc` and `gaol_dep` still
   give:
   - `-msse2 -mfpmath=sse` with GCC and Clang, and `-msse2` with clang-cl, so that
     doubles are computed in double precision rather than on the x87 unit, which
-    `gaol/gaol_config.h` refuses;
+    `gaol/gaol_config.h` refuses; for a GAOL built for a processor without SSE2
+    (`GAOL_USING_X87_UNIT`, GAOL v5), `-mfpmath=387 -ffloat-store
+    -fexcess-precision=fast` with GCC and `/arch:IA32` with Visual C++, so that
+    the code using it computes its doubles as GAOL does, on the x87 unit,
+    rounded to a double where they are stored, which `gaol/gaol_config.h`
+    checks of the unit (nothing can check the other two);
   - `-faligned-new=8` with GCC and Clang on 32-bit Windows (MinGW-w64, MSYS2)
     with the SSE2 intervals, so that the compiler asks for aligned memory for the
     intervals, which the C runtime would align on 8 bytes instead of 16 (GAOL
@@ -134,10 +161,15 @@ What is left to the project:
   bounds of its own, gives its sources the flags that keep the compiler from
   rewriting such computations, as it would without GAOL: `-frounding-math
   -ffp-contract=off` with GCC and Clang, `/fp:strict` with Visual C++ and
-  clang-cl (GAOL v5; it had them from `gaol::gaol`). See
+  clang-cl. `gaol::gaol`, `gaol.pc` and `gaol_dep` give the first and the last
+  without `GAOL_PRESERVE_ROUNDING` (above), and never `-ffp-contract=off`,
+  without which the compiler may fuse a multiplication and an addition of the
+  program into one operation, rounded once (GAOL v5; GAOL 5.0 gave them all).
+  See
   [What the upward rounding does to the program](#what-the-upward-rounding-does-to-the-program).
 
-A program compiled with `-frounding-math` meets a defect of GCC, which GAOL's
+A program compiled with `-frounding-math`, as the code using a GAOL built
+without `GAOL_PRESERVE_ROUNDING` is (above), meets a defect of GCC, which GAOL's
 own sources work around. On x86, GCC 12.1 to 12.3 and 13.1 to 13.2 (Debian 12
 has GCC 12.2) initialize wrongly a double member of a static array of
 structures given `std::numeric_limits<double>::denorm_min()`: they store the
@@ -158,8 +190,9 @@ function of `tests/numbers.cpp` was read `{ 0, 1074790400, 1, 2, 4, 6, 15, 16
 }`, and the test never ended, writing 10^9 digits in `snprintf`: the job
 `Debian 12 Bookworm arm64` of `containers.yml`). The three builds give GCC 12 for
 64-bit ARM `-fno-section-anchors` with `-frounding-math`, to the sources of GAOL
-and the tests compiled as they are; it mends the offsets of the other
-constants, not the list itself, which the literal mends. GCC 11.4, 13.3 and 14.2
+and the tests compiled as they are, not to the code using GAOL (GAOL v5); it
+mends the offsets of the other constants, not the list itself, which the
+literal mends. GCC 11.4, 13.3 and 14.2
 for 64-bit ARM are right; GCC 13.1 and 13.2 have not been tried there, and the
 three builds do not give them the option (GAOL v5).
 
@@ -215,8 +248,9 @@ target_link_libraries(my_target PRIVATE gaol::gaol)
 ```
 
 `gaol::gaol` carries the include directory and the library, `-fno-fast-math`
-with GCC and Clang, the flags of 32-bit x86 above there, and nothing else:
-neither the other flags of interval arithmetic nor
+with GCC and Clang, `-frounding-math` (`/fp:strict` with Visual C++ and
+clang-cl) without `GAOL_PRESERVE_ROUNDING`, the flags of 32-bit x86 above there,
+and nothing else: neither the other flags of interval arithmetic nor
 the link option `-mno-daz-ftz`, which it carried, nor `__GAOL_PUBLIC__=` for
 Visual C++ (GAOL v5): GAOL is a static library
 there, and its declarations no longer carry the `__declspec(dllimport)` that
@@ -257,7 +291,8 @@ Each build installs `gaol.pc` in the `pkgconfig` directory of its library
 directory (`<prefix>/lib/pkgconfig`, or `lib64` or `lib/<multiarch>` rather than
 `lib` on the systems whose libraries go there), except the CMake build with
 Visual C++. Its `Cflags` carries the include directory, `-fno-fast-math` with
-GCC and Clang, and the flags of 32-bit x86 above there, and `Libs` GAOL itself,
+GCC and Clang, `-frounding-math` without `GAOL_PRESERVE_ROUNDING`, and the
+flags of 32-bit x86 above there, and `Libs` GAOL itself,
 CORE-MATH being compiled into `libgaol`
 (GAOL v5; they carried the flags of interval arithmetic, and `-mno-daz-ftz`,
 which another compiler could refuse). It names no math library
@@ -266,9 +301,24 @@ of `<fenv.h>`, `sqrt()`, `floor()`, `fma()` where the processor has no such
 instruction...), which the C++ compiler links itself:
 
 ```bash
-export PKG_CONFIG_PATH=<prefix>/lib/pkgconfig
+export PKG_CONFIG_PATH="$HOME/.local/lib/pkgconfig:$HOME/.local/lib64/pkgconfig"
 c++ -std=c++17 -O2 $(pkg-config --cflags gaol) program.cpp $(pkg-config --libs gaol)
 ```
+
+The path is that of a GAOL installed in `$HOME/.local`, as
+[Building GAOL](building.md) does. With meson on Debian and Ubuntu, whatever
+the prefix, `gaol.pc` goes in `lib/<multiarch>/pkgconfig`
+(`lib/x86_64-linux-gnu/pkgconfig` on x86_64), a directory to add to
+`PKG_CONFIG_PATH`.
+
+On Linux, a shared GAOL (`BUILD_SHARED_LIBS`, `--enable-shared`,
+`-Ddefault_library=shared` or `both`) installed outside the directories of
+the system, in `$HOME/.local` for instance, is not found when the program
+starts: `error while loading shared libraries: libgaol.so.5: cannot open
+shared object file`. `-Wl,-rpath,"$(pkg-config --variable=libdir gaol)"` at
+the end of the `c++` command writes the directory of the library into the
+program, `libdir` being defined by the `gaol.pc` of the three builds; CMake
+does it itself in the build directory of a project that links `gaol::gaol`.
 
 In a meson project, `dependency('gaol')`.
 
@@ -1287,20 +1337,24 @@ the AVX-512 path (below), which without `GAOL_PRESERVE_ROUNDING` only the
 developers ask for, the arithmetic operations set none, and the direction after
 one of them is the program's.
 
-The compiler takes no part in it: without `-frounding-math`, which `gaol::gaol`
-and `gaol.pc` no longer give (GAOL v5), an inexact operation on constants
-written in a function, `1.0 / 3.0`, is evaluated when compiling, to nearest, and
-the same operation on values it does not know when the program runs, upward: the
-two may differ by one double, and an optimization may change which is which. A
-program whose own results have to be the same in both cases gives its sources
-`-frounding-math` (`/fp:strict` with Visual C++ and clang-cl), and
-`-ffp-contract=off`, with which all of them are computed when it runs, in the
-direction in effect, but for what the compiler must evaluate when compiling, a
-`constexpr` or the constant initializer of a static variable, always rounded to
-nearest; or it sets the direction back, with `gaol::cleanup()`,
-`gaol::restore_rounding()` or a GAOL built with `GAOL_PRESERVE_ROUNDING`. The
-bounds of GAOL are the same in every case: an interval built from such a
-constant is that of the double the program computed.
+The compiler takes no part in it with `-frounding-math` (`/fp:strict` with
+Visual C++ and clang-cl), which `gaol::gaol`, `gaol.pc` and `gaol_dep` give
+without `GAOL_PRESERVE_ROUNDING` (GAOL v5; GAOL 5.1.0 did not give it): the
+doubles of the program are then computed when it runs, in the direction in
+effect, but for what the compiler must evaluate when compiling, a `constexpr` or
+the constant initializer of a static variable, always rounded to nearest.
+Without it, in a source that does not get the flags of `gaol::gaol`, `gaol.pc`
+or `gaol_dep`, an inexact operation on constants written in a function,
+`1.0 / 3.0`, is evaluated when compiling, to nearest, and the same operation on
+values it does not know when the program runs, upward: the two may differ by one
+double, and an optimization may change which is which, or count to nearest the
+turns of a loop on a double that the program runs upward (see
+[the flags at the beginning of this page](#using-gaol)). A program whose own
+results have to be the same in both cases gives such sources `-frounding-math`,
+and `-ffp-contract=off` to all of them; or it sets the direction back, with
+`gaol::cleanup()`, `gaol::restore_rounding()` or a GAOL built with
+`GAOL_PRESERVE_ROUNDING`. The bounds of GAOL are the same in every case: an
+interval built from such a constant is that of the double the program computed.
 
 What the program computes, with GCC 9.4 or Clang 18 and the GNU C library 2.31
 on x86-64
@@ -1826,25 +1880,39 @@ C runtime of Windows when the two differ), and the addition that shows the
 direction elsewhere sees the SSE instructions only.
 Each operation therefore reads the two registers, the control word with `fnstcw`
 and MXCSR with `stmxcsr`, in one asm statement (inline assembly with Visual
-C++), where it called `fegetround()` and read MXCSR (GAOL v5). That call took
-about 80 ns with Visual C++ for x86: `x + y` took 81 to 100 ns, and a line of 15
-additions 1 211 to 1 546 ns, in the step of the continuous integration that runs
-`gaol_performance`. The registers are written (`fldcw`, `ldmxcsr`) only when the
-direction of one is not upward or a flush mode is set, and the one that differs
-only; MXCSR is written once for the direction and the flush modes. With
-`GAOL_PRESERVE_ROUNDING`, an operation reads them once at its start, and writes
-back at its end what it found, in the register that differs from what the
-operation left: a program that computes upward already, with the flush modes
-clear, pays no write. The SSE2 operations (`+`, `-`, `*`, `/`, `sqr()`...),
-which use no x87 instruction, keep MXCSR alone with `GAOL_PRESERVE_ROUNDING` and
-leave the x87 unit as it is, and write it only if it is not upward with the
-flush modes clear, and give back what they found only if it was not (GAOL v5):
-a program that computes upward already pays no write there either, `x + y`
-taking 1.7 ns rather than 8.2 and `x * y` 2.5 rather than 8.3 (GCC 15.2, an
-i7-1185G7, the best of 15 runs of a loop; a program to nearest pays 0.2 ns
-more, 8.4 for `x + y`). `round_upward()`, `round_nearest()` and
-`round_downward()` write the register whose direction is not the one they set
-(both, as `fesetround()` does, when neither is), and `gaol::cleanup()` and
+C++), where it called `fegetround()` and read MXCSR (GAOL v5). A GAOL built
+for a processor without SSE2 (`GAOL_USING_X87_UNIT`, GAOL v5) computes its
+doubles on the x87 unit, and with GCC reads and writes its control word alone:
+MXCSR, which the processors before the Pentium III have not, rounds none of its
+doubles there, and is left as it is. With Visual C++, MXCSR is read and written
+with the control word where the processor has it (`cpuid`), as with
+`/arch:SSE2`: the C runtime computes its own functions with SSE2 there, and its
+`fegetround()` gives -1 when the two units differ. Computing on the x87 unit,
+GAOL writes the field RC of its control word alone, and leaves its field PC, the
+precision of the unit, as the program has it: 64 bits by default with glibc, and
+53 with Visual C++; at either precision, CORE-MATH gave no wrong result rounded
+upward at 2.4 million random arguments (GCC 12.2). A program may set 24 bits
+(Direct3D 9 does, unless it is given `D3DCREATE_FPU_PRESERVE`): 93 % of the
+results of CORE-MATH rounded upward are then wrong, and so are the bounds of
+GAOL (see [Building GAOL](building.md#what-the-configuration-decides)). The call
+of `fegetround()` took about 80 ns with Visual C++ for x86: `x + y` took 81 to
+100 ns, and a line of 15 additions 1 211 to 1 546 ns, in the step of the
+continuous integration that runs `gaol_performance`. The registers are written
+(`fldcw`, `ldmxcsr`) only when the direction of one is not upward or a flush
+mode is set, and the one that differs only; MXCSR is written once for the
+direction and the flush modes. With `GAOL_PRESERVE_ROUNDING`, an operation reads
+them once at its start, and writes back at its end what it found, in the
+register that differs from what the operation left: a program that computes
+upward already, with the flush modes clear, pays no write. The SSE2 operations
+(`+`, `-`, `*`, `/`, `sqr()`...), which use no x87 instruction, keep MXCSR alone
+with `GAOL_PRESERVE_ROUNDING` and leave the x87 unit as it is, and write it only
+if it is not upward with the flush modes clear, and give back what they found
+only if it was not (GAOL v5): a program that computes upward already pays no
+write there either, `x + y` taking 1.7 ns rather than 8.2 and `x * y` 2.5 rather
+than 8.3 (GCC 15.2, an i7-1185G7, the best of 15 runs of a loop; a program to
+nearest pays 0.2 ns more, 8.4 for `x + y`). `round_upward()`, `round_nearest()`
+and `round_downward()` write the register whose direction is not the one they
+set (both, as `fesetround()` does, when neither is), and `gaol::cleanup()` and
 `gaol::restore_rounding()` set back the direction that `gaol::init()` found in
 each unit. The values are those of the hardware (0x0800 for upward in the
 control word, 0x4000 in MXCSR), not the `FE_*` constants of `<fenv.h>`, which
@@ -2068,7 +2136,9 @@ bounds.
   still die where a function that is not inlined, `x.left()` without
   optimization (`-O0`, or `-fno-inline`), returns a subnormal: it is in a
   register of the x87 unit, whose store signals every subnormal, in any program
-  (GAOL v5).
+  (GAOL v5); with a GAOL built for a processor without SSE2
+  (`GAOL_USING_X87_UNIT`), every double is computed there and stored from
+  there, and the reading of such a number dies too.
 - Almost every operation, but those of the AVX-512 path, raises the inexact
   exception: most bounds are rounded results, and where GAOL checks the
   rounding direction with an addition, 1 + 2^-60 or 1 + (2^-1060 + 0), whose
@@ -2146,12 +2216,13 @@ bounds.
   `x.straddles_zero()` took 0.8 and 1.3 ns per element rather than 0.5 ns with
   GCC 13 on x86-64, about as long as with GCC 9.4, which did not vectorize
   them and took as long as before. Clang, in a program compiled without
-  `-frounding-math`, as all now are, makes signaling predicates of the quiet
-  comparisons of `<cmath>` too (`cmplesd`, `cmplepd`, and `fcmge` on 64-bit
-  ARM): the comparisons of the headers are the intrinsics of `ucomisd` on x86 and
-  an asm statement of `fcmp` on 64-bit ARM, elsewhere the bits of the two doubles
-  are compared as integers, and `tests/rounding_direction.cpp`, compiled without
-  the flag, passes (GAOL v5). A
+  `-frounding-math`, as one is with `GAOL_PRESERVE_ROUNDING` or without
+  `gaol::gaol`, `gaol.pc` and `gaol_dep`, makes signaling predicates of the
+  quiet comparisons of `<cmath>` too (`cmplesd`, `cmplepd`, and `fcmge` on
+  64-bit ARM): the comparisons of the headers are the intrinsics of `ucomisd` on
+  x86 and an asm statement of `fcmp` on 64-bit ARM, elsewhere the bits of the
+  two doubles are compared as integers, and `tests/rounding_direction.cpp`,
+  compiled without the flag, passes (GAOL v5). A
   choice the program makes on a relation, `x.set_contains(y) ? a : b`, and a loop of relations other than those of
   `tests/rounding_direction.cpp` are not known to raise the exception, but
   nothing keeps a compiler from compiling them so.
