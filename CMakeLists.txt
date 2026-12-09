@@ -262,6 +262,20 @@ endif()
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_C_STANDARD 99)
 
+# The unwind semantics of the C++ exceptions with Visual C++ (GAOL v5): CMake
+# puts /EHsc in CMAKE_CXX_FLAGS on every architecture but 32-bit ARM
+# (Modules/Platform/Windows-MSVC.cmake), where Visual C++ then warned C4530 and
+# did not run the destructors of the automatic objects an exception passes
+# through, among them the rounding_guard that sets the rounding direction back
+# when a reading throws (gaol/core/gaol_interval_io.cpp, the lexer). GAOL, its
+# tests and its examples get /EHsc there, as meson gives it with every
+# architecture, unless CMAKE_CXX_FLAGS asks for another /EH model. The
+# configuration "Visual Studio 2022 ARM (32-bit)" of windows.yml fails on a
+# C4530.
+if(MSVC AND NOT CMAKE_CXX_FLAGS MATCHES "(^| )[/-]EH")
+  string(APPEND CMAKE_CXX_FLAGS " /EHsc")
+endif()
+
 
 ################################################################################
 # The compilation flags of interval arithmetic

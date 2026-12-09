@@ -11,8 +11,9 @@
 # crashes (exit code -1073741819, an access violation) on tests/reverse.cpp
 # and tests/compoundm1.cpp: these two programs may be missing for that reason,
 # and no other error and no other missing program are taken. CMake gives
-# Visual C++ no /EHsc for 32-bit ARM (Modules/Platform/Windows-MSVC.cmake), so
-# that the compiler warns C4530: the configuration says so, with a warning.
+# Visual C++ no /EHsc for 32-bit ARM (Modules/Platform/Windows-MSVC.cmake), and
+# the compiler then warns C4530 and does not unwind the exceptions:
+# CMakeLists.txt gives it /EHsc, and a warning C4530 fails the configuration.
 # The steps of the job visual-studio-arm32 of windows.yml, for one
 # configuration of the group of the job that calls this action (GAOL v5).
 name: windows-visual-studio-arm32
@@ -71,11 +72,18 @@ runs:
         echo "CL.exe crashed on: ${crashed:-nothing}"
         printf 'CL.exe crashed on: %s\n\n' "${crashed:-nothing}" >> "$GITHUB_STEP_SUMMARY"
         test -f build/Release/gaol.lib
+        # GAOL compiled with the unwind semantics of the exceptions (/EHsc,
+        # which CMakeLists.txt gives here)
         unwind=$(grep -c "warning C4530" build.log || true)
         if [ "$unwind" -gt 0 ]; then
-          echo "::warning::$unwind warnings C4530: CMake gives Visual C++ no /EHsc for 32-bit ARM, and GAOL is compiled without the unwind semantics of the exceptions"
-          printf 'Warnings C4530 (no /EHsc): %s\n\n' "$unwind" >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::$unwind warnings C4530: compiled without /EHsc, the exceptions do not unwind"
+          exit 1
         fi
+        # (the generator writes /EHsc as <ExceptionHandling>Sync)
+        grep -q -E "/EHsc|<ExceptionHandling>Sync</ExceptionHandling>" build/gaol.vcxproj || {
+          echo "::error::no /EHsc in build/gaol.vcxproj"
+          exit 1
+        }
     # Each program of the build (each project of tests/ and examples/ whose
     # type is Application) is there, but the two above where CL.exe crashed,
     # and is code for 32-bit ARM: the machine of its PE header is 0x01C4

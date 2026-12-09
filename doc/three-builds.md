@@ -514,7 +514,13 @@ stops there: "The BaseOutputPath/OutputPath property is not set for project
 'VCTargetsPath.vcxproj'"): the configuration asks for the SDK 10.0.22621
 (`-A "ARM,version=10.0.22621.0"`). Its `CL.exe` (MSVC 19.44) crashes, an
 access violation, on `tests/reverse.cpp` and `tests/compoundm1.cpp`, which
-the configuration tolerates, and nothing else.
+the configuration tolerates, and nothing else. CMake gives Visual C++ no
+`/EHsc` for 32-bit ARM (`Modules/Platform/Windows-MSVC.cmake`), and the
+compiler then warned C4530 and did not run the destructors of the automatic
+objects an exception passes through, those of the guards that set the
+rounding direction back when a reading throws: `CMakeLists.txt` gives it
+`/EHsc`, as meson does, unless `CMAKE_CXX_FLAGS` asks for another `/EH`
+model, and a C4530 fails the configuration (GAOL v5).
 
 `-fno-fast-math` turns `-ffast-math` and `-ffinite-math-only` off when it comes
 after them on the command line, and not when it comes before them. `gaol.pc`,
