@@ -1,7 +1,9 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 9 décembre 2026
-(le commit `82002563` de `dev`, la fusion de #494, hors des points ; avant,
+(le commit `f6171faa` de `dev`, la fusion de #495 : la version 5.2.0, avec la
+synthèse de #488, #489 et #491 à #494, #496 la portant dans `master`,
+`0bab22bb` ; avant, `82002563`, la fusion de #494, hors des points ; avant,
 `f385c691`, la fusion de #493, hors des points ; avant,
 `43178590`, la fusion de #492, hors des points ; avant,
 `c50bfd35`, la fusion de #491, hors des points, après celle
@@ -124,12 +126,14 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 9 décembre 2026
 
-- **La version 5.2.0 est proposée, avec la synthèse de #488, #489 et #491 à
-  #494** (3.107) : #495 (`version-5.2.0` → `dev`) et #496 (`release-5.2.0` →
-  `master`, la même branche plus la suppression de `TODO.md`, `TODO_AFTER.md`,
-  `TODO_DONE.md`, `process.md` et `STEP.md`), ouvertes le 9 décembre, à
-  fusionner par le mainteneur ; puis l'étiquette `v5.2.0` (`process.md` §13).
-  5.2.0 est la version que `TODO.md` appelait 5.1.1 (3.106).
+- **La version 5.2.0, avec la synthèse de #488, #489 et #491 à #494, est
+  fusionnée** (2.3 et 3.107) : #495 (`version-5.2.0` → `dev`, `f6171faa`) et
+  #496 (`release-5.2.0` → `master`, `0bab22bb`, la même branche plus la
+  suppression de `TODO.md`, `TODO_AFTER.md`, `TODO_DONE.md`, `process.md` et
+  `STEP.md`), fusionnées par le mainteneur le 9 décembre à 22 h 08 UTC ;
+  l'arbre de `master` est celui de `release-5.2.0` (`e92ae544`). Restent
+  l'étiquette `v5.2.0`, la CI de `master` verte, et la Release (`process.md`
+  §13). 5.2.0 est la version que `TODO.md` appelait 5.1.1 (3.106).
 - **#494, hors des points, fusionnée le 9 décembre** (2.3 et 3.106) : sans
   `GAOL_PRESERVE_ROUNDING`, `gaol::gaol`, `gaol.pc` et `gaol_dep` redonnent
   au code qui utilise GAOL `-frounding-math` (GCC et Clang, après
@@ -7358,6 +7362,41 @@ tournait au moment des registres.
   (`ec8412d8`) : 7 verts et 81 en cours à la fusion. Fusionnée par le
   mainteneur le 9 décembre à 20 h 18 UTC (`82002563`, tête `ec8412d8`).
 
+- #495 (la version 5.2.0, avec la synthèse de #488, #489 et #491 à #494 ;
+  `version-5.2.0`, vers `dev`, 3.107) : neuf commits, `f139716a` à `adca9c89`.
+  La synthèse d'abord : `doc/differences.md` (les puces des six pull
+  requests, et celles que #491 et #494 rendaient fausses), `doc/using.md` (la
+  précision de l'x87 que GAOL laisse au programme), le manuel de #491
+  (chapitres 2 à 4, 14 et 15 : l'x87 n'y est plus rangé parmi les refus),
+  `doc/building.md` (la ligne `GAOL_USING_X87_UNIT`, `--disable-sse2` et
+  `enable-sse2` parmi les réglages des développeurs), l'entrée « GAOL 5.2.0 »
+  du `ChangeLog` ; puis la version : `VERSION.txt` à 5.2.0, `configure`
+  régénéré (`autoconf` 2.72), l'édition 5.2 du manuel, du 9 décembre 2026,
+  dans les quatre fichiers qui la portent, `libgaol.so.5.2.0` comme exemple ;
+  les corrections de la relecture ; le PDF du manuel refait en dernier (409
+  pages). Relue par un relecteur indépendant : un point bloquant (la racine
+  carrée de CORE-MATH dite SSE2 sur tout x86 32 bits, `fsqrt` sur l'x87),
+  corrigé avec les non bloquants (3.107). Vérifié en local : CMake 74 tests,
+  autotools 36 et 16, meson 34, en bibliothèque partagée,
+  `libgaol.so.5.2.0` de soname `libgaol.so.5`, les mêmes 653 symboles
+  exportés que 5.1.0. Sa CI à la fusion : 82 contrôles verts, 6 de macOS en
+  attente, aucun échec. Fusionnée par le mainteneur le 9 décembre à 22 h 08
+  UTC (`f6171faa`, tête `adca9c89`). #496 (`release-5.2.0` → `master`) porte
+  les mêmes commits et `0863c7f8`, qui supprime les notes de `master`.
+
+- #496 (la version 5.2.0 dans `master` ; `release-5.2.0`, vers `master`,
+  3.107) : les neuf commits de #495 et `0863c7f8`, qui supprime `TODO.md`,
+  `TODO_AFTER.md`, `TODO_DONE.md`, `process.md` et `STEP.md`. La fusion
+  essayée sans rien pousser donnait l'arbre de la branche (`e92ae544`), sans
+  conflit. Sa CI à la fusion : 55 contrôles verts, 10 de macOS et de
+  MinGW-w64 en attente, et un échec, « Debian 13 armhf and arm64 rounding
+  direction », dont le conteneur armhf n'a pas démarré (`exec /usr/bin/sh:
+  exec format error`, l'exécuteur sans qemu, 3.101 ; le même job passe dans
+  #495), non relancé. Fusionnée par le mainteneur le 9 décembre à 22 h 08 UTC
+  (`0bab22bb`, tête `0863c7f8`) : l'arbre de `master` est `e92ae544`,
+  `VERSION.txt` y dit 5.2.0. La CI de `master` sur `0bab22bb` tournait au
+  moment des registres.
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -12976,6 +13015,8 @@ sur les points de VF qui restent. Ses réponses :
   653 symboles exportés que la bibliothèque de 5.1.0 ; le PDF avec les 7 lignes
   trop larges de `dev` ; `release-5.2.0` se fusionne dans `master` sans conflit,
   avec son propre arbre.
+- **Fusionnées** par le mainteneur le 9 décembre à 22 h 08 UTC (« j'ai
+  fusionné ») : #495 (`f6171faa`) et #496 (`0bab22bb`) (2.3).
 - **Questions ouvertes de #495** : la couverture, non refaite (la session
   conseille de ne pas la refaire, comme pour 5.0.2) ; les textes qui disent les
   bornes les plus serrées partout, sans réserve pour l'x87 (`doc/building.md`,
@@ -16641,6 +16682,15 @@ leurs registres n'étaient pas faits :
   workflow ne change). Aucune fusion depuis `82002563` : les en-têtes qui
   citent ce commit ne changent pas.
 
+### 7.135 Le 9 décembre (#495 et #496 : les registres)
+
+- Directement sur `dev`, dans `GAOL_V8`, sur « j'ai fusionné » du mainteneur :
+  `TODO.md` (l'en-tête, la synthèse faite, la version 5.2.0 fusionnée et ce
+  qui en reste), ce fichier (l'en-tête, 1, 2.3, 3.107, 7.135 et 8.1),
+  `process.md` (l'en-tête, §12 et §13) et l'issue #179. La CI de `dev` à
+  `f6171faa` et celle de `master` à `0bab22bb` tournaient au moment des
+  registres.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -17118,6 +17168,9 @@ leurs registres n'étaient pas faits :
 - [x] Celle de #494 (`user-rounding-math`), supprimée sur GitHub à la fusion le
   9 décembre, et sa copie locale, dans le clone du scratchpad, sa pointe étant
   dans `dev`.
+- [x] Celles de #495 (`version-5.2.0`) et de #496 (`release-5.2.0`),
+  supprimées sur GitHub à la fusion le 9 décembre, et leurs copies locales
+  dans `GAOL_V8`, leurs pointes étant dans `dev` et dans `master`.
 
 ### 8.2 Les branches inachevées
 

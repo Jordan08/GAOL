@@ -14,7 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 9 décembre 2026, au commit `82002563` de `dev` (la
+Dernière mise à jour : 9 décembre 2026, au commit `f6171faa` de `dev` (la
+fusion de #495 : la version 5.2.0, avec la synthèse de #488, #489 et #491 à
+#494 ; #496 la porte dans `master`, `0bab22bb`), après `82002563` (la
 fusion de #494, hors des points), après `f385c691` (la fusion de #493, hors des
 points), après `43178590` (la fusion de #492, hors des
 points), après `c50bfd35` (la fusion de #491, hors des
@@ -1337,14 +1339,18 @@ git ls-remote --heads origin
   7.132) à 20 h 03 UTC (`f385c691`), et #494 (hors des points :
   `-frounding-math`, ou `/fp:strict`, redonné au code qui utilise GAOL sans
   `GAOL_PRESERVE_ROUNDING` ; 2.3, 3.106 et 7.133) à 20 h 18 UTC
-  (`82002563`) ;
+  (`82002563`), et #495 et #496 (la version 5.2.0, avec la synthèse de #488,
+  #489 et #491 à #494, vers `dev` et vers `master` ; 2.3, 3.107 et 7.135) à
+  22 h 08 UTC (`f6171faa` et `0bab22bb`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : la version 5.2.0 (5.1.1 avant le 9 décembre au soir), avec la
-  synthèse de #488, #489 et #491 à #494, est proposée le 9 décembre, sur la
-  demande du mainteneur, par #495 (`version-5.2.0` → `dev`) et #496
-  (`release-5.2.0` → `master`, sans les notes), à fusionner par lui
-  (`TODO_DONE.md` 3.107, §13). #494 est fusionnée le 9
+- **En cours** : aucune pull request n'est ouverte. La version 5.2.0 (5.1.1
+  avant le 9 décembre au soir), avec la synthèse de #488, #489 et #491 à #494,
+  est fusionnée le 9 décembre à 22 h 08 UTC, sur la demande du mainteneur, par
+  #495 (`version-5.2.0` → `dev`, `f6171faa`) et #496 (`release-5.2.0` →
+  `master`, sans les notes, `0bab22bb`), les registres faits (`TODO_DONE.md`
+  2.3, 3.107 et 7.135, §13) ; restent l'étiquette `v5.2.0` et la Release (« À
+  faire »). #494 est fusionnée le 9
   décembre, les registres faits (`TODO_DONE.md` 2.3, 3.106 et 7.133) : sans
   `GAOL_PRESERVE_ROUNDING`, le code qui utilise GAOL reçoit de nouveau
   `-frounding-math` (`/fp:strict` avec Visual C++ et clang-cl). #493 est
@@ -1556,10 +1562,11 @@ git ls-remote --heads origin
   de `-DGAOL_FMA=OFF`, la Table 10.7 dans les textes d'ITF1788 et le test de la
   pull request de Boost.Interval, chaque point sur son mot ; la simplification
   de `gaol/` (*décidé le 8 décembre*, `TODO_DONE.md` 3.100), après les
-  registres de #485 à #489 ; après la fusion de #495 et #496, l'étiquette
-  `v5.2.0`, la Release et ses notes (§13 ; la synthèse de #488, #489 et #491
-  à #494 et la version 5.2.0, qui porte #494 vers `master`, sont dans #495 et
-  #496 : `TODO_DONE.md` 3.106 et 3.107) ;
+  registres de #485 à #489 ; l'étiquette `v5.2.0` sur `0bab22bb`, la CI de
+  `master` verte, la Release et ses notes, montrées au mainteneur avant d'être
+  posées, la session de Codac à prévenir, et les deux questions ouvertes de
+  #495, la couverture et les bornes les plus serrées partout (§13 ;
+  `TODO_DONE.md` 3.107, `TODO.md`) ;
   une nouvelle tâche
   ne vient que du mainteneur.
   VJ et VM
@@ -1626,8 +1633,9 @@ jamais `master` dans `dev`**, et n'ouvre aucune pull request de `master` vers
 notes de `dev`, sans conflit si `dev` ne les a pas changées depuis la base
 commune. `dev` reçoit la version par la première pull request ; les registres
 de la version se font sur `dev` seul, après les fusions (§9). Pour 5.2.0 :
-#495 (vers `dev`) et #496 (vers `master`), ouvertes le 9 décembre, avec la
-synthèse de #488, #489 et #491 à #494 en tête de la branche. Pour 5.1.0 :
+#495 (vers `dev`) et #496 (vers `master`), ouvertes et fusionnées le 9
+décembre (`f6171faa` et `0bab22bb`), avec la synthèse de #488, #489 et #491 à
+#494 en tête de la branche. Pour 5.1.0 :
 #483 (vers `dev`) et #484 (vers `master`), ouvertes le 6 décembre et
 fusionnées le 7 (`9ee8feb1` et `29490de2`), l'étiquette `v5.1.0` posée le 7
 sur `29490de2`. Après la

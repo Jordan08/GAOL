@@ -1,16 +1,18 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `82002563` de `dev` (la fusion de
-#494 le 9 décembre 2026 à 20 h 18 UTC, hors des points ; avant, `f385c691`, la
+Ce qui reste à faire sur GAOL v5 au commit `f6171faa` de `dev` (la fusion de
+#495 le 9 décembre 2026 à 22 h 08 UTC : la version 5.2.0, avec la synthèse de
+#488, #489 et #491 à #494, et #496 dans `master`, `0bab22bb` ; avant,
+`82002563`, la fusion de
+#494 à 20 h 18 UTC, hors des points ; avant, `f385c691`, la
 fusion de #493 à 20 h 03 UTC, hors des points ; avant, `43178590`, la
 fusion de #492 à 13 h 31 UTC, hors des points ; avant, `c50bfd35`, la fusion
 de #491 à 10 h 39 UTC, hors des points, après celle de #490 à 8 h 14 UTC, dont
 les registres viennent de sa session ; avant, `6b501a43`, la fusion de #488 le
 8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et #485) : la tâche
 VN, ajoutée le 6 décembre après le nettoyage de `TODO_AFTER.md`
-(`TODO_DONE.md` 3.98), ce que #485 à #489 laissent à faire, la part de #491 à
-#494 dans la synthèse et la version 5.2.0 (ci-dessous), que #495 et #496,
-ouvertes le 9 décembre, proposent.
+(`TODO_DONE.md` 3.98), ce que #485 à #489 laissent à faire, et ce qui reste
+de la version 5.2.0 (ci-dessous). Aucune pull request n'est ouverte.
 Les tâches de ce fichier, de PA à VM, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -79,27 +81,9 @@ tranchées, sans autre code que #493 (3.103). Restent :
   Clang ; SSE2, FPU et AVX-512, avec et sans `GAOL_PRESERVE_ROUNDING`) et sur
   aarch64 en compilation croisée. Elle vient après les registres de #485 à
   #489 (*décidé le 8 décembre*, 3.102).
-- **La synthèse de #488, #489, #491, #492, #493 et #494** [S] : le `ChangeLog`,
-  `doc/differences.md` (#488 : « The version is 5.0.0 everywhere » dit encore
-  que `configure --help` et le résumé de meson donnent l'adresse électronique ;
-  #489 : sa puce ; #491 : ses deux puces, GAOL construit pour un x86 32 bits
-  sans SSE2 et `-fexcess-precision=standard` plus donné à CORE-MATH sur l'x87 ;
-  #492 : ses quatre puces, les refus qui disent quoi utiliser à la place, les
-  cibles de Windows refusées dès la configuration, la CI, `/EHsc` pour Visual
-  C++ sur ARM 32 bits ; #493 : sa puce, `-fexcess-precision=standard` plus
-  donné nulle part, où il ne changeait aucun résultat (la seconde puce de #491
-  ne le dit que de l'x87) ; #494 : ses deux puces, `-frounding-math` (ou
-  `/fp:strict`) redonné au code qui utilise GAOL sans `GAOL_PRESERVE_ROUNDING`,
-  et les contrôles de ce drapeau ; `TODO_DONE.md` 2.3) et le PDF du manuel,
-  dont #488, #489, #492 (chapitres 2 et 14) et #494 (chapitres 2, 3, 4, 14 et
-  15) changent des chapitres ; #485, #486 et #487
-  ne changent rien pour l'utilisateur. Pour #491, aussi le manuel (les
-  chapitres 2 à 4 rangent encore l'x87 parmi les refus ; le réglage
-  `GAOL_SSE2=OFF` et les avertissements) et, dans `doc/using.md`, la précision
-  de l'x87 que GAOL laisse au programme (fausse à 24 bits), #492, qui récrit
-  les mêmes paragraphes du chapitre 2, étant fusionnée (*décidé le 9
-  décembre*, `TODO_DONE.md` 3.103). Faite dans #495, la pull request de la
-  version 5.2.0 (ci-dessous), ouverte le 9 décembre (3.107).
+- **La synthèse de #488, #489, #491, #492, #493 et #494** : faite dans #495,
+  la pull request de la version 5.2.0, fusionnée le 9 décembre (ci-dessous ;
+  `TODO_DONE.md` 2.3 et 3.107).
 
 ## Pour la prochaine version
 
@@ -116,15 +100,20 @@ tranchées, sans autre code que #493 (3.103). Restent :
   son mot (VN comprise).
 - **La version 5.2.0** [S] (5.1.1 avant le 9 décembre au soir) : elle porte
   #494, que Codac attend (son `FetchContent` prend `master`), et la synthèse
-  ci-dessus avant elle (*décidé le 9 décembre*, `TODO_DONE.md` 3.106 et 3.107).
-  Proposée le 9 décembre, sur la demande du mainteneur, par #495
-  (`version-5.2.0` → `dev`) et #496 (`release-5.2.0` → `master`, la même
-  branche plus la suppression des cinq notes), à fusionner par lui
-  (`process.md` §13). Restent ses questions ouvertes (la couverture, non
-  refaite ; les textes qui disent les bornes les plus serrées partout, sans
-  réserve pour l'x87 de #491), puis, après la fusion, l'étiquette `v5.2.0`, la
-  Release et ses notes ; la session qui travaille sur Codac est à prévenir
-  quand `master` aura 5.2.0.
+  avant elle (*décidé le 9 décembre*, `TODO_DONE.md` 3.106 et 3.107). Proposée
+  le 9 décembre, sur la demande du mainteneur, par #495 (`version-5.2.0` →
+  `dev`) et #496 (`release-5.2.0` → `master`, la même branche plus la
+  suppression des cinq notes), qu'il a fusionnées le 9 décembre à 22 h 08 UTC
+  (`f6171faa` et `0bab22bb` ; `process.md` §13) : l'arbre de `master` est
+  celui de `release-5.2.0`, sans les notes. Restent l'étiquette annotée
+  `v5.2.0` sur `0bab22bb`, la CI de `master` verte, la Release et ses notes en
+  anglais, montrées au mainteneur avant d'être posées ; la session qui
+  travaille sur Codac, à prévenir ; et les questions ouvertes de #495, à
+  décider : la couverture, non refaite (la session conseille de ne pas la
+  refaire, comme pour 5.0.2) ; les textes qui disent les bornes les plus
+  serrées partout, sans réserve pour l'x87 de #491 (`doc/building.md` ligne
+  18, `doc/accuracy.md` ligne 72, le résumé, l'introduction, les chapitres 1,
+  2 et 11 et la conclusion du manuel).
 
 ## Comment tenir ce fichier
 
