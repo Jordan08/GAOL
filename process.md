@@ -1324,18 +1324,18 @@ git ls-remote --heads origin
   simplification ; 2.3, 3.100 et 7.127) à 10 h 29 UTC (`c43004d5`), et #486,
   #489, #487 et #488 (hors des points : le README, les tests des intervalles
   de floats, un appel par cas, l'adresse des signalements ; 2.3, 3.100 à
-  3.102 et 7.127) de 22 h 13 à 22 h 15 UTC (`6b501a43`), puis, le 9
-  décembre, #490 (hors des points : le délai d'`automatic_configuration`) à
-  8 h 14 UTC (`2f6078ef`), dont les registres viennent de sa session, et #491
-  (hors des points : l'unité x87 d'un x86 32 bits sans SSE2 ; 2.3, 3.103 et
-  7.128) à 10 h 39 UTC (`c50bfd35`) ;
+  3.102 et 7.127) de 22 h 13 à 22 h 15 UTC (`6b501a43`), puis, le 9 décembre,
+  #490 (hors des points : le délai d'`automatic_configuration`, 1 100 s ; 2.3,
+  3.104 et 7.129) à 8 h 14 UTC (`2f6078ef`), et #491 (hors des points : l'unité
+  x87 d'un x86 32 bits sans SSE2 ; 2.3, 3.103 et 7.128) à 10 h 39 UTC
+  (`c50bfd35`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
 - **En cours** : #492 est ouverte (les refus de compilateurs et de cibles
-  disent quoi utiliser à la place). #491 est fusionnée le 9 décembre, les
-  registres faits (`TODO_DONE.md` 2.3, 3.103 et 7.128) ; #485 à #489 le 8
-  décembre, les registres faits (`TODO_DONE.md` 2.3, 3.100 à 3.102 et 7.127).
-  Avant, #479 et #480 (VF.1 à VF.5, VF.9 et VF.16 à
+  disent quoi utiliser à la place). #490 et #491 sont fusionnées le 9 décembre,
+  les registres faits (`TODO_DONE.md` 2.3, 3.103, 3.104, 7.128 et 7.129) ;
+  #485 à #489 le 8 décembre, les registres faits (`TODO_DONE.md` 2.3, 3.100 à
+  3.102 et 7.127). Avant, #479 et #480 (VF.1 à VF.5, VF.9 et VF.16 à
   VF.19) et #481 (la synthèse de VK, de VF et de VM, avec VJ.4 et VJ.6) sont
   fusionnées le 6
   décembre (`d6ab37ed`, `2e6c982a` et `4452fcb2`), les registres faits

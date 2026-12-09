@@ -2,10 +2,9 @@
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 9 décembre 2026
 (le commit `c50bfd35` de `dev`, la fusion de #491, hors des points, après celle
-de #490, dont les registres viennent de sa session ; avant, `6b501a43`, la
-fusion de #488, après celles de #487, #489 et #486, et de #485 le matin, hors
-des points ; avant, `9ee8feb1`, la fusion
-de #483 : la version 5.1.0 ; avant,
+de #490, dont les registres viennent de sa session (7.129) ; avant, `6b501a43`,
+la fusion de #488, après celles de #487, #489 et #486, et de #485 le matin, hors
+des points ; avant, `9ee8feb1`, la fusion de #483 : la version 5.1.0 ; avant,
 `111fef6c`, la fusion de #482 : VF.24, la tâche VF est faite ; avant,
 `4452fcb2`, la fusion de #481 : la synthèse de VK, de VF
 et de VM, avec VJ.4 et VJ.6 ; avant, `2e6c982a`, la fusion de #480 : VF.16 et
@@ -128,6 +127,13 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   (`c50bfd35`), après #490 (le délai d'`automatic_configuration`, à 8 h 14
   UTC, `2f6078ef`), dont les registres viennent de sa session. Restent ses
   quatre questions et sa part de la synthèse (`TODO.md`). #492 est ouverte.
+
+- **#490, hors des points, fusionnée le 9 décembre** (2.3 et 3.104) : le délai
+  d'`automatic_configuration` passe de 600 à 1 100 s, le choix du mainteneur sur
+  le relevé des 85 runs de décembre du job de macOS avec le générateur d'Xcode
+  (`TODO_AFTER.md` 4.9 est retiré), fusionnée à 8 h 14 UTC (`2f6078ef`). Sa CI a
+  revu l'échec d'`arithmetic` sous Rosetta, le premier avec le diagnostic de
+  #373 (`TODO_AFTER.md` 4.8). Elle ne laisse rien à faire.
 
 - **Cinq pull requests hors des points, fusionnées le 8 décembre** (2.3,
   3.100 à 3.102) : #485 (le passage de simplification du code changé depuis
@@ -7119,6 +7125,25 @@ tournait au moment des registres.
   électronique. Sa CI toute verte (63 contrôles). Fusionnée par le mainteneur
   le 8 décembre à 22 h 15 UTC (`6b501a43`, tête `e6f16acb`).
 
+- #490 (le délai d'`automatic_configuration` ;
+  `automatic-configuration-timeout`, vers `dev`, 3.104) : un commit, `bb0f699e`.
+  Dans `tests/CMakeLists.txt`, le délai d'`automatic_configuration` passe de
+  600 à 1 100 s, avec un commentaire qui donne les chiffres : de 198 à 583 s
+  dans 84 runs, du 1er au 8 décembre, du job de macOS avec le générateur
+  d'Xcode, et une fois plus de 600 s, sur un exécuteur environ 1,7 fois plus
+  lent que d'habitude, vitesse à laquelle le plus lent de ces runs prendrait
+  environ 1 020 s (`TODO_AFTER.md` 4.9, retiré). Ce test n'existe que dans le
+  build CMake ; aucun autre texte ne cite son délai. Vérifié : `ctest` lui donne
+  1 100 s, et il passe. Relue par un relecteur indépendant : un point bloquant,
+  le commentaire de la première version, à 700 s, ne citait que six runs choisis
+  (215 à 519 s) ; son relevé des 85 runs de décembre a fait reposer la question
+  au mainteneur (3.104). Rien pour la synthèse. Sa CI toute verte
+  (84 contrôles), après des relances : le job armhf (`exec format error`, trois
+  fois) et l'échec d'`arithmetic` sous Rosetta, le premier avec le diagnostic de
+  #373 (`TODO_AFTER.md` 4.8) ; `automatic_configuration` y a pris 368,57 s.
+  Fusionnée par le mainteneur le 9 décembre à 8 h 14 UTC (`2f6078ef`, tête
+  `bb0f699e`).
+
 - #491 (l'unité x87 sans SSE2 ; `x87-float-store`, vers `dev`, 3.103) : neuf
   commits, `25943c31` à `4e657bec`, faits dans un clone du scratchpad (les deux
   arbres étaient pris). Sur une cible x86 32 bits, les trois builds lancent un
@@ -12629,6 +12654,23 @@ sur les points de VF qui restent. Ses réponses :
   que sur l'x87 ; le manuel.
 - **Fait** : #491, fusionnée le 9 décembre (2.3).
 
+### 3.104 Le 8 décembre : le délai d'`automatic_configuration` (#490)
+
+- **Demandé** : « faut-il relever le délai de 600 s du test
+  automatic_configuration ? Met le à 700s » (`TODO_AFTER.md` 4.9, *à décider*).
+- **Décidé** : d'abord 700 s, sur sa demande. La relecture a montré que le
+  commentaire ne citait que six runs choisis ; le relevé des 85 runs de décembre
+  du job « macOS 26 Xcode generator, no architectures given » donne 84 passages,
+  de 198,23 à 582,52 s (médiane 370 s, 27 au-dessus de 400 s), et un dépassement
+  (600,48 s, le 8 décembre, sur un exécuteur environ 1,7 fois plus lent) ; à
+  700 s, un exécuteur aussi lent ferait encore échouer environ un run sur trois.
+  Reposée avec ces chiffres, sa réponse : 1 100 s (le choix conseillé), qui
+  couvre le plus lent de ces runs sur un exécuteur 1,75 fois plus lent (environ
+  1 020 s). Les autres choix étaient 900 s, garder 700 s, ou reporter : garder
+  600 s et une issue.
+- **Fait** : #490, fusionnée le 9 décembre (2.3) ; `TODO_AFTER.md` 4.9 retiré ;
+  les registres le 9 décembre, sur « j'ai fusionné » (7.129).
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -16230,6 +16272,18 @@ leurs registres n'étaient pas faits :
 - La CI de `dev` à `c50bfd35` (la fusion de #491) est toute verte (six
   workflows).
 
+### 7.129 Le 9 décembre (#490 : les registres)
+
+- Directement sur `dev`, depuis `GAOL_V9/GAOL`, sur « j'ai fusionné » du
+  mainteneur, après ceux de #491 (7.128), fusionnée après elle : ce fichier
+  (l'en-tête, 1, 2.3, 3.104, 7.129 et 8.1), `TODO_AFTER.md` (l'en-tête ; 4.8 :
+  l'échec d'`arithmetic` sous Rosetta ; 4.9 retiré), `process.md` (§12) et les
+  issues #179 et #178 ; l'en-tête de `TODO.md`, écrit par la session de #491,
+  dit déjà #490. Les deux sessions ont fait chacune les registres de sa pull
+  request, comme pour #295 et #296 le 8 novembre (7.23).
+- La CI de `dev` est toute verte à `2f6078ef` (la fusion de #490) et à
+  `c50bfd35` (celle de #491).
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -16693,6 +16747,9 @@ leurs registres n'étaient pas faits :
   9 décembre, et sa branche d'essai `experiment-x87-msvc`, supprimée le 9
   décembre ; leurs copies locales, dans le clone du scratchpad, et les images
   Docker des essais (`gaol-x87-build`, `gaol-x87-build2`, `gaol-x87-trixie`).
+- [x] Celle de #490 (`automatic-configuration-timeout`), supprimée sur GitHub à
+  la fusion le 9 décembre, et sa copie locale dans `GAOL_V9/GAOL`, sa pointe
+  étant dans `dev`.
 
 ### 8.2 Les branches inachevées
 

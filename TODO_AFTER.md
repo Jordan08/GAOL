@@ -1,6 +1,6 @@
 # Reporté
 
-Tout ce qui est reporté sur GAOL v5 au 8 décembre 2026 (la dernière version
+Tout ce qui est reporté sur GAOL v5 au 9 décembre 2026 (la dernière version
 publiée est 5.1.0 : `TODO_DONE.md` 3.99) : ce qui vient après la version, ce
 que le mainteneur a reporté indéfiniment, ce qu'il a écarté en laissant une
 porte ouverte, ce qui attend du matériel, et les limites connues. Ce fichier et
@@ -603,8 +603,8 @@ autres registres restent justes.
    mesurer (depuis #205, sept jobs universels : CMake, autotools et meson sur
    macOS 15 et 26, et le générateur d'Xcode sur macOS 26).
 8. **Des échecs de CI sous Rosetta, non reproduits** (#189, #208, #358, #449,
-   #465 et #487). Un contrôle échoue une fois, dans la tranche x86_64 d'un job
-   de macOS exécutée sous Rosetta, et passe à la relance, sans changement de
+   #465, #487 et #490). Un contrôle échoue une fois, dans la tranche x86_64 d'un
+   job de macOS exécutée sous Rosetta, et passe à la relance, sans changement de
    code ni lien avec le diff de la pull request ; jamais en arm64 natif, ni sur
    un Apple M2 (la session MACarm3 a fait tourner `ieee1788` 16 000 fois, en
    Release `-O3`, `-O2` et `-O0` et en Debug, sous `arch -x86_64` et en natif,
@@ -632,10 +632,28 @@ autres registres restent justes.
      recalculés dans l'état d'alors, dans l'état d'après et au plus proche sans
      mode de vidage, l'état du processeur (direction, bits de vidage, `MXCSR`)
      avant et après, et les réponses des comparaisons d'`operator&=()` ; rien
-     n'a échoué avec lui. *Décidé le 15 novembre* : rien de plus à
-     `cancel_minus` ni au contrôle de `pown` tant que l'échec ne revient pas.
-     *À reprendre si cela revient* : lire ce texte dans le journal, relancer
-     une fois et le noter ici.
+     n'a échoué avec lui jusqu'au 9 décembre (ci-dessous). *Décidé le
+     15 novembre* : rien de plus à `cancel_minus` ni au contrôle de `pown` tant
+     que l'échec ne revient pas. *À reprendre si cela revient* : lire ce texte
+     dans le journal, relancer une fois et le noter ici. Revenu le 9 décembre à
+     0 h 38 UTC, le premier avec ce diagnostic, dans la CI de #490, qui ne
+     change qu'un délai de test (`bb0f699e`, run 48182231589, job 147887970306,
+     « macOS 26, Xcode without architectures, universal autotools, -Werror »,
+     configuration « macOS 26 universal (arm64 and x86_64), autotools », étape
+     « Tests of the x86_64 part (Rosetta) », image
+     macos-26-arm64 20261130.0538.1 ; relance passée, job 147943225446) : x =
+     [-0x1.70637a57a5d16p-734, 0x1.ab251f8cad384p+553], « the caller's direction
+     to nearest, flush modes 0 », GAOL rendant [0x0p+0, inf], juste, et la
+     référence le vide, parce que `x & [0, +oo]` était sorti vide. Recalculé
+     dans l'état d'alors, dans celui d'après et au plus proche sans mode de
+     vidage, il vaut chaque fois [0x0p+0, 0x1.ab251f8cad384p+553], et son carré
+     [0x0p+0, inf] ; l'état du processeur est le même avant et après (le sens
+     vers le haut, les bits de vidage à 0, MXCSR 0x5fbf) ; les comparaisons
+     d'`operator&=()`, refaites, répondent juste (`isunordered(-left, -0)` 0,
+     `-0 >= -left` 0, `+oo >= right` 1). Un contrôle sur 7 295 417.
+     L'intersection elle-même a donc donné une fois un résultat faux sous
+     Rosetta, dans un état du processeur normal, comme les comparaisons de
+     `non_arithmetic` et de `reverse` ci-dessous.
    - **`ieee1788`**, « FAILED pown(x, n) beyond the long longs: x^(2^64 - 1) as
      x^(2^63 - 1), x^(2^64 - 2) as x^(2^63 - 2) », le 28 octobre sur #208
      (`007c1f3`, run 40668659623, job 122750002962, « macOS 26 universal (arm64
@@ -721,22 +739,10 @@ autres registres restent justes.
      l'origine, les motifs de deux doubles voisins : le choix conseillé), de
      relancer seulement, ou une issue. *À reprendre si cela revient* : lire le
      message dans le journal du job, relancer une fois et le noter ici.
-9. **Un délai de test juste pour un exécuteur lent** (#215) :
-   `automatic_configuration` (600 s) a dépassé son délai le 28 octobre dans le
-   job « macOS 26 Xcode generator, universal (arm64 and x86_64) » de #215, sur
-   un exécuteur environ 2,5 fois plus lent que d'habitude
-   (`cpack_stale_configure` 254 s contre 99 s, `arithmetic` 10,8 s contre 5,4
-   s) ; relancé, il a pris 256 s, comme sur un exécuteur ordinaire (259 s dans
-   #208) : la marge n'est que d'un facteur 2,3. Rien n'est changé. Revenu le 8
-   décembre dans « macOS 26 Xcode generator, no architectures given » de #489
-   (`05f1fbe2`, run 48158233818, job 147803380104) : 600,48 s, sur un
-   exécuteur environ 1,6 fois plus lent que d'habitude (`cpack_stale_configure`
-   196 s, contre 111 à 142 s dans les quatre runs réussis précédents de ce
-   job ; `refused_fast_math` 12,4 s contre 6,6 à 7,7 s), où il prenait de 300 à
-   436 s ; relancé, il a passé en 518,73 s (job 147844028376,
-   `cpack_stale_configure` 149 s) : la marge n'est plus que de 15 %. *À
-   décider* : relever le délai de ce test (process.md, §10), une décision du
-   mainteneur.
+9. *Retiré le 9 décembre* : le délai d'`automatic_configuration`, dépassé le
+   28 octobre (#215) et le 8 décembre (#489) sur des exécuteurs lents de macOS,
+   passe de 600 à 1 100 s par #490, sur le choix du mainteneur (`TODO_DONE.md`
+   3.104).
 10. **106 (AI), le reste (b)** (*décidé le 28 octobre* : reporté) : mesurer les
     noyaux de #157 sur POWER, s390x et RISC-V (sur POWER8, s390x et RISC-V, GCC
     met des branches sur les comparaisons de produits : le noyau y est plus long
