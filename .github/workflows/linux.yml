@@ -664,12 +664,12 @@ jobs:
           cxx: 'clang++'
           opts: '-DGAOL_SIMD=OFF -DGAOL_PRESERVE_ROUNDING=ON'
       - id: c5
-        name: 'Ubuntu 24.04 arm64 Clang 14 refused, GCC accepted'
+        name: 'Ubuntu 24.04 arm64 Clang 14 refused, Clang 18 and GCC accepted'
         if: ${{ !cancelled() }}
         uses: ./.github/actions/linux-clang-14-arm64
         timeout-minutes: 30
         with:
-          desc: 'Ubuntu 24.04 arm64 Clang 14 refused, GCC accepted'
+          desc: 'Ubuntu 24.04 arm64 Clang 14 refused, Clang 18 and GCC accepted'
       - name: Results of the configurations
         if: ${{ always() }}
         shell: bash
@@ -685,7 +685,7 @@ jobs:
               c2) name='Ubuntu 24.04 arm64 Clang, rounding direction preserved' ;;
               c3) name='Ubuntu 24.04 arm64 Clang, FPU intervals' ;;
               c4) name='Ubuntu 24.04 arm64 Clang, FPU intervals, rounding direction preserved' ;;
-              c5) name='Ubuntu 24.04 arm64 Clang 14 refused, GCC accepted' ;;
+              c5) name='Ubuntu 24.04 arm64 Clang 14 refused, Clang 18 and GCC accepted' ;;
             esac
             printf '| %s | %s |\n' "$name" "${kv#*=}" >> "$GITHUB_STEP_SUMMARY"
             [ "${kv#*=}" = success ] || status=1

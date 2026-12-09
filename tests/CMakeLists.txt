@@ -349,12 +349,14 @@ endif()
 
 # ARM64EC, which gaol/gaol_config.h refuses and no build targets (GAOL v5): the
 # test refused_arm64ec compiles refused_options.cpp with _M_ARM64EC defined by
-# hand, and the compilation has to fail with the message of the refusal, with
-# GCC or Clang (Visual C++ and clang-cl would define _M_X64 and the rest of the
-# target, which a definition alone does not give). tests/refused_options.sh
-# makes the same check in the autotools and meson builds.
+# hand, and the compilation has to fail with the message of the refusal, and
+# say how to build for ARM64 instead. With GCC or Clang only: Visual C++ and
+# clang-cl would define _M_X64 and the rest of the target, which a definition
+# alone does not give. tests/refused_options.sh makes the same check in the
+# autotools and meson builds.
 if(NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  gaol_refused_test(refused_arm64ec -D_M_ARM64EC=1 "GAOL cannot be compiled for ARM64EC")
+  gaol_refused_test(refused_arm64ec -D_M_ARM64EC=1
+    "GAOL cannot be compiled for ARM64EC.*-A ARM64 rather than -A ARM64EC")
 endif()
 
 # A GAOL that computes its doubles on the x87 unit, built for a 32-bit x86
@@ -378,12 +380,12 @@ endif()
 # which no job builds (GAOL v5): refused_mingw_arm.cpp, which includes that
 # header alone, says on an x86 system of GCC or Clang what the headers of the
 # toolchain say (tests/refused_mingw_arm.cpp), and the compilation has to fail
-# with the message of the refusal for the first two tests, and to succeed for
-# the last two. Not on Windows, whose headers already say mingw-w64, nor on an
-# ARM system, which would not be told apart from the target, nor where GAOL
-# computes its doubles on the x87 unit, which refuses mingw-w64 first (GAOL
-# v5). The autotools and meson builds run the same checks with
-# tests/refused_options.sh.
+# with the message of the refusal, which says what to build with instead, for
+# the first two tests, and to succeed for the last two. Not on Windows, whose
+# headers already say mingw-w64, nor on an ARM system, which would not be told
+# apart from the target, nor where GAOL computes its doubles on the x87 unit,
+# which refuses mingw-w64 first (GAOL v5). The autotools and meson builds run
+# the same checks with tests/refused_options.sh.
 if(NOT WIN32 AND NOT CYGWIN AND NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang" AND NOT GAOL_USING_X87_UNIT
    AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64|i[3-6]86|x86)$")
   function(gaol_mingw_arm_test name message bits major)
@@ -392,8 +394,11 @@ if(NOT WIN32 AND NOT CYGWIN AND NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|
     target_compile_definitions(gaol_${name} PRIVATE GAOL_TEST_MINGW_ARM_BITS=${bits}
                                GAOL_TEST_MINGW_MAJOR=${major} ${ARGN})
   endfunction()
-  gaol_mingw_arm_test(refused_mingw_arm32 "GAOL cannot be compiled with this mingw-w64 for ARM" 32 11)
-  gaol_mingw_arm_test(refused_mingw_arm64_msvcrt "GAOL cannot be compiled with this mingw-w64 for ARM" 64 12)
+  set(_refused "GAOL cannot be compiled with this mingw-w64 for ARM")
+  gaol_mingw_arm_test(refused_mingw_arm32
+    "${_refused}.*build GAOL for 64-bit ARM, with MSYS2 CLANGARM64" 32 11)
+  gaol_mingw_arm_test(refused_mingw_arm64_msvcrt
+    "${_refused}.*a mingw-w64 of version 12 or later that links the UCRT" 64 12)
   gaol_mingw_arm_test(mingw_arm64_before_12_accepted "" 64 11)
   gaol_mingw_arm_test(mingw_arm64_ucrt_accepted "" 64 12 GAOL_TEST_MINGW_UCRT=1)
 endif()

@@ -14,8 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 9 décembre 2026, au commit `c50bfd35` de `dev` (la
-fusion de #491, hors des points, après celle de #490), après `6b501a43` (la
+Dernière mise à jour : 9 décembre 2026, au commit `43178590` de `dev` (la
+fusion de #492, hors des points), après `c50bfd35` (la fusion de #491, hors des
+points, après celle de #490), après `6b501a43` (la
 fusion de #488, après celles de #487, #489, #486 et #485, hors des points),
 après `9ee8feb1` (la fusion de #483 : la version 5.1.0), après `111fef6c` (la
 fusion de #482 : VF.24, la tâche VF est faite), après `4452fcb2` (la fusion de
@@ -1328,14 +1329,18 @@ git ls-remote --heads origin
   #490 (hors des points : le délai d'`automatic_configuration`, 1 100 s ; 2.3,
   3.104 et 7.129) à 8 h 14 UTC (`2f6078ef`), et #491 (hors des points : l'unité
   x87 d'un x86 32 bits sans SSE2 ; 2.3, 3.103 et 7.128) à 10 h 39 UTC
-  (`c50bfd35`) ;
+  (`c50bfd35`), et #492 (hors des points : les refus disent quoi utiliser à
+  la place ; 2.3, 3.105 et 7.131) à 13 h 31 UTC (`43178590`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : #492 est ouverte (les refus de compilateurs et de cibles
-  disent quoi utiliser à la place). #490 et #491 sont fusionnées le 9 décembre,
-  les registres faits (`TODO_DONE.md` 2.3, 3.103, 3.104, 7.128 et 7.129) ;
-  #485 à #489 le 8 décembre, les registres faits (`TODO_DONE.md` 2.3, 3.100 à
-  3.102 et 7.127). Avant, #479 et #480 (VF.1 à VF.5, VF.9 et VF.16 à
+- **En cours** : #493 est ouverte (CORE-MATH sans
+  `-fexcess-precision=standard`). #492 est fusionnée le 9 décembre, rebasée sur
+  `dev` avant, sur la demande du mainteneur, contre le §3.1 (`TODO_DONE.md`
+  3.105), les registres faits (2.3, 3.105 et 7.131) ; #490 et #491 sont
+  fusionnées le 9 décembre, les registres faits (`TODO_DONE.md` 2.3, 3.103,
+  3.104, 7.128 et 7.129) ; #485 à #489 le 8 décembre, les registres faits
+  (`TODO_DONE.md` 2.3, 3.100 à 3.102 et 7.127). Avant, #479 et #480 (VF.1 à
+  VF.5, VF.9 et VF.16 à
   VF.19) et #481 (la synthèse de VK, de VF et de VM, avec VJ.4 et VJ.6) sont
   fusionnées le 6
   décembre (`d6ab37ed`, `2e6c982a` et `4452fcb2`), les registres faits
@@ -1535,8 +1540,9 @@ git ls-remote --heads origin
   de `-DGAOL_FMA=OFF`, la Table 10.7 dans les textes d'ITF1788 et le test de la
   pull request de Boost.Interval, chaque point sur son mot ; la simplification
   de `gaol/` (*décidé le 8 décembre*, `TODO_DONE.md` 3.100), après les
-  registres de #485 à #489, et la synthèse de #488, #489 et #491, sur son
-  mot ; les quatre questions de #491, à décider (`TODO.md`) ; une
+  registres de #485 à #489, et la synthèse de #488, #489, #491 et #492, sur
+  son mot, avec le manuel ; `-fexcess-precision=standard`
+  retiré partout (*décidé le 9 décembre*, `TODO_DONE.md` 3.103) ; une
   nouvelle tâche
   ne vient que du mainteneur.
   VJ et VM

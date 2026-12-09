@@ -1,6 +1,7 @@
 # Clang does not honour the rounding direction on 32-bit ARM processors, for
 # the C compiler, which builds CORE-MATH, as for the C++ compiler: each of the
-# three builds has to refuse it for either alone (GAOL v5)
+# three builds has to refuse it for either alone, and to say to build with GCC
+# instead (GAOL v5)
 # The steps of the job clang-arm32 of containers.yml, for one configuration of
 # the group of the job that calls this action (GAOL v5).
 name: containers-clang-arm32
@@ -47,6 +48,12 @@ runs:
             cat /tmp/configure.log
             grep -q "cannot be built with .*Clang for a 32-bit ARM processor" /tmp/configure.log || {
               echo "$what: refused, but not for Clang on a 32-bit ARM processor"
+              return 1
+            }
+            # and says to build with GCC (the line breaks folded: CMake
+            # breaks the lines of a message where it likes)
+            tr -s " \n" "  " < /tmp/configure.log | grep -q "Build GAOL with GCC" || {
+              echo "$what: refused, but the messages do not say to build with GCC"
               return 1
             }
           }
