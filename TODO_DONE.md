@@ -1,7 +1,8 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 9 décembre 2026
-(le commit `c50bfd35` de `dev`, la fusion de #491, hors des points, après celle
+(le commit `43178590` de `dev`, la fusion de #492, hors des points ; avant,
+`c50bfd35`, la fusion de #491, hors des points, après celle
 de #490, dont les registres viennent de sa session (7.129) ; avant, `6b501a43`,
 la fusion de #488, après celles de #487, #489 et #486, et de #485 le matin, hors
 des points ; avant, `9ee8feb1`, la fusion de #483 : la version 5.1.0 ; avant,
@@ -70,7 +71,8 @@ est supprimé. Le reste du travail est dans deux autres registres :
 - `TODO.md` (issue #179) : ce qu'il reste à faire (la tâche VN, ajoutée le 6
   décembre, 3.98 ; la simplification de `gaol/` et la synthèse de #488 et #489,
   du 8 décembre, 3.100 et 3.102 ; les questions de #491 et sa part de la
-  synthèse, du 9 décembre, 3.103 ; PJ, la version, est faite le 18 novembre, VA
+  synthèse, du 9 décembre, 3.103 ; la part de #492 dans la synthèse, du 9
+  décembre, 3.105 ; PJ, la version, est faite le 18 novembre, VA
   le 27, VB et VC le 28, VD et VE le 29, VK le 2 décembre, VI le 3, VH et VM le
   4, VF et VJ le 6, VG est close le 28 et VL retirée le 2 décembre) ;
 - `TODO_AFTER.md` (issue #178) : ce qui est reporté, après la version, jusqu'à
@@ -119,6 +121,16 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 9 décembre 2026
 
+- **#492, hors des points, fusionnée le 9 décembre** (2.3 et 3.105) : les refus
+  de compilateurs et de cibles disent quoi utiliser à la place, dans
+  `gaol/gaol_config.h` et dans les trois builds ; ARM64EC, Windows sur ARM 32
+  bits avec un autre compilateur que Visual C++ et mingw-w64 pour arm64 de
+  version 12 ou plus lié à `msvcrt.dll` sont refusés dès la configuration ;
+  Visual C++ pour ARM 32 bits, accepté, est compilé par la CI sans rien lancer,
+  avec `/EHsc`, que CMake ne lui donnait pas. Fusionnée à 13 h 31 UTC
+  (`43178590`), rebasée sur `dev` avant (3.105). Reste sa part de la synthèse,
+  avec le manuel (`TODO.md`).
+
 - **#491, hors des points, fusionnée le 9 décembre** (2.3 et 3.103) : GAOL
   se construit pour un x86 32 bits sans SSE2, les doubles calculés sur l'unité
   x87, avec `-ffloat-store` (GCC) ou `/arch:IA32` (Visual C++, sans job de
@@ -128,7 +140,7 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   UTC, `2f6078ef`), dont les registres viennent de sa session. Ses quatre
   questions sont tranchées le jour même (3.103) : restent
   `-fexcess-precision=standard` retiré partout, et sa part de la synthèse,
-  avec le manuel, après #492, ouverte (`TODO.md`).
+  avec le manuel, après #492, fusionnée depuis (`TODO.md`).
 
 - **#490, hors des points, fusionnée le 9 décembre** (2.3 et 3.104) : le délai
   d'`automatic_configuration` passe de 600 à 1 100 s, le choix du mainteneur sur
@@ -7197,6 +7209,56 @@ tournait au moment des registres.
   une relance des deux jobs armhf (`exec format error`). Fusionnée par le
   mainteneur le 9 décembre à 10 h 39 UTC (`c50bfd35`, tête `4e657bec`).
 
+- #492 (les refus disent quoi utiliser à la place ; `refusal-workarounds`, vers
+  `dev`, 3.105) : huit commits, `035eea0b` à `f176f6e2`, rebasés sur `dev` le 9
+  décembre sur la demande du mainteneur (3.105), après un merge de `dev` (#490
+  et #491) qui réglait cinq conflits. Les messages de refus de
+  `gaol/gaol_config.h` disent quoi utiliser à la place : Clang pour ARM 32 bits,
+  GCC (et, pour Windows, une compilation pour ARM 64 bits) ; ARM64EC, `-A ARM64`
+  au lieu de `-A ARM64EC`, `vcvarsall.bat arm64` sans `/arm64EC`,
+  `--target=aarch64-pc-windows-msvc` avec clang-cl ; mingw-w64 pour ARM, coupé
+  en deux messages : pour ARM 32 bits, une compilation pour ARM 64 bits (MSYS2
+  CLANGARM64, llvm-mingw UCRT, Visual Studio) ou Linux avec GCC (armhf), pour
+  ARM 64 bits de version 12 ou plus lié à `msvcrt.dll`, un mingw-w64 qui lie
+  l'UCRT, mingw-w64 11 ou Visual Studio. Le refus de Clang 14 des trois builds
+  donne les commandes de Clang 18 et de GCC. Les trois builds refusent aussi, à
+  la configuration et pour le compilateur C comme pour le C++, ARM64EC, Windows
+  sur ARM 32 bits avec un autre compilateur que Visual C++ et mingw-w64 pour
+  arm64 de version 12 ou plus lié à `msvcrt.dll` (par `GAOL_MINGW_OWN_MATH` de
+  `gaol/gaol_mingw_own_math.h`), avec le même conseil.
+  `.github/scripts/refused-targets.sh` le vérifie, les macros des cibles
+  définies à la main : 24 refus et 9 voisins acceptés (sur `dev`, ses 18
+  premières vérifications échouaient toutes), dans la configuration « Refused
+  targets of Windows » de `build-systems.yml`. Visual C++ pour ARM 32 bits reste
+  accepté, et une configuration de `windows.yml` le compile sans rien lancer :
+  Visual Studio 2022 avec le SDK 10.0.22621 (le 10.0.26100 refuse l'ARM 32 bits,
+  MSB8087 ; l'image de Visual Studio 2026 n'a ni autre SDK ni outils ARM 32
+  bits) ; aucun runner ne lance un programme ARM 32 bits (Windows 11 25H2 sur
+  Azure Cobalt 100 : « not a valid application for this OS platform ») ; 46
+  programmes ARMNT, `CL.exe` (MSVC 19.44) plantant sur `tests/reverse.cpp` et
+  `tests/compoundm1.cpp`, tolérés. `CMakeLists.txt` donne `/EHsc` à Visual C++
+  quand ses drapeaux n'ont pas de `/EH` : CMake ne le donne pas pour l'ARM 32
+  bits, où GAOL était compilé sans déroulement des exceptions (51 avertissements
+  C4530 : les `rounding_guard` ne rétablissaient pas le sens d'arrondi quand une
+  lecture lève une exception) ; la configuration échoue sur un C4530. Le job de
+  Clang 14 vérifie les commandes proposées et accepte Clang 18 ; celui de Clang
+  pour ARM 32 bits, le conseil de GCC. Les tests `refused_arm64ec`,
+  `refused_mingw_arm32`, `refused_mingw_arm64_msvcrt` et `refused_options.sh`
+  exigent le contournement (en échec avec l'en-tête de `dev`). Les textes :
+  `doc/three-builds.md` (une colonne « Instead »),
+  `doc/continuous-integration.md`, `doc/tests.md`, `doc/tools.md`, les chapitres
+  2 et 14 du manuel. La branche d'essai `experiment-msvc-arm32` (quatre runs,
+  48182672054 à 48250482372) est supprimée. Relue par un relecteur indépendant :
+  aucun point bloquant ; ses points mineurs corrigés (la raison donnée pour
+  Windows sur ARM 32 bits, les voisins acceptés et Clang dans le script, toutes
+  les erreurs et tous les programmes vérifiés par la configuration ARM 32 bits,
+  le délai du job w2, l'affirmation sur Visual Studio 2026 prouvée par un run) ;
+  `/EHsc` vient de lui. Pour la synthèse : quatre puces (`doc/differences.md`,
+  `ChangeLog`) et le PDF du manuel. Sa CI toute verte à sa tête (huit workflows)
+  ; au commit `9738a7d5`, deux fois `exec format error` dans le job armhf, que
+  le merge de `dev` a remplacé. Fusionnée par le mainteneur le 9 décembre à 13 h
+  31 UTC (`43178590`, tête `f176f6e2`).
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -12691,6 +12753,57 @@ sur les points de VF qui restent. Ses réponses :
 - **Fait** : #490, fusionnée le 9 décembre (2.3) ; `TODO_AFTER.md` 4.9 retiré ;
   les registres le 9 décembre, sur « j'ai fusionné » (7.129).
 
+### 3.105 Les 8 et 9 décembre : les refus disent quoi utiliser à la place (#492)
+
+- **Demandé** le 8 décembre, après la liste des processeurs et des compilateurs
+  que GAOL refuse : « Fait un PR pour ajouter des warning en proposant la
+  solution de contournement pour les restriction que tu as cité : utiliser GCC à
+  la place de Clang pour ARM 32 bits ; utiliser clang 18 à la place de clang 14
+  sur arm64 ; utiliser autre chose (fait une proposition) à la place de
+  MinGW-w64 pour ARM 32 bits ; utiliser la bonne option pour forcer ARM64 natif
+  à la place de ARM64EC sous Windows. Fait moi une proposition avant de le faire
+  ».
+- **Décidé le 8 décembre** (ses réponses à la proposition) : « 1) refus 2) dès
+  la configuration (avec les 3 builds), avec un message pour le contournement 3)
+  ajoute un job à la CI » :
+  - les refus restent des erreurs, et leur message donne le contournement (le
+    choix conseillé ; un avertissement qui laisse construire aurait offert une
+    bibliothèque aux bornes fausses) ;
+  - MinGW-w64 pour ARM et ARM64EC sont refusés dès la configuration, dans les
+    trois builds, avec le contournement. Le choix conseillé était de les laisser
+    au seul `gaol/gaol_config.h` ;
+  - un job de CI pour Visual C++ pour ARM 32 bits, que GAOL accepte sans
+    qu'aucun job ne le construise. Le choix conseillé était de le mettre dans
+    les questions ouvertes.
+- **Décidé le 9 décembre** (après l'essai de `experiment-msvc-arm32` : le SDK
+  10.0.26100 refuse l'ARM 32 bits, `CL.exe` plante sur deux tests, aucun runner
+  ne lance un programme ARM 32 bits) : « Job de compilation seule » : Visual C++
+  pour ARM 32 bits reste accepté, le job le compile sans rien lancer, et ses
+  bornes restent non vérifiées. Le choix conseillé était de le refuser, avec un
+  job qui vérifie le refus avec le vrai compilateur ; l'autre, une issue.
+- **Décidé le 9 décembre** (sur « as tu des questions? », #492 ouverte) :
+  - `/EHsc`, que CMake ne donne pas à Visual C++ pour ARM 32 bits : le corriger
+    dans #492 (le choix conseillé). Les autres choix étaient une pull request à
+    part, refuser Visual C++ pour ARM 32 bits, ou une issue ;
+  - ARM64EC avec llvm-mingw (`--target=arm64ec-w64-mingw32` définit
+    `__arm64ec__` et `__x86_64__`, pas `_M_ARM64EC`, vérifié avec Clang 18 et
+    21) : le laisser tel quel ; ni `gaol/gaol_config.h` ni les trois builds ne
+    le refusent. Le choix conseillé était de l'ajouter aux refus dans #492 ; les
+    autres, une pull request à part, ou une issue ;
+  - le plantage de `CL.exe` (MSVC 19.44.35230, ARM 32 bits, Release) : rien
+    n'est signalé à Microsoft. Le choix conseillé était une issue « À
+    communiquer à Microsoft » ; les autres, réduire le cas d'abord, ou un texte
+    que le mainteneur envoie lui-même ;
+  - la branche d'essai `experiment-msvc-arm32` : la supprimer tout de suite (le
+    choix conseillé).
+- **Décidé le 9 décembre** : « rebase aussi sur dev tout de suite », la branche
+  ayant rattrapé `dev` (#490 et #491) par un merge : rebasée sur `dev`
+  (`b9ef9e0d`) et poussée par `git push --force-with-lease`, sur sa demande
+  explicite, contre la règle du §3.1 de `process.md` (une branche poussée
+  rattrape `dev` par un merge) ; l'arbre est celui du merge, aux notes de `dev`
+  près.
+- **Fait** : #492, fusionnée le 9 décembre (2.3).
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -16310,6 +16423,15 @@ leurs registres n'étaient pas faits :
   `TODO.md` (la section « Après #491 » et la synthèse), ce fichier (1, 3.103
   et 7.130), `process.md` (§12) et l'issue #179.
 
+### 7.131 Le 9 décembre (#492 : les registres)
+
+- Directement sur `dev`, depuis un clone du scratchpad, sur « j'ai fusionné » du
+  mainteneur : `TODO.md` (l'en-tête, la synthèse), ce fichier (l'en-tête, la
+  liste des registres, 1, 2.3, 3.105, 7.131 et 8.1), `process.md` (l'en-tête et
+  §12) et l'issue #179.
+- La CI de `dev` à `43178590` (la fusion de #492) tournait au moment des
+  registres.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -16776,6 +16898,11 @@ leurs registres n'étaient pas faits :
 - [x] Celle de #490 (`automatic-configuration-timeout`), supprimée sur GitHub à
   la fusion le 9 décembre, et sa copie locale dans `GAOL_V9/GAOL`, sa pointe
   étant dans `dev`.
+- [x] Celle de #492 (`refusal-workarounds`), supprimée sur GitHub à la fusion le
+  9 décembre, et sa branche d'essai `experiment-msvc-arm32`, supprimée le 9
+  décembre ; leurs copies locales, dans `GAOL_V8` (avec
+  `backup-refusal-workarounds-f870bd75`, la tête d'avant le rebase), leurs
+  pointes étant dans `dev`.
 
 ### 8.2 Les branches inachevées
 
