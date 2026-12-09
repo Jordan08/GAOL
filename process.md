@@ -14,7 +14,8 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 8 décembre 2026, au commit `6b501a43` de `dev` (la
+Dernière mise à jour : 9 décembre 2026, au commit `c50bfd35` de `dev` (la
+fusion de #491, hors des points, après celle de #490), après `6b501a43` (la
 fusion de #488, après celles de #487, #489, #486 et #485, hors des points),
 après `9ee8feb1` (la fusion de #483 : la version 5.1.0), après `111fef6c` (la
 fusion de #482 : VF.24, la tâche VF est faite), après `4452fcb2` (la fusion de
@@ -316,8 +317,13 @@ un est refusée, quel que soit son gain.
    un encadrement, même pour de la vitesse. La vitesse ne vient que de ce qui
    garde toutes les bornes sûres. C'est pourquoi `gaol/gaol_config.h` et les
    builds refusent `-ffast-math`, `-ffinite-math-only`, Visual C++ et clang-cl
-   sans `/fp:strict`, les doubles calculés sur l'unité x87, et certains
-   MinGW-w64 et Clang (voir `doc/three-builds.md`).
+   sans `/fp:strict`, le code qui calcule ses doubles sur l'unité x87 avec
+   une GAOL construite pour SSE2, et certains MinGW-w64 et Clang (voir
+   `doc/three-builds.md`). Depuis #491, une GAOL se construit pour l'x87 d'un
+   x86 32 bits sans SSE2 (GCC avec `-ffloat-store`, Visual C++ avec
+   `/arch:IA32`), avec un avertissement : rien n'y assure que tout intervalle
+   soit le plus serré, et, avec Visual C++, certaines fonctions sont fausses
+   aux bords de l'étendue des doubles (`TODO_DONE.md` 3.103).
 2. **IEEE 1788-2015** pour les cas particuliers : 0, infinis, bords de domaine,
    ensemble vide. Lis les pages utiles de la norme. Les intervalles construits
    avec une borne infinie suivent les règles d'IBEX (`interval(+oo)` est vide,
@@ -333,8 +339,9 @@ un est refusée, quel que soit son gain.
    compilateur (point D). Ces cas se testent dans un processus fils sous
    `feenableexcept(FE_INVALID)`.
 5. **La portabilité.** La CI couvre :
-   - Linux x86_64 et arm64 ; Debian i386, armhf, s390x (gros-boutiste),
-     ppc64le, riscv64 ; Alpine (musl) ;
+   - Linux x86_64 et arm64 ; Debian i386 (avec SSE2, et sur l'unité x87
+     depuis #491), armhf, s390x (gros-boutiste), ppc64le, riscv64 ; Alpine
+     (musl) ;
    - macOS arm64 et x86_64 ;
    - Windows : Visual C++ x86, x64 et arm64, clang-cl, MinGW-w64, MSYS2.
 
@@ -1071,7 +1078,7 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
   est passé sur `master` le 17 novembre), fais les registres dans un clone du
   scratchpad, dont tu pousses `origin` vers GitHub par SSH, sans le toucher.
 
-## 12. Où en est le travail (8 décembre 2026)
+## 12. Où en est le travail (9 décembre 2026)
 
 Les tâches de `TODO.md` (l'issue #179) ont été, depuis la version, celles de
 la relecture des 19 et 20 novembre (VA à VF, VH et VI sont faites, VG close),
@@ -1317,12 +1324,18 @@ git ls-remote --heads origin
   simplification ; 2.3, 3.100 et 7.127) à 10 h 29 UTC (`c43004d5`), et #486,
   #489, #487 et #488 (hors des points : le README, les tests des intervalles
   de floats, un appel par cas, l'adresse des signalements ; 2.3, 3.100 à
-  3.102 et 7.127) de 22 h 13 à 22 h 15 UTC (`6b501a43`) ;
+  3.102 et 7.127) de 22 h 13 à 22 h 15 UTC (`6b501a43`), puis, le 9
+  décembre, #490 (hors des points : le délai d'`automatic_configuration`) à
+  8 h 14 UTC (`2f6078ef`), dont les registres viennent de sa session, et #491
+  (hors des points : l'unité x87 d'un x86 32 bits sans SSE2 ; 2.3, 3.103 et
+  7.128) à 10 h 39 UTC (`c50bfd35`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : aucune pull request n'est ouverte : #485 à #489 sont
-  fusionnées le 8 décembre, les registres faits (`TODO_DONE.md` 2.3, 3.100 à
-  3.102 et 7.127). Avant, #479 et #480 (VF.1 à VF.5, VF.9 et VF.16 à
+- **En cours** : #492 est ouverte (les refus de compilateurs et de cibles
+  disent quoi utiliser à la place). #491 est fusionnée le 9 décembre, les
+  registres faits (`TODO_DONE.md` 2.3, 3.103 et 7.128) ; #485 à #489 le 8
+  décembre, les registres faits (`TODO_DONE.md` 2.3, 3.100 à 3.102 et 7.127).
+  Avant, #479 et #480 (VF.1 à VF.5, VF.9 et VF.16 à
   VF.19) et #481 (la synthèse de VK, de VF et de VM, avec VJ.4 et VJ.6) sont
   fusionnées le 6
   décembre (`d6ab37ed`, `2e6c982a` et `4452fcb2`), les registres faits
@@ -1522,7 +1535,8 @@ git ls-remote --heads origin
   de `-DGAOL_FMA=OFF`, la Table 10.7 dans les textes d'ITF1788 et le test de la
   pull request de Boost.Interval, chaque point sur son mot ; la simplification
   de `gaol/` (*décidé le 8 décembre*, `TODO_DONE.md` 3.100), après les
-  registres de #485 à #489, et la synthèse de #488 et #489, sur son mot ; une
+  registres de #485 à #489, et la synthèse de #488, #489 et #491, sur son
+  mot ; les quatre questions de #491, à décider (`TODO.md`) ; une
   nouvelle tâche
   ne vient que du mainteneur.
   VJ et VM

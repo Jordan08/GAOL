@@ -1,8 +1,10 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 8 décembre 2026
-(le commit `6b501a43` de `dev`, la fusion de #488, après celles de #487, #489
-et #486, et de #485 le matin, hors des points ; avant, `9ee8feb1`, la fusion
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 9 décembre 2026
+(le commit `c50bfd35` de `dev`, la fusion de #491, hors des points, après celle
+de #490, dont les registres viennent de sa session ; avant, `6b501a43`, la
+fusion de #488, après celles de #487, #489 et #486, et de #485 le matin, hors
+des points ; avant, `9ee8feb1`, la fusion
 de #483 : la version 5.1.0 ; avant,
 `111fef6c`, la fusion de #482 : VF.24, la tâche VF est faite ; avant,
 `4452fcb2`, la fusion de #481 : la synthèse de VK, de VF
@@ -68,7 +70,8 @@ est supprimé. Le reste du travail est dans deux autres registres :
 
 - `TODO.md` (issue #179) : ce qu'il reste à faire (la tâche VN, ajoutée le 6
   décembre, 3.98 ; la simplification de `gaol/` et la synthèse de #488 et #489,
-  du 8 décembre, 3.100 et 3.102 ; PJ, la version, est faite le 18 novembre, VA
+  du 8 décembre, 3.100 et 3.102 ; les questions de #491 et sa part de la
+  synthèse, du 9 décembre, 3.103 ; PJ, la version, est faite le 18 novembre, VA
   le 27, VB et VC le 28, VD et VE le 29, VK le 2 décembre, VI le 3, VH et VM le
   4, VF et VJ le 6, VG est close le 28 et VL retirée le 2 décembre) ;
 - `TODO_AFTER.md` (issue #178) : ce qui est reporté, après la version, jusqu'à
@@ -110,12 +113,21 @@ est supprimé. Le reste du travail est dans deux autres registres :
   `todo-notes/2026-09-30/`) ; la procédure suivie pour chaque point est dans
   `process.md`.
 
-Sommaire : 1. L'état au 8 décembre ; 2. Les pull requests ; 3. Les décisions,
+Sommaire : 1. L'état au 9 décembre ; 2. Les pull requests ; 3. Les décisions,
 par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 8 décembre 2026
+## 1. L'état au 9 décembre 2026
+
+- **#491, hors des points, fusionnée le 9 décembre** (2.3 et 3.103) : GAOL
+  se construit pour un x86 32 bits sans SSE2, les doubles calculés sur l'unité
+  x87, avec `-ffloat-store` (GCC) ou `/arch:IA32` (Visual C++, sans job de
+  CI), au lieu d'être refusé ; la configuration avertit que rien n'y assure
+  que tout intervalle soit le plus serré. Fusionnée à 10 h 39 UTC
+  (`c50bfd35`), après #490 (le délai d'`automatic_configuration`, à 8 h 14
+  UTC, `2f6078ef`), dont les registres viennent de sa session. Restent ses
+  quatre questions et sa part de la synthèse (`TODO.md`). #492 est ouverte.
 
 - **Cinq pull requests hors des points, fusionnées le 8 décembre** (2.3,
   3.100 à 3.102) : #485 (le passage de simplification du code changé depuis
@@ -7107,6 +7119,57 @@ tournait au moment des registres.
   électronique. Sa CI toute verte (63 contrôles). Fusionnée par le mainteneur
   le 8 décembre à 22 h 15 UTC (`6b501a43`, tête `e6f16acb`).
 
+- #491 (l'unité x87 sans SSE2 ; `x87-float-store`, vers `dev`, 3.103) : neuf
+  commits, `25943c31` à `4e657bec`, faits dans un clone du scratchpad (les deux
+  arbres étaient pris). Sur une cible x86 32 bits, les trois builds lancent un
+  programme témoin puis une addition SSE2 (`_mm_add_sd`) : si la machine qui
+  construit exécute le premier et pas la seconde, ou sur le réglage des
+  développeurs `-DGAOL_SSE2=OFF` (`--disable-sse2`, `-Denable-sse2=false`), les
+  doubles sont calculés sur l'unité x87 au lieu d'être refusés ; en compilation
+  croisée, SSE2 reste. Sur l'x87 : GCC avec `-mfpmath=387 -ffloat-store
+  -fexcess-precision=fast`, donnés aussi au code qui utilise GAOL
+  (`gaol::gaol`, `gaol.pc`, `gaol_dep`), Visual C++ avec `/arch:IA32` ; Clang
+  (qui ignore `-ffloat-store`), clang-cl, MinGW-w64 et Cygwin y sont refusés ;
+  ni intervalles SSE2, ni instructions FMA, ni `-fexcess-precision=standard`
+  pour CORE-MATH. La configuration avertit que rien n'y assure que tout
+  intervalle soit le plus serré (les résultats au plus près sont arrondis deux
+  fois) ; avec Visual C++, un second avertissement (CMake et meson) nomme les
+  fonctions fausses aux bords de l'étendue des doubles. La macro
+  `GAOL_USING_X87_UNIT` (les trois modèles de `gaol_configuration.h`) ;
+  `gaol/gaol_config.h` refuse alors le code qui calcule avec SSE2.
+  `GAOL_SOFT_FMA` vaut 1 sur l'x87 : `fma()` est `gaol_fma_upward()` (le
+  `fma()` de glibc pour i386 est l'instruction FMA sur un processeur qui l'a,
+  arrondie selon MXCSR : la borne supérieure de `tan([2^-30])` valait 2^-30).
+  `GAOL_RND_X87_ONLY` : avec GCC, le mot de contrôle de l'x87 seul, jamais
+  MXCSR ; avec Visual C++, MXCSR aussi là où le processeur a SSE (`cpuid`), le
+  runtime calculant ses propres fonctions en SSE2. Les mesures (CORE-MATH, 2,4
+  millions d'arguments par sens, GCC 12.2) : sans drapeau, 928 667 résultats
+  faux vers le haut ; avec ce que fait la branche, 0 vers le haut, la précision
+  de l'x87 à 64 bits comme à 53, 105 787 au plus près, et 93 % faux vers le
+  haut à 24 bits. Les tests : les petits arguments de `tan`, `sin`, `tanh` et
+  `exp2` dans `tests/extended_precision.cpp` (toutes les plateformes), le mot
+  de contrôle dans `tests/rounding_direction.cpp`,
+  `refused_x87_unit_with_sse2` ; la CI : « Debian 12 Bookworm i386, doubles on
+  the x87 unit (no SSE2) » dans `containers.yml`, avec un contrôle `objdump`
+  (aucune instruction SSE ni MXCSR dans `libgaol.a`) et
+  `check-no-fma-call.sh`, et la variante `no-sse2` de l'audit. Les textes :
+  `doc/building.md`, `doc/three-builds.md`, `doc/using.md`, `doc/tests.md`,
+  `doc/continuous-integration.md` et le README. Les dents : sans
+  `-ffloat-store`, `arithmetic` 385 175 vérifications fausses ; sans
+  `-fexcess-precision=fast` (GCC 14.2), 70 824 ; avec le `fma()` de glibc, 9.
+  Visual C++ `/arch:IA32`, dans un job d'essai (branche `experiment-x87-msvc`,
+  supprimée) : 566 vérifications fausses avec le mot de contrôle seul, 22 avec
+  MXCSR réglé aussi, toutes aux bords de l'étendue des doubles ; gardé sans job
+  de CI (3.103). Relue par un relecteur indépendant : sept points bloquants
+  corrigés (`-fexcess-precision=standard`, le défaut de GCC 13 en C++ strict ;
+  le `fma()` de glibc ; MXCSR lu par le port de CORE-MATH avec Visual C++ ;
+  `tests/find_package` et `tests/fp_strict` ; l'audit de MSYS2 MINGW32 ; un
+  contrôle `objdump` qui ne pouvait pas échouer ; le compilateur C de
+  `configure`). Pour la synthèse : deux puces (`doc/differences.md`,
+  `ChangeLog`). Sa CI toute verte à sa tête (88 contrôles, deux sautés), après
+  une relance des deux jobs armhf (`exec format error`). Fusionnée par le
+  mainteneur le 9 décembre à 10 h 39 UTC (`c50bfd35`, tête `4e657bec`).
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -12530,6 +12593,42 @@ sur les points de VF qui restent. Ses réponses :
 - **Fait** : #489, fusionnée le 8 décembre (2.3) ; les registres de #485 à
   #489 le 8 décembre au soir, sur sa demande (7.127).
 
+### 3.103 Les 8 et 9 décembre : l'unité x87 d'un x86 32 bits sans SSE2 (#491)
+
+- **Demandé** le 8 décembre, après des questions sur les processeurs où GAOL
+  ne s'installe pas : « faire une PR pour que sur les x86 32 bits sans SSE2,
+  on compile avec -ffloat-store Il faudrait qu'il y ait tout de même un
+  warning pour dire que sur ce type de processeur il n'y ait pas d'assurance
+  que tout les calcul d'interval soient au plus près. »
+- **Décidé le 8 décembre** (ses réponses aux quatre questions de la session) :
+  - le choix de l'x87 : automatique, quand la machine qui construit n'exécute
+    pas SSE2, et un réglage des développeurs qui le force (le choix
+    conseillé). Les autres choix étaient le réglage seul, ou une issue ;
+  - l'avertissement : à la configuration seulement, dans les trois builds, et
+    dans la documentation (le choix conseillé). Les autres choix étaient
+    aussi un `#warning` dans `gaol/gaol_config.h`, aussi un message de
+    `gaol::init()` à chaque lancement, ou une issue ;
+  - les compilateurs : GCC et Visual C++ `/arch:IA32`. Le choix conseillé
+    était GCC seul (Clang ignore `-ffloat-store`) ; l'autre, une issue ;
+  - le travail dans un clone du scratchpad, `GAOL_V8` et `GAOL_V9` étant pris
+    (le choix conseillé).
+- **Décidé le 9 décembre** (Visual C++ `/arch:IA32` dans la CI de #491) :
+  - après les 566 vérifications fausses du job : corriger Visual C++ dans
+    #491. Le choix conseillé était GCC seul dans #491 ; l'autre, une issue ;
+  - après les 22 qui restaient, MXCSR réglé : « garder la correction
+    actuelle , mais retirer le job. Ce n'est pas grave s'il y a des valeurs
+    fausse sur cette configuration. Il faudrait ajouter un warnig pour
+    prévenir que certaine fonction ont des mauvaise valeur sur ces cas
+    particulier. » Les choix proposés étaient refuser Visual C++ sur l'x87
+    (le choix conseillé), forcer un rangement en double (`volatile`) à chaque
+    endroit que les tests révèlent, ou une issue. Fait : le job retiré, le
+    second avertissement de CMake et de meson.
+- **À décider** (les questions ouvertes de #491, dans `TODO.md`) : la
+  précision de l'x87 (24 bits) ; la lecture d'un sous-normal avec l'exception
+  de dépassement inférieur démasquée ; `-fexcess-precision=standard` ailleurs
+  que sur l'x87 ; le manuel.
+- **Fait** : #491, fusionnée le 9 décembre (2.3).
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -16120,6 +16219,17 @@ leurs registres n'étaient pas faits :
   registres ; celle de `402f2d83` (la fusion de #487) est annulée par la
   `concurrency` de `dev`, la fusion suivante la remplaçant.
 
+### 7.128 Le 9 décembre (#491 : les registres)
+
+- Directement sur `dev`, depuis le clone du scratchpad de la session :
+  `TODO.md` (l'en-tête, les questions de #491, la synthèse), ce fichier
+  (l'en-tête, la liste des registres, le sommaire, 1, 2.3, 3.103, 7.128 et
+  8.1), `process.md` (l'en-tête ; §4.1 et §4.5 : l'unité x87 ; §12) et
+  l'issue #179. Les registres de #490, fusionnée le même jour avant #491,
+  viennent de sa session.
+- La CI de `dev` à `c50bfd35` (la fusion de #491) est toute verte (six
+  workflows).
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -16579,6 +16689,10 @@ leurs registres n'étaient pas faits :
   leurs pointes étant dans `dev`, et l'arbre de travail de #488 (`wt-bug`,
   dans un scratchpad déjà effacé) retiré de `GAOL_V9/GAOL` par `git worktree
   prune`.
+- [x] Celle de #491 (`x87-float-store`), supprimée sur GitHub à la fusion le
+  9 décembre, et sa branche d'essai `experiment-x87-msvc`, supprimée le 9
+  décembre ; leurs copies locales, dans le clone du scratchpad, et les images
+  Docker des essais (`gaol-x87-build`, `gaol-x87-build2`, `gaol-x87-trixie`).
 
 ### 8.2 Les branches inachevées
 
