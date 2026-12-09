@@ -125,8 +125,10 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   CI), au lieu d'être refusé ; la configuration avertit que rien n'y assure
   que tout intervalle soit le plus serré. Fusionnée à 10 h 39 UTC
   (`c50bfd35`), après #490 (le délai d'`automatic_configuration`, à 8 h 14
-  UTC, `2f6078ef`), dont les registres viennent de sa session. Restent ses
-  quatre questions et sa part de la synthèse (`TODO.md`). #492 est ouverte.
+  UTC, `2f6078ef`), dont les registres viennent de sa session. Ses quatre
+  questions sont tranchées le jour même (3.103) : restent
+  `-fexcess-precision=standard` retiré partout, et sa part de la synthèse,
+  avec le manuel, après #492, ouverte (`TODO.md`).
 
 - **#490, hors des points, fusionnée le 9 décembre** (2.3 et 3.104) : le délai
   d'`automatic_configuration` passe de 600 à 1 100 s, le choix du mainteneur sur
@@ -12648,10 +12650,28 @@ sur les points de VF qui restent. Ses réponses :
     (le choix conseillé), forcer un rangement en double (`volatile`) à chaque
     endroit que les tests révèlent, ou une issue. Fait : le job retiré, le
     second avertissement de CMake et de meson.
-- **À décider** (les questions ouvertes de #491, dans `TODO.md`) : la
-  précision de l'x87 (24 bits) ; la lecture d'un sous-normal avec l'exception
-  de dépassement inférieur démasquée ; `-fexcess-precision=standard` ailleurs
-  que sur l'x87 ; le manuel.
+- **Décidé le 9 décembre** (sur « as-tu des questions? », après la fusion :
+  les questions ouvertes de #491) :
+  - la précision de l'x87 : la documenter seulement, GAOL la laissant telle
+    que le programme l'a (à 24 bits, le défaut de Direct3D 9 sans
+    `D3DCREATE_FPU_PRESERVE`, 93 % des résultats de CORE-MATH vers le haut
+    sont faux). Le choix conseillé était de relever 24 bits à 53 quand GAOL
+    règle le sens ; les autres, forcer 64 bits toujours, ou une issue.
+    `doc/building.md` et `doc/three-builds.md` le disent ; `doc/using.md`, que
+    la question citait, le dira dans la synthèse (`TODO.md`) ;
+  - la lecture d'un sous-normal avec l'exception de dépassement inférieur
+    démasquée, qui tue le programme sur l'x87 : la garder ainsi, documentée (le
+    choix conseillé). Les autres choix étaient un test qui le constate, masquer
+    l'exception le temps des fonctions de GAOL, ou une issue ;
+  - `-fexcess-precision=standard`, qui ne fait rien là où il est encore donné
+    (`FLT_EVAL_METHOD` y vaut 0) : le retirer partout, dans une pull request.
+    Le choix conseillé était de le garder tel quel ; les autres, un
+    commentaire seul, ou une issue ;
+  - le manuel, dont les chapitres 2 à 4 rangent encore l'x87 parmi les
+    refus : dans la synthèse de #488, #489 et #491, après la fusion de #492,
+    qui récrit les mêmes paragraphes du chapitre 2 (le choix conseillé). Les
+    autres choix étaient une pull request `manual*` tout de suite, avec VN.2,
+    ou une issue.
 - **Fait** : #491, fusionnée le 9 décembre (2.3).
 
 ### 3.104 Le 8 décembre : le délai d'`automatic_configuration` (#490)
@@ -16283,6 +16303,12 @@ leurs registres n'étaient pas faits :
   request, comme pour #295 et #296 le 8 novembre (7.23).
 - La CI de `dev` est toute verte à `2f6078ef` (la fusion de #490) et à
   `c50bfd35` (celle de #491).
+
+### 7.130 Le 9 décembre (les réponses sur #491 : les registres)
+
+- Directement sur `dev`, depuis le clone du scratchpad de la session de #491 :
+  `TODO.md` (la section « Après #491 » et la synthèse), ce fichier (1, 3.103
+  et 7.130), `process.md` (§12) et l'issue #179.
 
 ## 8. Le ménage fait
 

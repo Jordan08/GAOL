@@ -1536,7 +1536,8 @@ git ls-remote --heads origin
   pull request de Boost.Interval, chaque point sur son mot ; la simplification
   de `gaol/` (*décidé le 8 décembre*, `TODO_DONE.md` 3.100), après les
   registres de #485 à #489, et la synthèse de #488, #489 et #491, sur son
-  mot ; les quatre questions de #491, à décider (`TODO.md`) ; une
+  mot, avec le manuel pour l'x87 après #492 ; `-fexcess-precision=standard`
+  retiré partout (*décidé le 9 décembre*, `TODO_DONE.md` 3.103) ; une
   nouvelle tâche
   ne vient que du mainteneur.
   VJ et VM

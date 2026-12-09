@@ -80,34 +80,29 @@ décembre (`TODO_DONE.md` 2.3, 3.100 à 3.102). Restent :
   #489 : sa puce ; #491 : ses deux puces, GAOL construit pour un x86 32 bits
   sans SSE2 et `-fexcess-precision=standard` plus donné à CORE-MATH sur l'x87,
   `TODO_DONE.md` 2.3) et le PDF du manuel, dont #488 et #489 changent des
-  chapitres ; #485, #486 et #487 ne changent rien pour l'utilisateur. Sur le
-  mot du mainteneur.
+  chapitres ; #485, #486 et #487 ne changent rien pour l'utilisateur. Pour
+  #491, aussi le manuel (les chapitres 2 à 4 rangent encore l'x87 parmi les
+  refus ; le réglage `GAOL_SSE2=OFF` et les avertissements) et, dans
+  `doc/using.md`, la précision de l'x87 que GAOL laisse au programme (fausse à
+  24 bits), après la fusion de #492, qui récrit les mêmes paragraphes du
+  chapitre 2 (*décidé le 9 décembre*, `TODO_DONE.md` 3.103). Sur le mot du
+  mainteneur.
 
 ## Après #491 (le 9 décembre)
 
 #491 (hors des points : GAOL sur l'unité x87 d'un x86 32 bits sans SSE2, avec
 `-ffloat-store`, et un avertissement à la configuration) est fusionnée le 9
-décembre (`TODO_DONE.md` 2.3 et 3.103). Sa part de la synthèse est ci-dessus.
-Ses questions ouvertes, à décider :
+décembre (`TODO_DONE.md` 2.3 et 3.103). Sa part de la synthèse, avec le
+manuel, est ci-dessus. Ses quatre questions sont tranchées le 9 décembre
+(`TODO_DONE.md` 3.103) : la précision de l'x87 et la lecture d'un sous-normal
+sous l'exception de dépassement inférieur restent documentées, sans code ;
+reste :
 
-- **La précision de l'x87** [S] : GAOL la laisse telle que le programme l'a
-  (64 bits avec glibc, 53 avec Visual C++, où CORE-MATH est juste vers le
-  haut) ; à 24 bits (le défaut de Direct3D 9 sans `D3DCREATE_FPU_PRESERVE`),
-  93 % des résultats de CORE-MATH vers le haut sont faux. Régler la précision
-  quand GAOL règle le sens, comme il efface FTZ et DAZ, ou seulement le
-  documenter (ce que fait #491) ? À décider.
-- **Un sous-normal lu avec l'exception de dépassement inférieur démasquée**
-  [S] : le programme meurt sur l'x87 (`1e-400`, `0x1p-1074`), qui signale
-  chaque sous-normal qu'il range, et `-ffloat-store` les range tous. C'est
-  déjà le cas, documenté, d'une fonction non en ligne sur x86 32 bits ;
-  `doc/using.md` le dit de l'x87, et `tests/rounding_direction.cpp` ne le
-  vérifie pas là. Le garder ainsi ? À décider.
-- **`-fexcess-precision=standard` ailleurs que sur l'x87** [S] : il n'est plus
-  donné à CORE-MATH sur l'x87, mais reste ailleurs, où il ne fait rien
-  (`FLT_EVAL_METHOD` vaut 0). Le retirer partout ? À décider.
-- **Le manuel** [S] : les compilateurs et options refusés et l'installation,
-  à reprendre pour l'x87 dans une pull request `manual*`, qui refait le PDF.
-  À décider.
+- **`-fexcess-precision=standard` retiré partout** [S] (*décidé le 9
+  décembre*) : les trois builds ne le donnent plus à CORE-MATH, où il ne fait
+  rien (`FLT_EVAL_METHOD` vaut 0 partout où il était encore donné), ni l'audit
+  ne le compare. Une pull request, avec la preuve d'un code de CORE-MATH
+  inchangé (x86-64 avec GCC et Clang, x86 32 bits avec SSE2, aarch64).
 
 ## Pour la prochaine version
 
