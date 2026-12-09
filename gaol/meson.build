@@ -60,7 +60,8 @@ else
   core_math_args = ['-include', core_math_port]
   # CORE-MATH asks for its computations to be rounded to double precision
   # (FLT_EVAL_METHOD = 0, see 3rd/math-core/README.md), which GAOL gets on x86
-  # with SSE2, and on the x87 unit with -ffloat-store; not with
+  # with SSE2 (on the x87 unit, -ffloat-store keeps the results rounded upward
+  # right, not all those rounded to nearest); not with
   # -fexcess-precision=standard (GAOL v5, see CMakeLists.txt)
 endif
 

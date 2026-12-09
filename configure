@@ -20827,7 +20827,8 @@ fi
 
 # CORE-MATH asks for its computations to be rounded to double precision
 # (FLT_EVAL_METHOD = 0, see 3rd/math-core/README.md), which GAOL gets on x86 by
-# computing with SSE2, and on the x87 unit with -ffloat-store; not with
+# computing with SSE2 (on the x87 unit, -ffloat-store keeps the results rounded
+# upward right, not all those rounded to nearest); not with
 # -fexcess-precision=standard, which changed no result where FLT_EVAL_METHOD is
 # 0, and with which GCC 9 computed expressions of constants on the x87 unit at
 # compile time, rounded to nearest (GAOL v5, see CMakeLists.txt)
