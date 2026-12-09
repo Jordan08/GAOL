@@ -6,7 +6,9 @@
 # or with clang-cl from Clang 16, which defines the same macros of the
 # floating-point model: it has to compile with /fp:strict, with /fp:precise and
 # without any /fp option, the default of both, as the code using GAOL is given
-# none, and gaol/gaol_config.h has to refuse it with /fp:fast. A file including
+# none with GAOL_PRESERVE_ROUNDING (gaol::gaol gives /fp:strict without it, for
+# the doubles of the program), and gaol/gaol_config.h has to refuse it with
+# /fp:fast. A file including
 # gaol/math/gaol_double_op.h, a header of the sources of GAOL, has to compile with
 # /fp:strict, and to be refused with the three others: GAOL itself is compiled
 # with /fp:strict (GAOL v5: gaol/gaol_config.h refused the code using GAOL

@@ -4,9 +4,11 @@
 #
 # What rounds is in the library, compiled with the flags of interval
 # arithmetic: the code using GAOL is compiled with its own, and -frounding-math
-# is not among them. This compiles the headers alone, without that flag, with
-# -fkeep-inline-functions of GCC, which gives every inline function that is no
-# template its code, and reads the assembly for the instructions that round
+# is not among them with GAOL_PRESERVE_ROUNDING (gaol::gaol and gaol.pc give it
+# without, for the doubles of the program). This compiles the headers alone,
+# without that flag, with -fkeep-inline-functions of GCC, which gives every
+# inline function that is no template its code, and reads the assembly for the
+# instructions that round
 # (add, sub, mul, div, sqrt, fused multiply-add, conversions, rounding with the
 # direction of the control register: those of check_order.py) in the functions
 # of GAOL. round_upward_if_needed() of gaol/gaol_fpu.h is the one that has some,

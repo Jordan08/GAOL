@@ -4,7 +4,8 @@
 # make test run them (see ../Makefile.am). They are compiled as any code using
 # GAOL, without the flags of interval arithmetic that configure gives the library
 # (GAOL_USER_CXXFLAGS, for CXXFLAGS, and GAOL_PC_CFLAGS, the flags of gaol.pc,
-# -fno-fast-math and those of 32-bit x86, after them; GAOL v5), but the four
+# -fno-fast-math, -frounding-math without --enable-preserve-rounding and those
+# of 32-bit x86, after them; GAOL v5), but the four
 # that call its sources and its headers
 # that are not installed (GAOL_INTERVAL_CXXFLAGS, see CMakeLists.txt), in C++17
 # for the hexadecimal floating literals of the tests (those of gaol_tests.h,

@@ -2512,11 +2512,53 @@ namespace
           cancel_plus(interval(largest), interval(-0.5)).set_eq(interval(std::nextafter(largest, 0.0), largest)),
           [&] { return hex(cancel_plus(interval(largest), interval(-0.5))); });
   }
+
+#if !GAOL_PRESERVE_ROUNDING
+  /*
+    A loop of the program on a double, whose turns run in the direction upward
+    that GAOL leaves from its initialization on (GAOL v5): gaol::gaol, gaol.pc
+    and gaol_dep give the code using GAOL -frounding-math (/fp:strict with
+    Visual C++ and clang-cl) without GAOL_PRESERVE_ROUNDING, with which the
+    compiler computes the doubles of the program in the direction in effect.
+    Without it, GCC 15 (-O1 to -O3) counted the turns of the loop below when
+    compiling, to nearest, 501, which the program ran upward: the last one had
+    t = 5.0000000000001155, outside the condition t < 5 of the loop (two tests
+    of Codac built on GAOL 5.1.0, December 2026); Clang 18 and 21 did not count
+    them. Each t is read back through a volatile, so that the check does not
+    take the condition of the loop for granted. Not in rounding_direction,
+    which .github/scripts/tests.sh compiles without the flags too.
+  */
+  void loop_of_the_program_upward()
+  {
+#if defined(_MSC_VER) && !defined(__clang__) && !defined(_M_FP_STRICT)
+    std::printf("Visual C++ without /fp:strict, which gaol::gaol and gaol.pc give: "
+                "the loop of the program upward is not checked\n");
+#else
+    int turns = 0;
+    int outside = 0;
+    double last = 0.0;
+    for (double t = 0.0; t < 5.0; t += 1e-2) {
+      volatile double seen = t;
+      last = seen;
+      outside += !(last < 5.0);
+      ++turns;
+    }
+    check("a loop of the program upward, after gaol::init(): every turn within its condition t < 5", outside == 0,
+          [&] {
+            return std::to_string(turns) + " turns, " + std::to_string(outside) + " outside, the last with t = "
+                   + hex(last);
+          });
+#endif
+  }
+#endif
 }
 
 int main()
 {
   gaol::init();
+#if !GAOL_PRESERVE_ROUNDING
+  loop_of_the_program_upward();
+#endif
   Random random;
   operations_on_doubles("exponents from -30 to 30", [&] { return random(-30, 30); });
   operations_on_doubles("any doubles", [&] { return random.any(); });

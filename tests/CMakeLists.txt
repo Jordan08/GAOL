@@ -8,8 +8,9 @@
 # intervals (see unit_tests.h); test_ibex_codac runs the cases of the unit tests
 # of IBEX and of Codac on their intervals, against the exact results. They are
 # compiled as any code using GAOL, which gaol::gaol gives no flag but
-# -fno-fast-math and those of 32-bit x86 (GAOL v5: with the flags of interval
-# arithmetic, which it carried), and in
+# -fno-fast-math, -frounding-math (/fp:strict) without GAOL_PRESERVE_ROUNDING
+# and those of 32-bit x86 (GAOL v5: with the flags of interval arithmetic,
+# which it carried), and in
 # C++17 for the hexadecimal floating literals of the tests, such as 0x1p-1060:
 # those of gaol_tests.h, which all but u128.cpp and interval_ieee_basic.cpp
 # include, of the *_values.h, and of several of the programs. Four of them,

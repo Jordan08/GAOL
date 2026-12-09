@@ -10,7 +10,9 @@
 #
 # Built where with-tests is true; each is a test of the suite unit, which meson
 # test (make test) and meson test --setup check (make check) run. They are
-# compiled as any code using GAOL, without the flags of interval arithmetic, but
+# compiled as any code using GAOL, without the flags of interval arithmetic but
+# -frounding-math (/fp:strict) that gaol_dep gives without
+# enable-preserve-rounding, but
 # the four that call the sources of the library and its headers that are not
 # installed (GAOL v5; see CMakeLists.txt), in C++17 for the hexadecimal floating
 # literals of the tests (those of gaol_tests.h, which all but u128.cpp include,
