@@ -258,7 +258,9 @@ check applies.
     128-bit integers of \file{gaol/math/gaol\_u128.h}, which GCC 14.2, 15.3
     and 16.2 for 32-bit x86 compile wrongly with \code{\_BitInt(128)}\\
   \code{extended\_precision} & The arguments the x87 unit rounds wrongly:
-    fails when GAOL is built on it\\
+    fails when GAOL is built on it past the refusal; built for a processor
+    without SSE2, it checks CORE-MATH rounded upward and the bounds, which
+    pass\\
   \code{reverse} & The relational functions against the reverse functions
     of IEEE 1788-2015: valid and accurate; \code{atan2\_rel\_x},
     \code{atan2\_rel\_y}, \code{pow\_rel}, \code{pow\_exponent\_rel}\\
@@ -284,6 +286,11 @@ check applies.
   \code{refused\_arm64ec} (CMake) & The compilation refused for ARM64EC,
     \code{\_M\_ARM64EC} defined by hand, the message saying how to build for
     ARM64 instead\\
+  \code{refused\_x87\_unit\_\allowbreak with\_sse2} (CMake; and
+    \file{refused\_options.sh}, \code{refused\_options}) & The compilation
+    refused for code computing its doubles with SSE2,
+    \code{GAOL\_USING\_X87\_UNIT} defined by hand, which stands for a GAOL
+    built for a 32-bit x86 processor without SSE2\newinvfive\\
   \code{refused\_mingw\_arm32},\newline
     \code{refused\_mingw\_\allowbreak arm64\_msvcrt},\newline
     \code{mingw\_arm64\_\allowbreak before\_12\_\allowbreak accepted},\newline
@@ -459,7 +466,13 @@ with two variables standing for the registers, in the 64 states of the two
 rounding fields and the two flush modes, with other bits that must not change
 and exception flags raised meanwhile that must not be lost: only the registers
 that differ are written, and each is read once; on such a processor, the
-registers themselves are checked in the states it can run. The
+registers themselves are checked in the states it can run. Where GAOL
+computes its doubles on the x87 unit, built for a processor without SSE2
+(\code{GAOL\_USING\_X87\_UNIT}), \code{round\_upward()},
+\code{round\_nearest()} and \code{round\_downward()} are called from the four
+directions of its control word, with its precision at 64, 53 and 24 bits:
+the field RC has to be the direction asked, and no other bit may change;
+MXCSR, which such a processor may not have, is not read.\newinvfive{} The
 SSE2 operations with \option{GAOL\_PRESERVE\_ROUNDING}, which keep MXCSR
 alone, are checked in its 16 states: MXCSR is written once when the
 direction is not upward or a mode is set, and never read or written
@@ -912,12 +925,27 @@ the two have to give the same 128 bits. Where the compiler has no native
 type, the test checks the identities the operations satisfy instead.
 \code{extended\_precision} checks the results that doubles computed on the
 x87 unit round wrongly, which is why \file{gaol/gaol\_config.h} refuses
-that unit (\pxref{sec:refused}): \code{exp(-0x1.74910d52d3051p+9)} gave 0
-rather than $2^{-1074}$ and \code{tanh(0x1.30fc1931f09c9p+4)} 1 rather
-than $1-2^{-53}$, their results being rounded twice. The values are computed
+that unit where GAOL computes with SSE2 (\pxref{sec:refused}):
+\code{exp(-0x1.74910d52d3051p+9)} gave 0 rather than $2^{-1074}$ and
+\code{tanh(0x1.30fc1931f09c9p+4)} 1 rather than $1-2^{-53}$, their results
+being rounded twice. The values are computed
 by \file{extended\_precision\_values.py} with mpmath at 5000 bits. Built on
 the x87 unit, the test fails on Debian 12 i386 with GCC 12 (22 checks) and
 on x86-64 with \option{-mfpmath=387} and GCC 9 (76 of its 300 checks).
+Built for a processor without SSE2 (\code{GAOL\_USING\_X87\_UNIT},
+\pxref{sec:install-decides}), GAOL computes there with
+\option{-ffloat-store -fexcess-precision=fast} and with
+\code{gaol\_fma\_upward()} for \code{fma()}, and the test checks CORE-MATH
+rounded upward alone, as where that function is taken elsewhere: it and the
+bounds of GAOL pass, where 14 checks upward and 16 bounds failed without
+\option{-ffloat-store} (GCC 12 on Debian 12 i386). The bounds of \code{tan},
+\code{sin}, \code{tanh} and \code{exp2} at tiny arguments ($2^{-30}$,
+$2^{-200}$, $2^{-1000}$, and their opposites), where the sources of
+CORE-MATH return $\mathrm{fma}(x, 2^{-54}, x)$ and the like, are checked
+against $\tan(x) > x$, $\sin(x) < x$, $\tanh(x) < x$ and $2^x > 1$: on the
+x87 unit with the \code{fma()} of glibc, the instruction of the SSE
+registers rounded to nearest on a processor that has it, the upper bound of
+\code{tan([2\textasciicircum{}-30])} was $2^{-30}$.\newinvfive
 
 \subsection{The expressions}
 
@@ -1412,7 +1440,8 @@ the platforms GAOL supports is in the chapter on the installation
     Debian 12, 13 (containers) & amd64, arm64, armhf; Debian 12, 13 and 14
       on i386 &
       GCC; built for size on Debian 13 armhf; autotools and meson on i386
-      and armhf\\
+      and armhf; the x87 unit on Debian 12 i386
+      (\option{-DGAOL\_SSE2=OFF})\\
     Debian 11 (container) & arm64 & GCC 10.2, the packages taken from
       archive.debian.org\\
     manylinux\_2\_28 & x86\_64, aarch64 & CMake\\
@@ -1459,7 +1488,12 @@ for the sources of CORE-MATH. The containers build Debian 12 and 13 on
 amd64, arm64 and armhf, Debian 12, 13 and 14 on i386, Debian 11 on arm64
 (GCC 10.2), manylinux\_2\_28 and Alpine
 (musl) on x86\_64 and aarch64, Debian 13 under qemu on s390x, ppc64le and
-riscv64, and Ubuntu 24.04 (GCC 13) under qemu for POWER9; two jobs build for
+riscv64, and Ubuntu 24.04 (GCC 13) under qemu for POWER9; one job builds
+GAOL on Debian 12 i386 for a processor without SSE2
+(\option{-DGAOL\_SSE2=OFF}): the doubles computed on the x87 unit, with
+\option{-ffloat-store}, no instruction of the library reading an SSE register
+or MXCSR, and no object calling the \code{fma()} of the C
+library;\newinvfive{} two jobs build for
 size (\code{MinSizeRel}, \option{-Os}) on Debian 13 armhf and for POWER9,
 where GCC calls the intersection rather than inlining it, and
 \code{rounding\_direction} checks the choices a program makes on
@@ -1490,10 +1524,13 @@ they keep through the x87 unit and MXCSR, stay covered. A configuration
 builds GAOL, its tests and its examples with Visual Studio 2022 for 32-bit
 ARM (\option{-A ARM,version=10.0.22621.0}, the FPU intervals) and runs
 nothing, no runner running a program for 32-bit ARM Windows
-(\pxref{sec:refused}).\newinvfive{} Four x64 configurations
-ask for the AVX-512 path (\option{GAOL\_PREFER\_AVX512}), three with Visual C++
-(2022 Debug, 2026 Release, 2026 Release with \option{/W4 /WX}) and one with
-clang-cl, which they take where the
+(\pxref{sec:refused}).\newinvfive{} No job builds GAOL for a processor
+without SSE2 with Visual C++ (\option{GAOL\_SSE2=OFF}, \option{/arch:IA32}),
+whose wrong values at the edges of the range of the doubles the
+configuration warns of (\pxref{sec:install-decides}).\newinvfive{} Four
+x64 configurations ask for the AVX-512 path (\option{GAOL\_PREFER\_AVX512}),
+three with Visual C++ (2022 Debug, 2026 Release, 2026 Release with
+\option{/W4 /WX}) and one with clang-cl, which they take where the
 runner has the instructions, with a warning where it has not; since the
 runners have them or not according to the machine GitHub gives, five more
 configurations run the unit tests that compute with intervals under Intel SDE, which
@@ -1900,7 +1937,12 @@ September 2026, building it past its refusal.
     of \code{atan2()} of a tiny and a huge number do not enclose the exact
     values. & Refused by \file{gaol/gaol\_config.h}; the builds compile with
     \option{-msse2 -mfpmath=sse} on 32-bit x86, and
-    \code{extended\_precision} fails on the x87 unit.\\
+    \code{extended\_precision} fails on the x87 unit. Built for a processor
+    without SSE2 (\code{GAOL\_USING\_X87\_UNIT}), GAOL computes there with
+    GCC and \option{-ffloat-store -fexcess-precision=fast}, and with
+    \code{gaol\_fma\_upward()} for \code{fma()}: the test checks CORE-MATH
+    rounded upward, which is right, and the bounds
+    (\pxref{sec:refused}).\newinvfive\\
   Debian 11 Bullseye (amd64, armhf) & Out of support since August 2026:
     deb.debian.org lists packages of its security repository that it no
     longer serves, so that \cmd{g++} cannot be installed from it;

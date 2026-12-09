@@ -278,7 +278,13 @@ Seven things are left to the project.
   \code{gaol\_dep} still give flags: \option{-msse2 -mfpmath=sse} with GCC and
   Clang, and \option{-msse2} with clang-cl, so that doubles are computed in
   double precision rather than on the x87 unit, which
-  \file{gaol/gaol\_config.h} refuses; and \option{-faligned-new=8} with GCC and
+  \file{gaol/gaol\_config.h} refuses; for a GAOL built for a processor
+  without SSE2 (\code{GAOL\_USING\_X87\_UNIT}, \pxref{sec:install-decides}),
+  \option{-mfpmath=387 -ffloat-store -fexcess-precision=fast} with GCC and
+  \option{/arch:IA32} with Visual C++, so that the code using it computes its
+  doubles as GAOL does, on the x87 unit, rounded to a double where they are
+  stored, which \file{gaol/gaol\_config.h} checks of the unit (nothing can
+  check the other two);\newinvfive{} and \option{-faligned-new=8} with GCC and
   Clang on 32-bit Windows
   (MinGW-w64, MSYS2) with the SSE2 intervals, so that the compiler asks for
   aligned memory for the intervals, which the C runtime would align on 8 bytes

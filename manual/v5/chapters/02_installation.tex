@@ -134,7 +134,9 @@ The header \file{gaol/gaol\_config.h} refuses them again when compiling, for
 the code including the headers of GAOL too, with what to use instead, all but
 the second one, which no
 macro of the compiler shows, and \option{/fp:strict}, which the sources of GAOL
-alone ask for; it alone refuses the x87 unit, and the SSE2 intervals
+alone ask for; it alone refuses the x87 unit to the code using a GAOL built
+for SSE2, and SSE2 to the code using a GAOL built for the x87 unit
+(\pxref{sec:install-decides}),\newinvfive{} and the SSE2 intervals
 on 32-bit Windows compiled without \option{-faligned-new=8}, whose programs
 crashed rather than give wrong bounds.
 
@@ -230,7 +232,34 @@ crashed rather than give wrong bounds.
   Debian 12 i386; with GCC 9, which rounds to nearest at compile time the
   constants CORE-MATH rounds in the direction in effect, the bounds of
   \code{exp2(-1075)}, \code{expm1(-800)} or \code{atan2()} of a tiny and a
-  huge number did not enclose the exact values.
+  huge number did not enclose the exact values. Built for a processor without
+  SSE2, where the machine building does not run SSE2 or
+  \option{GAOL\_SSE2=OFF} asks for it, GAOL computes there nonetheless
+  (\code{GAOL\_USING\_X87\_UNIT}, \pxref{sec:install-decides}):\newinvfive{}
+  with GCC, \option{-ffloat-store} and \option{-fexcess-precision=fast},
+  without which GCC~13 and later keep the temporaries of an expression in
+  \code{long double} in the strict modes of C++ (a lower bound
+  \code{-(y - x)} was rounded upward after the negation), and without
+  \option{-fexcess-precision=standard}, which GAOL gives nowhere, and with
+  which GCC~9.4 computed those constants at compile time; or with Visual C++
+  and \option{/arch:IA32}. \code{fma()} is \code{gaol\_fma\_upward()} there:
+  the \code{fma()} of glibc for 32-bit x86 is the instruction of the SSE
+  registers on a processor that has it, rounded to nearest in MXCSR, which
+  GAOL leaves alone (the upper bound of \code{tan([2\textasciicircum{}-30])}
+  was $2^{-30}$). Rounded upward twice, a result is rounded upward once: at
+  2.4 million random arguments, CORE-MATH gave no wrong result upward with
+  GCC~12.2, the precision of the x87 unit at 64 bits (glibc's default) or 53
+  (Visual C++'s), rather than 30 to 40~\% of wrong ones without
+  \option{-ffloat-store} (GCC~9.4 and 12.2), and 93~\% at 24 bits, which a
+  program may set; rounded to nearest, one result in about 5000 is the other
+  neighbour of the exact value, and nothing ensures there that every interval
+  is the tightest one, which a warning of the configuration says. Clang,
+  which ignores \option{-ffloat-store}, MinGW-w64 and Cygwin are refused
+  there, and with Visual C++ some functions give wrong values at the edges of
+  the range of the doubles, which a second warning says. Instead:
+  \option{-msse2 -mfpmath=sse}, or \option{/arch:SSE2}, on a processor that
+  has SSE2; on one without it, this build for the x87 unit (GCC, or Visual
+  C++ with \option{/arch:IA32}).
 \item[$\bullet$] \textbf{The SSE2 intervals on 32-bit Windows, compiled without
   \option{-faligned-new=8}} (GCC and Clang). The C runtime aligns the memory of
   \code{new} on 8 bytes, and a \code{std::vector} of intervals crashed on its
@@ -689,7 +718,7 @@ its meson build, and the CMake build gives the same, apart from the errors corre
 \item[$\bullet$] \textbf{The same shared library.} Where the build makes one
   (\cmd{configure}, meson, CMake with \option{BUILD\_SHARED\_LIBS}), the shared
   library is \file{libgaol.so.\allowbreak\var{major}.\var{minor}.\var{micro}}
-  (\file{libgaol.so.5.1.0} for GAOL 5.1.0), whose soname is
+  (\file{libgaol.so.5.2.0} for GAOL 5.2.0), whose soname is
   \file{libgaol.so.5}; it was
   \file{libgaol-5.0.so.0} with \cmd{configure} in the earlier versions of GAOL
   v5, and meson gave no version. On macOS the three builds make
@@ -1051,6 +1080,41 @@ intervals it chose.\newinvfive
   (\option{CMAKE\_OSX\_ARCHITECTURES=x86\_64}) takes \option{-mfma} where the
   machine building runs a program compiled with it.
 \cindex{fused multiply-add}%
+\item[$\bullet$] \textbf{The doubles of a 32-bit x86 processor without
+  SSE2.}\newinvfive{} They are computed with SSE2 (\option{-msse2
+  -mfpmath=sse}, \option{/arch:SSE2} with Visual C++) wherever the machine
+  building runs a program compiled for it, and on the x87 unit where it does
+  not, which a warning of the configuration says: with GCC,
+  \option{-ffloat-store}, which stores each double variable in memory and so
+  rounds it to a double, and \option{-fexcess-precision=fast}, which keeps
+  GCC~13 and later from leaving the temporaries in \code{long double}
+  (\option{-mfpmath=387 -ffloat-store -fexcess-precision=fast}, which
+  \code{gaol::gaol}, \file{gaol.pc} and \code{gaol\_dep} give to the code
+  using GAOL too, \pxref{sec:compiling}), or with Visual C++ and
+  \option{/arch:IA32}; Clang, which ignores \option{-ffloat-store}, and
+  MinGW-w64 and Cygwin, which no job runs there, are refused. With Visual C++
+  (\option{/arch:IA32}), which has no \option{-ffloat-store} and keeps the
+  intermediate values of an expression with the 15-bit exponent of the x87
+  registers, some functions give wrong values at the edges of the range of
+  the doubles, whose bounds may not enclose the exact results (22 checks of
+  the tests: \code{cancel\_minus()} and \code{cancel\_plus()} next to
+  \code{DBL\_MAX}, the floors of the division of a subnormal by $\pi$,
+  \code{pown()} beyond the long longs, \code{atan2\_rel()}), which a second
+  warning of the configuration says; no job of the continuous integration
+  builds that configuration. The intervals are then those of the FPU, without
+  the fused multiply-add instructions, which compute in the SSE registers, and
+  \code{fma()} is \code{gaol\_fma\_upward()}, computed with integers. Rounded
+  upward twice, in the registers and then to a double, a result is rounded
+  upward once; rounded to nearest twice, a result can be the other neighbour
+  of the exact value, so that on this kind of processor nothing ensures that
+  every interval GAOL computes is the tightest one (\pxref{sec:refused}).
+  GAOL leaves the precision of the x87 unit as the program has it, 64 bits by
+  default with glibc and 53 with Visual C++; at 24 bits the bounds are wrong
+  (\pxref{sec:x86-control-registers}). A program that does not run, with the
+  flags of the machine and without SSE2, keeps SSE2, as a cross-compilation
+  does; \option{-DGAOL\_SSE2=OFF} asks for the x87 unit
+  (Table~\ref{tab:install-developers}).
+\cindex{x87 unit}%
 \item[$\bullet$] \textbf{The AVX-512 path} (was
   \option{GAOL\_PREFER\_AVX512}, \loption{enable-prefer-avx512},
   \code{enable-prefer-avx512}). The four arithmetic operations, the square,
@@ -1138,6 +1202,15 @@ exceptions (\pxref{sec:exceptions}); one setting of the table makes GAOL abort i
     \option{-DGAOL\_FMA=OFF} & \loption{disable-fma} &
     \option{-Denable-fma=false} & No fused multiply-add instructions: a
     library for any processor of the architecture\\
+    \option{-DGAOL\_SSE2=OFF}, \code{=ON} & \loption{disable-sse2},
+    \loption{enable-sse2} & \option{-Denable-\allowbreak sse2=false},
+    \code{=true} & On a 32-bit x86 target, the doubles computed on the x87
+    unit, with GCC and
+    \option{-ffloat-store} or with Visual C++ and \option{/arch:IA32}: a
+    library for any 32-bit x86 processor, those without SSE2 included, where
+    nothing ensures that every interval is the tightest one (a warning says
+    so); or with SSE2 on a machine building that has none. Elsewhere it
+    changes nothing, with a warning\newinvfive\\
     \option{-DGAOL\_PREFER\_\allowbreak AVX512=ON}, \code{=OFF} &
     \loption{enable-prefer-\allowbreak avx512}, \loption{disable-prefer-\allowbreak avx512} &
     \option{-Denable-prefer-\allowbreak avx512=true}, \code{=false} & The AVX-512 path
@@ -1415,7 +1488,7 @@ of the compiler and of the machine (Section~\ref{sec:install-decides}).
 and \option{-O} with \loption{disable-optimize}) and \loption{enable-arm64}
 (the NEON intervals follow \loption{enable-simd}) are no longer options; the
 \loption{enable-verbose-mode} and \loption{enable-exceptions} of GAOL~4 are
-settings of the developers, as \loption{enable-fma} and
+settings of the developers, as \loption{enable-fma}, \loption{disable-sse2} and
 \loption{enable-prefer-avx512}, which \cmd{configure --help} does not list
 (Section~\ref{sec:install-developers}); the other options of GAOL~4,
 \loption{with-mathlib}, \loption{with-mathlib-include},
@@ -1521,8 +1594,9 @@ the debugging facilities, as with CMake (\loption{buildtype=debug} for the
 \noindent
 These are the options of the three builds. \code{enable-fma},
 \code{enable-prefer-avx512}, \code{enable-debug}, \code{enable-exception},
-\code{enable-verbose-mode}, \code{machine-runs-fma} and
-\code{machine-runs-avx512} are settings of the developers, which
+\code{enable-verbose-mode}, \code{machine-runs-fma},
+\code{machine-runs-avx512} and \code{enable-sse2} are settings of the
+developers, which
 \cmd{meson configure} lists with the mark \emph{developers}
 (Section~\ref{sec:install-developers}). The options \code{enable-arm64} (the
 NEON intervals follow \code{enable-simd}), \code{enable-optimize},
@@ -1960,7 +2034,7 @@ builds have the same targets (Table~\ref{tab:install-targets}).
   \cmd{pdflatex manual\_gaolv5.tex}, then \cmd{bibtex manual\_gaolv5},
   \cmd{makeindex manual\_gaolv5.idx -o manual\_gaolv5.ind} and \cmd{pdflatex}
   twice; without \file{gaol\_version.tex}, which the builds write, the title
-  page takes the version of \file{VERSION.txt}, the edition 5.1 and today's
+  page takes the version of \file{VERSION.txt}, the edition 5.2 and today's
   date.
 \end{itemize}
 
@@ -2101,6 +2175,13 @@ well: \code{\#ifdef} is now true of each of the others.
   \code{GAOL\_USING\_NEON\_INSTRUCTIONS} for arm64, where \option{GAOL\_SIMD}
   allows them; the fused multiply-add and the AVX-512 path stay off, their
   tests failing for one of the architectures\\
+  \code{GAOL\_USING\_X87\_UNIT} & The doubles computed on the x87 unit of a
+  32-bit x86 processor without SSE2, with GCC and \option{-ffloat-store
+  -fexcess-precision=fast} or with Visual C++ and \option{/arch:IA32}, and
+  \code{fma()} computed by \code{gaol\_fma\_upward()}: the code using GAOL has
+  to compute there too, which \file{gaol/gaol\_config.h} checks; the machine
+  building, or \option{GAOL\_SSE2=OFF}, \loption{disable-sse2},
+  \code{enable-sse2=false}\newinvfive\\
   \code{GAOL\_HAVE\_AVX512\_TARGET} & The compiler takes
   \code{\_\_attribute\_\_((target("avx512f")))} and
   \code{\_\_builtin\_cpu\_supports("avx512f")}, which the AVX-512 path needs;
@@ -2173,7 +2254,11 @@ rounding direction with it.
 \medskip
 Some points are left open. The refusal of the MinGW-w64 for ARM
 is tested with the macros of such a toolchain defined by hand on an x86
-system, not with a toolchain for ARM, which no job builds; the processors POWER, s390x and RISC-V are not measured;
+system, not with a toolchain for ARM, which no job builds; on a 32-bit x86
+processor without SSE2, nothing ensures that every interval is the tightest
+one, and no job builds GAOL there with Visual C++, which gives wrong values
+at the edges of the range of the doubles; the processors POWER, s390x and
+RISC-V are not measured;
 the flush-to-zero modes of these processors are neither checked nor cleared;
 the Python aliases of Windows were read in the sources of meson, not checked;
 and the cause of the failure of \code{package\_source} on Cygwin is not known.

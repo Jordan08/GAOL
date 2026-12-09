@@ -33,11 +33,11 @@
 %% which build-pdf.sh finds in the build directory (configure, CMake and meson
 %% write it from gaol_version.tex.in). Compiled by hand in this directory
 %% (pdflatex manual_gaolv5.tex) there is none: the version is then the one of
-%% VERSION.txt, the edition 5.1 and the date today's.
+%% VERSION.txt, the edition 5.2 and the date today's.
 \makeatletter
 \IfFileExists{gaol_version.tex}{\input{gaol_version}}{%
   \def\updated{\today}%
-  \def\edition{5.1}%
+  \def\edition{5.2}%
   \IfFileExists{../../VERSION.txt}{%
     \newread\gaol@versionfile
     \openin\gaol@versionfile=../../VERSION.txt

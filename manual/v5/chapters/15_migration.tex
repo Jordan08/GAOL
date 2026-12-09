@@ -340,7 +340,9 @@ upward, the direction GAOL runs in, with integers (\code{GAOL\_SOFT\_FMA};
 its own \code{gaol\_round()} (\file{gaol/math/gaol\_round.h}), which reads the
 bits. These toolchains are therefore accepted with \option{-mfma} and without
 it, on x86-64 and on 32-bit x86. Still refused are the MinGW-w64 for 32-bit ARM
-and for 64-bit ARM linked with \file{msvcrt.dll} (\pxref{sec:refused}).
+and for 64-bit ARM linked with \file{msvcrt.dll} (\pxref{sec:refused}), and
+MinGW-w64 where GAOL computes its doubles on the x87 unit of a 32-bit x86
+processor without SSE2 (\pxref{sec:install-decides}).
 
 A program can have that exact \code{fma()} too: \code{gaol::gaol\_fma(a, b, c)},
 which \code{gaol\_ieee1788} has too, is $a\times b + c$ rounded once in the
@@ -479,7 +481,9 @@ versions of GAOL v5. With Visual C++,
 in effect, so that \code{pow} rounded downward was $-0$ from $2^{-1075}$ to
 about $2^{-947}$; they are read from their bits now. On 32-bit x86 the square
 root of the C libraries of Windows rounds to nearest in every rounding
-direction: CORE-MATH takes its square root from the SSE2 instructions there.
+direction: CORE-MATH takes its square root from the SSE2 instructions there,
+and from \code{fsqrt} where GAOL computes its doubles on the x87
+unit.\newinvfive
 On 32-bit ARM, the conversion of a 54-bit integer rounded to nearest, so that
 the upper bound fell below $x^y$ at a midpoint. Moreover, for $y \log x$
 from 709.78263 to 709.78267, a power between $1.7975 \cdot 10^{308}$ and
