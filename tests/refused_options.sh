@@ -130,10 +130,10 @@ esac
 
 # ARM64EC (GAOL v5), which gaol/gaol_config.h refuses and no build targets, as
 # the test refused_arm64ec of tests/CMakeLists.txt checks it: _M_ARM64EC is
-# defined by hand
+# defined by hand, and the message says how to build for ARM64 instead
 output=$($GAOL_CXX $GAOL_CXXFLAGS -D_M_ARM64EC=1 -fsyntax-only "$source" 2>&1)
 case $output in
-  *"GAOL cannot be compiled for ARM64EC"*)
+  *"GAOL cannot be compiled for ARM64EC"*"-A ARM64 rather than -A ARM64EC"*)
     echo "PASS: ARM64EC refused" ;;
   *)
     printf '%s\n' "$output"
@@ -170,18 +170,18 @@ esac
 # which includes that header alone, says on an x86 system what the headers of
 # the toolchain say. Not on a system of Windows, nor on an ARM one, nor where
 # GAOL computes its doubles on the x87 unit, which refuses mingw-w64 first
-# (GAOL v5).
+# (GAOL v5). The message of a refusal says what to build with instead.
 mingw_source=$(dirname "$0")/refused_mingw_arm.cpp
 mingw_message="GAOL cannot be compiled with this mingw-w64 for ARM"
-mingw_arm_refused() # bits major [flag]
+mingw_arm_refused() # bits major instead
 {
-  output=$($GAOL_CXX $GAOL_CXXFLAGS -DGAOL_TEST_MINGW_ARM_BITS="$1" -DGAOL_TEST_MINGW_MAJOR="$2" $3 -fsyntax-only "$mingw_source" 2>&1)
+  output=$($GAOL_CXX $GAOL_CXXFLAGS -DGAOL_TEST_MINGW_ARM_BITS="$1" -DGAOL_TEST_MINGW_MAJOR="$2" -fsyntax-only "$mingw_source" 2>&1)
   case $output in
-    *"$mingw_message"*)
-      echo "PASS: mingw-w64 $2 for $1-bit ARM $3 refused" ;;
+    *"$mingw_message"*"$3"*)
+      echo "PASS: mingw-w64 $2 for $1-bit ARM refused" ;;
     *)
       printf '%s\n' "$output"
-      echo "FAIL: mingw-w64 $2 for $1-bit ARM $3 not refused"
+      echo "FAIL: mingw-w64 $2 for $1-bit ARM not refused, or without \"$3\""
       status=1 ;;
   esac
 }
@@ -201,8 +201,8 @@ case $(uname -s 2>/dev/null) in
   *)
     if printf '#if !defined(__x86_64__) && !defined(__i386__)\n#error not an x86 system\n#endif\n#if !defined(__SSE2_MATH__)\n#error the x87 unit\n#endif\n' \
          | $GAOL_CXX $GAOL_CXXFLAGS -x c++ -fsyntax-only - > /dev/null 2>&1; then
-      mingw_arm_refused 32 11
-      mingw_arm_refused 64 12
+      mingw_arm_refused 32 11 "build GAOL for 64-bit ARM, with MSYS2 CLANGARM64"
+      mingw_arm_refused 64 12 "Build GAOL with a mingw-w64 of version 12 or later that links the UCRT"
       mingw_arm_accepted 64 11
       mingw_arm_accepted 64 12 -DGAOL_TEST_MINGW_UCRT=1
     else
