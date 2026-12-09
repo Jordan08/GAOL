@@ -124,10 +124,12 @@ done
 # -Wno-psabi, where pkg-config exists; where it does not, and gaol.pc was
 # installed, the script fails (below). The Cflags of gaol.pc carry the include
 # directory, -fno-fast-math with GCC and Clang (GAOL v5: after the options of
-# the project, it turns off their fast-math options) and, on 32-bit x86 alone,
+# the project, it turns off their fast-math options), -frounding-math where
+# GAOL is built without GAOL_PRESERVE_ROUNDING, and only there (GAOL v5: GAOL
+# leaves the doubles of the program rounded upward), and, on 32-bit x86 alone,
 # the flags that the headers need, and its Libs the library (GAOL v5: Cflags
 # carried the flags of interval arithmetic, and Libs -mno-daz-ftz): another flag
-# there fails the script
+# there, or -frounding-math missing, fails the script
 if command -v pkg-config > /dev/null; then
   export PKG_CONFIG_PATH="$prefix/lib/pkgconfig"
   # -lgaol takes the shared library where there is one: on Windows, its DLL
@@ -140,8 +142,17 @@ if command -v pkg-config > /dev/null; then
     export PATH="$prefix/bin:$prefix/lib:$PATH"
   fi
   echo "pkg-config --cflags --libs gaol: $(pkg-config --cflags --libs gaol)"
+  rounding=""
+  if ! grep -q '^#define GAOL_PRESERVE_ROUNDING 1' "$prefix/include/gaol/gaol_configuration.h"; then
+    rounding="-frounding-math"
+    case " $(pkg-config --cflags gaol) " in
+      *" -frounding-math "*) ;;
+      *) echo "gaol.pc does not give -frounding-math to the code using a GAOL built without GAOL_PRESERVE_ROUNDING"
+         status=1 ;;
+    esac
+  fi
   for flag in $(pkg-config --cflags --libs gaol); do
-    case " $x86_32 -lgaol -fno-fast-math " in *" $flag "*) continue ;; esac
+    case " $x86_32 -lgaol -fno-fast-math $rounding " in *" $flag "*) continue ;; esac
     case "$flag" in
       -I*|-L*) ;;
       *) echo "gaol.pc gives the code using GAOL the flag $flag"
