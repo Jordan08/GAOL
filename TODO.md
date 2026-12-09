@@ -106,14 +106,14 @@ tranchées, sans autre code que #493 (3.103). Restent :
   suppression des cinq notes), qu'il a fusionnées le 9 décembre à 22 h 08 UTC
   (`f6171faa` et `0bab22bb` ; `process.md` §13) : l'arbre de `master` est
   celui de `release-5.2.0`, sans les notes. Restent l'étiquette annotée
-  `v5.2.0` sur `0bab22bb`, la CI de `master` verte, la Release et ses notes en
-  anglais, montrées au mainteneur avant d'être posées ; la session qui
-  travaille sur Codac, à prévenir ; et les questions ouvertes de #495, à
-  décider : la couverture, non refaite (la session conseille de ne pas la
-  refaire, comme pour 5.0.2) ; les textes qui disent les bornes les plus
-  serrées partout, sans réserve pour l'x87 de #491 (`doc/building.md` ligne
-  18, `doc/accuracy.md` ligne 72, le résumé, l'introduction, les chapitres 1,
-  2 et 11 et la conclusion du manuel).
+  `v5.2.0` sur `0bab22bb`, quand la CI de `master` est verte, et la Release,
+  avec le résumé en anglais que le mainteneur a accepté au-dessus de la liste
+  que GitHub engendre (*décidé le 9 décembre*, `TODO_DONE.md` 3.107). La
+  couverture n'est pas refaite (*décidé le 9 décembre*). La session de Codac
+  est prévenue (elle prend 5.2.0). À décider : les textes qui disent les
+  bornes les plus serrées partout, sans réserve pour l'x87 de #491
+  (`doc/building.md` ligne 18, `doc/accuracy.md` ligne 72, le résumé,
+  l'introduction, les chapitres 1, 2 et 11 et la conclusion du manuel).
 
 ## Comment tenir ce fichier
 

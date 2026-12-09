@@ -13017,6 +13017,12 @@ sur les points de VF qui restent. Ses réponses :
   avec son propre arbre.
 - **Fusionnées** par le mainteneur le 9 décembre à 22 h 08 UTC (« j'ai
   fusionné ») : #495 (`f6171faa`) et #496 (`0bab22bb`) (2.3).
+- **Décidé le 9 décembre** (ses réponses, après la fusion) : « attends la CI
+  pour poser le tag » (l'étiquette `v5.2.0` sur `0bab22bb` quand la CI de
+  `master` est verte, comme pour 5.1.0) ; « ne refait pas la couverture » (le
+  choix conseillé) ; « les notes de release sont bien » (le résumé en anglais
+  montré, au-dessus de la liste que GitHub engendre). La question des textes
+  qui disent les bornes les plus serrées partout reste à décider (`TODO.md`).
 - **Questions ouvertes de #495** : la couverture, non refaite (la session
   conseille de ne pas la refaire, comme pour 5.0.2) ; les textes qui disent les
   bornes les plus serrées partout, sans réserve pour l'x87 (`doc/building.md`,
@@ -16690,6 +16696,11 @@ leurs registres n'étaient pas faits :
   `process.md` (l'en-tête, §12 et §13) et l'issue #179. La CI de `dev` à
   `f6171faa` et celle de `master` à `0bab22bb` tournaient au moment des
   registres.
+
+### 7.136 Le 9 décembre (les réponses sur 5.2.0 : les registres)
+
+- Directement sur `dev` : `TODO.md` (ce qui reste de la version 5.2.0), ce
+  fichier (3.107 et 7.136) et l'issue #179.
 
 ## 8. Le ménage fait
 
