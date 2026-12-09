@@ -133,7 +133,9 @@ processor:
 \item on 32-bit x86 processors, whose two units that round, the x87 unit and
   the SSE instructions, each have a direction, it is a read of the control
   word of the first and of MXCSR, with \code{fnstcw} and \code{stmxcsr}
-  (\pxref{sec:x86-control-registers}).\newinvfive
+  (\pxref{sec:x86-control-registers}); with GCC, of the control word alone
+  where GAOL computes its doubles on the x87 unit, built for a processor
+  without SSE2.\newinvfive
 \end{itemize}
 \noindent
 Each function of intervals checks the direction once, and the functions it
@@ -969,6 +971,24 @@ line of 15 additions 1\,211 to 1\,546~ns, in the step of the continuous
 integration that runs \cmd{gaol\_performance}.
 
 \medskip
+A GAOL built for a processor without SSE2 (\code{GAOL\_USING\_X87\_UNIT},
+\pxref{sec:install-decides}) computes its doubles on the x87 unit, and with
+GCC reads and writes its control word alone: MXCSR, which the processors
+before the Pentium III have not, rounds none of its doubles there, and is
+left as it is. With Visual C++, MXCSR is read and written with the control
+word where the processor has it (\code{cpuid}), as with \option{/arch:SSE2}:
+the C runtime computes its own functions with SSE2 there, and its
+\code{fegetround()} gives $-1$ when the two units differ. Computing on the
+x87 unit, GAOL writes the field RC of its control word alone, and leaves its
+field PC, the precision of the unit, as the program has it: 64 bits by
+default with glibc, and 53 with Visual C++, where CORE-MATH gave no wrong
+result rounded upward at 2.4 million random arguments (GCC~12.2). A program
+may set 24 bits (Direct3D~9 does, unless it is given
+\code{D3DCREATE\_FPU\_PRESERVE}): 93~\% of the results of CORE-MATH rounded
+upward are then wrong, and so are the bounds of GAOL
+(\pxref{sec:install-decides}).\newinvfive
+
+\medskip
 The registers are written (\code{fldcw}, \code{ldmxcsr}) only when the
 direction of one is not upward or a flush mode is set, and the one that
 differs only; MXCSR is written once for the direction and the flush modes.
@@ -1271,7 +1291,9 @@ What the operations raise:
   32-bit x86 that enabled that exception may still die where a function that is
   not inlined, \code{x.left()} without optimization (\option{-O0}), returns a
   subnormal: it is in a register of the x87 unit, whose store signals every
-  subnormal, in any program.\newinvfive
+  subnormal, in any program; with a GAOL built for a processor without SSE2
+  (\code{GAOL\_USING\_X87\_UNIT}), every double is computed there and stored
+  from there, and the reading of such a number dies too.\newinvfive
 \item Almost every operation, but those of the AVX-512 path, raises the inexact
   exception: most bounds are
   rounded results, and where GAOL checks the rounding direction with an
