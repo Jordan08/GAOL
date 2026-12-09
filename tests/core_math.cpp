@@ -101,7 +101,9 @@
 #if (defined(GAOL_FMA_FORCE_SOFTWARE) && GAOL_FMA_FORCE_SOFTWARE \
      && (!defined(_MSC_VER) || defined(__clang__))) \
     || ((GAOL_MINGW_OWN_MATH || defined(__CYGWIN__)) && !defined(__FMA__) \
-        && (defined(__x86_64__) || defined(__i386__)))
+        && (defined(__x86_64__) || defined(__i386__))) \
+    || ((defined(__i386__) || defined(_M_IX86)) && !defined(__x86_64__) \
+        && !defined(__SSE2_MATH__) && !(defined(_M_IX86_FP) && _M_IX86_FP >= 2))
 #define GAOL_TESTS_PORT_HAS_SOFT_FMA 1
 #define __builtin_fma(x, y, z) gaol_fma_upward((x), (y), (z))
 #else

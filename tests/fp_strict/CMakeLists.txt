@@ -58,6 +58,13 @@ set(_arch "")
 if(_clang_cl AND CMAKE_SIZEOF_VOID_P EQUAL 4 AND CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "^[Xx]86$")
   set(_arch "-msse2")
 endif()
+# A GAOL built for a 32-bit x86 processor without SSE2 computes its doubles on
+# the x87 unit, and gaol::gaol gives /arch:IA32 (GAOL v5): without it,
+# gaol/gaol_config.h refuses the code that computes with SSE2
+get_target_property(_gaol_options gaol::gaol INTERFACE_COMPILE_OPTIONS)
+if(_gaol_options AND "/arch:IA32" IN_LIST _gaol_options)
+  set(_arch "/arch:IA32")
+endif()
 foreach(kind headers library)
   foreach(model strict precise default fast)
     if(model STREQUAL "default")

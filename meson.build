@@ -462,7 +462,8 @@ endif
 # (gaol_interval_sse_impl.h), -msse3 is given where the compiler takes it, and on
 # 32-bit x86 the doubles are computed with SSE2
 # (-mfpmath=sse) rather than on the x87 unit, where CORE-MATH rounds some
-# results twice and some bounds are wrong (see CMakeLists.txt). Visual C++
+# results twice and some bounds are wrong (see CMakeLists.txt), but for a
+# processor without SSE2 (above, GAOL v5). Visual C++
 # and clang-cl take the SSE2 intervals on x64, where no flag is to be given
 # (cl does not know -msse2; GAOL v5). On 32-bit Windows, where the memory of
 # new is aligned on 8 bytes and an SSE2 interval needs 16, the SSE2 intervals
@@ -499,14 +500,80 @@ int main() { return 0; }
 int main() { return 0; }
 ''', name: 'the target is a 32-bit x86 processor')
 endif
+# On a 32-bit x86 processor without SSE2 (GAOL v5), the doubles are computed on
+# the x87 unit, with GCC and -ffloat-store (below) or with Visual C++ and
+# /arch:IA32 (GAOL_USING_X87_UNIT, see CMakeLists.txt): when the machine
+# building does not run a program compiled for SSE2, or on enable-sse2=false, a
+# setting of the developers (GAOL_SSE2=OFF of CMake; true keeps SSE2 on a
+# machine without it). In a cross build, SSE2 stays.
+use_x87 = false
+sse2_setting = get_option('enable-sse2')
+if target_x86_32
+  if sse2_setting == 'false'
+    use_x87 = true
+    message('Doubles computed on the x87 unit: enable-sse2=false')
+  elif sse2_setting == 'auto' and not meson.is_cross_build()
+    sse2_run_args = msvc ? ['/arch:SSE2'] : ['-msse2', '-mfpmath=sse']
+    # After a program without SSE2: where none runs (a runtime library missing),
+    # SSE2 stays, as in a cross build (see CMakeLists.txt). Not for clang-cl,
+    # which CMake does not check either
+    plain_run = cpp_comp.run('int main() { volatile double a = 1.0; return a == 1.0 ? 0 : 1; }',
+                             name: 'this machine runs a program')
+    if (plain_run.compiled() and plain_run.returncode() == 0) and (cpp_comp.get_id() == 'msvc' or (not msvc and cpp_comp.has_multi_arguments(sse2_run_args)))
+      sse2_run = cpp_comp.run('''
+#include <emmintrin.h>
+int main() {
+  volatile double a = 1.0, b = 0.5;
+  return _mm_cvtsd_f64(_mm_add_sd(_mm_set_sd(a), _mm_set_sd(b))) == 1.5 ? 0 : 1;
+}
+''', args: sse2_run_args, name: 'this machine runs a program compiled for SSE2')
+      if not (sse2_run.compiled() and sse2_run.returncode() == 0)
+        use_x87 = true
+        message('Doubles computed on the x87 unit: this machine does not run a program compiled with ' + ' '.join(sse2_run_args))
+      endif
+    endif
+  endif
+elif sse2_setting == 'false'
+  warning('enable-sse2=false is read on a 32-bit x86 target only, and this one is not: it changes nothing')
+endif
+if use_x87
+  if msvc and cpp_comp.get_id() != 'msvc'
+    error('enable-sse2=false: clang-cl does not compute GAOL\'s doubles on the x87 unit, which Visual C++ (cl) and GCC do (/arch:IA32 with cl)')
+  elif not msvc and (cpp_comp.get_id() != 'gcc' or c_comp.get_id() != 'gcc' or os_win or host_machine.system() == 'cygwin')
+    error('GAOL computes its doubles on the x87 unit of a 32-bit x86 processor without SSE2 with GCC only, and not with MinGW-w64 or Cygwin: Clang ignores -ffloat-store, which rounds each double variable to a double there, and no job of the continuous integration runs MinGW-w64 or Cygwin there. Build GAOL with GCC, or for a processor with SSE2.')
+  endif
+  x86_args = msvc ? ['/arch:IA32'] : ['-mfpmath=387']
+  interval_c_args += x86_args
+  interval_cpp_args += x86_args
+  # And -ffloat-store for the code using GAOL with GCC, so that it computes its
+  # doubles as GAOL does (-ffloat-store of GAOL's sources is given below);
+  # -fexcess-precision=fast, without which GCC 13 and later keep the temporaries
+  # in long double in the strict modes of C++ (see CMakeLists.txt)
+  pc_cflags += msvc ? x86_args : x86_args + ['-ffloat-store']
+  if not msvc
+    if cpp_comp.has_argument('-fexcess-precision=fast')
+      interval_cpp_args += ['-fexcess-precision=fast']
+      pc_cflags += ['-fexcess-precision=fast']
+    endif
+    if c_comp.has_argument('-fexcess-precision=fast')
+      interval_c_args += ['-fexcess-precision=fast']
+    endif
+  endif
+  conf_data.set('GAOL_USING_X87_UNIT', 1)
+  if msvc
+    # Visual C++ has no -ffloat-store (see CMakeLists.txt)
+    warning('With Visual C++ (/arch:IA32), which has no -ffloat-store, the x87 unit keeps the intermediate values of an expression with its 15-bit exponent: at the edges of the range of the doubles (subnormal numbers, results beyond DBL_MAX, integer powers beyond 2^64), some functions give wrong values, whose bounds may not enclose the exact results (cancel_minus() and cancel_plus() next to DBL_MAX, the floors of the division of a subnormal by pi, pown() beyond the long longs, atan2_rel()). Build GAOL with GCC, or for a processor with SSE2, where they are right.')
+  endif
+  warning('GAOL computes its doubles on the x87 unit, for a 32-bit x86 processor without SSE2: on this kind of processor, nothing ensures that every interval GAOL computes is the tightest one (results rounded to nearest are rounded twice, in the registers of the x87 unit and then to a double). Built for a processor with SSE2, GAOL computes with SSE2.')
+endif
 if target_x86
-  if target_x86_32 and cpp_comp.has_multi_arguments('-msse2', '-mfpmath=sse')
+  if target_x86_32 and not use_x87 and cpp_comp.has_multi_arguments('-msse2', '-mfpmath=sse')
     x86_args = ['-msse2', '-mfpmath=sse']
     interval_c_args += x86_args
     interval_cpp_args += x86_args
     pc_cflags += x86_args
   endif
-  sse2_possible = simd
+  sse2_possible = simd and not use_x87
   if simd and target_x86_32 and os_win
     # Visual C++, clang-cl, and Clang with its driver for a target of Visual C++
     # (msvc is false for it): the macro tells, as it tells the STL
@@ -765,6 +832,10 @@ endif
 fma_args = []
 if get_option('enable-fma') and universal
   message('Fused multiply-add instructions left out: universal build of macOS, -mfma fails for its arm64 part, which has them without a flag')
+elif get_option('enable-fma') and use_x87
+  # They compute in the SSE registers, which a processor without SSE2 has not
+  # (GAOL v5, see CMakeLists.txt)
+  message('Fused multiply-add instructions left out: the doubles are computed on the x87 unit')
 elif get_option('enable-fma')
   if msvc
     msvc_x64 = cpp_comp.compiles('''

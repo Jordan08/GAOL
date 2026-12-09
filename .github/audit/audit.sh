@@ -20,7 +20,7 @@ mkdir -p "$out"; out=$(cd "$out" && pwd)
 # (GAOL_PRESERVE_ROUNDING, GAOL_SIMD) and the settings of the developers (the fused multiply-add
 # instructions, the AVX-512 path, the exceptions, the verbose mode), which the three builds spell
 # alike (doc/building.md). Each build configures in a minute or less, and compiles nothing
-VARIANTS=${GAOL_AUDIT_VARIANTS-"preserve preserve-no-avx512 no-simd no-fma no-exceptions-verbose"}
+VARIANTS=${GAOL_AUDIT_VARIANTS-"preserve preserve-no-avx512 no-simd no-fma no-sse2 no-exceptions-verbose"}
 
 # options VARIANT: the options of CMake, of configure and of meson for that set
 options() {
@@ -37,6 +37,8 @@ options() {
       cmake_opts='-DGAOL_SIMD=OFF'; configure_opts='--disable-simd'; meson_opts='-Denable-simd=false' ;;
     no-fma)
       cmake_opts='-DGAOL_FMA=OFF'; configure_opts='--disable-fma'; meson_opts='-Denable-fma=false' ;;
+    no-sse2)
+      cmake_opts='-DGAOL_SSE2=OFF'; configure_opts='--disable-sse2'; meson_opts='-Denable-sse2=false' ;;
     no-exceptions-verbose)
       cmake_opts='-DGAOL_EXCEPTIONS_ENABLED=OFF -DGAOL_VERBOSE_MODE=ON'
       configure_opts='--disable-exceptions --enable-verbose-mode'
@@ -70,7 +72,22 @@ audit() {
   python3 "$here/probe_build.py" "$work" "$name" > "$out/$name.json"
 }
 
+# no-sse2 computes on the x87 unit on a 32-bit x86 target, which the three
+# builds refuse alike with Clang and on Windows (MinGW-w64, Cygwin): not audited
+# there, where none of them configures (GAOL v5)
+x87_refused() {
+  if printf '#if defined(__i386__) && (defined(__clang__) || defined(_WIN32) || defined(__CYGWIN__))\n#error refused\n#endif\n' \
+       | "$cxx" -x c++ -fsyntax-only - > /dev/null 2>&1; then
+    return 1
+  fi
+  return 0
+}
+
 audit "$label" ''
 for variant in $VARIANTS; do
+  if [ "$variant" = no-sse2 ] && x87_refused; then
+    echo "audit.sh: no-sse2 left out, the x87 unit being refused on this target"
+    continue
+  fi
   audit "$label-$variant" "$variant"
 done

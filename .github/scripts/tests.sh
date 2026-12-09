@@ -12,7 +12,9 @@
 # TEST_FLAGS, the flags of interval arithmetic, with which GAOL itself is
 # compiled and which a project may give its own code (see CMakeLists.txt);
 # on a 32-bit x86 processor, -msse2 -mfpmath=sse too, without which
-# gaol/gaol_config.h refuses to compile, and on 32-bit Windows -faligned-new=8
+# gaol/gaol_config.h refuses to compile (-mfpmath=387 -ffloat-store
+# -fexcess-precision=fast where GAOL is built for a processor without SSE2,
+# GAOL v5), and on 32-bit Windows -faligned-new=8
 # too, which the SSE2 intervals need there and gaol/gaol_config.h checks; and
 # -Wno-psabi where the compiler takes it, as tests/CMakeLists.txt gives it.
 # Where pkg-config finds the gaol.pc that was installed, its Cflags are given
@@ -46,7 +48,12 @@ linking=$2
 flags="${TEST_FLAGS:--std=c++17 -O2 -frounding-math -fno-fast-math -ffp-contract=off}"
 case "$(${CXX:-c++} -dumpmachine 2>/dev/null)" in
   i?86-*mingw*|i?86-*windows*) x86_32="-msse2 -mfpmath=sse -faligned-new=8" ;;
-  i?86-*) x86_32="-msse2 -mfpmath=sse" ;;
+  i?86-*)
+    if grep -q '^#define GAOL_USING_X87_UNIT 1' "$prefix/include/gaol/gaol_configuration.h"; then
+      x86_32="-mfpmath=387 -ffloat-store -fexcess-precision=fast"
+    else
+      x86_32="-msse2 -mfpmath=sse"
+    fi ;;
   *) x86_32="" ;;
 esac
 flags="$flags $x86_32"

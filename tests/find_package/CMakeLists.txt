@@ -30,7 +30,8 @@ message(STATUS "GAOL found in ${gaol_DIR}")
 # after the options of the project, it turns off their fast-math options), and
 # no other flag of compilation, definition or option of link (GAOL v5), but on
 # a 32-bit x86 processor, where doubles have to be computed with SSE2 and, on
-# Windows, the memory of the SSE2 intervals to be aligned. The coverage builds
+# Windows, the memory of the SSE2 intervals to be aligned, or on the x87 unit,
+# for a processor without SSE2 (GAOL v5). The coverage builds
 # (GAOL_COVERAGE, a setting of the developers) give --coverage too
 set(_gaol_given "")
 foreach(_property INTERFACE_COMPILE_OPTIONS INTERFACE_COMPILE_DEFINITIONS INTERFACE_LINK_OPTIONS INTERFACE_COMPILE_FEATURES)
@@ -53,7 +54,7 @@ if(NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   list(REMOVE_ITEM _gaol_given "-fno-fast-math")
 endif()
 if(CMAKE_SIZEOF_VOID_P EQUAL 4)
-  list(FILTER _gaol_given EXCLUDE REGEX "^(-msse2|-mfpmath=sse|.*-faligned-new=8.*)$")
+  list(FILTER _gaol_given EXCLUDE REGEX "^(-msse2|-mfpmath=sse|.*-faligned-new=8.*|-mfpmath=387|-ffloat-store|-fexcess-precision=fast|/arch:IA32)$")
 endif()
 if(_gaol_given)
   message(FATAL_ERROR "gaol::gaol gives the code using GAOL more than its headers and its library: ${_gaol_given}")

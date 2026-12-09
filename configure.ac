@@ -391,7 +391,8 @@ AC_ARG_ENABLE(simd,
 # SSE2 instructions (gaol_interval_sse_impl.h), -msse3 is given where the
 # compiler takes it, and on 32-bit x86 the doubles are
 # computed with SSE2 (-mfpmath=sse) rather than on the x87 unit, where CORE-MATH
-# rounds some results twice and some bounds are wrong (see CMakeLists.txt). On
+# rounds some results twice and some bounds are wrong (see CMakeLists.txt), but
+# for a processor without SSE2 (below, GAOL v5). On
 # 32-bit Windows (MinGW-w64, MSYS2), where the memory of new is aligned on 8
 # bytes and an SSE2 interval needs 16, the SSE2 intervals need the compiler to
 # ask for aligned memory, -faligned-new=8, which the code using GAOL is given
@@ -402,6 +403,17 @@ AC_ARG_ENABLE(simd,
 using_sse2=no
 has_sse3=no
 using_neon=no
+# On a 32-bit x86 processor without SSE2 (GAOL v5), the doubles are computed on
+# the x87 unit, with GCC and -ffloat-store (GAOL_USING_X87_UNIT, see
+# CMakeLists.txt): when the machine building does not run a program compiled
+# with -msse2 -mfpmath=sse, or on --disable-sse2, a setting of the developers
+# that --help does not list (GAOL_SSE2=OFF of CMake; --enable-sse2 keeps SSE2
+# on a machine without it). When cross-compiling, SSE2 stays.
+AC_ARG_ENABLE(sse2, [], [sse2_asked=${enable_sse2}], [sse2_asked=""])
+using_x87=no
+if test "${sse2_asked}" = no && test "${gaol_universal}" = yes; then
+    AC_MSG_WARN([--disable-sse2 is read on a 32-bit x86 target only, and this one is not: it changes nothing])
+fi
 AC_ARG_ENABLE(arm64, [], [arm64_asked=${enable_arm64}], [arm64_asked="yes"])
 if test "${arm64_asked}" = no && test "$simd" = yes; then
     AC_MSG_WARN([--disable-arm64 is no longer an option: the NEON intervals of 64-bit ARM processors follow --enable-simd (--disable-simd computes the intervals with the FPU)])
@@ -439,11 +451,67 @@ AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#if !(defined(_WIN32) && !defined(_WIN64))
 #endif]], [[]])],[target_win32=yes],[target_win32=no])
 AC_MSG_RESULT(${target_win32})
 AC_LANG_POP([C++])
+if test "${sse2_asked}" = no && test "${target_x86_32}" != yes; then
+    AC_MSG_WARN([--disable-sse2 is read on a 32-bit x86 target only, and this one is not: it changes nothing])
+fi
 if test "${target_x86}" = yes; then
     if test "${target_x86_32}" = yes; then
-        GAOL_ADD_INTERVAL_FLAG([-msse2 -mfpmath=sse])
-        if test "${gaol_cxx_takes}" = yes; then
-            GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -msse2 -mfpmath=sse"
+        if test "${sse2_asked}" = no; then
+            using_x87=yes
+            AC_MSG_NOTICE([doubles computed on the x87 unit: --disable-sse2])
+        elif test -z "${sse2_asked}"; then
+            # After a program without SSE2: where none runs (a runtime library
+            # missing), SSE2 stays, as when cross-compiling (see CMakeLists.txt)
+            AC_LANG_PUSH([C++])
+            AC_CACHE_CHECK([whether this machine runs a program], [gaol_cv_machine_runs_a_program],
+            [AC_RUN_IFELSE([AC_LANG_PROGRAM([[]], [[volatile double a = 1.0; return a == 1.0 ? 0 : 1;]])],
+                [gaol_cv_machine_runs_a_program=yes], [gaol_cv_machine_runs_a_program=no], [gaol_cv_machine_runs_a_program="no, cross-compiling"])])
+            gaol_save_CXXFLAGS=$CXXFLAGS
+            CXXFLAGS="${CXXFLAGS} -msse2 -mfpmath=sse"
+            AC_CACHE_CHECK([whether this machine runs a program compiled with -msse2 -mfpmath=sse], [gaol_cv_machine_runs_sse2],
+            [AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <emmintrin.h>]],
+[[volatile double a = 1.0, b = 0.5;
+return _mm_cvtsd_f64(_mm_add_sd(_mm_set_sd(a), _mm_set_sd(b))) == 1.5 ? 0 : 1;]])],
+                [gaol_cv_machine_runs_sse2=yes], [gaol_cv_machine_runs_sse2=no], [gaol_cv_machine_runs_sse2="yes, cross-compiling"])])
+            CXXFLAGS=$gaol_save_CXXFLAGS
+            AC_LANG_POP([C++])
+            if test "${gaol_cv_machine_runs_a_program}" = yes && test "${gaol_cv_machine_runs_sse2}" = no; then
+                using_x87=yes
+                AC_MSG_NOTICE([doubles computed on the x87 unit: this machine does not run a program compiled with -msse2 -mfpmath=sse])
+            fi
+        fi
+        if test "${using_x87}" = yes; then
+            # The C++ compiler, and the C one, which builds CORE-MATH
+            AC_LANG_PUSH([C++])
+            AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#if !defined(__GNUC__) || defined(__clang__) || defined(_WIN32) || defined(__CYGWIN__)
+#error not GCC, or Windows
+#endif]], [[]])],[gaol_x87_compiler=yes],[gaol_x87_compiler=no])
+            AC_LANG_POP([C++])
+            AC_LANG_PUSH([C])
+            AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#if !defined(__GNUC__) || defined(__clang__) || defined(_WIN32) || defined(__CYGWIN__)
+#error not GCC, or Windows
+#endif]], [[]])],[],[gaol_x87_compiler=no])
+            AC_LANG_POP([C])
+            if test "${gaol_x87_compiler}" != yes; then
+                AC_MSG_ERROR([GAOL computes its doubles on the x87 unit of a 32-bit x86 processor without SSE2 with GCC only, and not with MinGW-w64 or Cygwin: Clang ignores -ffloat-store, which rounds each double variable to a double there, and no job of the continuous integration runs MinGW-w64 or Cygwin there. Build GAOL with GCC, or for a processor with SSE2.])
+            fi
+            GAOL_ADD_INTERVAL_FLAG([-mfpmath=387])
+            GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -mfpmath=387 -ffloat-store"
+            # GCC 13 and later keep the temporaries in long double in the strict
+            # modes of C++ otherwise, which -ffloat-store does not store (see
+            # CMakeLists.txt)
+            GAOL_ADD_INTERVAL_FLAG([-fexcess-precision=fast])
+            if test "${gaol_cxx_takes}" = yes; then
+                GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -fexcess-precision=fast"
+            fi
+            AC_DEFINE([GAOL_USING_X87_UNIT],1,
+                [Define this to 1 where the doubles are computed on the x87 unit of a 32-bit x86 processor without SSE2])
+            AC_MSG_WARN([GAOL computes its doubles on the x87 unit, for a 32-bit x86 processor without SSE2: on this kind of processor, nothing ensures that every interval GAOL computes is the tightest one (results rounded to nearest are rounded twice, in the registers of the x87 unit and then to a double). Built for a processor with SSE2, GAOL computes with SSE2.])
+        else
+            GAOL_ADD_INTERVAL_FLAG([-msse2 -mfpmath=sse])
+            if test "${gaol_cxx_takes}" = yes; then
+                GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -msse2 -mfpmath=sse"
+            fi
         fi
     fi
     has_aligned_new=yes
@@ -460,7 +528,7 @@ if test "${target_x86}" = yes; then
             AC_MSG_NOTICE([SSE2 intervals left out on 32-bit Windows: the compiler has no way to ask for the aligned memory they need (-faligned-new=8)])
         fi
     fi
-    if test "$simd" = yes && test "${has_aligned_new}" = yes; then
+    if test "$simd" = yes && test "${has_aligned_new}" = yes && test "${using_x87}" != yes; then
         GAOL_CHECK_CXX_FLAG([-msse2], [has_sse2])
         if test "${has_sse2}" = yes; then
             using_sse2=yes
@@ -687,6 +755,10 @@ AC_MSG_RESULT([${$3}])])
 gaol_fma_flags=""
 if test "$fma" = yes && test "${gaol_universal}" = yes; then
     AC_MSG_NOTICE([fused multiply-add instructions left out: universal build of macOS, -mfma fails for its arm64 part, which has them without a flag])
+elif test "$fma" = yes && test "${using_x87}" = yes; then
+    # They compute in the SSE registers, which a processor without SSE2 has not
+    # (GAOL v5, see CMakeLists.txt)
+    AC_MSG_NOTICE([fused multiply-add instructions left out: the doubles are computed on the x87 unit])
 elif test "$fma" = yes; then
     AC_LANG_PUSH([C++])
     AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#if !((defined(_WIN32) || defined(__CYGWIN__)) && defined(__GNUC__) && !defined(__clang__))
@@ -813,10 +885,12 @@ AC_SUBST([CORE_MATH_NO_LTO])
 
 # CORE-MATH asks for its computations to be rounded to double precision
 # (FLT_EVAL_METHOD = 0, see 3rd/math-core/README.md), which GAOL gets on x86 by
-# computing with SSE2 and which this asks the compiler for as well
+# computing with SSE2 and which this asks the compiler for as well; not on the
+# x87 unit, where GCC 9 computes expressions of constants with it at compile
+# time, rounded to nearest (GAOL v5, see CMakeLists.txt)
 GAOL_CHECK_C_FLAG([-fexcess-precision=standard], [core_math_takes_excess_precision])
 CORE_MATH_EXCESS_PRECISION=""
-if test "${core_math_takes_excess_precision}" = yes; then
+if test "${core_math_takes_excess_precision}" = yes && test "${using_x87}" != yes; then
    CORE_MATH_EXCESS_PRECISION="-fexcess-precision=standard"
 fi
 AC_SUBST([CORE_MATH_EXCESS_PRECISION])

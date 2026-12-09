@@ -43,11 +43,12 @@
  * bits.
  *
  * The direction in effect is read from MXCSR on x86, where GAOL's doubles
- * are rounded (see gaol/math/gaol_core_math_port.h), and by fegetround()
- * elsewhere; gaol_fma_directed() takes it as an argument. Both are exact
- * whatever the direction, which tests/core_math.cpp checks on every platform
- * against exact values, and, where the processor has the instruction,
- * against it.
+ * are rounded (see gaol/math/gaol_core_math_port.h), from the control word of
+ * the x87 unit where they are computed there (GAOL_FMA_X87 below, GAOL v5),
+ * and by fegetround() elsewhere; gaol_fma_directed() takes it as an argument.
+ * Both are exact whatever the direction, which tests/core_math.cpp checks on
+ * every platform against exact values, and, where the processor has the
+ * instruction, against it.
  *
  * gaol_fma_upward() is what GAOL calls: GAOL's intervals run in the upward
  * direction (the one of MXCSR, which the lower bounds reflect), CORE-MATH and the
@@ -91,7 +92,19 @@
 #  include <intrin.h>
 #endif
 
-#if defined(__x86_64__) || defined(_M_X64) || defined(__i386__) || defined(_M_IX86)
+/* 1 where the doubles are computed on the x87 unit of a 32-bit x86 processor
+   without SSE2 (GAOL_USING_X87_UNIT of gaol/gaol_config.h, GAOL_CORE_MATH_X87
+   of gaol/math/gaol_core_math_port.h; GAOL v5), whose control word holds the
+   direction, MXCSR being left alone there */
+#if (defined(__i386__) || defined(_M_IX86)) && !defined(__x86_64__) \
+    && !defined(__SSE2_MATH__) && !(defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#  define GAOL_FMA_X87 1
+#else
+#  define GAOL_FMA_X87 0
+#endif
+
+#if GAOL_FMA_X87
+#elif defined(__x86_64__) || defined(_M_X64) || defined(__i386__) || defined(_M_IX86)
 #  include <xmmintrin.h>
 #else
 #  include <fenv.h>
@@ -440,11 +453,25 @@ GAOL_FMA_INLINE double gaol_fma_directed(double a, double b, double c, int direc
 }
 
 /* The rounding direction in effect, as GAOL_FMA_*: the one of MXCSR on x86,
-   where the doubles of GAOL are computed, and the one fegetround() gives
-   elsewhere */
+   where the doubles of GAOL are computed, the one of the control word of the
+   x87 unit where they are computed there (GAOL_FMA_X87), and the one
+   fegetround() gives elsewhere */
 GAOL_FMA_INLINE int gaol_fma_current_direction(void)
 {
-#if defined(__x86_64__) || defined(_M_X64) || defined(__i386__) || defined(_M_IX86)
+#if GAOL_FMA_X87
+  unsigned short cw;
+#  if defined(_MSC_VER) && !defined(__clang__)
+  __asm fnstcw cw
+#  else
+  __asm__ __volatile__ ("fnstcw %0" : "=m" (cw));
+#  endif
+  switch (cw & 0x0c00u) {
+    case 0x0000u: return GAOL_FMA_TO_NEAREST;
+    case 0x0800u: return GAOL_FMA_UPWARD;
+    case 0x0400u: return GAOL_FMA_DOWNWARD;
+    default: return GAOL_FMA_TOWARD_ZERO;
+  }
+#elif defined(__x86_64__) || defined(_M_X64) || defined(__i386__) || defined(_M_IX86)
   switch (_mm_getcsr() & _MM_ROUND_MASK) {
     case _MM_ROUND_NEAREST: return GAOL_FMA_TO_NEAREST;
     case _MM_ROUND_UP: return GAOL_FMA_UPWARD;
