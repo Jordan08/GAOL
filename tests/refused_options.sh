@@ -137,7 +137,7 @@ case $output in
     echo "PASS: ARM64EC refused" ;;
   *)
     printf '%s\n' "$output"
-    echo "FAIL: ARM64EC not refused"
+    echo "FAIL: ARM64EC not refused, or without how to build for ARM64"
     status=1 ;;
 esac
 

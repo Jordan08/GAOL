@@ -347,10 +347,11 @@ endif()
 
 # ARM64EC, which gaol/gaol_config.h refuses and no build targets (GAOL v5): the
 # test refused_arm64ec compiles refused_options.cpp with _M_ARM64EC defined by
-# hand, and the compilation has to fail with the message of the refusal, which
-# says how to build for ARM64 instead, with GCC or Clang (Visual C++ and clang-cl would define _M_X64 and the rest of the
-# target, which a definition alone does not give). tests/refused_options.sh
-# makes the same check in the autotools and meson builds.
+# hand, and the compilation has to fail with the message of the refusal, and
+# say how to build for ARM64 instead. With GCC or Clang only: Visual C++ and
+# clang-cl would define _M_X64 and the rest of the target, which a definition
+# alone does not give. tests/refused_options.sh makes the same check in the
+# autotools and meson builds.
 if(NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   gaol_refused_test(refused_arm64ec -D_M_ARM64EC=1
     "GAOL cannot be compiled for ARM64EC.*-A ARM64 rather than -A ARM64EC")
@@ -391,10 +392,11 @@ if(NOT WIN32 AND NOT CYGWIN AND NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|
     target_compile_definitions(gaol_${name} PRIVATE GAOL_TEST_MINGW_ARM_BITS=${bits}
                                GAOL_TEST_MINGW_MAJOR=${major} ${ARGN})
   endfunction()
+  set(_refused "GAOL cannot be compiled with this mingw-w64 for ARM")
   gaol_mingw_arm_test(refused_mingw_arm32
-    "GAOL cannot be compiled with this mingw-w64 for ARM.*build GAOL for 64-bit ARM, with MSYS2 CLANGARM64" 32 11)
+    "${_refused}.*build GAOL for 64-bit ARM, with MSYS2 CLANGARM64" 32 11)
   gaol_mingw_arm_test(refused_mingw_arm64_msvcrt
-    "GAOL cannot be compiled with this mingw-w64 for ARM.*Build GAOL with a mingw-w64 of version 12 or later that links the UCRT" 64 12)
+    "${_refused}.*a mingw-w64 of version 12 or later that links the UCRT" 64 12)
   gaol_mingw_arm_test(mingw_arm64_before_12_accepted "" 64 11)
   gaol_mingw_arm_test(mingw_arm64_ucrt_accepted "" 64 12 GAOL_TEST_MINGW_UCRT=1)
 endif()

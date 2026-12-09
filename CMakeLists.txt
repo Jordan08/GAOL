@@ -331,10 +331,10 @@ string(CONCAT _gaol_instead
   "arm64ec-pc-windows-msvc.")
 gaol_refuse_target(ARM64EC "defined(_M_ARM64EC)" "ARM64EC" "${_gaol_reason}" "${_gaol_instead}")
 string(CONCAT _gaol_reason
-  "On 32-bit ARM processors the fma() of mingw-w64's own math library, which a mingw-w64 gives GAOL, is not "
-  "fused (fmacd, which is vmla.f64, a product and a sum each rounded), and Clang, the compiler of mingw-w64 "
-  "there, does not honour the rounding direction: the intervals GAOL computes would not enclose the values "
-  "they should.")
+  "On 32-bit ARM processors the fma() of mingw-w64's own math library, which a mingw-w64 before version 12, "
+  "or linked with msvcrt.dll, gives GAOL, is not fused (fmacd, which is vmla.f64, a product and a sum each "
+  "rounded), and Clang, the compiler of mingw-w64 there and clang-cl, does not honour the rounding direction: "
+  "the intervals GAOL computes would not enclose the values they should.")
 string(CONCAT _gaol_instead
   "Windows 11 runs on 64-bit ARM processors: build GAOL for 64-bit ARM, with MSYS2 CLANGARM64, llvm-mingw in "
   "its UCRT variant, or Visual Studio (-A ARM64), in a new build directory. On a processor that has 32-bit "

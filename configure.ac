@@ -358,7 +358,7 @@ AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#if defined(_WIN32) && (defined(__arm__) ||
 AC_MSG_RESULT(${gaol_refused_target})
 if test "${gaol_refused_target}" = yes; then
     AC_MSG_ERROR([GAOL cannot be built with the $1 compiler $2 for Windows on a 32-bit ARM processor.
-On 32-bit ARM processors the fma() of mingw-w64's own math library, which a mingw-w64 gives GAOL, is not fused (fmacd, which is vmla.f64, a product and a sum each rounded), and Clang, the compiler of mingw-w64 there, does not honour the rounding direction: the intervals GAOL computes would not enclose the values they should.
+On 32-bit ARM processors the fma() of mingw-w64's own math library, which a mingw-w64 before version 12, or linked with msvcrt.dll, gives GAOL, is not fused (fmacd, which is vmla.f64, a product and a sum each rounded), and Clang, the compiler of mingw-w64 there and clang-cl, does not honour the rounding direction: the intervals GAOL computes would not enclose the values they should.
 Windows 11 runs on 64-bit ARM processors: build GAOL for 64-bit ARM, with MSYS2 CLANGARM64, llvm-mingw in its UCRT variant, or Visual Studio (with CMake, -A ARM64). On a processor that has 32-bit ARM only, build GAOL under Linux with GCC (armhf).])
 fi
 AC_MSG_CHECKING([whether the $1 compiler is a mingw-w64 for 64-bit ARM of version 12 or later linked with msvcrt.dll])

@@ -289,7 +289,7 @@ refused_targets = [
     ['defined(_WIN32) && (defined(__arm__) || defined(_M_ARM)) && !defined(__aarch64__) && (defined(__MINGW32__) || defined(__clang__))',
      'Windows on a 32-bit ARM processor',
      'does not target Windows on a 32-bit ARM processor, or is Visual C++',
-     'On 32-bit ARM processors the fma() of mingw-w64\'s own math library, which a mingw-w64 gives GAOL, is not fused (fmacd, which is vmla.f64, a product and a sum each rounded), and Clang, the compiler of mingw-w64 there, does not honour the rounding direction: the intervals GAOL computes would not enclose the values they should.',
+     'On 32-bit ARM processors the fma() of mingw-w64\'s own math library, which a mingw-w64 before version 12, or linked with msvcrt.dll, gives GAOL, is not fused (fmacd, which is vmla.f64, a product and a sum each rounded), and Clang, the compiler of mingw-w64 there and clang-cl, does not honour the rounding direction: the intervals GAOL computes would not enclose the values they should.',
      'Windows 11 runs on 64-bit ARM processors: build GAOL for 64-bit ARM, with MSYS2 CLANGARM64, llvm-mingw in its UCRT variant, or Visual Studio (with CMake, -A ARM64). On a processor that has 32-bit ARM only, build GAOL under Linux with GCC (armhf).'],
     ['GAOL_MINGW_OWN_MATH && defined(__aarch64__) && __MINGW64_VERSION_MAJOR >= 12',
      'this mingw-w64 for 64-bit ARM',
