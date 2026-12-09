@@ -1,13 +1,14 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `c50bfd35` de `dev` (la fusion de
-#491 le 9 décembre 2026 à 10 h 39 UTC, hors des points, après celle de #490 à
-8 h 14 UTC, dont les registres viennent de sa session ; avant, `6b501a43`, la
-fusion de #488 le 8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et
-#485) : la tâche VN, ajoutée le 6 décembre après le nettoyage de
-`TODO_AFTER.md` (`TODO_DONE.md` 3.98), ce que #485 à #489 laissent à faire et
-les questions de #491 (ci-dessous). Une pull request est ouverte : #492 (les
-refus de compilateurs et de cibles disent quoi utiliser à la place).
+Ce qui reste à faire sur GAOL v5 au commit `43178590` de `dev` (la fusion de
+#492 le 9 décembre 2026 à 13 h 31 UTC, hors des points ; avant, `c50bfd35`, la
+fusion de #491 à 10 h 39 UTC, hors des points, après celle de #490 à 8 h 14
+UTC, dont les registres viennent de sa session ; avant, `6b501a43`, la fusion
+de #488 le 8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et #485) :
+la tâche VN, ajoutée le 6 décembre après le nettoyage de `TODO_AFTER.md`
+(`TODO_DONE.md` 3.98), ce que #485 à #489 laissent à faire, les questions de
+#491 et la part de #492 dans la synthèse (ci-dessous). Une pull request est
+ouverte : #493 (CORE-MATH sans `-fexcess-precision=standard`).
 Les tâches de ce fichier, de PA à VM, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -74,19 +75,21 @@ décembre (`TODO_DONE.md` 2.3, 3.100 à 3.102). Restent :
   Clang ; SSE2, FPU et AVX-512, avec et sans `GAOL_PRESERVE_ROUNDING`) et sur
   aarch64 en compilation croisée. Elle vient après les registres de #485 à
   #489 (*décidé le 8 décembre*, 3.102).
-- **La synthèse de #488, #489 et #491** [S] : le `ChangeLog`,
+- **La synthèse de #488, #489, #491 et #492** [S] : le `ChangeLog`,
   `doc/differences.md` (#488 : « The version is 5.0.0 everywhere » dit encore
   que `configure --help` et le résumé de meson donnent l'adresse électronique ;
   #489 : sa puce ; #491 : ses deux puces, GAOL construit pour un x86 32 bits
-  sans SSE2 et `-fexcess-precision=standard` plus donné à CORE-MATH sur l'x87,
-  `TODO_DONE.md` 2.3) et le PDF du manuel, dont #488 et #489 changent des
-  chapitres ; #485, #486 et #487 ne changent rien pour l'utilisateur. Pour
-  #491, aussi le manuel (les chapitres 2 à 4 rangent encore l'x87 parmi les
-  refus ; le réglage `GAOL_SSE2=OFF` et les avertissements) et, dans
-  `doc/using.md`, la précision de l'x87 que GAOL laisse au programme (fausse à
-  24 bits), après la fusion de #492, qui récrit les mêmes paragraphes du
-  chapitre 2 (*décidé le 9 décembre*, `TODO_DONE.md` 3.103). Sur le mot du
-  mainteneur.
+  sans SSE2 et `-fexcess-precision=standard` plus donné à CORE-MATH sur l'x87 ;
+  #492 : ses quatre puces, les refus qui disent quoi utiliser à la place, les
+  cibles de Windows refusées dès la configuration, la CI, `/EHsc` pour Visual
+  C++ sur ARM 32 bits ; `TODO_DONE.md` 2.3) et le PDF du manuel, dont #488,
+  #489 et #492 (chapitres 2 et 14) changent des chapitres ; #485, #486 et #487
+  ne changent rien pour l'utilisateur. Pour #491, aussi le manuel (les
+  chapitres 2 à 4 rangent encore l'x87 parmi les refus ; le réglage
+  `GAOL_SSE2=OFF` et les avertissements) et, dans `doc/using.md`, la précision
+  de l'x87 que GAOL laisse au programme (fausse à 24 bits), #492, qui récrit
+  les mêmes paragraphes du chapitre 2, étant fusionnée (*décidé le 9
+  décembre*, `TODO_DONE.md` 3.103). Sur le mot du mainteneur.
 
 ## Après #491 (le 9 décembre)
 

@@ -456,6 +456,7 @@ EXTRA_DIST = \
 	.github/actions/buildsystems-meson-oldest/action.yml \
 	.github/actions/buildsystems-meson-subproject/action.yml \
 	.github/actions/buildsystems-msys2/action.yml \
+	.github/actions/buildsystems-refused-targets/action.yml \
 	.github/actions/containers-armel-soft-float/action.yml \
 	.github/actions/containers-clang-arm32/action.yml \
 	.github/actions/containers-container/action.yml \
@@ -488,6 +489,7 @@ EXTRA_DIST = \
 	.github/actions/windows-mingw/action.yml \
 	.github/actions/windows-msys2/action.yml \
 	.github/actions/windows-visual-studio/action.yml \
+	.github/actions/windows-visual-studio-arm32/action.yml \
 	.github/actions/windows-visual-studio-sde/action.yml \
 	.github/actions/windows-warnings/action.yml \
 	.github/audit/README.md \
@@ -509,6 +511,7 @@ EXTRA_DIST = \
 	.github/scripts/library-flags.sh \
 	.github/scripts/newlib-fe-values.h \
 	.github/scripts/performance-ab.sh \
+	.github/scripts/refused-targets.sh \
 	.github/scripts/sde-tests.sh \
 	.github/scripts/test-coverage-summary.py \
 	.github/scripts/test-performance-tools.py \

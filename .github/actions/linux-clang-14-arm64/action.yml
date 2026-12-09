@@ -1,6 +1,7 @@
 # Clang 14 does not honour the rounding direction on 64-bit ARM, for the C
 # compiler, which builds CORE-MATH, as for the C++ compiler: each of the three
-# builds has to refuse it for either alone (GAOL v5)
+# builds has to refuse it for either alone (GAOL v5), and to say what to build
+# with instead, Clang 18 (or GCC), which the three builds then accept
 # The steps of the job clang-14-arm64 of linux.yml, for one configuration of
 # the group of the job that calls this action (GAOL v5).
 name: linux-clang-14-arm64
@@ -35,7 +36,9 @@ runs:
         sudo apt-get update -q
         sudo apt-get install -y -q clang-14 cmake make meson ninja-build
         clang++-14 --version
-        # refused <what> <command...>: the command has to fail, saying why
+        # refused <what> <command...>: the command has to fail, saying why,
+        # and what to build with instead (the messages read with their line
+        # breaks folded: CMake breaks the lines where it likes)
         refused() {
           what=$1; shift
           if "$@" > configure.log 2>&1; then
@@ -45,6 +48,10 @@ runs:
           fi
           cat configure.log
           grep -q "GAOL cannot be built with" configure.log
+          tr -s ' \n' '  ' < configure.log | grep -q "CC=clang-18 CXX=clang++-18\|-DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18" || {
+            echo "$what: refused, but the messages do not say to build with Clang 18"
+            return 1
+          }
         }
         for pair in "clang-14 clang++-14" "clang-14 g++" "gcc clang++-14"; do
           # shellcheck disable=SC2086
@@ -63,6 +70,34 @@ runs:
         refused "CMake with -frounding-math" cmake -S . -B build
         refused "configure with -frounding-math" sh -c "cd build-ac && ../configure"
         refused "meson with -frounding-math" meson setup build-meson
+    # What the refusal proposes: Clang 18, which the three builds accept
+    - name: Configure with Clang 18, which the refusal of Clang 14 proposes, and which has to be accepted
+      shell: bash -e {0}
+      env:
+        CC: clang-18
+        CXX: clang++-18
+      run: |
+        sudo apt-get install -y -q clang-18
+        clang++-18 --version
+        # accepted <what> <command...>: the command has to succeed, with
+        # Clang 18, whose check of the rounding direction passed
+        accepted() {
+          what=$1; shift
+          if ! "$@" > configure.log 2>&1; then
+            cat configure.log
+            echo "$what: Clang 18 was refused"
+            return 1
+          fi
+          grep "honours the rounding direction\|HONOURS_ROUNDING_MATH" configure.log
+          grep -i -m 1 "clang.\?18" configure.log || {
+            echo "$what: configured, but not with Clang 18"
+            return 1
+          }
+        }
+        rm -rf build build-ac build-meson && mkdir build-ac
+        accepted CMake cmake -S . -B build -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18
+        accepted configure sh -c "cd build-ac && ../configure"
+        accepted meson meson setup build-meson
     # A warning that the flags of the user give does not refuse a compiler
     # that honours the rounding direction: GCC with -fprofile-use and no
     # profile ("profile count data file not found"), in the three builds

@@ -385,7 +385,7 @@
 #  endif
 #endif
 #if defined(__arm__) && !defined(__aarch64__) && defined(__clang__)
-#  error "GAOL cannot be compiled by Clang for 32-bit ARM processors: Clang does not honour the rounding direction there (see CMakeLists.txt)"
+#  error "GAOL cannot be compiled by Clang for 32-bit ARM processors: Clang does not honour the rounding direction there (see CMakeLists.txt). Compile GAOL, and the code using it, with GCC, which honours it (g++, or arm-linux-gnueabihf-g++ to cross-compile); for Windows, which GCC does not target on 32-bit ARM, build for 64-bit ARM (MSYS2 CLANGARM64, or -A ARM64 with Visual Studio)"
 #endif
 /* ARM64EC, the 64-bit ARM code of Windows that keeps the conventions of x64,
    for which Visual C++ and clang-cl define _M_ARM64EC along with _M_X64:
@@ -396,7 +396,7 @@
    nothing refused it). The test refused_arm64ec (tests/CMakeLists.txt) and
    tests/refused_options.sh define _M_ARM64EC and check the refusal. */
 #if defined(_M_ARM64EC)
-#  error "GAOL cannot be compiled for ARM64EC: its paths for x64 would set the rounding direction through the MXCSR, which is not known to reach the FPCR of the processor there, and no build of GAOL targets ARM64EC (build for ARM64, where GAOL computes with the NEON instructions)"
+#  error "GAOL cannot be compiled for ARM64EC: its paths for x64 would set the rounding direction through the MXCSR, which is not known to reach the FPCR of the processor there, and no build of GAOL targets ARM64EC. Build GAOL, and the code using it, for ARM64, where GAOL computes with the NEON instructions: -A ARM64 rather than -A ARM64EC with the Visual Studio generators of CMake; with another generator, the environment of vcvarsall.bat arm64 (x64_arm64 on an x64 machine) without /arm64EC in the flags; with clang-cl, --target=aarch64-pc-windows-msvc rather than arm64ec-pc-windows-msvc"
 #endif
 /* 1 with Visual C++ (cl) for 64-bit ARM, whose NEON header is
    <arm_neon.h> as the others', and which reads and writes the control register
@@ -634,10 +634,17 @@
 #else
 #  define GAOL_SOFT_FMA 0
 #endif
+/* The refusal says what to build with instead (GAOL v5), one message for
+   32-bit ARM and one for 64-bit ARM; the three builds refuse these toolchains
+   when configuring too, with the same advice (CMakeLists.txt) */
 #if defined(__MINGW32__) && defined(__MINGW64_VERSION_MAJOR) \
     && !defined(__x86_64__) && !defined(__i386__) && GAOL_MINGW_OWN_MATH \
-    && !(defined(__aarch64__) && __MINGW64_VERSION_MAJOR < 12)
-#  error "GAOL cannot be compiled with this mingw-w64 for ARM: its fma() and round() are those of mingw-w64's own math library, whose round() GAOL v5 replaces with its own gaol_round(). On 32-bit ARM its fma() is not fused (fmacd is vmla.f64, a product and a sum each rounded); on 64-bit ARM only mingw-w64 before version 12 is tested (llvm-mingw 20230320), not 12 or later linked with msvcrt.dll rather than the UCRT. For 64-bit ARM, build GAOL with a mingw-w64 of version 12 or later linking the UCRT, with mingw-w64 11, or with Visual Studio; for 32-bit ARM no mingw-w64 builds it, Clang, its only compiler there, being refused"
+    && !defined(__aarch64__)
+#  error "GAOL cannot be compiled with this mingw-w64 for ARM: its fma() and round() are those of mingw-w64's own math library, whose round() GAOL v5 replaces with its own gaol_round(), and on 32-bit ARM its fma() is not fused (fmacd is vmla.f64, a product and a sum each rounded); no other mingw-w64 builds GAOL for 32-bit ARM, Clang, its only compiler there, being refused. Windows 11 runs on 64-bit ARM processors: build GAOL for 64-bit ARM, with MSYS2 CLANGARM64, llvm-mingw in its UCRT variant, or Visual Studio (-A ARM64); on a processor that has 32-bit ARM only, build it under Linux with GCC (armhf)"
+#elif defined(__MINGW32__) && defined(__MINGW64_VERSION_MAJOR) \
+    && !defined(__x86_64__) && !defined(__i386__) && GAOL_MINGW_OWN_MATH \
+    && __MINGW64_VERSION_MAJOR >= 12
+#  error "GAOL cannot be compiled with this mingw-w64 for ARM: its fma() and round() are those of mingw-w64's own math library, and on 64-bit ARM only mingw-w64 before version 12 is tested (llvm-mingw 20230320), not 12 or later linked with msvcrt.dll rather than the UCRT. Build GAOL with a mingw-w64 of version 12 or later that links the UCRT (MSYS2 CLANGARM64, or llvm-mingw in its UCRT variant), with mingw-w64 11, or with Visual Studio (-A ARM64)"
 #endif
 
 #endif /* GAOL_CONFIG_H */
