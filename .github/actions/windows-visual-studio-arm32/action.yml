@@ -3,11 +3,16 @@
 # Windows (the Windows 11 25H2 of the arm64 runners, on Azure Cobalt 100, says
 # "The specified executable is not a valid application for this OS platform"),
 # so that no job checks the bounds GAOL computes there. The Windows SDK
-# 10.0.26100 no longer builds for 32-bit ARM (MSB8087), and the images of
-# Visual Studio 2026 have no tools for it: Visual Studio 2022 with the SDK
-# 10.0.22621, which the image windows-2022 has. Its CL.exe (MSVC 19.44) crashes (exit code
-# -1073741819, an access violation) on tests/reverse.cpp and
-# tests/compoundm1.cpp: these two may fail so, and nothing else may fail.
+# 10.0.26100 no longer builds for 32-bit ARM (MSB8087), and the image
+# windows-2025-vs2026 has no other SDK and no tools of Visual Studio 2026 for
+# 32-bit ARM (-A ARM stops there: "The BaseOutputPath/OutputPath property is
+# not set for project 'VCTargetsPath.vcxproj'"): Visual Studio 2022 with the
+# SDK 10.0.22621, which the image windows-2022 has. Its CL.exe (MSVC 19.44)
+# crashes (exit code -1073741819, an access violation) on tests/reverse.cpp
+# and tests/compoundm1.cpp: these two programs may be missing for that reason,
+# and no other error and no other missing program are taken. CMake gives
+# Visual C++ no /EHsc for 32-bit ARM (Modules/Platform/Windows-MSVC.cmake), so
+# that the compiler warns C4530: the configuration says so, with a warning.
 # The steps of the job visual-studio-arm32 of windows.yml, for one
 # configuration of the group of the job that calls this action (GAOL v5).
 name: windows-visual-studio-arm32
@@ -51,9 +56,11 @@ runs:
         set +e
         cmake --build build --config Release -j 4 2>&1 | tee build.log
         set -e
-        # The errors of the build: the crash of CL.exe on the two programs
+        # The errors of the build, those of the compiler, the linker and
+        # MSBuild (error C2065:, command line error D8016:, error LNK2019:,
+        # error MSB6006:, error :): the crash of CL.exe on the two programs
         # above, and nothing else
-        grep -E ": (fatal )?error " build.log > errors.log || true
+        grep -E "error [A-Z]+[0-9]+:|: error :" build.log > errors.log || true
         unexpected=$(grep -v -E '"CL.exe" exited with code -1073741819\. \[[^]]*\\gaol_test_(reverse|compoundm1)\.vcxproj\]' errors.log || true)
         if [ -n "$unexpected" ]; then
           printf '%s\n' "$unexpected"
@@ -64,17 +71,34 @@ runs:
         echo "CL.exe crashed on: ${crashed:-nothing}"
         printf 'CL.exe crashed on: %s\n\n' "${crashed:-nothing}" >> "$GITHUB_STEP_SUMMARY"
         test -f build/Release/gaol.lib
-    # Each program built is code for 32-bit ARM: the machine of its PE header
-    # is 0x01C4 (ARMNT)
-    - name: The programs are for 32-bit ARM
+        unwind=$(grep -c "warning C4530" build.log || true)
+        if [ "$unwind" -gt 0 ]; then
+          echo "::warning::$unwind warnings C4530: CMake gives Visual C++ no /EHsc for 32-bit ARM, and GAOL is compiled without the unwind semantics of the exceptions"
+          printf 'Warnings C4530 (no /EHsc): %s\n\n' "$unwind" >> "$GITHUB_STEP_SUMMARY"
+        fi
+    # Each program of the build (each project of tests/ and examples/ whose
+    # type is Application) is there, but the two above where CL.exe crashed,
+    # and is code for 32-bit ARM: the machine of its PE header is 0x01C4
+    # (ARMNT)
+    - name: The programs are all there, and for 32-bit ARM
       shell: pwsh
       run: |
-        $programs = Get-ChildItem build/tests/Release, build/examples/Release -Filter *.exe -ErrorAction SilentlyContinue
-        if ($programs.Count -lt 20) { Write-Host "only $($programs.Count) programs built"; exit 1 }
-        foreach ($p in $programs) {
-          $bytes = [IO.File]::ReadAllBytes($p.FullName)
-          $machine = [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 0x3C) + 4)
-          if ($machine -ne 0x01C4) { Write-Host ("{0}: machine 0x{1:X4}, not ARMNT" -f $p.Name, $machine); exit 1 }
+        $tolerated = @('gaol_test_reverse', 'gaol_test_compoundm1')
+        $built = 0
+        foreach ($dir in 'tests', 'examples') {
+          $projects = Get-ChildItem "build/$dir" -Filter *.vcxproj | Where-Object { (Get-Content $_.FullName -Raw) -match '<ConfigurationType>Application</ConfigurationType>' }
+          foreach ($project in $projects) {
+            $program = "build/$dir/Release/$($project.BaseName).exe"
+            if (-not (Test-Path $program)) {
+              if ($tolerated -contains $project.BaseName) { continue }
+              Write-Host "$program is missing"; exit 1
+            }
+            $bytes = [IO.File]::ReadAllBytes($program)
+            $machine = [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 0x3C) + 4)
+            if ($machine -ne 0x01C4) { Write-Host ("{0}: machine 0x{1:X4}, not ARMNT" -f $program, $machine); exit 1 }
+            $built++
+          }
         }
-        Write-Host "$($programs.Count) programs for 32-bit ARM (ARMNT), none run"
-        "$($programs.Count) programs for 32-bit ARM (ARMNT), none run" >> $env:GITHUB_STEP_SUMMARY
+        if ($built -eq 0) { Write-Host "no program found"; exit 1 }
+        Write-Host "$built programs for 32-bit ARM (ARMNT), none run"
+        "$built programs for 32-bit ARM (ARMNT), none run" >> $env:GITHUB_STEP_SUMMARY

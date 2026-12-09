@@ -177,7 +177,7 @@ jobs:
   w2:
     name: 'Visual Studio 2022 x86, clang-cl x64 Debug and ARM built only (4 configurations)'
     runs-on: windows-2022
-    timeout-minutes: 180
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v7
       - id: c1

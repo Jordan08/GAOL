@@ -4,7 +4,8 @@
 # refused by the three builds when configuring, with what to build instead:
 # .github/scripts/refused-targets.sh configures each build with the macros of
 # these targets defined by hand, for the C and the C++ compiler, and checks
-# the messages (GAOL v5). No job has these toolchains.
+# the messages, and that the neighbours GAOL takes configure (GAOL v5). No job
+# has these toolchains.
 # The steps of the job refused-targets of build-systems.yml, for one
 # configuration of the group of the job that calls this action (GAOL v5).
 name: buildsystems-refused-targets
@@ -48,6 +49,7 @@ runs:
         CXX: g++
       run: |
         gcc --version | head -n 1
+        clang --version | head -n 1 || true
         cmake --version | head -n 1
         meson --version
         sh .github/scripts/refused-targets.sh "$RUNNER_TEMP/refused-targets"

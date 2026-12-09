@@ -79,7 +79,8 @@ runs:
       run: |
         sudo apt-get install -y -q clang-18
         clang++-18 --version
-        # accepted <what> <command...>: the command has to succeed
+        # accepted <what> <command...>: the command has to succeed, with
+        # Clang 18, whose check of the rounding direction passed
         accepted() {
           what=$1; shift
           if ! "$@" > configure.log 2>&1; then
@@ -87,6 +88,11 @@ runs:
             echo "$what: Clang 18 was refused"
             return 1
           fi
+          grep "honours the rounding direction\|HONOURS_ROUNDING_MATH" configure.log
+          grep -i -m 1 "clang.\?18" configure.log || {
+            echo "$what: configured, but not with Clang 18"
+            return 1
+          }
         }
         rm -rf build build-ac build-meson && mkdir build-ac
         accepted CMake cmake -S . -B build -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18
