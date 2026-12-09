@@ -508,8 +508,10 @@ builds GAOL, its tests and its examples with Visual Studio 2022 and runs
 nothing, no runner of GitHub running a program for 32-bit ARM Windows (the
 Windows 11 25H2 of the arm64 runners refuses it: "The specified executable is
 not a valid application for this OS platform"). The Windows SDK 10.0.26100
-no longer builds for 32-bit ARM (MSB8087), and the images of Visual Studio
-2026 have no tools for it: the configuration asks for the SDK 10.0.22621
+no longer builds for 32-bit ARM (MSB8087), and the image `windows-2025-vs2026`
+has no other SDK and no tools of Visual Studio 2026 for 32-bit ARM (`-A ARM`
+stops there: "The BaseOutputPath/OutputPath property is not set for project
+'VCTargetsPath.vcxproj'"): the configuration asks for the SDK 10.0.22621
 (`-A "ARM,version=10.0.22621.0"`). Its `CL.exe` (MSVC 19.44) crashes, an
 access violation, on `tests/reverse.cpp` and `tests/compoundm1.cpp`, which
 the configuration tolerates, and nothing else.

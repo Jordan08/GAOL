@@ -1411,8 +1411,8 @@ the platforms GAOL supports is in the chapter on the installation
     macOS 15, 26, 27 & arm64, x86\_64 (natively or under Rosetta), a
       universal build & AppleClang, the Clang of LLVM, GCC; CMake,
       autotools, meson, the generator of Xcode; the sanitizers\\
-    Windows & x86, x64, arm64 & Visual Studio 2022 and 2026 (Release and
-      Debug); clang-cl; MinGW-w64 15, 14, 13, 12 and 11 (x86, x64);
+    Windows & x86, x64, arm64, and 32-bit ARM built only & Visual Studio
+      2022 and 2026 (Release and Debug; 2022 for 32-bit ARM); clang-cl; MinGW-w64 15, 14, 13, 12 and 11 (x86, x64);
       MSYS2 UCRT64 (GCC), MINGW64 (GCC, Clang), CLANG64 and CLANGARM64
       (Clang), MINGW32 (GCC; autotools, meson); llvm-mingw 20230320
       and 20250305 (Clang 16 and 20, arm64); Cygwin (GCC, x86-64); Clang
@@ -1474,7 +1474,11 @@ arm64, in Release and Debug. On x64 and x86 the intervals are the SSE2 ones
 arm64 the NEON ones, with Visual C++ and clang-cl, which a step of each job
 checks.\newinvfive{} A job on x86 and two on arm64 ask for the FPU intervals
 (\option{GAOL\_SIMD=OFF}), so that their code, and the rounding direction
-they keep through the x87 unit and MXCSR, stay covered. Four x64 configurations
+they keep through the x87 unit and MXCSR, stay covered. A configuration
+builds GAOL, its tests and its examples with Visual Studio 2022 for 32-bit
+ARM (\option{-A ARM,version=10.0.22621.0}, the FPU intervals) and runs
+nothing, no runner running a program for 32-bit ARM Windows
+(\pxref{sec:refused}).\newinvfive{} Four x64 configurations
 ask for the AVX-512 path (\option{GAOL\_PREFER\_AVX512}), three with Visual C++
 (2022 Debug, 2026 Release, 2026 Release with \option{/W4 /WX}) and one with
 clang-cl, which they take where the
@@ -1834,8 +1838,9 @@ September 2026, building it past its refusal.
     defined by hand.\\
   Visual C++ for 32-bit ARM & Not run: no runner of GitHub runs a program
     for 32-bit ARM Windows (Windows 11 25H2 of the arm64 runners), the
-    Windows SDK 10.0.26100 no longer builds for it, and the images of Visual
-    Studio 2026 have no tools for it. & Accepted, and built only: a
+    Windows SDK 10.0.26100 no longer builds for it, and the image of Visual
+    Studio 2026 has no other SDK and no tools for it. & Accepted, and built
+    only: a
     configuration builds the library, the tests and the examples with Visual
     Studio 2022 and the SDK 10.0.22621, and runs none; its \cmd{CL.exe}
     crashes on two tests, which the configuration tolerates.\newinvfive\\

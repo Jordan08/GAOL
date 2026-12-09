@@ -2031,10 +2031,14 @@ which `numbers` checks there too.
   later linked with `msvcrt.dll`, are refused by the three builds when
   configuring (GAOL v5). The script configures CMake, `configure` and meson
   with the macros of each target defined by hand (`-D_M_ARM64EC=1`;
-  `-D_WIN32=1 -D__MINGW32__=1 -D__arm__=1`; `-D_WIN32=1 -D__MINGW32__=1
+  `-D_WIN32=1 -D__MINGW32__=1 -D__arm__=1`, and `-D_WIN32=1 -D__arm__=1` with
+  Clang where `clang` is installed; `-D_WIN32=1 -D__MINGW32__=1
   -D__MINGW64_VERSION_MAJOR=12 -D__aarch64__=1`), for the C compiler alone and
-  for the C++ compiler alone, and each of the 18 configurations has to fail,
-  its messages naming the compiler, the target and what to build instead.
+  for the C++ compiler alone, and each of these 24 configurations has to fail,
+  its messages naming the compiler, the target and what to build instead. The
+  neighbours that GAOL takes, mingw-w64 12 for 64-bit ARM linking the UCRT
+  (`-D_UCRT=1` too), mingw-w64 11 for 64-bit ARM, and Visual C++ for 32-bit ARM
+  (`-D_WIN32=1 -D_M_ARM=7`), have to configure, in the three builds.
 - **`cpack_stale_configure`** (CMake build, on a Unix system that builds for
   itself, where the tree has a `configure`): a script, not a program
   (`tests/cpack_stale_configure.cmake`). CPack puts `configure` in the archive
