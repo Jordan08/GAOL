@@ -1887,8 +1887,16 @@ MXCSR, which the processors before the Pentium III have not, rounds none of its
 doubles there, and is left as it is. With Visual C++, MXCSR is read and written
 with the control word where the processor has it (`cpuid`), as with
 `/arch:SSE2`: the C runtime computes its own functions with SSE2 there, and its
-`fegetround()` gives -1 when the two units differ. That call took
-about 80 ns with Visual C++ for x86: `x + y` took 81 to 100 ns, and a line of 15
+`fegetround()` gives -1 when the two units differ. Computing on the x87 unit,
+GAOL writes the field RC of its control word alone, and leaves its field PC,
+the precision of the unit, as the program has it: 64 bits by default with
+glibc, and 53 with Visual C++, where CORE-MATH gave no wrong result rounded
+upward at 2.4 million random arguments (GCC 12.2). A program may set 24 bits
+(Direct3D 9 does, unless it is given `D3DCREATE_FPU_PRESERVE`): 93 % of the
+results of CORE-MATH rounded upward are then wrong, and so are the bounds of
+GAOL (see [Building GAOL](building.md#what-the-configuration-decides)). The
+call of `fegetround()` took about 80 ns with Visual C++ for x86: `x + y` took
+81 to 100 ns, and a line of 15
 additions 1 211 to 1 546 ns, in the step of the continuous integration that runs
 `gaol_performance`. The registers are written (`fldcw`, `ldmxcsr`) only when the
 direction of one is not upward or a flush mode is set, and the one that differs
