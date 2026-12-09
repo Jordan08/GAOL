@@ -42,8 +42,11 @@ build, and the CMake build follows them, apart from the errors corrected (see
   `-ffloat-store` where doubles are still computed on the x87 unit; with Visual
   C++ and clang-cl, `/fp:strict`. The code using GAOL is given none of them by
   `gaol::gaol`, `gaol.pc` and `gaol_dep` but `-fno-fast-math`, after the flags
-  of its project, which turns off its fast-math options (GAOL v5, which gave
-  them all, and the link option `-mno-daz-ftz`: see [Using GAOL](using.md)),
+  of its project, which turns off its fast-math options, and, without
+  `GAOL_PRESERVE_ROUNDING`, `-frounding-math` after it (`/fp:strict` with
+  Visual C++ and clang-cl), for its own doubles, which GAOL leaves rounded
+  upward (GAOL v5, which gave them all, and the link option `-mno-daz-ftz`: see
+  [Using GAOL](using.md)),
   and the tests are compiled as it is, but the four that call the sources of
   the library (`compoundm1`, `core_math`, `extended_precision`, `misc`), which
   are compiled as the library;
@@ -56,7 +59,8 @@ build, and the CMake build follows them, apart from the errors corrected (see
   that they ask for aligned memory for the intervals and for what holds one, and
   `gaol::gaol` and `gaol.pc` give the flag to the code using GAOL too, as it
   allocates them, with `-msse2 -mfpmath=sse` on 32-bit x86: the only flags that
-  code is given, with `-fno-fast-math`; `gaol/gaol_config.h` refuses the SSE2
+  code is given, with `-fno-fast-math` and, without `GAOL_PRESERVE_ROUNDING`,
+  `-frounding-math`; `gaol/gaol_config.h` refuses the SSE2
   intervals compiled without `-faligned-new=8`. Visual C++ and clang-cl have no
   such flag (`/Zc:alignedNew` does
   nothing in C++14 with `cl`, and breaks the STL of clang-cl, and only C++17 turns
@@ -483,7 +487,7 @@ ask for:
 | MinGW-w64 for 32-bit ARM, and for 64-bit ARM of version 12 or later linked with `msvcrt.dll` rather than the UCRT (no job builds these toolchains; the refusals are tested with the macros of such a toolchain defined by hand on an x86 system, when compiling by `refused_mingw_arm32` and `refused_mingw_arm64_msvcrt`, when configuring by `.github/scripts/refused-targets.sh`, which check the logic of the refusals and not a real toolchain for ARM; mingw-w64 for 64-bit ARM before version 12 is accepted, below, and MSYS2 CLANGARM64, which links the UCRT, is built and tested) | Its `fma()` and `round()` are those of mingw-w64's own math library, which are wrong on x86 (below), and `round()` depends on the rounding direction there too, computed in doubles. GAOL v5 calls its own `gaol_round()`; the `fma()` of 32-bit ARM is not fused (`fmacd`, which is `vmla.f64`, a product and a sum each rounded) and Clang for 32-bit ARM is refused anyway, and no toolchain for 64-bit ARM links `msvcrt.dll`, so that this case was not built. | On 32-bit ARM, Windows with any compiler but Visual C++ is refused (Clang there being refused anyway): Windows 11 runs on 64-bit ARM processors, so a build for 64-bit ARM, with MSYS2 CLANGARM64, llvm-mingw in its UCRT variant or Visual Studio (`-A ARM64`); on a processor that has 32-bit ARM only, Linux with GCC (armhf). On 64-bit ARM, a mingw-w64 of version 12 or later that links the UCRT (MSYS2 CLANGARM64, llvm-mingw in its UCRT variant), mingw-w64 11, or Visual Studio (`-A ARM64`). |
 | `-ffast-math`, `-Ofast`, `/fp:fast` | The compiler then rounds to nearest and drops the checks of NaN and infinities. `-Ofast` is not refused where `-fno-fast-math` turns its fast-math optimizations off (below). Linking with them, or with `-funsafe-math-optimizations`, is a matter of its own (below). | Without the option, or with `-fno-fast-math` after it; `/fp:precise` (the default) or `/fp:strict`. |
 | `-ffinite-math-only`, which `-ffast-math` and `-Ofast` turn on | The compiler then takes NaN and infinities never to occur, in GAOL's inline functions too: the empty interval has NaN bounds, and `([1, 2] & [3, 4]).is_empty()` is false (GCC 9.4 and 13 at `-O0`, `-O2` and `-O3`; Clang 18 at `-O0`, and at `-O2` and `-O3` when the bounds are `volatile`). | Without the option that turns it on, or with `-fno-fast-math` after it. |
-| GAOL itself compiled by Visual C++, or by clang-cl from Clang 16, without `/fp:strict` (`/fp:precise`, their default), which `gaol/math/gaol_double_op.h` and `gaol/math/gaol_core_math_port.h` refuse, headers of its sources; the code using GAOL is compiled with the model of its project, but `/fp:fast` (GAOL v5; `gaol/gaol_config.h` refused it without `/fp:strict`, which `gaol::gaol` gave it) | They then assume rounding to nearest, and may evaluate or rewrite floating-point operations accordingly (clang-cl compiles with `-fno-rounding-math -ffp-contract=on`; GAOL v5 did not refuse it at first): no test gave a wrong bound so, but nothing certifies the bounds (see [What differs from GAOL](differences.md)). | `/fp:strict`, which the three builds give the sources of GAOL. |
+| GAOL itself compiled by Visual C++, or by clang-cl from Clang 16, without `/fp:strict` (`/fp:precise`, their default), which `gaol/math/gaol_double_op.h` and `gaol/math/gaol_core_math_port.h` refuse, headers of its sources; the code using GAOL is compiled with the model of its project, but `/fp:fast`, and with the `/fp:strict` that `gaol::gaol` and `gaol_dep` give it without `GAOL_PRESERVE_ROUNDING` (GAOL v5; `gaol/gaol_config.h` refused it without `/fp:strict`, which `gaol::gaol` gave it) | They then assume rounding to nearest, and may evaluate or rewrite floating-point operations accordingly (clang-cl compiles with `-fno-rounding-math -ffp-contract=on`; GAOL v5 did not refuse it at first): no test gave a wrong bound so, but nothing certifies the bounds (see [What differs from GAOL](differences.md)). | `/fp:strict`, which the three builds give the sources of GAOL. |
 | Doubles computed on the x87 unit of 32-bit x86 processors (without `-msse2 -mfpmath=sse`, or `/arch:SSE2`) | CORE-MATH assumes every operation on doubles rounded to a double. Computed in extended precision, its results rounded to nearest are rounded twice, and 175 arguments gave the other neighbour of the exact value with GCC 12 on Debian 12 i386; with GCC 9, which rounds to nearest at compile time the constants CORE-MATH rounds in the direction in effect, GAOL's bounds of `exp2(-1075)`, `expm1(-800)` or `atan2()` of a tiny and a huge number did not enclose the exact values. `tests/extended_precision.cpp` checks these arguments. Built for a processor without SSE2, where the machine building does not run SSE2 or `GAOL_SSE2=OFF` asks for it, GAOL computes there nonetheless (`GAOL_USING_X87_UNIT`, GAOL v5): with GCC, `-ffloat-store`, which stores each double variable and so rounds it to a double, and `-fexcess-precision=fast`, without which GCC 13 and later keep the temporaries of an expression in `long double` in the strict modes of C++ (a lower bound `-(y - x)` was rounded upward after the negation), both given to the code using GAOL too, and without `-fexcess-precision=standard`, which GAOL gives nowhere (GAOL v5), and with which GCC 9.4 computed those constants at compile time; or with Visual C++ and `/arch:IA32`. `fma()` is `gaol_fma_upward()` there, computed with integers: the `fma()` of glibc for 32-bit x86 is the instruction of the SSE registers on a processor that has it, rounded to nearest in MXCSR, which GAOL leaves alone (the upper bound of `tan([2^-30])` was 2^-30). Rounded upward twice, a result is rounded upward once: at 2.4 million random arguments, CORE-MATH gave no wrong result upward with GCC 12.2, the precision of the x87 unit at 64 bits (glibc's default) or 53 (Visual C++'s), rather than 30 to 40 % of wrong ones without `-ffloat-store` (GCC 9.4 and 12.2), and 93 % at 24 bits, which a program may set; rounded to nearest, one result in about 5000 is the other neighbour of the exact value, and nothing ensures there that every interval is the tightest one, which a warning of the configuration says. Clang, which ignores `-ffloat-store`, MinGW-w64 and Cygwin are refused there; with Visual C++ (`/arch:IA32`), which has no `-ffloat-store` and keeps the intermediate values of an expression with the 15-bit exponent of the x87 registers, some functions give wrong values at the edges of the range of the doubles, whose bounds may not enclose the exact results (22 checks of the tests: `cancel_minus()` and `cancel_plus()` next to `DBL_MAX`, the floors of the division of a subnormal by pi, `pown()` beyond the long longs, `atan2_rel()`), which a second warning of the configuration says; no job of the continuous integration builds that configuration (GAOL v5). | `-msse2 -mfpmath=sse`, or `/arch:SSE2`, on a processor that has SSE2; on one without it, the build for the x87 unit above (GCC, or Visual C++ with `/arch:IA32`). |
 
 `gaol/gaol_config.h` refuses ARM64EC too (`_M_ARM64EC`, GAOL v5), the 64-bit
@@ -526,7 +530,8 @@ model, and a C4530 fails the configuration (GAOL v5).
 after them on the command line, and not when it comes before them. `gaol.pc`,
 `gaol::gaol` and `gaol_dep` give it to the code using GAOL, with GCC and Clang,
 after the flags of the project (GAOL v5; they gave it with the other flags of
-interval arithmetic, which they no longer give): a project that has
+interval arithmetic, of which they give `-frounding-math` alone now, without
+`GAOL_PRESERVE_ROUNDING`): a project that has
 `-ffast-math` among its flags compiles its sources that include GAOL so, and
 is refused where `-fno-fast-math` does not come after it (the `cpp_args` of a
 meson target, which meson puts after the arguments of the dependencies, or a
@@ -645,8 +650,10 @@ the last one (GAOL v5).
   interval arithmetic, with Clang, for the sources of GAOL: the macros show
   nothing, but `-frounding-math` stays off, and the compiler takes the rounding
   direction to be to nearest. The three builds put their flags after those of the
-  user. The code using GAOL is compiled without `-frounding-math`, and
-  `tests/rounding_direction.cpp` passes there after `-ffast-math -fno-fast-math`
+  user. The code using GAOL, compiled without `-frounding-math` with
+  `GAOL_PRESERVE_ROUNDING` (without it, `-frounding-math` comes after
+  `-fno-fast-math`), is right: compiled without `-frounding-math`,
+  `tests/rounding_direction.cpp` passes after `-ffast-math -fno-fast-math`
   (Clang 18 and 21) and `-Ofast -fno-fast-math` (Clang 21), where it failed 54
   and 126 of its checks with Clang 18 (GAOL v5): operations with an empty
   operand raised the invalid-operation flag, the relations in loops among them

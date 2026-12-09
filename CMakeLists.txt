@@ -285,7 +285,8 @@ endif()
 # every floating-point operation to be rounded in the direction in effect, as
 # it is written: not evaluated at compile time in the default rounding, nor
 # contracted into a fused multiply-add. These flags are given to GAOL and
-# CORE-MATH, and to the code using GAOL only those its headers need
+# CORE-MATH, and to the code using GAOL only those its headers need, and the
+# one the doubles of a program need where GAOL leaves the direction upward
 # (GAOL_USER_FLAGS below): no inline function of GAOL's headers rounds (GAOL v5,
 # which gave them all to the targets linking gaol::gaol).
 
@@ -468,7 +469,8 @@ endif()
 # of the tests that compute in other rounding directions themselves
 # (tests/CMakeLists.txt) and of gaol_bench, the benchmark of make perf, compiled
 # as doc/compare/code/env.sh compiles it (below): the code using GAOL is given
-# none of them but -fno-fast-math (GAOL v5;
+# none of them but -fno-fast-math, and -frounding-math without
+# GAOL_PRESERVE_ROUNDING, for its own doubles (GAOL v5;
 # gaol::gaol and gaol.pc gave them all), as no inline function of the installed
 # headers computes with the rounding direction (tests/tools/asm-order/
 # check_inline.py) nor needs them. GAOL_USER_FLAGS are the flags that the code
@@ -478,10 +480,17 @@ endif()
 # macro shows, -fno-honor-nans and -fno-honor-infinities alone with Clang,
 # whose results of the inline functions of the headers are wrong (with Clang 21
 # and -fno-honor-infinities, interval(x) of one double was empty for every x;
-# see doc/three-builds.md); and, on a 32-bit x86 processor, doubles computed
-# with SSE2, and on Windows the aligned memory of the SSE2 intervals, whose two
-# bounds are the two lanes of a register (GAOL_ALIGNED_NEW_FLAGS below, for its
-# C++).
+# see doc/three-builds.md); without GAOL_PRESERVE_ROUNDING, -frounding-math
+# with GCC and Clang, after -fno-fast-math, and /fp:strict with Visual C++ and
+# clang-cl, for the doubles of the program, which GAOL leaves rounded upward
+# from its initialization on (GAOL v5: given again after #449; GCC counted
+# when compiling, to nearest, the 501 turns of for(t = 0; t < 5; t += 1e-2),
+# and run upward, the last turn had t = 5.0000000000001155, outside its
+# condition; with GAOL_PRESERVE_ROUNDING, the program computes in its own
+# direction, and is given neither); and, on a 32-bit x86 processor, doubles
+# computed with SSE2, and on Windows the aligned memory of the SSE2 intervals,
+# whose two bounds are the two lanes of a register (GAOL_ALIGNED_NEW_FLAGS
+# below, for its C++).
 # On a 32-bit x86 processor without SSE2 (GAOL v5), the doubles are computed
 # on the x87 unit (GAOL_USING_X87_UNIT of gaol/gaol_configuration.h, which
 # gaol/gaol_config.h reads): with GCC and -ffloat-store, which stores each
@@ -544,6 +553,12 @@ set(GAOL_INTERVAL_FLAGS "")
 set(GAOL_USER_FLAGS "")
 if(MSVC)
   list(APPEND GAOL_INTERVAL_FLAGS /fp:strict)
+  # The doubles of the code using GAOL, computed upward from GAOL's
+  # initialization on without GAOL_PRESERVE_ROUNDING (see GAOL_USER_FLAGS
+  # above, GAOL v5)
+  if(NOT GAOL_PRESERVE_ROUNDING)
+    list(APPEND GAOL_USER_FLAGS /fp:strict)
+  endif()
   # clang-cl for 32-bit x86 computes doubles on the x87 unit, even with
   # /arch:SSE2 (_M_IX86_FP 1, clang-cl 18), which gaol/gaol_config.h refuses:
   # -msse2 has it compute them in SSE2 (_M_IX86_FP 2, FLT_EVAL_METHOD 0), as
@@ -615,6 +630,13 @@ else()
       "(\"command-line option ... is valid for C/ObjC but not for C++\"; the output of the checks is in CMakeFiles/CMakeConfigureLog.yaml, CMakeError.log before CMake 3.26). "
       "Built without these flags, GAOL would compute intervals that do not enclose the values they should.\n"
       "Take the flag out of CMAKE_CXX_FLAGS (or CXXFLAGS) and configure again.")
+  endif()
+  # -frounding-math for the doubles of the code using GAOL, computed upward
+  # from GAOL's initialization on without GAOL_PRESERVE_ROUNDING (see
+  # GAOL_USER_FLAGS above), after -fno-fast-math: Clang's -ffast-math turns
+  # -frounding-math off, which -fno-fast-math does not turn on again (GAOL v5)
+  if(NOT GAOL_PRESERVE_ROUNDING AND GAOL_COMPILER_SUPPORTS_FROUNDING_MATH)
+    list(APPEND GAOL_USER_FLAGS -frounding-math)
   endif()
 
   # On a 32-bit x86 processor, doubles are computed in SSE2 rather than on the
@@ -694,7 +716,9 @@ else()
   # -fno-section-anchors keeps the offsets right, which -O1, -fno-dse,
   # -fno-store-merging and -fstack-reuse=none do not; the initializer is still
   # wrong, and a program writes the double as a literal. Not given to the code
-  # using GAOL, which is compiled without -frounding-math (GAOL v5)
+  # using GAOL, even where it is given -frounding-math (without
+  # GAOL_PRESERVE_ROUNDING), on the maintainer's decision of 9 December 2026
+  # (GAOL v5)
   check_cxx_source_compiles("
     #if defined(__clang__) || !defined(__GNUC__) || __GNUC__ != 12 || !defined(__aarch64__)
     #error not GCC 12 for a 64-bit ARM target
@@ -1793,8 +1817,9 @@ target_include_directories(gaol PUBLIC
   "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
 )
 # The flags of GAOL, for its own sources, and those the code using it needs:
-# -fno-fast-math, and the SSE2 doubles on 32-bit x86 (GAOL v5: gaol::gaol gave
-# all the first to the code using GAOL)
+# -fno-fast-math, -frounding-math or /fp:strict without
+# GAOL_PRESERVE_ROUNDING, and the SSE2 doubles on 32-bit x86 (GAOL v5:
+# gaol::gaol gave all the first to the code using GAOL)
 target_compile_options(gaol PRIVATE ${GAOL_INTERVAL_FLAGS} ${GAOL_FMA_FLAGS})
 target_compile_options(gaol INTERFACE ${GAOL_USER_FLAGS})
 # The aligned memory the SSE2 intervals need on 32-bit Windows, for the code of
@@ -1850,10 +1875,11 @@ endif()
 ################################################################################
 #
 # find_package(gaol) then provides gaol::gaol, which carries the include
-# directory and the library, -fno-fast-math with GCC and Clang, and on 32-bit
-# x86 the flags that the headers need (GAOL v5; it carried the flags of interval
-# arithmetic). CORE-MATH is compiled into libgaol, so there is no other target
-# and nothing else to install.
+# directory and the library, -fno-fast-math with GCC and Clang, -frounding-math
+# (/fp:strict with Visual C++ and clang-cl) without GAOL_PRESERVE_ROUNDING, and
+# on 32-bit x86 the flags that the headers need (GAOL v5; it carried the flags
+# of interval arithmetic). CORE-MATH is compiled into libgaol, so there is no
+# other target and nothing else to install.
 
 # The .pkg of macOS (productbuild, Packages (CPack) below) is made of component
 # packages. With the files in the component that install() gives them,
@@ -1933,8 +1959,9 @@ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/gaolConfig.cmake" "${CMAKE_CURRENT_BI
   DESTINATION ${GAOL_INSTALL_CMAKEDIR})
 
 # The pkg-config file, for the builds that are not CMake (pkg-config --cflags
-# --libs gaol): the include directory, -fno-fast-math with GCC and Clang, and on
-# 32-bit x86 the flags that the headers need, as gaol::gaol carries them, and
+# --libs gaol): the include directory, -fno-fast-math with GCC and Clang,
+# -frounding-math without GAOL_PRESERVE_ROUNDING, and on 32-bit x86 the flags
+# that the headers need, as gaol::gaol carries them, and
 # libgaol, into which the functions of CORE-MATH are compiled. Not with Visual
 # C++, whose libraries pkg-config does not name.
 if(NOT MSVC)
@@ -2316,8 +2343,8 @@ if(GAOL_IS_TOP_LEVEL AND NOT GAOL_DEBUG)
   target_include_directories(gaol_bench PRIVATE "${_bench_dir}")
   target_compile_definitions(gaol_bench PRIVATE GAOL_BENCH_NAME="gaol5")
   # The flags of interval arithmetic and the fused multiply-add instructions of
-  # this build, which gaol::gaol no longer gives (GAOL v5), as
-  # doc/compare/code/env.sh gives them to the programs of the benchmark: the
+  # this build, which gaol::gaol no longer gives but -frounding-math (GAOL v5),
+  # as doc/compare/code/env.sh gives them to the programs of the benchmark: the
   # line "C++ flags" of doc/compare/performance.md, which run_perf.sh keeps,
   # says them
   target_compile_options(gaol_bench PRIVATE ${GAOL_INTERVAL_FLAGS} ${GAOL_FMA_FLAGS})

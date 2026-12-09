@@ -206,8 +206,10 @@ $\pi$ and $\pi/2$ are \code{gaol\_pi\_dn}, \code{gaol\_pi\_up},
 
 The code that includes the headers of GAOL is compiled with the flags of its
 own project: \code{gaol::gaol}, \file{gaol.pc} and \code{gaol\_dep} give it the
-include directory and the library, \option{-fno-fast-math} with GCC and Clang
-(below), and no other flag but on 32-bit x86.\newinvfive{}
+include directory and the library, \option{-fno-fast-math} with GCC and Clang,
+\option{-frounding-math} (\option{/fp:strict} with Visual C++ and clang-cl)
+where GAOL is built without \option{GAOL\_PRESERVE\_ROUNDING} (below), and no
+other flag but on 32-bit x86.\newinvfive{}
 What rounds is in the library, which the three builds compile with the
 \dfn{flags of interval arithmetic} (\pxref{sec:three-builds}). The inline
 functions of the headers compare, negate and choose bounds, which gives the
@@ -223,13 +225,14 @@ exception on the empty set with Clang.
 
 \medskip
 \noindent
-Six things are left to the project.
+Seven things are left to the project.
 
 \begin{itemize}
 \item \textbf{\option{-fno-fast-math}}, with GCC and Clang, which
   \code{gaol::gaol}, \file{gaol.pc} and \code{gaol\_dep} give after the flags
   of the project (GAOL~5.0 gave it with the other flags of interval
-  arithmetic, which they no longer give):\newinvfive{} it turns off the
+  arithmetic, which they no longer give but \option{-frounding-math},
+  below):\newinvfive{} it turns off the
   fast-math options that the project may have and that the inline functions of
   the headers do not stand, \option{-ffast-math}, \option{-Ofast} and
   \option{-ffinite-\allowbreak math-only}, which \file{gaol/gaol\_config.h}
@@ -252,6 +255,25 @@ Six things are left to the project.
   \option{-fno-math-errno} with GCC, and, with Clang~21,
   \option{-fcx-limited-range} and \option{-fcomplex-arithmetic=}, of which
   Clang warns (\option{-Woverriding-option}).
+\item \textbf{\option{-frounding-math}}, with GCC and Clang, after
+  \option{-fno-fast-math}, and \textbf{\option{/fp:strict}} with Visual C++ and
+  clang-cl, which \code{gaol::gaol}, \file{gaol.pc} and \code{gaol\_dep} give
+  where GAOL is built without \option{GAOL\_PRESERVE\_ROUNDING}, as it is by
+  default (GAOL~5.0 gave them with the other flags of interval arithmetic, and
+  GAOL~5.1.0 neither).\newinvfive{} GAOL then leaves the rounding direction
+  upward for the whole program, from its initialization on
+  (\pxref{sec:upward-effects}), and with them the compiler computes the
+  doubles of the program in the direction in effect when it runs. Without
+  them, it computes some of them when compiling, to nearest: GCC~15, from
+  \option{-O1}, counted when compiling the turns of
+  \code{for (double t = 0; t < 5; t += 1e-2)}, 501, which the program ran
+  upward, the last one with $t = 5.0000000000001155$, outside the condition
+  of the loop (\file{tests/arithmetic.cpp} checks it). Built with
+  \option{GAOL\_PRESERVE\_ROUNDING}, GAOL gives the program its direction back
+  after each operation, and gives neither flag. They come where
+  \option{-fno-fast-math} comes (above). \option{-ffp-contract=off} is not
+  given (below), nor \option{-fno-section-anchors}, which the sources of GAOL
+  get from GCC~12 for 64-bit ARM (see the remark below).
 \item \textbf{On 32-bit x86}, \code{gaol::gaol}, \file{gaol.pc} and
   \code{gaol\_dep} still give flags: \option{-msse2 -mfpmath=sse} with GCC and
   Clang, and \option{-msse2} with clang-cl, so that doubles are computed in
@@ -327,12 +349,18 @@ Six things are left to the project.
   from rewriting such computations, as it would without GAOL:
   \option{-frounding-math -ffp-contract=off} with GCC and Clang,
   \option{/fp:strict} with Visual C++ and clang-cl
-  (\pxref{sec:upward-effects}).\newinvfive
+  (\pxref{sec:upward-effects}). \code{gaol::gaol}, \file{gaol.pc} and
+  \code{gaol\_dep} give the first and the last without
+  \option{GAOL\_PRESERVE\_ROUNDING} (above), and never
+  \option{-ffp-contract=off}, without which the compiler may fuse a
+  multiplication and an addition of the program into one operation, rounded
+  once.\newinvfive
 \end{itemize}
 
 \begin{Rem}\label{rem:gcc12-denorm}
-A program compiled with \option{-frounding-math} meets a defect of GCC, which
-the sources of GAOL work around. On x86, GCC 12.1 to 12.3 and 13.1 to 13.2
+A program compiled with \option{-frounding-math}, as the code using a GAOL
+built without \option{GAOL\_PRESERVE\_ROUNDING} is (above), meets a defect of
+GCC, which the sources of GAOL work around. On x86, GCC 12.1 to 12.3 and 13.1 to 13.2
 (Debian 12 has GCC 12.2) initialize wrongly a double member of a static array
 of structures given \code{std::numeric\_limits<double>::denorm\_min()}: they
 store the long double $2^{-1074}$ there, whose first eight bytes read $-0$ and
@@ -355,7 +383,7 @@ constants that follow it in the section are then addressed 8 bytes too early
 the test never ended, writing $10^9$ digits in \code{snprintf}). The three
 builds give GCC 12 for 64-bit ARM \option{-fno-section-anchors} with
 \option{-frounding-math}, to the sources of GAOL and the tests compiled as they
-are; it mends
+are, not to the code using GAOL; it mends
 the offsets of the other constants, not the list itself, which the literal
 mends. GCC 11.4, 13.3 and 14.2 for 64-bit ARM are right; GCC 13.1 and 13.2 have
 not been tried there, and the three builds do not give them the option.\newinvfive
@@ -377,7 +405,9 @@ target_link_libraries(my_target PRIVATE gaol::gaol)
 A GAOL installed in a \var{prefix} of its own is found by giving
 \option{-DCMAKE\_PREFIX\_PATH=\var{prefix}} to the first \cmd{cmake} of the
 project. \code{gaol::gaol} carries the include directory and the library,
-\option{-fno-fast-math} with GCC and Clang, the flags of 32-bit x86 above
+\option{-fno-fast-math} with GCC and Clang, \option{-frounding-math}
+(\option{/fp:strict} with Visual C++ and clang-cl) without
+\option{GAOL\_PRESERVE\_ROUNDING}, the flags of 32-bit x86 above
 there, and nothing else: neither the other flags of interval arithmetic nor the
 link option \option{-mno-daz-ftz} of GAOL 5.0, nor, for
 Visual C++, the definition
@@ -424,7 +454,9 @@ library directory (\file{\var{prefix}/lib/pkgconfig}, or \file{lib64} or
 \file{lib/\var{multiarch}} rather than \file{lib} on the systems whose
 libraries go there), except the CMake build with Visual C++. Its
 \code{Cflags} carries the include directory, \option{-fno-fast-math} with GCC
-and Clang, and the flags of 32-bit x86 above there, and its \code{Libs} GAOL
+and Clang, \option{-frounding-math} without
+\option{GAOL\_PRESERVE\_ROUNDING}, and the flags of 32-bit x86 above there,
+and its \code{Libs} GAOL
 itself. The variable \env{PKG\_CONFIG\_PATH} names the
 directory to pkg-config:
 

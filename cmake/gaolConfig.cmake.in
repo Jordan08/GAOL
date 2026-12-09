@@ -5,13 +5,16 @@
 #
 # gaol::gaol carries GAOL's include directory and the library, -fno-fast-math
 # with GCC and Clang, which after the options of the target turns off their
-# fast-math options, and no other flag of compilation or of link (GAOL v5; it
-# carried those that interval arithmetic needs, -frounding-math,
-# -ffp-contract=off, /fp:strict..., -mfma or /arch:AVX2, and the link option
-# -mno-daz-ftz), but on a 32-bit x86 processor: the flags
+# fast-math options, without GAOL_PRESERVE_ROUNDING -frounding-math after it
+# (/fp:strict with Visual C++ and clang-cl), for the doubles of the program,
+# which GAOL leaves rounded upward from its initialization on and which GCC
+# would otherwise compute in part when compiling, to nearest, and no other flag
+# of compilation or of link (GAOL v5; it carried those that interval arithmetic
+# needs, -frounding-math, -ffp-contract=off, /fp:strict..., -mfma or /arch:AVX2,
+# and the link option -mno-daz-ftz), but on a 32-bit x86 processor: the flags
 # that have doubles computed with SSE2 (-msse2 -mfpmath=sse; -msse2 with
-# clang-cl), and on 32-bit Windows with the SSE2 intervals (GCC and
-# Clang) the one that has the compiler ask for the aligned memory they need
+# clang-cl), and on 32-bit Windows with the SSE2 intervals (GCC and Clang) the
+# one that has the compiler ask for the aligned memory they need
 # (-faligned-new=8, for the C++ only). What rounds is in the library, which is
 # compiled with its flags. The elementary functions come
 # from CORE-MATH, whose sources are compiled into libgaol: there is no other

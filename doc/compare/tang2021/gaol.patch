@@ -17,7 +17,7 @@ index c94a157..b19729a 100644
 +endif()
 +
 +# GAOL v5: GAOL, found through its CMake package (CMAKE_PREFIX_PATH or gaol_DIR);
-+# gaol::gaol gives its headers, and no flag after GAOL 5.0.2: run.sh gives
++# gaol::gaol gives its headers, and since 5.0.2 not every flag: run.sh gives
 +# the flags of interval arithmetic to the benchmark (doc/compare/tang2021.md)
 +option(INTERVALS_WITH_GAOL "Benchmark GAOL too" ON)
 +if (INTERVALS_WITH_GAOL)

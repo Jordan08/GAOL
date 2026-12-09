@@ -153,7 +153,10 @@ reader refuses.\newinvfive
 GAOL, and \file{.github/scripts/tests.sh} with a GAOL installed by
 \cmd{configure} or meson, with the flags of interval arithmetic and, for four
 of them, without. The three builds compile the tests as the code using GAOL,
-without these flags, but \code{compoundm1},
+without these flags (with the \option{-frounding-math}, or
+\option{/fp:strict}, that \code{gaol::gaol}, \file{gaol.pc} and
+\code{gaol\_dep} give without \option{GAOL\_PRESERVE\_ROUNDING}), but
+\code{compoundm1},
 \code{core\_math} and \code{extended\_precision}, which compute with sources of
 the library in the four rounding directions, and \code{misc}, which reads the
 macros that these flags decide.\newinvfive{} \file{tests/fetch\_content} builds them with a GAOL
@@ -162,7 +165,9 @@ brought into a project by \code{FetchContent}, and
 subproject,\newinvfive{} which meson refused while \file{meson.build} called \code{add\_global\_arguments()}. Its test \code{flags} checks
 that \code{gaol\_dep} and \file{gaol.pc} give their compilation and their link
 none of the flags GAOL is compiled with but \option{-fno-fast-math}, with GCC
-and Clang, and the flags of the \code{Cflags} of \file{gaol.pc},\newinvfive{} as
+and Clang, \option{-frounding-math} (\option{/fp:strict} with Visual C++ and
+clang-cl) without \option{enable-preserve-rounding} and not with it, and the
+flags of the \code{Cflags} of \file{gaol.pc},\newinvfive{} as
 \file{tests/find\_package} and \file{tests/fetch\_content} check it of
 \code{gaol::gaol} when they are configured, and
 \file{.github/scripts/tests.sh} of \file{gaol.pc}; its test \code{release} checks that GAOL is built in release in the
@@ -351,7 +356,14 @@ with. The sign of three zero bounds the documentation states, that of
 \code{[-1, 0]*[-1, 0]} (SSE2 and NEON intervals only), \code{sqr([-1, 2])}
 and \code{[0, 1]/[-2, -1]}, has to be the one of the build: it tells a tie
 of the maxima of the products, which no other check did, the others
-comparing with \code{==}, which does not see it.
+comparing with \code{==}, which does not see it. Without
+\option{GAOL\_PRESERVE\_ROUNDING}, a loop of the program on a double,
+\code{for (double t = 0; t < 5; t += 1e-2)}, run in the direction upward that
+GAOL leaves, has to keep its condition in every turn: compiled without
+\option{-frounding-math}, which \code{gaol::gaol}, \file{gaol.pc} and
+\code{gaol\_dep} give there, GCC~15 counted its turns when compiling, to
+nearest, 501, and the last one had $t = 5.0000000000001155$ (not checked with
+Visual C++ without \option{/fp:strict}).\newinvfive
 
 \medskip
 The powers are checked further. $x^n$ has to be the tightest over 4\,000
@@ -495,7 +507,7 @@ relation holds, which a compiler vectorizes or if-converts: GCC 9.4 and 13 at
 POWER8 and GCC 11 to 15 for 64-bit ARM made some of them raise the
 exception with the FPU intervals, and Clang 18 and 20 at
 \option{-O3 -march=native} without \option{-frounding-math}, as the program is
-now compiled, so that the
+compiled with \option{GAOL\_PRESERVE\_ROUNDING}, so that the
 teeth of these loops depend on the processor the code is compiled for. The
 midpoints of five intervals with a bound of $2^{1023}$ or more have to be
 right and raise no overflow flag, the sum of the bounds having overflowed;
@@ -1851,7 +1863,9 @@ September 2026, building it past its refusal.
     operations accordingly, while GAOL computes rounding upward. & Refused
     by the headers of its sources (\file{gaol/math/gaol\_double\_op.h},
     \file{gaol/math/gaol\_core\_math\_port.h}); the code using GAOL is compiled
-    with the model of its project, \option{/fp:fast} refused, and each Visual
+    with the model of its project, \option{/fp:fast} refused, and with the
+    \option{/fp:strict} that \code{gaol::gaol} gives it without
+    \option{GAOL\_PRESERVE\_ROUNDING}, and each Visual
     Studio job
     checks both (\file{tests/fp\_strict}), those of clang-cl
     included.\newinvfive\\
@@ -2127,8 +2141,10 @@ decimal comma (\code{check}), so that \code{numbers} does not pass without havin
     \code{NDEBUG}, \code{GAOL\_DEBUGGING} at 0)\\
   \file{meson\_subproject/check\_flags.py} & Checks that a meson project
     which takes GAOL as a subproject gets the flags of its \file{gaol.pc},
-    \option{-fno-fast-math} with GCC and Clang and those of 32-bit x86, and
-    none of the others GAOL is compiled with\\
+    \option{-fno-fast-math} with GCC and Clang, \option{-frounding-math}
+    (\option{/fp:strict} with Visual C++ and clang-cl) without
+    \option{enable-preserve-rounding}, and those of 32-bit x86, and none of
+    the others GAOL is compiled with\\
   \file{compile\_error.cmake} & A \cmd{cmake -P} script that compiles a
     source whose compilation has to fail (\code{refused\_*},
     \code{nodiscard\_discard\_cxx*})\\

@@ -565,8 +565,8 @@ fesetround()).
 
 **Installing and using GAOL is easy.** `find_package(gaol)` and
 `gaol::gaol` worked at once and carry the flags of interval arithmetic (they
-carry none of them since but `-fno-fast-math`: the library alone needs the
-others); the
+carry none of them since but `-fno-fast-math`, and `-frounding-math` without
+`GAOL_PRESERVE_ROUNDING`: the library alone needs the others); the
 include directory is passed as `-isystem`, so a CMake user sees no warning
 from GAOL; `gaol.pc` is relocatable; `-ffast-math` is refused with a clear
 `#error`.

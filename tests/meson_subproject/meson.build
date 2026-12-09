@@ -58,7 +58,9 @@ endforeach
 # The arguments GAOL gives its own targets do not reach those of this project:
 # the commands that compile and link the tests above have to hold none of the
 # flags GAOL is compiled with but the flags of the gaol.pc the subproject wrote,
-# -fno-fast-math and those of 32-bit x86, which gaol_dep gives them (GAOL v5)
+# -fno-fast-math, -frounding-math (/fp:strict with Visual C++ and clang-cl)
+# without enable-preserve-rounding, and those of 32-bit x86, which gaol_dep
+# gives them (GAOL v5)
 test('flags', find_program('python3'),
   args: [files('check_flags.py'), meson.current_build_dir(),
          meson.current_source_dir()])

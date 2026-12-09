@@ -10,7 +10,9 @@
 #
 # Built where with-tests is true; each is a test of the suite unit, which meson
 # test (make test) and meson test --setup check (make check) run. They are
-# compiled as any code using GAOL, without the flags of interval arithmetic, but
+# compiled as any code using GAOL, without the flags of interval arithmetic but
+# -frounding-math (/fp:strict) that gaol_dep gives without
+# enable-preserve-rounding, but
 # the four that call the sources of the library and its headers that are not
 # installed (GAOL v5; see CMakeLists.txt), in C++17 for the hexadecimal floating
 # literals of the tests (those of gaol_tests.h, which all but u128.cpp include,
@@ -74,7 +76,8 @@ endif
 if cpp_comp.has_argument('-Wno-psabi')
   tests_args += ['-Wno-psabi']
 endif
-# Compiled with the flags gaol.pc gives, -fno-fast-math and those of 32-bit x86,
+# Compiled with the flags gaol.pc gives, -fno-fast-math, -frounding-math
+# (/fp:strict) without enable-preserve-rounding and those of 32-bit x86,
 # which a dependency gives after cpp_args and CXXFLAGS: a flag of the user
 # cannot undo them, as with CMake and configure (GAOL v5)
 tests_dep = declare_dependency(

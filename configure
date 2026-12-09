@@ -18831,7 +18831,8 @@ fi
 # The other tests and examples are compiled as the code using GAOL
 # is (GAOL v5; it was given all these flags by gaol.pc): with GAOL_USER_CXXFLAGS,
 # CXXFLAGS without them, and GAOL_PC_CFLAGS, the flags gaol.pc gives,
-# -fno-fast-math and those of a 32-bit x86 processor.
+# -fno-fast-math, -frounding-math without --enable-preserve-rounding, and those
+# of a 32-bit x86 processor.
 
 # GAOL_ADD_LIBRARY_FLAG(flag): adds flag to GAOL_LIBRARY_CXXFLAGS and
 # GAOL_LIBRARY_CFLAGS where each compiler accepts it: the flags of the library
@@ -22376,6 +22377,54 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 if test "${gaol_cxx_takes_no_fast_math}" = yes; then
     GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -fno-fast-math"
+fi
+# -frounding-math for the code using GAOL too, after -fno-fast-math, without
+# --enable-preserve-rounding, as CMakeLists.txt gives it to gaol::gaol, where
+# the reason is: GAOL leaves the doubles of the program rounded upward from its
+# initialization on, and without it GCC computes some of them when compiling,
+# to nearest (GAOL v5: given again after #449, which had taken it out)
+if test "${preserve_rounding}" != yes; then
+    ac_ext=cpp
+ac_cpp='$CXXCPP $CPPFLAGS'
+ac_compile='$CXX -c $CXXFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CXX -o conftest$ac_exeext $CXXFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_cxx_compiler_gnu
+
+gaol_save_CXXFLAGS=$CXXFLAGS
+CXXFLAGS="-Werror -frounding-math"
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the C++ compiler accepts -frounding-math" >&5
+printf %s "checking whether the C++ compiler accepts -frounding-math... " >&6; }
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+int
+main (void)
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_cxx_try_compile "$LINENO"
+then :
+  gaol_cxx_takes_rounding_math=yes
+else case e in #(
+  e) gaol_cxx_takes_rounding_math=no ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: ${gaol_cxx_takes_rounding_math}" >&5
+printf "%s\n" "${gaol_cxx_takes_rounding_math}" >&6; }
+CXXFLAGS=$gaol_save_CXXFLAGS
+ac_ext=c
+ac_cpp='$CPP $CPPFLAGS'
+ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_c_compiler_gnu
+
+    if test "${gaol_cxx_takes_rounding_math}" = yes; then
+        GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -frounding-math"
+    fi
 fi
 # The tests project_options_* (tests/Makefile.am), one for each option of a
 # project that the -fno-fast-math of gaol.pc turns off, where the C++ compiler

@@ -32,7 +32,9 @@ AM_LDFLAGS = $(PTHREAD_FLAGS)
 AM_DEFAULT_SOURCE_EXT = .cpp
 # 13_rounding_environment computes doubles of its own in two rounding
 # directions: the flags that keep the compiler from rewriting them are those of
-# the program, as gaol.pc gives none (GAOL v5; see CMakeLists.txt)
+# the program, as gaol.pc gives -frounding-math without
+# --enable-preserve-rounding alone, and never -ffp-contract=off (GAOL v5; see
+# CMakeLists.txt)
 13_rounding_environment_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
 
 # The library just built, by its libtool archive, rather than -lgaol with

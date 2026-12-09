@@ -28,9 +28,11 @@
  * are the ones stated. It follows the sections "Initialization and cleanup"
  * and "The rounding direction" of doc/using.md and the section "The
  * rounding direction" of GAOL's manual (manual/v5). It computes its own
- * doubles in these directions, and is compiled, unlike the other examples, with
- * -frounding-math and -ffp-contract=off (GCC and Clang) or /fp:strict (Visual
- * C++). The guard is
+ * doubles in these directions, and is compiled with -frounding-math and
+ * -ffp-contract=off (GCC and Clang) or /fp:strict (Visual C++), which the other
+ * examples do not all get: gaol::gaol and gaol.pc give them -frounding-math
+ * (/fp:strict) without GAOL_PRESERVE_ROUNDING, and never -ffp-contract=off.
+ * The guard is
  * the scoped rounding object of Boost.Interval
  * (boost/numeric/interval/rounding.hpp, save_state); IBEX switches the
  * direction for its own double code with fpu_round_up(), fpu_round_down()
@@ -129,8 +131,8 @@ namespace {
   /* x, through volatile memory: x is computed where the source code computes
      it, before the change of rounding direction that follows. GCC does not
      see that std::fesetround() changes the result of a division (GCC bug
-     34678, even with -frounding-math, which this example is compiled with, as
-     gaol.pc gives no flag: examples/CMakeLists.txt): it may compute
+     34678, even with -frounding-math, which this example is compiled with in
+     every build: examples/CMakeLists.txt): it may compute
      after a change of direction a value that the source code computes before
      it, and reuse after the change a value computed before it. A write to
      volatile memory is made where the source code makes it, and what it

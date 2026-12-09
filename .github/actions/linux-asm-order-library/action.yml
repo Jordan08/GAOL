@@ -34,8 +34,9 @@ runs:
         g++ --version | head -1
         cmake -S . -B build-gcc -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_CXX_COMPILER=g++
         python3 tests/tools/asm-order/check_order.py --build build-gcc
-    # The inline functions of the installed headers, which no flag of GAOL
-    # compiles in the code using it (GAOL v5)
+    # The inline functions of the installed headers, compiled without the
+    # flags of GAOL, as the code using it is with GAOL_PRESERVE_ROUNDING (it
+    # gets -frounding-math without it; GAOL v5)
     - name: The inline functions of the headers
       if: ${{ !cancelled() }}
       shell: bash -e {0}

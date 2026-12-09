@@ -93,7 +93,9 @@ them are described in the section the cross-reference names.
 \item[$\bullet$] \textbf{The flags of interval arithmetic.} The code
   including the headers of GAOL is compiled with the flags of its project, and
   \code{gaol::gaol} and \file{gaol.pc} give it none but \option{-fno-fast-math},
-  with GCC and Clang, and those of 32-bit x86 (\pxref{sec:compiling}): what
+  with GCC and Clang, \option{-frounding-math} (\option{/fp:strict} with Visual
+  C++ and clang-cl) without \option{GAOL\_PRESERVE\_ROUNDING}, for the doubles
+  of the program, and those of 32-bit x86 (\pxref{sec:compiling}): what
   rounds is in the library, compiled with them;\newinvfive{}
   \file{gaol/gaol\_config.h} refuses the options and
   the compilers that give wrong bounds (\pxref{sec:refused}).
@@ -1678,7 +1680,9 @@ The compilers and the options that give wrong bounds are
 refused.\newinvfive{} GAOL itself is not compiled by Visual C++ and clang-cl
 without \option{/fp:strict}: Visual C++ then assumes rounding to
 nearest, and nothing certifies the bounds; the code using GAOL is compiled with
-the model of its project, but \option{/fp:fast}, which is refused. clang-cl for 32-bit x86 is given
+the model of its project, but \option{/fp:fast}, which is refused, and with the
+\option{/fp:strict} that \code{gaol::gaol} gives it without
+\option{GAOL\_PRESERVE\_ROUNDING}. clang-cl for 32-bit x86 is given
 \option{-msse2}: clang-cl 18 computes the doubles on the x87 unit there,
 even with \option{/arch:SSE2}, and CORE-MATH rounds some results twice.
 \option{-ffinite-math-only} is refused, as \option{-ffast-math} is; GAOL~4

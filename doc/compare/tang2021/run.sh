@@ -69,7 +69,7 @@ for v in $VARIANTS; do
 
   # The benchmark, which downloads filib's C version and CLI11 when it is
   # configured, with the flags of interval arithmetic that the package of GAOL
-  # 5.0 gave it and the GAOL v5 after 5.0.2 no longer gives: -frounding-math
+  # 5.0 gave it and the GAOL v5 after 5.0.2 no longer gives all: -frounding-math
   # keeps the operations between the constants of its expressions from being
   # folded (tang2021.md), and -ffp-contract=off draws its inputs as before (with
   # its -march=native, the compilers would contract the a + (b - a) u of the

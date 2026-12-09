@@ -274,8 +274,10 @@ endif
 
 # GAOL, for the examples of this build, and for a meson project bringing GAOL
 # in as a subproject: the include directory, the library, and the flags gaol.pc
-# gives: -fno-fast-math with GCC and Clang, and those of a 32-bit x86
-# processor (GAOL v5; those of interval arithmetic, and a link option)
+# gives: -fno-fast-math with GCC and Clang, -frounding-math (/fp:strict with
+# Visual C++ and clang-cl) without enable-preserve-rounding, and those of a
+# 32-bit x86 processor (GAOL v5; those of interval arithmetic, and a link
+# option)
 gaol_dep = declare_dependency(
   link_with: gaollib,
   include_directories: include_directories('..'),
