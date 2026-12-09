@@ -1,7 +1,8 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 9 décembre 2026
-(le commit `43178590` de `dev`, la fusion de #492, hors des points ; avant,
+(le commit `f385c691` de `dev`, la fusion de #493, hors des points ; avant,
+`43178590`, la fusion de #492, hors des points ; avant,
 `c50bfd35`, la fusion de #491, hors des points, après celle
 de #490, dont les registres viennent de sa session (7.129) ; avant, `6b501a43`,
 la fusion de #488, après celles de #487, #489 et #486, et de #485 le matin, hors
@@ -70,9 +71,9 @@ est supprimé. Le reste du travail est dans deux autres registres :
 
 - `TODO.md` (issue #179) : ce qu'il reste à faire (la tâche VN, ajoutée le 6
   décembre, 3.98 ; la simplification de `gaol/` et la synthèse de #488 et #489,
-  du 8 décembre, 3.100 et 3.102 ; les questions de #491 et sa part de la
-  synthèse, du 9 décembre, 3.103 ; la part de #492 dans la synthèse, du 9
-  décembre, 3.105 ; PJ, la version, est faite le 18 novembre, VA
+  du 8 décembre, 3.100 et 3.102 ; la part de #491, de #492 et de #493 dans la
+  synthèse, du 9 décembre, 3.103 et 3.105 ; PJ, la version, est faite le 18
+  novembre, VA
   le 27, VB et VC le 28, VD et VE le 29, VK le 2 décembre, VI le 3, VH et VM le
   4, VF et VJ le 6, VG est close le 28 et VL retirée le 2 décembre) ;
 - `TODO_AFTER.md` (issue #178) : ce qui est reporté, après la version, jusqu'à
@@ -121,6 +122,13 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 9 décembre 2026
 
+- **#493, hors des points, fusionnée le 9 décembre** (2.3 et 3.103) : les
+  trois builds ne donnent plus `-fexcess-precision=standard` à CORE-MATH, ni
+  l'audit ne le compare, sur les réponses du mainteneur aux questions de #491 ;
+  il ne changeait aucun résultat là où il était donné (`FLT_EVAL_METHOD` y vaut
+  0). Fusionnée à 20 h 03 UTC (`f385c691`). Reste sa part de la synthèse
+  (`TODO.md`).
+
 - **#492, hors des points, fusionnée le 9 décembre** (2.3 et 3.105) : les refus
   de compilateurs et de cibles disent quoi utiliser à la place, dans
   `gaol/gaol_config.h` et dans les trois builds ; ARM64EC, Windows sur ARM 32
@@ -138,9 +146,9 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   que tout intervalle soit le plus serré. Fusionnée à 10 h 39 UTC
   (`c50bfd35`), après #490 (le délai d'`automatic_configuration`, à 8 h 14
   UTC, `2f6078ef`), dont les registres viennent de sa session. Ses quatre
-  questions sont tranchées le jour même (3.103) : restent
-  `-fexcess-precision=standard` retiré partout, et sa part de la synthèse,
-  avec le manuel, après #492, fusionnée depuis (`TODO.md`).
+  questions sont tranchées le jour même (3.103) : `-fexcess-precision=standard`
+  est retiré partout par #493 ; reste sa part de la synthèse, avec le manuel,
+  après #492, fusionnée depuis (`TODO.md`).
 
 - **#490, hors des points, fusionnée le 9 décembre** (2.3 et 3.104) : le délai
   d'`automatic_configuration` passe de 600 à 1 100 s, le choix du mainteneur sur
@@ -7259,6 +7267,39 @@ tournait au moment des registres.
   le merge de `dev` a remplacé. Fusionnée par le mainteneur le 9 décembre à 13 h
   31 UTC (`43178590`, tête `f176f6e2`).
 
+- #493 (CORE-MATH sans `-fexcess-precision=standard` ;
+  `no-excess-precision-standard`, vers `dev`, 3.103) : quatre commits,
+  `c894de1f` à `3fcf4b31`, partis de `dev` à `8aa3adc7`, et un merge de `dev`
+  (`a464579b`, après #492) qui réglait un conflit dans `doc/three-builds.md`
+  (la ligne de l'x87), faits dans un clone du scratchpad. `CMakeLists.txt`,
+  `configure.ac` (et `configure`), `3rd/Makefile.am` (et les six
+  `Makefile.in`, sans la variable `CORE_MATH_EXCESS_PRECISION`) et
+  `gaol/meson.build` ne testent ni ne donnent plus
+  `-fexcess-precision=standard` aux sources de CORE-MATH, que son README
+  propose pour l'x87 et que #491 ne donnait déjà plus là ; un commentaire dit
+  pourquoi, avec les mesures. `.github/audit/compare.py` ne le compte plus
+  parmi les drapeaux C comparés (3.103). `doc/tests.md`,
+  `doc/continuous-integration.md` et `doc/three-builds.md` ne laissent plus
+  croire qu'il est donné ailleurs que sur l'x87. Les mesures : les 38 sources
+  de CORE-MATH, avec et sans le drapeau, ont les mêmes objets (`objdump -d
+  -s`) sur x86-64 (GCC 15.2, Clang 18 et 21), aarch64 et armhf (GCC 12.2) ;
+  sur i386 avec SSE2, 12 diffèrent sans `-mfma` et 11 avec (GCC 12.2 ; 11 avec
+  GCC 14.2 et 16.2), dans les conversions d'entiers de 64 bits en doubles
+  seulement, que GCC y fait encore avec l'x87 (`fild`, `fstp`), et leurs
+  résultats sont les mêmes, bit pour bit (400 000 arguments dans chacun des
+  quatre sens ; le même programme voit 40 empreintes sur 48 différer entre les
+  objets compilés pour l'x87 avec et sans le drapeau). Relue par un relecteur
+  indépendant : deux points bloquants corrigés (les commentaires disaient
+  `FLT_EVAL_METHOD` à 0 sur l'x87 avec `-ffloat-store`, où il reste 2 ;
+  l'audit le comparait encore, retiré sur la réponse du mainteneur, 3.103) et
+  deux mineurs (le nombre de fonctions changées sur i386, un « and » doublé).
+  Pour la synthèse : une puce (`doc/differences.md`, `ChangeLog`). Sa CI toute
+  verte à sa tête (88 contrôles, deux sautés), après deux relances de deux
+  jobs de macOS jamais pris par un exécuteur (« not acquired » : le manque
+  d'exécuteurs macOS arm64 de GitHub, vu le même jour sur `dev` et sur #494).
+  Fusionnée par le mainteneur le 9 décembre à 20 h 03 UTC (`f385c691`, tête
+  `a464579b`).
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -12734,7 +12775,13 @@ sur les points de VF qui restent. Ses réponses :
     qui récrit les mêmes paragraphes du chapitre 2 (le choix conseillé). Les
     autres choix étaient une pull request `manual*` tout de suite, avec VN.2,
     ou une issue.
-- **Fait** : #491, fusionnée le 9 décembre (2.3).
+- **Décidé le 9 décembre** (#493 ouverte) : l'audit des trois builds, qui
+  comparait encore le drapeau dans la première version de #493 (gardé comme
+  une garde, alors que `TODO.md` disait qu'il ne le comparerait plus ; un point
+  bloquant pour son relecteur) : « on le retire » ; `.github/audit/compare.py`
+  ne le compare plus.
+- **Fait** : #491, fusionnée le 9 décembre (2.3) ; `-fexcess-precision=standard`
+  retiré partout par #493, fusionnée le 9 décembre (2.3).
 
 ### 3.104 Le 8 décembre : le délai d'`automatic_configuration` (#490)
 
@@ -16432,6 +16479,17 @@ leurs registres n'étaient pas faits :
 - La CI de `dev` à `43178590` (la fusion de #492) tournait au moment des
   registres.
 
+### 7.132 Le 9 décembre (#493 : les registres)
+
+- Directement sur `dev`, depuis le clone du scratchpad de la session, sur
+  « j'ai fusionné » du mainteneur : `TODO.md` (l'en-tête ; la section « Après
+  les pull requests des 8 et 9 décembre » et la synthèse ; la section « Après
+  #491 » retirée, rien n'y restant à faire), ce fichier (l'en-tête, la liste
+  des registres, 1, 2.3, 3.103, 7.132 et 8.1), `process.md` (l'en-tête et
+  §12) et l'issue #179.
+- La CI de `dev` à `f385c691` (la fusion de #493) tournait au moment des
+  registres.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -16903,6 +16961,9 @@ leurs registres n'étaient pas faits :
   décembre ; leurs copies locales, dans `GAOL_V8` (avec
   `backup-refusal-workarounds-f870bd75`, la tête d'avant le rebase), leurs
   pointes étant dans `dev`.
+- [x] Celle de #493 (`no-excess-precision-standard`), supprimée sur GitHub à
+  la fusion le 9 décembre, et sa copie locale, dans le clone du scratchpad, sa
+  pointe étant dans `dev`.
 
 ### 8.2 Les branches inachevées
 
