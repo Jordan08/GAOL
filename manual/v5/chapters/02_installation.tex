@@ -529,7 +529,10 @@ its meson build, and the CMake build gives the same, apart from the errors corre
   \option{/fp:strict}. The code using GAOL is given none of them by
   \code{gaol::gaol}, \file{gaol.pc} and \code{gaol\_dep} but
   \option{-fno-fast-math}, after the flags of its project, which turns off its
-  fast-math options; they gave them all, and the link option
+  fast-math options, and, without \option{GAOL\_PRESERVE\_ROUNDING},
+  \option{-frounding-math} after it (\option{/fp:strict} with Visual C++ and
+  clang-cl), for its own doubles, which GAOL leaves rounded upward; they gave
+  them all, and the link option
   \option{-mno-daz-ftz} (\pxref{sec:compiling}), and the tests are
   compiled as it is, but the four that call the sources of the library
   (\cmd{compoundm1}, \cmd{core\_math}, \cmd{extended\_precision} and \cmd{misc}),
@@ -545,7 +548,8 @@ its meson build, and the CMake build gives the same, apart from the errors corre
   intervals and for what holds one, and \code{gaol::gaol} and \file{gaol.pc}
   give the flag to the code using GAOL too, as it allocates them, with
   \option{-msse2 -mfpmath=sse} on 32-bit x86: the only flags that code is given,
-  with \option{-fno-fast-math}; \file{gaol/gaol\_config.h} refuses the SSE2
+  with \option{-fno-fast-math} and, without \option{GAOL\_PRESERVE\_ROUNDING},
+  \option{-frounding-math}; \file{gaol/gaol\_config.h} refuses the SSE2
   intervals compiled without \option{-faligned-new=8}.
   Visual C++ and clang-cl have no such flag (\option{/Zc:alignedNew} does
   nothing in C++14 with \cmd{cl}, and breaks the STL of clang-cl, and only
@@ -1955,8 +1959,10 @@ Each build installs:
 
 \noindent
 Both \file{gaol.pc} and \code{gaol::gaol} carry the include directory and the
-library, \option{-fno-fast-math} with GCC and Clang, and the flags of 32-bit x86
-there (\pxref{sec:compiling}).
+library, \option{-fno-fast-math} with GCC and Clang, \option{-frounding-math}
+(\option{/fp:strict} with Visual C++ and clang-cl) without
+\option{GAOL\_PRESERVE\_ROUNDING}, and the flags of 32-bit x86 there
+(\pxref{sec:compiling}).
 
 \subsection{The configuration header}\label{sec:install-configuration-header}
 \findex{gaol\_configuration.h}%

@@ -255,7 +255,8 @@ that project gives no build type (`tests/release_flags.py`, GAOL v5); build
 GAOL as a subproject of a meson project (`tests/meson_subproject`, Ubuntu
 x86_64, with the meson of pipx and the meson 1.3 of Ubuntu), whose code
 compiled with `gaol_dep` has to get none of the flags of GAOL but
-`-fno-fast-math`, and GAOL to be built in release in the default build type of
+`-fno-fast-math` and, without `enable-preserve-rounding`, `-frounding-math`,
+and GAOL to be built in release in the default build type of
 meson (GAOL v5); check that `GAOL_DEBUG` and `enable-debug` build GAOL for
 debugging, alone and brought into another project, and that GAOL built alone
 with Ninja Multi-Config builds

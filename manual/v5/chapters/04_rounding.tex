@@ -199,18 +199,22 @@ a build that takes the AVX-512 path, which without
 operations set none, and the direction after one of them is the program's.
 
 \medskip
-The compiler takes no part in it: without \option{-frounding-math}, which
-\code{gaol::gaol} and \file{gaol.pc} no longer give,\newinvfive{} an inexact
+The compiler takes no part in it with \option{-frounding-math}
+(\option{/fp:strict} with Visual C++ and clang-cl), which \code{gaol::gaol},
+\file{gaol.pc} and \code{gaol\_dep} give without
+\option{GAOL\_PRESERVE\_ROUNDING} (\pxref{sec:compiling}; GAOL~5.1.0 did not
+give it):\newinvfive{} the doubles of the program are then computed when it
+runs, in the direction in effect, but for what the compiler must evaluate when
+compiling, a \code{constexpr} or the constant initializer of a static
+variable, always rounded to nearest. Without it, in a source that does not get
+the flags of \code{gaol::gaol}, \file{gaol.pc} or \code{gaol\_dep}, an inexact
 operation on constants written in a function, \code{1.0 / 3.0}, is evaluated
 when compiling, to nearest, and the same operation on values it does not know
 when the program runs, upward: the two may differ by one double, and an
-optimization may change which is which. A program whose own results have to be
-the same in both cases gives its sources \option{-frounding-math}
-(\option{/fp:strict} with Visual C++ and clang-cl) and
-\option{-ffp-contract=off}, with which all of them are computed when it runs, in
-the direction in effect, but for what the compiler must evaluate when compiling,
-a \code{constexpr} or the constant initializer of a static variable, always
-rounded to nearest; or it sets the direction back
+optimization may change which is which, or count to nearest the turns of a
+loop on a double that the program runs upward. A program whose own results have
+to be the same in both cases gives such sources \option{-frounding-math}, and
+\option{-ffp-contract=off} to all of them; or it sets the direction back
 (\pxref{sec:rounding-direction}). The bounds of GAOL are the same in every case:
 an interval built from such a constant is that of the double the program
 computed.

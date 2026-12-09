@@ -93,7 +93,9 @@ them are described in the section the cross-reference names.
 \item[$\bullet$] \textbf{The flags of interval arithmetic.} The code
   including the headers of GAOL is compiled with the flags of its project, and
   \code{gaol::gaol} and \file{gaol.pc} give it none but \option{-fno-fast-math},
-  with GCC and Clang, and those of 32-bit x86 (\pxref{sec:compiling}): what
+  with GCC and Clang, \option{-frounding-math} (\option{/fp:strict} with Visual
+  C++ and clang-cl) without \option{GAOL\_PRESERVE\_ROUNDING}, for the doubles
+  of the program, and those of 32-bit x86 (\pxref{sec:compiling}): what
   rounds is in the library, compiled with them;\newinvfive{}
   \file{gaol/gaol\_config.h} refuses the options and
   the compilers that give wrong bounds (\pxref{sec:refused}).

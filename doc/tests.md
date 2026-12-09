@@ -175,7 +175,13 @@ which `numbers` checks there too.
   (`[0.5]` against `[4.9e-324, 1e-300]`) or beyond the largest double
   (`[DBL_MAX]` against `[0.5]` and `[1]`): GCC at `-O3` computed the terms of
   their TwoSum after the direction was set back to upward, where it is no
-  longer exact (GAOL v5).
+  longer exact (GAOL v5). Without `GAOL_PRESERVE_ROUNDING`, a loop of the
+  program on a double, `for (double t = 0; t < 5; t += 1e-2)`, run in the
+  direction upward that GAOL leaves, has to keep its condition in every turn:
+  compiled without `-frounding-math`, which `gaol::gaol`, `gaol.pc` and
+  `gaol_dep` give there, GCC 15 counted its turns when compiling, to nearest,
+  501, and the last one had t = 5.0000000000001155 (GAOL v5; not checked with
+  Visual C++ without `/fp:strict`).
 - **`elementary`:** `exp`, `log`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`,
   `sinh`, `cosh`, `tanh`, `asinh`, `acosh`, `atanh`, `sqrt` and
   `pow` at doubles, at intervals, and at intervals whose images
@@ -2354,9 +2360,11 @@ and 1 044 of `elementary` with SSE4.1, `round_ties_to_away([-1.5])` being [-1].
 `tests/meson_subproject` with a GAOL brought in as a meson subproject (GAOL
 v5), which meson refused. Its test `flags` checks that `gaol_dep` and `gaol.pc`
 give their compilation and their link none of the flags GAOL is compiled with
-but `-fno-fast-math`, with GCC and Clang, and the flags of the `Cflags` of
-`gaol.pc`, `-fno-fast-math` and those of 32-bit x86 (GAOL v5; it checked that
-they had them all), as `tests/find_package` and `tests/fetch_content` check it
+but `-fno-fast-math`, with GCC and Clang, `-frounding-math` (`/fp:strict` with
+Visual C++ and clang-cl) without `enable-preserve-rounding` and not with it,
+and the flags of the `Cflags` of `gaol.pc`, `-fno-fast-math`,
+`-frounding-math` or `/fp:strict` and those of 32-bit x86 (GAOL v5; it checked
+that they had them all), as `tests/find_package` and `tests/fetch_content` check it
 of `gaol::gaol` when they are configured, and `.github/scripts/tests.sh` of
 `gaol.pc` (it fails where `gaol.pc` was installed and `pkg-config` is missing,
 which skipped the check in the Debian containers of `build-systems.yml`; GAOL

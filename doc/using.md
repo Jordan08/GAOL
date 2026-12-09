@@ -10,7 +10,9 @@ Part of the documentation of [GAOL v5](../README.md#documentation).
 
 The code that includes GAOL's headers is compiled with the flags of its own
 project: `gaol::gaol`, `gaol.pc` and `gaol_dep` give it the include directory
-and the library, `-fno-fast-math` with GCC and Clang (below), and no other flag
+and the library, `-fno-fast-math` with GCC and Clang, `-frounding-math`
+(`/fp:strict` with Visual C++ and clang-cl) where GAOL is built without
+`GAOL_PRESERVE_ROUNDING` (below), and no other flag
 but on 32-bit x86 (GAOL v5; they gave it the flags of interval arithmetic,
 `-frounding-math`, `-ffp-contract=off`, `/fp:strict`, `-mfma`..., and the link
 option `-mno-daz-ftz`). What rounds is in the library,
@@ -62,6 +64,25 @@ What is left to the project:
     `errno`), and, with Clang 21, `-fcx-limited-range` and
     `-fcomplex-arithmetic=`, of which Clang warns (`-Woverriding-option`, an
     error under `-Werror`).
+- **`-frounding-math`**, with GCC and Clang, after `-fno-fast-math`, and
+  **`/fp:strict`** with Visual C++ and clang-cl, which `gaol::gaol`, `gaol.pc`
+  and `gaol_dep` give where GAOL is built without `GAOL_PRESERVE_ROUNDING`
+  (`--enable-preserve-rounding`, `-Denable-preserve-rounding=true`), as it is
+  by default (GAOL v5; GAOL 5.0 gave them with the other flags of interval
+  arithmetic, and GAOL 5.1.0 neither). GAOL then leaves the rounding direction
+  upward for the whole program, from its initialization on (see
+  [What the upward rounding does to the program](#what-the-upward-rounding-does-to-the-program)),
+  and with them the compiler computes the doubles of the program in the
+  direction in effect when it runs. Without them, it computes some of them when
+  compiling, to nearest: GCC 15, from `-O1`, counted when compiling the turns
+  of `for (double t = 0; t < 5; t += 1e-2)`, 501, which the program ran upward,
+  the last one with t = 5.0000000000001155, outside the condition of the loop
+  (`tests/arithmetic.cpp` checks it). Built with
+  `GAOL_PRESERVE_ROUNDING`, GAOL gives the program its direction back after
+  each operation, and gives neither flag. They come where `-fno-fast-math`
+  comes (above). `-ffp-contract=off` is not given (see the program that
+  rounds its own doubles, below), nor `-fno-section-anchors`, which GAOL's own
+  sources get from GCC 12 for 64-bit ARM (see the defect of GCC below).
 - **On 32-bit x86**, flags that `gaol::gaol`, `gaol.pc` and `gaol_dep` still
   give:
   - `-msse2 -mfpmath=sse` with GCC and Clang, and `-msse2` with clang-cl, so that
@@ -139,10 +160,15 @@ What is left to the project:
   bounds of its own, gives its sources the flags that keep the compiler from
   rewriting such computations, as it would without GAOL: `-frounding-math
   -ffp-contract=off` with GCC and Clang, `/fp:strict` with Visual C++ and
-  clang-cl (GAOL v5; it had them from `gaol::gaol`). See
+  clang-cl. `gaol::gaol`, `gaol.pc` and `gaol_dep` give the first and the last
+  without `GAOL_PRESERVE_ROUNDING` (above), and never `-ffp-contract=off`,
+  without which the compiler may fuse a multiplication and an addition of the
+  program into one operation, rounded once (GAOL v5; GAOL 5.0 gave them all).
+  See
   [What the upward rounding does to the program](#what-the-upward-rounding-does-to-the-program).
 
-A program compiled with `-frounding-math` meets a defect of GCC, which GAOL's
+A program compiled with `-frounding-math`, as the code using a GAOL built
+without `GAOL_PRESERVE_ROUNDING` is (above), meets a defect of GCC, which GAOL's
 own sources work around. On x86, GCC 12.1 to 12.3 and 13.1 to 13.2 (Debian 12
 has GCC 12.2) initialize wrongly a double member of a static array of
 structures given `std::numeric_limits<double>::denorm_min()`: they store the
@@ -163,8 +189,9 @@ function of `tests/numbers.cpp` was read `{ 0, 1074790400, 1, 2, 4, 6, 15, 16
 }`, and the test never ended, writing 10^9 digits in `snprintf`: the job
 `Debian 12 Bookworm arm64` of `containers.yml`). The three builds give GCC 12 for
 64-bit ARM `-fno-section-anchors` with `-frounding-math`, to the sources of GAOL
-and the tests compiled as they are; it mends the offsets of the other
-constants, not the list itself, which the literal mends. GCC 11.4, 13.3 and 14.2
+and the tests compiled as they are, not to the code using GAOL (GAOL v5); it
+mends the offsets of the other constants, not the list itself, which the
+literal mends. GCC 11.4, 13.3 and 14.2
 for 64-bit ARM are right; GCC 13.1 and 13.2 have not been tried there, and the
 three builds do not give them the option (GAOL v5).
 
@@ -220,8 +247,9 @@ target_link_libraries(my_target PRIVATE gaol::gaol)
 ```
 
 `gaol::gaol` carries the include directory and the library, `-fno-fast-math`
-with GCC and Clang, the flags of 32-bit x86 above there, and nothing else:
-neither the other flags of interval arithmetic nor
+with GCC and Clang, `-frounding-math` (`/fp:strict` with Visual C++ and
+clang-cl) without `GAOL_PRESERVE_ROUNDING`, the flags of 32-bit x86 above there,
+and nothing else: neither the other flags of interval arithmetic nor
 the link option `-mno-daz-ftz`, which it carried, nor `__GAOL_PUBLIC__=` for
 Visual C++ (GAOL v5): GAOL is a static library
 there, and its declarations no longer carry the `__declspec(dllimport)` that
@@ -1307,20 +1335,24 @@ the AVX-512 path (below), which without `GAOL_PRESERVE_ROUNDING` only the
 developers ask for, the arithmetic operations set none, and the direction after
 one of them is the program's.
 
-The compiler takes no part in it: without `-frounding-math`, which `gaol::gaol`
-and `gaol.pc` no longer give (GAOL v5), an inexact operation on constants
-written in a function, `1.0 / 3.0`, is evaluated when compiling, to nearest, and
-the same operation on values it does not know when the program runs, upward: the
-two may differ by one double, and an optimization may change which is which. A
-program whose own results have to be the same in both cases gives its sources
-`-frounding-math` (`/fp:strict` with Visual C++ and clang-cl), and
-`-ffp-contract=off`, with which all of them are computed when it runs, in the
-direction in effect, but for what the compiler must evaluate when compiling, a
-`constexpr` or the constant initializer of a static variable, always rounded to
-nearest; or it sets the direction back, with `gaol::cleanup()`,
-`gaol::restore_rounding()` or a GAOL built with `GAOL_PRESERVE_ROUNDING`. The
-bounds of GAOL are the same in every case: an interval built from such a
-constant is that of the double the program computed.
+The compiler takes no part in it with `-frounding-math` (`/fp:strict` with
+Visual C++ and clang-cl), which `gaol::gaol`, `gaol.pc` and `gaol_dep` give
+without `GAOL_PRESERVE_ROUNDING` (GAOL v5; GAOL 5.1.0 did not give it): the
+doubles of the program are then computed when it runs, in the direction in
+effect, but for what the compiler must evaluate when compiling, a `constexpr` or
+the constant initializer of a static variable, always rounded to nearest.
+Without it, in a source that does not get the flags of `gaol::gaol`, `gaol.pc`
+or `gaol_dep`, an inexact operation on constants written in a function,
+`1.0 / 3.0`, is evaluated when compiling, to nearest, and the same operation on
+values it does not know when the program runs, upward: the two may differ by one
+double, and an optimization may change which is which, or count to nearest the
+turns of a loop on a double that the program runs upward (see
+[the flags at the beginning of this page](#using-gaol)). A program whose own
+results have to be the same in both cases gives such sources `-frounding-math`,
+and `-ffp-contract=off` to all of them; or it sets the direction back, with
+`gaol::cleanup()`, `gaol::restore_rounding()` or a GAOL built with
+`GAOL_PRESERVE_ROUNDING`. The bounds of GAOL are the same in every case: an
+interval built from such a constant is that of the double the program computed.
 
 What the program computes, with GCC 9.4 or Clang 18 and the GNU C library 2.31
 on x86-64

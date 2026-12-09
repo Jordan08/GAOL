@@ -42,8 +42,11 @@ build, and the CMake build follows them, apart from the errors corrected (see
   `-ffloat-store` where doubles are still computed on the x87 unit; with Visual
   C++ and clang-cl, `/fp:strict`. The code using GAOL is given none of them by
   `gaol::gaol`, `gaol.pc` and `gaol_dep` but `-fno-fast-math`, after the flags
-  of its project, which turns off its fast-math options (GAOL v5, which gave
-  them all, and the link option `-mno-daz-ftz`: see [Using GAOL](using.md)),
+  of its project, which turns off its fast-math options, and, without
+  `GAOL_PRESERVE_ROUNDING`, `-frounding-math` after it (`/fp:strict` with
+  Visual C++ and clang-cl), for its own doubles, which GAOL leaves rounded
+  upward (GAOL v5, which gave them all, and the link option `-mno-daz-ftz`: see
+  [Using GAOL](using.md)),
   and the tests are compiled as it is, but the four that call the sources of
   the library (`compoundm1`, `core_math`, `extended_precision`, `misc`), which
   are compiled as the library;
@@ -56,7 +59,8 @@ build, and the CMake build follows them, apart from the errors corrected (see
   that they ask for aligned memory for the intervals and for what holds one, and
   `gaol::gaol` and `gaol.pc` give the flag to the code using GAOL too, as it
   allocates them, with `-msse2 -mfpmath=sse` on 32-bit x86: the only flags that
-  code is given, with `-fno-fast-math`; `gaol/gaol_config.h` refuses the SSE2
+  code is given, with `-fno-fast-math` and, without `GAOL_PRESERVE_ROUNDING`,
+  `-frounding-math`; `gaol/gaol_config.h` refuses the SSE2
   intervals compiled without `-faligned-new=8`. Visual C++ and clang-cl have no
   such flag (`/Zc:alignedNew` does
   nothing in C++14 with `cl`, and breaks the STL of clang-cl, and only C++17 turns
@@ -496,7 +500,8 @@ computes with the NEON instructions. The test `refused_arm64ec` and
 after them on the command line, and not when it comes before them. `gaol.pc`,
 `gaol::gaol` and `gaol_dep` give it to the code using GAOL, with GCC and Clang,
 after the flags of the project (GAOL v5; they gave it with the other flags of
-interval arithmetic, which they no longer give): a project that has
+interval arithmetic, of which they give `-frounding-math` alone now, without
+`GAOL_PRESERVE_ROUNDING`): a project that has
 `-ffast-math` among its flags compiles its sources that include GAOL so, and
 is refused where `-fno-fast-math` does not come after it (the `cpp_args` of a
 meson target, which meson puts after the arguments of the dependencies, or a
