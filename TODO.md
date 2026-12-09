@@ -1,14 +1,16 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `43178590` de `dev` (la fusion de
-#492 le 9 décembre 2026 à 13 h 31 UTC, hors des points ; avant, `c50bfd35`, la
-fusion de #491 à 10 h 39 UTC, hors des points, après celle de #490 à 8 h 14
-UTC, dont les registres viennent de sa session ; avant, `6b501a43`, la fusion
-de #488 le 8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et #485) :
-la tâche VN, ajoutée le 6 décembre après le nettoyage de `TODO_AFTER.md`
-(`TODO_DONE.md` 3.98), ce que #485 à #489 laissent à faire, les questions de
-#491 et la part de #492 dans la synthèse (ci-dessous). Une pull request est
-ouverte : #493 (CORE-MATH sans `-fexcess-precision=standard`).
+Ce qui reste à faire sur GAOL v5 au commit `f385c691` de `dev` (la fusion de
+#493 le 9 décembre 2026 à 20 h 03 UTC, hors des points ; avant, `43178590`, la
+fusion de #492 à 13 h 31 UTC, hors des points ; avant, `c50bfd35`, la fusion
+de #491 à 10 h 39 UTC, hors des points, après celle de #490 à 8 h 14 UTC, dont
+les registres viennent de sa session ; avant, `6b501a43`, la fusion de #488 le
+8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et #485) : la tâche
+VN, ajoutée le 6 décembre après le nettoyage de `TODO_AFTER.md`
+(`TODO_DONE.md` 3.98), ce que #485 à #489 laissent à faire et la part de #491,
+#492 et #493 dans la synthèse (ci-dessous). Une pull request est ouverte :
+#494 (`-frounding-math`, ou `/fp:strict`, redonné au code qui utilise GAOL
+sans `GAOL_PRESERVE_ROUNDING`).
 Les tâches de ce fichier, de PA à VM, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -60,13 +62,15 @@ n'est envoyé à un autre projet sans son accord.
   licence BSL : les fonctions de `rounded_transc_opp` contre MPFR, qui échoue
   sans le correctif), et la pull request du correctif, mis prêts dans #130.
 
-## Après les pull requests du 8 décembre
+## Après les pull requests des 8 et 9 décembre
 
 #485 (le passage de simplification du code changé depuis 5.0.2), #486 (le
 README), #487 (un appel par cas dans quatre tests), #488 (les issues comme
 adresse des signalements) et #489 (les tests des intervalles de floats
 seulement là où ils sont compilés), hors des points, sont fusionnées le 8
-décembre (`TODO_DONE.md` 2.3, 3.100 à 3.102). Restent :
+décembre (`TODO_DONE.md` 2.3, 3.100 à 3.102), et #490 à #493, hors des points
+aussi, le 9 (2.3, 3.103 à 3.105) ; les quatre questions de #491 y sont
+tranchées, sans autre code que #493 (3.103). Restent :
 
 - **La simplification de `gaol/`** [M] (*décidé le 8 décembre*, `TODO_DONE.md`
   3.100) : le passage de #485 sur le code plus ancien de `gaol/`, dans une
@@ -75,14 +79,16 @@ décembre (`TODO_DONE.md` 2.3, 3.100 à 3.102). Restent :
   Clang ; SSE2, FPU et AVX-512, avec et sans `GAOL_PRESERVE_ROUNDING`) et sur
   aarch64 en compilation croisée. Elle vient après les registres de #485 à
   #489 (*décidé le 8 décembre*, 3.102).
-- **La synthèse de #488, #489, #491 et #492** [S] : le `ChangeLog`,
+- **La synthèse de #488, #489, #491, #492 et #493** [S] : le `ChangeLog`,
   `doc/differences.md` (#488 : « The version is 5.0.0 everywhere » dit encore
   que `configure --help` et le résumé de meson donnent l'adresse électronique ;
   #489 : sa puce ; #491 : ses deux puces, GAOL construit pour un x86 32 bits
   sans SSE2 et `-fexcess-precision=standard` plus donné à CORE-MATH sur l'x87 ;
   #492 : ses quatre puces, les refus qui disent quoi utiliser à la place, les
   cibles de Windows refusées dès la configuration, la CI, `/EHsc` pour Visual
-  C++ sur ARM 32 bits ; `TODO_DONE.md` 2.3) et le PDF du manuel, dont #488,
+  C++ sur ARM 32 bits ; #493 : sa puce, `-fexcess-precision=standard` plus
+  donné nulle part, où il ne changeait aucun résultat (la seconde puce de #491
+  ne le dit que de l'x87) ; `TODO_DONE.md` 2.3) et le PDF du manuel, dont #488,
   #489 et #492 (chapitres 2 et 14) changent des chapitres ; #485, #486 et #487
   ne changent rien pour l'utilisateur. Pour #491, aussi le manuel (les
   chapitres 2 à 4 rangent encore l'x87 parmi les refus ; le réglage
@@ -90,22 +96,6 @@ décembre (`TODO_DONE.md` 2.3, 3.100 à 3.102). Restent :
   de l'x87 que GAOL laisse au programme (fausse à 24 bits), #492, qui récrit
   les mêmes paragraphes du chapitre 2, étant fusionnée (*décidé le 9
   décembre*, `TODO_DONE.md` 3.103). Sur le mot du mainteneur.
-
-## Après #491 (le 9 décembre)
-
-#491 (hors des points : GAOL sur l'unité x87 d'un x86 32 bits sans SSE2, avec
-`-ffloat-store`, et un avertissement à la configuration) est fusionnée le 9
-décembre (`TODO_DONE.md` 2.3 et 3.103). Sa part de la synthèse, avec le
-manuel, est ci-dessus. Ses quatre questions sont tranchées le 9 décembre
-(`TODO_DONE.md` 3.103) : la précision de l'x87 et la lecture d'un sous-normal
-sous l'exception de dépassement inférieur restent documentées, sans code ;
-reste :
-
-- **`-fexcess-precision=standard` retiré partout** [S] (*décidé le 9
-  décembre*) : les trois builds ne le donnent plus à CORE-MATH, où il ne fait
-  rien (`FLT_EVAL_METHOD` vaut 0 partout où il était encore donné), ni l'audit
-  ne le compare. Une pull request, avec la preuve d'un code de CORE-MATH
-  inchangé (x86-64 avec GCC et Clang, x86 32 bits avec SSE2, aarch64).
 
 ## Pour la prochaine version
 

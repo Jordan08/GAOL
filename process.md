@@ -14,8 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 9 décembre 2026, au commit `43178590` de `dev` (la
-fusion de #492, hors des points), après `c50bfd35` (la fusion de #491, hors des
+Dernière mise à jour : 9 décembre 2026, au commit `f385c691` de `dev` (la
+fusion de #493, hors des points), après `43178590` (la fusion de #492, hors des
+points), après `c50bfd35` (la fusion de #491, hors des
 points, après celle de #490), après `6b501a43` (la
 fusion de #488, après celles de #487, #489, #486 et #485, hors des points),
 après `9ee8feb1` (la fusion de #483 : la version 5.1.0), après `111fef6c` (la
@@ -1330,11 +1331,16 @@ git ls-remote --heads origin
   3.104 et 7.129) à 8 h 14 UTC (`2f6078ef`), et #491 (hors des points : l'unité
   x87 d'un x86 32 bits sans SSE2 ; 2.3, 3.103 et 7.128) à 10 h 39 UTC
   (`c50bfd35`), et #492 (hors des points : les refus disent quoi utiliser à
-  la place ; 2.3, 3.105 et 7.131) à 13 h 31 UTC (`43178590`) ;
+  la place ; 2.3, 3.105 et 7.131) à 13 h 31 UTC (`43178590`), et #493 (hors
+  des points : CORE-MATH sans `-fexcess-precision=standard` ; 2.3, 3.103 et
+  7.132) à 20 h 03 UTC (`f385c691`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : #493 est ouverte (CORE-MATH sans
-  `-fexcess-precision=standard`). #492 est fusionnée le 9 décembre, rebasée sur
+- **En cours** : #494 est ouverte (`-frounding-math`, ou `/fp:strict`,
+  redonné au code qui utilise GAOL sans `GAOL_PRESERVE_ROUNDING`). #493 est
+  fusionnée le 9 décembre, les registres faits (`TODO_DONE.md` 2.3, 3.103 et
+  7.132) : `-fexcess-precision=standard` n'est plus donné nulle part. #492 est
+  fusionnée le 9 décembre, rebasée sur
   `dev` avant, sur la demande du mainteneur, contre le §3.1 (`TODO_DONE.md`
   3.105), les registres faits (2.3, 3.105 et 7.131) ; #490 et #491 sont
   fusionnées le 9 décembre, les registres faits (`TODO_DONE.md` 2.3, 3.103,
@@ -1540,10 +1546,8 @@ git ls-remote --heads origin
   de `-DGAOL_FMA=OFF`, la Table 10.7 dans les textes d'ITF1788 et le test de la
   pull request de Boost.Interval, chaque point sur son mot ; la simplification
   de `gaol/` (*décidé le 8 décembre*, `TODO_DONE.md` 3.100), après les
-  registres de #485 à #489, et la synthèse de #488, #489, #491 et #492, sur
-  son mot, avec le manuel ; `-fexcess-precision=standard`
-  retiré partout (*décidé le 9 décembre*, `TODO_DONE.md` 3.103) ; une
-  nouvelle tâche
+  registres de #485 à #489, et la synthèse de #488, #489, #491, #492 et
+  #493, sur son mot, avec le manuel ; une nouvelle tâche
   ne vient que du mainteneur.
   VJ et VM
   sont revues le 2 décembre, après VK (`TODO_DONE.md` 7.90) ; le 3, le
