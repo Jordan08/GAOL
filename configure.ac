@@ -275,7 +275,8 @@ AC_LANG_POP([C])])
 # The other tests and examples are compiled as the code using GAOL
 # is (GAOL v5; it was given all these flags by gaol.pc): with GAOL_USER_CXXFLAGS,
 # CXXFLAGS without them, and GAOL_PC_CFLAGS, the flags gaol.pc gives,
-# -fno-fast-math and those of a 32-bit x86 processor.
+# -fno-fast-math, -frounding-math without --enable-preserve-rounding, and those
+# of a 32-bit x86 processor.
 AC_DEFUN([GAOL_ADD_FLAG],
 [GAOL_CHECK_CXX_FLAG([$1], [gaol_cxx_takes])
 if test "${gaol_cxx_takes}" = yes; then
@@ -1172,6 +1173,17 @@ done
 GAOL_CHECK_CXX_FLAG([-fno-fast-math], [gaol_cxx_takes_no_fast_math])
 if test "${gaol_cxx_takes_no_fast_math}" = yes; then
     GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -fno-fast-math"
+fi
+# -frounding-math for the code using GAOL too, after -fno-fast-math, without
+# --enable-preserve-rounding, as CMakeLists.txt gives it to gaol::gaol, where
+# the reason is: GAOL leaves the doubles of the program rounded upward from its
+# initialization on, and without it GCC computes some of them when compiling,
+# to nearest (GAOL v5: given again after #449, which had taken it out)
+if test "${preserve_rounding}" != yes; then
+    GAOL_CHECK_CXX_FLAG([-frounding-math], [gaol_cxx_takes_rounding_math])
+    if test "${gaol_cxx_takes_rounding_math}" = yes; then
+        GAOL_PC_CFLAGS="${GAOL_PC_CFLAGS} -frounding-math"
+    fi
 fi
 # The tests project_options_* (tests/Makefile.am), one for each option of a
 # project that the -fno-fast-math of gaol.pc turns off, where the C++ compiler

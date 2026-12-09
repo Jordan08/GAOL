@@ -326,10 +326,15 @@ endforeach
 # and gaol_dep give the code using GAOL: -fno-fast-math with GCC and Clang,
 # which after the flags of the project turns off -ffast-math,
 # -ffinite-math-only, and -fno-honor-nans and -fno-honor-infinities of Clang,
-# which no macro shows and which break the inline functions of GAOL, and the
-# flags of a 32-bit x86 processor below (GAOL v5; it was all these flags, which
-# the project's arguments gave the tests and the examples too, then none but
-# those of 32-bit x86 after #449): they are compiled without the first two, but
+# which no macro shows and which break the inline functions of GAOL; without
+# enable-preserve-rounding, -frounding-math after it with GCC and Clang, and
+# /fp:strict with Visual C++ and clang-cl, for the doubles of the program, which
+# GAOL leaves rounded upward from its initialization on, and which GCC would
+# otherwise compute in part when compiling, to nearest (as CMakeLists.txt gives
+# them, where the reason is); and the flags of a 32-bit x86 processor below
+# (GAOL v5; it was all these flags, which the project's arguments gave the tests
+# and the examples too, then none but those of 32-bit x86 after #449): the tests
+# and the examples are compiled with pc_cflags, without -ffp-contract=off, but
 # the tests of the sources (tests/meson.build) and gaol_bench, the benchmark of
 # make perf.
 pc_cflags = []
@@ -345,6 +350,13 @@ foreach flag : ['-frounding-math', '-ffp-contract=off', '-fno-fast-math']
 endforeach
 if cpp_comp.get_argument_syntax() == 'gcc' and cpp_comp.has_argument('-fno-fast-math')
   pc_cflags += ['-fno-fast-math']
+endif
+if not preserve_rounding
+  if msvc
+    pc_cflags += ['/fp:strict']
+  elif cpp_comp.has_argument('-frounding-math')
+    pc_cflags += ['-frounding-math']
+  endif
 endif
 # GCC and Clang take the three flags: a check that fails with them was made to
 # fail by the flags given to the compiler, cpp_args, c_args, CXXFLAGS or CFLAGS
