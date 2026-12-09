@@ -1,7 +1,8 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 9 décembre 2026
-(le commit `f385c691` de `dev`, la fusion de #493, hors des points ; avant,
+(le commit `82002563` de `dev`, la fusion de #494, hors des points ; avant,
+`f385c691`, la fusion de #493, hors des points ; avant,
 `43178590`, la fusion de #492, hors des points ; avant,
 `c50bfd35`, la fusion de #491, hors des points, après celle
 de #490, dont les registres viennent de sa session (7.129) ; avant, `6b501a43`,
@@ -71,8 +72,9 @@ est supprimé. Le reste du travail est dans deux autres registres :
 
 - `TODO.md` (issue #179) : ce qu'il reste à faire (la tâche VN, ajoutée le 6
   décembre, 3.98 ; la simplification de `gaol/` et la synthèse de #488 et #489,
-  du 8 décembre, 3.100 et 3.102 ; la part de #491, de #492 et de #493 dans la
-  synthèse, du 9 décembre, 3.103 et 3.105 ; PJ, la version, est faite le 18
+  du 8 décembre, 3.100 et 3.102 ; la part de #491 à #494 dans la synthèse et la
+  version 5.1.1, du 9 décembre, 3.103, 3.105 et 3.106 ; PJ, la version, est
+  faite le 18
   novembre, VA
   le 27, VB et VC le 28, VD et VE le 29, VK le 2 décembre, VI le 3, VH et VM le
   4, VF et VJ le 6, VG est close le 28 et VL retirée le 2 décembre) ;
@@ -121,6 +123,17 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
 ## 1. L'état au 9 décembre 2026
+
+- **#494, hors des points, fusionnée le 9 décembre** (2.3 et 3.106) : sans
+  `GAOL_PRESERVE_ROUNDING`, `gaol::gaol`, `gaol.pc` et `gaol_dep` redonnent
+  au code qui utilise GAOL `-frounding-math` (GCC et Clang, après
+  `-fno-fast-math`) et `/fp:strict` (Visual C++ et clang-cl), que #449 avait
+  retirés : GAOL laisse l'arrondi vers le haut pour tout le programme, et GCC
+  15 comptait à la compilation, au plus près, les 501 tours d'une boucle sur
+  un double que le programme exécutait vers le haut (deux tests de Codac,
+  codac-team/codac#475). Fusionnée à 20 h 18 UTC (`82002563`), avant la fin
+  de sa CI. Restent sa part de la synthèse et la version 5.1.1, sur le mot du
+  mainteneur (`TODO.md`).
 
 - **#493, hors des points, fusionnée le 9 décembre** (2.3 et 3.103) : les
   trois builds ne donnent plus `-fexcess-precision=standard` à CORE-MATH, ni
@@ -7300,6 +7313,45 @@ tournait au moment des registres.
   Fusionnée par le mainteneur le 9 décembre à 20 h 03 UTC (`f385c691`, tête
   `a464579b`).
 
+- #494 (`-frounding-math`, ou `/fp:strict`, redonné au code qui utilise GAOL
+  sans `GAOL_PRESERVE_ROUNDING` ; `user-rounding-math`, vers `dev`, 3.106) :
+  cinq commits, `b9127ca8` à `990a88ed`, partis de `dev` à `b9ef9e0d`, et deux
+  merges de `dev` (`6f9a7000`, après #492, et `ec8412d8`, après #493), qui
+  réglaient des conflits dans deux tableaux de `doc/continuous-integration.md`
+  et de `doc/three-builds.md`, faits dans un clone du scratchpad.
+  `CMakeLists.txt` (`GAOL_USER_FLAGS`), `configure.ac` (`GAOL_PC_CFLAGS`, et
+  `configure`) et `meson.build` (`pc_cflags`) donnent `-frounding-math`, après
+  `-fno-fast-math`, avec GCC et Clang, et `/fp:strict` avec Visual C++ et
+  clang-cl, sans `GAOL_PRESERVE_ROUNDING` ; ni `-ffp-contract=off` ni
+  `-fno-section-anchors`. Le défaut : GCC 15.2, de `-O1` à `-O3`, sans
+  `-frounding-math`, compte à la compilation, au plus près, les tours de `for
+  (double t = 0; t < 5; t += 1e-2)` (501, `movl $501`), que le programme
+  exécute vers le haut : le dernier a t = 5.0000000000001155, hors de la
+  condition ; avec l'option, 500 tours ; Clang 18 et 21 ne comptent pas ces
+  tours. Le test : `tests/arithmetic.cpp` (et non `rounding_direction`, que
+  `.github/scripts/tests.sh` compile aussi sans option) vérifie que la boucle
+  garde sa condition à chaque tour, sauf avec Visual C++ sans `/fp:strict` ;
+  avec le `CMakeLists.txt` de `dev`, il échouait (« 501 turns, 1 outside, the
+  last with t = 0x1.4000000000082p+2 »). `tests/find_package`,
+  `tests/fetch_content`, `tests/meson_subproject/check_flags.py` (qui lit
+  `gaol:enable-preserve-rounding` dans `meson-info/intro-buildoptions.json`),
+  `.github/scripts/tests.sh` et l'action `linux-build-types` exigent le drapeau
+  sans `GAOL_PRESERVE_ROUNDING` et le refusent avec ; `find_package` et
+  `check_flags.py` échouaient sur le GAOL de `dev`. Les textes : `doc/*.md`,
+  `README.md`, les chapitres 2, 3, 4, 14 et 15 du manuel, l'exemple 13 et les
+  commentaires des builds et des tests. Vérifié en local : CMake GCC SSE2 (76
+  tests), FPU avec `-Werror` (73), Clang 18 avec `-Werror` (74),
+  `GAOL_PRESERVE_ROUNDING=ON` (60), autotools (36 tests et 16 exemples,
+  `make distclean`, `tests.sh`), meson (36), le manuel (les mêmes « Overfull »
+  que celui de `dev`). Relue par un relecteur indépendant : aucune erreur de
+  logique ; une trentaine de passages qui disaient encore le contraire,
+  corrigés par `990a88ed` ; trois questions ouvertes, tranchées (3.106).
+  Pour la synthèse : deux puces (`doc/differences.md`, `ChangeLog`). Sa CI, au
+  premier passage (`6f9a7000`) : 86 contrôles verts et deux jobs de macOS 26
+  arm64 jamais pris par un exécuteur (« not acquired ») ; au second
+  (`ec8412d8`) : 7 verts et 81 en cours à la fusion. Fusionnée par le
+  mainteneur le 9 décembre à 20 h 18 UTC (`82002563`, tête `ec8412d8`).
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -12851,6 +12903,50 @@ sur les points de VF qui restent. Ses réponses :
   près.
 - **Fait** : #492, fusionnée le 9 décembre (2.3).
 
+### 3.106 Le 9 décembre : `-frounding-math` redonné au code utilisateur (#494)
+
+- **Le constat** (la session qui travaille sur Codac, le 9 décembre) : sur
+  codac-team/codac#475, Codac construit sur GAOL 5.1.0 (le `master` de GAOL)
+  échoue à deux tests sous Linux x86-64 avec GCC 15.2 en Release (`SlicedTube
+  as operator (nd case)` et `SampledTraj as operator (nd case)`) : à t ≈ 5,
+  au bord du domaine [0, 5], `h.eval(t)` donne [-∞, +∞]. Le diagnostic de la
+  session : Codac calcule ses propres doubles dans l'arrondi vers le haut que
+  GAOL laisse (`codac2_math.h`), et sans `-frounding-math`, que #449 ne donne
+  plus, GCC compte à la compilation, au plus près, les 501 tours de `for
+  (double t = 0; t < 5; t += 1e-2)` (dans les tests et dans
+  `TrajBase<T>::sampled()`), dont le dernier a t = 5.0000000000001155.
+- **Décidé le 9 décembre** (ses réponses) :
+  - d'abord : « Donne la correction a faire dans Codac a la session qui t'a
+    envoyé le message », et pas d'exemple de la boucle dans `doc/using.md`
+    (« Non ») ; un patch de `scripts/CMakeModules/codac_gaol.cmake` lui est
+    donné, appliqué à #475, puis retiré sur la demande du mainteneur ;
+  - puis, sur sa proposition (« je pense qu'il serait bon qua GAOL donne
+    l'option -frounding-math à tout les programme qui l'utilise quand on a
+    PRESERVED_ROUNDING=OFF. Peut-être même l'option -ffp-contract=off
+    également ») : « seulement -founding-math et /fp:strict pour Visual C++
+    quand on a PRESERVE_ROUNDING=OFF. Ne met pas l'option -ffp-contract=off ni
+    -fno-section-anchors » ; `/fp:strict` avec clang-cl aussi (« oui ») ; pas
+    de mesure du coût avant (« non ») ; « ce sera 5.1.1, mais quand on fera la
+    PR de dev vers master. Ce n'est pas le moment. Ces modif vont dans une PR
+    vers dev comme "d'habitude" ». La session conseillait les deux options,
+    `-frounding-math` et `-ffp-contract=off` ;
+  - les questions ouvertes de #494 : `-flto` sans `GAOL_PRESERVE_ROUNDING`
+    (GCC peut maintenant insérer les fonctions de GAOL dans le code
+    utilisateur, dont le `-ffp-contract` s'applique alors : `a*b + c` fusionné
+    en `vfmadd`, mesure du relecteur) : « non », ni texte, ni job, ni refus ;
+    le `/fp:fast` d'un projet, que le `/fp:strict` de `gaol::gaol` remplace
+    (D9025) au lieu que `gaol/gaol_config.h` le refuse : « non », pas
+    documenté ; les tests du job Debian 12 arm64 (GCC 12), qui reçoivent
+    `-frounding-math` sans `-fno-section-anchors` : « ok laisse comme ça » ;
+  - sur « as-tu des questions ? », #494 ouverte : la synthèse de #488, #489 et
+    #491 à #494 et la version 5.1.1 : « Plus tard, sur ton mot » (le choix
+    conseillé était la synthèse, puis la 5.1.1, après #494 ; les autres, la
+    5.1.1 tout de suite, ou une issue) ; un essai de Codac #475 avec la
+    branche de #494 : « Non, attendre master » (le choix conseillé était un
+    essai local).
+- **Fait** : #494, fusionnée le 9 décembre (2.3). Restent sa part de la
+  synthèse et la version 5.1.1, sur le mot du mainteneur (`TODO.md`).
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -16490,6 +16586,17 @@ leurs registres n'étaient pas faits :
 - La CI de `dev` à `f385c691` (la fusion de #493) tournait au moment des
   registres.
 
+### 7.133 Le 9 décembre (#494 : les registres)
+
+- Directement sur `dev`, depuis le clone du scratchpad de la session, sur
+  « j'ai fusionné » du mainteneur : `TODO.md` (l'en-tête ; la section « Après
+  les pull requests des 8 et 9 décembre » et la synthèse ; la version 5.1.1
+  dans « Pour la prochaine version »), ce fichier (l'en-tête, la liste des
+  registres, 1, 2.3, 3.106, 7.133 et 8.1), `process.md` (l'en-tête et §12) et
+  l'issue #179.
+- La CI de `dev` à `82002563` (la fusion de #494) tournait au moment des
+  registres.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -16964,6 +17071,9 @@ leurs registres n'étaient pas faits :
 - [x] Celle de #493 (`no-excess-precision-standard`), supprimée sur GitHub à
   la fusion le 9 décembre, et sa copie locale, dans le clone du scratchpad, sa
   pointe étant dans `dev`.
+- [x] Celle de #494 (`user-rounding-math`), supprimée sur GitHub à la fusion le
+  9 décembre, et sa copie locale, dans le clone du scratchpad, sa pointe étant
+  dans `dev`.
 
 ### 8.2 Les branches inachevées
 

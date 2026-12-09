@@ -14,8 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 9 décembre 2026, au commit `f385c691` de `dev` (la
-fusion de #493, hors des points), après `43178590` (la fusion de #492, hors des
+Dernière mise à jour : 9 décembre 2026, au commit `82002563` de `dev` (la
+fusion de #494, hors des points), après `f385c691` (la fusion de #493, hors des
+points), après `43178590` (la fusion de #492, hors des
 points), après `c50bfd35` (la fusion de #491, hors des
 points, après celle de #490), après `6b501a43` (la
 fusion de #488, après celles de #487, #489, #486 et #485, hors des points),
@@ -1333,11 +1334,16 @@ git ls-remote --heads origin
   (`c50bfd35`), et #492 (hors des points : les refus disent quoi utiliser à
   la place ; 2.3, 3.105 et 7.131) à 13 h 31 UTC (`43178590`), et #493 (hors
   des points : CORE-MATH sans `-fexcess-precision=standard` ; 2.3, 3.103 et
-  7.132) à 20 h 03 UTC (`f385c691`) ;
+  7.132) à 20 h 03 UTC (`f385c691`), et #494 (hors des points :
+  `-frounding-math`, ou `/fp:strict`, redonné au code qui utilise GAOL sans
+  `GAOL_PRESERVE_ROUNDING` ; 2.3, 3.106 et 7.133) à 20 h 18 UTC
+  (`82002563`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : #494 est ouverte (`-frounding-math`, ou `/fp:strict`,
-  redonné au code qui utilise GAOL sans `GAOL_PRESERVE_ROUNDING`). #493 est
+- **En cours** : aucune pull request n'est ouverte. #494 est fusionnée le 9
+  décembre, les registres faits (`TODO_DONE.md` 2.3, 3.106 et 7.133) : sans
+  `GAOL_PRESERVE_ROUNDING`, le code qui utilise GAOL reçoit de nouveau
+  `-frounding-math` (`/fp:strict` avec Visual C++ et clang-cl). #493 est
   fusionnée le 9 décembre, les registres faits (`TODO_DONE.md` 2.3, 3.103 et
   7.132) : `-fexcess-precision=standard` n'est plus donné nulle part. #492 est
   fusionnée le 9 décembre, rebasée sur
@@ -1546,8 +1552,10 @@ git ls-remote --heads origin
   de `-DGAOL_FMA=OFF`, la Table 10.7 dans les textes d'ITF1788 et le test de la
   pull request de Boost.Interval, chaque point sur son mot ; la simplification
   de `gaol/` (*décidé le 8 décembre*, `TODO_DONE.md` 3.100), après les
-  registres de #485 à #489, et la synthèse de #488, #489, #491, #492 et
-  #493, sur son mot, avec le manuel ; une nouvelle tâche
+  registres de #485 à #489, et la synthèse de #488, #489 et #491 à #494, sur
+  son mot, avec le manuel, puis la version 5.1.1, qui portera #494 vers
+  `master`, sur son mot aussi (*décidé le 9 décembre*, `TODO_DONE.md` 3.106) ;
+  une nouvelle tâche
   ne vient que du mainteneur.
   VJ et VM
   sont revues le 2 décembre, après VK (`TODO_DONE.md` 7.90) ; le 3, le
