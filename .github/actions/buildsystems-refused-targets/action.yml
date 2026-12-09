@@ -1,0 +1,53 @@
+# The targets of Windows that gaol/gaol_config.h refuses when compiling
+# (ARM64EC, Windows on 32-bit ARM with a compiler other than Visual C++,
+# mingw-w64 for 64-bit ARM of version 12 or later linked with msvcrt.dll) are
+# refused by the three builds when configuring, with what to build instead:
+# .github/scripts/refused-targets.sh configures each build with the macros of
+# these targets defined by hand, for the C and the C++ compiler, and checks
+# the messages (GAOL v5). No job has these toolchains.
+# The steps of the job refused-targets of build-systems.yml, for one
+# configuration of the group of the job that calls this action (GAOL v5).
+name: buildsystems-refused-targets
+description: The job refused-targets of build-systems.yml for one configuration
+inputs:
+  desc:
+    description: The key desc of the row of the matrix of the job
+    default: ''
+runs:
+  using: composite
+  steps:
+    # In a group of configurations the job runs several of them: each
+    # starts from the tree as git has it, and from a temporary directory
+    # without what the previous ones left in it (GAOL v5)
+    - name: The tree and the temporary directory as the job found them
+      shell: bash
+      env:
+        DESC: ${{ inputs.desc }}
+      run: |
+        printf '\n## %s\n\n' "$DESC" >> "$GITHUB_STEP_SUMMARY"
+        if [ "$RUNNER_OS" = Linux ]; then
+          # the containers write as root in the tree
+          sudo chown -R "$(id -u):$(id -g)" .
+        fi
+        git clean -ffdx -q
+        git reset --hard -q
+        for name in gaol gaol_installed.lib configure.log no-python build-no-python audit multi multi.log; do rm -rf "${RUNNER_TEMP:?}/$name"; done
+        test -z "$(git status --porcelain --ignored)"
+    - name: Tools
+      shell: bash -e {0}
+      run: |
+        sudo apt-get update -q
+        sudo apt-get install -y -q g++ cmake pipx
+        pipx install --force meson
+        pipx install ninja
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+    - name: The three builds refuse the targets of Windows that gaol/gaol_config.h refuses, and say what to build instead
+      shell: bash -e {0}
+      env:
+        CC: gcc
+        CXX: g++
+      run: |
+        gcc --version | head -n 1
+        cmake --version | head -n 1
+        meson --version
+        sh .github/scripts/refused-targets.sh "$RUNNER_TEMP/refused-targets"

@@ -1,0 +1,80 @@
+# Visual C++ for 32-bit ARM (-A ARM), which GAOL accepts, is built here and
+# nothing is run (GAOL v5): no hosted runner runs a program for 32-bit ARM
+# Windows (the Windows 11 25H2 of the arm64 runners, on Azure Cobalt 100, says
+# "The specified executable is not a valid application for this OS platform"),
+# so that no job checks the bounds GAOL computes there. The Windows SDK
+# 10.0.26100 no longer builds for 32-bit ARM (MSB8087), and the images of
+# Visual Studio 2026 have no tools for it: Visual Studio 2022 with the SDK
+# 10.0.22621, which the image windows-2022 has. Its CL.exe (MSVC 19.44) crashes (exit code
+# -1073741819, an access violation) on tests/reverse.cpp and
+# tests/compoundm1.cpp: these two may fail so, and nothing else may fail.
+# The steps of the job visual-studio-arm32 of windows.yml, for one
+# configuration of the group of the job that calls this action (GAOL v5).
+name: windows-visual-studio-arm32
+description: The job visual-studio-arm32 of windows.yml for one configuration
+inputs:
+  desc:
+    description: The key desc of the row of the matrix of the job
+    default: ''
+runs:
+  using: composite
+  steps:
+    # In a group of configurations the job runs several of them: each
+    # starts from the tree as git has it, and from a temporary directory
+    # without what the previous ones left in it (GAOL v5)
+    - name: The tree and the temporary directory as the job found them
+      shell: bash
+      env:
+        DESC: ${{ inputs.desc }}
+      run: |
+        printf '\n## %s\n\n' "$DESC" >> "$GITHUB_STEP_SUMMARY"
+        if [ "$RUNNER_OS" = Linux ]; then
+          # the containers write as root in the tree
+          sudo chown -R "$(id -u):$(id -g)" .
+        fi
+        git clean -ffdx -q
+        git reset --hard -q
+        for name in gaol gaol_installed.lib configure.log no-python build-no-python audit multi multi.log; do rm -rf "${RUNNER_TEMP:?}/$name"; done
+        test -z "$(git status --porcelain --ignored)"
+    - name: Configure for 32-bit ARM, with the SDK 10.0.22621
+      shell: bash -e {0}
+      run: |
+        set -o pipefail
+        cmake -S . -B build -G "Visual Studio 17 2022" -A "ARM,version=10.0.22621.0" -DWITH_TESTS=ON -DWITH_EXAMPLES=ON | tee configure.log
+        grep "The CXX compiler identification is MSVC" configure.log
+        grep "Selecting Windows SDK version 10.0.22621.0" configure.log
+        # The FPU intervals: neither SSE2 nor NEON on 32-bit ARM
+        sh .github/scripts/check-intervals.sh build/gaol/gaol_configuration.h fpu
+    - name: Build the library, the tests and the examples, and run nothing
+      shell: bash -e {0}
+      run: |
+        set +e
+        cmake --build build --config Release -j 4 2>&1 | tee build.log
+        set -e
+        # The errors of the build: the crash of CL.exe on the two programs
+        # above, and nothing else
+        grep -E ": (fatal )?error " build.log > errors.log || true
+        unexpected=$(grep -v -E '"CL.exe" exited with code -1073741819\. \[[^]]*\\gaol_test_(reverse|compoundm1)\.vcxproj\]' errors.log || true)
+        if [ -n "$unexpected" ]; then
+          printf '%s\n' "$unexpected"
+          echo "Errors other than the crash of CL.exe on tests/reverse.cpp and tests/compoundm1.cpp"
+          exit 1
+        fi
+        crashed=$(grep -o -E 'gaol_test_(reverse|compoundm1)' errors.log | sort -u | tr '\n' ' ')
+        echo "CL.exe crashed on: ${crashed:-nothing}"
+        printf 'CL.exe crashed on: %s\n\n' "${crashed:-nothing}" >> "$GITHUB_STEP_SUMMARY"
+        test -f build/Release/gaol.lib
+    # Each program built is code for 32-bit ARM: the machine of its PE header
+    # is 0x01C4 (ARMNT)
+    - name: The programs are for 32-bit ARM
+      shell: pwsh
+      run: |
+        $programs = Get-ChildItem build/tests/Release, build/examples/Release -Filter *.exe -ErrorAction SilentlyContinue
+        if ($programs.Count -lt 20) { Write-Host "only $($programs.Count) programs built"; exit 1 }
+        foreach ($p in $programs) {
+          $bytes = [IO.File]::ReadAllBytes($p.FullName)
+          $machine = [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 0x3C) + 4)
+          if ($machine -ne 0x01C4) { Write-Host ("{0}: machine 0x{1:X4}, not ARMNT" -f $p.Name, $machine); exit 1 }
+        }
+        Write-Host "$($programs.Count) programs for 32-bit ARM (ARMNT), none run"
+        "$($programs.Count) programs for 32-bit ARM (ARMNT), none run" >> $env:GITHUB_STEP_SUMMARY
