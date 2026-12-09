@@ -9,8 +9,8 @@ les registres viennent de sa session ; avant, `6b501a43`, la fusion de #488 le
 8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et #485) : la tâche
 VN, ajoutée le 6 décembre après le nettoyage de `TODO_AFTER.md`
 (`TODO_DONE.md` 3.98), ce que #485 à #489 laissent à faire, la part de #491 à
-#494 dans la synthèse et la version 5.1.1 (ci-dessous). Aucune pull request
-n'est ouverte.
+#494 dans la synthèse et la version 5.2.0 (ci-dessous), que #495 et #496,
+ouvertes le 9 décembre, proposent.
 Les tâches de ce fichier, de PA à VM, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -98,7 +98,8 @@ tranchées, sans autre code que #493 (3.103). Restent :
   `GAOL_SSE2=OFF` et les avertissements) et, dans `doc/using.md`, la précision
   de l'x87 que GAOL laisse au programme (fausse à 24 bits), #492, qui récrit
   les mêmes paragraphes du chapitre 2, étant fusionnée (*décidé le 9
-  décembre*, `TODO_DONE.md` 3.103). Sur le mot du mainteneur.
+  décembre*, `TODO_DONE.md` 3.103). Faite dans #495, la pull request de la
+  version 5.2.0 (ci-dessous), ouverte le 9 décembre (3.107).
 
 ## Pour la prochaine version
 
@@ -113,11 +114,17 @@ tranchées, sans autre code que #493 (3.103). Restent :
   mainteneur, au-dessus de la liste que GitHub engendre (*décidé le 7
   décembre*). La version est faite. Après elle, aucune tâche ne commence sans
   son mot (VN comprise).
-- **La version 5.1.1** [S] : elle portera #494, que Codac attend (son
-  `FetchContent` prend `master`), par la pull request de `dev` vers `master`
-  (`process.md` §13), et la synthèse ci-dessus avant elle ; plus tard, sur le
-  mot du mainteneur (*décidé le 9 décembre*, `TODO_DONE.md` 3.106). La session
-  qui travaille sur Codac est à prévenir quand `master` l'aura.
+- **La version 5.2.0** [S] (5.1.1 avant le 9 décembre au soir) : elle porte
+  #494, que Codac attend (son `FetchContent` prend `master`), et la synthèse
+  ci-dessus avant elle (*décidé le 9 décembre*, `TODO_DONE.md` 3.106 et 3.107).
+  Proposée le 9 décembre, sur la demande du mainteneur, par #495
+  (`version-5.2.0` → `dev`) et #496 (`release-5.2.0` → `master`, la même
+  branche plus la suppression des cinq notes), à fusionner par lui
+  (`process.md` §13). Restent ses questions ouvertes (la couverture, non
+  refaite ; les textes qui disent les bornes les plus serrées partout, sans
+  réserve pour l'x87 de #491), puis, après la fusion, l'étiquette `v5.2.0`, la
+  Release et ses notes ; la session qui travaille sur Codac est à prévenir
+  quand `master` aura 5.2.0.
 
 ## Comment tenir ce fichier
 

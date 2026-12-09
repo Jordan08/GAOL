@@ -1340,7 +1340,11 @@ git ls-remote --heads origin
   (`82002563`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : aucune pull request n'est ouverte. #494 est fusionnée le 9
+- **En cours** : la version 5.2.0 (5.1.1 avant le 9 décembre au soir), avec la
+  synthèse de #488, #489 et #491 à #494, est proposée le 9 décembre, sur la
+  demande du mainteneur, par #495 (`version-5.2.0` → `dev`) et #496
+  (`release-5.2.0` → `master`, sans les notes), à fusionner par lui
+  (`TODO_DONE.md` 3.107, §13). #494 est fusionnée le 9
   décembre, les registres faits (`TODO_DONE.md` 2.3, 3.106 et 7.133) : sans
   `GAOL_PRESERVE_ROUNDING`, le code qui utilise GAOL reçoit de nouveau
   `-frounding-math` (`/fp:strict` avec Visual C++ et clang-cl). #493 est
@@ -1552,9 +1556,10 @@ git ls-remote --heads origin
   de `-DGAOL_FMA=OFF`, la Table 10.7 dans les textes d'ITF1788 et le test de la
   pull request de Boost.Interval, chaque point sur son mot ; la simplification
   de `gaol/` (*décidé le 8 décembre*, `TODO_DONE.md` 3.100), après les
-  registres de #485 à #489, et la synthèse de #488, #489 et #491 à #494, sur
-  son mot, avec le manuel, puis la version 5.1.1, qui portera #494 vers
-  `master`, sur son mot aussi (*décidé le 9 décembre*, `TODO_DONE.md` 3.106) ;
+  registres de #485 à #489 ; après la fusion de #495 et #496, l'étiquette
+  `v5.2.0`, la Release et ses notes (§13 ; la synthèse de #488, #489 et #491
+  à #494 et la version 5.2.0, qui porte #494 vers `master`, sont dans #495 et
+  #496 : `TODO_DONE.md` 3.106 et 3.107) ;
   une nouvelle tâche
   ne vient que du mainteneur.
   VJ et VM
@@ -1620,7 +1625,9 @@ jamais `master` dans `dev`**, et n'ouvre aucune pull request de `master` vers
 `dev` (comme #406 après 5.0.2, #403 après 5.0.1) : la fusion supprimerait les
 notes de `dev`, sans conflit si `dev` ne les a pas changées depuis la base
 commune. `dev` reçoit la version par la première pull request ; les registres
-de la version se font sur `dev` seul, après les fusions (§9). Pour 5.1.0 :
+de la version se font sur `dev` seul, après les fusions (§9). Pour 5.2.0 :
+#495 (vers `dev`) et #496 (vers `master`), ouvertes le 9 décembre, avec la
+synthèse de #488, #489 et #491 à #494 en tête de la branche. Pour 5.1.0 :
 #483 (vers `dev`) et #484 (vers `master`), ouvertes le 6 décembre et
 fusionnées le 7 (`9ee8feb1` et `29490de2`), l'étiquette `v5.1.0` posée le 7
 sur `29490de2`. Après la

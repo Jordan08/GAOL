@@ -124,6 +124,12 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 9 décembre 2026
 
+- **La version 5.2.0 est proposée, avec la synthèse de #488, #489 et #491 à
+  #494** (3.107) : #495 (`version-5.2.0` → `dev`) et #496 (`release-5.2.0` →
+  `master`, la même branche plus la suppression de `TODO.md`, `TODO_AFTER.md`,
+  `TODO_DONE.md`, `process.md` et `STEP.md`), ouvertes le 9 décembre, à
+  fusionner par le mainteneur ; puis l'étiquette `v5.2.0` (`process.md` §13).
+  5.2.0 est la version que `TODO.md` appelait 5.1.1 (3.106).
 - **#494, hors des points, fusionnée le 9 décembre** (2.3 et 3.106) : sans
   `GAOL_PRESERVE_ROUNDING`, `gaol::gaol`, `gaol.pc` et `gaol_dep` redonnent
   au code qui utilise GAOL `-frounding-math` (GCC et Clang, après
@@ -12947,6 +12953,35 @@ sur les points de VF qui restent. Ses réponses :
 - **Fait** : #494, fusionnée le 9 décembre (2.3). Restent sa part de la
   synthèse et la version 5.1.1, sur le mot du mainteneur (`TODO.md`).
 
+### 3.107 Le 9 décembre : la version 5.2.0, avec la synthèse de #488, #489 et #491 à #494 (#495 et #496)
+
+- **Demandé** : « fait la PR pour fusionner dev dans master et passer à la
+  version 5.2.0 Attention, je ne vaux pas qu'il y ait les fichiers TODO*.md ,
+  process.md ni STEP.md dans master ». 5.2.0 plutôt que la 5.1.1 du 9 décembre
+  (3.106).
+- **Fait** sans nouvelle question, par les décisions déjà prises : deux pull
+  requests aux mêmes commits (3.99, `process.md` §13), #495 (`version-5.2.0` →
+  `dev`) et #496 (`release-5.2.0` → `master`, plus `0863c7f8`, qui supprime les
+  notes) ; la synthèse avant la version (3.106), en tête de la branche ;
+  l'édition du manuel « 5.2 », datée du « 9 December 2026 », et
+  `libgaol.so.5.2.0` comme exemple, comme pour 5.1.0 (3.99). Les commits : la
+  synthèse (`doc/differences.md` et `doc/using.md`, le manuel de #491 aux
+  chapitres 2 à 4, 14 et 15, `doc/building.md`, l'entrée « GAOL 5.2.0 » du
+  `ChangeLog`), la version (`VERSION.txt`, `configure` régénéré par autoconf
+  2.72, l'édition, les textes), les corrections de la relecture, et le PDF (409
+  pages). Un relecteur indépendant a trouvé un point bloquant, corrigé : la
+  racine carrée de CORE-MATH dite SSE2 sur tout x86 32 bits, `fsqrt` sur l'x87.
+  Vérifié : CMake 74 tests sur 74, autotools 36 et 16, meson 34, les trois en
+  bibliothèque partagée, `libgaol.so.5.2.0` de soname `libgaol.so.5`, les mêmes
+  653 symboles exportés que la bibliothèque de 5.1.0 ; le PDF avec les 7 lignes
+  trop larges de `dev` ; `release-5.2.0` se fusionne dans `master` sans conflit,
+  avec son propre arbre.
+- **Questions ouvertes de #495** : la couverture, non refaite (la session
+  conseille de ne pas la refaire, comme pour 5.0.2) ; les textes qui disent les
+  bornes les plus serrées partout, sans réserve pour l'x87 (`doc/building.md`,
+  `doc/accuracy.md`, le manuel) ; après la fusion, l'étiquette `v5.2.0`, la
+  Release et ses notes, et la session de Codac à prévenir.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -16596,6 +16631,15 @@ leurs registres n'étaient pas faits :
   l'issue #179.
 - La CI de `dev` à `82002563` (la fusion de #494) tournait au moment des
   registres.
+
+### 7.134 Le 9 décembre (la version 5.2.0 proposée : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, la synthèse, la version 5.2.0
+  dans « Pour la prochaine version »), ce fichier (1, 3.107 et 7.134),
+  `process.md` (§12 et §13) et l'issue #179. Les branches `version-5.2.0` et
+  `release-5.2.0` sont faites dans `GAOL_V8`, poussées par https (aucun
+  workflow ne change). Aucune fusion depuis `82002563` : les en-têtes qui
+  citent ce commit ne changent pas.
 
 ## 8. Le ménage fait
 
