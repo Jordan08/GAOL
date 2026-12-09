@@ -134,9 +134,11 @@ GAOL v5). The badges of
     job on x86 asks for the FPU intervals (`GAOL_SIMD=OFF`), so that their code,
     and the rounding direction they keep through the x87 unit and MXCSR, stay
     covered, and a job on arm64 with Visual C++ and another with clang-cl do
-    the same (`GAOL_SIMD=OFF`). A job on x86 builds GAOL for a processor
-    without SSE2 (`GAOL_SSE2=OFF`), with `/arch:IA32`, the doubles computed on
-    the x87 unit (GAOL v5). Four x64 configurations, three with Visual C++
+    the same (`GAOL_SIMD=OFF`). No job builds GAOL for a processor without
+    SSE2 with Visual C++ (`GAOL_SSE2=OFF`, `/arch:IA32`), whose wrong values
+    at the edges of the range of the doubles the configuration warns of (see
+    [The three builds](three-builds.md#compilers-and-options-refused); GAOL
+    v5). Four x64 configurations, three with Visual C++
     (2022 Debug, 2026 Release, 2026 Release with `/W4 /WX`) and one with
     clang-cl, ask for the AVX-512 path (`GAOL_PREFER_AVX512`, a setting of the
     developers), as the one with the rounding direction preserved gets it from

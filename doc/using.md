@@ -1848,9 +1848,12 @@ Each operation therefore reads the two registers, the control word with `fnstcw`
 and MXCSR with `stmxcsr`, in one asm statement (inline assembly with Visual
 C++), where it called `fegetround()` and read MXCSR (GAOL v5). A GAOL built
 for a processor without SSE2 (`GAOL_USING_X87_UNIT`, GAOL v5) computes its
-doubles on the x87 unit, and reads and writes its control word alone: MXCSR,
-which the processors before the Pentium III have not, rounds none of its
-doubles there, and is left as it is. That call took
+doubles on the x87 unit, and with GCC reads and writes its control word alone:
+MXCSR, which the processors before the Pentium III have not, rounds none of its
+doubles there, and is left as it is. With Visual C++, MXCSR is read and written
+with the control word where the processor has it (`cpuid`), as with
+`/arch:SSE2`: the C runtime computes its own functions with SSE2 there, and its
+`fegetround()` gives -1 when the two units differ. That call took
 about 80 ns with Visual C++ for x86: `x + y` took 81 to 100 ns, and a line of 15
 additions 1 211 to 1 546 ns, in the step of the continuous integration that runs
 `gaol_performance`. The registers are written (`fldcw`, `ldmxcsr`) only when the

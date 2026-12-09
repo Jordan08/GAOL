@@ -171,29 +171,35 @@ machine does, and the headers hold the type of intervals it chose.
   machine building runs a program compiled with it.
 - **The doubles of a 32-bit x86 processor without SSE2** (GAOL v5): they are
   computed with SSE2 (`-msse2 -mfpmath=sse`, `/arch:SSE2` with Visual C++)
-  wherever the machine building runs a program compiled for it, and on the
-  x87 unit where it does not, which a warning of the configuration says:
-  with GCC, `-ffloat-store`, which stores each double variable in memory and
-  so rounds it to a double, and `-fexcess-precision=fast`, which keeps GCC 13
-  and later from leaving the temporaries in `long double`
-  (`-mfpmath=387 -ffloat-store -fexcess-precision=fast`, which `gaol::gaol`,
-  `gaol.pc` and `gaol_dep` give to the code using GAOL too), or with Visual
-  C++ and `/arch:IA32`; Clang, which ignores `-ffloat-store`, and MinGW-w64
-  and Cygwin, which no job runs there, are refused. The intervals are then
-  those of the FPU, without the fused multiply-add instructions, which
-  compute in the SSE registers, and `fma()` is `gaol_fma_upward()`, computed
-  with integers. Rounded upward twice, in the registers and then to a
-  double, a result is rounded upward once; rounded to nearest twice, a
-  result can be the other neighbour of the exact value, so that on this kind
-  of processor nothing ensures that every interval GAOL computes is the
-  tightest one. GAOL leaves the precision of the x87 unit as the program has
-  it, 64 bits by default with glibc and 53 with Visual C++; at 24 bits the
-  bounds are wrong (see
-  [The three builds](three-builds.md#compilers-and-options-refused)). A
-  program that does not run, with the flags of the machine and without
-  SSE2, keeps SSE2, as a cross-compilation does; `-DGAOL_SSE2=OFF` asks for
-  the x87 unit (see
-  [The settings of the developers](#the-settings-of-the-developers)).
+  wherever the machine building runs a program compiled for it, and on the x87
+  unit where it does not, which a warning of the configuration says: with GCC,
+  `-ffloat-store`, which stores each double variable in memory and so rounds
+  it to a double, and `-fexcess-precision=fast`, which keeps GCC 13 and later
+  from leaving the temporaries in `long double` (`-mfpmath=387 -ffloat-store
+  -fexcess-precision=fast`, which `gaol::gaol`, `gaol.pc` and `gaol_dep` give
+  to the code using GAOL too), or with Visual C++ and `/arch:IA32`; Clang,
+  which ignores `-ffloat-store`, and MinGW-w64 and Cygwin, which no job runs
+  there, are refused. With Visual C++ (`/arch:IA32`), which has no
+  `-ffloat-store` and keeps the intermediate values of an expression with the
+  15-bit exponent of the x87 registers, some functions give wrong values at
+  the edges of the range of the doubles, whose bounds may not enclose the
+  exact results (22 checks of the tests: `cancel_minus()` and `cancel_plus()`
+  next to `DBL_MAX`, the floors of the division of a subnormal by pi, `pown()`
+  beyond the long longs, `atan2_rel()`), which a second warning of the
+  configuration says; no job of the continuous integration builds that
+  configuration (GAOL v5). The intervals are then those of the FPU, without
+  the fused multiply-add instructions, which compute in the SSE registers, and
+  `fma()` is `gaol_fma_upward()`, computed with integers. Rounded upward
+  twice, in the registers and then to a double, a result is rounded upward
+  once; rounded to nearest twice, a result can be the other neighbour of the
+  exact value, so that on this kind of processor nothing ensures that every
+  interval GAOL computes is the tightest one. GAOL leaves the precision of the
+  x87 unit as the program has it, 64 bits by default with glibc and 53 with
+  Visual C++; at 24 bits the bounds are wrong (see [The three
+  builds](three-builds.md#compilers-and-options-refused)). A program that does
+  not run, with the flags of the machine and without SSE2, keeps SSE2, as a
+  cross-compilation does; `-DGAOL_SSE2=OFF` asks for the x87 unit (see [The
+  settings of the developers](#the-settings-of-the-developers)).
 - **The AVX-512 path** (was `GAOL_PREFER_AVX512`, `--enable-prefer-avx512`,
   `enable-prefer-avx512`): +, -, *, /, sqr, sqrt and, with FMA, the integer
   powers beyond 1 and -1 within the range of their kernel (see
