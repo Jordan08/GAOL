@@ -1344,7 +1344,10 @@ git ls-remote --heads origin
   22 h 08 UTC (`f6171faa` et `0bab22bb`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : aucune pull request n'est ouverte. La version 5.2.0 (5.1.1
+- **En cours** : #497 (hors des points : la configuration « macOS 15 x86_64
+  GCC Debug ASan+UBSan » prend `gcc@15`, que l'image a déjà, Homebrew 7 ne
+  faisant plus de bouteilles pour macOS sur Intel ; *décidé le 10 décembre*,
+  `TODO_DONE.md` 3.107) est ouverte. La version 5.2.0 (5.1.1
   avant le 9 décembre au soir), avec la synthèse de #488, #489 et #491 à #494,
   est fusionnée le 9 décembre à 22 h 08 UTC, sur la demande du mainteneur, par
   #495 (`version-5.2.0` → `dev`, `f6171faa`) et #496 (`release-5.2.0` →
@@ -1566,10 +1569,11 @@ git ls-remote --heads origin
   de `-DGAOL_FMA=OFF`, la Table 10.7 dans les textes d'ITF1788 et le test de la
   pull request de Boost.Interval, chaque point sur son mot ; la simplification
   de `gaol/` (*décidé le 8 décembre*, `TODO_DONE.md` 3.100), après les
-  registres de #485 à #489 ; la question ouverte de #495 des bornes les plus
-  serrées partout, et le job macOS 15 x86_64 avec GCC de la CI, que Homebrew
-  ne trouve plus précompilé sur l'image du 7 décembre (`TODO_DONE.md` 3.107,
-  `TODO.md`), chacun sur son mot ;
+  registres de #485 à #489 ; la question ouverte de #497, les installations
+  de Homebrew des deux jobs macOS 15 x86_64 de `build-systems.yml`
+  (`TODO.md`), sur son mot ; les textes qui disent les bornes les plus serrées
+  partout restent sans réserve pour l'x87 (*décidé le 10 décembre*,
+  `TODO_DONE.md` 3.107) ;
   une nouvelle tâche
   ne vient que du mainteneur.
   VJ et VM

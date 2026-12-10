@@ -12,8 +12,8 @@ les registres viennent de sa session ; avant, `6b501a43`, la fusion de #488 le
 8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et #485) : la tâche
 VN, ajoutée le 6 décembre après le nettoyage de `TODO_AFTER.md`
 (`TODO_DONE.md` 3.98), ce que #485 à #489 laissent à faire, et ce que laisse
-la version 5.2.0, faite le 10 décembre (ci-dessous). Aucune pull request n'est
-ouverte.
+la version 5.2.0, faite le 10 décembre (ci-dessous). #497 (hors des points :
+les sanitizers de macOS 15 x86_64 avec GCC 15) est ouverte.
 Les tâches de ce fichier, de PA à VM, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -113,18 +113,18 @@ tranchées, sans autre code que #493 (3.103). Restent :
   puis ses notes : le résumé en anglais que le mainteneur a accepté, au-dessus
   de la liste que GitHub engendre (*décidé le 9 décembre*, `TODO_DONE.md`
   3.107). La couverture n'est pas refaite (*décidé le 9 décembre*). La
-  session de Codac est prévenue (elle prend 5.2.0). La version est faite. À
-  décider : les textes qui disent les bornes les plus serrées partout, sans
-  réserve pour l'x87 de #491 (`doc/building.md` ligne 18, `doc/accuracy.md`
-  ligne 72, le résumé, l'introduction, les chapitres 1, 2 et 11 et la
-  conclusion du manuel).
-- **Le job « macOS 15 x86_64 » de la CI, avec GCC** (trouvé le 10 décembre,
-  à décider) : sur l'image macos-15 du 7 décembre, Homebrew n'a plus GCC
-  16.2.0 précompilé pour Intel ; `brew install gcc` le compile, et la
-  configuration « GCC Debug ASan+UBSan » dépasse ses 90 minutes avant de
-  compiler GAOL (`TODO_DONE.md` 3.107). `gcc@15` (15.3.0) l'est encore. La
-  session propose une pull request vers `dev` qui l'installe sur cet
-  exécuteur, sur le mot du mainteneur.
+  session de Codac est prévenue (elle prend 5.2.0). Les textes qui disent les
+  bornes les plus serrées partout restent sans réserve pour l'x87 de #491
+  (*décidé le 10 décembre*, `TODO_DONE.md` 3.107). La version est faite.
+- **Le job « macOS 15 x86_64 » de la CI, avec GCC** (trouvé le 10 décembre) :
+  sur l'image macos-15 du 7 décembre (Homebrew 7, qui ne fait plus de
+  bouteilles pour macOS sur Intel), `brew install gcc` compile GCC 16.2.0, et
+  la configuration « GCC Debug ASan+UBSan » dépasse ses 90 minutes avant de
+  compiler GAOL (`TODO_DONE.md` 3.107). #497, ouverte le 10 décembre sur le
+  mot du mainteneur (*décidé le 10 décembre*), lui fait prendre `gcc@15`, que
+  l'image a déjà. Sa question ouverte : les deux jobs macOS 15 x86_64 de
+  `build-systems.yml`, dont `brew install coreutils` et `brew install pipx`
+  seraient compilés de même sur la nouvelle image.
 
 ## Comment tenir ce fichier
 

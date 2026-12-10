@@ -138,6 +138,11 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   le résumé en anglais accepté par le mainteneur, au-dessus de la liste que
   GitHub engendre (`process.md` §13). 5.2.0 est la version que `TODO.md`
   appelait 5.1.1 (3.106).
+- **#497, hors des points, ouverte le 10 décembre** (3.107) : la configuration
+  « macOS 15 x86_64 GCC Debug ASan+UBSan » prend `gcc@15`, que l'image a déjà,
+  au lieu de `gcc`, que Homebrew 7 compile sur l'image macos-15 du 7 décembre
+  au-delà des 90 minutes de l'étape, ne faisant plus de bouteilles pour macOS
+  sur Intel (`TODO.md`).
 - **#494, hors des points, fusionnée le 9 décembre** (2.3 et 3.106) : sans
   `GAOL_PRESERVE_ROUNDING`, `gaol::gaol`, `gaol.pc` et `gaol_dep` redonnent
   au code qui utilise GAOL `-frounding-math` (GCC et Clang, après
@@ -13046,8 +13051,16 @@ sur les points de VF qui restent. Ses réponses :
   #494 et #496). Le résumé accepté le 9 est posé au-dessus par
   `gh release edit --notes-file` : un paragraphe, puis « The code using GAOL »
   (#494), « 32-bit x86 without SSE2 » (#491) et « The builds » (#488, #489,
-  #492, #493). La version est faite. Le job macOS Intel est à décider
-  (`TODO.md`).
+  #492, #493). La version est faite.
+- **Décidé le 10 décembre** (ses réponses aux deux questions de la session
+  après la Release) : « oui, fais la PR gcc@15 sur dev » (une pull request
+  vers `dev` qui installe `gcc@15` au lieu de `gcc` pour cette configuration :
+  c'est #497, ouverte le même jour, relue par un relecteur indépendant,
+  `HOMEBREW_NO_INSTALL_UPGRADE=1` ajouté sur sa remarque ; sa question
+  ouverte : `brew install coreutils` et `brew install pipx` des deux jobs
+  macOS 15 x86_64 de `build-systems.yml`, que la nouvelle image compilerait
+  de même) ; « non laisse le texte » (les textes qui disent les bornes les
+  plus serrées partout restent sans réserve pour l'x87 de #491).
 - **Questions ouvertes de #495** : la couverture, non refaite (la session
   conseille de ne pas la refaire, comme pour 5.0.2) ; les textes qui disent les
   bornes les plus serrées partout, sans réserve pour l'x87 (`doc/building.md`,
@@ -16734,6 +16747,12 @@ leurs registres n'étaient pas faits :
   15 x86_64 avec GCC), ce fichier (le sommaire, 1, 3.107 et 7.137),
   `process.md` (l'en-tête, §12 et §13) et l'issue #179. Aucune fusion depuis
   `f6171faa` : les en-têtes qui citent ce commit ne changent pas.
+
+### 7.138 Le 10 décembre (les réponses après la Release, #497 ouverte : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, la version 5.2.0 et le job
+  macOS 15 x86_64 avec GCC), ce fichier (1, 3.107 et 7.138), `process.md`
+  (§12) et l'issue #179.
 
 ## 8. Le ménage fait
 
