@@ -810,6 +810,10 @@ Pour `TODO_AFTER.md` c'est l'issue #178. Pour `TODO_DONE.md`, l'issue #177 n'est
 plus mise à jour depuis le 28 octobre 2026 (*décidé*) : GitHub borne le corps
 d'une issue à 262 144 octets et ignore sans erreur, avec un HTTP 200, une mise à
 jour plus grosse ; le texte joint fait plus de 270 000. `TODO_DONE.md` fait foi.
+Les titres de #179 et de #178 sont « Reste à faire sur GAOL v5 » et « Reporté
+sur GAOL v5 », sans date ni liste de tâches, qui vieilliraient : la date est
+dans l'en-tête du corps, et le titre ne change plus (*décidé le 10 décembre*,
+`TODO_DONE.md` 3.107).
 
 Si `gh issue edit` ou `gh pr edit` échoue avec « Projects (classic) is being
 deprecated » (constaté avec `gh pr edit`), passe par l'API REST :

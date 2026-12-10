@@ -13105,6 +13105,15 @@ sur les points de VF qui restent. Ses réponses :
   et ses registres, rien ne commence sans son mot, ni la simplification de
   `gaol/` ni VN. Le mainteneur fusionne #497 le 10 décembre à 21 h 17 UTC
   (`bfe2fe5a`, 2.3) ; ses registres sont faits le même soir (7.140).
+- **Décidé le 10 décembre, après la fusion de #497** (ses réponses à « as-tu
+  des questions ? ») : si la CI de `dev` sur `bfe2fe5a` échoue au job macOS 15
+  x86_64, la session relance une fois une panne connue des exécuteurs, et
+  sinon lui donne la cause et une correction, sans pull request avant son mot ;
+  les trois branches locales de novembre (`mingw-soft-fma-merged` et
+  `backup-mingw-soft-fma-before-rebase`, le travail de #393, et
+  `todo-py9b-reference-decimals`, celui de #369, fermée) restent ; les
+  titres des issues #179 et #178 deviennent « Reste à faire sur GAOL v5 » et
+  « Reporté sur GAOL v5 », sans date (`process.md` §9).
 - **Questions ouvertes de #495** : la couverture, non refaite (la session
   conseille de ne pas la refaire, comme pour 5.0.2) ; les textes qui disent les
   bornes les plus serrées partout, sans réserve pour l'x87 (`doc/building.md`,
@@ -16810,6 +16819,14 @@ leurs registres n'étaient pas faits :
   GCC), ce fichier (l'en-tête, 1, 2.3, 3.107 et 7.140), `process.md`
   (l'en-tête et §12) et l'issue #179. La branche `macos-intel-gcc15` n'est
   plus sur GitHub ; la copie locale est supprimée.
+
+### 7.141 Le 10 décembre (les réponses après la fusion de #497 : les registres)
+
+- Directement sur `dev` : ce fichier (3.107 et 7.141) et `process.md` (§9, les
+  titres des issues). Par `gh` : les titres de #179 (« Reste à faire sur GAOL
+  v5 », qui disait « les tâches VA à VI (au 20 novembre 2026) ») et de #178
+  (« Reporté sur GAOL v5 », qui disait « au 29 novembre 2026 »). `TODO.md`
+  ne change pas, ni le corps de #179.
 
 ## 8. Le ménage fait
 
