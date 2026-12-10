@@ -27,9 +27,12 @@ measures only (see
 `manual/`, itself, or a file that holds the rules of the target `pdf` outside
 `manual/` (`CMakeLists.txt`, `meson.build`, `meson_options.txt`, `configure.ac`,
 `configure` and `VERSION.txt`); and so is `release.yml`, which runs for every
-tag of a commit of `master`: it builds the three packages of the version, tests
-them installed, and attaches them to the GitHub Release of the tag; a pull request that changes it or the files of
-CPack builds them without a Release (see
+tag of a commit of `master`: it builds the library of the version on 39
+configurations and 9 variants with the AVX-512 path, makes their archives and
+packages, tests them installed, and attaches them to the GitHub Release of the
+tag; a pull request that changes it, its script
+(`.github/scripts/release-package.sh`) or the files of CPack builds them without
+a Release (see
 [doc/building.md](building.md#the-archive-of-the-sources-and-the-packages);
 GAOL v5). The badges of
 [README.md](../README.md) show their state on `master`. They build on:

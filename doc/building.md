@@ -374,37 +374,60 @@ cmake --build build --config Release --target package
 |---|---|
 | `gaol-<version>.tar.gz` (`dist`, `package_source`, `make dist`, `meson dist --formats gztar`) | The sources, in `gaol-<version>/`, with `configure` and the `Makefile.in`: the three builds build them. The files of the commit less the notes of the work on GAOL v5 of the branch `dev`, `configure` as it was generated among them: if that was for another version than `VERSION.txt` holds, `configure --version` in the archive gives the old one, and CMake warns of it when it configures (see [The version of GAOL](#the-version-of-gaol)). |
 | `gaol-<version>-<system>.tar.gz` (`package`) | What `cmake --install` installs, in `gaol-<version>-<system>/`: the headers, `libgaol.a` (or `libgaol.so*` with `BUILD_SHARED_LIBS`), the CMake package of GAOL, `gaol.pc`, and the licences in `share/doc/gaol` (`COPYING.LIB`, and `LICENSE.CORE-MATH` for the functions of CORE-MATH that `libgaol` holds, which the three builds install), to extract anywhere, `gaol.pc` finding its directories from where it is. |
-| `libgaol-dev_<version>_<arch>.deb` (`package`, on Linux) | The same files in `/usr`, for `apt install ./libgaol-dev_<version>_<arch>.deb`: by default a static library and its headers, hence the name and the section `libdevel` of the development packages of Debian. |
-| `gaol-<version>-macos-arm64.pkg` (`cpack -G productbuild -D CPACK_PACKAGING_INSTALL_PREFIX=/usr/local -D CPACK_PACKAGE_FILE_NAME=gaol-<version>-macos-arm64`: without the first the files go in `/Applications`, without the second CPack names the file `gaol-<version>-<system>.pkg`) | The same files in `/usr/local`, for the Installer of macOS, or `sudo installer -pkg gaol-<version>-macos-arm64.pkg -target /`. Not signed: Gatekeeper blocks it until *Open Anyway* in System Settings > Privacy & Security allows it (no right click since macOS 15). No uninstaller: `pkgutil --only-files --files fr.ensta.gaol.Development` lists the files it installed, relative to `/`, and `sudo pkgutil --forget fr.ensta.gaol.Development` forgets the package once they are removed. |
-| `gaol-<version>-windows-x64.exe` (`cpack -G NSIS -D CPACK_PACKAGE_FILE_NAME=gaol-<version>-windows-x64`, without which CPack names it `gaol-<version>-<system>.exe`) | The same files in `C:\Program Files\gaol`, where `find_package(gaol)` finds them, with an uninstaller; `/S` installs it without a window. Built with `/MD`: a program built in Debug, with `/MDd`, does not link with it. Built with Visual C++ 2026 too: Microsoft guarantees the link only with a linker at least as recent, that of Visual Studio 2026 or later (Visual Studio 2022 may fail, which the continuous integration does not try), and the program then needs a Visual C++ Redistributable at least as recent. |
+| `libgaol-dev_<version>_<arch>.deb` (`package`, on Linux) | The same files in `/usr`, for `apt install ./libgaol-dev_<version>_<arch>.deb`: by default a static library and its headers, hence the name and the section `libdevel` of the development packages of Debian. `cpack -G DEB -D CPACK_DEBIAN_PACKAGE_RELEASE=<revision>` gives it a Debian revision, `libgaol-dev_<version>-<revision>_<arch>.deb`, as the Release does. |
+| `gaol-<version>-<name>.pkg` (`cpack -G productbuild -D CPACK_PACKAGING_INSTALL_PREFIX=/usr/local -D CPACK_PACKAGE_FILE_NAME=gaol-<version>-<name>`: without the first the files go in `/Applications`, without the second CPack names the file `gaol-<version>-<system>.pkg`) | The same files in `/usr/local`, for the Installer of macOS, or `sudo installer -pkg gaol-<version>-<name>.pkg -target /`. Not signed: Gatekeeper blocks it until *Open Anyway* in System Settings > Privacy & Security allows it (no right click since macOS 15). No uninstaller: `pkgutil --only-files --files fr.ensta.gaol.Development` lists the files it installed, relative to `/`, and `sudo pkgutil --forget fr.ensta.gaol.Development` forgets the package once they are removed. |
+| `gaol-<version>-<name>.exe` (`cpack -G NSIS -D CPACK_PACKAGE_FILE_NAME=gaol-<version>-<name>`, without which CPack names it `gaol-<version>-<system>.exe`) | The same files in `C:\Program Files\gaol` (`C:\Program Files (x86)\gaol` for a 32-bit library), where `find_package(gaol)` finds them, with an uninstaller; `/S` installs it without a window. Built with `/MD` (`-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL`): a program built in Debug, with `/MDd`, does not link with it. Microsoft guarantees the link of a static library only with a linker at least as recent as the compiler that built it, and the program then needs a Visual C++ Redistributable at least as recent: the library of Visual C++ 2026 for Visual Studio 2026 or later, that of Visual C++ 2022 for Visual Studio 2022 or later. |
 
-The workflow Release (`.github/workflows/release.yml`) makes three packages
-for each tag of a commit of `master`, the tag being the version of
-`VERSION.txt` (`5.0.0` or `v5.0.0`), and attaches them to the GitHub Release of
-the tag, which it makes if there is none, with the notes GitHub generates
-(GAOL v5): `libgaol-dev_<version>_amd64.deb` (Ubuntu 26.04 x86_64, the GCC of
-the system), `gaol-<version>-macos-arm64.pkg` (macOS 26 arm64, AppleClang, built
-for macOS 15 and later with `-DCMAKE_OSX_DEPLOYMENT_TARGET=15.0`, which the job
-checks in the objects of the library) and
-`gaol-<version>-windows-x64.exe` (Windows Server 2025, Visual C++ 2026 x64,
-`/MD`), in Release, with `-DGAOL_PREFER_AVX512=OFF` on x86-64. The two
-packages for x86-64 take the fused multiply-add instructions (`-mfma` for the
-`.deb`, `/arch:AVX2` for the `.exe`), and the job fails if the
-configuration leaves them out. Only the processors that have them run these
-two: Intel Haswell and AMD Excavator (2013-2015) and later ones. The `.exe` is
-built with `/arch:AVX2`, which takes AVX2 as well as FMA; the `.deb` is built
-with the GCC of the runner, which targets x86-64-v3 by default (AVX2, BMI and
-FMA): measured on 19 November 2026, `-DGAOL_FMA=OFF` gave the same `libgaol.a`,
-byte for byte, so the `.deb` of that build already needed these processors, and
-AMD Piledriver, which has FMA without AVX2, runs neither package. A package for
-any processor is built as above, with `-DGAOL_FMA=OFF`, and with
-`-march=x86-64` where the default of the compiler is higher. Each job runs the unit tests, makes the
-package, installs it on the runner, and builds and runs six of the unit tests
-again with the installed GAOL (`arithmetic`, `elementary`,
+The workflow Release (`.github/workflows/release.yml`) builds the library for
+each tag of a commit of `master`, the tag being the version of `VERSION.txt`
+(`5.0.0` or `v5.0.0`), and attaches the packages to the GitHub Release of the
+tag, which it makes if there is none, with the notes GitHub generates (GAOL
+v5). It builds it in Release on 39 configurations, the systems, processors and
+compilers of the Release of Codac, and 9 variants with the AVX-512 path, each
+on the system it is for, not cross-compiled
+(`.github/scripts/release-package.sh` builds, tests and packages one):
+
+| Configurations (`<name>`) | Built | Files |
+|---|---|---|
+| Ubuntu 22.04, 24.04 and 26.04, amd64 and arm64 (`ubuntu-26.04-amd64`...) | On the runner of that Ubuntu, with its GCC (11, 13, 15) | `.tar.gz`, `libgaol-dev_<version>-0<codename>0_<arch>.deb` (`0jammy0`, `0noble0`, `0resolute0`) |
+| Debian 11, 12 and 13, amd64 and arm64 (`debian-12-arm64`...) | In a container of the official image, on a runner of the processor, with the GCC of Debian (10, 12, 14) | `.tar.gz`, `.deb` (`0bullseye0`, `0bookworm0`, `0trixie0`) |
+| Raspbian 11, 12 and 13, armhf (`raspbian-13-armhf`...) | In a container of the image `lebarsfa/pi` of the Release of Codac, whose 32-bit ARM programs the arm64 runner runs, with the GCC of Raspbian | `.tar.gz`, `.deb` |
+| manylinux_2_28, x86_64 and aarch64 (`manylinux_2_28-x86_64`...) | In a container of the image of the PyPA (AlmaLinux 8, GCC 14) | `.tar.gz` |
+| macOS 15, 26 and 27, arm64 and x86_64 (`macos-15-arm64`...) | On the runner of that macOS, AppleClang, for that macOS and the later ones (`CMAKE_OSX_DEPLOYMENT_TARGET`, which the job checks in the objects of the library); macOS 27 x86_64 on its arm64 runner, which has no Intel one, whose configuration and tests run under Rosetta | `.tar.gz`, `.pkg` |
+| Visual C++ 2022 (toolset v143) and 2026 (v145), x64, x86 and arm64 (`windows-x64-vc18`, `windows-arm64-vc17`...) | On the runner of that Visual Studio, `/MD`; arm64 on the arm64 runner, whose Visual Studio 2026 has the toolset v143 too | `.zip`, `.exe` |
+| MinGW-w64 GCC 11.2, 12.2, 13.2, 14.2 and 15.2 of Chocolatey, x64 and x86 (`windows-x86-mingw13`...) | On the runner of Windows Server 2022 | `.zip` |
+| AVX-512 variants, `-avx512`: Ubuntu and Debian amd64, manylinux_2_28 x86_64, Visual C++ 2022 and 2026 x64 | As their configuration, with `GAOL_PRESERVE_ROUNDING`; their tests run under Intel SDE, which emulates a processor with the AVX-512 instructions | `.tar.gz` or `.zip`; `.deb` (`0<codename>0avx512`) or `.exe` |
+
+Every configuration takes the fused multiply-add instructions, the processor
+running GAOL being said to have them (`-DGAOL_MACHINE_RUNS_FMA=1`, so that the
+configuration takes them without running its check): `-mfma` on x86-64 and
+with MinGW-w64 on x86 (with `-mprefer-vector-width=128`), `/arch:AVX2` with
+Visual C++ x64, `-mfpu=neon-vfpv4` on Raspbian; 64-bit ARM has them without a
+flag, and GAOL refuses `/arch:AVX2` for Visual C++ x86, where it breaks the
+rounding direction. The job fails if the configuration leaves them out, or
+takes other intervals than the SSE2 ones on x86 and x86-64, the NEON ones on
+64-bit ARM, the FPU ones on 32-bit ARM. Only the processors that have these
+instructions run the packages: Intel Haswell and AMD Piledriver (2012-2013) and
+later ones on x86-64, a Raspberry Pi 2 or a later one for Raspbian (not the Pi 1
+and Zero, whose ARMv6 has no VFPv4). `/arch:AVX2` takes AVX2 as well as FMA,
+and the GCC of Ubuntu 26.04 targets x86-64-v3 by default (AVX2, BMI and FMA:
+measured on 19 November 2026, `-DGAOL_FMA=OFF` gave the same `libgaol.a`, byte
+for byte), so AMD Piledriver, which has FMA without AVX2, runs neither their
+`.exe` nor the packages of Ubuntu 26.04: Intel Haswell and AMD Excavator
+(2013-2015) and later ones do. The AVX-512 path, which needs a processor with
+those instructions, is in the variants alone (`-DGAOL_PREFER_AVX512=OFF` for
+the others), built with `GAOL_PRESERVE_ROUNDING`, where it makes the
+arithmetic faster (see [doc/simd.md](simd.md)). A package for any processor
+is built as above, with `-DGAOL_FMA=OFF`, and with `-march=x86-64` where the
+default of the compiler is higher.
+
+Each job runs the unit tests, makes the packages, installs the package of the
+system (on the runner, or in the container), and builds and runs six of the
+unit tests again with the installed GAOL (`arithmetic`, `elementary`,
 `rounding_direction`, `numbers`, `other_functions` and `reverse`:
-`tests/find_package`). A pull request that changes
-the workflow, `CMakeLists.txt` or `cmake/` builds the three and keeps them as
-artifacts of the run.
+`tests/find_package`), then with the GAOL of the archive, extracted. A pull
+request that changes the workflow, its script, `CMakeLists.txt` or `cmake/`
+builds them all and keeps them as artifacts of the run.
 
 The archive takes its name from the version CMake read when it configured, and
 CMake warns of a `configure` generated for another version at that moment.
