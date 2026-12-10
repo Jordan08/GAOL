@@ -1054,25 +1054,67 @@ namespace
   }
 
   /*
+    The steps by which angle_in() decides that it can decide: whether the
+    atan2() seen is empty, whether it is one double, the double that
+    next_double() gives after its lower bound (which angle_in() does not
+    compute where the atan2() is empty or one double, nor decided_again()
+    where it is empty), and whether that is its upper bound
+  */
+  struct Decision
+  {
+    bool empty;
+    bool point;
+    bool next_computed;
+    double next;
+    bool adjacent;
+  };
+
+  std::string shown(const Decision& d)
+  {
+    const auto bit = [](bool b) { return b ? std::string("1") : std::string("0"); };
+    return "empty " + bit(d.empty) + ", left == right " + (d.empty ? std::string("-") : bit(d.point))
+      + ", next_double(left) " + (d.next_computed ? hex(d.next) : std::string("-")) + ", next_double(left) == right "
+      + (d.next_computed ? bit(d.adjacent) : std::string("-"));
+  }
+
+  /*
     Whether the angle of the point (x, y), not (0, 0), is in c: 1 if it is,
     0 if not, -1 where atan2() of the point is neither the angle 0 nor two
     adjacent doubles, which the decision needs. The reference is GAOL's own
     atan2(), so that this checks the soundness of the results against the
     points; the independent values, computed with mpmath, are those of the
     table of atan2_rel_values.h, which atan2_expect() checks. seen receives
-    that atan2(), and state the state of the processor right after it, before
+    that atan2(), state the state of the processor right after it, before
     next_double() sets the direction that std::fegetround() gives back (the
-    x87 unit's with glibc on x86, for both units)
+    x87 unit's with glibc on x86, for both units), and decision the answers
+    of the comparisons that lead to -1 or not, kept as they were made
   */
-  int angle_in(double y, double x, const interval& c, interval& seen, ProcessorState& state)
+  int angle_in(double y, double x, const interval& c, interval& seen, ProcessorState& state, Decision& decision)
   {
     const interval a = atan2(interval(y), interval(x));
     state = processor_state();
     seen = a;
-    if (a.is_empty() || !(a.left() == a.right() || next_double(a.left()) == a.right())) {
+    decision.empty = a.is_empty();
+    decision.point = !decision.empty && a.left() == a.right();
+    decision.next_computed = !decision.empty && !decision.point;
+    decision.next = decision.next_computed ? next_double(a.left()) : 0.0;
+    decision.adjacent = decision.next_computed && decision.next == a.right();
+    if (decision.empty || !(decision.point || decision.adjacent)) {
       return -1;
     }
     return (c.left() <= a.left() && a.right() <= c.right()) ? 1 : 0;
+  }
+
+  // The same comparisons made again, on the atan2() seen
+  Decision decided_again(const interval& seen)
+  {
+    Decision d;
+    d.empty = seen.is_empty();
+    d.point = !d.empty && seen.left() == seen.right();
+    d.next_computed = !d.empty;
+    d.next = d.next_computed ? next_double(seen.left()) : 0.0;
+    d.adjacent = d.next_computed && d.next == seen.right();
+    return d;
   }
 
   // The coordinates of the points sampled on one axis of the box: its bounds,
@@ -1175,7 +1217,8 @@ namespace
       }
       interval seen;
       ProcessorState state;
-      const int in = angle_in(p.first, p.second, c, seen, state);
+      Decision decision;
+      const int in = angle_in(p.first, p.second, c, seen, state, decision);
       if (in < 0) {
         // What the check could not decide, for its failure to show it (GAOL
         // v5: one undecided point was seen now and then under Rosetta alone,
@@ -1183,14 +1226,22 @@ namespace
         // for the first four points: the box, the point, the atan2() seen, the
         // state of the processor right after it (GAOL leaves it as that
         // atan2() set it, the rounding direction not being preserved by
-        // default: another state would have changed during the atan2()), and
-        // the atan2() computed again
+        // default: another state would have changed during the atan2()), the
+        // atan2() computed again, the comparisons of angle_in() as it made
+        // them and made again on the atan2() seen, with the double after its
+        // lower bound, and the test of the origin above made again: a point
+        // (0, 0) has no angle, an atan2() of two adjacent doubles is decided,
+        // and the two answers tell which comparison went wrong
         ++undecided;
         if (undecided <= 4) {
           const interval again = atan2(interval(p.first), interval(p.second));
+          const Decision redone = decided_again(seen);
+          const bool y_zero = p.first == 0.0, x_zero = p.second == 0.0;
           undecided_points += "; c = " + hex(c) + ", y = " + hex(y) + ", x = " + hex(x) + ": the point (x, y) = ("
             + hex(p.second) + ", " + hex(p.first) + "), atan2 " + shown(seen) + ", then " + shown(state)
-            + ", atan2 computed again " + shown(again);
+            + ", atan2 computed again " + shown(again) + "; angle_in() decided with " + shown(decision)
+            + "; made again, " + shown(redone) + "; the test of the origin made again, y == 0 "
+            + (y_zero ? "1" : "0") + ", x == 0 " + (x_zero ? "1" : "0");
         }
         continue;
       }
