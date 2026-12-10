@@ -11,8 +11,10 @@
 #                                       in a container of the official image
 #   Raspbian 11, 12 and 13              armhf (ARMv6 hard-float), GCC of the
 #                                       system, in a container of
-#                                       lebarsfa/pi, run as 32-bit ARM by
-#                                       the arm64 runner
+#                                       lebarsfa/pi (whose images
+#                                       <codename>-for-codac the Release of
+#                                       Codac builds in), run as 32-bit ARM
+#                                       by the arm64 runner
 #   manylinux_2_28                      x86_64 and aarch64, GCC 14 of the
 #                                       image (AlmaLinux 8)
 #   macOS 15, 26 and 27                 arm64 and x86_64, AppleClang, on the
@@ -51,43 +53,59 @@
 # Each package holds the licences of GAOL (COPYING.LIB) and of CORE-MATH
 # (LICENSE.CORE-MATH) in share/doc/gaol.
 #
-# Every configuration takes the fused multiply-add instructions, the processor
-# running GAOL being said to have them (-DGAOL_MACHINE_RUNS_FMA=1): -mfma on
-# x86-64 and with MinGW-w64 on x86 (with -mprefer-vector-width=128),
-# /arch:AVX2 with Visual C++ x64, -mfpu=neon-vfpv4 on Raspbian; 64-bit ARM has
-# them without a flag, and GAOL refuses /arch:AVX2 for Visual C++ x86, which
-# breaks the rounding direction there. So the x86-64 packages need Intel
-# Haswell or AMD Piledriver (2012-2013) or a later processor, /arch:AVX2 and
-# the GCC of Ubuntu 26.04, which targets x86-64-v3, AVX2 too, and the Raspbian
-# ones a Raspberry Pi 2 or a later one, not the Pi 1 and Zero, whose ARMv6 has
-# no VFPv4. The intervals are the SSE2 ones on x86 and x86-64, the NEON ones on
-# 64-bit ARM, the FPU ones on 32-bit ARM, which has no others; the job fails if
-# the configuration took others, or left the fused multiply-add instructions
-# out. The AVX-512 path of the arithmetic, which needs a processor with those
-# instructions, is in the variants alone, which are built with
-# GAOL_PRESERVE_ROUNDING, where the path makes +, -, *, /, sqr, sqrt and the
-# integer powers faster (2.9 times at the median, doc/simd.md; without it they
-# are 20 % slower than with the SSE2 path); their tests run under Intel SDE,
-# which emulates such a processor, the runners having one or not according to
-# the machine GitHub gives (.github/scripts/sde-tests.sh). The other packages
-# are built without it (GAOL_PREFER_AVX512=OFF).
+# The processor running GAOL is said to have the fused multiply-add
+# instructions (-DGAOL_MACHINE_RUNS_FMA=1), which every configuration but
+# Visual C++ x86 then takes: -mfma on x86-64, -mfma -mprefer-vector-width=128
+# with MinGW-w64 (x64 and x86), /arch:AVX2 with Visual C++ x64,
+# -mfpu=neon-vfpv4 -mfloat-abi=hard on Raspbian; 64-bit ARM has them without a
+# flag, and GAOL refuses /arch:AVX2 for Visual C++ x86, where it breaks the
+# rounding direction. So the packages for x86-64, and those of MinGW-w64 for
+# x86, need Intel Haswell or AMD Piledriver (2012-2013) or a later processor;
+# /arch:AVX2 takes AVX2 too, as does the GCC of the runner ubuntu-26.04, which
+# targeted x86-64-v3 when it was measured (doc/building.md), so that the
+# packages of Visual C++ x64 and of Ubuntu 26.04 amd64 need Intel Haswell or
+# AMD Excavator (2013-2015) or a later one. Those of Raspbian need an ARMv7
+# with VFPv4 and NEON, a Raspberry Pi 2, 3, 4 or 5 or a Zero 2 W, not the Pi 1
+# and the Zero, whose ARMv6 has no VFPv4. The intervals are the SSE2 ones on x86
+# and x86-64, the NEON ones on 64-bit ARM, the FPU ones on 32-bit ARM, which
+# has no others; the job fails if the configuration took others, left out the
+# fused multiply-add instructions, or was made by another compiler than the
+# one of the configuration (key compiler).
+#
+# The AVX-512 path of the arithmetic, which needs a processor with those
+# instructions, is in the variants alone; the other packages are built without
+# it (GAOL_PREFER_AVX512=OFF). The variants are built with
+# GAOL_PRESERVE_ROUNDING, for the programs that need GAOL to give them back
+# their rounding direction after each operation (the code using them is not
+# given -frounding-math): that is the setting where the path makes +, -, *, /,
+# sqr, sqrt and the integer powers faster, 2.9 times at the median against the
+# SSE2 path with the direction preserved (doc/simd.md). A program that leaves
+# GAOL the direction upward, as the other packages do, is faster with them
+# than with a variant at these operations, but sqrt. The tests of the
+# variants that compute with intervals run under Intel SDE, which emulates
+# such a processor, the runners having one or not according to the machine
+# GitHub gives (.github/scripts/sde-tests.sh): numbers, core_math and u128,
+# and the tests that are no program of tests/, are left out.
 #
 # Each package is built on the system it is for, not cross-compiled: on its
 # runner, or in a container of its distribution on a runner of its processor
 # (Raspbian on the arm64 runner, whose processor runs 32-bit ARM programs),
 # but macOS 27 x86_64, compiled for x86_64 by the AppleClang of the arm64
-# runner, whose configuration and tests run under Rosetta. Each job runs the
-# unit tests, makes the packages (.github/scripts/release-package.sh),
-# installs the package of the system on the runner or in the container, and
-# builds and runs six of the unit tests again with the installed GAOL
-# (arithmetic, elementary, rounding_direction, numbers, other_functions,
-# reverse: tests/find_package), then with the GAOL of the archive, extracted.
+# runner, GitHub having no Intel runner for macOS 27, whose configuration and
+# tests run under Rosetta. Each job runs the unit tests, makes the packages
+# (.github/scripts/release-package.sh), installs the package of the system on
+# the runner or in the container, and builds and runs six of the unit tests
+# again with the installed GAOL (arithmetic, elementary, rounding_direction,
+# numbers, other_functions, reverse: tests/find_package), then with the GAOL
+# of the archive, extracted. The containers of 32-bit ARM stop now and then
+# on an "exec format error" of the runner, which a new run of the job (gh run
+# rerun --failed) has passed so far: until it passes, no Release is made.
 # The Release of the tag is made where it does not exist, with notes GitHub
 # generates, and the packages are attached to it, replacing those of the same
 # names.
 #
-# A pull request that changes this workflow, its script or the files of CPack
-# builds the packages and keeps them as artifacts of the run, without a
+# A pull request that changes this workflow, its scripts or the files of
+# CPack builds the packages and keeps them as artifacts of the run, without a
 # Release.
 #
 # Copyright (c) 2026 ENSTA, France
@@ -106,6 +124,8 @@ on:
     paths:
       - '.github/workflows/release.yml'
       - '.github/scripts/release-package.sh'
+      - '.github/scripts/check-intervals.sh'
+      - '.github/scripts/sde-tests.sh'
       - 'CMakeLists.txt'
       - 'cmake/**'
 
@@ -163,7 +183,8 @@ jobs:
   # macos; msvc: Visual C++; mingw: MinGW-w64 version of Chocolatey, whose
   # compilers are in bin, choco --x86 for x86); name, the configuration in the
   # names of the files; native, the package of the system (DEB, productbuild,
-  # NSIS) and deb, the revision of the .deb; target, the options of cmake of
+  # NSIS) and deb, the revision of the .deb; compiler, the start of the
+  # identification CMake gives the C++ compiler; target, the options of cmake of
   # both GAOL and tests/find_package; opts, those of GAOL alone; intervals and
   # fma, what the configuration has to take; avx512, the AVX-512 variant;
   # minos, the version of macOS the library is built for; rosetta, the x86_64
@@ -182,6 +203,7 @@ jobs:
         shell: bash
     env:
       RELEASE_NAME: ${{ matrix.cfg.name }}
+      RELEASE_COMPILER: ${{ matrix.cfg.compiler }}
       RELEASE_TARGET: ${{ matrix.cfg.target }}
       RELEASE_OPTIONS: ${{ matrix.cfg.opts }}
       RELEASE_NATIVE: ${{ matrix.cfg.native }}
@@ -196,112 +218,112 @@ jobs:
       matrix:
         cfg:
           # Ubuntu, on its runners
-          - { kind: ubuntu, os: ubuntu-22.04, name: ubuntu-22.04-amd64, native: DEB, deb: 0jammy0, intervals: sse2, fma: '-mfma', desc: 'Ubuntu 22.04 amd64 GCC 11',
+          - { kind: ubuntu, os: ubuntu-22.04, name: ubuntu-22.04-amd64, compiler: 'GNU 11.', native: DEB, deb: 0jammy0, intervals: sse2, fma: '-mfma', desc: 'Ubuntu 22.04 amd64 GCC 11',
               opts: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_INSTALL_PREFIX=/usr' }
-          - { kind: ubuntu, os: ubuntu-22.04-arm, name: ubuntu-22.04-arm64, native: DEB, deb: 0jammy0, intervals: neon, desc: 'Ubuntu 22.04 arm64 GCC 11',
+          - { kind: ubuntu, os: ubuntu-22.04-arm, name: ubuntu-22.04-arm64, compiler: 'GNU 11.', native: DEB, deb: 0jammy0, intervals: neon, desc: 'Ubuntu 22.04 arm64 GCC 11',
               opts: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_INSTALL_PREFIX=/usr' }
-          - { kind: ubuntu, os: ubuntu-24.04, name: ubuntu-24.04-amd64, native: DEB, deb: 0noble0, intervals: sse2, fma: '-mfma', desc: 'Ubuntu 24.04 amd64 GCC 13',
+          - { kind: ubuntu, os: ubuntu-24.04, name: ubuntu-24.04-amd64, compiler: 'GNU 13.', native: DEB, deb: 0noble0, intervals: sse2, fma: '-mfma', desc: 'Ubuntu 24.04 amd64 GCC 13',
               opts: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_INSTALL_PREFIX=/usr' }
-          - { kind: ubuntu, os: ubuntu-24.04-arm, name: ubuntu-24.04-arm64, native: DEB, deb: 0noble0, intervals: neon, desc: 'Ubuntu 24.04 arm64 GCC 13',
+          - { kind: ubuntu, os: ubuntu-24.04-arm, name: ubuntu-24.04-arm64, compiler: 'GNU 13.', native: DEB, deb: 0noble0, intervals: neon, desc: 'Ubuntu 24.04 arm64 GCC 13',
               opts: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_INSTALL_PREFIX=/usr' }
-          - { kind: ubuntu, os: ubuntu-26.04, name: ubuntu-26.04-amd64, native: DEB, deb: 0resolute0, intervals: sse2, fma: '-mfma', desc: 'Ubuntu 26.04 amd64 GCC 15',
+          - { kind: ubuntu, os: ubuntu-26.04, name: ubuntu-26.04-amd64, compiler: 'GNU 15.', native: DEB, deb: 0resolute0, intervals: sse2, fma: '-mfma', desc: 'Ubuntu 26.04 amd64 GCC 15',
               opts: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_INSTALL_PREFIX=/usr' }
-          - { kind: ubuntu, os: ubuntu-26.04-arm, name: ubuntu-26.04-arm64, native: DEB, deb: 0resolute0, intervals: neon, desc: 'Ubuntu 26.04 arm64 GCC 15',
+          - { kind: ubuntu, os: ubuntu-26.04-arm, name: ubuntu-26.04-arm64, compiler: 'GNU 15.', native: DEB, deb: 0resolute0, intervals: neon, desc: 'Ubuntu 26.04 arm64 GCC 15',
               opts: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_INSTALL_PREFIX=/usr' }
           # Debian, in containers of its official images
-          - { kind: container, os: ubuntu-24.04, image: 'debian:bullseye', platform: linux/amd64, tools: apt-archive, name: debian-11-amd64, native: DEB, deb: 0bullseye0, intervals: sse2, fma: '-mfma', desc: 'Debian 11 Bullseye amd64 GCC 10',
+          - { kind: container, os: ubuntu-24.04, image: 'debian:bullseye', platform: linux/amd64, tools: apt-archive, name: debian-11-amd64, compiler: 'GNU 10.', native: DEB, deb: 0bullseye0, intervals: sse2, fma: '-mfma', desc: 'Debian 11 Bullseye amd64 GCC 10',
               opts: '-DCMAKE_INSTALL_PREFIX=/usr' }
-          - { kind: container, os: ubuntu-24.04-arm, image: 'debian:bullseye', platform: linux/arm64, tools: apt-archive, name: debian-11-arm64, native: DEB, deb: 0bullseye0, intervals: neon, desc: 'Debian 11 Bullseye arm64 GCC 10',
+          - { kind: container, os: ubuntu-24.04-arm, image: 'debian:bullseye', platform: linux/arm64, tools: apt-archive, name: debian-11-arm64, compiler: 'GNU 10.', native: DEB, deb: 0bullseye0, intervals: neon, desc: 'Debian 11 Bullseye arm64 GCC 10',
               opts: '-DCMAKE_INSTALL_PREFIX=/usr' }
-          - { kind: container, os: ubuntu-24.04, image: 'debian:bookworm', platform: linux/amd64, tools: apt, name: debian-12-amd64, native: DEB, deb: 0bookworm0, intervals: sse2, fma: '-mfma', desc: 'Debian 12 Bookworm amd64 GCC 12',
+          - { kind: container, os: ubuntu-24.04, image: 'debian:bookworm', platform: linux/amd64, tools: apt, name: debian-12-amd64, compiler: 'GNU 12.', native: DEB, deb: 0bookworm0, intervals: sse2, fma: '-mfma', desc: 'Debian 12 Bookworm amd64 GCC 12',
               opts: '-DCMAKE_INSTALL_PREFIX=/usr' }
-          - { kind: container, os: ubuntu-24.04-arm, image: 'debian:bookworm', platform: linux/arm64, tools: apt, name: debian-12-arm64, native: DEB, deb: 0bookworm0, intervals: neon, desc: 'Debian 12 Bookworm arm64 GCC 12',
+          - { kind: container, os: ubuntu-24.04-arm, image: 'debian:bookworm', platform: linux/arm64, tools: apt, name: debian-12-arm64, compiler: 'GNU 12.', native: DEB, deb: 0bookworm0, intervals: neon, desc: 'Debian 12 Bookworm arm64 GCC 12',
               opts: '-DCMAKE_INSTALL_PREFIX=/usr' }
-          - { kind: container, os: ubuntu-24.04, image: 'debian:trixie', platform: linux/amd64, tools: apt, name: debian-13-amd64, native: DEB, deb: 0trixie0, intervals: sse2, fma: '-mfma', desc: 'Debian 13 Trixie amd64 GCC 14',
+          - { kind: container, os: ubuntu-24.04, image: 'debian:trixie', platform: linux/amd64, tools: apt, name: debian-13-amd64, compiler: 'GNU 14.', native: DEB, deb: 0trixie0, intervals: sse2, fma: '-mfma', desc: 'Debian 13 Trixie amd64 GCC 14',
               opts: '-DCMAKE_INSTALL_PREFIX=/usr' }
-          - { kind: container, os: ubuntu-24.04-arm, image: 'debian:trixie', platform: linux/arm64, tools: apt, name: debian-13-arm64, native: DEB, deb: 0trixie0, intervals: neon, desc: 'Debian 13 Trixie arm64 GCC 14',
+          - { kind: container, os: ubuntu-24.04-arm, image: 'debian:trixie', platform: linux/arm64, tools: apt, name: debian-13-arm64, compiler: 'GNU 14.', native: DEB, deb: 0trixie0, intervals: neon, desc: 'Debian 13 Trixie arm64 GCC 14',
               opts: '-DCMAKE_INSTALL_PREFIX=/usr' }
           # Raspbian (ARMv6 hard-float), in containers of the images of the
           # Release of Codac, which the arm64 runner runs as 32-bit ARM
-          - { kind: container, os: ubuntu-24.04-arm, image: 'lebarsfa/pi:bullseye', platform: linux/arm/v6, tools: apt, name: raspbian-11-armhf, native: DEB, deb: 0bullseye0, intervals: fpu, fma: '-mfpu=neon-vfpv4 -mfloat-abi=hard', desc: 'Raspbian 11 Bullseye armhf GCC 10',
+          - { kind: container, os: ubuntu-24.04-arm, image: 'lebarsfa/pi:bullseye', platform: linux/arm/v6, tools: apt, name: raspbian-11-armhf, compiler: 'GNU 10.', native: DEB, deb: 0bullseye0, intervals: fpu, fma: '-mfpu=neon-vfpv4 -mfloat-abi=hard', desc: 'Raspbian 11 Bullseye armhf GCC 10',
               opts: '-DCMAKE_INSTALL_PREFIX=/usr' }
-          - { kind: container, os: ubuntu-24.04-arm, image: 'lebarsfa/pi:bookworm', platform: linux/arm/v6, tools: apt, name: raspbian-12-armhf, native: DEB, deb: 0bookworm0, intervals: fpu, fma: '-mfpu=neon-vfpv4 -mfloat-abi=hard', desc: 'Raspbian 12 Bookworm armhf GCC 12',
+          - { kind: container, os: ubuntu-24.04-arm, image: 'lebarsfa/pi:bookworm', platform: linux/arm/v6, tools: apt, name: raspbian-12-armhf, compiler: 'GNU 12.', native: DEB, deb: 0bookworm0, intervals: fpu, fma: '-mfpu=neon-vfpv4 -mfloat-abi=hard', desc: 'Raspbian 12 Bookworm armhf GCC 12',
               opts: '-DCMAKE_INSTALL_PREFIX=/usr' }
-          - { kind: container, os: ubuntu-24.04-arm, image: 'lebarsfa/pi:trixie', platform: linux/arm/v6, tools: apt, name: raspbian-13-armhf, native: DEB, deb: 0trixie0, intervals: fpu, fma: '-mfpu=neon-vfpv4 -mfloat-abi=hard', desc: 'Raspbian 13 Trixie armhf GCC 14',
+          - { kind: container, os: ubuntu-24.04-arm, image: 'lebarsfa/pi:trixie', platform: linux/arm/v6, tools: apt, name: raspbian-13-armhf, compiler: 'GNU 14.', native: DEB, deb: 0trixie0, intervals: fpu, fma: '-mfpu=neon-vfpv4 -mfloat-abi=hard', desc: 'Raspbian 13 Trixie armhf GCC 14',
               opts: '-DCMAKE_INSTALL_PREFIX=/usr' }
           # manylinux_2_28, the archive alone
-          - { kind: container, os: ubuntu-24.04, image: 'quay.io/pypa/manylinux_2_28_x86_64', platform: linux/amd64, tools: none, name: manylinux_2_28-x86_64, intervals: sse2, fma: '-mfma', desc: 'manylinux_2_28 x86_64 GCC 14' }
-          - { kind: container, os: ubuntu-24.04-arm, image: 'quay.io/pypa/manylinux_2_28_aarch64', platform: linux/arm64, tools: none, name: manylinux_2_28-aarch64, intervals: neon, desc: 'manylinux_2_28 aarch64 GCC 14' }
+          - { kind: container, os: ubuntu-24.04, image: 'quay.io/pypa/manylinux_2_28_x86_64', platform: linux/amd64, tools: none, name: manylinux_2_28-x86_64, compiler: 'GNU 14.', intervals: sse2, fma: '-mfma', desc: 'manylinux_2_28 x86_64 GCC 14' }
+          - { kind: container, os: ubuntu-24.04-arm, image: 'quay.io/pypa/manylinux_2_28_aarch64', platform: linux/arm64, tools: none, name: manylinux_2_28-aarch64, compiler: 'GNU 14.', intervals: neon, desc: 'manylinux_2_28 aarch64 GCC 14' }
           # macOS, on its runners
-          - { kind: macos, os: macos-15, name: macos-15-arm64, native: productbuild, intervals: neon, minos: '15.0', desc: 'macOS 15 arm64 AppleClang',
+          - { kind: macos, os: macos-15, name: macos-15-arm64, compiler: 'AppleClang', native: productbuild, intervals: neon, minos: '15.0', desc: 'macOS 15 arm64 AppleClang',
               target: '-DCMAKE_OSX_ARCHITECTURES=arm64', opts: '-DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 -DCMAKE_INSTALL_PREFIX=/usr/local' }
-          - { kind: macos, os: macos-15-intel, name: macos-15-x86_64, native: productbuild, intervals: sse2, fma: '-mfma', minos: '15.0', desc: 'macOS 15 x86_64 AppleClang',
+          - { kind: macos, os: macos-15-intel, name: macos-15-x86_64, compiler: 'AppleClang', native: productbuild, intervals: sse2, fma: '-mfma', minos: '15.0', desc: 'macOS 15 x86_64 AppleClang',
               target: '-DCMAKE_OSX_ARCHITECTURES=x86_64', opts: '-DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 -DCMAKE_INSTALL_PREFIX=/usr/local' }
-          - { kind: macos, os: macos-26, name: macos-26-arm64, native: productbuild, intervals: neon, minos: '26.0', desc: 'macOS 26 arm64 AppleClang',
+          - { kind: macos, os: macos-26, name: macos-26-arm64, compiler: 'AppleClang', native: productbuild, intervals: neon, minos: '26.0', desc: 'macOS 26 arm64 AppleClang',
               target: '-DCMAKE_OSX_ARCHITECTURES=arm64', opts: '-DCMAKE_OSX_DEPLOYMENT_TARGET=26.0 -DCMAKE_INSTALL_PREFIX=/usr/local' }
-          - { kind: macos, os: macos-26-intel, name: macos-26-x86_64, native: productbuild, intervals: sse2, fma: '-mfma', minos: '26.0', desc: 'macOS 26 x86_64 AppleClang',
+          - { kind: macos, os: macos-26-intel, name: macos-26-x86_64, compiler: 'AppleClang', native: productbuild, intervals: sse2, fma: '-mfma', minos: '26.0', desc: 'macOS 26 x86_64 AppleClang',
               target: '-DCMAKE_OSX_ARCHITECTURES=x86_64', opts: '-DCMAKE_OSX_DEPLOYMENT_TARGET=26.0 -DCMAKE_INSTALL_PREFIX=/usr/local' }
-          - { kind: macos, os: xcode-27, name: macos-27-arm64, native: productbuild, intervals: neon, minos: '27.0', desc: 'macOS 27 arm64 AppleClang',
+          - { kind: macos, os: xcode-27, name: macos-27-arm64, compiler: 'AppleClang', native: productbuild, intervals: neon, minos: '27.0', desc: 'macOS 27 arm64 AppleClang',
               target: '-DCMAKE_OSX_ARCHITECTURES=arm64', opts: '-DCMAKE_OSX_DEPLOYMENT_TARGET=27.0 -DCMAKE_INSTALL_PREFIX=/usr/local' }
-          - { kind: macos, os: xcode-27, rosetta: true, name: macos-27-x86_64, native: productbuild, intervals: sse2, fma: '-mfma', minos: '27.0', desc: 'macOS 27 x86_64 AppleClang (Rosetta)',
+          - { kind: macos, os: xcode-27, rosetta: true, name: macos-27-x86_64, compiler: 'AppleClang', native: productbuild, intervals: sse2, fma: '-mfma', minos: '27.0', desc: 'macOS 27 x86_64 AppleClang (Rosetta)',
               target: '-DCMAKE_OSX_ARCHITECTURES=x86_64', opts: '-DCMAKE_OSX_DEPLOYMENT_TARGET=27.0 -DCMAKE_INSTALL_PREFIX=/usr/local' }
           # Visual C++ (vc17: Visual Studio 2022, toolset v143; vc18: Visual
           # Studio 2026, toolset v145), /MD; arm64 on the arm64 runner, as in
           # windows.yml: its image is the one of Visual Studio 2026, which has
           # the toolset v143 too, no image of GitHub having Visual Studio 2022
           # on arm64 any more
-          - { kind: msvc, os: windows-2025-vs2026, name: windows-x64-vc18, native: NSIS, intervals: sse2, fma: '/arch:AVX2', desc: 'Visual C++ 2026 x64',
+          - { kind: msvc, os: windows-2025-vs2026, name: windows-x64-vc18, compiler: 'MSVC 19.5', native: NSIS, intervals: sse2, fma: '/arch:AVX2', desc: 'Visual C++ 2026 x64',
               target: '-G "Visual Studio 18 2026" -A x64', opts: '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL' }
-          - { kind: msvc, os: windows-2025-vs2026, name: windows-x86-vc18, native: NSIS, intervals: sse2, desc: 'Visual C++ 2026 x86',
+          - { kind: msvc, os: windows-2025-vs2026, name: windows-x86-vc18, compiler: 'MSVC 19.5', native: NSIS, intervals: sse2, desc: 'Visual C++ 2026 x86',
               target: '-G "Visual Studio 18 2026" -A Win32', opts: '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL' }
-          - { kind: msvc, os: windows-11-vs2026-arm, name: windows-arm64-vc18, native: NSIS, intervals: neon, desc: 'Visual C++ 2026 arm64',
+          - { kind: msvc, os: windows-11-vs2026-arm, name: windows-arm64-vc18, compiler: 'MSVC 19.5', native: NSIS, intervals: neon, desc: 'Visual C++ 2026 arm64',
               target: '-G "Visual Studio 18 2026" -A ARM64', opts: '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL' }
-          - { kind: msvc, os: windows-2022, name: windows-x64-vc17, native: NSIS, intervals: sse2, fma: '/arch:AVX2', desc: 'Visual C++ 2022 x64',
+          - { kind: msvc, os: windows-2022, name: windows-x64-vc17, compiler: 'MSVC 19.4', native: NSIS, intervals: sse2, fma: '/arch:AVX2', desc: 'Visual C++ 2022 x64',
               target: '-G "Visual Studio 17 2022" -A x64', opts: '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL' }
-          - { kind: msvc, os: windows-2022, name: windows-x86-vc17, native: NSIS, intervals: sse2, desc: 'Visual C++ 2022 x86',
+          - { kind: msvc, os: windows-2022, name: windows-x86-vc17, compiler: 'MSVC 19.4', native: NSIS, intervals: sse2, desc: 'Visual C++ 2022 x86',
               target: '-G "Visual Studio 17 2022" -A Win32', opts: '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL' }
-          - { kind: msvc, os: windows-11-vs2026-arm, name: windows-arm64-vc17, native: NSIS, intervals: neon, desc: 'Visual C++ 2022 arm64',
+          - { kind: msvc, os: windows-11-vs2026-arm, name: windows-arm64-vc17, compiler: 'MSVC 19.4', native: NSIS, intervals: neon, desc: 'Visual C++ 2022 arm64',
               target: '-G "Visual Studio 18 2026" -A ARM64 -T v143', opts: '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL' }
           # MinGW-w64 of Chocolatey, the archive alone (the versions and
           # directories of the jobs mingw of windows.yml)
-          - { kind: mingw, os: windows-2022, version: '11.2.0.07112021', bin: 'C:\ProgramData\chocolatey\lib\mingw\tools\install\mingw64\bin', name: windows-x64-mingw11, intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 11.2 x64',
+          - { kind: mingw, os: windows-2022, version: '11.2.0.07112021', bin: 'C:\ProgramData\chocolatey\lib\mingw\tools\install\mingw64\bin', name: windows-x64-mingw11, compiler: 'GNU 11.2.', intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 11.2 x64',
               target: '-G "MinGW Makefiles"', opts: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++' }
-          - { kind: mingw, os: windows-2022, version: '11.2.0.07112021', choco: '--x86', bin: 'C:\ProgramData\chocolatey\lib\mingw\tools\install\mingw32\bin', name: windows-x86-mingw11, intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 11.2 x86',
+          - { kind: mingw, os: windows-2022, version: '11.2.0.07112021', choco: '--x86', bin: 'C:\ProgramData\chocolatey\lib\mingw\tools\install\mingw32\bin', name: windows-x86-mingw11, compiler: 'GNU 11.2.', intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 11.2 x86',
               target: '-G "MinGW Makefiles"', opts: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++' }
-          - { kind: mingw, os: windows-2022, version: '12.2.0.03042023', bin: 'C:\ProgramData\chocolatey\lib\mingw\tools\install\mingw64\bin', name: windows-x64-mingw12, intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 12.2 x64',
+          - { kind: mingw, os: windows-2022, version: '12.2.0.03042023', bin: 'C:\ProgramData\chocolatey\lib\mingw\tools\install\mingw64\bin', name: windows-x64-mingw12, compiler: 'GNU 12.2.', intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 12.2 x64',
               target: '-G "MinGW Makefiles"', opts: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++' }
-          - { kind: mingw, os: windows-2022, version: '12.2.0.03042023', choco: '--x86', bin: 'C:\ProgramData\chocolatey\lib\mingw\tools\install\mingw32\bin', name: windows-x86-mingw12, intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 12.2 x86',
+          - { kind: mingw, os: windows-2022, version: '12.2.0.03042023', choco: '--x86', bin: 'C:\ProgramData\chocolatey\lib\mingw\tools\install\mingw32\bin', name: windows-x86-mingw12, compiler: 'GNU 12.2.', intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 12.2 x86',
               target: '-G "MinGW Makefiles"', opts: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++' }
-          - { kind: mingw, os: windows-2022, version: '13.2.0', bin: 'C:\ProgramData\mingw64\mingw64\bin', name: windows-x64-mingw13, intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 13.2 x64',
+          - { kind: mingw, os: windows-2022, version: '13.2.0', bin: 'C:\ProgramData\mingw64\mingw64\bin', name: windows-x64-mingw13, compiler: 'GNU 13.2.', intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 13.2 x64',
               target: '-G "MinGW Makefiles"', opts: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++' }
-          - { kind: mingw, os: windows-2022, version: '13.2.0', choco: '--x86', bin: 'C:\ProgramData\mingw64\mingw32\bin', name: windows-x86-mingw13, intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 13.2 x86',
+          - { kind: mingw, os: windows-2022, version: '13.2.0', choco: '--x86', bin: 'C:\ProgramData\mingw64\mingw32\bin', name: windows-x86-mingw13, compiler: 'GNU 13.2.', intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 13.2 x86',
               target: '-G "MinGW Makefiles"', opts: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++' }
-          - { kind: mingw, os: windows-2022, version: '14.2.0', bin: 'C:\ProgramData\mingw64\mingw64\bin', name: windows-x64-mingw14, intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 14.2 x64',
+          - { kind: mingw, os: windows-2022, version: '14.2.0', bin: 'C:\ProgramData\mingw64\mingw64\bin', name: windows-x64-mingw14, compiler: 'GNU 14.2.', intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 14.2 x64',
               target: '-G "MinGW Makefiles"', opts: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++' }
-          - { kind: mingw, os: windows-2022, version: '14.2.0', choco: '--x86', bin: 'C:\ProgramData\mingw64\mingw32\bin', name: windows-x86-mingw14, intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 14.2 x86',
+          - { kind: mingw, os: windows-2022, version: '14.2.0', choco: '--x86', bin: 'C:\ProgramData\mingw64\mingw32\bin', name: windows-x86-mingw14, compiler: 'GNU 14.2.', intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 14.2 x86',
               target: '-G "MinGW Makefiles"', opts: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++' }
-          - { kind: mingw, os: windows-2022, version: '15.2.0', bin: 'C:\ProgramData\mingw64\mingw64\bin', name: windows-x64-mingw15, intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 15.2 x64',
+          - { kind: mingw, os: windows-2022, version: '15.2.0', bin: 'C:\ProgramData\mingw64\mingw64\bin', name: windows-x64-mingw15, compiler: 'GNU 15.2.', intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 15.2 x64',
               target: '-G "MinGW Makefiles"', opts: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++' }
-          - { kind: mingw, os: windows-2022, version: '15.2.0', choco: '--x86', bin: 'C:\ProgramData\mingw64\mingw32\bin', name: windows-x86-mingw15, intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 15.2 x86',
+          - { kind: mingw, os: windows-2022, version: '15.2.0', choco: '--x86', bin: 'C:\ProgramData\mingw64\mingw32\bin', name: windows-x86-mingw15, compiler: 'GNU 15.2.', intervals: sse2, fma: '-mfma -mprefer-vector-width=128', desc: 'MinGW-w64 GCC 15.2 x86',
               target: '-G "MinGW Makefiles"', opts: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++' }
           # The AVX-512 variants, with GAOL_PRESERVE_ROUNDING, their tests
           # under SDE
-          - { kind: ubuntu, os: ubuntu-22.04, avx512: true, name: ubuntu-22.04-amd64-avx512, native: DEB, deb: 0jammy0avx512, intervals: sse2, fma: '-mfma', desc: 'Ubuntu 22.04 amd64 GCC 11, AVX-512',
+          - { kind: ubuntu, os: ubuntu-22.04, avx512: true, name: ubuntu-22.04-amd64-avx512, compiler: 'GNU 11.', native: DEB, deb: 0jammy0avx512, intervals: sse2, fma: '-mfma', desc: 'Ubuntu 22.04 amd64 GCC 11, AVX-512',
               opts: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_INSTALL_PREFIX=/usr' }
-          - { kind: ubuntu, os: ubuntu-24.04, avx512: true, name: ubuntu-24.04-amd64-avx512, native: DEB, deb: 0noble0avx512, intervals: sse2, fma: '-mfma', desc: 'Ubuntu 24.04 amd64 GCC 13, AVX-512',
+          - { kind: ubuntu, os: ubuntu-24.04, avx512: true, name: ubuntu-24.04-amd64-avx512, compiler: 'GNU 13.', native: DEB, deb: 0noble0avx512, intervals: sse2, fma: '-mfma', desc: 'Ubuntu 24.04 amd64 GCC 13, AVX-512',
               opts: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_INSTALL_PREFIX=/usr' }
-          - { kind: ubuntu, os: ubuntu-26.04, avx512: true, name: ubuntu-26.04-amd64-avx512, native: DEB, deb: 0resolute0avx512, intervals: sse2, fma: '-mfma', desc: 'Ubuntu 26.04 amd64 GCC 15, AVX-512',
+          - { kind: ubuntu, os: ubuntu-26.04, avx512: true, name: ubuntu-26.04-amd64-avx512, compiler: 'GNU 15.', native: DEB, deb: 0resolute0avx512, intervals: sse2, fma: '-mfma', desc: 'Ubuntu 26.04 amd64 GCC 15, AVX-512',
               opts: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_INSTALL_PREFIX=/usr' }
-          - { kind: container, os: ubuntu-24.04, avx512: true, image: 'debian:bullseye', platform: linux/amd64, tools: apt-archive, name: debian-11-amd64-avx512, native: DEB, deb: 0bullseye0avx512, intervals: sse2, fma: '-mfma', desc: 'Debian 11 Bullseye amd64 GCC 10, AVX-512',
+          - { kind: container, os: ubuntu-24.04, avx512: true, image: 'debian:bullseye', platform: linux/amd64, tools: apt-archive, name: debian-11-amd64-avx512, compiler: 'GNU 10.', native: DEB, deb: 0bullseye0avx512, intervals: sse2, fma: '-mfma', desc: 'Debian 11 Bullseye amd64 GCC 10, AVX-512',
               opts: '-DCMAKE_INSTALL_PREFIX=/usr' }
-          - { kind: container, os: ubuntu-24.04, avx512: true, image: 'debian:bookworm', platform: linux/amd64, tools: apt, name: debian-12-amd64-avx512, native: DEB, deb: 0bookworm0avx512, intervals: sse2, fma: '-mfma', desc: 'Debian 12 Bookworm amd64 GCC 12, AVX-512',
+          - { kind: container, os: ubuntu-24.04, avx512: true, image: 'debian:bookworm', platform: linux/amd64, tools: apt, name: debian-12-amd64-avx512, compiler: 'GNU 12.', native: DEB, deb: 0bookworm0avx512, intervals: sse2, fma: '-mfma', desc: 'Debian 12 Bookworm amd64 GCC 12, AVX-512',
               opts: '-DCMAKE_INSTALL_PREFIX=/usr' }
-          - { kind: container, os: ubuntu-24.04, avx512: true, image: 'debian:trixie', platform: linux/amd64, tools: apt, name: debian-13-amd64-avx512, native: DEB, deb: 0trixie0avx512, intervals: sse2, fma: '-mfma', desc: 'Debian 13 Trixie amd64 GCC 14, AVX-512',
+          - { kind: container, os: ubuntu-24.04, avx512: true, image: 'debian:trixie', platform: linux/amd64, tools: apt, name: debian-13-amd64-avx512, compiler: 'GNU 14.', native: DEB, deb: 0trixie0avx512, intervals: sse2, fma: '-mfma', desc: 'Debian 13 Trixie amd64 GCC 14, AVX-512',
               opts: '-DCMAKE_INSTALL_PREFIX=/usr' }
-          - { kind: container, os: ubuntu-24.04, avx512: true, image: 'quay.io/pypa/manylinux_2_28_x86_64', platform: linux/amd64, tools: none, name: manylinux_2_28-x86_64-avx512, intervals: sse2, fma: '-mfma', desc: 'manylinux_2_28 x86_64 GCC 14, AVX-512' }
-          - { kind: msvc, os: windows-2025-vs2026, avx512: true, name: windows-x64-vc18-avx512, native: NSIS, intervals: sse2, fma: '/arch:AVX2', desc: 'Visual C++ 2026 x64, AVX-512',
+          - { kind: container, os: ubuntu-24.04, avx512: true, image: 'quay.io/pypa/manylinux_2_28_x86_64', platform: linux/amd64, tools: none, name: manylinux_2_28-x86_64-avx512, compiler: 'GNU 14.', intervals: sse2, fma: '-mfma', desc: 'manylinux_2_28 x86_64 GCC 14, AVX-512' }
+          - { kind: msvc, os: windows-2025-vs2026, avx512: true, name: windows-x64-vc18-avx512, compiler: 'MSVC 19.5', native: NSIS, intervals: sse2, fma: '/arch:AVX2', desc: 'Visual C++ 2026 x64, AVX-512',
               target: '-G "Visual Studio 18 2026" -A x64', opts: '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL' }
-          - { kind: msvc, os: windows-2022, avx512: true, name: windows-x64-vc17-avx512, native: NSIS, intervals: sse2, fma: '/arch:AVX2', desc: 'Visual C++ 2022 x64, AVX-512',
+          - { kind: msvc, os: windows-2022, avx512: true, name: windows-x64-vc17-avx512, compiler: 'MSVC 19.4', native: NSIS, intervals: sse2, fma: '/arch:AVX2', desc: 'Visual C++ 2022 x64, AVX-512',
               target: '-G "Visual Studio 17 2022" -A x64', opts: '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL' }
     steps:
       - uses: actions/checkout@v7
@@ -312,6 +334,8 @@ jobs:
           sudo apt-get install -y -q g++ cmake make
           cmake --version | head -1
           g++ --version | head -1
+          # The processor the GCC of the runner targets by default
+          gcc -Q --help=target | grep -E '^ +-march='
           dpkg --print-architecture
       - name: Tools
         if: matrix.cfg.kind == 'macos'
@@ -387,9 +411,10 @@ jobs:
         if: matrix.cfg.kind != 'container'
         run: sh .github/scripts/release-package.sh build
       # In the container: the tools, the build, the tests and the packages, the
-      # .deb installed and the tests built with it, then with the archive. SDE,
-      # mounted from the runner, runs the programs by ptrace, which the
-      # default profile of Docker refuses
+      # .deb installed and the tests built with it, then with the archive; SDE
+      # is mounted from the runner. The tools and the installation are lists
+      # of commands joined by &&, which set -e does not stop on when one but
+      # the last fails: || exit 1 does
       - name: Build, tests and packages, in a container of ${{ matrix.cfg.image }}
         if: matrix.cfg.kind == 'container'
         run: |
@@ -405,27 +430,33 @@ jobs:
             none) tools=true ;;
             *) echo "::error::unknown tools: ${{ matrix.cfg.tools }}"; exit 1 ;;
           esac
+          # The images of Raspbian, made from those of balenalib, tell dpkg
+          # to leave out /usr/share/doc but the copyright files
+          # (/etc/dpkg/dpkg.cfg.d/01_nodoc), and the licences of the .deb
+          # are there: the option takes back those of GAOL, as a system
+          # without that setting installs them (dpkg-deb --contents lists
+          # them in the package)
           install=true
           if [ "$RELEASE_NATIVE" = DEB ]; then
-            install='DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ./packages/libgaol-dev_*.deb > /dev/null && sh .github/scripts/release-package.sh installed /usr'
+            install="DEBIAN_FRONTEND=noninteractive apt-get install -y -qq -o 'DPkg::Options::=--path-include=/usr/share/doc/gaol/*' ./packages/libgaol-dev_*.deb > /dev/null && sh .github/scripts/release-package.sh installed /usr"
           fi
           sde=''
           if [ -n "$RELEASE_SDE" ]; then
-            sde="-v $SDE_PATH:/sde:ro --cap-add SYS_PTRACE --security-opt seccomp=unconfined"
+            sde="-v $SDE_PATH:/sde:ro"
           fi
           # shellcheck disable=SC2086
           docker run --rm --platform ${{ matrix.cfg.platform }} -v "$PWD:/gaol" -w /gaol $sde \
-            -e RELEASE_NAME -e RELEASE_TARGET -e RELEASE_OPTIONS -e RELEASE_NATIVE -e RELEASE_DEB_RELEASE \
+            -e RELEASE_NAME -e RELEASE_COMPILER -e RELEASE_TARGET -e RELEASE_OPTIONS -e RELEASE_NATIVE -e RELEASE_DEB_RELEASE \
             -e RELEASE_INTERVALS -e RELEASE_FMA -e RELEASE_AVX512 -e RELEASE_SDE -e RELEASE_MINOS -e RELEASE_BIN \
             ${{ matrix.cfg.image }} sh -c "
               set -e
-              $tools
+              $tools || exit 1
               uname -m
               cat /etc/os-release
               c++ --version
               cmake --version
               sh .github/scripts/release-package.sh build
-              $install
+              $install || exit 1
               sh .github/scripts/release-package.sh archive"
       # The package installed on the runner, and the unit tests built with it
       - name: Install the package
