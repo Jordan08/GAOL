@@ -1512,7 +1512,8 @@ it has)\newinvfive{} with CMake, with autotools (\option{-arch} twice in
 \env{CFLAGS}, \env{CXXFLAGS} and \env{LDFLAGS}) and with meson, on macOS 15
 and 26; the generator of Xcode, with the list \code{arm64;x86\_64} and
 without any, where CMake gives Xcode the architecture of the machine; and
-the sanitizers with AppleClang, LLVM's Clang and GCC.
+the sanitizers with AppleClang, LLVM's Clang and GCC (GCC~15 on x86\_64:
+Homebrew no longer has its latest GCC prebuilt for Intel).
 
 \paragraph{Windows.} Visual Studio 2022 and 2026 build on x86, x64 and
 arm64, in Release and Debug. On x64 and x86 the intervals are the SSE2 ones

@@ -4,7 +4,10 @@ name: macos-sanitizers
 description: The job sanitizers of macos.yml for one configuration
 inputs:
   compiler:
-    description: The key compiler of the row of the matrix of the job
+    description: >-
+      The key compiler of the row of the matrix of the job: llvm, gcc (the
+      latest GCC of Homebrew), gcc@N (the formula of GCC N), or anything else
+      for AppleClang
     default: ''
   desc:
     description: The key desc of the row of the matrix of the job
@@ -34,11 +37,13 @@ runs:
         test -z "$(git status --porcelain --ignored)"
     - name: Compiler
       shell: bash -e {0}
+      env:
+        COMPILER: ${{ inputs.compiler }}
       run: |
-        case "${{ inputs.compiler }}" in
-          gcc)
-            brew install gcc
-            major=$(brew list --versions gcc | awk '{print $2}' | cut -d. -f1)
+        case "$COMPILER" in
+          gcc|gcc@*)
+            brew install "$COMPILER"
+            major=$(brew list --versions "$COMPILER" | awk '{print $2}' | cut -d. -f1)
             echo "CC=gcc-$major" >> "$GITHUB_ENV"
             echo "CXX=g++-$major" >> "$GITHUB_ENV"
             ;;

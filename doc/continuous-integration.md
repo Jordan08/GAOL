@@ -123,7 +123,8 @@ GAOL v5). The badges of
   `c_args`, `cpp_args` and the link arguments), on macOS 15 and 26; the
   generator of Xcode, with the list `arm64;x86_64` (universal) and without any
   (CMake gives Xcode the architecture of the machine: `lipo` says `arm64`
-  alone); and the sanitizers with AppleClang, LLVM's Clang and GCC.
+  alone); and the sanitizers with AppleClang, LLVM's Clang and GCC (GCC 15 on
+  x86_64: Homebrew no longer has its latest GCC prebuilt for Intel).
 - **Windows:**
   - Visual Studio 2022 and 2026, on x86, x64 and arm64, Release and Debug (on
     arm64, the compiler of Visual Studio 2022, MSVC 14.44, installed with
