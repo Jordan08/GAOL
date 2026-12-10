@@ -142,7 +142,8 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   « macOS 15 x86_64 GCC Debug ASan+UBSan » prend `gcc@15`, que l'image a déjà,
   au lieu de `gcc`, que Homebrew 7 compile sur l'image macos-15 du 7 décembre
   au-delà des 90 minutes de l'étape, ne faisant plus de bouteilles pour macOS
-  sur Intel (`TODO.md`).
+  sur Intel (`TODO.md`). Sa CI est verte et sa question ouverte tranchée le
+  même jour : rien ne change aux autres jobs Intel (3.107).
 - **#494, hors des points, fusionnée le 9 décembre** (2.3 et 3.106) : sans
   `GAOL_PRESERVE_ROUNDING`, `gaol::gaol`, `gaol.pc` et `gaol_dep` redonnent
   au code qui utilise GAOL `-frounding-math` (GCC et Clang, après
@@ -13061,6 +13062,24 @@ sur les points de VF qui restent. Ses réponses :
   macOS 15 x86_64 de `build-systems.yml`, que la nouvelle image compilerait
   de même) ; « non laisse le texte » (les textes qui disent les bornes les
   plus serrées partout restent sans réserve pour l'x87 de #491).
+- **La CI de #497 et les réponses du 10 décembre, plus tard.** La CI de
+  `0edc3563` est verte, le job armhf relancé une fois sur « exec format
+  error » : la configuration « macOS 15 x86_64 GCC Debug ASan+UBSan » y prend
+  `g++-15 (Homebrew GCC 15.3.0)`, déjà installé (« numbers » en 39,6 s, 58
+  tests sur 58), mais sur l'ancienne image (`20260824.0482`), comme b14 et
+  b15. À la question « passer les CI de macos15 à macos16 », la session répond
+  qu'il n'y a pas de macOS 16 (après 15 vient 26, Tahoe) et que
+  macos-26-intel ne réglerait rien : `gcc` n'y a pas de bouteille Intel non
+  plus, l'image n'a que GCC 13 à 15, et `coreutils` et `pipx` y seraient
+  compilés de même ; #497 ne change pas. Puis, à « as-tu des questions ? »,
+  le mainteneur décide : rien ne change aux `brew install coreutils` et `brew
+  install pipx` des jobs b14 et b15 (la question ouverte de #497 ; s'ils
+  échouent sur la nouvelle image, ils seront corrigés dans une autre pull
+  request) ; les quatre jobs Intel (`macos.yml` m3, `build-systems.yml` b14
+  et b15, `performance.yml`) restent sur macos-15-intel, que GitHub retirera
+  en 2027 d'après le message de Homebrew 7, comme macos-26-intel ; après #497
+  et ses registres, rien ne commence sans son mot, ni la simplification de
+  `gaol/` ni VN.
 - **Questions ouvertes de #495** : la couverture, non refaite (la session
   conseille de ne pas la refaire, comme pour 5.0.2) ; les textes qui disent les
   bornes les plus serrées partout, sans réserve pour l'x87 (`doc/building.md`,
@@ -16753,6 +16772,12 @@ leurs registres n'étaient pas faits :
 - Directement sur `dev` : `TODO.md` (l'en-tête, la version 5.2.0 et le job
   macOS 15 x86_64 avec GCC), ce fichier (1, 3.107 et 7.138), `process.md`
   (§12) et l'issue #179.
+
+### 7.139 Le 10 décembre (la CI de #497, ses questions tranchées : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête et le job macOS 15 x86_64 avec
+  GCC), ce fichier (1, 3.107 et 7.139), `process.md` (§12) et l'issue #179.
+  La description de #497 dit sa CI et les réponses du mainteneur.
 
 ## 8. Le ménage fait
 

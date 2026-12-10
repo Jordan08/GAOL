@@ -13,7 +13,8 @@ les registres viennent de sa session ; avant, `6b501a43`, la fusion de #488 le
 VN, ajoutée le 6 décembre après le nettoyage de `TODO_AFTER.md`
 (`TODO_DONE.md` 3.98), ce que #485 à #489 laissent à faire, et ce que laisse
 la version 5.2.0, faite le 10 décembre (ci-dessous). #497 (hors des points :
-les sanitizers de macOS 15 x86_64 avec GCC 15) est ouverte.
+les sanitizers de macOS 15 x86_64 avec GCC 15) est ouverte, sa CI verte et
+sa question ouverte tranchée.
 Les tâches de ce fichier, de PA à VM, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -122,9 +123,16 @@ tranchées, sans autre code que #493 (3.103). Restent :
   la configuration « GCC Debug ASan+UBSan » dépasse ses 90 minutes avant de
   compiler GAOL (`TODO_DONE.md` 3.107). #497, ouverte le 10 décembre sur le
   mot du mainteneur (*décidé le 10 décembre*), lui fait prendre `gcc@15`, que
-  l'image a déjà. Sa question ouverte : les deux jobs macOS 15 x86_64 de
-  `build-systems.yml`, dont `brew install coreutils` et `brew install pipx`
-  seraient compilés de même sur la nouvelle image.
+  l'image a déjà ; sa CI est verte (la configuration y prend GCC 15.3.0,
+  sur l'ancienne image). Sa question ouverte, les deux jobs macOS 15 x86_64
+  de `build-systems.yml`, dont `brew install coreutils` et `brew install
+  pipx` seraient compilés de même sur la nouvelle image, est tranchée : rien
+  n'y change, et s'ils échouent sur elle, ils seront corrigés dans une autre
+  pull request. Les jobs Intel restent sur macos-15-intel, sans passer à
+  macos-26-intel, qui aurait les mêmes limites de Homebrew (*décidé le 10
+  décembre*, `TODO_DONE.md` 3.107). Après #497 et ses registres, rien ne
+  commence sans son mot, ni la simplification de `gaol/` ni VN (*décidé le
+  10 décembre*).
 
 ## Comment tenir ce fichier
 
