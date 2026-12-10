@@ -14,7 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 10 décembre 2026, au commit `f6171faa` de `dev` (la
+Dernière mise à jour : 10 décembre 2026, au commit `bfe2fe5a` de `dev` (la
+fusion de #497, hors des points : les sanitizers de macOS 15 x86_64 avec GCC
+15), après `f6171faa` (la
 fusion de #495 : la version 5.2.0, avec la synthèse de #488, #489 et #491 à
 #494 ; #496 la porte dans `master`, `0bab22bb`), après `82002563` (la
 fusion de #494, hors des points), après `f385c691` (la fusion de #493, hors des
@@ -1341,15 +1343,18 @@ git ls-remote --heads origin
   `GAOL_PRESERVE_ROUNDING` ; 2.3, 3.106 et 7.133) à 20 h 18 UTC
   (`82002563`), et #495 et #496 (la version 5.2.0, avec la synthèse de #488,
   #489 et #491 à #494, vers `dev` et vers `master` ; 2.3, 3.107 et 7.135) à
-  22 h 08 UTC (`f6171faa` et `0bab22bb`) ;
+  22 h 08 UTC (`f6171faa` et `0bab22bb`), puis, le 10 décembre, #497 (hors
+  des points : les sanitizers de macOS 15 x86_64 avec GCC 15 ; 2.3, 3.107 et
+  7.140) à 21 h 17 UTC (`bfe2fe5a`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : #497 (hors des points : la configuration « macOS 15 x86_64
-  GCC Debug ASan+UBSan » prend `gcc@15`, que l'image a déjà, Homebrew 7 ne
-  faisant plus de bouteilles pour macOS sur Intel ; *décidé le 10 décembre*,
-  `TODO_DONE.md` 3.107) est ouverte, sa CI verte, sa question ouverte
-  tranchée (rien ne change aux autres jobs Intel). La version 5.2.0 (5.1.1
-  avant le 9 décembre au soir), avec la synthèse de #488, #489 et #491 à #494,
+- **En cours** : aucune pull request n'est ouverte. #497 (hors des points : la
+  configuration « macOS 15 x86_64 GCC Debug ASan+UBSan » prend `gcc@15`, que
+  l'image a déjà, Homebrew 7 ne faisant plus de bouteilles pour macOS sur
+  Intel ; *décidé le 10 décembre*, `TODO_DONE.md` 3.107) est fusionnée le 10
+  décembre, les registres faits (`TODO_DONE.md` 2.3 et 7.140), sa question
+  ouverte tranchée (rien ne change aux autres jobs Intel). La version 5.2.0
+  (5.1.1 avant le 9 décembre au soir), avec la synthèse de #488, #489 et #491 à #494,
   est fusionnée le 9 décembre à 22 h 08 UTC, sur la demande du mainteneur, par
   #495 (`version-5.2.0` → `dev`, `f6171faa`) et #496 (`release-5.2.0` →
   `master`, sans les notes, `0bab22bb`), les registres faits (`TODO_DONE.md`

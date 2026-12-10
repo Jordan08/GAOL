@@ -1,8 +1,10 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 9 décembre 2026
-(le commit `f6171faa` de `dev`, la fusion de #495 : la version 5.2.0, avec la
-synthèse de #488, #489 et #491 à #494, #496 la portant dans `master`,
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 10 décembre
+2026 (le commit `bfe2fe5a` de `dev`, la fusion de #497, hors des points : les
+sanitizers de macOS 15 x86_64 avec GCC 15 ; avant, `f6171faa`,
+la fusion de #495 : la version 5.2.0, avec la synthèse de #488, #489 et #491
+à #494, #496 la portant dans `master`,
 `0bab22bb` ; avant, `82002563`, la fusion de #494, hors des points ; avant,
 `f385c691`, la fusion de #493, hors des points ; avant,
 `43178590`, la fusion de #492, hors des points ; avant,
@@ -138,12 +140,12 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   le résumé en anglais accepté par le mainteneur, au-dessus de la liste que
   GitHub engendre (`process.md` §13). 5.2.0 est la version que `TODO.md`
   appelait 5.1.1 (3.106).
-- **#497, hors des points, ouverte le 10 décembre** (3.107) : la configuration
-  « macOS 15 x86_64 GCC Debug ASan+UBSan » prend `gcc@15`, que l'image a déjà,
-  au lieu de `gcc`, que Homebrew 7 compile sur l'image macos-15 du 7 décembre
-  au-delà des 90 minutes de l'étape, ne faisant plus de bouteilles pour macOS
-  sur Intel (`TODO.md`). Sa CI est verte et sa question ouverte tranchée le
-  même jour : rien ne change aux autres jobs Intel (3.107).
+- **#497, hors des points, fusionnée le 10 décembre** (2.3 et 3.107) : la
+  configuration « macOS 15 x86_64 GCC Debug ASan+UBSan » prend `gcc@15`, que
+  l'image a déjà, au lieu de `gcc`, que Homebrew 7 compile sur l'image
+  macos-15 du 7 décembre au-delà des 90 minutes de l'étape, ne faisant plus de
+  bouteilles pour macOS sur Intel (`TODO.md`). Sa question ouverte est
+  tranchée le même jour : rien ne change aux autres jobs Intel (3.107).
 - **#494, hors des points, fusionnée le 9 décembre** (2.3 et 3.106) : sans
   `GAOL_PRESERVE_ROUNDING`, `gaol::gaol`, `gaol.pc` et `gaol_dep` redonnent
   au code qui utilise GAOL `-frounding-math` (GCC et Clang, après
@@ -7407,6 +7409,28 @@ tournait au moment des registres.
   `VERSION.txt` y dit 5.2.0. La CI de `master` sur `0bab22bb` tournait au
   moment des registres.
 
+- #497 (hors des points : les sanitizers de macOS 15 x86_64 avec GCC 15 ;
+  `macos-intel-gcc15`, vers `dev`, 3.107) : deux commits, `1999ff79` et
+  `0edc3563`. La configuration « macOS 15 x86_64 GCC Debug ASan+UBSan » de
+  `macos.yml` (m3) prend `gcc@15`, que l'image a déjà, au lieu de `gcc`, que
+  Homebrew 7, sans bouteilles pour macOS sur Intel, compile au-delà des 90
+  minutes de l'étape ; l'action `macos-sanitizers` accepte `gcc@N`, l'installe
+  avec `HOMEBREW_NO_INSTALL_UPGRADE=1` (une mise à jour serait compilée, avec
+  ses dépendances) et en tire `gcc-N` et `g++-N` ;
+  `doc/continuous-integration.md` et le chapitre 14 du manuel disent GCC 15
+  sur x86_64 (le PDF, à refaire à la prochaine version). Vérifié en local : les deux YAML se lisent, l'étape
+  « Compiler » avec un `brew` simulé donne le bon compilateur pour `gcc@15`,
+  `gcc`, `llvm` et AppleClang. Relue par un relecteur indépendant : rien de
+  bloquant ; `HOMEBREW_NO_INSTALL_UPGRADE=1` et la cause exacte ajoutés sur
+  ses remarques (`0edc3563`). Pour la synthèse : rien (un compilateur de la
+  CI). Sa CI à la fusion : 63 contrôles verts, le job armhf relancé une fois
+  (`exec format error`) ; la configuration y prend `g++-15 (Homebrew GCC
+  15.3.0)` (« numbers » en 39,6 s, 58 tests sur 58), sur l'ancienne image
+  (`20260824.0482`). Fusionnée par le mainteneur le 10 décembre à 21 h 17 UTC
+  (`bfe2fe5a`, tête `0edc3563`) ; sa branche n'est plus sur GitHub, la copie
+  locale est supprimée. La CI de `dev` sur `bfe2fe5a` tournait au moment des
+  registres.
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -13079,7 +13103,8 @@ sur les points de VF qui restent. Ses réponses :
   et b15, `performance.yml`) restent sur macos-15-intel, que GitHub retirera
   en 2027 d'après le message de Homebrew 7, comme macos-26-intel ; après #497
   et ses registres, rien ne commence sans son mot, ni la simplification de
-  `gaol/` ni VN.
+  `gaol/` ni VN. Le mainteneur fusionne #497 le 10 décembre à 21 h 17 UTC
+  (`bfe2fe5a`, 2.3) ; ses registres sont faits le même soir (7.140).
 - **Questions ouvertes de #495** : la couverture, non refaite (la session
   conseille de ne pas la refaire, comme pour 5.0.2) ; les textes qui disent les
   bornes les plus serrées partout, sans réserve pour l'x87 (`doc/building.md`,
@@ -16778,6 +16803,13 @@ leurs registres n'étaient pas faits :
 - Directement sur `dev` : `TODO.md` (l'en-tête et le job macOS 15 x86_64 avec
   GCC), ce fichier (1, 3.107 et 7.139), `process.md` (§12) et l'issue #179.
   La description de #497 dit sa CI et les réponses du mainteneur.
+
+### 7.140 Le 10 décembre (#497 fusionnée : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête et le job macOS 15 x86_64 avec
+  GCC), ce fichier (l'en-tête, 1, 2.3, 3.107 et 7.140), `process.md`
+  (l'en-tête et §12) et l'issue #179. La branche `macos-intel-gcc15` n'est
+  plus sur GitHub ; la copie locale est supprimée.
 
 ## 8. Le ménage fait
 

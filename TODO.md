@@ -1,8 +1,10 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `f6171faa` de `dev` (la fusion de
-#495 le 9 décembre 2026 à 22 h 08 UTC : la version 5.2.0, avec la synthèse de
-#488, #489 et #491 à #494, et #496 dans `master`, `0bab22bb` ; avant,
+Ce qui reste à faire sur GAOL v5 au commit `bfe2fe5a` de `dev` (la fusion
+de #497 le 10 décembre 2026 à 21 h 17 UTC, hors des points : les sanitizers
+de macOS 15 x86_64 avec GCC 15 ; avant, `f6171faa`, la fusion de #495 le 9
+décembre à 22 h 08 UTC : la version 5.2.0, avec la synthèse de #488, #489
+et #491 à #494, et #496 dans `master`, `0bab22bb` ; avant,
 `82002563`, la fusion de
 #494 à 20 h 18 UTC, hors des points ; avant, `f385c691`, la
 fusion de #493 à 20 h 03 UTC, hors des points ; avant, `43178590`, la
@@ -12,9 +14,8 @@ les registres viennent de sa session ; avant, `6b501a43`, la fusion de #488 le
 8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et #485) : la tâche
 VN, ajoutée le 6 décembre après le nettoyage de `TODO_AFTER.md`
 (`TODO_DONE.md` 3.98), ce que #485 à #489 laissent à faire, et ce que laisse
-la version 5.2.0, faite le 10 décembre (ci-dessous). #497 (hors des points :
-les sanitizers de macOS 15 x86_64 avec GCC 15) est ouverte, sa CI verte et
-sa question ouverte tranchée.
+la version 5.2.0, faite le 10 décembre (ci-dessous). Aucune pull request
+n'est ouverte.
 Les tâches de ce fichier, de PA à VM, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -124,15 +125,17 @@ tranchées, sans autre code que #493 (3.103). Restent :
   compiler GAOL (`TODO_DONE.md` 3.107). #497, ouverte le 10 décembre sur le
   mot du mainteneur (*décidé le 10 décembre*), lui fait prendre `gcc@15`, que
   l'image a déjà ; sa CI est verte (la configuration y prend GCC 15.3.0,
-  sur l'ancienne image). Sa question ouverte, les deux jobs macOS 15 x86_64
+  sur l'ancienne image), et le mainteneur l'a fusionnée le 10 décembre à 21 h
+  17 UTC (`bfe2fe5a` ; `TODO_DONE.md` 2.3). Le job est corrigé. Sa question
+  ouverte, les deux jobs macOS 15 x86_64
   de `build-systems.yml`, dont `brew install coreutils` et `brew install
   pipx` seraient compilés de même sur la nouvelle image, est tranchée : rien
   n'y change, et s'ils échouent sur elle, ils seront corrigés dans une autre
   pull request. Les jobs Intel restent sur macos-15-intel, sans passer à
   macos-26-intel, qui aurait les mêmes limites de Homebrew (*décidé le 10
-  décembre*, `TODO_DONE.md` 3.107). Après #497 et ses registres, rien ne
-  commence sans son mot, ni la simplification de `gaol/` ni VN (*décidé le
-  10 décembre*).
+  décembre*, `TODO_DONE.md` 3.107). Après #497 et ses registres, faits le
+  10 décembre, rien ne commence sans son mot, ni la simplification de `gaol/`
+  ni VN (*décidé le 10 décembre*).
 
 ## Comment tenir ce fichier
 
