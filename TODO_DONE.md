@@ -119,21 +119,25 @@ est supprimé. Le reste du travail est dans deux autres registres :
   `todo-notes/2026-09-30/`) ; la procédure suivie pour chaque point est dans
   `process.md`.
 
-Sommaire : 1. L'état au 9 décembre ; 2. Les pull requests ; 3. Les décisions,
+Sommaire : 1. L'état au 10 décembre ; 2. Les pull requests ; 3. Les décisions,
 par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 9 décembre 2026
+## 1. L'état au 10 décembre 2026
 
 - **La version 5.2.0, avec la synthèse de #488, #489 et #491 à #494, est
-  fusionnée** (2.3 et 3.107) : #495 (`version-5.2.0` → `dev`, `f6171faa`) et
+  faite** (2.3 et 3.107) : #495 (`version-5.2.0` → `dev`, `f6171faa`) et
   #496 (`release-5.2.0` → `master`, `0bab22bb`, la même branche plus la
   suppression de `TODO.md`, `TODO_AFTER.md`, `TODO_DONE.md`, `process.md` et
   `STEP.md`), fusionnées par le mainteneur le 9 décembre à 22 h 08 UTC ;
-  l'arbre de `master` est celui de `release-5.2.0` (`e92ae544`). Restent
-  l'étiquette `v5.2.0`, la CI de `master` verte, et la Release (`process.md`
-  §13). 5.2.0 est la version que `TODO.md` appelait 5.1.1 (3.106).
+  l'arbre de `master` est celui de `release-5.2.0` (`e92ae544`). La CI de
+  `master` verte (le job macOS 15 x86_64 relancé une fois), la session a
+  posé l'étiquette `v5.2.0` sur `0bab22bb` le 10 décembre, et `release.yml`
+  a publié la Release « GAOL 5.2.0 » avec ses trois paquets, puis ses notes :
+  le résumé en anglais accepté par le mainteneur, au-dessus de la liste que
+  GitHub engendre (`process.md` §13). 5.2.0 est la version que `TODO.md`
+  appelait 5.1.1 (3.106).
 - **#494, hors des points, fusionnée le 9 décembre** (2.3 et 3.106) : sans
   `GAOL_PRESERVE_ROUNDING`, `gaol::gaol`, `gaol.pc` et `gaol_dep` redonnent
   au code qui utilise GAOL `-frounding-math` (GCC et Clang, après
@@ -13023,11 +13027,33 @@ sur les points de VF qui restent. Ses réponses :
   choix conseillé) ; « les notes de release sont bien » (le résumé en anglais
   montré, au-dessus de la liste que GitHub engendre). La question des textes
   qui disent les bornes les plus serrées partout reste à décider (`TODO.md`).
+- **L'étiquette et la Release, le 10 décembre** : la CI de `master` sur
+  `0bab22bb` (six workflows, 63 jobs) est verte après une relance. Au premier
+  passage, le job « macOS 15 x86_64 » échoue dans sa configuration « GCC Debug
+  ASan+UBSan » : sur l'image macos-15 `20261207.0896`, Homebrew n'a plus GCC
+  16.2.0 précompilé pour Intel (la formule `gcc` n'est précompilée que pour
+  arm64 et Linux ; `gcc@15` l'est encore pour Intel), `brew install gcc` compile
+  CMake 4.5.1 puis GCC, et l'étape dépasse ses 90 minutes avant de configurer
+  GAOL. Le même job était vert sur `dev` (`f6171faa`) le 9 à 23 h 22 UTC, sur
+  l'image `20260824.0482`, qui trouve GCC précompilé ; relancé, il retombe sur
+  celle-ci et passe en 15 minutes. La session pose l'étiquette annotée `v5.2.0`
+  sur `0bab22bb` le 10 décembre à 2 h 43 UTC (objet `cd503a6d`, message « GAOL
+  5.2.0: -frounding-math back for code using GAOL, x86 without SSE2, refusals
+  say what to use instead »). `release.yml` (run 48458745888) réussit tous ses
+  jobs et publie à 2 h 47 UTC la Release « GAOL 5.2.0 » (la dernière), avec
+  `gaol-5.2.0-macos-arm64.pkg`, `gaol-5.2.0-windows-x64.exe` et
+  `libgaol-dev_5.2.0_amd64.deb`, et la liste que GitHub engendre (#483, #485 à
+  #494 et #496). Le résumé accepté le 9 est posé au-dessus par
+  `gh release edit --notes-file` : un paragraphe, puis « The code using GAOL »
+  (#494), « 32-bit x86 without SSE2 » (#491) et « The builds » (#488, #489,
+  #492, #493). La version est faite. Le job macOS Intel est à décider
+  (`TODO.md`).
 - **Questions ouvertes de #495** : la couverture, non refaite (la session
   conseille de ne pas la refaire, comme pour 5.0.2) ; les textes qui disent les
   bornes les plus serrées partout, sans réserve pour l'x87 (`doc/building.md`,
   `doc/accuracy.md`, le manuel) ; après la fusion, l'étiquette `v5.2.0`, la
-  Release et ses notes, et la session de Codac à prévenir.
+  Release et ses notes (faites le 10 décembre), et la session de Codac à
+  prévenir (prévenue).
 
 ## 4. Les points faits, par lettre
 
@@ -16701,6 +16727,13 @@ leurs registres n'étaient pas faits :
 
 - Directement sur `dev` : `TODO.md` (ce qui reste de la version 5.2.0), ce
   fichier (3.107 et 7.136) et l'issue #179.
+
+### 7.137 Le 10 décembre (l'étiquette `v5.2.0` et la Release : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, la version faite, le job macOS
+  15 x86_64 avec GCC), ce fichier (le sommaire, 1, 3.107 et 7.137),
+  `process.md` (l'en-tête, §12 et §13) et l'issue #179. Aucune fusion depuis
+  `f6171faa` : les en-têtes qui citent ce commit ne changent pas.
 
 ## 8. Le ménage fait
 

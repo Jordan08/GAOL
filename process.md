@@ -14,7 +14,7 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 9 décembre 2026, au commit `f6171faa` de `dev` (la
+Dernière mise à jour : 10 décembre 2026, au commit `f6171faa` de `dev` (la
 fusion de #495 : la version 5.2.0, avec la synthèse de #488, #489 et #491 à
 #494 ; #496 la porte dans `master`, `0bab22bb`), après `82002563` (la
 fusion de #494, hors des points), après `f385c691` (la fusion de #493, hors des
@@ -1083,7 +1083,7 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
   est passé sur `master` le 17 novembre), fais les registres dans un clone du
   scratchpad, dont tu pousses `origin` vers GitHub par SSH, sans le toucher.
 
-## 12. Où en est le travail (9 décembre 2026)
+## 12. Où en est le travail (10 décembre 2026)
 
 Les tâches de `TODO.md` (l'issue #179) ont été, depuis la version, celles de
 la relecture des 19 et 20 novembre (VA à VF, VH et VI sont faites, VG close),
@@ -1349,8 +1349,12 @@ git ls-remote --heads origin
   est fusionnée le 9 décembre à 22 h 08 UTC, sur la demande du mainteneur, par
   #495 (`version-5.2.0` → `dev`, `f6171faa`) et #496 (`release-5.2.0` →
   `master`, sans les notes, `0bab22bb`), les registres faits (`TODO_DONE.md`
-  2.3, 3.107 et 7.135, §13) ; restent l'étiquette `v5.2.0` et la Release (« À
-  faire »). #494 est fusionnée le 9
+  2.3, 3.107 et 7.135, §13). La CI de `master` verte (le job macOS 15 x86_64
+  relancé une fois), la session a posé l'étiquette `v5.2.0` sur `0bab22bb` le
+  10 décembre, et `release.yml` a publié la Release « GAOL 5.2.0 » avec ses
+  trois paquets, puis ses notes, le résumé en anglais accepté par le
+  mainteneur (`TODO_DONE.md` 3.107 et 7.137). La version est faite. #494 est
+  fusionnée le 9
   décembre, les registres faits (`TODO_DONE.md` 2.3, 3.106 et 7.133) : sans
   `GAOL_PRESERVE_ROUNDING`, le code qui utilise GAOL reçoit de nouveau
   `-frounding-math` (`/fp:strict` avec Visual C++ et clang-cl). #493 est
@@ -1562,11 +1566,10 @@ git ls-remote --heads origin
   de `-DGAOL_FMA=OFF`, la Table 10.7 dans les textes d'ITF1788 et le test de la
   pull request de Boost.Interval, chaque point sur son mot ; la simplification
   de `gaol/` (*décidé le 8 décembre*, `TODO_DONE.md` 3.100), après les
-  registres de #485 à #489 ; l'étiquette `v5.2.0` sur `0bab22bb`, la CI de
-  `master` verte, la Release et ses notes, montrées au mainteneur avant d'être
-  posées, la session de Codac à prévenir, et les deux questions ouvertes de
-  #495, la couverture et les bornes les plus serrées partout (§13 ;
-  `TODO_DONE.md` 3.107, `TODO.md`) ;
+  registres de #485 à #489 ; la question ouverte de #495 des bornes les plus
+  serrées partout, et le job macOS 15 x86_64 avec GCC de la CI, que Homebrew
+  ne trouve plus précompilé sur l'image du 7 décembre (`TODO_DONE.md` 3.107,
+  `TODO.md`), chacun sur son mot ;
   une nouvelle tâche
   ne vient que du mainteneur.
   VJ et VM
@@ -1635,7 +1638,8 @@ commune. `dev` reçoit la version par la première pull request ; les registres
 de la version se font sur `dev` seul, après les fusions (§9). Pour 5.2.0 :
 #495 (vers `dev`) et #496 (vers `master`), ouvertes et fusionnées le 9
 décembre (`f6171faa` et `0bab22bb`), avec la synthèse de #488, #489 et #491 à
-#494 en tête de la branche. Pour 5.1.0 :
+#494 en tête de la branche, l'étiquette `v5.2.0` posée le 10 sur `0bab22bb`.
+Pour 5.1.0 :
 #483 (vers `dev`) et #484 (vers `master`), ouvertes le 6 décembre et
 fusionnées le 7 (`9ee8feb1` et `29490de2`), l'étiquette `v5.1.0` posée le 7
 sur `29490de2`. Après la

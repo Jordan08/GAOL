@@ -11,8 +11,9 @@ de #491 à 10 h 39 UTC, hors des points, après celle de #490 à 8 h 14 UTC, don
 les registres viennent de sa session ; avant, `6b501a43`, la fusion de #488 le
 8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et #485) : la tâche
 VN, ajoutée le 6 décembre après le nettoyage de `TODO_AFTER.md`
-(`TODO_DONE.md` 3.98), ce que #485 à #489 laissent à faire, et ce qui reste
-de la version 5.2.0 (ci-dessous). Aucune pull request n'est ouverte.
+(`TODO_DONE.md` 3.98), ce que #485 à #489 laissent à faire, et ce que laisse
+la version 5.2.0, faite le 10 décembre (ci-dessous). Aucune pull request n'est
+ouverte.
 Les tâches de ce fichier, de PA à VM, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -105,15 +106,25 @@ tranchées, sans autre code que #493 (3.103). Restent :
   `dev`) et #496 (`release-5.2.0` → `master`, la même branche plus la
   suppression des cinq notes), qu'il a fusionnées le 9 décembre à 22 h 08 UTC
   (`f6171faa` et `0bab22bb` ; `process.md` §13) : l'arbre de `master` est
-  celui de `release-5.2.0`, sans les notes. Restent l'étiquette annotée
-  `v5.2.0` sur `0bab22bb`, quand la CI de `master` est verte, et la Release,
-  avec le résumé en anglais que le mainteneur a accepté au-dessus de la liste
-  que GitHub engendre (*décidé le 9 décembre*, `TODO_DONE.md` 3.107). La
-  couverture n'est pas refaite (*décidé le 9 décembre*). La session de Codac
-  est prévenue (elle prend 5.2.0). À décider : les textes qui disent les
-  bornes les plus serrées partout, sans réserve pour l'x87 de #491
-  (`doc/building.md` ligne 18, `doc/accuracy.md` ligne 72, le résumé,
-  l'introduction, les chapitres 1, 2 et 11 et la conclusion du manuel).
+  celui de `release-5.2.0`, sans les notes. La CI de `master` verte (le job
+  macOS 15 x86_64 relancé une fois, ci-dessous), la session a posé
+  l'étiquette annotée `v5.2.0` sur `0bab22bb` le 10 décembre, et
+  `release.yml` a publié la Release « GAOL 5.2.0 » avec ses trois paquets,
+  puis ses notes : le résumé en anglais que le mainteneur a accepté, au-dessus
+  de la liste que GitHub engendre (*décidé le 9 décembre*, `TODO_DONE.md`
+  3.107). La couverture n'est pas refaite (*décidé le 9 décembre*). La
+  session de Codac est prévenue (elle prend 5.2.0). La version est faite. À
+  décider : les textes qui disent les bornes les plus serrées partout, sans
+  réserve pour l'x87 de #491 (`doc/building.md` ligne 18, `doc/accuracy.md`
+  ligne 72, le résumé, l'introduction, les chapitres 1, 2 et 11 et la
+  conclusion du manuel).
+- **Le job « macOS 15 x86_64 » de la CI, avec GCC** (trouvé le 10 décembre,
+  à décider) : sur l'image macos-15 du 7 décembre, Homebrew n'a plus GCC
+  16.2.0 précompilé pour Intel ; `brew install gcc` le compile, et la
+  configuration « GCC Debug ASan+UBSan » dépasse ses 90 minutes avant de
+  compiler GAOL (`TODO_DONE.md` 3.107). `gcc@15` (15.3.0) l'est encore. La
+  session propose une pull request vers `dev` qui l'installe sur cet
+  exécuteur, sur le mot du mainteneur.
 
 ## Comment tenir ce fichier
 
