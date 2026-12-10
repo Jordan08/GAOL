@@ -299,7 +299,8 @@ mingw-w64 12 and later).
 \code{gaol\_fma\_upward()}, which GAOL calls, is slower than the instruction:
 it is there for the processors without it (before Intel Haswell and AMD
 Piledriver) and for a library built for any processor of the architecture
-(\option{-DGAOL\_FMA=OFF}), which was refused before. It takes for granted the
+(\option{-DGAOL\_FMA=OFF}, and \option{-march=x86-64} where the compiler
+targets more by default), which was refused before. It takes for granted the
 upward direction that GAOL's code runs in, and has three fast paths on x86-64
 (the error of a product, \code{c} far above the product, and \code{c} of the
 size of the product or below it), which \code{tan}, \code{log} and
@@ -654,7 +655,7 @@ its meson build, and the CMake build gives the same, apart from the errors corre
 \item[$\bullet$] \textbf{The fused multiply-add instructions of the
   processor}, for GAOL and CORE-MATH, where the compiler has a flag for them
   and the machine building runs a program compiled with them (no option of
-  the user; \option{-DGAOL\_FMA=OFF} of the developers leaves them out,
+  the user; \option{-DGAOL\_FMA=OFF} of the developers leaves their flag out,
   \pxref{sec:install-developers}): \option{-mfma} on x86; with GCC for
   Windows, on x86-64 and on 32-bit x86, \option{-mfma
   -mprefer-vector-width=128} (\pxref{sec:install-gcc-windows});
@@ -1200,8 +1201,10 @@ exceptions (\pxref{sec:exceptions}); one setting of the table makes GAOL abort i
   \hline
   \endfoot
     \option{-DGAOL\_FMA=OFF} & \loption{disable-fma} &
-    \option{-Denable-fma=false} & No fused multiply-add instructions: a
-    library for any processor of the architecture\\
+    \option{-Denable-fma=false} & No flag of the fused multiply-add
+    instructions: a library for any processor of the architecture, given
+    \option{-march=x86-64} as well where the compiler targets more by
+    default (\pxref{sec:packages})\\
     \option{-DGAOL\_SSE2=OFF}, \code{=ON} & \loption{disable-sse2},
     \loption{enable-sse2} & \option{-Denable-\allowbreak sse2=false},
     \code{=true} & On a 32-bit x86 target, the doubles computed on the x87
@@ -1224,7 +1227,8 @@ exceptions (\pxref{sec:exceptions}); one setting of the table makes GAOL abort i
     machine has: what GAOL does where the \code{fma()} of the C library is
     wrong (mingw-w64 before version 12 or linked with \file{msvcrt.dll},
     Cygwin) and the build has no fused multiply-add instruction
-    (\option{-DGAOL\_FMA=OFF} with it, for a library for any processor of the
+    (\option{-DGAOL\_FMA=OFF} with it, and \option{-march=x86-64} where the
+    compiler targets more by default, for a library for any processor of the
     architecture)\\
     \option{-DGAOL\_U128\_\allowbreak EMULATION=ON} &
     \code{CPPFLAGS=-DGAOL\_U128\_\allowbreak FORCE\_EMULATION=1} &
@@ -1354,7 +1358,15 @@ architecture that has SSE3 on x86 (\option{-msse3} is given wherever the
 compiler takes it). So does \option{-DGAOL\_PREFER\_AVX512=OFF} where
 \option{GAOL\_PRESERVE\_ROUNDING} is \code{ON}, whose AVX-512 path makes a
 library that only the processors with the AVX-512 instructions run, when the
-machine building has them (Visual C++ and clang-cl for x64 too).\newinvfive
+machine building has them (Visual C++ and clang-cl for x64 too). Where the
+default target of the compiler has the fused multiply-add instructions,
+\option{-DGAOL\_FMA=OFF} needs \option{-march=x86-64} in the C and C++ flags
+as well (\option{CMAKE\_CXX\_FLAGS} and \option{CMAKE\_C\_FLAGS},
+\code{CXXFLAGS} and \code{CFLAGS} of \cmd{configure}, \code{cpp\_args} and
+\code{c\_args} of meson): the GCC of the runner \code{ubuntu-26.04} of
+GitHub targets x86-64-v3 (AVX2, BMI and FMA), and gave the same library with
+\option{-DGAOL\_FMA=OFF} as without it on 19 November 2026. CMake warns of
+such a compiler; \cmd{configure} and meson do not.\newinvfive
 
 \begin{Rem}
 On Cygwin, \code{package\_source} did not work in the job of the continuous
