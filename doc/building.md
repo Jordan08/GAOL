@@ -384,50 +384,64 @@ each tag of a commit of `master`, the tag being the version of `VERSION.txt`
 tag, which it makes if there is none, with the notes GitHub generates (GAOL
 v5). It builds it in Release on 39 configurations, the systems, processors and
 compilers of the Release of Codac, and 9 variants with the AVX-512 path, each
-on the system it is for, not cross-compiled
-(`.github/scripts/release-package.sh` builds, tests and packages one):
+on the system it is for, not cross-compiled, but macOS 27 x86_64, for which
+GitHub has no Intel runner (`.github/scripts/release-package.sh` builds, tests
+and packages one):
 
 | Configurations (`<name>`) | Built | Files |
 |---|---|---|
 | Ubuntu 22.04, 24.04 and 26.04, amd64 and arm64 (`ubuntu-26.04-amd64`...) | On the runner of that Ubuntu, with its GCC (11, 13, 15) | `.tar.gz`, `libgaol-dev_<version>-0<codename>0_<arch>.deb` (`0jammy0`, `0noble0`, `0resolute0`) |
 | Debian 11, 12 and 13, amd64 and arm64 (`debian-12-arm64`...) | In a container of the official image, on a runner of the processor, with the GCC of Debian (10, 12, 14) | `.tar.gz`, `.deb` (`0bullseye0`, `0bookworm0`, `0trixie0`) |
-| Raspbian 11, 12 and 13, armhf (`raspbian-13-armhf`...) | In a container of the image `lebarsfa/pi` of the Release of Codac, whose 32-bit ARM programs the arm64 runner runs, with the GCC of Raspbian | `.tar.gz`, `.deb` |
+| Raspbian 11, 12 and 13, armhf (`raspbian-13-armhf`...) | In a container of the image `lebarsfa/pi:<codename>` (the Release of Codac builds in its `<codename>-for-codac`), whose 32-bit ARM programs the arm64 runner runs, with the GCC of Raspbian | `.tar.gz`, `.deb` |
 | manylinux_2_28, x86_64 and aarch64 (`manylinux_2_28-x86_64`...) | In a container of the image of the PyPA (AlmaLinux 8, GCC 14) | `.tar.gz` |
-| macOS 15, 26 and 27, arm64 and x86_64 (`macos-15-arm64`...) | On the runner of that macOS, AppleClang, for that macOS and the later ones (`CMAKE_OSX_DEPLOYMENT_TARGET`, which the job checks in the objects of the library); macOS 27 x86_64 on its arm64 runner, which has no Intel one, whose configuration and tests run under Rosetta | `.tar.gz`, `.pkg` |
+| macOS 15, 26 and 27, arm64 and x86_64 (`macos-15-arm64`...) | On the runner of that macOS, AppleClang, for that macOS and the later ones (`CMAKE_OSX_DEPLOYMENT_TARGET`, which the job checks in the objects of the library); macOS 27 x86_64 compiled for x86_64 on its arm64 runner, whose configuration and tests run under Rosetta | `.tar.gz`, `.pkg` |
 | Visual C++ 2022 (toolset v143) and 2026 (v145), x64, x86 and arm64 (`windows-x64-vc18`, `windows-arm64-vc17`...) | On the runner of that Visual Studio, `/MD`; arm64 on the arm64 runner, whose Visual Studio 2026 has the toolset v143 too | `.zip`, `.exe` |
 | MinGW-w64 GCC 11.2, 12.2, 13.2, 14.2 and 15.2 of Chocolatey, x64 and x86 (`windows-x86-mingw13`...) | On the runner of Windows Server 2022 | `.zip` |
-| AVX-512 variants, `-avx512`: Ubuntu and Debian amd64, manylinux_2_28 x86_64, Visual C++ 2022 and 2026 x64 | As their configuration, with `GAOL_PRESERVE_ROUNDING`; their tests run under Intel SDE, which emulates a processor with the AVX-512 instructions | `.tar.gz` or `.zip`; `.deb` (`0<codename>0avx512`) or `.exe` |
+| AVX-512 variants, `-avx512`: Ubuntu and Debian amd64, manylinux_2_28 x86_64, Visual C++ 2022 and 2026 x64 | As their configuration, with `GAOL_PRESERVE_ROUNDING`; their tests that compute with intervals run under Intel SDE, which emulates a processor with the AVX-512 instructions (not `numbers`, `core_math` and `u128`) | `.tar.gz` or `.zip`; `.deb` (`0<codename>0avx512`) or `.exe` |
 
-Every configuration takes the fused multiply-add instructions, the processor
-running GAOL being said to have them (`-DGAOL_MACHINE_RUNS_FMA=1`, so that the
-configuration takes them without running its check): `-mfma` on x86-64 and
-with MinGW-w64 on x86 (with `-mprefer-vector-width=128`), `/arch:AVX2` with
-Visual C++ x64, `-mfpu=neon-vfpv4` on Raspbian; 64-bit ARM has them without a
-flag, and GAOL refuses `/arch:AVX2` for Visual C++ x86, where it breaks the
-rounding direction. The job fails if the configuration leaves them out, or
-takes other intervals than the SSE2 ones on x86 and x86-64, the NEON ones on
-64-bit ARM, the FPU ones on 32-bit ARM. Only the processors that have these
-instructions run the packages: Intel Haswell and AMD Piledriver (2012-2013) and
-later ones on x86-64, a Raspberry Pi 2 or a later one for Raspbian (not the Pi 1
-and Zero, whose ARMv6 has no VFPv4). `/arch:AVX2` takes AVX2 as well as FMA,
-and the GCC of Ubuntu 26.04 targets x86-64-v3 by default (AVX2, BMI and FMA:
-measured on 19 November 2026, `-DGAOL_FMA=OFF` gave the same `libgaol.a`, byte
-for byte), so AMD Piledriver, which has FMA without AVX2, runs neither their
-`.exe` nor the packages of Ubuntu 26.04: Intel Haswell and AMD Excavator
-(2013-2015) and later ones do. The AVX-512 path, which needs a processor with
-those instructions, is in the variants alone (`-DGAOL_PREFER_AVX512=OFF` for
-the others), built with `GAOL_PRESERVE_ROUNDING`, where it makes the
-arithmetic faster (see [doc/simd.md](simd.md)). A package for any processor
-is built as above, with `-DGAOL_FMA=OFF`, and with `-march=x86-64` where the
-default of the compiler is higher.
+The processor running GAOL is said to have the fused multiply-add
+instructions (`-DGAOL_MACHINE_RUNS_FMA=1`, so that the configuration takes
+them without running its check), which every configuration but Visual C++ x86
+takes: `-mfma` on x86-64, `-mfma -mprefer-vector-width=128` with MinGW-w64
+(x64 and x86), `/arch:AVX2` with Visual C++ x64, `-mfpu=neon-vfpv4
+-mfloat-abi=hard` on Raspbian; 64-bit ARM has them without a flag, and GAOL
+refuses `/arch:AVX2` for Visual C++ x86, where it breaks the rounding
+direction. The job fails if the configuration leaves them out, takes other
+intervals than the SSE2 ones on x86 and x86-64, the NEON ones on 64-bit ARM,
+the FPU ones on 32-bit ARM, or is made by another compiler than the one of the
+configuration. Only the processors that have these instructions run the
+packages: Intel Haswell and AMD Piledriver (2012-2013) and later ones for
+those of x86-64 and of MinGW-w64 for x86; an ARMv7 with VFPv4 and NEON for
+Raspbian, a Raspberry Pi 2, 3, 4 or 5 or a Zero 2 W (not the Pi 1 and the
+Zero, whose ARMv6 has no VFPv4). `/arch:AVX2` takes AVX2 as well as FMA, and
+the GCC of the runner ubuntu-26.04 targeted x86-64-v3 by default when it was
+measured (AVX2, BMI and FMA: on 19 November 2026, `-DGAOL_FMA=OFF` gave the
+same `libgaol.a`, byte for byte), so AMD Piledriver, which has FMA without
+AVX2, runs neither the `.exe` of Visual C++ x64 nor the packages of Ubuntu
+26.04 amd64: Intel Haswell and AMD Excavator (2013-2015) and later ones do. A
+package for any processor is built as above, with `-DGAOL_FMA=OFF`, and with
+`-march=x86-64` where the default of the compiler is higher.
+
+The AVX-512 path, which needs a processor with those instructions, is in the
+variants alone (`-DGAOL_PREFER_AVX512=OFF` for the others). They are built
+with `GAOL_PRESERVE_ROUNDING`, for the programs that need GAOL to give them back
+their rounding direction after each operation (the code using them is not
+given `-frounding-math`): that is the setting where the path makes `+`, `-`,
+`*`, `/`, `sqr`, `sqrt` and the integer powers faster, 2.9 times at the median
+against the SSE2 path with the direction preserved. A program that leaves GAOL
+the direction upward, as the other packages do, is faster with them than with
+a variant at these operations but `sqrt` (see [doc/simd.md](simd.md)).
 
 Each job runs the unit tests, makes the packages, installs the package of the
 system (on the runner, or in the container), and builds and runs six of the
 unit tests again with the installed GAOL (`arithmetic`, `elementary`,
 `rounding_direction`, `numbers`, `other_functions` and `reverse`:
-`tests/find_package`), then with the GAOL of the archive, extracted. A pull
-request that changes the workflow, its script, `CMakeLists.txt` or `cmake/`
-builds them all and keeps them as artifacts of the run.
+`tests/find_package`), then with the GAOL of the archive, extracted, which
+CMake has to find where it is. A pull request that changes the workflow, its
+scripts, `CMakeLists.txt` or `cmake/` builds them all and keeps them as
+artifacts of the run. The containers of 32-bit ARM stop now and then on an
+"exec format error" of the arm64 runner, which a new run of the job (`gh run
+rerun --failed`) has passed so far: no Release is made until every job passes.
 
 The archive takes its name from the version CMake read when it configured, and
 CMake warns of a `configure` generated for another version at that moment.
