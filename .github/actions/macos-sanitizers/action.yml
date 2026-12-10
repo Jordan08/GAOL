@@ -4,7 +4,10 @@ name: macos-sanitizers
 description: The job sanitizers of macos.yml for one configuration
 inputs:
   compiler:
-    description: The key compiler of the row of the matrix of the job
+    description: >-
+      The key compiler of the row of the matrix of the job: llvm, gcc (the
+      latest GCC of Homebrew), gcc@N (the formula of GCC N), or anything else
+      for AppleClang
     default: ''
   desc:
     description: The key desc of the row of the matrix of the job
@@ -34,11 +37,21 @@ runs:
         test -z "$(git status --porcelain --ignored)"
     - name: Compiler
       shell: bash -e {0}
+      env:
+        COMPILER: ${{ inputs.compiler }}
       run: |
-        case "${{ inputs.compiler }}" in
-          gcc)
-            brew install gcc
-            major=$(brew list --versions gcc | awk '{print $2}' | cut -d. -f1)
+        case "$COMPILER" in
+          gcc|gcc@*)
+            # gcc is the latest GCC of Homebrew; gcc@N stays as the image has
+            # it, Homebrew building no bottle for Intel any more: brew would
+            # compile an upgrade, and the dependencies it would upgrade with it
+            # (GAOL v5)
+            if [ "$COMPILER" = gcc ]; then
+              brew install gcc
+            else
+              HOMEBREW_NO_INSTALL_UPGRADE=1 brew install "$COMPILER"
+            fi
+            major=$(brew list --versions "$COMPILER" | awk '{print $2}' | cut -d. -f1)
             echo "CC=gcc-$major" >> "$GITHUB_ENV"
             echo "CXX=g++-$major" >> "$GITHUB_ENV"
             ;;

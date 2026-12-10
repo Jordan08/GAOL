@@ -171,6 +171,11 @@ jobs:
         with:
           desc: 'macOS 15 x86_64'
           arch: 'x86_64'
+      # GCC 15, which the image has: Homebrew builds no bottle for macOS on
+      # Intel since September 2026, and on the image of 7 December 2026
+      # (Homebrew 7) brew compiled its latest GCC, 16.2.0, from its sources,
+      # after CMake 4.5.1, lz4, xz and zstd, beyond the 90 minutes of the
+      # step (GAOL v5)
       # numbers took 182 to 577 s in 30 runs (9 to 11 November), more than
       # 400 six times: 900
       - id: c2
@@ -180,7 +185,7 @@ jobs:
         timeout-minutes: 90
         with:
           desc: 'macOS 15 x86_64 GCC Debug ASan+UBSan'
-          compiler: 'gcc'
+          compiler: 'gcc@15'
           timeout: '900'
         env:
           UBSAN_OPTIONS: 'print_stacktrace=1:halt_on_error=1'
