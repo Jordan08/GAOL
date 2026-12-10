@@ -6,9 +6,10 @@
 #
 #   sh .github/scripts/release-package.sh build
 #       configures GAOL in build/, checks what the configuration took (the
-#       intervals, the fused multiply-add instructions, the AVX-512 path, the
-#       runtime of Visual C++, the version of macOS the library is built for),
-#       builds it, runs its unit tests (under Intel SDE for the AVX-512 path),
+#       compiler, the intervals, the fused multiply-add instructions, the
+#       AVX-512 path, the runtime of Visual C++, the version of macOS the
+#       library is built for), builds it, runs its unit tests (those that
+#       compute with intervals, under Intel SDE, for the AVX-512 path),
 #       and makes its packages in packages/: the archive
 #       gaol-<version>-<name>.tar.gz (.zip on Windows), whose contents it
 #       checks, and the package of the system the configuration asks for
@@ -24,6 +25,10 @@
 #
 #   RELEASE_NAME        the configuration in the names of the files:
 #                       ubuntu-26.04-amd64, windows-x64-vc18...
+#   RELEASE_COMPILER    the start of the identification CMake gives the C++
+#                       compiler (GNU 13., MSVC 19.4, AppleClang...): the
+#                       compiler of the configuration, not another one the
+#                       runner or a previous step put first
 #   RELEASE_TARGET      the options of cmake that both GAOL and
 #                       tests/find_package take: the generator, the platform
 #                       and the toolset of Visual Studio, the architecture of
@@ -43,7 +48,9 @@
 #                       /arch:AVX2 for Visual C++ x86)
 #   RELEASE_AVX512      true for the AVX-512 path of the arithmetic, which is
 #                       built with GAOL_PRESERVE_ROUNDING, the setting where it
-#                       makes the operations faster
+#                       makes the operations faster than the SSE2 path does
+#                       (with the direction left upward, the SSE2 path is
+#                       faster at most of them: doc/simd.md)
 #   RELEASE_SDE         the program of Intel SDE that runs the unit tests of
 #                       the AVX-512 path (sde64, or sde.exe on Windows)
 #   RELEASE_MINOS       the version of macOS the library is built for, which
@@ -54,10 +61,11 @@
 #
 # Every configuration is told that the processor that runs GAOL has the fused
 # multiply-add instructions (-DGAOL_MACHINE_RUNS_FMA=1), which the
-# configuration then takes without running its own check: a package of the
-# Release needs a processor with them, as the libraries the users build where
-# they run them (x86-64 since Intel Haswell and AMD Piledriver, ARMv7 with
-# VFPv4 and NEON). The AVX-512 path is told so as well
+# configuration then takes, where it takes them, without running its own
+# check (Visual C++ for x86 takes none): a package of the Release needs a
+# processor with them, as the libraries the users build where they run them
+# (on x86, Intel Haswell and AMD Piledriver and later ones; on 32-bit ARM, an
+# ARMv7 with VFPv4 and NEON). The AVX-512 path is told so as well
 # (-DGAOL_MACHINE_RUNS_AVX512=1): the runners of GitHub have the AVX-512
 # instructions or not, according to the machine they get, and SDE emulates a
 # processor that has them. The other configurations refuse the path
@@ -117,11 +125,12 @@ installed() {
   }
   cat find-package.log
   # The line of tests/find_package/CMakeLists.txt that tells which GAOL it
-  # found: the one of the prefix, not one installed before in a directory of
-  # the system
+  # found: the one of the prefix, in its library directory (lib/,
+  # lib/<multiarch>/, lib64/), not one installed in a directory of the system
+  # or below the prefix (/usr/local for /usr)
   found=$(sed -n 's/^-- GAOL found in //p' find-package.log | tr -d '\r')
   case "$found" in
-    "$prefix"/*) ;;
+    "$prefix"/lib*/cmake/gaol) ;;
     *) fail "tests/find_package found GAOL in '$found', not in $prefix" ;;
   esac
   cmake --build build-find-package --config Release -j 4
@@ -174,9 +183,18 @@ eval "cmake -S . -B build $RELEASE_TARGET $options $RELEASE_OPTIONS" > configure
 }
 cat configure.log
 
-# What the configuration took. A package that falls back on the FPU intervals,
-# or that leaves out the fused multiply-add instructions or the AVX-512 path,
-# is built for any processor and slower, and no test tells it
+# What the configuration took. A package built by another compiler than the
+# one of its name (the GCC or the clang the runner puts first in PATH), or that
+# falls back on the FPU intervals, or leaves out the fused multiply-add
+# instructions or the AVX-512 path, is not the one asked for, and no test tells
+# it
+[ -n "$RELEASE_COMPILER" ] || fail "RELEASE_COMPILER is not set"
+compiler=$(tr -d '\r' < configure.log | sed -n 's/^-- The CXX compiler identification is //p' | head -n 1)
+echo "The C++ compiler: $compiler (expected to start with '$RELEASE_COMPILER')"
+case "$compiler" in
+  "$RELEASE_COMPILER"*) ;;
+  *) fail "the C++ compiler is $compiler, whose identification does not start with '$RELEASE_COMPILER'" ;;
+esac
 sh .github/scripts/check-intervals.sh build/gaol/gaol_configuration.h "$RELEASE_INTERVALS"
 fma=$(tr -d '\r' < configure.log | sed -n 's/^-- Fused multiply-add flags: *//p' | sed 's/ *$//' | tail -n 1)
 echo "Fused multiply-add flags: '$fma' (expected: '$RELEASE_FMA')"
