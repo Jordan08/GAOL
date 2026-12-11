@@ -918,9 +918,9 @@ namespace gaol_core {
   }
 
   /*
-    The relations below compare the bounds with quiet comparisons (those of
-    gaol_port.h) wherever a bound may be NaN, even after a
-    test of the empty set that the comparison follows (GAOL v5): a compiler
+    The relations below compare the bounds with quiet comparisons wherever a
+    bound may be NaN, even after a test of the empty set that the comparison
+    follows (GAOL v5): a compiler
     that vectorizes or if-converts a loop of them computes the comparison for
     the empty operands too, where <, <=, >= or > raise the invalid-operation
     exception on their NaN bounds, as vcmplepd did in a loop of
@@ -1554,9 +1554,9 @@ namespace gaol_core {
     Without it, pow(I,2.5) called pow(const interval&, int), converting a
     double to an int being a standard conversion and converting it to an
     interval a user-defined one: the exponent was truncated, and pow([4],0.5)
-    returned [1]. An integer p within the ints is computed by gaol_pown_ll(),
-    which is defined for negative bases too, any other p by
-    gaol_pow_hybrid(), and an infinite or NaN p gives the empty set. Ported
+    returned [1]. An integer p within the ints gives the result of
+    gaol_pown_ll(), which is defined for negative bases too, any other p that
+    of gaol_pow_hybrid(), and an infinite or NaN p the empty set. Ported
     from the fix of Codac (commit 74086ccb, Jordan Ninin).
   */
   GAOL_NODISCARD extern GAOL_PUBLIC  interval gaol_pow_real(const interval& I, double p);

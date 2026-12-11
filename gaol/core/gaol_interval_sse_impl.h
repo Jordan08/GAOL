@@ -863,7 +863,7 @@ namespace {
 	interval x(reread_bounds(xb), gaol_detail::unchecked_bounds);
 	const interval I(reread_bounds(yb), gaol_detail::unchecked_bounds);
 
-	if ( x.right() < 0.0 ) { // [this] N1
+	if ( x.right() < 0.0 ) { // [x] N1
 		if ( I.right() < 0.0 ) { // [I] N1
 			__m128d r = _mm_xor_pd(x.get_xmminterval(),interval::lbsignmask);
 			x.get_xmminterval() = _mm_div_pd(_mm_shuffle_pd(r,r,1),I.get_xmminterval()); // N1 N1
@@ -888,15 +888,15 @@ namespace {
 				}
 			}
 		}
-	} else { // [this] N0, Z, M, or P
-		if ( x.right() == 0.0 ) { // [this] N0 or Z
-			if ( x.left() == 0.0 ) { // [this] Z
+	} else { // [x] N0, Z, M, or P
+		if ( x.right() == 0.0 ) { // [x] N0 or Z
+			if ( x.left() == 0.0 ) { // [x] Z
 				if ( I.left() == 0.0 && I.right() == 0.0 ) {
 					x = interval::emptyset(); // Z Z
 				} else {
 					x.get_xmminterval() = interval::m128_zero; // Z (N,M,P)
 				}
-			} else { // [this] N0
+			} else { // [x] N0
 				if ( I.right() < 0.0 ) { // [I] N1
 					__m128d r1 = _mm_xor_pd(x.get_xmminterval(),interval::lbsignmask);
 					x.get_xmminterval() = _mm_move_sd(_mm_div_pd(_mm_shuffle_pd(r1,r1,1),I.get_xmminterval()),interval::m128_zero);	// N0 N1
@@ -920,8 +920,8 @@ namespace {
 					}
 				}
 			}
-		} else { // [this] M, P0, or P1
-			if ( x.left() < 0.0 ) { // [this] M
+		} else { // [x] M, P0, or P1
+			if ( x.left() < 0.0 ) { // [x] M
 				if ( I.right() < 0.0 ) { // [I] N1
 					__m128d r1 = _mm_xor_pd(x.get_xmminterval(),interval::lbrbsignmask);
 					x.get_xmminterval() = _mm_div_pd(_mm_shuffle_pd(r1,r1,1),_mm_unpackhi_pd(I.get_xmminterval(),I.get_xmminterval()));// M N1
@@ -945,8 +945,8 @@ namespace {
 						}
 					}
 				}
-			} else { // [this] P0 or P1
-				if ( x.left() == 0.0 ) { // [this] P0
+			} else { // [x] P0 or P1
+				if ( x.left() == 0.0 ) { // [x] P0
 					if ( I.right() < 0.0 ) { // [I] N1
 						__m128d r1 = _mm_xor_pd(_mm_shuffle_pd(x.get_xmminterval(),x.get_xmminterval(),1),interval::lbsignmask);
 						__m128d r2 = _mm_shuffle_pd(I.get_xmminterval(),I.get_xmminterval(),1);
@@ -972,7 +972,7 @@ namespace {
 							}
 						}
 					}
-				} else { // [this] P1
+				} else { // [x] P1
 					if ( I.right() < 0.0 ) { // [I] N1
 						__m128d r1 = _mm_xor_pd(_mm_shuffle_pd(x.get_xmminterval(),x.get_xmminterval(),1),interval::lbrbsignmask);
 						__m128d r2 = _mm_xor_pd(I.get_xmminterval(),interval::lbsignmask);
