@@ -13121,6 +13121,60 @@ sur les points de VF qui restent. Ses réponses :
   Release et ses notes (faites le 10 décembre), et la session de Codac à
   prévenir (prévenue).
 
+### 3.108 Les 10 et 11 décembre : la tâche VN, un point après l'autre
+
+- **Demandé** le 10 décembre au soir : « traite une par une les tâches qu'il
+  reste dans le fichier TODO.md », après « Lit process.md ». C'est le mot
+  qu'attendaient VN et la simplification de `gaol/` (3.107). Les registres
+  de #497 étaient faits par sa session (`89f0be07`).
+- **VN.1** (le diagnostic de `reverse` sous Rosetta) : ouvert par #499, le 11
+  décembre. Sur un point non décidé, le message écrit les réponses des
+  comparaisons d'`angle_in()` telles qu'elle les a faites, dont le double que
+  `next_double()` donne après la borne inférieure de l'atan2 vu, puis refaites ;
+  et la réponse de `y == 0` du test de l'origine telle qu'il l'a faite, puis
+  `x == 0` et `y == 0` refaites. Les réponses gardées sont dans des `volatile`,
+  et l'atan2 et le point sont relus par des pointeurs `volatile` : le
+  relecteur a montré, sous `gdb`, que GCC 15 réutilisait la réponse de
+  `left == right` au lieu de la refaire ; la même simulation a montré que GCC
+  recalculait celle de `y == 0` au lieu de la garder. Vérifié sous `gdb`, en
+  effaçant ZF une fois après chacune des trois comparaisons : le message
+  désigne chaque fois la bonne.
+- **VN.2** (`-DGAOL_FMA=OFF` et `-march=x86-64`) : ouvert par #500, le 11
+  décembre, une branche `manual*` avec le PDF (409 pages). Vérifié avec un
+  compilateur qui vise x86-64-v3 (une enveloppe de GCC 15.2) : `-DGAOL_FMA=OFF`
+  seul garde 1 631 lignes d'instructions FMA dans `libgaol.a`, avec CMake (qui
+  avertit) comme avec meson (qui n'avertit pas) ; avec `-march=x86-64`, aucune,
+  dans les trois builds.
+- **VN.3** (la Table 10.7 dans les textes d'ITF1788) : fait le 11 décembre,
+  sans code. Un troisième texte, en anglais, est ajouté à #129
+  (`129-itf1788-overlap-table-10-7.md`), et la section « À décider » de #129
+  devient la décision. Relu sur la norme (Table 10.7 p. 42, la phrase sous la
+  table p. 43). Une énumération des intervalles à bornes entières de 0 à 3
+  (les quantificateurs sur neuf points de chaque intervalle, en fractions
+  exactes) trouve que les spécifications d'ensembles de `meets` et de `metBy`
+  ne s'écartent de celles des bornes que pour un point sur la borne
+  **supérieure** de l'autre intervalle (a = [0, 2] et b = [2] ; a = [2] et
+  b = [0, 2]), jamais sur la borne inférieure. Les cas d'ITF1788 (master
+  `b6ee1e2`, toujours la tête le 11 décembre) suivent la phrase
+  (`libieeep1788_overlap.itl` lignes 55, 85, 109 et 130) : rien n'y est faux,
+  et le texte propose un commentaire qui cite la phrase. Rien n'est envoyé.
+- **VN.4** (le test de la pull request de Boost.Interval) : abandonné sans
+  code. La session a exposé, avec l'outil de questions, que le test
+  « contre MPFR » de `TODO.md` ne pourrait pas tourner dans la CI de Boost
+  (aucun de ses tests n'utilise MPFR), et qu'un test sur des valeurs réelles
+  resterait faux après le correctif là où la libm n'arrondit pas dans le sens
+  demandé (`sinh` et `tanh` avec la glibc 2.43, `asin` partout : #130). Elle
+  avait essayé un test sans libm, sur un type de nombre et une politique
+  d'arrondi factices : 26 contrôles faux avec le `develop` de Boost
+  (`a701c9d`, où le bogue est toujours), 0 avec le correctif. Les choix étaient
+  ce test factice (le choix conseillé), le factice plus un programme contre
+  MPFR seulement dans #130, le test contre MPFR comme écrit, ou une issue.
+  *Décidé le 11 décembre* : « ne pas écrire ce test. ne jamais faire de test
+  factice, ni corriger des bug dans d'autre librairie ». C'est une règle
+  permanente : aucun test factice, et aucun correctif ni test pour le bogue
+  d'une autre bibliothèque ; un signalement décrit le problème. Le prototype,
+  resté dans le scratchpad de la session, n'est versé nulle part.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -13514,6 +13568,10 @@ leur partie faite.
   (`tests/non_arithmetic.cpp` 50, `input_output.cpp` 2, `assignment.cpp` 1 et
   `intervalf.cpp` 4) et les 31 `TEST_HULL` dont une borne est un double le sont
   par #379 (2.3 et 3.46).
+
+- **VN.3.** Le troisième texte de #129, sur l'ambiguïté de la Table 10.7
+  d'`overlap`, est écrit le 11 décembre (3.108). VN.4 est abandonné sans code
+  (3.108) ; VN.1 et VN.2 sont ouverts par #499 et #500.
 
 ## 5. Les anciens numéros faits
 
@@ -16827,6 +16885,13 @@ leurs registres n'étaient pas faits :
   v5 », qui disait « les tâches VA à VI (au 20 novembre 2026) ») et de #178
   (« Reporté sur GAOL v5 », qui disait « au 29 novembre 2026 »). `TODO.md`
   ne change pas, ni le corps de #179.
+
+### 7.142 Le 11 décembre (VN.3 faite, VN.4 abandonnée, #499 et #500 ouvertes : les registres)
+
+- Directement sur `dev` : `TODO.md` (VN.1 et VN.2 ouverts, VN.3 et VN.4
+  retirés, les pull requests ouvertes), ce fichier (3.108, 4 et 7.142),
+  `TODO_AFTER.md` (2.6 : #129 et #130) et `process.md` (l'en-tête, §12). Par
+  `gh` : le corps de #129 (le troisième texte, la décision), #179 et #178.
 
 ## 8. Le ménage fait
 

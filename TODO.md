@@ -14,8 +14,9 @@ les registres viennent de sa session ; avant, `6b501a43`, la fusion de #488 le
 8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et #485) : la tâche
 VN, ajoutée le 6 décembre après le nettoyage de `TODO_AFTER.md`
 (`TODO_DONE.md` 3.98), ce que #485 à #489 laissent à faire, et ce que laisse
-la version 5.2.0, faite le 10 décembre (ci-dessous). Aucune pull request
-n'est ouverte.
+la version 5.2.0, faite le 10 décembre (ci-dessous). Trois pull requests
+sont ouvertes : #498 (hors des points, d'une autre session : les
+bibliothèques de la Release), #499 (VN.1) et #500 (VN.2).
 Les tâches de ce fichier, de PA à VM, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -35,9 +36,14 @@ gardés après la version (*décidé le 6 décembre*, `TODO_DONE.md` 3.98).
 
 Ajoutée le 6 décembre, sur les réponses du mainteneur aux questions qui
 restaient dans `TODO_AFTER.md` (`TODO_DONE.md` 3.98). Quatre points sans lien
-entre eux : chacun est une pull request ou un texte à part, et ne commence que
-sur le mot du mainteneur. Les deux derniers préparent des signalements : rien
-n'est envoyé à un autre projet sans son accord.
+entre eux, chacun une pull request ou un texte à part. Le 10 décembre au soir,
+le mainteneur demande de les traiter un par un (« traite une par une les
+tâches qu'il reste dans le fichier TODO.md », `TODO_DONE.md` 3.108) : VN.1 et
+VN.2 sont ouverts par #499 et #500, le 11 décembre ; VN.3 est fait (le
+troisième texte de #129) ; VN.4 est abandonné sans code (*décidé le 11
+décembre* : « ne pas écrire ce test. ne jamais faire de test factice, ni
+corriger des bug dans d'autre librairie »). Rien n'est envoyé à un autre
+projet sans son accord.
 
 - **VN.1** [S] : le diagnostic de `reverse` sous Rosetta (`TODO_AFTER.md`
   4.8). Sur un point non décidé, le contrôle « atan2_rel_y and atan2_rel_x:
@@ -46,7 +52,9 @@ n'est envoyé à un autre projet sans son accord.
   inférieure de l'atan2 vu, et le résultat de chaque comparaison
   d'`angle_in()` et du test de l'origine de `sample()` (ligne 1172), refaites,
   pour savoir quelle instruction Rosetta exécute mal ; on relance en
-  attendant. Une pull request ; un échec forcé montre le message.
+  attendant. Une pull request ; un échec forcé montre le message. Ouvert
+  par #499 le 11 décembre (les réponses d'`angle_in()` et de `y == 0`
+  gardées dans des `volatile`, et refaites).
 - **VN.2** [S] : `-DGAOL_FMA=OFF` et les paquets pour tout processeur
   (`TODO_AFTER.md` 5.21). Le tableau des réglages de `doc/building.md`
   (lignes 241 et 244), sa phrase de la ligne 396 et le manuel
@@ -54,18 +62,7 @@ n'est envoyé à un autre projet sans son accord.
   `-DGAOL_FMA=OFF` seul fait une bibliothèque pour tout processeur : les
   compléter de `-march=x86-64` là où le compilateur vise plus haut par défaut,
   comme la section des paquets de `doc/building.md` (lignes 368 et 369). Une
-  pull request `manual*`, qui refait le PDF.
-- **VN.3** [S] : la Table 10.7 d'`overlap` dans les textes d'ITF1788
-  (`TODO_AFTER.md` 2.6, issue #129). Un paragraphe en anglais, ajouté aux
-  textes de #129, sur l'ambiguïté de 10.6.4 : les spécifications de `meets` et
-  de `metBy` de la Table 10.7 sont vraies aussi pour un point sur une borne de
-  l'autre intervalle ([2] et [1, 2]), que la phrase de 10.6.4 et la colonne
-  des bornes excluent ; GAOL suit la phrase (`TODO_DONE.md` 3.22). Relu sur la
-  norme avant d'être écrit.
-- **VN.4** [M] : le test de la pull request de Boost.Interval (`TODO_AFTER.md`
-  2.6, issue #130). Le test que le README de Boost demande (Boost.Test,
-  licence BSL : les fonctions de `rounded_transc_opp` contre MPFR, qui échoue
-  sans le correctif), et la pull request du correctif, mis prêts dans #130.
+  pull request `manual*`, qui refait le PDF. Ouvert par #500 le 11 décembre.
 
 ## Après les pull requests des 8 et 9 décembre
 
@@ -135,7 +132,9 @@ tranchées, sans autre code que #493 (3.103). Restent :
   macos-26-intel, qui aurait les mêmes limites de Homebrew (*décidé le 10
   décembre*, `TODO_DONE.md` 3.107). Après #497 et ses registres, faits le
   10 décembre, rien ne commence sans son mot, ni la simplification de `gaol/`
-  ni VN (*décidé le 10 décembre*).
+  ni VN (*décidé le 10 décembre*). Le mot est venu le 10 décembre au soir :
+  « traite une par une les tâches qu'il reste dans le fichier TODO.md »
+  (`TODO_DONE.md` 3.108).
 
 ## Comment tenir ce fichier
 

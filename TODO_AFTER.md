@@ -1,7 +1,7 @@
 # Reporté
 
-Tout ce qui est reporté sur GAOL v5 au 9 décembre 2026 (la dernière version
-publiée est 5.1.0 : `TODO_DONE.md` 3.99) : ce qui vient après la version, ce
+Tout ce qui est reporté sur GAOL v5 au 11 décembre 2026 (la dernière version
+publiée est 5.2.0 : `TODO_DONE.md` 3.107) : ce qui vient après la version, ce
 que le mainteneur a reporté indéfiniment, ce qu'il a écarté en laissant une
 porte ouverte, ce qui attend du matériel, et les limites connues. Ce fichier et
 l'issue #178 ont le même contenu. Ce qui reste à faire est dans `TODO.md`
@@ -338,21 +338,26 @@ autres registres restent justes.
    - #127 mingw-w64 : un commentaire sur le bogue 848 de SourceForge, et le
      correctif de `round()` et de `roundf()` à la liste mingw-w64-public de
      lists.sourceforge.net (abonnement à la liste).
-   - #129 ITF1788 : deux issues sur github.com/oheim/ITF1788 (dépôt inactif
+   - #129 ITF1788 : trois issues sur github.com/oheim/ITF1788 (dépôt inactif
      depuis 2018). *Décidé le 6 décembre* : un paragraphe sur l'ambiguïté de
      la Table 10.7 d'`overlap` (10.6.4 : les spécifications de `meets` et de
-     `metBy` vraies aussi pour un point sur une borne de l'autre intervalle,
-     que la phrase et la colonne des bornes excluent) s'ajoute à leurs textes,
-     à écrire dans #129 (`TODO.md`, VN.3). Les autres choix étaient ne rien
-     envoyer (le choix conseillé), ou un texte pour les responsables de la
-     norme.
+     `metBy` vraies aussi pour un point sur la borne supérieure de l'autre
+     intervalle, que la phrase et la colonne des bornes excluent) s'ajoute à
+     leurs textes. Les autres choix étaient ne rien envoyer (le choix
+     conseillé), ou un texte pour les responsables de la norme. Écrit le 11
+     décembre : c'est le troisième texte de #129 (VN.3, `TODO_DONE.md`
+     3.108).
    - #130 Boost.Interval : une issue sur github.com/boostorg/interval, puis la
      pull request du correctif. *Décidé le 6 décembre* : écrire d'abord le
      test que le README de Boost demande (Boost.Test, licence BSL, les
      fonctions de `rounded_transc_opp` contre MPFR), mis prêt dans #130 avec la
-     pull request avant l'envoi (`TODO.md`, VN.4). Les autres choix étaient
-     l'issue seule d'abord, la pull request seulement si Boost la demande (le
-     choix conseillé), ou rien à Boost.
+     pull request avant l'envoi (VN.4). Les autres choix étaient l'issue seule
+     d'abord, la pull request seulement si Boost la demande (le choix
+     conseillé), ou rien à Boost. *Décidé le 11 décembre* : ni ce test ni la
+     pull request (« ne jamais faire de test factice, ni corriger des bug dans
+     d'autre librairie », `TODO_DONE.md` 3.108) ; reste l'issue, dont le texte
+     propose encore le correctif (« A possible fix, which I can send as a pull
+     request ») et que suit, dans #130, le texte de la pull request.
    - #131 Microsoft : trois rapports sur la Developer Community (compte
      Microsoft), un quatrième facultatif.
    - #134 gmpy2 : rien à l'amont ; un bogue Launchpad facultatif.

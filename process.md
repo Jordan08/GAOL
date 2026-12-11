@@ -14,7 +14,7 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 10 décembre 2026, au commit `bfe2fe5a` de `dev` (la
+Dernière mise à jour : 11 décembre 2026, au commit `bfe2fe5a` de `dev` (la
 fusion de #497, hors des points : les sanitizers de macOS 15 x86_64 avec GCC
 15), après `f6171faa` (la
 fusion de #495 : la version 5.2.0, avec la synthèse de #488, #489 et #491 à
@@ -1089,7 +1089,7 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
   est passé sur `master` le 17 novembre), fais les registres dans un clone du
   scratchpad, dont tu pousses `origin` vers GitHub par SSH, sans le toucher.
 
-## 12. Où en est le travail (10 décembre 2026)
+## 12. Où en est le travail (11 décembre 2026)
 
 Les tâches de `TODO.md` (l'issue #179) ont été, depuis la version, celles de
 la relecture des 19 et 20 novembre (VA à VF, VH et VI sont faites, VG close),
@@ -1352,7 +1352,10 @@ git ls-remote --heads origin
   7.140) à 21 h 17 UTC (`bfe2fe5a`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : aucune pull request n'est ouverte. #497 (hors des points : la
+- **En cours** : #499 (VN.1, le diagnostic de `reverse` sous Rosetta) et #500
+  (VN.2, les textes de `-DGAOL_FMA=OFF`, avec le PDF), ouvertes le 11
+  décembre, et #498 (hors des points, d'une autre session : les
+  bibliothèques de la Release). #497 (hors des points : la
   configuration « macOS 15 x86_64 GCC Debug ASan+UBSan » prend `gcc@15`, que
   l'image a déjà, Homebrew 7 ne faisant plus de bouteilles pour macOS sur
   Intel ; *décidé le 10 décembre*, `TODO_DONE.md` 3.107) est fusionnée le 10
@@ -1575,12 +1578,17 @@ git ls-remote --heads origin
   `TODO_DONE.md` 3.99, §13). La version est faite.
 - **À faire** : la tâche VN de `TODO.md`, ajoutée le 6 décembre sur les
   réponses du mainteneur aux questions de `TODO_AFTER.md`, nettoyé ce jour-là
-  (`TODO_DONE.md` 3.98) : le diagnostic de `reverse` sous Rosetta, les textes
-  de `-DGAOL_FMA=OFF`, la Table 10.7 dans les textes d'ITF1788 et le test de la
-  pull request de Boost.Interval, chaque point sur son mot ; la simplification
-  de `gaol/` (*décidé le 8 décembre*, `TODO_DONE.md` 3.100), après les
-  registres de #485 à #489 ; ni elle ni VN ne commencent sans son mot, après
-  #497 et ses registres (*décidé le 10 décembre*, `TODO_DONE.md` 3.107) ;
+  (`TODO_DONE.md` 3.98) : il en reste le diagnostic de `reverse` sous Rosetta
+  (VN.1, #499) et les textes de `-DGAOL_FMA=OFF` (VN.2, #500) ; la Table 10.7
+  dans les textes d'ITF1788 (VN.3) est faite le 11 décembre, et le test de la
+  pull request de Boost.Interval (VN.4) abandonné (*décidé le 11 décembre* :
+  aucun test factice, aucun correctif ni test pour le bogue d'une autre
+  bibliothèque, `TODO_DONE.md` 3.108) ; la simplification de `gaol/` (*décidé
+  le 8 décembre*, `TODO_DONE.md` 3.100), après les registres de #485 à #489 ;
+  ni elle ni VN ne commençaient sans son mot, après #497 et ses registres
+  (*décidé le 10 décembre*, `TODO_DONE.md` 3.107), et le mot est venu le 10
+  décembre au soir (« traite une par une les tâches qu'il reste dans le
+  fichier TODO.md », 3.108) ;
   rien ne change aux installations de Homebrew des deux jobs macOS 15 x86_64
   de `build-systems.yml` (la question ouverte de #497), et les jobs Intel
   restent sur macos-15-intel (*décidé le 10 décembre*) ; les textes qui disent
