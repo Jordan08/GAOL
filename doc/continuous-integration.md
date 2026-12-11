@@ -495,8 +495,11 @@ means such a configuration.
   call of `ilammy/msvc-dev-cmd` for x64: in *Clang for Visual C++ and Visual
   Studio 2022* it would have to come both first and after the x86
   configurations, and the two groups of MSYS2 have already installed it.
-  *Meson, macOS 15 x86_64* (`macos-15-intel`), about eight minutes, would take
-  the twelve of *macOS 15 x86_64, autotools* well beyond fifteen.
+  *Meson, macOS 15 x86_64* (`macos-15-intel`), 7 minutes, would take
+  *macOS 15 x86_64, autotools* further beyond the fifteen minutes of a group:
+  that job takes 19 minutes on the image of August 2026, and on that of 7
+  December 2026 (Homebrew 7), where `brew` compiles `coreutils` and OpenSSL 4,
+  its autotools configuration alone takes 22 (measured in December 2026).
 - The actions that the workflows use are on the moving tag of their release
   (`actions/checkout@v7`, `msys2/setup-msys2@v2`, `ilammy/msvc-dev-cmd@v1`...),
   which is how a fix of theirs reaches the jobs; only `petarpetrovt/setup-sde`
