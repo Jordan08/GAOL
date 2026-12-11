@@ -14,9 +14,10 @@ les registres viennent de sa session ; avant, `6b501a43`, la fusion de #488 le
 8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et #485) : la tâche
 VN, ajoutée le 6 décembre après le nettoyage de `TODO_AFTER.md`
 (`TODO_DONE.md` 3.98), ce que #485 à #489 laissent à faire, et ce que laisse
-la version 5.2.0, faite le 10 décembre (ci-dessous). Trois pull requests
-sont ouvertes : #498 (hors des points, d'une autre session : les
-bibliothèques de la Release), #499 (VN.1) et #500 (VN.2).
+la version 5.2.0, faite le 10 décembre (ci-dessous). Cinq pull requests
+sont ouvertes : #498 et #502 (hors des points, d'autres sessions : les
+bibliothèques de la Release ; `pipx` tel que l'image macOS 15 x86_64 l'a),
+#499 (VN.1), #500 (VN.2) et #501 (la simplification de `gaol/`).
 Les tâches de ce fichier, de PA à VM, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -80,7 +81,10 @@ tranchées, sans autre code que #493 (3.103). Restent :
   l'assembleur de chaque source le même avant et après, sur x86-64 (GCC et
   Clang ; SSE2, FPU et AVX-512, avec et sans `GAOL_PRESERVE_ROUNDING`) et sur
   aarch64 en compilation croisée. Elle vient après les registres de #485 à
-  #489 (*décidé le 8 décembre*, 3.102).
+  #489 (*décidé le 8 décembre*, 3.102). Ouverte par #501 le 11 décembre
+  (`TODO_DONE.md` 3.108) : des commentaires devenus faux, des doublons et le
+  code mort des intervalles de floats, l'assembleur identique sur x86-64 et
+  sur aarch64 ; ses questions ouvertes attendent la fusion.
 - **La synthèse de #488, #489, #491, #492, #493 et #494** : faite dans #495,
   la pull request de la version 5.2.0, fusionnée le 9 décembre (ci-dessous ;
   `TODO_DONE.md` 2.3 et 3.107).

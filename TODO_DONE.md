@@ -13174,6 +13174,30 @@ sur les points de VF qui restent. Ses réponses :
   permanente : aucun test factice, et aucun correctif ni test pour le bogue
   d'une autre bibliothèque ; un signalement décrit le problème. Le prototype,
   resté dans le scratchpad de la session, n'est versé nulle part.
+- **La simplification de `gaol/`** (3.100) : ouverte par #501, le 11
+  décembre. Quatre agents de simplification, un par zone (`gaol/core/*.cpp`,
+  les en-têtes de `gaol/core/`, le haut de `gaol/` et `gaol/math/`,
+  `gaol/float/` et `gaol/parser/`), chacun dans sa copie de `dev`, ont rendu
+  des patchs, appliqués un commit par zone, puis un commit pour la relecture.
+  Surtout des commentaires devenus faux (dont ce que #491 a rendu faux),
+  quelques doublons (`#include`, `#if`, namespace, les blocs du chemin
+  AVX-512), le membre `int i` de `%union` et le code mort des intervalles de
+  floats. L'assembleur de chaque source est le même : x86-64 (GCC 15, Clang
+  18 et 21 ; SSE2, FPU et AVX-512 ; avec et sans `GAOL_PRESERVE_ROUNDING` ; les
+  tests aussi), aarch64 en conteneurs (GCC 12.2 et 14.2, Clang 19.1 ; NEON et
+  FPU ; les tests aussi), à part les numéros des étiquettes `.LFB` d'une
+  source avec `-DGAOL_FLOAT_INTERVALS=1`, dont l'objet est identique. Une
+  règle vue en chemin : `GAOL_ERROR` et `assert` écrivent `__LINE__`, et un
+  commentaire qui change le nombre de lignes avant eux change la
+  bibliothèque ; `gaol_fma.h` est récrit au même nombre de lignes. Huit
+  questions ouvertes dans #501, dont un défaut d'`intervalf(const char*)`
+  (la borne inférieure sans son signe), non corrigé.
+- **Les deux configurations macOS 15 x86_64 de `build-systems.yml`** ont
+  échoué dans la CI de #499 sur l'image macos-15 20261207.0896.2 (`brew
+  install pipx` compilait pipx, CMake et Python 3.15), le cas prévu le 10
+  décembre (3.107). Une autre session les corrige par #502 (ouverte le 11
+  décembre à 8 h 20 UTC) ; la branche que cette session avait préparée pour
+  la même chose, du même nom, n'est pas poussée et est supprimée.
 
 ## 4. Les points faits, par lettre
 
@@ -16892,6 +16916,12 @@ leurs registres n'étaient pas faits :
   retirés, les pull requests ouvertes), ce fichier (3.108, 4 et 7.142),
   `TODO_AFTER.md` (2.6 : #129 et #130) et `process.md` (l'en-tête, §12). Par
   `gh` : le corps de #129 (le troisième texte, la décision), #179 et #178.
+
+### 7.143 Le 11 décembre (#501 ouverte : les registres)
+
+- Directement sur `dev` : `TODO.md` (#501 et #502 dans les pull requests
+  ouvertes, la simplification ouverte par #501), ce fichier (3.108 et 7.143)
+  et `process.md` (§12). Par `gh` : #179.
 
 ## 8. Le ménage fait
 

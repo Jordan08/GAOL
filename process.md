@@ -1352,10 +1352,12 @@ git ls-remote --heads origin
   7.140) à 21 h 17 UTC (`bfe2fe5a`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : #499 (VN.1, le diagnostic de `reverse` sous Rosetta) et #500
-  (VN.2, les textes de `-DGAOL_FMA=OFF`, avec le PDF), ouvertes le 11
-  décembre, et #498 (hors des points, d'une autre session : les
-  bibliothèques de la Release). #497 (hors des points : la
+- **En cours** : #499 (VN.1, le diagnostic de `reverse` sous Rosetta), #500
+  (VN.2, les textes de `-DGAOL_FMA=OFF`, avec le PDF) et #501 (la
+  simplification de `gaol/`, l'assembleur identique sur x86-64 et aarch64),
+  ouvertes le 11 décembre, et #498 et #502 (hors des points, d'autres
+  sessions : les bibliothèques de la Release ; `pipx` tel que l'image
+  macOS 15 x86_64 l'a, dont les deux jobs échouaient dans la CI de #499). #497 (hors des points : la
   configuration « macOS 15 x86_64 GCC Debug ASan+UBSan » prend `gcc@15`, que
   l'image a déjà, Homebrew 7 ne faisant plus de bouteilles pour macOS sur
   Intel ; *décidé le 10 décembre*, `TODO_DONE.md` 3.107) est fusionnée le 10
