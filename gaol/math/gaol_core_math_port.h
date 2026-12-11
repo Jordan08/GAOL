@@ -21,17 +21,20 @@
  * - __builtin_roundeven() where the compiler or the math library has not;
  * - __builtin_round() of gaol/math/gaol_round.h where the round() of the math
  *   library is mingw-w64's own, which is wrong, and __builtin_fma() of
- *   gaol/math/gaol_fma.h where its fma() or Cygwin's is, and the build has no
- *   fused multiply-add instruction;
+ *   gaol/math/gaol_fma.h where its fma() or Cygwin's is and the build has no
+ *   fused multiply-add instruction, and where the doubles are computed on the
+ *   x87 unit;
  * - on a 32-bit x86 Windows, a fegetexceptflag() and a fesetexceptflag()
  *   written on MXCSR, which leave its exception masks alone;
  * - on 64-bit ARM with a mingw-w64 from before March 2025, the functions of
  *   the exception flags written on FPSR, which holds them, rather than on
  *   FPCR;
  * - on 32-bit x86, the square root of SSE2, rounded in the direction in
- *   effect, rather than the one of the C library;
+ *   effect, rather than the one of the C library (fsqrt with Visual C++ where
+ *   the doubles are computed on the x87 unit);
  * - on x86, a fegetround() that reads MXCSR, where their doubles are
- *   rounded, rather than the x87 unit, which the C library may read;
+ *   rounded, rather than the x87 unit, which the C library may read (the
+ *   control word of the x87 unit where the doubles are computed there);
  * - what Visual C++ has not of GCC: the builtins the sources call,
  *   __attribute__, and NAN and INFINITY as constants;
  * - the ldexp() of gaol/math/gaol_ldexp.h, rounded in the direction in effect,
@@ -659,7 +662,8 @@ What Visual C++ has not of GCC and Clang
 #define __builtin_inf() ((double)INFINITY)
 #define __attribute__(x)
 
-/* On 32-bit x86, the square root of SSE2 (see above) */
+/* On 32-bit x86, gaol_sqrt() (see above): the square root of SSE2, or fsqrt on
+the x87 unit */
 #if !defined(_M_IX86)
 #define __builtin_sqrt(x) sqrt(x)
 #endif

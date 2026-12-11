@@ -189,8 +189,9 @@ writes the control registers of the two units that round, the control word of
 the x87 unit (fnstcw and fldcw) and MXCSR (stmxcsr and ldmxcsr), rather than
 call fegetround() and fesetround() (GAOL v5; gaol/gaol_fpu_fenv.h has the
 instructions, an asm statement with GCC and Clang, clang-cl included, and
-inline assembly with Visual C++); the control word alone where the doubles are
-computed on the x87 unit (GAOL_RND_X87_ONLY). Always defined, to 0 or 1. */
+inline assembly with Visual C++); where the doubles are computed on the x87
+unit (GAOL_RND_X87_ONLY), the control word alone, and MXCSR with it only with
+Visual C++ on a processor that has it. Always defined, to 0 or 1. */
 #if (defined(__i386__) || defined(_M_IX86)) && GAOL_HAVE_FENV_H \
     && (defined(__GNUC__) || defined(__clang__) || defined(_MSC_VER))
 #  define GAOL_RND_X86_DIRECT 1
@@ -734,11 +735,14 @@ namespace gaol_core {
     #endif
     #if GAOL_RND_SSE_REGISTER || GAOL_RND_X87_ONLY
     // The rounding bits of the SSE control register (with GAOL_RND_X87_ONLY,
-    // upward as gaol_read_x86_control() gives them, MXCSR being left alone)
+    // upward as gaol_read_x86_control() gives them where MXCSR is left alone:
+    // with GCC, and with Visual C++ on a processor without SSE)
     unsigned int sse;
     #endif
     #if defined(GAOL_RND_FLUSH_BITS) || GAOL_RND_X87_ONLY
-    unsigned int flush; // The flush-to-zero modes (get_flush_modes(); 0 with GAOL_RND_X87_ONLY)
+    // The flush-to-zero modes (get_flush_modes(); 0 with GAOL_RND_X87_ONLY
+    // where MXCSR is left alone)
+    unsigned int flush;
     #endif
   };
   
