@@ -46,7 +46,7 @@ runs:
           # among them; it failed to link Python, and pipx then failed to
           # build, after 45 minutes (GAOL v5). HOMEBREW_NO_INSTALL_UPGRADE=1
           # would keep it too, but Homebrew 7 then writes an error annotation
-          # in the run, the step passing
+          # in the run, though the step passes
           command -v pipx > /dev/null || brew install pipx
         fi
         pipx install --force meson
