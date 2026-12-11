@@ -1058,15 +1058,18 @@ namespace
     atan2() seen is empty, whether it is one double, the double that
     next_double() gives after its lower bound (which angle_in() does not
     compute where the atan2() is empty or one double, nor decided_again()
-    where it is empty), and whether that is its upper bound
+    where it is empty), and whether that is its upper bound. The members are
+    volatile, so that angle_in() decides from the answers it keeps, and these
+    are the ones shown: a compiler may compute an answer again rather than
+    keep it, or keep it rather than compute it again
   */
   struct Decision
   {
-    bool empty;
-    bool point;
-    bool next_computed;
-    double next;
-    bool adjacent;
+    volatile bool empty;
+    volatile bool point;
+    volatile bool next_computed;
+    volatile double next;
+    volatile bool adjacent;
   };
 
   std::string shown(const Decision& d)
@@ -1105,15 +1108,21 @@ namespace
     return (c.left() <= a.left() && a.right() <= c.right()) ? 1 : 0;
   }
 
-  // The same comparisons made again, on the atan2() seen
+  /*
+    The same comparisons made again, on the atan2() seen, read through a
+    volatile pointer: without it, GCC 15 reused the answer of left == right
+    that angle_in() had kept, and would have shown a wrong answer again
+  */
   Decision decided_again(const interval& seen)
   {
+    const interval* volatile where = &seen;
+    const interval& s = *where;
     Decision d;
-    d.empty = seen.is_empty();
-    d.point = !d.empty && seen.left() == seen.right();
+    d.empty = s.is_empty();
+    d.point = !d.empty && s.left() == s.right();
     d.next_computed = !d.empty;
-    d.next = d.next_computed ? next_double(seen.left()) : 0.0;
-    d.adjacent = d.next_computed && d.next == seen.right();
+    d.next = d.next_computed ? next_double(s.left()) : 0.0;
+    d.adjacent = d.next_computed && d.next == s.right();
     return d;
   }
 
@@ -1212,7 +1221,10 @@ namespace
       }
     }
     for (const std::pair<double, double>& p : points) {
-      if (p.first == 0.0 && p.second == 0.0) {
+      // The answer of y == 0 is kept for the diagnostic below, in a volatile
+      // that the test reads: the answer shown is the one the test took
+      volatile bool y_zero = p.first == 0.0;
+      if (y_zero && p.second == 0.0) {
         continue;
       }
       interval seen;
@@ -1229,19 +1241,24 @@ namespace
         // default: another state would have changed during the atan2()), the
         // atan2() computed again, the comparisons of angle_in() as it made
         // them and made again on the atan2() seen, with the double after its
-        // lower bound, and the test of the origin above made again: a point
-        // (0, 0) has no angle, an atan2() of two adjacent doubles is decided,
-        // and the two answers tell which comparison went wrong
+        // lower bound, and the test of the origin above, its answer to y == 0
+        // as made (for a point (0, 0) that went on, 1 tells that x == 0 went
+        // wrong, 0 that y == 0 did) and its two comparisons made again on the
+        // point read through a volatile pointer: a point (0, 0) has no angle
+        // and an atan2() of two adjacent doubles is decided, so that the
+        // answers as made and made again tell which comparison went wrong
         ++undecided;
         if (undecided <= 4) {
           const interval again = atan2(interval(p.first), interval(p.second));
           const Decision redone = decided_again(seen);
-          const bool y_zero = p.first == 0.0, x_zero = p.second == 0.0;
+          const std::pair<double, double>* volatile where = &p;
+          const bool x_zero_again = where->second == 0.0, y_zero_again = where->first == 0.0;
           undecided_points += "; c = " + hex(c) + ", y = " + hex(y) + ", x = " + hex(x) + ": the point (x, y) = ("
             + hex(p.second) + ", " + hex(p.first) + "), atan2 " + shown(seen) + ", then " + shown(state)
             + ", atan2 computed again " + shown(again) + "; angle_in() decided with " + shown(decision)
-            + "; made again, " + shown(redone) + "; the test of the origin made again, y == 0 "
-            + (y_zero ? "1" : "0") + ", x == 0 " + (x_zero ? "1" : "0");
+            + "; made again, " + shown(redone) + "; the test of the origin as made, y == 0 "
+            + (y_zero ? "1" : "0") + "; made again, x == 0 " + (x_zero_again ? "1" : "0") + ", y == 0 "
+            + (y_zero_again ? "1" : "0");
         }
         continue;
       }
