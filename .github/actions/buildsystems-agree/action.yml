@@ -40,7 +40,11 @@ runs:
           sudo apt-get update -q
           sudo apt-get install -y -q g++ clang cmake make pipx
         else
-          brew install pipx
+          # pipx as the image has it, where it has one: on Intel, brew
+          # install tried to upgrade it and failed, after 39 minutes in the
+          # job b14 of build-systems.yml (the action buildsystems-meson says
+          # why)
+          command -v pipx > /dev/null || brew install pipx
         fi
         pipx install --force meson
         pipx install ninja
