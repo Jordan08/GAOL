@@ -122,8 +122,9 @@
   // intervals (GAOL v5)
 
   /*
-    The square from one product, as the FPU intervals compute it (GAOL v5). It
-    took the binary exponentiation of the products
+    The square from the products of the bounds by themselves (sqr_bounds()
+    below), as the FPU intervals compute it (GAOL v5). It took the binary
+    exponentiation of the products
     rounded outward, uipow_rounded(I,2), whose last product, of 1 by the
     square, is exact, and gives the same bounds, bit for bit: Clang 18 kept
     its loop for e = 2, two products and three branches, and sqr() took
@@ -211,10 +212,6 @@ namespace gaol_detail {
 #endif
   }
 
-} // namespace gaol_detail
-
-namespace gaol_detail {
-
   GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL add_bounds(__m128d x, __m128d y)
   {
     using namespace gaol_core;
@@ -259,9 +256,7 @@ namespace gaol_core {
         return *this;
       }
 #if GAOL_AVX512_ARITHMETIC
-      {
-        return fast_add_assign(*this, d); // <-l, r> + <-d, d>
-      }
+      return fast_add_assign(*this, d); // <-l, r> + <-d, d>
 #else
       GAOL_RND_ENTER_SSE();
       d = rnd_reread(d);
@@ -279,9 +274,7 @@ namespace gaol_core {
         return *this;
       }
 #if GAOL_AVX512_ARITHMETIC
-      {
-        return fast_add_assign(*this, -d); // <-l, r> + <d, -d>
-      }
+      return fast_add_assign(*this, -d); // <-l, r> + <d, -d>
 #else
       GAOL_RND_ENTER_SSE();
       d = rnd_reread(d);
@@ -310,14 +303,12 @@ namespace gaol_core {
       // path does: the dispatch would give the signs of its zeros instead,
       // and the guard keeps the modes as the program left them, as the
       // dispatch keeps them
-      {
-        if (bit_zero(d)) {
-          const flush_guard flush;
-          xmmbounds = interval::m128_zero;
-          return *this;
-        }
-        return fast_mul_assign(*this, d);
+      if (bit_zero(d)) {
+        const flush_guard flush;
+        xmmbounds = interval::m128_zero;
+        return *this;
       }
+      return fast_mul_assign(*this, d);
 #else
       // The rounding direction checked before d is compared: with the modes
       // that flush the subnormals to zero, a subnormal d was 0 (GAOL v5). d
@@ -353,14 +344,12 @@ namespace gaol_core {
          divides them, the zero and the sign of d from its bits, the empty
          set of a zero divisor; the modes of the zero case are cleared by
          the guard, which gives them back as the program left them */
-      {
-        if (bit_zero(d)) {
-          const flush_guard flush;
-          *this = interval::emptyset();
-          return *this;
-        }
-        return fast_div_assign(*this, d);
+      if (bit_zero(d)) {
+        const flush_guard flush;
+        *this = interval::emptyset();
+        return *this;
       }
+      return fast_div_assign(*this, d);
 #else
       // The rounding direction checked before d is compared, as in
       // operator*=(double) (GAOL v5)

@@ -697,8 +697,8 @@
   }
 
   /*
-    The square root of a nonempty interval, as sqrt() of
-    gaol/core/gaol_interval_core.cpp computes it on the SSE2 path: the part of the
+    The square root of a nonempty interval, as sqrt_upward() of
+    gaol/core/gaol_interval_internal.h computes it on the SSE2 path: the part of the
     interval in [0, +oo] (the lower bound clamped to 0, a -0 kept as the
     root takes it for 0), the root of the lower bound rounded downward and
     the one of the upper bound rounded upward, by the embedded rounding as
