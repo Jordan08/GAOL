@@ -496,10 +496,11 @@ namespace gaol_core {
     Without it, pow(I,2.5) called pow(const interval&, int), converting a
     double to an int being a standard conversion and converting it to an
     interval a user-defined one: the exponent was truncated, and pow([4],0.5)
-    returned [1]. An integer p within the ints is computed by gaol_pown_ll(),
-    which is defined for negative bases too, any other p by
-    gaol_pow_hybrid(), and an infinite or NaN p gives the empty set. Ported
-    from the fix of Codac (commit 74086ccb, Jordan Ninin).
+    returned [1]. An integer p within the ints takes the integer power,
+    pown_upward(), which is defined for negative bases too, any other p the
+    body of gaol_pow_hybrid(), pow_hybrid_upward(), after the one check of
+    the rounding direction here, and an infinite or NaN p gives the empty
+    set. Ported from the fix of Codac (commit 74086ccb, Jordan Ninin).
   */
   interval  gaol_pow_real(const interval& I, double p)
   {
@@ -664,8 +665,8 @@ namespace gaol_core {
 
   /*
     The n-th root of x rounded downward and upward, n > 2 and 0 < x < +oo, from
-    an approximation r of it, the rounding direction being upward (fork of
-    GAOL). GAOL took the power x^(1/n) of the mathematical library moved one
+    an approximation r of it, the rounding direction being upward (GAOL v5).
+    GAOL took the power x^(1/n) of the mathematical library moved one
     double outward, 1/n being rounded: the root is then |log(x)|/n 2^-53 away
     relatively, up to 234 doubles for a cube root over all the doubles, and 8
     between 2^-30 and 2^30.
@@ -1239,7 +1240,7 @@ interval nth_root(const interval& I, int q)
 
   // Whether h^2 - b^2 = a^2 4^d, for odd integers h, b, a below 2^53: both
   // sides are integers below 2^107, which a double with the residual of its
-  // rounding holds exactly, std::fma computing the residual. The rounding of
+  // rounding holds exactly, fma_once() computing the residual. The rounding of
   // an exact value is unique, whatever its direction: the two sides are equal
   // exactly when the roundings and the residuals are.
   static inline bool difference_of_squares(std::uint64_t h, std::uint64_t b,
