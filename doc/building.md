@@ -269,11 +269,11 @@ cache unless they were given.
 
 | CMake | configure | meson | |
 |---|---|---|---|
-| `-DGAOL_FMA=OFF` | `--disable-fma` | `-Denable-fma=false` | No fused multiply-add instructions: a library for any processor of the architecture |
+| `-DGAOL_FMA=OFF` | `--disable-fma` | `-Denable-fma=false` | No flag of the fused multiply-add instructions: a library for any processor of the architecture, with `-march=x86-64` as well where the compiler targets more by default, in `CMAKE_CXX_FLAGS` and `CMAKE_C_FLAGS` with CMake, `CXXFLAGS` and `CFLAGS` with configure, `cpp_args` and `c_args` with meson (the GCC of the runner ubuntu-26.04 of GitHub targets x86-64-v3, which has the instructions; CMake warns of a compiler whose default target has them, and configure and meson do not) |
 | `-DGAOL_SSE2=OFF`, `=ON` | `--disable-sse2`, `--enable-sse2` | `-Denable-sse2=false`, `=true` | On a 32-bit x86 target, the doubles computed on the x87 unit, with GCC and `-ffloat-store` or with Visual C++ and `/arch:IA32`: a library for any 32-bit x86 processor, those without SSE2 included, where nothing ensures that every interval is the tightest one (a warning says so); or with SSE2 on a machine building that has none. Elsewhere it changes nothing, with a warning (GAOL v5) |
 | `-DGAOL_PREFER_AVX512=ON`, `=OFF` | `--enable-prefer-avx512`, `--disable-prefer-avx512` | `-Denable-prefer-avx512=true`, `=false` | The AVX-512 path asked for without `GAOL_PRESERVE_ROUNDING`, or refused with it (a package for any processor); asked for where the compiler cannot take it, an error |
 | `-DGAOL_U128_EMULATION=ON` | `CPPFLAGS=-DGAOL_U128_FORCE_EMULATION=1` | `-Dc_args=-DGAOL_U128_FORCE_EMULATION=1 -Dcpp_args=-DGAOL_U128_FORCE_EMULATION=1` | The two 64-bit halves where the compiler has a 128-bit type: the code of Visual C++ and of the 32-bit targets on an ordinary machine |
-| `-DGAOL_FMA_SOFTWARE=ON` | `CPPFLAGS=-DGAOL_FMA_FORCE_SOFTWARE=1` | `-Dc_args=-DGAOL_FMA_FORCE_SOFTWARE=1 -Dcpp_args=-DGAOL_FMA_FORCE_SOFTWARE=1` | `fma()` computed by `gaol_fma_upward()` (`gaol/math/gaol_fma.h`), with integers, rounded upward, whatever the machine has: what GAOL does where the `fma()` of the C library is wrong (mingw-w64 before version 12 or linked with `msvcrt.dll`, Cygwin) and the build has no fused multiply-add instruction (`-DGAOL_FMA=OFF` with it, for a library for any processor of the architecture) |
+| `-DGAOL_FMA_SOFTWARE=ON` | `CPPFLAGS=-DGAOL_FMA_FORCE_SOFTWARE=1` | `-Dc_args=-DGAOL_FMA_FORCE_SOFTWARE=1 -Dcpp_args=-DGAOL_FMA_FORCE_SOFTWARE=1` | `fma()` computed by `gaol_fma_upward()` (`gaol/math/gaol_fma.h`), with integers, rounded upward, whatever the machine has: what GAOL does where the `fma()` of the C library is wrong (mingw-w64 before version 12 or linked with `msvcrt.dll`, Cygwin) and the build has no fused multiply-add instruction (`-DGAOL_FMA=OFF` with it, and `-march=x86-64` where the compiler targets more by default, for a library for any processor of the architecture) |
 | `-DGAOL_DEBUG=ON` | (none: `--enable-debug` is the build type) | `-Denable-debug=true` | GAOL and CORE-MATH built for debugging whatever the build type, a project bringing GAOL in included (`-Dgaol:enable-debug=true` for a subproject of meson); the tests and the examples keep the build type |
 | `-DGAOL_EXCEPTIONS_ENABLED=OFF` | `--disable-exceptions` | `-Denable-exception=false` | GAOL aborts to signal an error instead of raising an exception |
 | `-DGAOL_VERBOSE_MODE=ON` | `--enable-verbose-mode` | `-Denable-verbose-mode=true` | A line on the standard error when GAOL initializes and cleans up; GAOL is silent by default |
@@ -425,12 +425,15 @@ where the Makefile generators ran CPack at once.
 The packages hold `libgaol` as the build compiled it: where the machine
 building has the fused multiply-add instructions, only the processors that have
 them run it;
-`-DGAOL_FMA=OFF` makes packages for any processor of the architecture. So
-does `-DGAOL_PREFER_AVX512=OFF` where `GAOL_PRESERVE_ROUNDING` is `ON`,
-whose AVX-512 path makes a library that only the processors with the AVX-512
-instructions run, when the machine building has them (GAOL v5; Visual C++ and
-clang-cl for x64 too). See [The settings of the
-developers](#the-settings-of-the-developers).
+`-DGAOL_FMA=OFF` makes packages for any processor of the architecture, with
+`-march=x86-64` in `CMAKE_CXX_FLAGS` and `CMAKE_C_FLAGS` as well where the
+compiler targets more by default (as the GCC of the runner above, x86-64-v3;
+CMake warns of a compiler whose default target has the fused multiply-add
+instructions). `-DGAOL_PREFER_AVX512=OFF` makes packages for any processor
+too where `GAOL_PRESERVE_ROUNDING` is `ON`, whose AVX-512 path makes a library
+that only the processors with the AVX-512 instructions run, when the machine
+building has them (GAOL v5; Visual C++ and clang-cl for x64 too). See [The
+settings of the developers](#the-settings-of-the-developers).
 `-DCMAKE_INSTALL_PREFIX=/usr` gives the library directory of Debian and Ubuntu
 (`lib/x86_64-linux-gnu`); with another prefix, the `.deb` puts the files in
 `/usr/lib`.

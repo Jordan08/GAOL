@@ -107,8 +107,8 @@ build, and the CMake build follows them, apart from the errors corrected (see
 - GAOL and CORE-MATH are compiled with the fused multiply-add
   instructions of the processor, where the compiler has a flag for them
   (whenever the machine building runs a program compiled with them: no option
-  of the user, `-DGAOL_FMA=OFF` of the developers leaves them out, see [Building
-  GAOL](building.md#what-the-configuration-decides)): `-mfma` on x86; with GCC for
+  of the user, `-DGAOL_FMA=OFF` of the developers leaves the flag out, see
+  [Building GAOL](building.md#the-settings-of-the-developers)): `-mfma` on x86; with GCC for
   Windows, on x86-64 and on 32-bit x86, `-mfma -mprefer-vector-width=128`
   (GAOL v5, see [GCC for Windows](#gcc-for-windows) below);
   `/arch:AVX2` with Visual C++ for x64, not for 32-bit x86, where it broke
@@ -714,7 +714,8 @@ too:
 `gaol_fma_upward()`, which GAOL calls, is slower than the instruction: it is
 there for the processors without it (before Intel Haswell and AMD Piledriver)
 and for a library built for any processor of the architecture
-(`-DGAOL_FMA=OFF`), which was refused before. It takes for granted the upward
+(`-DGAOL_FMA=OFF`, and `-march=x86-64` where the compiler targets more by
+default), which was refused before. It takes for granted the upward
 direction that GAOL's code runs in, and has three fast paths on x86-64 (the
 error of a product, `c` far above the product, and `c` of the size of the
 product or below it), which `tan`, `log` and `pow(x, 3)` call most; `gaol_fma()` is right in the four directions, which the
