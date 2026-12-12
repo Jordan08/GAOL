@@ -1,7 +1,9 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 10 décembre
-2026 (le commit `bfe2fe5a` de `dev`, la fusion de #497, hors des points : les
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 12 décembre
+2026 (le commit `2e8b9209` de `dev`, la fusion de #498, hors des points : les
+bibliothèques de la Release ; #502, fusionnée juste après, a ses registres
+par sa session ; avant, `bfe2fe5a`, la fusion de #497, hors des points : les
 sanitizers de macOS 15 x86_64 avec GCC 15 ; avant, `f6171faa`,
 la fusion de #495 : la version 5.2.0, avec la synthèse de #488, #489 et #491
 à #494, #496 la portant dans `master`,
@@ -126,8 +128,16 @@ par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 10 décembre 2026
+## 1. L'état au 12 décembre 2026
 
+- **#498, hors des points, fusionnée le 12 décembre** (2.3 et 3.110) : à
+  chaque étiquette, `release.yml` construit la bibliothèque sur les 39
+  configurations de la Release v2.2.0 de Codac et 9 variantes AVX-512 (avec
+  `GAOL_PRESERVE_ROUNDING`, testées sous Intel SDE), chacune sur son
+  système, sans compilation croisée sauf macOS 27 x86_64 (compilé sur le
+  runner arm64, testé sous Rosetta), FMA supposé partout ; 83 fichiers par
+  Release. Deux de ses questions sont tranchées le 12 décembre (3.110) ;
+  restent sa part de la synthèse et trois questions à décider (`TODO.md`).
 - **La version 5.2.0, avec la synthèse de #488, #489 et #491 à #494, est
   faite** (2.3 et 3.107) : #495 (`version-5.2.0` → `dev`, `f6171faa`) et
   #496 (`release-5.2.0` → `master`, `0bab22bb`, la même branche plus la
@@ -7431,6 +7441,50 @@ tournait au moment des registres.
   locale est supprimée. La CI de `dev` sur `bfe2fe5a` tournait au moment des
   registres.
 
+- #498 (hors des points : les bibliothèques de la Release ;
+  `release-all-configurations`, vers `dev`, 3.110) : six commits, `799ca119`
+  à `9eae992e`, partis de `dev` à `2e70d4ac`. `release.yml` passe de 3 jobs
+  à 48 : les 39 configurations de la Release v2.2.0 de Codac (Ubuntu 22.04,
+  24.04 et 26.04 et Debian 11, 12 et 13, amd64 et arm64 ; Raspbian 11, 12 et
+  13 armhf ; manylinux_2_28 x86_64 et aarch64 ; macOS 15, 26 et 27, arm64 et
+  x86_64 ; Visual C++ 2022 et 2026, x64, x86 et arm64 ; MinGW-w64 GCC 11.2 à
+  15.2, x64 et x86) et 9 variantes `-avx512` (Ubuntu et Debian amd64,
+  manylinux_2_28 x86_64, Visual C++ 2022 et 2026 x64), avec
+  `GAOL_PRESERVE_ROUNDING`, testées sous Intel SDE. Chacune est construite
+  sur son système : son runner, ou un conteneur de sa distribution sur un
+  runner de son processeur, sans qemu ; seul macOS 27 x86_64 est compilé sur
+  le runner arm64, sa configuration et ses tests tournant sous Rosetta.
+  `-DGAOL_MACHINE_RUNS_FMA=1` partout. Le nouveau script
+  `.github/scripts/release-package.sh` (phases `build`, `installed
+  <préfixe>` et `archive`) configure, vérifie le compilateur, les
+  intervalles, les drapeaux FMA, le chemin AVX-512, `/MD` et le `minos` de
+  macOS, construit, teste, fait l'archive et le paquet du système, puis lance
+  `tests/find_package` avec le paquet installé et avec l'archive extraite.
+  Une Release compte 83 fichiers (48 archives, 21 `.deb`, 6 `.pkg`, 8
+  `.exe`), que le job `release` compte ; les trois anciens noms changent.
+  Les textes : `doc/building.md` (la section de la Release),
+  `doc/continuous-integration.md`, `doc/tools.md` et le chapitre 14 du
+  manuel (le PDF, à refaire à la prochaine version). Les images Raspbian
+  excluent `/usr/share/doc` (`01_nodoc`), où le `.deb` met les licences :
+  l'installation passe `--path-include` à dpkg. Vérifié en local :
+  `ubuntu-26.04-amd64` (60 tests, puis les 6 de `tests/find_package` avec le
+  `.deb` et avec l'archive), sa variante AVX-512, et, dans Docker, Debian 11
+  (56 tests) et manylinux_2_28 x86_64 (60) ; chaque vérification du script
+  échoue quand on la viole (8 cas). Une branche jetable,
+  `experiment-release-matrix` (run 48659153344), a fait passer 45 jobs sur
+  48 avant les corrections, puis a été supprimée. Relue par un relecteur
+  indépendant : deux points bloquants (les jobs Raspbian, et `set -e`, qui
+  laissait passer un `apt-get` raté au milieu d'une liste `&&`), corrigés
+  avec les mineurs. Pour la synthèse : les puces de sa description
+  (`TODO.md`). Sa CI à la fusion : 110 contrôles verts, deux sautés, un échec
+  venu de `dev` (« Meson, macOS 15 x86_64 » : Homebrew compilait `pipx` et
+  ses dépendances depuis les sources ; corrigé par #502) ; le job Raspbian 12
+  armhf a demandé trois essais (`exec format error` deux fois), et deux jobs
+  ont été relancés une fois pour des pannes du runner (un 403 de
+  `packages.microsoft.com`, un job macOS sans runner). Fusionnée par le
+  mainteneur le 12 décembre à 13 h 33 UTC (`2e8b9209`, tête `9eae992e`) ; sa
+  branche n'est plus sur GitHub, la copie locale est supprimée.
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -13227,6 +13281,37 @@ sur les points de VF qui restent. Ses réponses :
     retirer le correctif et la pull request (le choix conseillé), laisser tel
     quel, ou une issue.
 
+### 3.110 Les 10 et 12 décembre : les bibliothèques de la Release (#498)
+
+- **Demandé** (10 décembre) : « A chaque Tag, je voudrais qu'il y ait autant
+  en release de bibliothèque C++ , c'est -à-dire au minimum les 39
+  configurations. A chaque fois , on supposera que le FMA est disponible sur
+  le processeur, on utilisera les mode SSE, AVX512 et NEON dès que l'on
+  peut. On essaie autant que l'on peut de construire la release sur le même
+  système, et on évite les compilation croisé. Fait ceci dans un PR basé sur
+  dev et push quand tu as fini. » Les 39 configurations sont celles de la
+  Release v2.2.0 de Codac, relevées le même jour à sa demande (« fait
+  l'inventaire des config des release de CODAC. »).
+- **Décidé le 10 décembre** (deux questions, quatre options chacune) :
+  - l'AVX-512 : des variantes `-avx512` en plus des 39 paquets, avec
+    `GAOL_PRESERVE_ROUNDING`, pour Linux x86-64 et Visual C++ x64, testées
+    sous Intel SDE (le choix conseillé) ;
+  - les formats : une archive par configuration, plus le paquet du système
+    (un `.deb` par Ubuntu, Debian et Raspbian, nommé comme chez Codac, un
+    `.pkg` par macOS, un `.exe` par Visual C++ ; le choix conseillé).
+- **Décidé le 12 décembre**, sur les questions ouvertes de #498 :
+  - les 9 variantes AVX-512 restent (« oui »). Elles sont plus lentes que
+    les paquets de base pour un programme qui laisse la direction vers le
+    haut, sauf `sqrt` (sur l'i7-1185G7, `doc/simd.md` : `*` en 4,46 ns contre
+    2,75) ; elles servent aux programmes qui ont besoin que GAOL leur rende
+    leur direction d'arrondi. La question du 10 décembre disait le chemin
+    « 2,9 fois plus rapide avec `GAOL_PRESERVE_ROUNDING` » sans cette
+    comparaison : c'est contre SSE2 *avec* la direction préservée ;
+  - un runner arm64 qui n'exécute pas le code ARM 32 bits (« exec format
+    error » au démarrage d'un conteneur Raspbian) : on relance le job
+    (« relancer »), sans repli sur qemu ; sur une étiquette, la Release
+    attend la relance (`process.md` §10 et §13).
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -16967,6 +17052,15 @@ leurs registres n'étaient pas faits :
   namespace `nearest` comme existant, et la phrase de ce fichier qui dit que
   #366 l'a retiré (`a40879e2` l'avait remis avant la fusion).
 
+### 7.146 Le 12 décembre (#498 fusionnée : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, « Après #498 : les
+  bibliothèques de la Release »), ce fichier (l'en-tête, 1, 2.3, 3.110,
+  7.146 et 8.1), `process.md` (l'en-tête, §10 : `release.yml` et la relance
+  des conteneurs ARM 32 bits, §12 et §13) et l'issue #179. La branche
+  `release-all-configurations` n'est plus sur GitHub ; la copie locale est
+  supprimée. #502, fusionnée juste après, a ses registres par sa session.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -17447,6 +17541,11 @@ leurs registres n'étaient pas faits :
 - [x] Celles de #495 (`version-5.2.0`) et de #496 (`release-5.2.0`),
   supprimées sur GitHub à la fusion le 9 décembre, et leurs copies locales
   dans `GAOL_V8`, leurs pointes étant dans `dev` et dans `master`.
+- [x] Celle de #498 (`release-all-configurations`), supprimée sur GitHub à la
+  fusion le 12 décembre, et sa copie locale dans `GAOL_V8`, sa pointe étant
+  dans `dev` ; la branche jetable `experiment-release-matrix` (run
+  48659153344), jamais fusionnée, supprimée le 10 décembre sur GitHub et en
+  local.
 
 ### 8.2 Les branches inachevées
 

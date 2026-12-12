@@ -1,7 +1,11 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `bfe2fe5a` de `dev` (la fusion
-de #497 le 10 décembre 2026 à 21 h 17 UTC, hors des points : les sanitizers
+Ce qui reste à faire sur GAOL v5 au commit `2e8b9209` de `dev` (la fusion
+de #498 le 12 décembre 2026 à 13 h 33 UTC, hors des points : les
+bibliothèques de la Release, sur les 39 configurations de celle de Codac et
+9 variantes AVX-512 ; #502, fusionnée juste après, `98cea339`, a ses
+registres par sa session ; avant, `bfe2fe5a`, la fusion de #497 le 10
+décembre à 21 h 17 UTC, hors des points : les sanitizers
 de macOS 15 x86_64 avec GCC 15 ; avant, `f6171faa`, la fusion de #495 le 9
 décembre à 22 h 08 UTC : la version 5.2.0, avec la synthèse de #488, #489
 et #491 à #494, et #496 dans `master`, `0bab22bb` ; avant,
@@ -14,11 +18,10 @@ les registres viennent de sa session ; avant, `6b501a43`, la fusion de #488 le
 8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et #485) : la tâche
 VN, ajoutée le 6 décembre après le nettoyage de `TODO_AFTER.md`
 (`TODO_DONE.md` 3.98), ce que #485 à #489 laissent à faire, et ce que laisse
-la version 5.2.0, faite le 10 décembre (ci-dessous). Sept pull requests
-sont ouvertes : #498 et #502 (hors des points, d'autres sessions : les
-bibliothèques de la Release ; `pipx` tel que l'image macOS 15 x86_64 l'a),
-#499 (VN.1), #500 (VN.2), #501 (la simplification de `gaol/`), #503 et #504
-(ses deux suites : le retrait de `gaol/float/`, et du namespace `nearest`).
+la version 5.2.0, faite le 10 décembre, et ce que laisse #498 (ci-dessous).
+Cinq pull requests sont ouvertes : #499 (VN.1), #500 (VN.2), #501 (la
+simplification de `gaol/`), #503 et #504 (ses deux suites : le retrait de
+`gaol/float/`, et du namespace `nearest`).
 Les tâches de ce fichier, de PA à VM, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -112,6 +115,44 @@ traitée l'une après l'autre :
   identiques octet pour octet (GCC 15 et Clang 18). Le mainteneur avait remis
   ce namespace le 15 novembre (`a40879e2`), après son retrait par PY.11 ;
   #504 le dit.
+
+## Après #498 : les bibliothèques de la Release
+
+#498 (hors des points, sur la demande du mainteneur du 10 décembre),
+fusionnée le 12 décembre à 13 h 33 UTC (`2e8b9209` ; `TODO_DONE.md` 2.3 et
+3.110) : à chaque étiquette, `release.yml` construit la bibliothèque sur les
+39 configurations de la Release de Codac et 9 variantes AVX-512, chacune sur
+son système, et la publie en 83 fichiers (48 archives, 21 `.deb`, 6 `.pkg`,
+8 `.exe`). Deux de ses questions sont tranchées le 12 décembre : les
+variantes AVX-512 restent, et un job arrêté parce que le runner arm64
+n'exécute pas le code ARM 32 bits se relance, sans qemu (3.110). Restent :
+
+- **Sa part de la synthèse** (`doc/differences.md`, `ChangeLog`), dans la
+  pull request de la prochaine version : la Release d'une version contient
+  la bibliothèque construite sur 39 configurations (les systèmes,
+  processeurs et compilateurs de la Release de Codac) et 9 variantes avec le
+  chemin AVX-512 et `GAOL_PRESERVE_ROUNDING`, chacune construite sur son
+  système, dans une archive `gaol-<version>-<nom>.tar.gz` (`.zip` sous
+  Windows) et, selon le système, un `.deb`, un `.pkg` ou un `.exe` ; toutes
+  prennent FMA. Les trois anciens noms (`libgaol-dev_<version>_amd64.deb`,
+  `gaol-<version>-macos-arm64.pkg`, `gaol-<version>-windows-x64.exe`)
+  disparaissent : la synthèse le dit. Le texte est dans la description de
+  #498.
+- **La première Release à 83 fichiers** : celle de la prochaine étiquette
+  (`process.md` §13). Le job `release` attend les 48 jobs ; un job Raspbian
+  arrêté par « exec format error » se relance (`gh run rerun --failed`).
+- **À décider** (les questions ouvertes de #498, sans réponse) :
+  - le coût sur les pull requests : `release.yml` tourne aussi sur celles
+    qui changent ce workflow, son script, `CMakeLists.txt` ou `cmake/`, soit
+    48 jobs de plus (6 sur macOS), de 2 à 10 minutes chacun ;
+  - les images Raspbian : celles de `lebarsfa/pi`, publiées par le
+    mainteneur de la Release de Codac, et non des images officielles
+    (Raspbian n'en a pas sur Docker Hub) ;
+  - la même faille de `set -e` dans l'action
+    `.github/actions/containers-container` : `$tools` y est lancé sous `sh
+    -c "set -e …"`, et un `apt-get` raté au milieu d'une liste `&&` y passe,
+    l'échec venant plus tard de la compilation ; #498 l'a corrigée dans son
+    propre conteneur (`|| exit 1`), pas là.
 
 ## Pour la prochaine version
 

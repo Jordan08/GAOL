@@ -14,7 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 11 décembre 2026, au commit `bfe2fe5a` de `dev` (la
+Dernière mise à jour : 12 décembre 2026, au commit `2e8b9209` de `dev` (la
+fusion de #498, hors des points : les bibliothèques de la Release ; #502,
+fusionnée juste après, a ses registres par sa session), après `bfe2fe5a` (la
 fusion de #497, hors des points : les sanitizers de macOS 15 x86_64 avec GCC
 15), après `f6171faa` (la
 fusion de #495 : la version 5.2.0, avec la synthèse de #488, #489 et #491 à
@@ -879,11 +881,16 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
     écrit un tableau dans le résumé du job (aucun temps ne fait échouer un
     job) ;
   - `release.yml` : sur une étiquette d'un commit de `master` qui vaut la
-    version de `VERSION.txt`, construit les trois paquets (`.deb`, `.pkg`,
-    `.exe`), les installe et refait des tests avec eux (`tests/find_package`),
-    puis les attache à la GitHub Release de l'étiquette ; sur une pull request
-    qui change ce workflow, `CMakeLists.txt` ou `cmake/`, construit les paquets
-    et les garde comme artefacts du run, sans Release.
+    version de `VERSION.txt`, construit la bibliothèque sur 48
+    configurations, les 39 de la Release de Codac et 9 variantes AVX-512
+    (depuis #498), chacune sur son système, par
+    `.github/scripts/release-package.sh` : une archive par configuration, et
+    un `.deb`, un `.pkg` ou un `.exe` selon le système, installés et testés
+    (`tests/find_package`) comme l'archive extraite ; le job `release` compte
+    les 83 fichiers et les attache à la GitHub Release de l'étiquette. Sur
+    une pull request qui change ce workflow, son script,
+    `check-intervals.sh`, `sde-tests.sh`, `CMakeLists.txt` ou `cmake/`, il
+    construit les 48 et les garde comme artefacts du run, sans Release.
 - **Le déclenchement** : sur chaque pull request (`manual.yml` et
   `performance.yml` seulement si leurs chemins changent, `performance.yml`
   seulement vers `dev`), sur un push vers
@@ -937,6 +944,11 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
     depuis #445, ce qui ne couvre qu'une panne courte) et `setup-msys2`
     (`pacman` dit la signature des dépôts « unknown trust » ; vu une fois, dans
     la CI de #446) ; les autres configurations du job tournent quand même ;
+  - les conteneurs ARM 32 bits (armhf de Debian, Raspbian de `release.yml`)
+    s'arrêtent parfois au démarrage sur « exec format error » : le runner
+    arm64 n'exécute pas le code 32 bits, et il n'y a pas de qemu. On relance
+    le job, sans repli sur qemu (*décidé le 12 décembre*, `TODO_DONE.md`
+    3.110) ;
   - une expérience de CI (comparer deux builds sur les jobs de Windows, sans
     lancer les autres workflows) se fait par un workflow à part qui se lance par
     `on: push: branches: [<la branche>]` : un push vers une branche autre que
@@ -1089,7 +1101,7 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
   est passé sur `master` le 17 novembre), fais les registres dans un clone du
   scratchpad, dont tu pousses `origin` vers GitHub par SSH, sans le toucher.
 
-## 12. Où en est le travail (11 décembre 2026)
+## 12. Où en est le travail (12 décembre 2026)
 
 Les tâches de `TODO.md` (l'issue #179) ont été, depuis la version, celles de
 la relecture des 19 et 20 novembre (VA à VF, VH et VI sont faites, VG close),
@@ -1349,7 +1361,9 @@ git ls-remote --heads origin
   #489 et #491 à #494, vers `dev` et vers `master` ; 2.3, 3.107 et 7.135) à
   22 h 08 UTC (`f6171faa` et `0bab22bb`), puis, le 10 décembre, #497 (hors
   des points : les sanitizers de macOS 15 x86_64 avec GCC 15 ; 2.3, 3.107 et
-  7.140) à 21 h 17 UTC (`bfe2fe5a`) ;
+  7.140) à 21 h 17 UTC (`bfe2fe5a`), puis, le 12 décembre, #498 (hors des
+  points : les bibliothèques de la Release ; 2.3, 3.110 et 7.146) à 13 h 33
+  UTC (`2e8b9209`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
 - **En cours** : #499 (VN.1, le diagnostic de `reverse` sous Rosetta), #500
@@ -1357,9 +1371,14 @@ git ls-remote --heads origin
   simplification de `gaol/`, l'assembleur identique sur x86-64 et aarch64),
   ouvertes le 11 décembre, #503 et #504 (ses suites, *décidées le 12
   décembre* : le retrait de `gaol/float/`, et du namespace `nearest`),
-  ouvertes le 12, et #498 et #502 (hors des points, d'autres
-  sessions : les bibliothèques de la Release ; `pipx` tel que l'image
-  macOS 15 x86_64 l'a, dont les deux jobs échouaient dans la CI de #499). #497 (hors des points : la
+  ouvertes le 12. #498 (hors des points : les bibliothèques de la Release,
+  sur les 39 configurations de celle de Codac et 9 variantes AVX-512) est
+  fusionnée le 12 décembre, les registres faits (`TODO_DONE.md` 2.3, 3.110
+  et 7.146), deux de ses questions tranchées (les variantes restent, un job
+  armhf arrêté par « exec format error » se relance), trois à décider
+  (`TODO.md`) ; #502 (hors des points, une autre session : `pipx` tel que
+  l'image macOS 15 x86_64 l'a) est fusionnée juste après, ses registres par
+  sa session. #497 (hors des points : la
   configuration « macOS 15 x86_64 GCC Debug ASan+UBSan » prend `gcc@15`, que
   l'image a déjà, Homebrew 7 ne faisant plus de bouteilles pour macOS sur
   Intel ; *décidé le 10 décembre*, `TODO_DONE.md` 3.107) est fusionnée le 10
@@ -1677,7 +1696,11 @@ Release avec les notes que GitHub engendre (les titres des pull requests, en
 français) ; elle les remplace ensuite (`gh release edit --notes-file`) par un
 résumé en anglais de ce qui change pour l'utilisateur, tiré de l'entrée du
 `ChangeLog`, suivi de cette liste, le texte montré au mainteneur avant
-(*décidé le 7 décembre* pour 5.1.0, `TODO_DONE.md` 3.99). Les points
+(*décidé le 7 décembre* pour 5.1.0, `TODO_DONE.md` 3.99). Depuis #498, la
+Release compte 83 fichiers, que le job `release` attend tous : un job arrêté
+par une panne du runner (« exec format error » d'un conteneur Raspbian, un
+503 de Chocolatey) se relance (`gh run rerun --failed`) avant que la Release
+soit jugée (*décidé le 12 décembre*, `TODO_DONE.md` 3.110). Les points
 qui suivent, écrits pour 5.0.0 à 5.0.2, valent avec cette règle : là où ils
 disent qu'une pull request vers `master` porte les registres ou que `dev`
 reçoit `master` ensuite, c'est l'ancienne façon.
