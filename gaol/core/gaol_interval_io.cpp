@@ -749,8 +749,6 @@ namespace gaol_core {
   */
   std::ostream& operator<<(std::ostream& os, const interval& I)
   {
-    //    double l = ((I.left()==0.0) ? 0.0  : I.left()); // Avoids printing -0
-    //    double r = ((I.right()==0.0) ? 0.0 : I.right());  // Avoids printing -0
     std::string text;
 
     // The guard, rather than GAOL_RND_PRESERVE() and GAOL_RND_RESTORE(): the

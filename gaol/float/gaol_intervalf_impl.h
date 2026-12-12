@@ -112,11 +112,6 @@ namespace gaol_core {
 		return intervalf(-_right,_left);
 	}
 
-	inline float to_zero_if_nan(float x)
-	{
-		return (std::isnan(x)) ? 0.0f : x;
-	}
-
   intervalf operator+(float d, const intervalf& I2)
   {
     return intervalf(d)+=I2;
@@ -132,44 +127,6 @@ namespace gaol_core {
     return intervalf(d)*=I2;
   }
 
-#if 0
-	intervalf& intervalf::operator*=(const intervalf& I)
-	{
-		if (is_empty() || I.is_empty()) {
-			*this = intervalf::emptyset();
-			return *this;
-		}
-		GAOL_RND_ENTER();
-
-		float Jl, Jr, Nl, Nr;
-		if (_right < 0.0f) {
-			Jr = _right*(-I._left);
-			Nl = _right*(-I._right);
-		} else {
-			Jr = _right*I._right;
-			Nl = _right*I._left;
-		}
-		if (_left > 0.0f) {
-			Jl = _left*I._right;
-			Nr = _left*I._left;
-		} else {
-			Jl = (-_left)*I._left;
-			Nr =  (-_left)*I._right;
-		}
-		Jl = to_zero_if_nan(Jl);
-		Jr = to_zero_if_nan(Jr);
-		Nl = to_zero_if_nan(Nl);
-		Nr = to_zero_if_nan(Nr);
-
-		_left = fmaxf(Jl,Nl);
-		_right = fmaxf(Jr, Nr);
-
-		GAOL_RND_LEAVE();
-		return *this;
-	}
-#endif
-
-#if 1
   intervalf& intervalf::operator*=(const intervalf& I)
   {
     if (is_empty() || I.is_empty()) {
@@ -245,7 +202,6 @@ namespace gaol_core {
     GAOL_RND_LEAVE();
     return *this;
   }
-#endif
 
 	intervalf& intervalf::operator/=(const intervalf& I)
 	{
@@ -423,7 +379,6 @@ namespace gaol_core {
 				return intervalf(1.0);
 			}
 		}
-		return intervalf::emptyset(); // Never reached.
 	}
 
 	intervalf sqrt(const intervalf& I)

@@ -58,7 +58,7 @@ namespace gaol_core {
       return interval::emptyset();
     }
 
-    if (K.right() < 0.0) { // [this] N1
+    if (K.right() < 0.0) { // [K] N1
       if (J.right() < 0.0) { // [J] N1
 	// I & [K.r/J.l, K.l/J.r]
 	interval tmp(-(quotient_sat(K.right(), -J.left())),quotient_sat(-K.left(), -J.right()));
@@ -71,7 +71,7 @@ namespace gaol_core {
 	  // I & [K.r/J.l,+oo]
 	  interval tmp(-(quotient_sat(K.right(), -J.left())),GAOL_INFINITY);
 	  return I & tmp; // N1 N0
-	} else { // [I] P or M
+	} else { // [J] P or M
 	  if (J.left() < 0.0) { // [J] M
 	    interval tmp(-GAOL_INFINITY,quotient_sat(K.right(), J.right()));
 	    // The lower bound rounded downward, the rounding direction being
@@ -90,15 +90,15 @@ namespace gaol_core {
 	  }
 	}
       }
-    } else { // [this] N0, Z, M, or P
-      if (K.right() == 0.0) { // [this] N0 or Z
-	if (K.left() == 0.0) { // [this] Z
+    } else { // [K] N0, Z, M, or P
+      if (K.right() == 0.0) { // [K] N0 or Z
+	if (K.left() == 0.0) { // [K] Z
 	  if (J.straddles_zero()) {
 	    return I; // Z (N0, M, P0)
 	  } else {
 	    return I & interval::zero(); // Z (N1, P1)
 	  }
-	} else { // [this] N0
+	} else { // [K] N0
 	  if (J.right() < 0.0) { // [J] N1
 	    interval tmp2 = I & interval(0.0,quotient_sat(K.left(), J.right())); // N0 N1
 	    return tmp2;
@@ -122,8 +122,8 @@ namespace gaol_core {
 	    }
 	  }
 	}
-      } else { // [this] M, P0, or P1
-	if (K.left() < 0.0) { // [this] M
+      } else { // [K] M, P0, or P1
+	if (K.left() < 0.0) { // [K] M
 	  if (J.right() < 0.0) { // [J] N1
 	    interval tmp(-(quotient_sat(K.right(), -J.right())),quotient_sat(-K.left(), -J.right()));
 	    return I & tmp; // M N1
@@ -143,8 +143,8 @@ namespace gaol_core {
 	      }
 	    }
 	  }
-	} else { // [this] P0 or P1
-	  if (K.left() == 0.0) { // [this] P0
+	} else { // [K] P0 or P1
+	  if (K.left() == 0.0) { // [K] P0
 	    if (J.right() < 0.0) { // [J] N1
 	      interval tmp(-(quotient_sat(K.right(), -J.right())),0.0);
 	      return I & tmp; // P0 N1
@@ -164,7 +164,7 @@ namespace gaol_core {
 		}
 	      }
 	    }
-	  } else { // [this] P1
+	  } else { // [K] P1
 	    if (J.right() < 0.0) { // [J] N1
 	      interval tmp(-(quotient_sat(K.right(), -J.right())),quotient_sat(-K.left(), -J.left()));
 	      return I & tmp; // P1 N1
@@ -289,7 +289,7 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
           __m128d r2 = _mm_move_sd(interval::m128_infinf,q);  // [K.right()/J.left(), +oo]
           return (I & interval(r, gaol_detail::unchecked_bounds)) | (I & interval(r2, gaol_detail::unchecked_bounds)); // N1 M
         } else { // [J] P0 or P1
-          if ( J.left() == 0.0 ) { // [I] P0
+          if ( J.left() == 0.0 ) { // [J] P0
             __m128d r = _mm_unpacklo_pd(interval::m128_infinf,
                                         _mm_div_sd(_mm_unpackhi_pd(K.get_xmminterval(),K.get_xmminterval()),
                                                    _mm_unpackhi_pd(J.get_xmminterval(),J.get_xmminterval()))); // N1 P0
@@ -321,7 +321,7 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
         } else {
           return I;// N0 N0
         }
-		  } else { // [I] P or M
+		  } else { // [J] P or M
 			if ( J.left() < 0.0 ) { // [J] M
 			  return I; // N0 M
 			} else { // [J] P0 or P1

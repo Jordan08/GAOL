@@ -122,8 +122,9 @@
   // intervals (GAOL v5)
 
   /*
-    The square from one product, as the FPU intervals compute it (GAOL v5). It
-    took the binary exponentiation of the products
+    The square from the products of the bounds by themselves (sqr_bounds()
+    below), as the FPU intervals compute it (GAOL v5). It took the binary
+    exponentiation of the products
     rounded outward, uipow_rounded(I,2), whose last product, of 1 by the
     square, is exact, and gives the same bounds, bit for bit: Clang 18 kept
     its loop for e = 2, two products and three branches, and sqr() took
@@ -211,10 +212,6 @@ namespace gaol_detail {
 #endif
   }
 
-} // namespace gaol_detail
-
-namespace gaol_detail {
-
   GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL add_bounds(__m128d x, __m128d y)
   {
     using namespace gaol_core;
@@ -259,9 +256,7 @@ namespace gaol_core {
         return *this;
       }
 #if GAOL_AVX512_ARITHMETIC
-      {
-        return fast_add_assign(*this, d); // <-l, r> + <-d, d>
-      }
+      return fast_add_assign(*this, d); // <-l, r> + <-d, d>
 #else
       GAOL_RND_ENTER_SSE();
       d = rnd_reread(d);
@@ -279,9 +274,7 @@ namespace gaol_core {
         return *this;
       }
 #if GAOL_AVX512_ARITHMETIC
-      {
-        return fast_add_assign(*this, -d); // <-l, r> + <d, -d>
-      }
+      return fast_add_assign(*this, -d); // <-l, r> + <d, -d>
 #else
       GAOL_RND_ENTER_SSE();
       d = rnd_reread(d);
@@ -310,14 +303,12 @@ namespace gaol_core {
       // path does: the dispatch would give the signs of its zeros instead,
       // and the guard keeps the modes as the program left them, as the
       // dispatch keeps them
-      {
-        if (bit_zero(d)) {
-          const flush_guard flush;
-          xmmbounds = interval::m128_zero;
-          return *this;
-        }
-        return fast_mul_assign(*this, d);
+      if (bit_zero(d)) {
+        const flush_guard flush;
+        xmmbounds = interval::m128_zero;
+        return *this;
       }
+      return fast_mul_assign(*this, d);
 #else
       // The rounding direction checked before d is compared: with the modes
       // that flush the subnormals to zero, a subnormal d was 0 (GAOL v5). d
@@ -353,14 +344,12 @@ namespace gaol_core {
          divides them, the zero and the sign of d from its bits, the empty
          set of a zero divisor; the modes of the zero case are cleared by
          the guard, which gives them back as the program left them */
-      {
-        if (bit_zero(d)) {
-          const flush_guard flush;
-          *this = interval::emptyset();
-          return *this;
-        }
-        return fast_div_assign(*this, d);
+      if (bit_zero(d)) {
+        const flush_guard flush;
+        *this = interval::emptyset();
+        return *this;
       }
+      return fast_div_assign(*this, d);
 #else
       // The rounding direction checked before d is compared, as in
       // operator*=(double) (GAOL v5)
@@ -874,7 +863,7 @@ namespace {
 	interval x(reread_bounds(xb), gaol_detail::unchecked_bounds);
 	const interval I(reread_bounds(yb), gaol_detail::unchecked_bounds);
 
-	if ( x.right() < 0.0 ) { // [this] N1
+	if ( x.right() < 0.0 ) { // [x] N1
 		if ( I.right() < 0.0 ) { // [I] N1
 			__m128d r = _mm_xor_pd(x.get_xmminterval(),interval::lbsignmask);
 			x.get_xmminterval() = _mm_div_pd(_mm_shuffle_pd(r,r,1),I.get_xmminterval()); // N1 N1
@@ -899,15 +888,15 @@ namespace {
 				}
 			}
 		}
-	} else { // [this] N0, Z, M, or P
-		if ( x.right() == 0.0 ) { // [this] N0 or Z
-			if ( x.left() == 0.0 ) { // [this] Z
+	} else { // [x] N0, Z, M, or P
+		if ( x.right() == 0.0 ) { // [x] N0 or Z
+			if ( x.left() == 0.0 ) { // [x] Z
 				if ( I.left() == 0.0 && I.right() == 0.0 ) {
 					x = interval::emptyset(); // Z Z
 				} else {
 					x.get_xmminterval() = interval::m128_zero; // Z (N,M,P)
 				}
-			} else { // [this] N0
+			} else { // [x] N0
 				if ( I.right() < 0.0 ) { // [I] N1
 					__m128d r1 = _mm_xor_pd(x.get_xmminterval(),interval::lbsignmask);
 					x.get_xmminterval() = _mm_move_sd(_mm_div_pd(_mm_shuffle_pd(r1,r1,1),I.get_xmminterval()),interval::m128_zero);	// N0 N1
@@ -931,8 +920,8 @@ namespace {
 					}
 				}
 			}
-		} else { // [this] M, P0, or P1
-			if ( x.left() < 0.0 ) { // [this] M
+		} else { // [x] M, P0, or P1
+			if ( x.left() < 0.0 ) { // [x] M
 				if ( I.right() < 0.0 ) { // [I] N1
 					__m128d r1 = _mm_xor_pd(x.get_xmminterval(),interval::lbrbsignmask);
 					x.get_xmminterval() = _mm_div_pd(_mm_shuffle_pd(r1,r1,1),_mm_unpackhi_pd(I.get_xmminterval(),I.get_xmminterval()));// M N1
@@ -956,8 +945,8 @@ namespace {
 						}
 					}
 				}
-			} else { // [this] P0 or P1
-				if ( x.left() == 0.0 ) { // [this] P0
+			} else { // [x] P0 or P1
+				if ( x.left() == 0.0 ) { // [x] P0
 					if ( I.right() < 0.0 ) { // [I] N1
 						__m128d r1 = _mm_xor_pd(_mm_shuffle_pd(x.get_xmminterval(),x.get_xmminterval(),1),interval::lbsignmask);
 						__m128d r2 = _mm_shuffle_pd(I.get_xmminterval(),I.get_xmminterval(),1);
@@ -983,7 +972,7 @@ namespace {
 							}
 						}
 					}
-				} else { // [this] P1
+				} else { // [x] P1
 					if ( I.right() < 0.0 ) { // [I] N1
 						__m128d r1 = _mm_xor_pd(_mm_shuffle_pd(x.get_xmminterval(),x.get_xmminterval(),1),interval::lbrbsignmask);
 						__m128d r2 = _mm_xor_pd(I.get_xmminterval(),interval::lbsignmask);

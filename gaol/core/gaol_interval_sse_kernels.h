@@ -88,9 +88,7 @@ namespace gaol_core {
     return _mm_and_pd(_mm_max_pd(s1, s2),
                       _mm_load_pd(reinterpret_cast<const double *>(sqr_lanes[_mm_movemask_pd(x)])));
   }
-#endif
 
-#if !GAOL_AVX512_ARITHMETIC
   /*
     The square of the stored bounds x of an interval, the empty set or not,
     with its check of the rounding direction: the SSE2 path of

@@ -24,9 +24,6 @@
 
 #include <iostream>
 #include <cstring>
-#include <cctype>
-
-using std::istream;
 
 #include "gaol/parser/gaol_parser.h"
 #include "gaol/gaol_interval.h"

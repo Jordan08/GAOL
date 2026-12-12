@@ -59,7 +59,7 @@ namespace gaol_core {
     };
   };
   // prec_t, which GAOL 4 declared in its namespace gaol too, is not in gaol:
-  // GAOL uses it for itself (see gaol/core/gaol_interval_core.h)
+  // GAOL uses it for itself (see gaol/gaol_interval.h)
   
   /*!
   Use of Interval_struct instead of interval to overcome the fact that a
@@ -915,7 +915,8 @@ namespace gaol_core {
     Proper rounding is ensured by performing the computation over intervals
     for both trees and by taking the left bound for el and the right
     bound for er;
-    \return true if the parsing was possible and flase otherwise
+    \return true if the evaluation gave a value, and false otherwise (see
+    expr_eval::error_occurred())
     
     The trees may be as deep as memory allows (GAOL v5): see expr_eval.
     std::bad_alloc is thrown where memory runs out.
@@ -930,7 +931,8 @@ namespace gaol_core {
         \brief Evaluates the tree denoted by e and returns the result as
         an interval
         
-        \return true if the parsing was possible and flase otherwise
+        \return true if the evaluation gave a value, and false otherwise (see
+        expr_eval::error_occurred())
         
         As evaluate_left_right(), whatever the depth of the tree (GAOL v5).
         */

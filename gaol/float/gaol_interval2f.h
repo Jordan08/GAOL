@@ -123,7 +123,7 @@ namespace gaol_core {
 			static __m128d m128d_signmask(void);
 
 		private:
-			__m128 xmmbounds; // Lower 64bits = left bound, upper 64 bits = right bound
+			__m128 xmmbounds; // Lower 64 bits = first interval, upper 64 bits = second interval
 	};
 
   // interval2f::inverse(), which is not implemented: it aborts
@@ -342,7 +342,7 @@ namespace gaol_core {
 
 
 
-} // namespace cell
+} // namespace gaol_core
 
 // In the namespace gaol too, as in GAOL 4 (see gaol/gaol_interval.h)
 namespace gaol {

@@ -343,7 +343,7 @@ namespace gaol_core {
 * \section copyright Copyright Notice
 * <tt>
 <hr>
-Read the COPYING file for the LEGAL NOTICE.
+Read the COPYING.LIB file for the LEGAL NOTICE.
 
 
 <hr>
