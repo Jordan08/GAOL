@@ -606,7 +606,7 @@ its meson build, and the CMake build gives the same, apart from the errors corre
   which are compiled as the library.\newinvfive
 \cindex{flags of interval arithmetic}%
 \item[$\bullet$] \textbf{SSE2 intervals on x86 processors}
-  (\option{-msse2 -msse3}; no flag with Visual C++ and clang-cl for x64, where
+  (\option{-msse2}; no flag with Visual C++ and clang-cl for x64, where
   SSE2 is the baseline of the processor). On 32-bit Windows the C runtime
   aligns the memory of \code{new} on 8 bytes, and an SSE2 interval needs 16:
   GCC took it to be aligned on 16, and a \code{std::vector} of SSE2 intervals
@@ -995,7 +995,7 @@ options under their three names, with their defaults.
 \item[$\bullet$] \textbf{\option{GAOL\_SIMD}.} \code{ON} by default: the
   intervals are computed with the vector instructions of the processor as
   soon as it has them, their two bounds in one register: SSE2 instructions on
-  x86 processors (\option{-msse2 -msse3}; no flag with Visual C++ and
+  x86 processors (\option{-msse2}; no flag with Visual C++ and
   clang-cl for x64; on 32-bit Windows with GCC and Clang and
   \option{-faligned-new=8}, which the code using GAOL is given too, and with
   Visual C++ and clang-cl, whose intervals keep their two bounds as two
@@ -1342,8 +1342,7 @@ The packages hold \file{libgaol} as the build compiled it: where the machine
 building has the fused multiply-add instructions, only the processors that
 have them run it;
 \option{-DGAOL\_FMA=OFF} makes packages for any processor of the
-architecture that has SSE3 on x86 (\option{-msse3} is given wherever the
-compiler takes it). So does \option{-DGAOL\_PREFER\_AVX512=OFF} where
+architecture. So does \option{-DGAOL\_PREFER\_AVX512=OFF} where
 \option{GAOL\_PRESERVE\_ROUNDING} is \code{ON}, whose AVX-512 path makes a
 library that only the processors with the AVX-512 instructions run, when the
 machine building has them (Visual C++ and clang-cl for x64 too).\newinvfive
@@ -2086,9 +2085,7 @@ of them but \code{GAOL\_HAVE\_AVX512\_TARGET} and \code{GAOL\_PREFER\_AVX512},
 which the three builds use to decide \code{GAOL\_AVX512\_ARITHMETIC} and the
 continuous integration prints, and \code{GAOL\_UNIVERSAL\_SSE2} and
 \code{GAOL\_UNIVERSAL\_NEON}, which only the configuration header reads, to
-define the macros of the architecture being compiled;
-\code{GAOL\_USING\_SSE3\_INSTRUCTIONS} is read by no source of GAOL, since the
-intervals of floats that read it are gone.\newinvfive
+define the macros of the architecture being compiled.
 
 \begin{Rem}
 Each macro of Table~\ref{tab:install-configuration} but the version,
@@ -2156,14 +2153,11 @@ well: \code{\#ifdef} is now true of each of the others.
   \loption{enable-simd}, \code{enable-simd}, on by default
   (\option{GAOL\_ARM64}, \loption{enable-arm64} and \code{enable-arm64} were
   options of their own)\\
-  \code{GAOL\_USING\_SSE3\_INSTRUCTIONS} & And compiled with \option{-msse3},
-  where the compiler takes it\\
   \code{GAOL\_UNIVERSAL\_SSE2}, \code{GAOL\_UNIVERSAL\_NEON} & A universal
   build of macOS (several architectures in \option{CMAKE\_OSX\_ARCHITECTURES},
   or \option{-arch} several times in the flags of \cmd{configure} and meson):
-  the three macros above are then those of the architecture being compiled,
-  \code{GAOL\_USING\_SSE2\_INSTRUCTIONS} and
-  \code{GAOL\_USING\_SSE3\_INSTRUCTIONS} for x86\_64 and
+  the two macros above are then those of the architecture being compiled,
+  \code{GAOL\_USING\_SSE2\_INSTRUCTIONS} for x86\_64 and
   \code{GAOL\_USING\_NEON\_INSTRUCTIONS} for arm64, where \option{GAOL\_SIMD}
   allows them; the fused multiply-add and the AVX-512 path stay off, their
   tests failing for one of the architectures\\

@@ -502,9 +502,8 @@ endif
 
 # On x86 processors (the target of the compiler, as CMakeLists.txt and
 # configure): the intervals are computed with SSE2 instructions
-# (gaol_interval_sse_impl.h), -msse3 is given where the compiler takes it, and on
-# 32-bit x86 the doubles are computed with SSE2
-# (-mfpmath=sse) rather than on the x87 unit, where CORE-MATH rounds some
+# (gaol_interval_sse_impl.h), and on 32-bit x86 the doubles are computed with
+# SSE2 (-mfpmath=sse) rather than on the x87 unit, where CORE-MATH rounds some
 # results twice and some bounds are wrong (see CMakeLists.txt), but for a
 # processor without SSE2 (above, GAOL v5). Visual C++
 # and clang-cl take the SSE2 intervals on x64, where no flag is to be given
@@ -641,13 +640,6 @@ if target_x86
       # And the C sources, those of CORE-MATH, as CMake gives them (GAOL v5)
       if c_comp.has_argument('-msse2')
         interval_c_args += ['-msse2']
-      endif
-      if cpp_comp.has_argument('-msse3')
-        conf_data.set('GAOL_USING_SSE3_INSTRUCTIONS', 1)
-        interval_cpp_args += ['-msse3']
-        if c_comp.has_argument('-msse3')
-          interval_c_args += ['-msse3']
-        endif
       endif
     endif
   endif

@@ -428,11 +428,10 @@ AC_ARG_ENABLE(simd,
                 [simd="yes"])
 # On x86 processors (the target of the compiler, rather than the processor of
 # the machine building, as CMakeLists.txt): the intervals are computed with
-# SSE2 instructions (gaol_interval_sse_impl.h), -msse3 is given where the
-# compiler takes it, and on 32-bit x86 the doubles are
-# computed with SSE2 (-mfpmath=sse) rather than on the x87 unit, where CORE-MATH
-# rounds some results twice and some bounds are wrong (see CMakeLists.txt), but
-# for a processor without SSE2 (below, GAOL v5). On
+# SSE2 instructions (gaol_interval_sse_impl.h), and on 32-bit x86 the doubles
+# are computed with SSE2 (-mfpmath=sse) rather than on the x87 unit, where
+# CORE-MATH rounds some results twice and some bounds are wrong (see
+# CMakeLists.txt), but for a processor without SSE2 (below, GAOL v5). On
 # 32-bit Windows (MinGW-w64, MSYS2), where the memory of new is aligned on 8
 # bytes and an SSE2 interval needs 16, the SSE2 intervals need the compiler to
 # ask for aligned memory, -faligned-new=8, which the code using GAOL is given
@@ -441,7 +440,6 @@ AC_ARG_ENABLE(simd,
 # Visual C++ has no such flag to give, and takes the SSE2 intervals that keep
 # their bounds as two doubles (GAOL_SSE2_UNALIGNED_STORAGE of gaol/gaol_config.h).
 using_sse2=no
-has_sse3=no
 using_neon=no
 # On a 32-bit x86 processor without SSE2 (GAOL v5), the doubles are computed on
 # the x87 unit, with GCC and -ffloat-store (GAOL_USING_X87_UNIT, see
@@ -586,17 +584,6 @@ return _mm_cvtsd_f64(_mm_add_sd(_mm_set_sd(a), _mm_set_sd(b))) == 1.5 ? 0 : 1;]]
             fi
             AC_DEFINE([GAOL_USING_SSE2_INSTRUCTIONS],1,
                 [Define this to 1 if SSE2 instructions are to be used])
-            GAOL_CHECK_CXX_FLAG([-msse3], [has_sse3])
-            if test "${has_sse3}" = yes; then
-                CXXFLAGS="${CXXFLAGS} -msse3"
-                GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -msse3"
-                GAOL_CHECK_C_FLAG([-msse3], [c_has_sse3])
-                if test "${c_has_sse3}" = yes; then
-                    CFLAGS="${CFLAGS} -msse3"
-                fi
-                AC_DEFINE([GAOL_USING_SSE3_INSTRUCTIONS],1,
-                    [Define this to 1 if SSE3 instructions are to be used])
-            fi
         fi
     fi
 fi
@@ -1268,7 +1255,6 @@ printf "fused multiply-add\t= ${gaol_fma_flags:-no}\n"
 printf "128-bit integer type\t= ${gaol_has_u128}\n"
 printf "universal macOS\t\t= ${gaol_universal} ${gaol_archs}\n"
 printf "SSE2\t\t\t= ${gaol_sse2_text}\n"
-printf "SSE3\t\t\t= ${has_sse3}\n"
 printf "NEON\t\t\t= ${gaol_neon_text}\n"
 printf "tests\t\t\t= ${with_tests}\n"
 printf "examples\t\t= ${with_examples}\n"

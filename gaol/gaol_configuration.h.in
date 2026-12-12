@@ -66,9 +66,6 @@
    the tightest one (see gaol/gaol_config.h; GAOL v5) */
 #undef GAOL_USING_X87_UNIT
 
-/* Defined to 1 where they are compiled with -msse3 too */
-#undef GAOL_USING_SSE3_INSTRUCTIONS
-
 /* Defined to 1 where the intervals are computed with NEON instructions
    (64-bit ARM processors, with every compiler; not with 32-bit ARM;
    GAOL_SIMD, --enable-simd, -Denable-simd, on by default, as for the SSE2
@@ -86,7 +83,6 @@
 #undef GAOL_UNIVERSAL_NEON
 #if defined(GAOL_UNIVERSAL_SSE2) && defined(__x86_64__)
 #  define GAOL_USING_SSE2_INSTRUCTIONS 1
-#  define GAOL_USING_SSE3_INSTRUCTIONS 1
 #endif
 #if defined(GAOL_UNIVERSAL_NEON) && defined(__aarch64__)
 #  define GAOL_USING_NEON_INSTRUCTIONS 1
@@ -169,9 +165,6 @@
 #endif
 #ifndef GAOL_USING_SSE2_INSTRUCTIONS
 #  define GAOL_USING_SSE2_INSTRUCTIONS 0
-#endif
-#ifndef GAOL_USING_SSE3_INSTRUCTIONS
-#  define GAOL_USING_SSE3_INSTRUCTIONS 0
 #endif
 #ifndef GAOL_USING_X87_UNIT
 #  define GAOL_USING_X87_UNIT 0

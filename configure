@@ -19335,11 +19335,10 @@ fi
 
 # On x86 processors (the target of the compiler, rather than the processor of
 # the machine building, as CMakeLists.txt): the intervals are computed with
-# SSE2 instructions (gaol_interval_sse_impl.h), -msse3 is given where the
-# compiler takes it, and on 32-bit x86 the doubles are
-# computed with SSE2 (-mfpmath=sse) rather than on the x87 unit, where CORE-MATH
-# rounds some results twice and some bounds are wrong (see CMakeLists.txt), but
-# for a processor without SSE2 (below, GAOL v5). On
+# SSE2 instructions (gaol_interval_sse_impl.h), and on 32-bit x86 the doubles
+# are computed with SSE2 (-mfpmath=sse) rather than on the x87 unit, where
+# CORE-MATH rounds some results twice and some bounds are wrong (see
+# CMakeLists.txt), but for a processor without SSE2 (below, GAOL v5). On
 # 32-bit Windows (MinGW-w64, MSYS2), where the memory of new is aligned on 8
 # bytes and an SSE2 interval needs 16, the SSE2 intervals need the compiler to
 # ask for aligned memory, -faligned-new=8, which the code using GAOL is given
@@ -19348,7 +19347,6 @@ fi
 # Visual C++ has no such flag to give, and takes the SSE2 intervals that keep
 # their bounds as two doubles (GAOL_SSE2_UNALIGNED_STORAGE of gaol/gaol_config.h).
 using_sse2=no
-has_sse3=no
 using_neon=no
 # On a 32-bit x86 processor without SSE2 (GAOL v5), the doubles are computed on
 # the x87 unit, with GCC and -ffloat-store (GAOL_USING_X87_UNIT, see
@@ -20089,92 +20087,6 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 printf "%s\n" "#define GAOL_USING_SSE2_INSTRUCTIONS 1" >>confdefs.h
 
-            ac_ext=cpp
-ac_cpp='$CXXCPP $CPPFLAGS'
-ac_compile='$CXX -c $CXXFLAGS $CPPFLAGS conftest.$ac_ext >&5'
-ac_link='$CXX -o conftest$ac_exeext $CXXFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
-ac_compiler_gnu=$ac_cv_cxx_compiler_gnu
-
-gaol_save_CXXFLAGS=$CXXFLAGS
-CXXFLAGS="-Werror -msse3"
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the C++ compiler accepts -msse3" >&5
-printf %s "checking whether the C++ compiler accepts -msse3... " >&6; }
-cat confdefs.h - <<_ACEOF >conftest.$ac_ext
-/* end confdefs.h.  */
-
-int
-main (void)
-{
-
-  ;
-  return 0;
-}
-_ACEOF
-if ac_fn_cxx_try_compile "$LINENO"
-then :
-  has_sse3=yes
-else case e in #(
-  e) has_sse3=no ;;
-esac
-fi
-rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: ${has_sse3}" >&5
-printf "%s\n" "${has_sse3}" >&6; }
-CXXFLAGS=$gaol_save_CXXFLAGS
-ac_ext=c
-ac_cpp='$CPP $CPPFLAGS'
-ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
-ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
-ac_compiler_gnu=$ac_cv_c_compiler_gnu
-
-            if test "${has_sse3}" = yes; then
-                CXXFLAGS="${CXXFLAGS} -msse3"
-                GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -msse3"
-                ac_ext=c
-ac_cpp='$CPP $CPPFLAGS'
-ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
-ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
-ac_compiler_gnu=$ac_cv_c_compiler_gnu
-
-gaol_save_CFLAGS=$CFLAGS
-CFLAGS="-Werror -msse3"
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the C compiler accepts -msse3" >&5
-printf %s "checking whether the C compiler accepts -msse3... " >&6; }
-cat confdefs.h - <<_ACEOF >conftest.$ac_ext
-/* end confdefs.h.  */
-
-int
-main (void)
-{
-
-  ;
-  return 0;
-}
-_ACEOF
-if ac_fn_c_try_compile "$LINENO"
-then :
-  c_has_sse3=yes
-else case e in #(
-  e) c_has_sse3=no ;;
-esac
-fi
-rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: ${c_has_sse3}" >&5
-printf "%s\n" "${c_has_sse3}" >&6; }
-CFLAGS=$gaol_save_CFLAGS
-ac_ext=c
-ac_cpp='$CPP $CPPFLAGS'
-ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
-ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
-ac_compiler_gnu=$ac_cv_c_compiler_gnu
-
-                if test "${c_has_sse3}" = yes; then
-                    CFLAGS="${CFLAGS} -msse3"
-                fi
-
-printf "%s\n" "#define GAOL_USING_SSE3_INSTRUCTIONS 1" >>confdefs.h
-
-            fi
         fi
     fi
 fi
@@ -25274,7 +25186,6 @@ printf "fused multiply-add\t= ${gaol_fma_flags:-no}\n"
 printf "128-bit integer type\t= ${gaol_has_u128}\n"
 printf "universal macOS\t\t= ${gaol_universal} ${gaol_archs}\n"
 printf "SSE2\t\t\t= ${gaol_sse2_text}\n"
-printf "SSE3\t\t\t= ${has_sse3}\n"
 printf "NEON\t\t\t= ${gaol_neon_text}\n"
 printf "tests\t\t\t= ${with_tests}\n"
 printf "examples\t\t= ${with_examples}\n"

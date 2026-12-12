@@ -94,7 +94,7 @@ the masks, a read that drops the flags or the masks.
 
 ```sh
 python3 tests/tools/x86-csr/amalgamate.py --define GAOL_USING_SSE2_INSTRUCTIONS \
-        --define GAOL_USING_SSE3_INSTRUCTIONS --output gaol-all.cpp
+        --output gaol-all.cpp
 ```
 
 writes the units of the intervals (`gaol/core/gaol_interval_core.cpp` and the

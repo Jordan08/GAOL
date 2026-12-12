@@ -1220,9 +1220,9 @@ else()
 endif()
 
 # On x86 processors, with GAOL_SIMD (--enable-simd of configure), the intervals
-# of GAOL are computed with SSE2 instructions (gaol/core/gaol_interval_sse.h), and
-# -msse3 is given where the compiler takes it, as configure and meson do (the
-# compiler decides, not the processor). Visual C++ and clang-cl take them on x64 (GAOL v5),
+# of GAOL are computed with SSE2 instructions (gaol/core/gaol_interval_sse.h),
+# as configure and meson do (the compiler decides, not the processor). Visual C++
+# and clang-cl take them on x64 (GAOL v5),
 # where SSE2 is the baseline of the processor and no flag is to be given
 # (cl does not know -msse2): gaol/core/gaol_interval_sse_impl.h is written for the
 # __m128d of Visual C++, a structure and not a vector, and needs no asm
@@ -1251,7 +1251,6 @@ endif()
 # intervals. On 64-bit Windows the memory is aligned on 16 bytes, and the tests
 # pass without it (MinGW-w64, MSYS2 with GCC and Clang).
 set(GAOL_USING_SSE2_INSTRUCTIONS OFF)
-set(GAOL_USING_SSE3_INSTRUCTIONS OFF)
 set(GAOL_USING_NEON_INSTRUCTIONS OFF)
 set(GAOL_ALIGNED_NEW_FLAGS "")  # for GCC and Clang, C++ only
 set(GAOL_ALIGNED_NEW_FLAGS_STRING "")
@@ -1262,8 +1261,8 @@ set(GAOL_ALIGNED_NEW_FLAGS_STRING "")
 # for arm64, where GAOL_SIMD allows them
 # (GAOL_UNIVERSAL_SSE2 and GAOL_UNIVERSAL_NEON, which the configuration header
 # turns into GAOL_USING_SSE2_INSTRUCTIONS and GAOL_USING_NEON_INSTRUCTIONS
-# according to __x86_64__ and __aarch64__; GAOL v5). No flag: SSE2 and SSE3 are
-# the baseline of the x86_64 of macOS, and NEON of its arm64. The other
+# according to __x86_64__ and __aarch64__; GAOL v5). No flag: SSE2 is the
+# baseline of the x86_64 of macOS, and NEON of its arm64. The other
 # probes of the compiler (the fused multiply-add, the AVX-512 path) fail
 # for one architecture or the other, and stay off.
 set(GAOL_UNIVERSAL_SSE2 OFF)
@@ -1332,11 +1331,6 @@ if(GAOL_SIMD AND NOT GAOL_UNIVERSAL_MACOS AND NOT GAOL_USING_X87_UNIT)
     if(GAOL_COMPILER_SUPPORTS_MSSE2)
       set(GAOL_USING_SSE2_INSTRUCTIONS ON)
       list(APPEND GAOL_INTERVAL_FLAGS -msse2)
-      check_cxx_compiler_flag(-msse3 GAOL_COMPILER_SUPPORTS_MSSE3)
-      if(GAOL_COMPILER_SUPPORTS_MSSE3)
-        set(GAOL_USING_SSE3_INSTRUCTIONS ON)
-        list(APPEND GAOL_INTERVAL_FLAGS -msse3)
-      endif()
     endif()
   endif()
 endif()
@@ -1357,7 +1351,7 @@ message(STATUS "Flags of the code using GAOL: ${GAOL_USER_FLAGS_STRING}")
 if(GAOL_UNIVERSAL_MACOS)
   message(STATUS "SSE2 intervals: by architecture, ${GAOL_UNIVERSAL_SSE2} for x86_64")
 else()
-  message(STATUS "SSE2 intervals: ${GAOL_USING_SSE2_INSTRUCTIONS}, SSE3: ${GAOL_USING_SSE3_INSTRUCTIONS}")
+  message(STATUS "SSE2 intervals: ${GAOL_USING_SSE2_INSTRUCTIONS}")
 endif()
 if(GAOL_ALIGNED_NEW_FLAGS_STRING)
   message(STATUS "Aligned memory for the SSE2 intervals on 32-bit Windows: ${GAOL_ALIGNED_NEW_FLAGS_STRING}")

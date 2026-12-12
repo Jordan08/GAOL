@@ -7,7 +7,7 @@ Fails if a command of compile_commands.json that compiles a source of the
 project, not of its subprojects, or a command of build.ninja that links an
 executable of it, holds one of the flags GAOL is compiled with (-frounding-math,
 -ffp-contract=off, /fp:strict, -mfma, /arch:AVX2, -mprefer-vector-width=128,
--fno-section-anchors, -ffloat-store, -msse3, -mfpu=neon-vfpv4, -mfloat-abi=hard)
+-fno-section-anchors, -ffloat-store, -mfpu=neon-vfpv4, -mfloat-abi=hard)
 or the option -mno-daz-ftz that the gaol.pc the subproject GAOL wrote in
 meson-private does not give, or if that gaol.pc gives one of them but
 -frounding-math (/fp:strict with Visual C++ and clang-cl) without
@@ -37,7 +37,7 @@ import shlex
 import sys
 
 GAOLS_OWN = ('-frounding-math', '-ffp-contract=off', '/fp:strict', '-mfma', '/arch:AVX2',
-             '-mprefer-vector-width=128', '-fno-section-anchors', '-ffloat-store', '-mno-daz-ftz', '-msse3',
+             '-mprefer-vector-width=128', '-fno-section-anchors', '-ffloat-store', '-mno-daz-ftz',
              '-mfpu=neon-vfpv4', '-mfloat-abi=hard')
 
 # The flag of the doubles of the program, which gaol.pc gives without

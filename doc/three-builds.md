@@ -51,7 +51,7 @@ build, and the CMake build follows them, apart from the errors corrected (see
   the library (`compoundm1`, `core_math`, `extended_precision`, `misc`), which
   are compiled as the library;
 - on x86 processors, the intervals are computed with SSE2 instructions
-  (`-msse2 -msse3`; no flag with Visual C++ and clang-cl for x64, where SSE2 is
+  (`-msse2`; no flag with Visual C++ and clang-cl for x64, where SSE2 is
   the baseline of the processor). On 32-bit Windows the C runtime aligns the
   memory of `new` on 8 bytes, and an SSE2 interval needs 16: GCC took it to be
   aligned on 16, and a `std::vector` of SSE2 intervals crashed. GCC and Clang

@@ -26,7 +26,7 @@ MACROS = ('GAOL_AARCH64_LINUX', 'GAOL_ARM_MACOSX', 'GAOL_IX86_LINUX', 'GAOL_IX86
           'GAOL_PRESERVE_ROUNDING',
           'GAOL_VERBOSE_MODE', 'GAOL_HAVE_FENV_H',
           'GAOL_HAVE_VISIBILITY_OPTIONS',
-          'GAOL_USING_SSE2_INSTRUCTIONS', 'GAOL_SSE2_UNALIGNED_STORAGE', 'GAOL_USING_SSE3_INSTRUCTIONS', 'GAOL_USING_NEON_INSTRUCTIONS', 'GAOL_USING_FMA_INSTRUCTIONS', 'GAOL_WORDS_BIGENDIAN', 'GAOL_RND_PROBE', 'GAOL_RND_SSE_REGISTER',
+          'GAOL_USING_SSE2_INSTRUCTIONS', 'GAOL_SSE2_UNALIGNED_STORAGE', 'GAOL_USING_NEON_INSTRUCTIONS', 'GAOL_USING_FMA_INSTRUCTIONS', 'GAOL_WORDS_BIGENDIAN', 'GAOL_RND_PROBE', 'GAOL_RND_SSE_REGISTER',
           'GAOL_HAVE_AVX512_TARGET', 'GAOL_PREFER_AVX512', 'GAOL_AVX512_ARITHMETIC',
           'NDEBUG', '_GLIBCXX_ASSERTIONS', '__FAST_MATH__', '__FINITE_MATH_ONLY__', '__OPTIMIZE__', '__SSE2_MATH__', '__STRICT_ANSI__',
           '__cpp_aligned_new')
@@ -35,18 +35,18 @@ VALUES = ('GAOL_SIZEOF_INT', 'GAOL_SIZEOF_LONG_LONG_INT', 'FLT_EVAL_METHOD', '__
           'GAOL_MAJOR_VERSION', 'GAOL_MINOR_VERSION', 'GAOL_MICRO_VERSION', 'GAOL_VERSION')
 # The flags compared by presence
 FLAGS = ('-frounding-math', '-ffp-contract=off', '-fno-fast-math', '-ffloat-store', '-mfpmath=sse', '-msse2',
-         '-msse3', '-fvisibility=hidden', '-fvisibility-inlines-hidden', '-funroll-loops',
+         '-fvisibility=hidden', '-fvisibility-inlines-hidden', '-funroll-loops',
          '-fomit-frame-pointer', '-fexpensive-optimizations', '-falign-functions=64', '-Wall', '-Wconversion', '-mfma', '/arch:AVX2',
          '-mfpu=neon-vfpv4', '-mfloat-abi=hard', '-faligned-new=8', '-mprefer-vector-width=128')
 
 
 # The flags and macros of the C sources, those of CORE-MATH, which the three builds compile alike (GAOL v5)
 C_FLAGS = ('-frounding-math', '-ffp-contract=off', '-fno-fast-math', '-ffloat-store', '-mfpmath=sse', '-msse2',
-           '-msse3', '-fvisibility=hidden', '-funroll-loops', '-fomit-frame-pointer', '-fexpensive-optimizations',
+           '-fvisibility=hidden', '-funroll-loops', '-fomit-frame-pointer', '-fexpensive-optimizations',
            '-falign-functions=64', '-Wall', '-Wconversion', '-mfma', '/arch:AVX2', '-mfpu=neon-vfpv4', '-mfloat-abi=hard',
            '-mprefer-vector-width=128')
 C_MACROS = ('NDEBUG', '__FAST_MATH__', '__FINITE_MATH_ONLY__', '__OPTIMIZE__', '__SSE2_MATH__', '__STRICT_ANSI__',
-            '__SSE2__', '__SSE3__', '__FMA__', '__ARM_FEATURE_FMA')
+            '__SSE2__', '__FMA__', '__ARM_FEATURE_FMA')
 C_VALUES = ('FLT_EVAL_METHOD', '__STDC_VERSION__')
 
 
