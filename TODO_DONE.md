@@ -13535,7 +13535,10 @@ sur les points de VF qui restent. Ses réponses :
   NEON, la session MACarm5 n'étant pas en ligne. *Décidé le 12 décembre* : par
   MACarm5, que le mainteneur relance (même méthode que VJ.4, Apple clang 21).
   Les autres choix étaient GCC aarch64 sous qemu dans Docker, sans NEON, ou
-  reporter (une issue).
+  reporter (une issue). Mesurée d'abord à `8496eaf7`, puis de nouveau à
+  `7e6aa863`, `dev` fusionnée dans #503 après #501 et #504, qui décalent des
+  lignes (`624c1fac`) : 97,6 % des 8 180 lignes de `gaol/`, les totaux du 5
+  décembre ; le JSON NEON de MACarm5 est le même aux deux commits.
 
 ## 4. Les points faits, par lettre
 
@@ -17326,7 +17329,8 @@ leurs registres n'étaient pas faits :
   Par `gh` : #179 et #178. Les branches `simplify-gaol-older-code` et
   `remove-nearest-double-op` ne sont plus sur GitHub ; les copies locales
   sont supprimées. `dev` est fusionnée dans #503 (`7e6aa863`), les trois
-  fichiers de `gaol/float/` que #501 changeait supprimés.
+  fichiers de `gaol/float/` que #501 changeait supprimés, et la couverture y
+  est mesurée de nouveau (3.112).
 
 ## 8. Le ménage fait
 
