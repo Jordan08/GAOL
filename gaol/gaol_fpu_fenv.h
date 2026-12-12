@@ -37,8 +37,9 @@ doubles but exact ones and square roots GAOL corrects (the ldexp() of
 mingw-w64, fscale, and the sqrt() of the C library, GAOL v5): gaol_config.h
 refuses doubles computed on it, and the three builds give -msse2
 -mfpmath=sse on 32-bit x86, but for a processor without SSE2, where GAOL
-computes on the x87 unit and reads and writes its control word alone
-(GAOL_RND_X87_ONLY of gaol_fpu.h, GAOL v5).
+computes on the x87 unit and reads and writes its control word, and MXCSR
+with it only with Visual C++ on a processor that has it (GAOL_RND_X87_ONLY of
+gaol_fpu.h, GAOL v5).
 
 Since then:
 - get_rounding() and set_rounding() (gaol_fpu.h) read and write the rounding
@@ -57,9 +58,10 @@ which left out its rounding bits.
 then round_upward(), which sets
 both units: with glibc 2.31 on x86-64, the x87 control word is then
 0x0b7f and MXCSR 0x5f80, and 1 + 2^-60 is above 1. FE_DFL_ENV sets the
-precision of the x87 unit back to 64 bits (control word 0x037f),
-whatever Init_Lib() set: doubles computed on the x87 unit would be
-wrong, which is why gaol_config.h refuses them. With it, gaol::init()
+precision of the x87 unit back to 64 bits (control word 0x037f): a GAOL
+built for SSE2 computes none of its doubles there, gaol_config.h refusing
+the code that would, and one built for that unit (GAOL_USING_X87_UNIT)
+computes them there as gaol_config.h describes. With it, gaol::init()
 leaves the environment as it found it (GAOL v5).
 - GAOL's bounds do not depend on the direction gaol::init() leaves: each
 operation sets it upward when it is not (round_upward_if_needed() in

@@ -1,7 +1,15 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 10 décembre
-2026 (le commit `bfe2fe5a` de `dev`, la fusion de #497, hors des points : les
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 12 décembre
+2026 (le commit `47d10f30` de `dev`, la fusion de #504, hors des points : le
+namespace `nearest` retiré ; avant, `f5fcc35b`, la fusion de #501, hors des
+points : la simplification de `gaol/` ; avant, `23fe7f7d`, la fusion de #500 :
+VN.2, la tâche VN est faite ; avant, `4f7ccbff`, la fusion de #499 : VN.1 ; avant,
+`98cea339`, la fusion de #502, hors des points :
+`pipx`, `gcc@15` et `coreutils` sur macOS 15 x86_64 ; avant,
+`2e8b9209`, la fusion de
+#498, hors des points : les bibliothèques de la Release ; avant, `bfe2fe5a`,
+la fusion de #497, hors des points : les
 sanitizers de macOS 15 x86_64 avec GCC 15 ; avant, `f6171faa`,
 la fusion de #495 : la version 5.2.0, avec la synthèse de #488, #489 et #491
 à #494, #496 la portant dans `master`,
@@ -126,8 +134,43 @@ par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 10 décembre 2026
+## 1. L'état au 12 décembre 2026
 
+- **#501 et #504, hors des points, fusionnées le 12 décembre** (2.3, 3.108 et
+  3.109) : la simplification de `gaol/` (des commentaires devenus faux, des
+  doublons, le code mort des intervalles de floats ; l'assembleur de chaque
+  source le même sur x86-64 et sur aarch64), et le retrait du namespace
+  `nearest` de `gaol/math/gaol_double_op.h` (32 fonctions qu'aucun fichier
+  n'appelait). Restent leur part de la synthèse et cinq questions de #501 à
+  décider (`TODO.md`).
+- **La tâche VN est faite : #499 et #500, fusionnées le 12 décembre** (2.3
+  et 3.108). VN.1 : sur un point non décidé, le contrôle de
+  `tests/reverse.cpp` qui échoue parfois sous Rosetta écrit les réponses des
+  comparaisons d'`angle_in()` et du test de l'origine telles qu'elles ont été
+  faites, puis refaites, pour savoir quelle instruction Rosetta exécute mal
+  (`TODO_AFTER.md` 4.8). VN.2 : `doc/building.md`, `doc/three-builds.md` et le
+  manuel disent qu'un paquet pour tout processeur demande `-march=x86-64` en
+  plus de `-DGAOL_FMA=OFF` là où le compilateur vise plus haut par défaut
+  (`TODO_AFTER.md` 5.21). VN.3 est fait le 11 décembre, VN.4 abandonné ; reste
+  la part de VN dans la synthèse (`TODO.md`). Le même jour,
+  la question ouverte de #503 est tranchée : `GAOL_USING_SSE3_INSTRUCTIONS`
+  et `-msse3` partent, et la couverture est refaite, dans #503 (3.112).
+- **#502, hors des points, fusionnée le 12 décembre** (2.3 et 3.111) : sur
+  macOS 15 x86_64, où Homebrew 7 ne fait plus de bouteilles, les jobs de
+  `build-systems.yml` gardent le `pipx` de l'image au lieu de le compiler,
+  la configuration à `gcc@15` de `macos.yml` garde de même son `gcc@15`, et
+  b14 n'installe plus `coreutils`, dont les exécuteurs Intel n'ont pas pu
+  télécharger les sources chez GNU (`make check` y tourne sans limite par
+  test). Ses deux questions restées ouvertes sont corrigées par #506,
+  ouverte le 12 décembre (3.111).
+- **#498, hors des points, fusionnée le 12 décembre** (2.3 et 3.110) : à
+  chaque étiquette, `release.yml` construit la bibliothèque sur les 39
+  configurations de la Release v2.2.0 de Codac et 9 variantes AVX-512 (avec
+  `GAOL_PRESERVE_ROUNDING`, testées sous Intel SDE), chacune sur son
+  système, sans compilation croisée sauf macOS 27 x86_64 (compilé sur le
+  runner arm64, testé sous Rosetta), FMA supposé partout ; 83 fichiers par
+  Release. Deux de ses questions sont tranchées le 12 décembre (3.110) ;
+  restent sa part de la synthèse et trois questions à décider (`TODO.md`).
 - **La version 5.2.0, avec la synthèse de #488, #489 et #491 à #494, est
   faite** (2.3 et 3.107) : #495 (`version-5.2.0` → `dev`, `f6171faa`) et
   #496 (`release-5.2.0` → `master`, `0bab22bb`, la même branche plus la
@@ -4756,7 +4799,8 @@ cinq workflows sur cinq à sept avaient fini au vert.
   multiplicateur des produits sans borne infinie d'`operator*=` jusqu'à
   `cf60ef6`, le 17 octobre : plus aucun appel depuis), un `#if 1`, l'ancien
   `inverse()` et un namespace vide, 210 lignes ; le namespace `nearest` de
-  `gaol_double_op.h` (32 fonctions jamais appelées) ; la branche sans `<fenv.h>`
+  `gaol_double_op.h` (32 fonctions jamais appelées), que le dernier commit,
+  `a40879e`, remettait (#504 le retire le 12 décembre) ; la branche sans `<fenv.h>`
   de `gaol_fpu.h`, qui ne pouvait pas compiler (elle incluait `<fenv.h>` là où
   il manque), devient `#error`, et `gaol_fpu_msvc.h` est supprimé (21 en-têtes
   installés au lieu de 22 dans les trois builds) ; `root_of_large_order()` est
@@ -7430,6 +7474,174 @@ tournait au moment des registres.
   (`bfe2fe5a`, tête `0edc3563`) ; sa branche n'est plus sur GitHub, la copie
   locale est supprimée. La CI de `dev` sur `bfe2fe5a` tournait au moment des
   registres.
+
+- #498 (hors des points : les bibliothèques de la Release ;
+  `release-all-configurations`, vers `dev`, 3.110) : six commits, `799ca119`
+  à `9eae992e`, partis de `dev` à `2e70d4ac`. `release.yml` passe de 3 jobs
+  à 48 : les 39 configurations de la Release v2.2.0 de Codac (Ubuntu 22.04,
+  24.04 et 26.04 et Debian 11, 12 et 13, amd64 et arm64 ; Raspbian 11, 12 et
+  13 armhf ; manylinux_2_28 x86_64 et aarch64 ; macOS 15, 26 et 27, arm64 et
+  x86_64 ; Visual C++ 2022 et 2026, x64, x86 et arm64 ; MinGW-w64 GCC 11.2 à
+  15.2, x64 et x86) et 9 variantes `-avx512` (Ubuntu et Debian amd64,
+  manylinux_2_28 x86_64, Visual C++ 2022 et 2026 x64), avec
+  `GAOL_PRESERVE_ROUNDING`, testées sous Intel SDE. Chacune est construite
+  sur son système : son runner, ou un conteneur de sa distribution sur un
+  runner de son processeur, sans qemu ; seul macOS 27 x86_64 est compilé sur
+  le runner arm64, sa configuration et ses tests tournant sous Rosetta.
+  `-DGAOL_MACHINE_RUNS_FMA=1` partout. Le nouveau script
+  `.github/scripts/release-package.sh` (phases `build`, `installed
+  <préfixe>` et `archive`) configure, vérifie le compilateur, les
+  intervalles, les drapeaux FMA, le chemin AVX-512, `/MD` et le `minos` de
+  macOS, construit, teste, fait l'archive et le paquet du système, puis lance
+  `tests/find_package` avec le paquet installé et avec l'archive extraite.
+  Une Release compte 83 fichiers (48 archives, 21 `.deb`, 6 `.pkg`, 8
+  `.exe`), que le job `release` compte ; les trois anciens noms changent.
+  Les textes : `doc/building.md` (la section de la Release),
+  `doc/continuous-integration.md`, `doc/tools.md` et le chapitre 14 du
+  manuel (le PDF, à refaire à la prochaine version). Les images Raspbian
+  excluent `/usr/share/doc` (`01_nodoc`), où le `.deb` met les licences :
+  l'installation passe `--path-include` à dpkg. Vérifié en local :
+  `ubuntu-26.04-amd64` (60 tests, puis les 6 de `tests/find_package` avec le
+  `.deb` et avec l'archive), sa variante AVX-512, et, dans Docker, Debian 11
+  (56 tests) et manylinux_2_28 x86_64 (60) ; chaque vérification du script
+  échoue quand on la viole (8 cas). Une branche jetable,
+  `experiment-release-matrix` (run 48659153344), a fait passer 45 jobs sur
+  48 avant les corrections, puis a été supprimée. Relue par un relecteur
+  indépendant : deux points bloquants (les jobs Raspbian, et `set -e`, qui
+  laissait passer un `apt-get` raté au milieu d'une liste `&&`), corrigés
+  avec les mineurs. Pour la synthèse : les puces de sa description
+  (`TODO.md`). Sa CI à la fusion : 110 contrôles verts, deux sautés, un échec
+  venu de `dev` (« Meson, macOS 15 x86_64 » : Homebrew compilait `pipx` et
+  ses dépendances depuis les sources ; corrigé par #502) ; le job Raspbian 12
+  armhf a demandé trois essais (`exec format error` deux fois), et deux jobs
+  ont été relancés une fois pour des pannes du runner (un 403 de
+  `packages.microsoft.com`, un job macOS sans runner). Fusionnée par le
+  mainteneur le 12 décembre à 13 h 33 UTC (`2e8b9209`, tête `9eae992e`) ; sa
+  branche n'est plus sur GitHub, la copie locale est supprimée.
+
+- #502 (hors des points : `pipx`, `gcc@15` et `coreutils` sur macOS 15
+  x86_64 ; `macos-intel-pipx-no-upgrade`, vers `dev`, 3.111) : cinq commits,
+  `7e826d97`, `f3c30c5a`, `a474c4e8`, `81cc19d2` et `55e7e92f`. Sur l'image
+  macos-15 du 7 décembre (Homebrew 7, sans bouteilles pour macOS sur Intel),
+  `brew install pipx` compilait `pipx` et neuf formules, puis échouait après
+  45 minutes (b15, b14 c2) : les actions `buildsystems-meson` et
+  `buildsystems-agree` gardent le `pipx` de l'image (`command -v pipx ||
+  brew install pipx`), plutôt que `HOMEBREW_NO_INSTALL_UPGRADE=1`, qui écrit
+  sous GitHub Actions une annotation d'erreur pour une formule périmée ;
+  `macos-sanitizers` n'installe `gcc@N` que si l'image ne l'a pas (`brew
+  list --versions`) ; `doc/continuous-integration.md` donne les durées des
+  deux jobs ; `buildsystems-autotools` n'installe plus `coreutils` sur macOS
+  Intel (`RUNNER_ARCH` autre que `X64` seulement), b14 c1 ayant échoué deux
+  fois, le 11 décembre, à télécharger chez GNU les sources de `coreutils`
+  9.12, et `doc/tests.md` le dit (et que Homebrew installe `timeout` et
+  `gtimeout`). Vérifié en local : les YAML se lisent ; les étapes « Tools »
+  et « Compiler », tirées du YAML, sous `bash -e` avec des programmes
+  simulés et un `PATH` qui ne contient qu'eux. Relue trois fois par un
+  relecteur indépendant : rien de bloquant ; les formulations corrigées sur
+  ses remarques (« `gtimeout` where Homebrew installs it » était faux). Pour
+  la synthèse : rien (des outils de la CI). Sa CI à la fusion (`55e7e92f`) :
+  62 contrôles verts au premier essai, les jobs Intel sur l'image
+  `20261207.0896.2` (b14 en 16 minutes, sans `brew`, `configure` sans
+  `timeout` ; b15 en 8 ; b13, arm64, avec la bouteille de `coreutils` et
+  `timeout`). Fusionnée par le mainteneur le 12 décembre à 13 h 34 UTC
+  (`98cea339`, tête `55e7e92f`) ; sa branche n'est plus sur GitHub, la copie
+  locale et son arbre de travail sont supprimés.
+
+- #499 (VN.1 ; `todo-vn1-reverse-rosetta-diagnostic`, vers `dev`, 3.108) :
+  deux commits, `db706947` et `748b3d7c`. Sur un point non décidé, le
+  contrôle « atan2_rel_y and atan2_rel_x: whether the angle of a sampled
+  point is in c is always decided » de `tests/reverse.cpp` écrit, après la
+  boîte, l'atan2 vu et l'atan2 refait, les réponses des comparaisons
+  d'`angle_in()` telles qu'elle les a faites (dont le double que
+  `next_double()` donne après la borne inférieure de l'atan2 vu), puis
+  refaites, et la réponse de `y == 0` du test de l'origine de `sample()`
+  telle qu'il l'a faite, puis `x == 0` et `y == 0` refaites. Les réponses
+  gardées sont des membres `volatile` d'une structure `Decision`, et l'atan2
+  et le point sont relus par des pointeurs `volatile`, pour que le
+  compilateur refasse les comparaisons au lieu de reprendre la réponse
+  gardée. Vérifié en local : le même nombre de contrôles que sur `dev`
+  (2 490 014) ; CMake GCC SSE2 `-Werror`, FPU, Clang 18 et 21, ASan+UBSan et
+  la locale `fr_FR` ; `reverse` avec autotools et meson ; C++20 et C++23 sans
+  avertissement de `-Wvolatile`. Relue par un relecteur indépendant : un point
+  bloquant, GCC 15 reprenant la réponse de `left == right` au lieu de la
+  refaire (vu sous `gdb`), corrigé par les `volatile` (`748b3d7c`) ; vérifié
+  sous `gdb` en effaçant ZF une fois après chacune des trois comparaisons :
+  le message désigne chaque fois la bonne. Pour la synthèse : une ligne du
+  `ChangeLog` (dans sa description), rien pour `doc/differences.md`. Sa CI à
+  la fusion : 62 contrôles verts (les deux jobs macOS 15 x86_64 relancés,
+  `pipx` : #502). Fusionnée par le mainteneur le 12 décembre à 13 h 54 UTC
+  (`4f7ccbff`, tête `748b3d7c`) ; sa branche n'est plus sur GitHub, la copie
+  locale est supprimée.
+
+- #500 (VN.2 ; `manual-vn2-fma-off-any-processor`, vers `dev`, 3.108) : trois
+  commits, `c8f6188c`, `068a4752` et `ecb7f37e` (le PDF). `doc/building.md`
+  (la ligne de `-DGAOL_FMA=OFF` du tableau des réglages, avec les drapeaux de
+  chaque build, celle de `GAOL_FMA_SOFTWARE`, et la phrase des paquets),
+  `doc/three-builds.md` et le chapitre 2 du manuel disent que
+  `-DGAOL_FMA=OFF` laisse de côté le drapeau des instructions FMA, non ce
+  que donne la cible par défaut du compilateur : une bibliothèque pour tout
+  processeur demande aussi `-march=x86-64` là où le compilateur vise plus
+  haut par défaut (x86-64-v3 pour le GCC du runner ubuntu-26.04). Le PDF du
+  manuel est refait (409 pages). Vérifié en local avec un compilateur qui
+  vise x86-64-v3 (une enveloppe de GCC 15.2) : `-DGAOL_FMA=OFF` seul garde
+  1 631 lignes d'instructions FMA dans `libgaol.a`, avec CMake (qui
+  avertit) comme avec meson (qui n'avertit pas) ; avec `-march=x86-64`,
+  aucune, dans les trois builds. Relue par un relecteur indépendant : la
+  condition était trop étroite (un compilateur qui vise x86-64-v2 n'a pas
+  FMA), devenue « vise plus haut par défaut » partout, et des textes ; une
+  première cellule du tableau du manuel, trop longue, laissait une demi-page
+  vide, raccourcie par un renvoi. Pour la synthèse : une ligne du
+  `ChangeLog` (dans sa description), rien pour `doc/differences.md`. Sa CI à
+  la fusion : 63 contrôles verts (le job armhf relancé deux fois, `exec
+  format error`). Fusionnée par le mainteneur le 12 décembre à 18 h 21 UTC
+  (`23fe7f7d`, tête `ecb7f37e`) ; sa branche n'est plus sur GitHub, la copie
+  locale est supprimée.
+
+- #501 (hors des points : la simplification de `gaol/` ;
+  `simplify-gaol-older-code`, vers `dev`, 3.108) : cinq commits, `2946822b`,
+  `f572a410`, `bb6dbb75`, `4a388629` et `d999335b`, 35 fichiers, +231 et
+  −338 lignes. Quatre agents de simplification, un par zone (`gaol/core/*.cpp`,
+  les en-têtes de `gaol/core/`, le haut de `gaol/` et `gaol/math/`,
+  `gaol/float/` et `gaol/parser/`), puis un commit pour la relecture. Des
+  commentaires devenus faux (dont ce que #491 a rendu faux : l'unité x87, les
+  comparaisons de `gaol_port.h`, les fonctions par lesquelles passent `pow`,
+  `sqr` et `inverse`, les cas de `div_rel`), des doublons (`#include
+  <sstream>`, des blocs `#if` et de namespace, les accolades des blocs AVX-512
+  de `gaol_interval_sse_impl.h`), le membre `int i` du `%union` de
+  `gaol_interval_parser.ypp` (le lexer et le parser régénérés) et le code
+  mort des intervalles de floats. L'assembleur de chaque source est le même :
+  x86-64 (GCC 15, Clang 18 et 21 ; SSE2, FPU et AVX-512 ; avec et sans
+  `GAOL_PRESERVE_ROUNDING` ; les tests aussi), aarch64 en conteneurs (GCC
+  12.2 et 14.2, Clang 19 ; NEON et FPU ; les tests aussi). Le commentaire de
+  `gaol_fma.h` est récrit au même nombre de lignes, son `assert` écrivant
+  `__LINE__`. Vérifié en local : `headers.sh` avec g++ 15.2 et clang++ 21,
+  CMake GCC SSE2 `-Wall -Wextra -Werror` (76 tests sur 76). Relue par un
+  relecteur indépendant : chaque commentaire confronté au code, les en-têtes
+  préprocessés sous 448 combinaisons de macros ; ses remarques prises dans le
+  dernier commit. Pour la synthèse : une ligne du `ChangeLog` (dans sa
+  description), rien pour `doc/differences.md`. Huit questions ouvertes : 1
+  et 6 tranchées le 12 décembre (3.109 : #504 et #503), 7 tombe avec le
+  retrait des intervalles de floats, 2 à 5 et 8 à décider (`TODO.md`). Sa CI
+  à la fusion : 84 contrôles verts (le job armhf relancé une fois, `exec
+  format error`). Fusionnée par le mainteneur le 12 décembre à 18 h 26 UTC
+  (`f5fcc35b`, tête `d999335b`) ; sa branche n'est plus sur GitHub, la copie
+  locale est supprimée.
+
+- #504 (hors des points : le namespace `nearest` ; `remove-nearest-double-op`,
+  vers `dev`, 3.109) : un commit, `e3d76e2a`. `gaol/math/gaol_double_op.h`
+  perd le namespace `nearest`, 32 fonctions en ligne (la valeur de CORE-MATH
+  au plus près, un double vers l'extérieur) qu'aucun fichier n'appelait, et
+  son paragraphe. Le mainteneur l'avait remis le 15 novembre (`a40879e2`),
+  après son retrait par PY.11 (`c37f73a2`) ; la description le disait.
+  Vérifié en local : les objets identiques octet pour octet avec GCC 15 (SSE2,
+  FPU, AVX-512 avec la direction préservée) et Clang 18 (SSE2, FPU) ;
+  l'assembleur de GCC le même aux numéros des étiquettes de fonction près
+  (`.LFB`, `.LFE`), celui de Clang le même tel quel. Relue par un relecteur
+  indépendant : rien de bloquant. Pour la synthèse : une ligne du `ChangeLog`
+  (dans sa description). Sa CI à la fusion : 82 contrôles verts, les deux
+  jobs macOS 15 x86_64 en cours. Fusionnée par le mainteneur le 12 décembre à
+  18 h 27 UTC (`47d10f30`, tête `e3d76e2a`) ; sa branche n'est plus sur
+  GitHub, la copie locale est supprimée.
 
 ### 2.4 Fermées sans fusion
 
@@ -13138,13 +13350,15 @@ sur les points de VF qui restent. Ses réponses :
   `left == right` au lieu de la refaire ; la même simulation a montré que GCC
   recalculait celle de `y == 0` au lieu de la garder. Vérifié sous `gdb`, en
   effaçant ZF une fois après chacune des trois comparaisons : le message
-  désigne chaque fois la bonne.
+  désigne chaque fois la bonne. Fusionnée par le mainteneur le 12 décembre à
+  13 h 54 UTC (`4f7ccbff` ; 2.3).
 - **VN.2** (`-DGAOL_FMA=OFF` et `-march=x86-64`) : ouvert par #500, le 11
   décembre, une branche `manual*` avec le PDF (409 pages). Vérifié avec un
   compilateur qui vise x86-64-v3 (une enveloppe de GCC 15.2) : `-DGAOL_FMA=OFF`
   seul garde 1 631 lignes d'instructions FMA dans `libgaol.a`, avec CMake (qui
   avertit) comme avec meson (qui n'avertit pas) ; avec `-march=x86-64`, aucune,
-  dans les trois builds.
+  dans les trois builds. Fusionnée par le mainteneur le 12 décembre à 18 h 21
+  UTC (`23fe7f7d` ; 2.3).
 - **VN.3** (la Table 10.7 dans les textes d'ITF1788) : fait le 11 décembre,
   sans code. Un troisième texte, en anglais, est ajouté à #129
   (`129-itf1788-overlap-table-10-7.md`), et la section « À décider » de #129
@@ -13191,7 +13405,8 @@ sur les points de VF qui restent. Ses réponses :
   commentaire qui change le nombre de lignes avant eux change la
   bibliothèque ; `gaol_fma.h` est récrit au même nombre de lignes. Huit
   questions ouvertes dans #501, dont un défaut d'`intervalf(const char*)`
-  (la borne inférieure sans son signe), non corrigé.
+  (la borne inférieure sans son signe), non corrigé. Fusionnée par le
+  mainteneur le 12 décembre à 18 h 26 UTC (`f5fcc35b` ; 2.3).
 - **Les deux configurations macOS 15 x86_64 de `build-systems.yml`** ont
   échoué dans la CI de #499 sur l'image macos-15 20261207.0896.2 (`brew
   install pipx` compilait pipx, CMake et Python 3.15), le cas prévu le 10
@@ -13209,7 +13424,8 @@ sur les points de VF qui restent. Ses réponses :
   - #501, le namespace `nearest` de `gaol/math/gaol_double_op.h` (32
     fonctions qu'aucun fichier n'appelle) : une pull request à part (`TODO.md`,
     « Les suites de #500 et #501 »). Les autres choix étaient le garder (le
-    choix conseillé), le retirer dans #501, ou une issue ;
+    choix conseillé), le retirer dans #501, ou une issue. Fait par #504,
+    fusionnée le 12 décembre à 18 h 27 UTC (2.3) ;
   - #501, `intervalf(const char*)` qui oublie le signe de la borne
     inférieure : « finalement retirer complètement intervalf et interval2f,
     c'est-à-dire tout le dossier gaol/float » (`TODO.md`, même section). Les
@@ -13226,6 +13442,103 @@ sur les points de VF qui restent. Ses réponses :
     pull request est retiré ; fait le 12 décembre. Les autres choix étaient
     retirer le correctif et la pull request (le choix conseillé), laisser tel
     quel, ou une issue.
+
+### 3.110 Les 10 et 12 décembre : les bibliothèques de la Release (#498)
+
+- **Demandé** (10 décembre) : « A chaque Tag, je voudrais qu'il y ait autant
+  en release de bibliothèque C++ , c'est -à-dire au minimum les 39
+  configurations. A chaque fois , on supposera que le FMA est disponible sur
+  le processeur, on utilisera les mode SSE, AVX512 et NEON dès que l'on
+  peut. On essaie autant que l'on peut de construire la release sur le même
+  système, et on évite les compilation croisé. Fait ceci dans un PR basé sur
+  dev et push quand tu as fini. » Les 39 configurations sont celles de la
+  Release v2.2.0 de Codac, relevées le même jour à sa demande (« fait
+  l'inventaire des config des release de CODAC. »).
+- **Décidé le 10 décembre** (deux questions, quatre options chacune) :
+  - l'AVX-512 : des variantes `-avx512` en plus des 39 paquets, avec
+    `GAOL_PRESERVE_ROUNDING`, pour Linux x86-64 et Visual C++ x64, testées
+    sous Intel SDE (le choix conseillé) ;
+  - les formats : une archive par configuration, plus le paquet du système
+    (un `.deb` par Ubuntu, Debian et Raspbian, nommé comme chez Codac, un
+    `.pkg` par macOS, un `.exe` par Visual C++ ; le choix conseillé).
+- **Décidé le 12 décembre**, sur les questions ouvertes de #498 :
+  - les 9 variantes AVX-512 restent (« oui »). Elles sont plus lentes que
+    les paquets de base pour un programme qui laisse la direction vers le
+    haut, sauf `sqrt` (sur l'i7-1185G7, `doc/simd.md` : `*` en 4,46 ns contre
+    2,75) ; elles servent aux programmes qui ont besoin que GAOL leur rende
+    leur direction d'arrondi. La question du 10 décembre disait le chemin
+    « 2,9 fois plus rapide avec `GAOL_PRESERVE_ROUNDING` » sans cette
+    comparaison : c'est contre SSE2 *avec* la direction préservée ;
+  - un runner arm64 qui n'exécute pas le code ARM 32 bits (« exec format
+    error » au démarrage d'un conteneur Raspbian) : on relance le job
+    (« relancer »), sans repli sur qemu ; sur une étiquette, la Release
+    attend la relance (`process.md` §10 et §13).
+
+### 3.111 Du 10 au 12 décembre : macOS 15 x86_64 sans bouteilles (#502)
+
+- **Trouvé** (10 décembre, la CI de `dev` sur `bfe2fe5a`) : b15 et b14 c2
+  échouent sur l'image du 7 décembre, `brew install pipx` compilant `pipx`
+  et ses dépendances, le cas prévu par la question ouverte de #497 (3.107).
+  La session lui en donne la cause et une correction, sans pull request
+  (*décidé le 10 décembre*, 3.107).
+- **Décidé le 11 décembre** : « oui, fais la PR pipx sur dev » (#502,
+  ouverte le même jour). Puis, à « as-tu des questions ? » (trois questions,
+  quatre options chacune) : les jobs Intel de #502, tombés sur l'ancienne
+  image, ne sont pas relancés (« la CI de dev le dira ») ; la ligne `gcc@N`
+  de #497 prend la même forme, dans #502 ; les durées de
+  `doc/continuous-integration.md` sont corrigées dans #502. Sur la nouvelle
+  image, b14 c1 échoue à télécharger chez GNU les sources de `coreutils`
+  (quatre délais de `curl` dépassés), alors que les deux adresses répondent
+  hors de GitHub : « oui, relance b14 une fois » ; même échec.
+- **Décidé le 12 décembre** : la session propose de ne plus installer
+  `coreutils` sur macOS Intel (ou d'en tolérer l'échec avec un
+  avertissement, ou de ne rien changer) et demande si elle l'ajoute à #502 ;
+  sa réponse : « continue ». `55e7e92f` le fait : `make check` tourne sur
+  Intel sans limite par test, et les tests la gardent sur macOS arm64 et sur
+  Linux. Le mainteneur fusionne #502 le 12 décembre à 13 h 34 UTC (2.3).
+- **Questions ouvertes de #502** : les deux de sa description, tranchées le
+  11 décembre (la ligne `gcc@N` et les durées, ci-dessus ; `coreutils` revu
+  le 12) ; deux autres, ajoutées après la CI de `55e7e92f` : la phrase des
+  durées de `doc/continuous-integration.md`, que le retrait de `coreutils`
+  rend fausse, et « gtimeout where Homebrew installs it » dans
+  `configure.ac` et `macos-universal-autotools`.
+- **Décidé le 12 décembre, après la fusion** : « oui, fais la PR sur dev »,
+  à la question de la session (une pull request vers `dev` qui corrige la
+  phrase des durées et les deux commentaires). C'est #506, ouverte le même
+  jour, relue par un relecteur indépendant : les plages de durées viennent
+  de onze runs du 9 au 12 décembre (b15 de 6 à 11 minutes, b14 de 13 à 20),
+  et le commentaire de `configure.ac` dit pourquoi `gtimeout` reste cherché,
+  sur ses remarques.
+
+### 3.112 Le 12 décembre : `GAOL_USING_SSE3_INSTRUCTIONS`, et la couverture (#503)
+
+- **Demandé** : « Dans #503, supprime complètement
+  GAOL_USING_SSE3_INSTRUCTIONS. Met à jour la couverture et les registres »,
+  sur la question ouverte de #503 (la macro, qu'aucune source ne lit plus
+  depuis le retrait des intervalles de floats, est dans l'en-tête de
+  configuration installé ; `-msse3` resterait donné, ou partirait aussi).
+- **Fait dans #503** (`8496eaf7`) : la macro part des trois builds (la sonde
+  de `-msse3` de `CMakeLists.txt`, de `configure.ac` et de `meson.build`), des
+  trois modèles de `gaol_configuration.h`, de l'audit (`compare.py`,
+  `make_probe.py`, avec `-msse3` et `__SSE3__`), de `tests.sh`, de
+  `check_flags.py`, de l'exemple d'`amalgamate.py`, de `doc/building.md`, de
+  `doc/three-builds.md` et du chapitre 2 du manuel. La session a lu
+  « complètement » comme la macro, sa sonde et le drapeau qu'elle suivait :
+  GAOL et CORE-MATH ne sont plus compilés avec `-msse3`. L'assembleur de la
+  bibliothèque est le même sans lui, pour chacune des 56 sources : x86-64 avec
+  GCC 15 et Clang 18 et 21 (SSE2, chemin AVX-512, direction préservée ou non),
+  i386 avec GCC 14 dans Debian 13 (SSE2, préservée ou non). Les scripts de
+  `doc/compare/` gardent `-msse2 -msse3`, ceux des mesures publiées.
+- **La couverture** : refaite dans #503, au même commit, en quatre runs comme
+  pour VJ.4 (SSE2, chemin AVX-512 et FPU sur l'Intel Core i7, NEON sur l'Apple
+  M2). La session a demandé, avec l'outil de questions, comment faire la part
+  NEON, la session MACarm5 n'étant pas en ligne. *Décidé le 12 décembre* : par
+  MACarm5, que le mainteneur relance (même méthode que VJ.4, Apple clang 21).
+  Les autres choix étaient GCC aarch64 sous qemu dans Docker, sans NEON, ou
+  reporter (une issue). Mesurée d'abord à `8496eaf7`, puis de nouveau à
+  `7e6aa863`, `dev` fusionnée dans #503 après #501 et #504, qui décalent des
+  lignes (`624c1fac`) : 97,6 % des 8 180 lignes de `gaol/`, les totaux du 5
+  décembre ; le JSON NEON de MACarm5 est le même aux deux commits.
 
 ## 4. Les points faits, par lettre
 
@@ -13624,6 +13937,10 @@ leur partie faite.
 - **VN.3.** Le troisième texte de #129, sur l'ambiguïté de la Table 10.7
   d'`overlap`, est écrit le 11 décembre (3.108). VN.4 est abandonné sans code
   (3.108) ; VN.1 et VN.2 sont ouverts par #499 et #500.
+
+- **VN.1 et VN.2.** Le diagnostic de `reverse` sous Rosetta (#499) et
+  `-DGAOL_FMA=OFF` avec `-march=x86-64` pour un paquet pour tout processeur
+  (#500), fusionnées le 12 décembre (2.3 et 3.108) : la tâche VN est faite.
 
 ## 5. Les anciens numéros faits
 
@@ -16958,6 +17275,63 @@ leurs registres n'étaient pas faits :
   de #130 (sans offre de pull request, sans le texte de la pull request), #179
   et #178.
 
+### 7.145 Le 12 décembre (#503 et #504 ouvertes : les registres)
+
+- Directement sur `dev` : `TODO.md` (#503 et #504 dans les pull requests
+  ouvertes et dans « Les suites de #500 et #501 »), ce fichier (7.145) et
+  `process.md` (§12). Par `gh` : #179.
+- À reprendre après la fusion de #504 : `TODO_AFTER.md` 1.1, qui cite le
+  namespace `nearest` comme existant, et la phrase de ce fichier qui dit que
+  #366 l'a retiré (`a40879e2` l'avait remis avant la fusion).
+
+### 7.146 Le 12 décembre (#498 fusionnée : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, « Après #498 : les
+  bibliothèques de la Release »), ce fichier (l'en-tête, 1, 2.3, 3.110,
+  7.146 et 8.1), `process.md` (l'en-tête, §10 : `release.yml` et la relance
+  des conteneurs ARM 32 bits, §12 et §13) et l'issue #179. La branche
+  `release-all-configurations` n'est plus sur GitHub ; la copie locale est
+  supprimée. #502, fusionnée juste après, a ses registres par sa session.
+
+### 7.147 Le 12 décembre (#502 fusionnée : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, « Les jobs macOS 15 x86_64
+  de `build-systems.yml` »), ce fichier (l'en-tête, 1, 2.3, 3.111, 7.147 et
+  8.1), `TODO_AFTER.md` (l'en-tête et 4.14 : `coreutils` sur macOS arm64
+  seulement) et `process.md` (l'en-tête et §12). Par `gh` : #179, #178, et
+  le titre et la description de #502 (le retrait de `coreutils`, sa CI, deux
+  questions ouvertes). La branche `macos-intel-pipx-no-upgrade` n'est plus
+  sur GitHub ; la copie locale et son arbre de travail sont supprimés.
+
+### 7.148 Le 12 décembre (#499 et #500 fusionnées, les réponses sur #503 : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, la tâche VN faite, sa part de
+  la synthèse, les pull requests ouvertes, la question de #503 tranchée), ce
+  fichier (l'en-tête, 1, 2.3, 3.108, 3.112, 4 et 7.148), `TODO_AFTER.md`
+  (4.8 et 5.21 : VN.1 et VN.2 faits) et `process.md` (l'en-tête, §12). Par
+  `gh` : #179 et #178. Les branches `todo-vn1-reverse-rosetta-diagnostic` et
+  `manual-vn2-fma-off-any-processor` ne sont plus sur GitHub ; les copies
+  locales sont supprimées.
+
+### 7.149 Le 12 décembre (#506 ouverte : les registres)
+
+- Directement sur `dev` : `TODO.md` (les pull requests ouvertes, les deux
+  questions de #502 corrigées par #506), ce fichier (1, 3.111 et 7.149) et
+  `process.md` (§12). Par `gh` : #179.
+
+### 7.150 Le 12 décembre (#501 et #504 fusionnées : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, la simplification faite et
+  ses cinq questions à décider, le namespace `nearest` retiré, les pull
+  requests ouvertes), ce fichier (l'en-tête, 1, 2.3, 3.108, 3.109, la phrase de #366
+  sur `nearest`, que `a40879e` avait remis avant la fusion, et 7.150),
+  `TODO_AFTER.md` (1.1 : `nearest` retiré) et `process.md` (l'en-tête, §12).
+  Par `gh` : #179 et #178. Les branches `simplify-gaol-older-code` et
+  `remove-nearest-double-op` ne sont plus sur GitHub ; les copies locales
+  sont supprimées. `dev` est fusionnée dans #503 (`7e6aa863`), les trois
+  fichiers de `gaol/float/` que #501 changeait supprimés, et la couverture y
+  est mesurée de nouveau (3.112).
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -17438,6 +17812,15 @@ leurs registres n'étaient pas faits :
 - [x] Celles de #495 (`version-5.2.0`) et de #496 (`release-5.2.0`),
   supprimées sur GitHub à la fusion le 9 décembre, et leurs copies locales
   dans `GAOL_V8`, leurs pointes étant dans `dev` et dans `master`.
+- [x] Celle de #498 (`release-all-configurations`), supprimée sur GitHub à la
+  fusion le 12 décembre, et sa copie locale dans `GAOL_V8`, sa pointe étant
+  dans `dev` ; la branche jetable `experiment-release-matrix` (run
+  48659153344), jamais fusionnée, supprimée le 10 décembre sur GitHub et en
+  local.
+- [x] Celle de #502 (`macos-intel-pipx-no-upgrade`), supprimée sur GitHub à
+  la fusion le 12 décembre, et sa copie locale dans `GAOL_V8`, avec son arbre
+  de travail du scratchpad (`git worktree remove`), sa pointe étant dans
+  `dev`.
 
 ### 8.2 Les branches inachevées
 

@@ -47,7 +47,8 @@
 // GAOL_QUIET_FCMP: 1 where they are an asm statement of fcmp, with Clang for
 // 64-bit ARM; GAOL_QUIET_KEYS: 1 where the bits of the two doubles are compared,
 // as integers, with Clang for the other processors and Visual C++ for 64-bit ARM
-// (GAOL v5). Always defined, to 0 or 1; -DGAOL_QUIET_KEYS=1 asks for the last one.
+// and for the x87 unit of 32-bit x86 (/arch:IA32; GAOL v5). Always defined, to 0
+// or 1; -DGAOL_QUIET_KEYS=1 asks for the last one.
 // Neither with Clang in the sources that define GAOL_FLAGS_OF_THE_LIBRARY to 1,
 // before this header (gaol/core/gaol_interval_internal.h): with -frounding-math, of
 // which Clang has no macro, a comparison of C++ is what it has to be (below), and
@@ -96,7 +97,7 @@
 #	define GAOL_ALIGN(what,nbytes)	__declspec(align(nbytes)) what
 #else
 #	define GAOL_ALIGN(what,nbytes) what __attribute__((aligned(nbytes)))
-#endif // defined(MSC_VER)
+#endif // defined(_MSC_VER)
 #define GAOL_ALIGN16(what) GAOL_ALIGN(what,16)
 
 // Allocation of 'size' bytes on 'boundary' bytes.
@@ -251,7 +252,8 @@ namespace gaol_core {
     _mm_ucomile_sd() and _mm_ucomieq_sd() are true for them with GCC 9.4,
     which reads the flags ucomisd sets without its parity flag. Clang for x86
     takes the same intrinsics, for another reason (below; GAOL v5). They are
-    those of <cmath> with GCC alone.
+    those of <cmath> with GCC, and with Clang in the sources of gaol/core/ on
+    the processors other than x86 (below).
     They are in gaol_detail, which holds what GAOL's headers define for their
     own use; it is a namespace of its own, not gaol_core::detail, which the
     namespace gaol took whole: a program with a namespace detail of its own
@@ -527,10 +529,11 @@ namespace gaol_detail {
 
   /*
     Whether the bound x, which a quiet comparison told is no NaN, is below +oo: a
-    quiet comparison with Clang, and with Visual C++ for x86, at no cost, and a
-    plain one, made after that one, with the others. Made quiet too, it cost GCC a
-    conditional move through the integer registers where it if-converts it, and 30%
-    more in a loop of constructions (GCC 9.4, FPU intervals; GAOL v5)
+    quiet comparison with Clang, and with Visual C++ for x86 with SSE2, at no
+    cost, and a plain one, made after that one, with the others. Made quiet too,
+    it cost GCC a conditional move through the integer registers where it
+    if-converts it, and 30% more in a loop of constructions (GCC 9.4, FPU
+    intervals; GAOL v5)
   */
   GAOL_INLINE bool below_infinity(double x)
   {

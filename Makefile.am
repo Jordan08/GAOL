@@ -172,6 +172,7 @@ EXTRA_DIST = \
 	.github/scripts/newlib-fe-values.h \
 	.github/scripts/performance-ab.sh \
 	.github/scripts/refused-targets.sh \
+	.github/scripts/release-package.sh \
 	.github/scripts/sde-tests.sh \
 	.github/scripts/test-coverage-summary.py \
 	.github/scripts/test-performance-tools.py \

@@ -31,11 +31,9 @@ namespace gaol_core {
   {
     // The explicit test '!=0' ensures that either 0 or 1 is returned
     // and not 0 or 0x80000000.
-	//std::cout <<  d << std::endl;
 	uintdouble v;
 	v.d = d;
 	return (GAOL_HI_UINTDOUBLE(v) & 0x80000000)!=0;
-    //return ((unsigned int)(GAOL_HI(d)) & 0x80000000)!=0;
   }
 
 } // namespace gaol_core

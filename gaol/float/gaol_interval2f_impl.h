@@ -131,47 +131,6 @@ namespace gaol_core {
 		return interval(xmmIr2);
 	}
 
-#if 0
-	interval2f& interval2f::operator*=(const interval2f& I)
-	{ // Brute force algorithm
-		__m128 _mm_oppositemask = _mm_set_ps(-0.0f,-0.0f,-0.0f,-0.0f);
-		__m128 _mm_signsmask = _mm_set_ps(0.0f,-0.0f,0.0f,-0.0f);
-		__m128 rI = I.xmmbounds;
-
-		// xmmbounds == <d, -c, b, -a>
-		// I.xmmbounds == <h, -g, f, -e>
-		GAOL_RND_ENTER_SSE();
-
-		__m128 r1  = _mm_shuffle_ps(xmmbounds,xmmbounds,_MM_SHUFFLE(2,3,0,1)); 		// r1  = <-c, d, -a, b>
-		__m128 r2  = _mm_xor_ps(r1,_mm_oppositemask); 						        // r2  = <c, -d, a, -b>
-		__m128 r3  = _mm_xor_ps(rI,_mm_signsmask);    								// r3  = <h, g, f, e>
-		__m128 r4  = _mm_shuffle_ps(r3,r3,_MM_SHUFFLE(2,3,0,1));               		// r4  = <g, h, e, f>
-		//__m128 r5  = _mm_shuffle_ps(rI,rI,_MM_SHUFFLE(2,2,0,0)); 					// r5 = <-g, -g, -e, -e>
-		//__m128 r6  = _mm_shuffle_ps(rI,rI,_MM_SHUFFLE(3,3,1,1));					// r6 = <h, h, f, f>
-		__m128 r5 = _mm_moveldup_ps(rI);
-		__m128 r6 = _mm_movehdup_ps(rI);
-		__m128 r7  = _mm_mul_ps(xmmbounds,r3);              						// r7  = <dh, (-c)g, bf, (-a)e>
-		__m128 ordr7 = _mm_cmpord_ps(r7,r7);
-		r7 = _mm_and_ps(r7,ordr7);
-		__m128 r8  = _mm_mul_ps(r1,r5);                     						// r8  = <(c)(-g), d(-g), (-a)(-e), b(-e)>
-		__m128 ordr8 = _mm_cmpord_ps(r8,r8);
-		r8 = _mm_and_ps(r8,ordr8);
-		__m128 r9  = _mm_mul_ps(xmmbounds,r4);              						// r9  = <dg, (-c)h, be, (-a)f>
-		__m128 ordr9 = _mm_cmpord_ps(r9,r9);
-		r9 = _mm_and_ps(r9,ordr9);
-		__m128 r10 = _mm_mul_ps(r2,r6);                     						// r10 = <ch, (-d)h, af, (-b)f>
-		__m128 ordr10 = _mm_cmpord_ps(r10,r10);
-		r10 = _mm_and_ps(r10,ordr10);
-		__m128 r11 = _mm_max_ps(r7, r8);
-		__m128 r12 = _mm_max_ps(r9, r10);
-		xmmbounds   = _mm_max_ps(r11,r12);
-
-		GAOL_RND_LEAVE_SSE();
-		return *this;
-	}
-#endif
-
-#if 1
 interval2f& interval2f::operator*=(const interval2f& I)
 { // All cases
   // xmmbounds == <d, -c, b, -a>
@@ -2803,7 +2762,6 @@ break;
   GAOL_RND_LEAVE_SSE();
   return *this;
 }
-#endif
 
 
 interval2f interval2f::inverse() const
