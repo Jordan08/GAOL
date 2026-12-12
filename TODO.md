@@ -14,10 +14,11 @@ les registres viennent de sa session ; avant, `6b501a43`, la fusion de #488 le
 8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et #485) : la tâche
 VN, ajoutée le 6 décembre après le nettoyage de `TODO_AFTER.md`
 (`TODO_DONE.md` 3.98), ce que #485 à #489 laissent à faire, et ce que laisse
-la version 5.2.0, faite le 10 décembre (ci-dessous). Cinq pull requests
+la version 5.2.0, faite le 10 décembre (ci-dessous). Sept pull requests
 sont ouvertes : #498 et #502 (hors des points, d'autres sessions : les
 bibliothèques de la Release ; `pipx` tel que l'image macOS 15 x86_64 l'a),
-#499 (VN.1), #500 (VN.2) et #501 (la simplification de `gaol/`).
+#499 (VN.1), #500 (VN.2), #501 (la simplification de `gaol/`), #503 et #504
+(ses deux suites : le retrait de `gaol/float/`, et du namespace `nearest`).
 Les tâches de ce fichier, de PA à VM, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -101,11 +102,16 @@ traitée l'une après l'autre :
   trois builds, les textes et le manuel). Décidé à la place d'une correction
   d'`intervalf(const char*)`, qui oubliait le signe de la borne inférieure
   (#501, question 6). #501 touche aussi trois fichiers de `gaol/float/` : la
-  seconde fusionnée des deux prendra `dev` par un merge.
+  seconde fusionnée des deux prendra `dev` par un merge. Ouvert par #503 le
+  12 décembre (45 fichiers, −5 326 lignes) ; sa question ouverte :
+  `GAOL_USING_SSE3_INSTRUCTIONS`, qu'aucune source ne lit plus.
 - **Le namespace `nearest` de `gaol/math/gaol_double_op.h`** [S] : ses 32
   fonctions, qu'aucun fichier n'appelle, retirées dans une pull request à part
   (#501, question 1), avec l'assembleur identique aux numéros des étiquettes
-  `.LFB` et `.LFE` près.
+  `.LFB` et `.LFE` près. Ouvert par #504 le 12 décembre : les objets sont
+  identiques octet pour octet (GCC 15 et Clang 18). Le mainteneur avait remis
+  ce namespace le 15 novembre (`a40879e2`), après son retrait par PY.11 ;
+  #504 le dit.
 
 ## Pour la prochaine version
 

@@ -16958,6 +16958,15 @@ leurs registres n'étaient pas faits :
   de #130 (sans offre de pull request, sans le texte de la pull request), #179
   et #178.
 
+### 7.145 Le 12 décembre (#503 et #504 ouvertes : les registres)
+
+- Directement sur `dev` : `TODO.md` (#503 et #504 dans les pull requests
+  ouvertes et dans « Les suites de #500 et #501 »), ce fichier (7.145) et
+  `process.md` (§12). Par `gh` : #179.
+- À reprendre après la fusion de #504 : `TODO_AFTER.md` 1.1, qui cite le
+  namespace `nearest` comme existant, et la phrase de ce fichier qui dit que
+  #366 l'a retiré (`a40879e2` l'avait remis avant la fusion).
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage

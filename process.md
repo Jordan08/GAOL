@@ -1355,7 +1355,9 @@ git ls-remote --heads origin
 - **En cours** : #499 (VN.1, le diagnostic de `reverse` sous Rosetta), #500
   (VN.2, les textes de `-DGAOL_FMA=OFF`, avec le PDF) et #501 (la
   simplification de `gaol/`, l'assembleur identique sur x86-64 et aarch64),
-  ouvertes le 11 décembre, et #498 et #502 (hors des points, d'autres
+  ouvertes le 11 décembre, #503 et #504 (ses suites, *décidées le 12
+  décembre* : le retrait de `gaol/float/`, et du namespace `nearest`),
+  ouvertes le 12, et #498 et #502 (hors des points, d'autres
   sessions : les bibliothèques de la Release ; `pipx` tel que l'image
   macOS 15 x86_64 l'a, dont les deux jobs échouaient dans la CI de #499). #497 (hors des points : la
   configuration « macOS 15 x86_64 GCC Debug ASan+UBSan » prend `gcc@15`, que
