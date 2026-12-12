@@ -24,8 +24,8 @@
  * GAOL, and the direction is the one before the call. With the InvalidOperand
  * mode on, an operation given an object that holds no interval, which only the
  * lanes of a register make (the SSE2 and NEON intervals), signals once and
- * returns the empty set, false or NaN; the member functions signal nothing;
- * with the mode off, nothing is signalled.
+ * returns the empty set, false or NaN; is_empty(), left(), right() and
+ * set_contains() signal nothing; with the mode off, nothing is signalled.
  *
  * The only program of the tests that starts threads (std::thread): the three
  * builds link it with the threads of the system (GAOL v5, see
@@ -572,7 +572,8 @@ namespace
         check("InvalidOperand mode on: InvalidOperand signalled once", signals_are(invalid_operand),
               [&] { return std::string(o.name) + ", " + c.name + ": " + signals_text(); });
       }
-      // The member functions read no mode
+      // These member functions read no mode (inflate() and the conversion to a
+      // std::string do, through the operators they call)
       gaol::set_invalid_operand_mode(true);
       clear_signals();
       static_cast<void>(bad.is_empty());
@@ -580,7 +581,7 @@ namespace
       static_cast<void>(bad.right());
       static_cast<void>(bad.set_contains(value(1.0)));
       gaol::set_invalid_operand_mode(false);
-      check("InvalidOperand mode on: the member functions signal nothing", signals_are(none),
+      check("InvalidOperand mode on: is_empty(), left(), right(), set_contains() signal nothing", signals_are(none),
             [&] { return std::string(o.name) + ": " + signals_text(); });
     }
     // Two invalid operands: one signal for the operation

@@ -9,7 +9,9 @@
  * and whole expressions (1/3, sqrt(2), 2*pi), and encloses the real number a
  * text writes: this is how a program brings in a constant or a measurement
  * that no double holds. A malformed text throws std::invalid_argument,
- * where gaol_ieee1788::textToInterval() returns the empty set. A file of
+ * where gaol_ieee1788::textToInterval() returns the empty set; both signal
+ * the exception UndefinedOperation of IEEE 1788-2015 to the handler the
+ * program installs, which tells such a text from "[empty]". A file of
  * intervals is read line by line, each line in a try block, so that one bad
  * line is reported and skipped. Where GAOL is built without exceptions
  * (configure --disable-exceptions, meson -Denable-exception=false), its
@@ -70,6 +72,16 @@ namespace {
   const gaol::interval two_pi_ref = gaol::textToInterval("6.28318530717958647692528676655900576839433880");
 
   int failures = 0;
+
+  // The UndefinedOperation of IEEE 1788-2015 the readings signal, counted by
+  // the handler that section 1.2 installs
+  int undefined_operations = 0;
+  void count_undefined(gaol::interval_exception e)
+  {
+    if (e == gaol::interval_exception::UndefinedOperation) {
+      ++undefined_operations;
+    }
+  }
 
   // Every claim the output makes is checked here: one that does not hold is
   // reported, and the program then fails, so that ctest reports it too
@@ -168,9 +180,10 @@ namespace {
     /* A text that is no interval throws std::invalid_argument; its what()
        says where GAOL threw it and what was wrong. The
        reader of gaol_ieee1788 returns the empty set instead, as a constructor
-       of the standard does for an invalid input (12.1.3). The standard also
-       signals UndefinedOperation then, and GAOL has neither this signal nor
-       the decorations: a malformed text cannot be told from "[empty]". */
+       of the standard does for an invalid input (12.1.3). Both signal
+       UndefinedOperation then, as the standard asks, to the handler of the
+       thread, set_exception_handler(): a malformed text is told from
+       "[empty]", which gives the empty set too and signals nothing. */
     std::cout << "1.2 A malformed text\n";
 #if GAOL_EXCEPTIONS_ENABLED
     bool thrown = false;
@@ -188,6 +201,16 @@ namespace {
 #endif
     show("textToInterval(\"[1, 2\")", gaol_ieee1788::textToInterval("[1, 2"), "of gaol_ieee1788: nothing thrown",
          gaol_ieee1788::textToInterval("[1, 2").is_empty());
+    gaol::set_exception_handler(count_undefined);
+    undefined_operations = 0;
+    const bool malformed_empty = gaol_ieee1788::textToInterval("[1, 2").is_empty();
+    const int malformed_signals = undefined_operations;
+    const bool empty_empty = gaol_ieee1788::textToInterval("[empty]").is_empty();
+    const int empty_signals = undefined_operations - malformed_signals;
+    gaol::set_exception_handler(nullptr);
+    show("the handler", std::to_string(malformed_signals) + " for \"[1, 2\", " + std::to_string(empty_signals)
+         + " for \"[empty]\"", "UndefinedOperation tells them apart",
+         malformed_empty && empty_empty && malformed_signals == 1 && empty_signals == 0);
   }
 
   void reading_a_file()

@@ -22,7 +22,8 @@ GAOL is a C++ [Interval Arithmetic](https://en.wikipedia.org/wiki/Interval_arith
 GAOL v5 follows [IEEE 1788-2015](https://doi.org/10.1109/IEEESTD.2015.7140721),
 the standard for interval arithmetic, in the operations GAOL provides: the
 empty set, infinite bounds, the domains of the functions, the comparisons,
-the interval literals, and the accuracy of each operation, which
+the interval literals, the exceptions it signals to a handler of the program,
+and the accuracy of each operation, which
 [Accuracy of the operations](doc/accuracy.md) documents.
 
 ## Quick start
@@ -103,8 +104,9 @@ program started with (see
 - **Enclosures**: each interval GAOL computes contains the exact result,
   whatever the rounding direction the program is in.
 - **IEEE 1788-2015**: the empty set, infinite bounds, the domains of the
-  functions, the comparisons and the literals of the standard, and its names
-  in the namespace `gaol_ieee1788`.
+  functions, the comparisons and the literals of the standard, its exceptions
+  signalled to a handler of each thread, and its names in the namespace
+  `gaol_ieee1788`.
 - **Elementary functions on CORE-MATH**: GAOL computes them with the correctly
   rounded functions of CORE-MATH, compiled into `libgaol`;
   [Accuracy of the operations](doc/accuracy.md) gives the tightness of each

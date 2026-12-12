@@ -40,7 +40,9 @@ in \code{gaol\_ieee1788}. The third gives the table of the correspondence
 between the names of the standard and those of GAOL, then details
 \ieee{mulRevToPair}, which has no name in \code{gaol}, and the reverse
 functions of \ieee{atan2}. The fourth describes the reading of intervals
-with the names of the standard, and the fifth lists what GAOL does not
+with the names of the standard, the fifth the exceptions of the standard,
+which the constructors and the readers signal to a handler of the program,
+and the sixth lists what GAOL does not
 provide of the standard. The names of the other interval libraries, next to
 those of GAOL and of the standard, are compared in
 Chapter~\ref{chap:overview} (\pxref{sec:other-libraries}).
@@ -141,10 +143,13 @@ following ones.
   format \element{agreeing} where the bounds share digits.\newinvfive
 \item[$\bullet$] \textbf{Reading.} \code{textToInterval} and
   \code{exactToInterval} read the names of the functions of the standard,
-  and return the empty set for a string that is no interval (12.1.3), where
-  \code{gaol::textToInterval} reads the names of GAOL and throws
-  (\pxref{sec:ieee1788-text}). A null pointer is no string, and they throw
-  \code{std::invalid\_argument} for it too (\pxref{sec:constructors}).%
+  and return the empty set for a string that is no interval (12.1.3),
+  signalling \ieee{UndefinedOperation} (12.12.7, 13.4), where
+  \code{gaol::textToInterval} reads the names of GAOL and throws after the
+  same signal (\pxref{sec:ieee1788-text}, and
+  \exref{sec:ieee1788-exceptions} for the signals). A null pointer is no
+  string, and they throw \code{std::invalid\_argument} for it too, after the
+  signal (\pxref{sec:constructors}).%
   \newinvfive
 \end{itemize}
 
@@ -154,7 +159,7 @@ empty on a negative base, where \code{pown} gives the integer power; an
 integer exponent beyond the \code{int}s gives the power of CORE-MATH at the
 bounds; the bounds of the empty set are the infinities; an infinity is a
 member of no interval; and a string that is no interval reads as the empty
-set.
+set, the \ieee{UndefinedOperation} it signals reaching no handler here.
 \begin{example}
 cout << pow(interval(-4,-1), interval(2.0)) << ' '
      << pown(interval(-4,-1), 2) << ' '
@@ -195,10 +200,12 @@ is optional, and \itv{-\infty}{+\infty} when it is left out (10.5.4).
   \multicolumn{2}{l}{\textit{Constants and constructors (10.5.2, 10.5.8)}}\\*
   \code{empty()}, \code{entire()} &
     \code{interval::emptyset()}, \code{interval::universe()}\\
-  \code{numsToInterval(l, u)} & \code{interval(l, u)}\\
+  \code{numsToInterval(l, u)} & \code{interval(l, u)}, both signalling
+    \ieee{UndefinedOperation} where they give the empty set\\
   \code{textToInterval(s)} &
     \code{gaol::textToInterval(s)} with the names of the standard, the
-    empty set for a wrong string\\
+    empty set and \ieee{UndefinedOperation} for a wrong string, where
+    \code{gaol} throws after the signal\\
   \hline
   \multicolumn{2}{l}{\textit{Forward elementary functions (Table~9.1 of the standard)}}\\*
   \code{neg}, \code{add}, \code{sub}, \code{mul}, \code{div} &
@@ -395,18 +402,19 @@ These names are the following ones.
 (\code{nth\_root}, \code{cbrt}, \code{inverse}, \code{integer},
 \code{log1p}, \code{round\_ties\_to\_even}, \code{erf},
 \code{cancel\_minus}, \code{hull}\ldots) are no functions there.
-They give the empty set, as any string that is no interval: a wrong call
-(\code{"pown([2,5],2.5)"}, \code{"sin(1,2)"}) and a string holding a NUL
-character included, whether GAOL was configured with exceptions or
-not.\newinvfive{} Where memory runs out, \code{textToInterval} throws
-\code{std::bad\_alloc}.
+They give the empty set, and signal \ieee{UndefinedOperation}, as any
+string that is no interval: a wrong call (\code{"pown([2,5],2.5)"},
+\code{"sin(1,2)"}) and a string holding a NUL character included, whether
+GAOL was configured with exceptions or not
+(\pxref{sec:ieee1788-exceptions}).\newinvfive{} Where memory runs out,
+\code{textToInterval} throws \code{std::bad\_alloc}.
 
 \medskip
 As \code{pow}, the function \code{textToInterval} is in the namespace
 \code{gaol} too, where it reads the names of GAOL and throws
 \code{std::invalid\_argument} for a wrong string, and \code{std::domain\_error}
-for an order of \code{nth\_root} that is no integer: a program calls the one of
-the namespace it opens.
+for an order of \code{nth\_root} that is no integer, after the same signal: a
+program calls the one of the namespace it opens.
 
 \begin{Ex}\label{ex:ieee1788-text}
 The program below reads three strings with the names of the standard: a
@@ -420,24 +428,253 @@ cout << textToInterval("pown([2,5],5)") << ' '
 @outputs^[32, 3125] [empty] [empty]~
 \end{example}
 With \code{using namespace gaol;}, \code{textToInterval("pow([-4,-1],2)")}
-is \itv{1}{16}, and \code{textToInterval("pown([2,5],5)")} throws.
+is \itv{1}{16}, and \code{textToInterval("pown([2,5],5)")} throws. The
+second empty set is the value of an expression, and signals nothing; the
+third, a string that is no interval, signals \ieee{UndefinedOperation}.
+\end{Ex}
+
+\section{The exceptions of the standard}\label{sec:ieee1788-exceptions}
+%%--------------------------------------
+\cindex{IEEE 1788-2015!exceptions}\cindex{exceptions!of IEEE 1788-2015}%
+\findex{interval\_exception}\findex{exception\_handler}%
+\findex{UndefinedOperation}\findex{PossiblyUndefinedOperation}%
+\findex{InvalidOperand}%
+
+An operation of IEEE 1788-2015 always returns a value, and a few signal an
+exception besides (12.1.3): \ieee{numsToInterval}$(2, 1)$ returns the empty
+set and signals \ieee{UndefinedOperation}. Such an exception is no exception
+of C++, and interrupts nothing: it is a call of a function of the program,
+its \dfn{handler}, which the operation makes before it returns. GAOL signals
+the exceptions of the standard in this way, under its own names as under
+those of \code{gaol\_ieee1788}; a program that installs no handler gets the
+value alone, which is the same with a handler or without.\newinvfive{} The
+four exceptions of 12.1.3 are the values \element{UndefinedOperation},
+\element{PossiblyUndefinedOperation}, \element{IntvlPartOfNaI} and
+\element{InvalidOperand} of the enumeration \code{interval\_exception},
+which \code{operator<{}<} writes under these names, and a handler is a
+function \code{void handler(interval\_exception)}, of the type
+\code{exception\_handler}. The four functions below, in \code{gaol} and in
+\code{gaol\_ieee1788}, install the handler and set the InvalidOperand mode.
+
+\deffunx{exception\_handler}{set\_exception\_handler}{(exception\_handler \var{h})}
+\begin{deffun}{exception\_handler}{get\_exception\_handler}{()}
+  The first installs \var{h} as the handler of the calling thread, and
+  returns the handler it replaces; \code{nullptr} removes the handler, after
+  which nothing is called. The second returns the handler of the calling
+  thread, \code{nullptr} when it has none.
+\end{deffun}
+
+\deffunx{bool}{set\_invalid\_operand\_mode}{(bool \var{on})}
+\begin{deffun}{bool}{get\_invalid\_operand\_mode}{()}
+  The first turns the InvalidOperand mode of the calling thread on or off,
+  and returns its previous state; the second returns its state.
+\end{deffun}
+
+\paragraph{What signals what.} Table~\ref{tab:ieee1788-exceptions} gives the
+calls that signal each exception.
+
+\begingroup\renewcommand{\arraystretch}{1.1}\small
+\begin{longtable}{L{4.9cm}L{9.1cm}}
+  \caption{The exceptions of IEEE 1788-2015, and the calls of GAOL that
+    signal them}\label{tab:ieee1788-exceptions}\\
+  \hline
+  \multicolumn{1}{c}{Exception} & \multicolumn{1}{c}{Signalled by}\\
+  \hline\hline
+  \endfirsthead
+  \multicolumn{2}{l}{\textit{Table~\thetable, continued}}\\*
+  \hline
+  \multicolumn{1}{c}{Exception} & \multicolumn{1}{c}{Signalled by}\\
+  \hline\hline
+  \endhead
+  \hline
+  \endfoot
+  \ieee{UndefinedOperation} (12.12.7, 13.4) &
+    A constructor that gives the empty set: \code{interval(l, u)} and
+    \code{numsToInterval(l, u)} for $l>u$, a NaN, $l=+\infty$ or
+    $u=-\infty$; \code{interval(d)} and \code{x = d} for an infinite or NaN
+    $d$; \code{interval::centered\_form(m, r)} and \code{centeredForm(m, r)}
+    for an infinite or NaN $m$, or a negative or NaN $r$.\newline
+    A reader, \code{textToInterval} of both namespaces,
+    \code{exactToInterval}, \code{operator>{}>} or \code{parse\_interval()},
+    given a string that is no interval, a wrong call (\code{"sin(1, 2)"}), a
+    null pointer, or a literal that holds no interval anywhere in the string
+    (\code{"[2, 1]"}, \code{"[+inf]"}, \code{"sin([2, 1])"});
+    \code{textToInterval(sl, sr)} whose bounds make no interval\\
+  \ieee{PossiblyUndefinedOperation} (12.12.7) &
+    A reader given a literal \code{[l, u]} whose order it cannot decide, $l$
+    and $u$ lying between the same two doubles, case (b) of 12.12.7:
+    \code{"[1/3, 1/3]"}, \code{"[1e400, 1e401]"},
+    \code{"[pi, 3.14159265358979323846]"} (\pxref{sec:reading-intervals})\\
+  \ieee{IntvlPartOfNaI} (12.12.11) &
+    Nothing: \ieee{intervalPart} of NaI, a decorated interval, which GAOL
+    does not have\\
+  \ieee{InvalidOperand} (14.3) &
+    An operation given an object that holds no interval, the InvalidOperand
+    mode of the thread being on\\
+\end{longtable}
+\endgroup
+
+\noindent
+A call signals one exception at most: a string holding a literal that holds
+no interval and one whose order is not decided signals
+\ieee{UndefinedOperation} alone, and \code{textToInterval(sl, sr)} signals
+once for its two readings. What a
+call returns does not change: the empty set for a constructor that fails,
+for a literal that holds no interval, and for a string that is no interval
+with the names of the standard; for a literal whose order is not decided,
+the interval from the lower bound of $l$ to the upper bound of $u$, which
+may miss a bound that is computed (\pxref{sec:ieee1788-missing}). The
+readers of \code{gaol} throw what they threw, after the signal:
+\code{std::invalid\_argument} for a string that is no interval, and
+\code{std::domain\_error} for an order of \code{nth\_root} that is no
+integer; built without exceptions, they signal before they print their
+message and abort (Chapter~\ref{chap:errors}).
+
+\medskip
+The value of an expression that is the empty set is no failure:
+\code{"sqrt(-1)"}, \code{"[empty]"} and \code{"[1, 2] + [empty]"} signal
+nothing. Nor do the operations: a function whose result is the empty set,
+as \code{sqrt([-2, -1])}, signals nothing, and the functions of GAOL that
+build an interval from bounds of their own, \code{integer()},
+\code{inflate()}, \code{split()}, \code{x \&= d}, \code{x |= d},
+\code{d + x}, the relations with a double\ldots, build it without the
+signal, from an infinite or NaN double too. Only the constructors that the
+program calls and the readers signal \ieee{UndefinedOperation}.
+
+\paragraph{The handler.} Each thread has its own handler, and none when it
+starts: a handler installed by a thread is called for the exceptions
+signalled in that thread alone, and a program installs one in each thread
+whose exceptions it wants to know. The handler may throw a C++ exception,
+which then leaves the call in place of its value. GAOL calls the handler
+outside every \code{catch} of its own, so that the exception reaches the
+program: through \code{gaol::textToInterval()}, it takes the place of the
+\code{std::invalid\_argument} of a string that is no interval. No function
+that signals is \code{noexcept}. GAOL calls it after the rounding direction
+of the program is set back, too: the handler computes in the direction the
+program runs in, upward, which GAOL leaves after its operations, or the
+program's own with \option{GAOL\_PRESERVE\_ROUNDING}
+(\pxref{sec:rounding-direction}), and an exception it throws leaves that
+direction as it was before the call.
+
+\paragraph{The InvalidOperand mode.}
+\findex{set\_invalid\_operand\_mode}%
+The constructors, the operations and the readers of GAOL give intervals
+only. An object of the class \code{interval} that holds no interval,
+\itv{2}{1}, a NaN bound next to a number, or $[+\infty, +\infty]$, can be
+made from the lanes of a register alone: by the constructors of the SSE2
+and NEON intervals that take a register, which check only that no lane
+holds $-\infty$, and nothing with the tag
+\code{gaol\_detail::unchecked\_bounds}, and
+through the non-const accessors \code{get\_xmminterval()} and
+\code{get\_neoninterval()} (\pxref{sec:constructors}); the FPU intervals
+have no such object. With the InvalidOperand mode of the thread on, the
+means the standard asks for to catch them (14.3), every operation, a
+function or an operator, those of \code{gaol\_ieee1788} included, checks
+that each interval it is given holds one: two NaN bounds, the empty set, or
+bounds $l\leq r$ with neither $l=+\infty$ nor $r=-\infty$, the NaN being
+quiet ones. For an object that holds none, it signals
+\ieee{InvalidOperand} and returns the canonical value rather than what it
+computes from the object: the empty set for an interval, \code{false} for a
+boolean, NaN for a number, \code{"[empty]"} for a string, two empty sets for
+\code{mulRevToPair()}, and \element{bothEmpty} for \code{overlap()}. One
+operation signals once, however many of its operands hold no interval. The
+member functions, \code{x.left()}, \code{x.is\_empty()},
+\code{x.set\_contains(d)}, \code{x.midpoint()}\ldots, never read the mode:
+they read the object as it is; \code{x.inflate(r)} and the conversion to a
+\code{std::string}, which compute with \code{+} and \code{operator<{}<},
+are the exceptions. With the mode off, nothing is checked, and
+the results are those of an operation that checks nothing.
+
+\medskip
+The mode is off at the start of each thread, and is the thread's own. With
+it off, an operation pays one load and one jump that is almost never taken:
+it reads a number that the threads share, how many of them have their mode
+on, and reads the mode of its own thread only where that number is not
+zero. A thread that ends with its mode on leaves that number above zero for
+good, and every operation of the other threads then reads its own mode, out
+of line: a thread turns its mode off before it ends.
+
+\begin{Ex}\label{ex:ieee1788-exceptions}
+The program below installs a handler that writes the name of each exception
+it receives. Of the five calls that follow, the first two fail, a
+constructor given bounds in the wrong order and a string that is no
+interval; the third reads a literal whose order the reader cannot decide;
+the fourth reads an expression whose value is the empty set, and the fifth
+computes with the InvalidOperand mode on, on an interval made by a
+constructor: neither signals. A second handler then throws a C++ exception
+for \ieee{UndefinedOperation}, which leaves the reading of \code{"[2, 1]"}
+in place of its value. What it prints follows it.
+\begin{example}
+#include <iostream>
+#include <stdexcept>
+#include <gaol/gaol.h>
+using namespace gaol_ieee1788;
+
+void report(interval_exception e)      @rem^// writes the name of e~
+{
+  std::cout << e << ' ';
+}
+
+void refuse(interval_exception e)      @rem^// throws for a failure~
+{
+  if (e == interval_exception::UndefinedOperation) {
+    throw std::invalid_argument("no interval");
+  }
+}
+
+void show(const interval& x)
+{
+  std::cout << x << std::endl;
+}
+
+int main(void)
+{
+  set_exception_handler(report);
+  show(numsToInterval(2, 1));
+  show(textToInterval("[1, 2"));
+  show(textToInterval("[1/3, 1/3]"));
+  show(textToInterval("sqrt(-1)"));
+  set_invalid_operand_mode(true);
+  show(sqrt(numsToInterval(4, 9)));
+  set_invalid_operand_mode(false);
+  set_exception_handler(refuse);
+  try {
+    show(textToInterval("[2, 1]"));
+  } catch (const std::invalid_argument& e) {
+    std::cout << e.what() << std::endl;
+  }
+  set_exception_handler(nullptr);
+  gaol::cleanup();
+  return 0;
+}
+@outputs^UndefinedOperation [empty]~
+@outputs^UndefinedOperation [empty]~
+@outputs^PossiblyUndefinedOperation [0.3333333333333333, 0.3333333333333334]~
+@outputs^[empty]~
+@outputs^[2, 3]~
+@outputs^no interval~
+\end{example}
 \end{Ex}
 
 \section{What is not provided}\label{sec:ieee1788-missing}
 %%----------------------------
 \cindex{IEEE 1788-2015!operations not provided}\cindex{decorations}%
 
-GAOL has no decorations: only bare intervals are provided (Clause 11). Nor
-does it provide the slope functions (Table~10.6), the reduction operations
+GAOL has no decorations: only bare intervals are provided (Clause 11), no
+operation signals \ieee{IntvlPartOfNaI}, the exception of
+\ieee{intervalPart} of NaI (12.12.11), and the signals of the decorations
+that the standard leaves optional (8.1, 11.3) are not provided either. Nor
+does GAOL provide the slope functions (Table~10.6), the reduction operations
 \ieee{sum}, \ieee{dot}, \ieee{sumSquare} and \ieee{sumAbs} (12.12.12), the
-exact reduction operations of 12.13.5, the conversion specifier \var{cs} of
-\ieee{intervalToText} (13.3), or the exceptions \ieee{UndefinedOperation} and
-\ieee{PossiblyUndefinedOperation} that \ieee{textToInterval} and
-\ieee{exactToInterval} signal (12.12.7, 13.4): for a string that is no
-interval they return the empty set silently. Where they cannot tell whether
-$l \le u$ in a literal \code{[l, u]}, case (b) of 12.12.7 (the bounds of
-\pxref{sec:reading-intervals}), they return the interval from the lower bound
-of $l$ to the upper bound of $u$, without \ieee{PossiblyUndefinedOperation}.
+exact reduction operations of 12.13.5, or the conversion specifier \var{cs}
+of \ieee{intervalToText} (13.3). \ieee{IntvlOverflow}, which an operation
+signals where no interval of its type contains its result (7.5.3), never
+arises: every interval type of GAOL contains \itv{-\infty}{+\infty}. Where
+the readers cannot tell whether $l \le u$ in a literal \code{[l, u]}, case
+(b) of 12.12.7 (the bounds of \pxref{sec:reading-intervals}), they signal
+\ieee{PossiblyUndefinedOperation} and return the interval from the lower
+bound of $l$ to the upper bound of $u$ (\pxref{sec:ieee1788-exceptions}),
+\ieee{exactToInterval} included, where 13.4 asks for the empty set.\newinvfive{}
 That interval holds $[l, u]$ where $l \le u$; where $l$ is above $u$ it is a
 false positive that the standard permits, and it can miss $l$ or $u$ when a
 bound is computed: \code{"[1/3, 0x1.5555555555555p-2]"} is the point
@@ -472,7 +709,13 @@ writing and the reading of intervals, the namespace follows the standard, and Ta
 gives the translation of every other name. Two operations have their
 details here: \code{mulRevToPair}, which \code{gaol} does not name, and the
 reverse functions of \code{atan2}, whose arguments \code{gaol\_ieee1788}
-orders as \ieee{mulRev} does and \code{gaol} as \code{div\_rel} does.
+orders as \ieee{mulRev} does and \code{gaol} as \code{div\_rel} does. The
+exceptions of the standard are signalled under both names, as calls of a
+handler of each thread: a program that installs none sees the values it saw,
+and one that installs one learns of each constructor and each reading that
+fails, and of each literal whose order the reader cannot decide; the
+InvalidOperand mode catches the objects that hold no interval, for one load
+and one jump per operation while it is off.
 
 \medskip
 The choice of two namespaces rather than one keeps the programs written for
@@ -481,10 +724,11 @@ their results, while a program written for the standard, or compared with
 another library of the standard, opens \code{gaol\_ieee1788}. Its price is
 stated in \exref{sec:ieee1788-namespace}: a program opens one of the two
 namespaces, never both, and qualifies the names of its own that are also names
-of the standard. What GAOL does not provide of the standard, the decorations, the
-slope functions, the reductions, exact or not, the conversion specifier of
-\ieee{intervalToText} and the exceptions of the reading, is listed rather
-than approximated (\pxref{sec:ieee1788-missing}), and the header keeps the list.
+of the standard. What GAOL does not provide of the standard, the decorations
+and their exception \ieee{IntvlPartOfNaI}, the slope functions, the
+reductions, exact or not, and the conversion specifier of
+\ieee{intervalToText}, is listed rather than approximated
+(\pxref{sec:ieee1788-missing}), and the header keeps the list.
 
 \medskip
 Whatever the name a program calls an operation by, the bounds it gets are

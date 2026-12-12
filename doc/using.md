@@ -662,7 +662,9 @@ standard:
   and `convexHull` (10.5.6, 10.5.7), `pow` being the pow of Table 9.1, and
   returns the empty set for a string that is no interval, a name of GAOL alone
   (`nth_root`, `cbrt`, `log1p`, `erf`, `hull`...), a wrong call (`pown([2,5],2.5)`) and a
-  string holding a NUL character included, with or without exceptions; it
+  string holding a NUL character included, with or without exceptions, and
+  signals `UndefinedOperation` then (GAOL v5, see [The exceptions of IEEE
+  1788-2015](#the-exceptions-of-ieee-1788-2015)); it
   lets `std::bad_alloc` through. `gaol::textToInterval`, which
   replaces the constructor `interval(const char*)` of GAOL 4, reads the names
   of GAOL and throws: as for `pow`, a program calls the one of the namespace
@@ -671,8 +673,8 @@ standard:
   of a variable that is not set, or `exactToInterval(nullptr)`) is no string,
   and the standard says nothing about it: `gaol::textToInterval` and
   `gaol_ieee1788::textToInterval` and `exactToInterval` all throw
-  `std::invalid_argument` for it (GAOL v5; without exceptions, they print a
-  message and abort). They took only a `const std::string&`, which the call
+  `std::invalid_argument` for it, after the signal of `UndefinedOperation`
+  (GAOL v5; without exceptions, they print a message and abort). They took only a `const std::string&`, which the call
   builds from the pointer first, and the standard leaves that undefined:
   libstdc++ throws `std::logic_error`. They have overloads of a C string now,
   which take the null pointer before; `&gaol_ieee1788::textToInterval` needs
@@ -709,7 +711,8 @@ for instance, is to be qualified: `gaol_ieee1788::inf(x)`. So is `less(x, y)`
 next to `using namespace std;`, where it is ambiguous with the class template
 `std::less`. Only bare intervals are provided, GAOL having no decorations;
 `gaol/gaol_ieee1788.h` lists the operations of the standard GAOL does not
-provide.
+provide. The exceptions of the standard are signalled to a handler: see [The
+exceptions of IEEE 1788-2015](#the-exceptions-of-ieee-1788-2015).
 
 ### The reverse functions of atan2
 
@@ -1130,7 +1133,9 @@ GAOL reports an error by throwing an exception of the standard library
 (`<stdexcept>`), where GAOL 4 had classes of its own (GAOL v5):
 
 - `std::invalid_argument`: a string that is no interval, given to
-  `gaol::textToInterval()` or read by `operator>>`;
+  `gaol::textToInterval()` or read by `operator>>`, which signal
+  `UndefinedOperation` first (see [The exceptions of IEEE
+  1788-2015](#the-exceptions-of-ieee-1788-2015));
 - `std::domain_error`: a function called with an argument it does not take,
   `nb_fp_numbers()` with a NaN, `bisect()` with a ratio outside (0, 1), or
   `nth_root(8, 1.5)` in a string.
@@ -1142,7 +1147,7 @@ that a handler that knows nothing of GAOL says what went wrong:
 try {
   interval x = gaol::textToInterval("[1, 2");
 } catch (const std::exception& e) {
-  std::cerr << e.what() << '\n';   // gaol_interval.cpp:43: Syntax error in interval initialization: [1, 2
+  std::cerr << e.what() << '\n';   // gaol_interval.cpp:81: Syntax error in interval initialization: [1, 2
 }
 ```
 
@@ -1155,7 +1160,7 @@ in a call (`nth_root(8, 1.5)`, `sin(1, 2)`) name the grammar,
 `gaol_interval_parser.ypp`, and a line of it, which the `#line` directives of
 the generated parser give. An exception that nothing catches ends the
 program with the same text (with libstdc++: `terminate called after throwing
-an instance of 'std::invalid_argument'`, then `what():  gaol_interval.cpp:43:
+an instance of 'std::invalid_argument'`, then `what():  gaol_interval.cpp:81:
 Syntax error in interval initialization: [1, 2`). GAOL 4 wrote `std::exception`
 in both places, whatever the error. A handler that wants one kind of error
 catches its class: a handler of `std::invalid_argument` does not catch a
@@ -1192,7 +1197,93 @@ it that is no double, makes it fail as a syntax error does, so that `parse_inter
 `gaol_ieee1788::textToInterval()` the empty set, as IEEE 1788-2015 has it
 (12.12.7), where GAOL ended the program; `gaol::textToInterval()` and
 `operator>>` print a message and abort then, as for any string that is no
-interval (GAOL v5).
+interval (GAOL v5). Each signals `UndefinedOperation` first, as with
+exceptions.
+
+## The exceptions of IEEE 1788-2015
+
+An operation of IEEE 1788-2015 returns a value, and signals besides one of
+the exceptions of 12.1.3 where the standard says so, by calling a handler;
+the mechanism is left to the implementation. In GAOL (GAOL v5) the handler
+is a function the program installs with `set_exception_handler()`, of type
+`exception_handler`, `void (*)(interval_exception)`; `get_exception_handler()`
+returns it, and `nullptr` removes it. Without a handler nothing is called, and
+the value is all the program gets: the same value as with one. The functions,
+the `enum class interval_exception` and its `operator<<`, which writes the name
+of an exception, are in `gaol_core`, `gaol` and `gaol_ieee1788` alike.
+
+- `UndefinedOperation`: a constructor from numbers or from text fails, and
+  gives the empty set (12.12.7, 13.4): `interval(l, u)` and `numsToInterval(l, u)`
+  for l > u, a NaN, l = +∞ or u = −∞; `interval(d)` and `x = d` for an
+  infinite d or a NaN; `centered_form(m, r)` for no interval; the readers
+  (`gaol::textToInterval()`, `gaol_ieee1788::textToInterval()`,
+  `exactToInterval()`, `parse_interval()`, `operator>>`) for a text that is no
+  expression, an error of the reader (`<0.1, 0.1>`, `nth_root(8, 1.5)`), a
+  null pointer, or a literal that holds no interval anywhere in the text
+  (`[2, 1]`, `[+inf]`, `sin([2, 1])`), which gives the empty set without a
+  throw. `gaol::textToInterval()` and `operator>>` throw their
+  `std::invalid_argument` or `std::domain_error` as before, after the signal.
+  The value of an expression that is the empty set, `sqrt(-1)` or `[empty]`,
+  is no failure, and signals nothing.
+- `PossiblyUndefinedOperation`: the reader cannot decide whether l ≤ u in a
+  literal `[l, u]`, l and u lying between the same two doubles (pi and
+  another number, numbers far beyond the doubles, computed bounds as `1/3`):
+  the interval from the lower bound of l to the upper bound of u, as before,
+  with the signal (12.12.7, case (b)).
+- `InvalidOperand`: with the InvalidOperand mode of the thread on
+  (`set_invalid_operand_mode(true)`, 14.3), an operation given an object that
+  holds no interval. Only the lanes of a register make one (`[2, 1]` or
+  `[-0, NaN]` from `interval(const __m128d&)`, the constructor with the tag
+  `unchecked_bounds`, `get_xmminterval()` and their NEON forms; the FPU
+  intervals have none). The operation signals once and returns the empty set,
+  `false`, NaN or `"[empty]"`, rather than what it would compute from the
+  object; with the mode off, nothing is checked. Every operation reads the
+  mode, each function and each operator taking an interval, but not the
+  member functions (`x.left()`, `x.right()`, `x.is_empty()`...), except
+  `x.inflate(r)` and the conversion to a `std::string`, which compute with
+  `+` and `operator<<`.
+- `IntvlPartOfNaI`: none yet, the decorated intervals being absent.
+
+One call signals one exception at most, `UndefinedOperation` rather than
+`PossiblyUndefinedOperation` for a text holding both; GAOL's own calls of its
+constructors, which give them the NaN bounds of an empty operand on purpose,
+signal nothing (`integer([0.2, 0.8])`, `max()` of the empty set,
+`x &= INFINITY`...). The handler and the mode belong to the thread: a thread
+starts with no handler and the mode off, and those of another thread are not
+called for it. The handler runs in the rounding direction of the program, and
+may throw a C++ exception, which then leaves the call in place of its value:
+GAOL calls it after restoring the direction and outside its own `catch`, so
+that a `std::invalid_argument` thrown by the handler through
+`gaol_ieee1788::textToInterval()` reaches the program. These exceptions are no
+floating-point exception flags: GAOL raises no `FE_*` flag for them.
+
+```cpp
+#include <iostream>
+#include <gaol/gaol_ieee1788.h>
+
+using namespace gaol_ieee1788;
+
+int main()
+{
+  set_exception_handler([](interval_exception e) { std::cout << "signalled " << e << '\n'; });
+  const interval a = textToInterval("[1, 2");   // signalled UndefinedOperation
+  const interval b = textToInterval("[empty]"); // nothing
+  std::cout << a << ' ' << b << '\n';           // [empty] [empty]
+  set_exception_handler(nullptr);
+  gaol::cleanup();
+}
+```
+
+The InvalidOperand mode costs every operation one load of a number the
+threads share (the number of threads with the mode on) and one jump that is
+almost never taken, with the mode off in every thread: 4 instructions, which
+took 0.07 to 0.28 ns more on `x + y`, `x * y` and `x / y` (1.2 to 2.9 ns),
+0.1 to 0.2 ns on `floor()` and `max()`, and left the long lines of operations
+within the noise (an Intel i7-1185G7, Clang 21, December 2026); the
+operators that are inline, as `x &= y`, took 0.3 to 0.5 ns more. A thread
+whose mode is on makes the operations of the other threads check their own
+mode, a call: a thread turns it off before it ends. A failing construction
+costs a call to the library, which reads the handler.
 
 ## Common errors
 
@@ -1245,9 +1336,10 @@ example; they are listed here for the reader who looks in this page first.
 - **Reading text.** `nth_root(8, 1.5)` in a text throws
   `std::domain_error`, which is no `std::invalid_argument`. The
   `textToInterval` of `gaol_ieee1788` throws neither: it gives the empty set for
-  any text that is no interval, an answer that cannot be told from the one
-  for `"[empty]"`. A null pointer is no text, and
-  throws `std::invalid_argument` with both.
+  any text that is no interval, the answer it gives for `"[empty]"` too; the
+  handler of the exceptions of IEEE 1788-2015 tells them apart, the first
+  signalling `UndefinedOperation` and the second nothing (GAOL v5). A null
+  pointer is no text, and throws `std::invalid_argument` with both.
 - **A sign next to an uncertain number.** `10-3.56?1` and `10+3.56?1` throw
   `std::invalid_argument`: the lexer reads `-3.56?1` (`+3.56?1` too) as one token,
   and `10 -3.56?1` throws too. A blank is needed after the sign: `10 - 3.56?1`,
@@ -1269,7 +1361,10 @@ example; they are listed here for the reader who looks in this page first.
   program sets them before starting its threads, or takes a lock of its own
   around the setting and around each output. Without a setting in between,
   several threads write intervals at once safely (checked with
-  ThreadSanitizer), and read strings too.
+  ThreadSanitizer), and read strings too. The handler of the exceptions of
+  IEEE 1788-2015 and the InvalidOperand mode are not among these settings:
+  each thread has its own, and a thread starts with none and with the mode
+  off (GAOL v5).
 
 ## The rounding direction
 

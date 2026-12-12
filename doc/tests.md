@@ -650,7 +650,12 @@ which `numbers` checks there too.
   themselves (GAOL v5). `erf([100·2^-1074])` and `erfc([27])`, whose values are
   subnormal, have to be the tightest enclosures with the modes that flush the
   subnormals set too, against mpmath, and `erf` and `erfc` are among the
-  operations called with each mode set (GAOL v5).
+  operations called with each mode set (GAOL v5). The operations with an
+  empty operand and with a NaN double signal no exception of IEEE 1788-2015
+  but `UndefinedOperation` of the constructors that fail, `interval(NAN)`,
+  `x = NAN`, `textToInterval("[empty]", "[1, 2]")`..., once each, a handler
+  counting them (GAOL v5): the constructions inside GAOL, which give the NaN
+  bounds of an empty operand to the constructor, signal nothing.
 - **`fast_math_link`:** a program linked with `-ffast-math` (its link only, with
   GCC and Clang), which links `crtfastmath.o` and the modes flushing the
   subnormals to zero it sets. Where they are clear when `main()` starts, the test
@@ -1147,6 +1152,44 @@ which `numbers` checks there too.
   first). `erf` and `erfc`, which the standard does not name and
   `gaol_ieee1788` does not hold, have to be found on an interval by
   argument-dependent lookup, and to remain those of C on a number (GAOL v5).
+- **`exceptions`:** the exceptions of IEEE 1788-2015 (12.1.3) and the
+  InvalidOperand mode (14.3), GAOL v5. A handler counts the exceptions of its
+  thread, and each case, written by hand from 12.12.7 and 13.4, has to give its
+  value and signal the exception it names once, or none:
+  `UndefinedOperation` for the constructors from numbers that fail
+  (`interval(2, 1)`, `interval(NAN)`, `x = +oo`, `centered_form(1, -1)`,
+  `numsToInterval(+oo, -oo)`...), in both namespaces, for the readings that
+  fail (a text that is no expression, an error of the reader, a null pointer,
+  with the `std::invalid_argument` or `std::domain_error` of `gaol`) and for a
+  literal that holds no interval anywhere in a text (`[2, 1]`, `[+inf]`,
+  `sin([2, 1])`), once for several causes; `PossiblyUndefinedOperation` for an
+  undecided literal (`[1/3, 1/3]`, `[pi, 3.14159265358979323846]`); nothing
+  for a text whose value is empty without such a literal (`sqrt(-1)`,
+  `[empty]`) nor for the calls of the library that give their constructors the
+  NaN bounds of an empty operand or the double of the program (`integer()`,
+  `split()`, `max()` of the empty set, `pow_rel()`, `x &= +oo`...). The
+  handler and the mode are the thread's own: two threads that meet before
+  they signal, and again before they remove theirs, each see their own, and a
+  thread starts with none (the only test that starts threads, linked with
+  those of the system in the three builds). The handler runs in the rounding
+  direction of the program, and the one that throws leaves the call with its
+  exception, the direction unchanged, through `gaol_ieee1788::textToInterval()`
+  too, which does not catch it. With the mode on, 45 operations given each of
+  six objects that hold no interval, made from the lanes of a register
+  (`[2, 1]`, `[-0, NaN]`, `[+oo, +oo]`, two signaling NaN...), signal
+  `InvalidOperand` once and return the empty set, `false` or NaN;
+  `is_empty()`, `left()`, `right()` and `set_contains()` signal nothing, and
+  nothing is signalled with the mode off.
+  Thirteen mutants of the library fail it: a handler or a mode of the whole program,
+  a signal for every reading, no `PossiblyUndefinedOperation`, one signal per
+  side of `textToInterval(sl, sr)`, a construction of the library that
+  signals, no value for an invalid operand, a signal inside the catch of
+  `gaol_ieee1788::textToInterval()`, `sqrt()` without the check, two
+  signaling NaN taken for the empty set, `PossiblyUndefinedOperation` for a
+  literal with a written infinity (`[1e400, inf]`), `nth_root_rel()` with an
+  order beyond the ints that signals twice, and `operator>>` that sets its
+  interval and its stream after the signal, which a handler that throws
+  leaves undone.
 - **`core_math`:** the bounds of the elementary functions against CORE-MATH
   itself. CORE-MATH is correctly rounded in the rounding direction in effect,
   so the tightest bounds of f at a double x are the values it gives rounding
