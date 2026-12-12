@@ -6,7 +6,7 @@
      COPYING.LIB file for information. -->
 # Coverage of the tests
 
-*Written by `coverage/coverage_summary.py` from the report of gcovr, which `cmake --build <build> --target coverage` runs (`-DGAOL_COVERAGE=ON`). Last run: 2026-12-05.*
+*Written by `coverage/coverage_summary.py` from the report of gcovr, which `cmake --build <build> --target coverage` runs (`-DGAOL_COVERAGE=ON`). Last run: 2026-12-12.*
 
 The line-by-line report is [coverage.html](coverage.html), one page holding its own style.
 
@@ -14,10 +14,10 @@ The line-by-line report is [coverage.html](coverage.html), one page holding its 
 
 A run compiles the files of one processor family and the tests run the code of that family only. The runs below are merged (`gcovr --add-tracefile`), so that a line is covered if one of them runs it, and each file of the intervals is counted in the run that compiles it.
 
-- SSE (x86-64): GCC 15.2 on an Intel Core i7-1185G7, the SSE2 intervals, 77 tests of `dev` at `efa575f0` with the examples, none failed (`intervalf` and `interval2f` are skipped by construction), gcovr 7.2.
-- AVX-512 (x86-64): the same machine with `-DGAOL_PRESERVE_ROUNDING=ON`, which takes the AVX-512 path (`GAOL_AVX512_ARITHMETIC`) for `+`, `-`, `*`, `/`, `sqr`, `sqrt` and the integer powers, 77 tests of `dev` at `efa575f0` with the examples, none failed (the same two skipped). The run compiles the SSE2 files too, and all its files are merged: the lines it adds to them are those of the preserved rounding direction.
-- FPU: the same machine with `-DGAOL_SIMD=OFF`, 74 tests of `dev` at `efa575f0` with the examples, none failed (the same two skipped).
-- NEON (64-bit ARM): an Apple M2 with Apple clang 21.0.0 (`llvm-cov gcov`), the NEON intervals, 66 tests of `dev` at `efa575f0` with the examples, none failed (the same two skipped), gcovr 7.2. Only the three files `gaol/core/gaol_interval_neon*.h` are merged: clang does not count the lines of the other files as GCC does, so their lines would not add up.
+- SSE (x86-64): GCC 15.2 on an Intel Core i7-1185G7, the SSE2 intervals, 76 tests of #503 at `8496eaf7` with the examples, none failed, gcovr 7.2.
+- AVX-512 (x86-64): the same machine with `-DGAOL_PRESERVE_ROUNDING=ON`, which takes the AVX-512 path (`GAOL_AVX512_ARITHMETIC`) for `+`, `-`, `*`, `/`, `sqr`, `sqrt` and the integer powers, 76 tests of #503 at `8496eaf7` with the examples, none failed. The run compiles the SSE2 files too, and all its files are merged: the lines it adds to them are those of the preserved rounding direction.
+- FPU: the same machine with `-DGAOL_SIMD=OFF`, 73 tests of #503 at `8496eaf7` with the examples, none failed.
+- NEON (64-bit ARM): an Apple M2 with Apple clang 21.0.0 (`llvm-cov gcov`), the NEON intervals, 64 tests of #503 at `8496eaf7` with the examples, none failed, gcovr 7.2. Only the three files `gaol/core/gaol_interval_neon*.h` are merged: clang does not count the lines of the other files as GCC does, so their lines would not add up.
 
 Each run is `cmake -S . -B <build> -DCMAKE_BUILD_TYPE=Debug -DWITH_TESTS=ON -DWITH_EXAMPLES=ON -DGAOL_COVERAGE=ON` (with `-DGAOL_SIMD=OFF` for the FPU, and `-DGAOL_PRESERVE_ROUNDING=ON` for the AVX-512 path, which a processor with AVX-512 then takes) and `cmake --build <build> --target coverage`, which leaves `<build>/coverage.json`. The merge is `gcovr --root . --merge-mode-functions=merge-use-line-min --filter "$PWD/gaol/" --filter "$PWD/3rd/math-core/" --add-tracefile <run1>.json --add-tracefile <run2>.json ... --html --html-self-contained --html-title "Coverage of GAOL" --output coverage/coverage.html --json merged.json`, and this page is `python3 coverage/coverage_summary.py merged.json coverage/README.md --run ...`.
 
@@ -117,14 +117,14 @@ Sorted by coverage, least covered first.
 - `gaol/gaol_common.h`: 308
 - `gaol/core/gaol_interval_core.h`: 1941, 2247, 2249-2254, 2256, 2309-2310, 2312, 2334
 - `gaol/parser/gaol_eval_stack.h`: 102
-- `gaol/core/gaol_interval_pow.cpp`: 188, 661, 700, 703, 754, 764, 809, 814, 822, 854, 864, 1055-1056, 1251, 1275, 1375
-- `gaol/math/gaol_fma.h`: 215, 226, 586-587
+- `gaol/core/gaol_interval_pow.cpp`: 188, 659, 698, 701, 752, 762, 807, 812, 820, 852, 862, 1053-1054, 1249, 1273, 1373
+- `gaol/math/gaol_fma.h`: 228, 239, 613-614
 - `gaol/core/gaol_interval_detail.h`: 347
 - `gaol/core/gaol_interval_trig.cpp`: 267, 271, 805, 844, 847
 - `gaol/core/gaol_interval_core.cpp`: 336-338, 1655, 1668
 - `gaol/math/gaol_compoundm1.h`: 196, 372-373, 1427-1428, 1481-1482
 - `gaol/core/gaol_interval_neon_kernels.h`: 411
-- `gaol/core/gaol_interval_internal.h`: 493
+- `gaol/core/gaol_interval_internal.h`: 494
 
 ## CORE-MATH, file by file
 
