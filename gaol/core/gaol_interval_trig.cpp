@@ -118,13 +118,26 @@ namespace gaol_core {
     return x == 0.0 || x == 1.0 || x == -1.0;
   }
 
-  interval atanpi(const interval& I)
+  GAOL_UNWATCHED interval atanpi_unwatched(const interval& I)
   {
     // within [-1/2, 1/2], the image of atan divided by pi
     return increasing_cr(I, gaol_cr_atanpi, atanpi_is_exact, -0.5, 0.5);
+    }
+
+  GAOL_WATCHED interval atanpi_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return atanpi_unwatched(I);
   }
 
-  interval acospi(const interval& I)
+  interval atanpi(const interval& I)
+  {
+    GAOL_WATCHED_CALL(atanpi, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval acospi_unwatched(const interval& I)
   {
     // Defined on [-1, 1], as acos (IEEE 1788-2015, Table 10.5): the part of I
     // outside is left out, and I holding no point of it gives the empty set
@@ -141,10 +154,23 @@ namespace gaol_core {
     const double v = gaol_cr_acospi(l);
     const double w = gaol_cr_acospi(r);
     const double u = acospi_is_exact(r) ? w : previous_float(w);
-    interval res(maximum(0.0, u), minimum(1.0, v));
+    interval res(maximum(0.0, u), minimum(1.0, v), gaol_detail::silent);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval acospi_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return acospi_unwatched(I);
+  }
+
+  interval acospi(const interval& I)
+  {
+    GAOL_WATCHED_CALL(acospi, (I), (I), return interval::emptyset();)
   }
 
   /*
@@ -205,18 +231,18 @@ namespace gaol_core {
     }
     const double l = I.left(), r = I.right();
     if (!is_finite(l) || !is_finite(r)) {
-      return interval(-1.0, 1.0);
+      return interval(-1.0, 1.0, gaol_detail::silent);
     }
     const double far = maximum(std::fabs(l), std::fabs(r));
     if (l != r && far >= gaol_two_61) {
-      return interval(-1.0, 1.0);
+      return interval(-1.0, 1.0, gaol_detail::silent);
     }
     bool has_max = false, has_min = false;
     if (far < gaol_two_61) {
       const std::int64_t ka = static_cast<std::int64_t>(std::ceil(2.0 * l));
       const std::int64_t kb = static_cast<std::int64_t>(std::floor(2.0 * r));
       if (kb - ka >= 3) {
-        return interval(-1.0, 1.0);  // every residue modulo 4
+        return interval(-1.0, 1.0, gaol_detail::silent);  // every residue modulo 4
       }
       has_max = holds_residue(ka, kb, up, 4);
       has_min = holds_residue(ka, kb, down, 4);
@@ -226,7 +252,7 @@ namespace gaol_core {
     const double dr = is_multiple_of_inverse(r, 2.0) ? fr : previous_float(fr);
     const double lower = has_min ? -1.0 : maximum(-1.0, minimum(dl, dr));
     const double upper = has_max ? 1.0 : minimum(1.0, maximum(fl, fr));
-    return interval(lower, upper);
+    return interval(lower, upper, gaol_detail::silent);
   }
 
   /* The minimum and the maximum taken before GAOL_RND_LEAVE(): with
@@ -243,16 +269,42 @@ namespace gaol_core {
     return res;
   }
 
-  interval sinpi(const interval& I)
+  GAOL_UNWATCHED interval sinpi_unwatched(const interval& I)
   {
     // sin(pi*x) = 1 at x = 1/2 modulo 2, t = 1 modulo 4; -1 at t = 3
     return sin_or_cos_pi(I, gaol_cr_sinpi, 1, 3);
+    }
+
+  GAOL_WATCHED interval sinpi_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return sinpi_unwatched(I);
+  }
+
+  interval sinpi(const interval& I)
+  {
+    GAOL_WATCHED_CALL(sinpi, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval cospi_unwatched(const interval& I)
+  {
+    // cos(pi*x) = 1 at the even x, t = 0 modulo 4; -1 at the odd x, t = 2
+    return sin_or_cos_pi(I, gaol_cr_cospi, 0, 2);
+    }
+
+  GAOL_WATCHED interval cospi_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return cospi_unwatched(I);
   }
 
   interval cospi(const interval& I)
   {
-    // cos(pi*x) = 1 at the even x, t = 0 modulo 4; -1 at the odd x, t = 2
-    return sin_or_cos_pi(I, gaol_cr_cospi, 0, 2);
+    GAOL_WATCHED_CALL(cospi, (I), (I), return interval::emptyset();)
   }
 
   // tanpi() after its check, made before the bounds are compared, as in
@@ -297,16 +349,29 @@ namespace gaol_core {
     if (!pole_at_r) {
       upper = gaol_cr_tanpi(r);
     }
-    return interval(lower, upper);
+    return interval(lower, upper, gaol_detail::silent);
   }
 
-  interval tanpi(const interval& I)
+  GAOL_UNWATCHED interval tanpi_unwatched(const interval& I)
   {
     GAOL_RND_ENTER();
     interval res = tanpi_upward(I);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval tanpi_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return tanpi_unwatched(I);
+  }
+
+  interval tanpi(const interval& I)
+  {
+    GAOL_WATCHED_CALL(tanpi, (I), (I), return interval::emptyset();)
   }
 
   /*
@@ -321,7 +386,7 @@ namespace gaol_core {
     return x == 0.0 || x == 1.0 || x == -1.0;
   }
 
-  interval asinpi(const interval& I)
+  GAOL_UNWATCHED interval asinpi_unwatched(const interval& I)
   {
     // the part of I outside [-1, 1] is left out, as with acospi, after the
     // check: GCC 13 compared the bounds of the intersection, held in
@@ -333,6 +398,19 @@ namespace gaol_core {
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval asinpi_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return asinpi_unwatched(I);
+  }
+
+  interval asinpi(const interval& I)
+  {
+    GAOL_WATCHED_CALL(asinpi, (I), (I), return interval::emptyset();)
   }
 
   /*
@@ -390,7 +468,7 @@ namespace gaol_core {
       return interval::emptyset();
     }
     if (yl < 0.0 && yu >= 0.0 && xl < 0.0) {
-      return interval(-1.0, 1.0);
+      return interval(-1.0, 1.0, gaol_detail::silent);
     }
     double l, r;
     if (yl >= 0.0) { // Upper half-plane: the angle decreases with x
@@ -403,16 +481,29 @@ namespace gaol_core {
       l = atan2pi_lo(yl, xl);
       r = (yu == 0.0) ? ((xu == 0.0) ? -0.5 : 0.0) : atan2pi_hi(yu, xl);
     }
-    return interval(l, r);
+    return interval(l, r, gaol_detail::silent);
   }
 
-  interval atan2pi(const interval& Y, const interval& X)
+  GAOL_UNWATCHED interval atan2pi_unwatched(const interval& Y, const interval& X)
   {
     GAOL_RND_ENTER();
     interval res = atan2pi_upward(Y, X);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval atan2pi_watched(const interval& Y, const interval& X)
+  {
+    if (gaol_detail::invalid_operand(Y, X)) {
+      return interval::emptyset();
+    }
+    return atan2pi_unwatched(Y, X);
+  }
+
+  interval atan2pi(const interval& Y, const interval& X)
+  {
+    GAOL_WATCHED_CALL(atan2pi, (Y, X), (Y, X), return interval::emptyset();)
   }
 
 
@@ -451,7 +542,7 @@ namespace gaol_core {
     I.left()/interval::pi() (resp. I.right()/interval::pi()) when one of the bounds of I
     is close to a multiple of \pi
   */
-  unsigned short int modulo_k_pi(const interval &I, double &k_left, double &k_right)
+  GAOL_UNWATCHED unsigned short int modulo_k_pi_unwatched(const interval &I, double &k_left, double &k_right)
   {
     // The empty set, whose bounds are NaN, gives NaN and 0, tested first
     // (GAOL v5): the floor of its NaN bounds divided by pi would be the empty
@@ -477,6 +568,20 @@ namespace gaol_core {
     k_left  = a_lo;
     k_right = b_hi;
     return static_cast<unsigned short int>(((finite_a && a_lo == a_hi) ? 2 : 0) + ((finite_b && b_lo == b_hi) ? 1 : 0));
+    }
+
+  GAOL_WATCHED unsigned short int modulo_k_pi_watched(const interval &I, double &k_left, double &k_right)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      k_left = k_right = GAOL_NAN;
+      return 0;
+    }
+    return modulo_k_pi_unwatched(I, k_left, k_right);
+  }
+
+  unsigned short int modulo_k_pi(const interval &I, double &k_left, double &k_right)
+  {
+    GAOL_WATCHED_CALL(modulo_k_pi, (I, k_left, k_right), (I), k_left = k_right = GAOL_NAN; return 0;)
   }
 
 
@@ -510,7 +615,7 @@ namespace gaol_core {
     return nr / ((nr > 0.0) ? gaol_pi_dn : gaol_pi_up);
   }
 
-  interval tan(const interval& I)
+  GAOL_UNWATCHED interval tan_unwatched(const interval& I)
   {
     // Empty set?
     if (I.is_empty()) {
@@ -574,11 +679,24 @@ namespace gaol_core {
     }
     GAOL_RND_KEEP(u); GAOL_RND_KEEP(v);
     GAOL_RND_LEAVE();
-    return interval(u,v);
+    return interval(u,v, gaol_detail::silent);
+    }
+
+  GAOL_WATCHED interval tan_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return tan_unwatched(I);
+  }
+
+  interval tan(const interval& I)
+  {
+    GAOL_WATCHED_CALL(tan, (I), (I), return interval::emptyset();)
   }
 
 
-  interval acos(const interval& I)
+  GAOL_UNWATCHED interval acos_unwatched(const interval& I)
   {
     // The check before the intersection, whose bounds, held in registers,
     // acos_lo() and acos_hi() compare (see asinpi())
@@ -594,10 +712,23 @@ namespace gaol_core {
     double l = acos_lo(J.right()), r = acos_hi(J.left());
     GAOL_RND_KEEP(l); GAOL_RND_KEEP(r);
     GAOL_RND_LEAVE();
-    return interval(l,r);
+    return interval(l,r, gaol_detail::silent);
+    }
+
+  GAOL_WATCHED interval acos_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return acos_unwatched(I);
   }
 
-  interval asin(const interval& I)
+  interval acos(const interval& I)
+  {
+    GAOL_WATCHED_CALL(acos, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval asin_unwatched(const interval& I)
   {
     GAOL_RND_ENTER();
     interval J= I & interval::minus_one_plus_one();
@@ -610,10 +741,23 @@ namespace gaol_core {
     double l = asin_lo(J.left()), r = asin_hi(J.right());
     GAOL_RND_KEEP(l); GAOL_RND_KEEP(r);
     GAOL_RND_LEAVE();
-    return interval(l,r);
+    return interval(l,r, gaol_detail::silent);
+    }
+
+  GAOL_WATCHED interval asin_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return asin_unwatched(I);
   }
 
-  interval atan(const interval& I)
+  interval asin(const interval& I)
+  {
+    GAOL_WATCHED_CALL(asin, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval atan_unwatched(const interval& I)
   {
 	if (I.is_empty()) {
 	  return I;
@@ -621,7 +765,20 @@ namespace gaol_core {
     GAOL_RND_ENTER();
     const double l = atan_lo(I.left()), r = atan_hi(I.right());
     GAOL_RND_LEAVE();
-    return interval(l,r);
+    return interval(l,r, gaol_detail::silent);
+    }
+
+  GAOL_WATCHED interval atan_watched(const interval& I)
+  {
+	if (gaol_detail::invalid_operand(I)) {
+	  return interval::emptyset();
+	}
+	return atan_unwatched(I);
+  }
+
+  interval atan(const interval& I)
+  {
+	GAOL_WATCHED_CALL(atan, (I), (I), return interval::emptyset();)
   }
 
   /*
@@ -646,7 +803,7 @@ namespace gaol_core {
       return interval::emptyset();
     }
     if (yl < 0.0 && yu >= 0.0 && xl < 0.0) {
-      return interval(-gaol_pi_up, gaol_pi_up);
+      return interval(-gaol_pi_up, gaol_pi_up, gaol_detail::silent);
     }
     double l, r;
     if (yl >= 0.0) { // Upper half-plane: the angle decreases with x
@@ -663,16 +820,29 @@ namespace gaol_core {
       l = atan2_lo(yl, xl);
       r = (yu == 0.0) ? ((xu == 0.0) ? -gaol_half_pi_dn : 0.0) : atan2_hi(yu, xl);
     }
-    return interval(l,r);
+    return interval(l,r, gaol_detail::silent);
   }
 
-  interval atan2(const interval& Y, const interval& X)
+  GAOL_UNWATCHED interval atan2_unwatched(const interval& Y, const interval& X)
   {
     GAOL_RND_ENTER();
     interval res = atan2_upward(Y, X);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval atan2_watched(const interval& Y, const interval& X)
+  {
+    if (gaol_detail::invalid_operand(Y, X)) {
+      return interval::emptyset();
+    }
+    return atan2_unwatched(Y, X);
+  }
+
+  interval atan2(const interval& Y, const interval& X)
+  {
+    GAOL_WATCHED_CALL(atan2, (Y, X), (Y, X), return interval::emptyset();)
   }
 
 
@@ -848,23 +1018,49 @@ static inline interval cos_or_sin(double Il, double Ir)
   }
   GAOL_RND_KEEP(u); GAOL_RND_KEEP(v);
   GAOL_RND_LEAVE();
-  return interval(u,v);
+  return interval(u,v, gaol_detail::silent);
 }
 
-  interval cos(const interval& I)
+  GAOL_UNWATCHED interval cos_unwatched(const interval& I)
   {
     if (I.is_empty()) {
       return interval::emptyset();
     }
     return cos_or_sin<false>(-I.left(), I.right());
+    }
+
+  GAOL_WATCHED interval cos_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return cos_unwatched(I);
   }
 
-  interval sin(const interval& I)
+  interval cos(const interval& I)
+  {
+    GAOL_WATCHED_CALL(cos, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval sin_unwatched(const interval& I)
   {
     if (I.is_empty()) {
       return interval::emptyset();
     }
     return cos_or_sin<true>(-I.left(), I.right());
+    }
+
+  GAOL_WATCHED interval sin_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return sin_unwatched(I);
+  }
+
+  interval sin(const interval& I)
+  {
+    GAOL_WATCHED_CALL(sin, (I), (I), return interval::emptyset();)
   }
 
 } // namespace gaol_core

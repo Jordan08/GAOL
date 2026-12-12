@@ -86,7 +86,7 @@
   }
 #endif // !GAOL_SSE2_UNALIGNED_STORAGE
 
-	double hausdorff(const interval &I1, const interval &I2)
+	GAOL_UNWATCHED double hausdorff_unwatched(const interval &I1, const interval &I2)
 	{
 		if (I1.is_empty() || I2.is_empty()) {
 			return std::numeric_limits<double>::quiet_NaN();
@@ -116,6 +116,19 @@
 		GAOL_RND_KEEP(d);
 		GAOL_RND_LEAVE();
 		return d;
+		}
+
+	GAOL_WATCHED double hausdorff_watched(const interval &I1, const interval &I2)
+	{
+		if (gaol_detail::invalid_operand(I1, I2)) {
+		  return std::numeric_limits<double>::quiet_NaN();
+		}
+		return hausdorff_unwatched(I1, I2);
+	}
+
+	double hausdorff(const interval &I1, const interval &I2)
+	{
+		GAOL_WATCHED_CALL(hausdorff, (I1, I2), (I1, I2), return std::numeric_limits<double>::quiet_NaN();)
 	}
 
   // operator-() is inline in gaol_interval_sse.h, as with the NEON and the FPU
@@ -167,6 +180,34 @@
 namespace gaol_detail {
 
   /*
+    Whether the lanes of the operands of a kernel hold no interval while the
+    InvalidOperand mode of the thread is on (GAOL v5): invalid_operand() of
+    gaol_interval_core.h on the lanes, which the kernels below test before
+    anything else, outside the window of the upward direction, and for which
+    they return the lanes of the empty set. The operators of the header that
+    call the kernels test nothing themselves: one load and one jump inside the
+    kernel, where no thread has the mode on, and no instruction more in the
+    code of the program. The kernel computes in the block of its if, its twin
+    after it, for Visual C++ (see GAOL_RETURN_IF_WATCHED() in
+    gaol_interval_core.h).
+  */
+  GAOL_INLINE bool invalid_lanes(__m128d x)
+  {
+    if (!invalid_operand_watched()) {
+      return false;
+    }
+    return invalid_operand_lanes(x);
+  }
+
+  GAOL_INLINE bool invalid_lanes(__m128d x, __m128d y)
+  {
+    if (!invalid_operand_watched()) {
+      return false;
+    }
+    return invalid_operand_lanes(x, y);
+  }
+
+  /*
     The square of I, the empty set or not, whose stored bounds are <-l, r>:
     both products it can need are computed, <-rnddn(l^2), rndup(r^2)> and
     <-rnddn(r^2), rndup(l^2)> (the square of the opposite bounds, swapped),
@@ -181,7 +222,7 @@ namespace gaol_detail {
     made sqr() three times faster). The bounds are
     those of the switch, bit for bit, the sign of the zeros included.
   */
-  GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL sqr_bounds(__m128d x)
+  static GAOL_KERNEL_BODY GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL sqr_bounds_body(__m128d x)
   {
     using namespace gaol_core;
 #if GAOL_AVX512_ARITHMETIC
@@ -212,7 +253,23 @@ namespace gaol_detail {
 #endif
   }
 
-  GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL add_bounds(__m128d x, __m128d y)
+  static GAOL_KERNEL_WATCHED GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL sqr_bounds_watched(__m128d x)
+  {
+    if (invalid_lanes(x)) {
+      return gaol_core::interval::m128_nan;
+    }
+    return sqr_bounds_body(x);
+  }
+
+  GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL sqr_bounds(__m128d x)
+  {
+    if (!invalid_operand_watched()) {
+      return sqr_bounds_body(x);
+    }
+    return sqr_bounds_watched(x);
+  }
+
+  static GAOL_KERNEL_BODY GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL add_bounds_body(__m128d x, __m128d y)
   {
     using namespace gaol_core;
 #if GAOL_AVX512_ARITHMETIC
@@ -227,7 +284,23 @@ namespace gaol_detail {
 #endif
   }
 
-  GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL sub_bounds(__m128d x, __m128d y)
+  static GAOL_KERNEL_WATCHED GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL add_bounds_watched(__m128d x, __m128d y)
+  {
+    if (invalid_lanes(x, y)) {
+      return gaol_core::interval::m128_nan;
+    }
+    return add_bounds_body(x, y);
+  }
+
+  GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL add_bounds(__m128d x, __m128d y)
+  {
+    if (!invalid_operand_watched()) {
+      return add_bounds_body(x, y);
+    }
+    return add_bounds_watched(x, y);
+  }
+
+  static GAOL_KERNEL_BODY GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL sub_bounds_body(__m128d x, __m128d y)
   {
     using namespace gaol_core;
 #if GAOL_AVX512_ARITHMETIC
@@ -242,6 +315,22 @@ namespace gaol_detail {
 #endif
   }
 
+  static GAOL_KERNEL_WATCHED GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL sub_bounds_watched(__m128d x, __m128d y)
+  {
+    if (invalid_lanes(x, y)) {
+      return gaol_core::interval::m128_nan;
+    }
+    return sub_bounds_body(x, y);
+  }
+
+  GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL sub_bounds(__m128d x, __m128d y)
+  {
+    if (!invalid_operand_watched()) {
+      return sub_bounds_body(x, y);
+    }
+    return sub_bounds_watched(x, y);
+  }
+
 } // namespace gaol_detail
 
 namespace gaol_core {
@@ -249,7 +338,7 @@ namespace gaol_core {
   // The operations with a double tell an infinite d and a NaN with quiet
   // comparisons, as interval(double): a NaN d, which < compared, raised the
   // invalid-operation exception (GAOL v5)
-  interval& interval::operator+=(double d)
+  GAOL_KERNEL_BODY interval& interval::add_double_unwatched(double d)
     {
       if (is_empty() || !(gaol_detail::quiet_less(-GAOL_INFINITY, d) && gaol_detail::quiet_less(d, GAOL_INFINITY))) { // interval(d) is empty for an infinite d and for a NaN
         *this = interval::emptyset();
@@ -267,7 +356,15 @@ namespace gaol_core {
 #endif
     }
 
-  interval& interval::operator-=(double d)
+  interval& interval::operator+=(double d)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return add_double_unwatched(d);
+    }
+    return gaol_detail::watched_member<&interval::add_double_unwatched>(*this, d);
+  }
+
+  GAOL_KERNEL_BODY interval& interval::sub_double_unwatched(double d)
     {
       if (is_empty() || !(gaol_detail::quiet_less(-GAOL_INFINITY, d) && gaol_detail::quiet_less(d, GAOL_INFINITY))) { // interval(d) is empty for an infinite d and for a NaN
         *this = interval::emptyset();
@@ -285,7 +382,15 @@ namespace gaol_core {
 #endif
     }
 
-  interval& interval::operator*=(double d)
+  interval& interval::operator-=(double d)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return sub_double_unwatched(d);
+    }
+    return gaol_detail::watched_member<&interval::sub_double_unwatched>(*this, d);
+  }
+
+  GAOL_KERNEL_BODY interval& interval::mul_double_unwatched(double d)
     {
       if (is_empty() || !(gaol_detail::quiet_less(-GAOL_INFINITY, d) && gaol_detail::quiet_less(d, GAOL_INFINITY))) { // interval(d) is empty for an infinite d and for a NaN
         *this = interval::emptyset();
@@ -332,7 +437,15 @@ namespace gaol_core {
 #endif
     }
 
-  interval& interval::operator/=(double d)
+  interval& interval::operator*=(double d)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return mul_double_unwatched(d);
+    }
+    return gaol_detail::watched_member<&interval::mul_double_unwatched>(*this, d);
+  }
+
+  GAOL_KERNEL_BODY interval& interval::div_double_unwatched(double d)
     {
       if (is_empty() || !(gaol_detail::quiet_less(-GAOL_INFINITY, d) && gaol_detail::quiet_less(d, GAOL_INFINITY))) { // interval(d) is empty for an infinite d and for a NaN
         *this = interval::emptyset();
@@ -371,7 +484,15 @@ namespace gaol_core {
 #endif
     }
 
-  interval& interval::operator%=(double d)
+  interval& interval::operator/=(double d)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return div_double_unwatched(d);
+    }
+    return gaol_detail::watched_member<&interval::div_double_unwatched>(*this, d);
+  }
+
+  GAOL_KERNEL_BODY interval& interval::mod_double_unwatched(double d)
     {
       if (is_empty() || !(gaol_detail::quiet_less(-GAOL_INFINITY, d) && gaol_detail::quiet_less(d, GAOL_INFINITY))) { // interval(d) is empty for an infinite d and for a NaN
         *this = interval::emptyset();
@@ -396,6 +517,14 @@ namespace gaol_core {
       return *this;
     }
 
+  interval& interval::operator%=(double d)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return mod_double_unwatched(d);
+    }
+    return gaol_detail::watched_member<&interval::mod_double_unwatched>(*this, d);
+  }
+
 
   interval interval::mid() const
   {
@@ -406,15 +535,15 @@ namespace gaol_core {
     GAOL_RND_ENTER();
     if (is_symmetric()) { // symmetric case handles [-oo, +oo]
       GAOL_RND_LEAVE();
-      return interval(0.0);
+      return interval(0.0, gaol_detail::silent);
     }
     if (left() == -GAOL_INFINITY) {
       GAOL_RND_LEAVE();
-      return interval(-std::numeric_limits<double>::max());
+      return interval(-std::numeric_limits<double>::max(), gaol_detail::silent);
     }
     if (right() == GAOL_INFINITY) {
       GAOL_RND_LEAVE();
-      return interval(std::numeric_limits<double>::max());
+      return interval(std::numeric_limits<double>::max(), gaol_detail::silent);
     }
     double l = left_internal();
     double r = right_internal();
@@ -454,7 +583,7 @@ namespace gaol_core {
     }
     GAOL_RND_KEEP(mid_left); GAOL_RND_KEEP(mid_right);
     GAOL_RND_LEAVE();
-    return interval(mid_left,mid_right);
+    return interval(mid_left,mid_right, gaol_detail::silent);
   }
 
 // #if 0
@@ -777,7 +906,7 @@ namespace gaol_detail {
   +0 and a -0 leaves to maxpd. An empty operand or an infinite bound is the
   rare case, which mul_special() computes.
 */
-GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL mul_bounds(__m128d x, __m128d y)
+static GAOL_KERNEL_BODY GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL mul_bounds_body(__m128d x, __m128d y)
 {
   using namespace gaol_core;
 #if GAOL_AVX512_ARITHMETIC
@@ -829,6 +958,22 @@ GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL mul_bounds(__m128d x, __m128d y)
   GAOL_RND_LEAVE_SSE();
   return res;
 #endif
+}
+
+static GAOL_KERNEL_WATCHED GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL mul_bounds_watched(__m128d x, __m128d y)
+{
+  if (invalid_lanes(x, y)) {
+    return gaol_core::interval::m128_nan;
+  }
+  return mul_bounds_body(x, y);
+}
+
+GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL mul_bounds(__m128d x, __m128d y)
+{
+  if (!invalid_operand_watched()) {
+    return mul_bounds_body(x, y);
+  }
+  return mul_bounds_watched(x, y);
 }
 
 } // namespace gaol_detail
@@ -1032,7 +1177,7 @@ namespace gaol_detail {
   being divided by c, which is finite. The rare cases, an empty operand or a
   divisor with a zero, are the ones of divide_general().
 */
-GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL div_bounds(__m128d x, __m128d y)
+static GAOL_KERNEL_BODY GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL div_bounds_body(__m128d x, __m128d y)
 {
   using namespace gaol_core;
 #if GAOL_AVX512_ARITHMETIC
@@ -1094,6 +1239,22 @@ GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL div_bounds(__m128d x, __m128d y)
   GAOL_RND_LEAVE_SSE();
   return res;
 #endif
+}
+
+static GAOL_KERNEL_WATCHED GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL div_bounds_watched(__m128d x, __m128d y)
+{
+  if (invalid_lanes(x, y)) {
+    return gaol_core::interval::m128_nan;
+  }
+  return div_bounds_body(x, y);
+}
+
+GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL div_bounds(__m128d x, __m128d y)
+{
+  if (!invalid_operand_watched()) {
+    return div_bounds_body(x, y);
+  }
+  return div_bounds_watched(x, y);
 }
 
 } // namespace gaol_detail
@@ -1159,7 +1320,7 @@ interval interval::inverse() const
 //   }
 // #endif
 
-  interval& interval::operator%=(const interval& I)
+  GAOL_KERNEL_BODY interval& interval::mod_unwatched(const interval& I)
   {
 	if (is_empty() || I.is_empty()) {
 		*this = interval::emptyset();
@@ -1286,6 +1447,14 @@ interval interval::inverse() const
 	GAOL_RND_KEEP(xmmbounds);
 	GAOL_RND_LEAVE_SSE();
 	return *this;
+  }
+
+  interval& interval::operator%=(const interval& I)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return mod_unwatched(I);
+    }
+    return gaol_detail::watched_member<&interval::mod_unwatched>(*this, I);
   }
 
   std::ostream& operator<<(std::ostream& out, const __m128d& x)

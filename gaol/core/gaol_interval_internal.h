@@ -326,6 +326,108 @@ namespace gaol_core {
 #  define GAOL_POWN_INLINE inline
 #  define GAOL_POWN_NOINLINE
 #endif
+
+/*
+  The kernels of the InvalidOperand mode (GAOL v5). Each kernel f below is
+  three functions (gaol_interval_sse_impl.h and gaol_interval_neon_impl.h):
+  f_body(), the operation, inline everywhere; f_watched(),
+  out of line and cold, which tests the lanes of the operands (invalid_lanes())
+  and returns the lanes of the empty set for an invalid one, f_body() of them
+  otherwise; and f itself, which calls f_watched() where some thread has the
+  mode on and f_body() otherwise. That call is the last thing f does, a jump:
+  f needs no frame for it, which a call that returned into f would have given
+  it on the path that runs with GCC for 64-bit ARM and with Visual C++, which
+  set up the frame of a function at its entry, whatever path calls. The path
+  that runs adds one load and one jump to the operation.
+*/
+#if defined(__GNUC__) || defined(__clang__)
+#  define GAOL_KERNEL_BODY __attribute__((always_inline)) inline
+#  define GAOL_KERNEL_WATCHED __attribute__((noinline, cold))
+#elif defined(_MSC_VER)
+#  define GAOL_KERNEL_BODY __forceinline
+#  define GAOL_KERNEL_WATCHED __declspec(noinline)
+#else
+#  define GAOL_KERNEL_BODY inline
+#  define GAOL_KERNEL_WATCHED
+#endif
+
+/*
+  The InvalidOperand mode in the functions of the library (GAOL v5). Each
+  function f of the library that takes an interval is three functions:
+  f_unwatched(), the operation, the code f was; f_watched(), which tests the
+  operands (gaol_detail::invalid_operand()) and gives the value for an invalid
+  one, f_unwatched() otherwise; and f, whose body is GAOL_WATCHED_CALL(f,
+  (operands of f), (intervals tested), statement giving the value). The path
+  that runs whatever the mode is to pay one load and one jump, and no frame:
+  - With Clang on x86-64 and 64-bit ARM, f jumps to f_watched() where some
+    thread has the mode on, and to f_unwatched() otherwise, both kept out of
+    line ([[clang::musttail]]: a function returning an interval through a
+    hidden pointer is otherwise never ended with a jump, the pointer being
+    kept across the call to be returned). The code of the operation is then
+    f_unwatched(), the code of f before, unchanged. f_watched() is cold: on
+    64-bit ARM, which has no conditional jump to a function, Clang 21 laid the
+    jump to it out first, and the usual path took two jumps rather than one
+    (sqrt() and floor() 0.34 ns slower on an Apple M2). Testing in place and
+    ending in a call of f_watched() alone was worse on x86-64: Clang saved a
+    register at the entry of sqrt(), and GCC checked the stack protector on
+    every path (read in their code).
+  - Elsewhere, f tests the operands itself and computes in place, f_unwatched()
+    being inlined into it (f_watched() is unused): GCC keeps the registers of
+    the call to the test on its path alone. A call returning an interval on
+    that path gave f, with GCC, the check of the stack protector on every path,
+    and a test that came back into the operation made Clang keep the operands
+    of f in saved registers, with three pushes at its entry: max() and floor()
+    0.6 ns slower, Clang 21 on x86-64.
+  - With the FPU intervals, whose operations check nothing (see
+    gaol_detail::invalid_operand()), the test of the second form is always
+    false: f is the code it was, f_unwatched() inlined into it.
+  The second form calls f_unwatched() in the block of its if, the value for
+  an invalid operand after it, so that Visual C++, which lays the block of an
+  if out right after the test, has the usual path go straight on (see
+  GAOL_RETURN_IF_WATCHED() in gaol_interval_core.h).
+  GAOL_EXCEPTIONS_NOINLINE is what the functions kept out of line carry:
+  gaol_detail::signal_exception() and invalid_operand_lanes() too, which,
+  inlined into max() or sqrt(), gave those functions the frame of their
+  call. Not cold, see invalid_operand_lanes() in gaol_interval_core.h
+*/
+#if defined(__GNUC__) || defined(__clang__)
+#  define GAOL_EXCEPTIONS_NOINLINE __attribute__((noinline))
+#elif defined(_MSC_VER)
+#  define GAOL_EXCEPTIONS_NOINLINE __declspec(noinline)
+#else
+#  define GAOL_EXCEPTIONS_NOINLINE
+#endif
+
+#define GAOL_MUSTTAIL_TWINS 0
+#if GAOL_VECTOR_INTERVALS && defined(__clang__) && defined(__has_cpp_attribute) && (defined(__x86_64__) || defined(__aarch64__)) && !defined(_WIN32)
+#  if __has_cpp_attribute(clang::musttail)
+#    undef GAOL_MUSTTAIL_TWINS
+#    define GAOL_MUSTTAIL_TWINS 1
+#  endif
+#endif
+
+#if GAOL_MUSTTAIL_TWINS
+#  define GAOL_UNWATCHED static GAOL_EXCEPTIONS_NOINLINE
+#  define GAOL_WATCHED static GAOL_COLD GAOL_EXCEPTIONS_NOINLINE
+#  define GAOL_WATCHED_CALL(f, args, tested, value) \
+     if (::gaol_detail::invalid_operand_watched()) { [[clang::musttail]] return f##_watched args; } \
+     [[clang::musttail]] return f##_unwatched args;
+#else
+#  if defined(__GNUC__) || defined(__clang__)
+#    define GAOL_UNWATCHED static __attribute__((always_inline)) inline
+#    define GAOL_WATCHED static __attribute__((unused)) inline
+#  elif defined(_MSC_VER)
+#    define GAOL_UNWATCHED static __forceinline
+#    define GAOL_WATCHED static inline
+#  else
+#    define GAOL_UNWATCHED static inline
+#    define GAOL_WATCHED static inline
+#  endif
+#  define GAOL_WATCHED_CALL(f, args, tested, value) \
+     if (!::gaol_detail::invalid_operand tested) { return f##_unwatched args; } \
+     value
+#endif
+
 // The functions that inline the operations of pown_er_ops (and the ones
 // that call them) carry the target of those: the compiler refuses to inline a
 // function of an AVX-512 target into another. The library needs a processor
@@ -606,7 +708,7 @@ namespace gaol_core {
       return J;
     }
     const double l = acosh_lo(J.left()), r = acosh_hi(J.right());
-    return interval(l,r);
+    return interval(l,r, gaol_detail::silent);
   }
 
   static inline interval asinh_upward(const interval& I)
@@ -615,7 +717,7 @@ namespace gaol_core {
       return I;
     }
     const double l = asinh_lo(I.left()), r = asinh_hi(I.right());
-    return interval(l,r);
+    return interval(l,r, gaol_detail::silent);
   }
 
   // by_division: the infinite bounds at -1 and 1 are those of CORE-MATH, which
@@ -636,7 +738,7 @@ namespace gaol_core {
     }
     const double l = (!by_division && J.left() == -1.0) ? -GAOL_INFINITY : atanh_lo(J.left());
     const double r = (!by_division && J.right() == 1.0) ? GAOL_INFINITY : atanh_hi(J.right());
-    return interval(l,r);
+    return interval(l,r, gaol_detail::silent);
   }
 
   /*
@@ -845,7 +947,7 @@ namespace gaol_core {
     const double w = f(l);
     const double u = exact(l) ? w : previous_float(w);
     const double v = f(r);
-    return interval(maximum(lowest, u), minimum(highest, v));
+    return interval(maximum(lowest, u), minimum(highest, v), gaol_detail::silent);
   }
 
   static inline interval increasing_cr(const interval& I, double (*f)(double),
@@ -890,6 +992,45 @@ namespace gaol_core {
   };
 
 } // namespace gaol_core
+
+#if GAOL_VECTOR_INTERVALS
+namespace gaol_detail {
+  /*
+    The twins of the operators of the library that change their interval
+    (GAOL v5), x /= d or x %= y, out of line: they check the operands, give the
+    empty set for an invalid one, and compute with Unwatched otherwise. The
+    operator computes in the block of its if where no thread has the
+    InvalidOperand mode on, and ends in a call of its twin otherwise, which
+    takes the arguments it was given, in the same registers. The test that
+    came back into the operation, if (invalid_operand(*this)) ... followed by
+    the computation, had Clang 21 for 64-bit ARM save d, this and two more
+    registers at each x /= d, which took 3.5 ns rather than 1.9 on an Apple
+    M2 (read in its code). Cold, a whole function: Clang 21 otherwise laid the
+    jump to the twin out first, the usual path jumping over it, and no part
+    of a window of the rounding direction is split off (see
+    invalid_operand_lanes() in gaol_interval_core.h)
+  */
+  template <gaol_core::interval& (gaol_core::interval::*Unwatched)(double)>
+  GAOL_COLD GAOL_EXCEPTIONS_NOINLINE gaol_core::interval& watched_member(gaol_core::interval& x, double d)
+  {
+    if (invalid_operand(x)) {
+      x = gaol_core::interval::emptyset();
+      return x;
+    }
+    return (x.*Unwatched)(d);
+  }
+
+  template <gaol_core::interval& (gaol_core::interval::*Unwatched)(const gaol_core::interval&)>
+  GAOL_COLD GAOL_EXCEPTIONS_NOINLINE gaol_core::interval& watched_member(gaol_core::interval& x, const gaol_core::interval& y)
+  {
+    if (invalid_operand(x, y)) {
+      x = gaol_core::interval::emptyset();
+      return x;
+    }
+    return (x.*Unwatched)(y);
+  }
+} // namespace gaol_detail
+#endif
 
 /*
   The kernels of each kind of intervals that more than one source takes: the
@@ -937,7 +1078,7 @@ namespace gaol_core {
     }
     switch (n) {
     case 0:
-      return interval(1.0);
+      return interval(1.0, gaol_detail::silent);
     case 1:
       return I;
     case -1:
@@ -1032,7 +1173,7 @@ namespace gaol_core {
     }
     const double l = gaol_detail::quiet_greater(left, 0.0) ? -gaol_minus_sqrt_down(left, gaol_sqrt_up(left)) : 0.0;
     const double r = gaol_sqrt_up(right);
-    return interval(l,r);
+    return interval(l,r, gaol_detail::silent);
   }
 
   /*

@@ -92,6 +92,10 @@ set(GAOL_TESTS
   relations
   reverse_mappings
   trigonometric
+  # The exceptions of IEEE 1788-2015 and the InvalidOperand mode, each thread
+  # having its own handler and mode: the only test that starts threads (GAOL
+  # v5, see below)
+  exceptions
 )
 # intervalf and interval2f: the intervals of floats, which only a developer of
 # GAOL compiles, defining GAOL_FLOAT_INTERVALS in gaol/gaol_config.h. Their
@@ -469,7 +473,15 @@ if(CMAKE_HOST_UNIX AND NOT CMAKE_CROSSCOMPILING)
   set_tests_properties(automatic_configuration PROPERTIES LABELS unit TIMEOUT 1100)
 endif()
 
-# Commented out: the tests run no thread (GAOL v5)
+# exceptions starts two threads at once (std::thread), to check that the handler
+# of the exceptions and the InvalidOperand mode of a thread are its own: the
+# only test linked with the threads of the system, which the glibc before 2.34
+# needs -pthread for (GAOL v5). configure (PTHREAD_FLAGS) and meson
+# (dependency('threads')) give it the same
+find_package(Threads REQUIRED)
+target_link_libraries(gaol_test_exceptions PRIVATE Threads::Threads)
+
+# Commented out: the other tests run no thread (GAOL v5)
 # # ieee1788 calls intervalToExact() in a thread of its own (std::thread), and
 # # expressions reads strings in four threads at once, which needs -pthread with
 # # the glibc before 2.34

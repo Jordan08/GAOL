@@ -51,7 +51,7 @@ GAOL_TESTS = interval_ieee_basic arithmetic elementary rounding_direction number
 	static_initialization debugging fast_math_link test_ibex_codac u128_select \
 	arithmetic_operators assignment constants constructor float_functions \
 	generic_functions input_output interval_functions misc non_arithmetic \
-	relations reverse_mappings trigonometric
+	relations reverse_mappings trigonometric exceptions
 # intervalf and interval2f: built and run only where a developer of GAOL
 # defines GAOL_FLOAT_INTERVALS in gaol/gaol_config.h, interval2f where the build
 # uses the SSE3 instructions (not in a universal build of macOS), and otherwise
@@ -67,6 +67,10 @@ endif
 # includes gaol/math/gaol_u128.h and links nothing of GAOL (GAOL v5)
 u128_select_SOURCES = u128_select.c
 u128_select_LDADD =
+# exceptions, the only test that starts threads, with the threads of the system,
+# which the glibc before 2.34 needs -pthread for (GAOL v5; see CMakeLists.txt)
+exceptions_CXXFLAGS = $(AM_CXXFLAGS) $(PTHREAD_FLAGS)
+exceptions_LDFLAGS = $(AM_LDFLAGS) $(PTHREAD_FLAGS)
 # The tests of the sources of the library, compiled with its flags (GAOL v5; see
 # CMakeLists.txt)
 compoundm1_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@

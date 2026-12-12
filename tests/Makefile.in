@@ -175,7 +175,8 @@ am__EXEEXT_4 = interval_ieee_basic$(EXEEXT) arithmetic$(EXEEXT) \
 	input_output$(EXEEXT) interval_functions$(EXEEXT) \
 	misc$(EXEEXT) non_arithmetic$(EXEEXT) relations$(EXEEXT) \
 	reverse_mappings$(EXEEXT) trigonometric$(EXEEXT) \
-	$(am__EXEEXT_1) $(am__EXEEXT_2) $(am__EXEEXT_3)
+	exceptions$(EXEEXT) $(am__EXEEXT_1) $(am__EXEEXT_2) \
+	$(am__EXEEXT_3)
 @GAOL_TAKES_FAST_MATH_OPTIONS_TRUE@am__EXEEXT_5 = project_options_fast_math$(EXEEXT) \
 @GAOL_TAKES_FAST_MATH_OPTIONS_TRUE@	project_options_finite_math_only$(EXEEXT)
 @GAOL_TAKES_NO_HONOR_OPTIONS_TRUE@am__EXEEXT_6 = project_options_no_honor_nans$(EXEEXT) \
@@ -239,6 +240,13 @@ elementary_SOURCES = elementary.cpp
 elementary_OBJECTS = elementary.$(OBJEXT)
 elementary_LDADD = $(LDADD)
 elementary_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
+exceptions_SOURCES = exceptions.cpp
+exceptions_OBJECTS = exceptions-exceptions.$(OBJEXT)
+exceptions_LDADD = $(LDADD)
+exceptions_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
+exceptions_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) \
+	$(LIBTOOLFLAGS) --mode=link $(CXXLD) $(exceptions_CXXFLAGS) \
+	$(CXXFLAGS) $(exceptions_LDFLAGS) $(LDFLAGS) -o $@
 expressions_SOURCES = expressions.cpp
 expressions_OBJECTS = expressions.$(OBJEXT)
 expressions_LDADD = $(LDADD)
@@ -420,6 +428,7 @@ am__depfiles_remade = ./$(DEPDIR)/arithmetic.Po \
 	./$(DEPDIR)/compoundm1-compoundm1.Po ./$(DEPDIR)/constants.Po \
 	./$(DEPDIR)/constructor.Po ./$(DEPDIR)/core_math-core_math.Po \
 	./$(DEPDIR)/debugging.Po ./$(DEPDIR)/elementary.Po \
+	./$(DEPDIR)/exceptions-exceptions.Po \
 	./$(DEPDIR)/expressions.Po \
 	./$(DEPDIR)/extended_precision-extended_precision.Po \
 	./$(DEPDIR)/fast_math_link.Po ./$(DEPDIR)/float_functions.Po \
@@ -480,8 +489,8 @@ am__v_CXXLD_1 =
 SOURCES = arithmetic.cpp arithmetic_operators.cpp assignment.cpp \
 	automatic_cleanup.cpp bad_snprintf.cpp compoundm1.cpp \
 	constants.cpp constructor.cpp core_math.cpp debugging.cpp \
-	elementary.cpp expressions.cpp extended_precision.cpp \
-	fast_math_link.cpp float_functions.cpp \
+	elementary.cpp exceptions.cpp expressions.cpp \
+	extended_precision.cpp fast_math_link.cpp float_functions.cpp \
 	$(gaol_performance_SOURCES) generic_functions.cpp ieee1788.cpp \
 	input_output.cpp interval2f.cpp interval_functions.cpp \
 	interval_ieee_basic.cpp intervalf.cpp misc.cpp \
@@ -496,8 +505,8 @@ SOURCES = arithmetic.cpp arithmetic_operators.cpp assignment.cpp \
 DIST_SOURCES = arithmetic.cpp arithmetic_operators.cpp assignment.cpp \
 	automatic_cleanup.cpp bad_snprintf.cpp compoundm1.cpp \
 	constants.cpp constructor.cpp core_math.cpp debugging.cpp \
-	elementary.cpp expressions.cpp extended_precision.cpp \
-	fast_math_link.cpp float_functions.cpp \
+	elementary.cpp exceptions.cpp expressions.cpp \
+	extended_precision.cpp fast_math_link.cpp float_functions.cpp \
 	$(gaol_performance_SOURCES) generic_functions.cpp ieee1788.cpp \
 	input_output.cpp interval2f.cpp interval_functions.cpp \
 	interval_ieee_basic.cpp intervalf.cpp misc.cpp \
@@ -918,12 +927,16 @@ GAOL_TESTS = interval_ieee_basic arithmetic elementary \
 	u128_select arithmetic_operators assignment constants \
 	constructor float_functions generic_functions input_output \
 	interval_functions misc non_arithmetic relations \
-	reverse_mappings trigonometric $(am__append_1) $(am__append_2) \
-	$(am__append_3)
+	reverse_mappings trigonometric exceptions $(am__append_1) \
+	$(am__append_2) $(am__append_3)
 # u128_select: a program in C, as the sources of CORE-MATH are, which only
 # includes gaol/math/gaol_u128.h and links nothing of GAOL (GAOL v5)
 u128_select_SOURCES = u128_select.c
 u128_select_LDADD = 
+# exceptions, the only test that starts threads, with the threads of the system,
+# which the glibc before 2.34 needs -pthread for (GAOL v5; see CMakeLists.txt)
+exceptions_CXXFLAGS = $(AM_CXXFLAGS) $(PTHREAD_FLAGS)
+exceptions_LDFLAGS = $(AM_LDFLAGS) $(PTHREAD_FLAGS)
 # The tests of the sources of the library, compiled with its flags (GAOL v5; see
 # CMakeLists.txt)
 compoundm1_CXXFLAGS = $(AM_CXXFLAGS) @GAOL_INTERVAL_CXXFLAGS@
@@ -1135,6 +1148,10 @@ elementary$(EXEEXT): $(elementary_OBJECTS) $(elementary_DEPENDENCIES) $(EXTRA_el
 	@rm -f elementary$(EXEEXT)
 	$(AM_V_CXXLD)$(CXXLINK) $(elementary_OBJECTS) $(elementary_LDADD) $(LIBS)
 
+exceptions$(EXEEXT): $(exceptions_OBJECTS) $(exceptions_DEPENDENCIES) $(EXTRA_exceptions_DEPENDENCIES) 
+	@rm -f exceptions$(EXEEXT)
+	$(AM_V_CXXLD)$(exceptions_LINK) $(exceptions_OBJECTS) $(exceptions_LDADD) $(LIBS)
+
 expressions$(EXEEXT): $(expressions_OBJECTS) $(expressions_DEPENDENCIES) $(EXTRA_expressions_DEPENDENCIES) 
 	@rm -f expressions$(EXEEXT)
 	$(AM_V_CXXLD)$(CXXLINK) $(expressions_OBJECTS) $(expressions_LDADD) $(LIBS)
@@ -1268,6 +1285,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/core_math-core_math.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/debugging.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/elementary.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/exceptions-exceptions.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/expressions.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/extended_precision-extended_precision.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fast_math_link.Po@am__quote@ # am--include-marker
@@ -1379,6 +1397,20 @@ core_math-core_math.obj: core_math.cpp
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='core_math.cpp' object='core_math-core_math.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(core_math_CXXFLAGS) $(CXXFLAGS) -c -o core_math-core_math.obj `if test -f 'core_math.cpp'; then $(CYGPATH_W) 'core_math.cpp'; else $(CYGPATH_W) '$(srcdir)/core_math.cpp'; fi`
+
+exceptions-exceptions.o: exceptions.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(exceptions_CXXFLAGS) $(CXXFLAGS) -MT exceptions-exceptions.o -MD -MP -MF $(DEPDIR)/exceptions-exceptions.Tpo -c -o exceptions-exceptions.o `test -f 'exceptions.cpp' || echo '$(srcdir)/'`exceptions.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/exceptions-exceptions.Tpo $(DEPDIR)/exceptions-exceptions.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='exceptions.cpp' object='exceptions-exceptions.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(exceptions_CXXFLAGS) $(CXXFLAGS) -c -o exceptions-exceptions.o `test -f 'exceptions.cpp' || echo '$(srcdir)/'`exceptions.cpp
+
+exceptions-exceptions.obj: exceptions.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(exceptions_CXXFLAGS) $(CXXFLAGS) -MT exceptions-exceptions.obj -MD -MP -MF $(DEPDIR)/exceptions-exceptions.Tpo -c -o exceptions-exceptions.obj `if test -f 'exceptions.cpp'; then $(CYGPATH_W) 'exceptions.cpp'; else $(CYGPATH_W) '$(srcdir)/exceptions.cpp'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/exceptions-exceptions.Tpo $(DEPDIR)/exceptions-exceptions.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='exceptions.cpp' object='exceptions-exceptions.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(exceptions_CXXFLAGS) $(CXXFLAGS) -c -o exceptions-exceptions.obj `if test -f 'exceptions.cpp'; then $(CYGPATH_W) 'exceptions.cpp'; else $(CYGPATH_W) '$(srcdir)/exceptions.cpp'; fi`
 
 extended_precision-extended_precision.o: extended_precision.cpp
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(extended_precision_CXXFLAGS) $(CXXFLAGS) -MT extended_precision-extended_precision.o -MD -MP -MF $(DEPDIR)/extended_precision-extended_precision.Tpo -c -o extended_precision-extended_precision.o `test -f 'extended_precision.cpp' || echo '$(srcdir)/'`extended_precision.cpp
@@ -1933,6 +1965,13 @@ trigonometric.log: trigonometric$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+exceptions.log: exceptions$(EXEEXT)
+	@p='exceptions$(EXEEXT)'; \
+	b='exceptions'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 intervalf.log: intervalf$(EXEEXT)
 	@p='intervalf$(EXEEXT)'; \
 	b='intervalf'; \
@@ -2094,6 +2133,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/core_math-core_math.Po
 	-rm -f ./$(DEPDIR)/debugging.Po
 	-rm -f ./$(DEPDIR)/elementary.Po
+	-rm -f ./$(DEPDIR)/exceptions-exceptions.Po
 	-rm -f ./$(DEPDIR)/expressions.Po
 	-rm -f ./$(DEPDIR)/extended_precision-extended_precision.Po
 	-rm -f ./$(DEPDIR)/fast_math_link.Po
@@ -2179,6 +2219,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/core_math-core_math.Po
 	-rm -f ./$(DEPDIR)/debugging.Po
 	-rm -f ./$(DEPDIR)/elementary.Po
+	-rm -f ./$(DEPDIR)/exceptions-exceptions.Po
 	-rm -f ./$(DEPDIR)/expressions.Po
 	-rm -f ./$(DEPDIR)/extended_precision-extended_precision.Po
 	-rm -f ./$(DEPDIR)/fast_math_link.Po

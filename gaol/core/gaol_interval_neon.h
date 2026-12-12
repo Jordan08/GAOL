@@ -153,12 +153,12 @@ GAOL_INLINE interval::interval(const float64x2_t& v)
 
 GAOL_INLINE interval interval::positive(void)
 {
-  return interval(0.0,std::numeric_limits<double>::infinity());
+  return interval(0.0,std::numeric_limits<double>::infinity(), gaol_detail::silent);
 }
 
 GAOL_INLINE interval interval::negative(void)
 {
-  return interval(-std::numeric_limits<double>::infinity(),0.0);
+  return interval(-std::numeric_limits<double>::infinity(),0.0, gaol_detail::silent);
 }
 
 namespace neon_detail {
@@ -214,12 +214,26 @@ namespace neon_detail {
 // through GAOL_FPU_SCALAR() as with the FPU intervals (gaol_interval_detail.h):
 // GCC for 64-bit ARM vectorizes loops of constructions and compares the
 // bounds of every element, an empty one included, with signaling comparisons
+GAOL_INLINE interval::interval(double v, gaol_detail::silent_t)
+{
+  GAOL_FPU_SCALAR(v);
+  if (GAOL_UNLIKELY(!neon_detail::finite_double(v))) { // a NaN and an infinity
+    neon_detail::keep_branch();
+    neonbounds = vdupq_n_f64(std::numeric_limits<double>::quiet_NaN());
+  } else {
+    neonbounds = neon_detail::stored(-v, v);
+  }
+}
+
+// The same, which signals UndefinedOperation for the empty set, in its
+// branch alone (GAOL v5)
 GAOL_INLINE interval::interval(double v)
 {
   GAOL_FPU_SCALAR(v);
   if (GAOL_UNLIKELY(!neon_detail::finite_double(v))) { // a NaN and an infinity
     neon_detail::keep_branch();
     neonbounds = vdupq_n_f64(std::numeric_limits<double>::quiet_NaN());
+    gaol_detail::signal_exception(interval_exception::UndefinedOperation);
   } else {
     neonbounds = neon_detail::stored(-v, v);
   }
@@ -232,6 +246,19 @@ GAOL_INLINE interval::interval(double v)
 // (neon_detail::valid_bounds(), which is gaol_detail::bound_less_equal() of
 // gaol_port.h and the tests of the infinities), which the modes that flush
 // the subnormals to zero do not change
+GAOL_INLINE interval::interval(double l, double r, gaol_detail::silent_t)
+{
+  GAOL_FPU_SCALAR(l);
+  GAOL_FPU_SCALAR(r);
+  if (neon_detail::valid_bounds(l, r)) {
+    neonbounds = neon_detail::stored(-l, r);
+  } else {
+    neonbounds = vdupq_n_f64(std::numeric_limits<double>::quiet_NaN());
+  }
+}
+
+// The same, which signals UndefinedOperation for the empty set, in its
+// branch alone (GAOL v5)
 GAOL_INLINE interval::interval(double l, double r)
 {
   GAOL_FPU_SCALAR(l);
@@ -240,6 +267,7 @@ GAOL_INLINE interval::interval(double l, double r)
     neonbounds = neon_detail::stored(-l, r);
   } else {
     neonbounds = vdupq_n_f64(std::numeric_limits<double>::quiet_NaN());
+    gaol_detail::signal_exception(interval_exception::UndefinedOperation);
   }
 }
 
@@ -278,7 +306,16 @@ GAOL_INLINE float64x2_t& interval::get_neoninterval(void)
 // of the empty set)
 GAOL_INLINE interval interval::operator-(void) const
 {
+  GAOL_RETURN_IF_WATCHED(interval(opposite_watched(neonbounds), gaol_detail::unchecked_bounds))
   return interval(vextq_f64(neonbounds, neonbounds, 1), gaol_detail::unchecked_bounds);
+}
+
+GAOL_OUT_OF_LINE float64x2_t interval::opposite_watched(float64x2_t x)
+{
+  if (gaol_detail::invalid_operand_lanes(x)) {
+    return vdupq_n_f64(std::numeric_limits<double>::quiet_NaN());
+  }
+  return vextq_f64(x, x, 1);
 }
 
 /*
@@ -294,6 +331,25 @@ GAOL_INLINE interval interval::operator-(void) const
   of the interface with bounds that cross.
 */
 GAOL_INLINE interval& interval::operator&=(const interval& I)
+{
+  if (!gaol_detail::invalid_operand_watched()) {
+    return intersect_unwatched(I);
+  }
+  neonbounds = intersect_watched(neonbounds, I.neonbounds);
+  return *this;
+}
+
+GAOL_OUT_OF_LINE float64x2_t interval::intersect_watched(float64x2_t x, float64x2_t y)
+{
+  if (gaol_detail::invalid_operand_lanes(x, y)) {
+    return vdupq_n_f64(std::numeric_limits<double>::quiet_NaN());
+  }
+  interval r(x, gaol_detail::unchecked_bounds);
+  r.intersect_unwatched(interval(y, gaol_detail::unchecked_bounds));
+  return r.get_neoninterval();
+}
+
+GAOL_INLINE_BODY interval& interval::intersect_unwatched(const interval& I)
 {
   using namespace neon_detail;
   if (any_lane(vorrq_u64(nan_lanes(neonbounds), nan_lanes(I.neonbounds)))) {
@@ -315,6 +371,25 @@ GAOL_INLINE interval& interval::operator&=(const interval& I)
 
 // The hull; the empty operand has the lowest keys, and is left out
 GAOL_INLINE interval& interval::operator|=(const interval& I)
+{
+  if (!gaol_detail::invalid_operand_watched()) {
+    return hull_unwatched(I);
+  }
+  neonbounds = hull_watched(neonbounds, I.neonbounds);
+  return *this;
+}
+
+GAOL_OUT_OF_LINE float64x2_t interval::hull_watched(float64x2_t x, float64x2_t y)
+{
+  if (gaol_detail::invalid_operand_lanes(x, y)) {
+    return vdupq_n_f64(std::numeric_limits<double>::quiet_NaN());
+  }
+  interval r(x, gaol_detail::unchecked_bounds);
+  r.hull_unwatched(interval(y, gaol_detail::unchecked_bounds));
+  return r.get_neoninterval();
+}
+
+GAOL_INLINE_BODY interval& interval::hull_unwatched(const interval& I)
 {
   using namespace neon_detail;
   neonbounds = vbslq_f64(vcltq_s64(bound_keys_nan_lowest(neonbounds), bound_keys_nan_lowest(I.neonbounds)),
