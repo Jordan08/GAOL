@@ -38,9 +38,16 @@ runs:
         if [ "$RUNNER_OS" = Linux ]; then
           sudo apt-get update -q
           sudo apt-get install -y -q g++ cmake make
-        elif [ "$RUNNER_OS" = macOS ]; then
-          # gtimeout, which configure looks for: macOS has no timeout, and
-          # make check would give no test a time limit
+        elif [ "$RUNNER_OS" = macOS ] && [ "$RUNNER_ARCH" != X64 ]; then
+          # timeout of GNU coreutils, which configure looks for (Homebrew
+          # installs it as timeout and gtimeout): macOS has none, and make
+          # check would give no test a time limit. Not on Intel, where make
+          # check runs without one, within the timeout-minutes of its step:
+          # Homebrew builds no bottle for macOS on Intel any more, and on the
+          # image of 7 December 2026 (Homebrew 7) brew compiled coreutils
+          # from its GNU sources, which the runners could not download on 11
+          # December, twice (GAOL v5). The tests keep the limit on macOS
+          # arm64 and on Linux
           brew install coreutils
         fi
     - name: configure generated for the version of VERSION.txt
