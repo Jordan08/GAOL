@@ -877,9 +877,11 @@ which `numbers` checks there too.
   sanitizers on Linux).
   Meson gives every test, the examples included, 300 s, and so does
   `make check` of the autotools build where `configure` finds `timeout` (GNU
-  coreutils, `gtimeout` where Homebrew installs it, as the macOS jobs of the
-  continuous integration do; `configure` prints what it found): a test that
-  hangs fails with the status 124 of `timeout`.
+  coreutils, which Homebrew installs as `timeout` and `gtimeout`, as the macOS
+  arm64 jobs of the continuous integration do, but not the x86_64 one: Homebrew
+  builds no bottle for macOS on Intel any more, and the runners failed to
+  download the GNU sources it then compiles; `configure` prints what it found):
+  a test that hangs fails with the status 124 of `timeout`.
   `make check GAOL_TEST_TIMEOUT=900` gives a slower build more time (GAOL v5:
   `make check` had no limit, and meson gave the examples its 30 s).
   Numbers of 5000 to 20000 characters, in decimal, in hexadecimal and in the
