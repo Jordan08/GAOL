@@ -466,7 +466,8 @@ endif()
 # GAOL_INTERVAL_FLAGS are the flags of GAOL's own sources and of CORE-MATH, and
 # of the tests that compute in other rounding directions themselves
 # (tests/CMakeLists.txt) and of gaol_bench, the benchmark of make perf, compiled
-# as doc/compare/code/env.sh compiles it (below): the code using GAOL is given
+# as doc/compare/code/env.sh compiles it but for -msse3, which env.sh adds as
+# the published measures had it (below): the code using GAOL is given
 # none of them but -fno-fast-math, and -frounding-math without
 # GAOL_PRESERVE_ROUNDING, for its own doubles (GAOL v5;
 # gaol::gaol and gaol.pc gave them all), as no inline function of the installed
@@ -1221,8 +1222,8 @@ endif()
 
 # On x86 processors, with GAOL_SIMD (--enable-simd of configure), the intervals
 # of GAOL are computed with SSE2 instructions (gaol/core/gaol_interval_sse.h),
-# as configure and meson do (the compiler decides, not the processor). Visual C++
-# and clang-cl take them on x64 (GAOL v5),
+# as configure and meson do (the compiler decides, not the processor). Visual
+# C++ and clang-cl take them on x64 (GAOL v5),
 # where SSE2 is the baseline of the processor and no flag is to be given
 # (cl does not know -msse2): gaol/core/gaol_interval_sse_impl.h is written for the
 # __m128d of Visual C++, a structure and not a vector, and needs no asm
@@ -2333,9 +2334,9 @@ if(GAOL_IS_TOP_LEVEL AND NOT GAOL_DEBUG)
   target_compile_definitions(gaol_bench PRIVATE GAOL_BENCH_NAME="gaol5")
   # The flags of interval arithmetic and the fused multiply-add instructions of
   # this build, which gaol::gaol no longer gives but -frounding-math (GAOL v5),
-  # as doc/compare/code/env.sh gives them to the programs of the benchmark: the
-  # line "C++ flags" of doc/compare/performance.md, which run_perf.sh keeps,
-  # says them
+  # as doc/compare/code/env.sh gives them to the programs of the benchmark,
+  # which adds -msse3 as the published measures had it (the line "C++ flags"
+  # of doc/compare/performance.md, which run_perf.sh keeps, says its flags)
   target_compile_options(gaol_bench PRIVATE ${GAOL_INTERVAL_FLAGS} ${GAOL_FMA_FLAGS})
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     find_program(GAOL_BASH bash)

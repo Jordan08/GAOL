@@ -1093,7 +1093,8 @@ endif
 # builds it, with the flags of interval arithmetic and the fused multiply-add
 # instructions, which gaol_dep no longer gives but -fno-fast-math and
 # -frounding-math (GAOL v5), as
-# doc/compare/code/env.sh gives them to the programs of the benchmark.
+# doc/compare/code/env.sh gives them to the programs of the benchmark (env.sh
+# adds -msse3, as the published measures had it).
 bash = find_program('bash', required: false)
 if not get_option('enable-debug')
   bench_dir = meson.current_source_dir() + '/doc/compare/code'

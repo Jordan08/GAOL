@@ -29,8 +29,8 @@
 # #cmakedefine is defined to 1 if a --define says so (--define
 # GAOL_USING_SSE2_INSTRUCTIONS for the SSE2 intervals, --define
 # GAOL_PRESERVE_ROUNDING, --define GAOL_HAVE_FENV_H, and --define NAME=VALUE
-# for another value), and left undefined otherwise; a
-# name that the template does not know is an error.
+# for another value), and left undefined otherwise; a name that the template
+# does not know is an error.
 # GAOL_HAVE_FENV_H is defined, as the three builds do, unless --define
 # GAOL_HAVE_FENV_H=0 says otherwise.
 #

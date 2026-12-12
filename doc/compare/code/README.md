@@ -62,9 +62,9 @@ their programs with `-mfma` too, and those of GAOL v5 with the flags of
 interval arithmetic, `-msse2` and `-msse3` as well (`gaol_cflags()` of
 `env.sh`), which its `gaol.pc` gave until it left them to the library (#449);
 the target `gaol_bench` of the three builds, for `make perf`, takes the flags
-of the library, `-msse2` without `-msse3`. Solaris
-Studio's intervals are computed by `libsunimath`, compiled already, which no
-flag reaches.
+of interval arithmetic and the fused multiply-add instructions of the build,
+`-msse2` without `-msse3`. Solaris Studio's intervals are computed by
+`libsunimath`, compiled already, which no flag reaches.
 
 ## Running
 
