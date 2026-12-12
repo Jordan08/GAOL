@@ -1,11 +1,14 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `2e8b9209` de `dev` (la fusion
-de #498 le 12 décembre 2026 à 13 h 33 UTC, hors des points : les
-bibliothèques de la Release, sur les 39 configurations de celle de Codac et
-9 variantes AVX-512 ; #502, fusionnée juste après, `98cea339`, a ses
-registres par sa session ; avant, `bfe2fe5a`, la fusion de #497 le 10
-décembre à 21 h 17 UTC, hors des points : les sanitizers
+Ce qui reste à faire sur GAOL v5 au commit `98cea339` de `dev` (la fusion
+de #502 le 12 décembre 2026 à 13 h 34 UTC, hors des points : `pipx`,
+`gcc@15` et `coreutils` sur macOS 15 x86_64, où Homebrew 7 ne fait plus de
+bouteilles ; #499 et #500, fusionnées ensuite, `4f7ccbff` et `23fe7f7d`, ont
+leurs registres par leur session ; avant, `2e8b9209`, la fusion de #498 à
+13 h 33 UTC, hors des points : les bibliothèques de la Release, sur les 39
+configurations de celle de Codac et 9 variantes AVX-512 ; avant, `bfe2fe5a`,
+la fusion de
+#497 le 10 décembre à 21 h 17 UTC, hors des points : les sanitizers
 de macOS 15 x86_64 avec GCC 15 ; avant, `f6171faa`, la fusion de #495 le 9
 décembre à 22 h 08 UTC : la version 5.2.0, avec la synthèse de #488, #489
 et #491 à #494, et #496 dans `master`, `0bab22bb` ; avant,
@@ -18,7 +21,8 @@ les registres viennent de sa session ; avant, `6b501a43`, la fusion de #488 le
 8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et #485) : la tâche
 VN, ajoutée le 6 décembre après le nettoyage de `TODO_AFTER.md`
 (`TODO_DONE.md` 3.98), ce que #485 à #489 laissent à faire, et ce que laisse
-la version 5.2.0, faite le 10 décembre, et ce que laisse #498 (ci-dessous).
+la version 5.2.0, faite le 10 décembre, et ce que laissent #498 et #502
+(ci-dessous).
 Cinq pull requests sont ouvertes : #499 (VN.1), #500 (VN.2), #501 (la
 simplification de `gaol/`), #503 et #504 (ses deux suites : le retrait de
 `gaol/float/`, et du namespace `nearest`).
@@ -204,6 +208,30 @@ n'exécute pas le code ARM 32 bits se relance, sans qemu (3.110). Restent :
   ni VN (*décidé le 10 décembre*). Le mot est venu le 10 décembre au soir :
   « traite une par une les tâches qu'il reste dans le fichier TODO.md »
   (`TODO_DONE.md` 3.108).
+- **Les jobs macOS 15 x86_64 de `build-systems.yml`** (trouvés le 10
+  décembre, après la fusion de #497) : sur l'image du 7 décembre, `brew
+  install pipx` compilait `pipx`, CMake et Python 3.15, puis échouait (b15 et
+  b14 c2). #502, ouverte le 11 décembre sur le mot du mainteneur, garde le
+  `pipx` de l'image, donne la même forme à la ligne `gcc@N` de #497 et
+  corrige les durées de `doc/continuous-integration.md` (ses réponses du 11
+  décembre) ; b14 c1 ayant ensuite échoué deux fois à télécharger chez GNU
+  les sources de `coreutils`, que Homebrew compile sur cette image, elle
+  n'installe plus `coreutils` sur macOS Intel, où `make check` tourne sans
+  limite par test (sa réponse du 12 décembre ; `TODO_DONE.md` 3.111). Le
+  mainteneur l'a fusionnée le 12 décembre à 13 h 34 UTC (`98cea339` ;
+  `TODO_DONE.md` 2.3), sa CI verte sur la nouvelle image. Deux de ses
+  questions ouvertes restent :
+  - les durées de `doc/continuous-integration.md` (vers la ligne 500) disent
+    encore que, sur l'image du 7 décembre, `brew` compile `coreutils` et
+    OpenSSL 4 et que la configuration autotools prend 22 minutes ; depuis
+    #502, b14 y prend 16 minutes et b15 8, et la conclusion ne change pas
+    (les deux ensemble dépassent les quinze minutes d'un groupe). Corriger
+    la phrase dans une autre pull request ? *À décider.*
+  - les commentaires de `configure.ac` (lignes 1106-1107) et de l'action
+    `macos-universal-autotools` (ligne 40) disent que Homebrew donne
+    `gtimeout`, alors qu'il installe `timeout` sans préfixe, que `configure`
+    trouve en premier ; rien n'en dépend. Les corriger dans une autre pull
+    request ? *À décider.*
 
 ## Comment tenir ce fichier
 

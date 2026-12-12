@@ -14,9 +14,12 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 12 décembre 2026, au commit `2e8b9209` de `dev` (la
-fusion de #498, hors des points : les bibliothèques de la Release ; #502,
-fusionnée juste après, a ses registres par sa session), après `bfe2fe5a` (la
+Dernière mise à jour : 12 décembre 2026, au commit `98cea339` de `dev` (la
+fusion de #502, hors des points : `pipx`, `gcc@15` et `coreutils` sur macOS
+15 x86_64 ; #499 et #500, fusionnées ensuite, ont leurs registres par leur
+session), après
+`2e8b9209` (la fusion de #498, hors des points : les bibliothèques de la
+Release), après `bfe2fe5a` (la
 fusion de #497, hors des points : les sanitizers de macOS 15 x86_64 avec GCC
 15), après `f6171faa` (la
 fusion de #495 : la version 5.2.0, avec la synthèse de #488, #489 et #491 à
@@ -1363,7 +1366,9 @@ git ls-remote --heads origin
   des points : les sanitizers de macOS 15 x86_64 avec GCC 15 ; 2.3, 3.107 et
   7.140) à 21 h 17 UTC (`bfe2fe5a`), puis, le 12 décembre, #498 (hors des
   points : les bibliothèques de la Release ; 2.3, 3.110 et 7.146) à 13 h 33
-  UTC (`2e8b9209`) ;
+  UTC (`2e8b9209`), et #502 (hors des points : `pipx`, `gcc@15` et
+  `coreutils` sur macOS 15 x86_64 ; 2.3, 3.111 et 7.147) à 13 h 34 UTC
+  (`98cea339`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
 - **En cours** : #499 (VN.1, le diagnostic de `reverse` sous Rosetta), #500
@@ -1376,9 +1381,12 @@ git ls-remote --heads origin
   fusionnée le 12 décembre, les registres faits (`TODO_DONE.md` 2.3, 3.110
   et 7.146), deux de ses questions tranchées (les variantes restent, un job
   armhf arrêté par « exec format error » se relance), trois à décider
-  (`TODO.md`) ; #502 (hors des points, une autre session : `pipx` tel que
-  l'image macOS 15 x86_64 l'a) est fusionnée juste après, ses registres par
-  sa session. #497 (hors des points : la
+  (`TODO.md`) ; #502 (hors des points : sur macOS 15 x86_64, `pipx` et
+  `gcc@15` tels que l'image les a, et plus de `coreutils`, dont les
+  exécuteurs Intel n'ont pas pu télécharger les sources ; *décidé les 11 et
+  12 décembre*, `TODO_DONE.md` 3.111) est fusionnée juste après, les
+  registres faits (`TODO_DONE.md` 2.3 et 7.147), deux de ses questions à
+  décider (`TODO.md`). #497 (hors des points : la
   configuration « macOS 15 x86_64 GCC Debug ASan+UBSan » prend `gcc@15`, que
   l'image a déjà, Homebrew 7 ne faisant plus de bouteilles pour macOS sur
   Intel ; *décidé le 10 décembre*, `TODO_DONE.md` 3.107) est fusionnée le 10

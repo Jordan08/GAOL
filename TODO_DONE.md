@@ -1,9 +1,12 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 12 décembre
-2026 (le commit `2e8b9209` de `dev`, la fusion de #498, hors des points : les
-bibliothèques de la Release ; #502, fusionnée juste après, a ses registres
-par sa session ; avant, `bfe2fe5a`, la fusion de #497, hors des points : les
+2026 (le commit `98cea339` de `dev`, la fusion de #502, hors des points :
+`pipx`, `gcc@15` et `coreutils` sur macOS 15 x86_64 ; #499 et #500,
+fusionnées ensuite, ont leurs registres par leur session ; avant,
+`2e8b9209`, la fusion de
+#498, hors des points : les bibliothèques de la Release ; avant, `bfe2fe5a`,
+la fusion de #497, hors des points : les
 sanitizers de macOS 15 x86_64 avec GCC 15 ; avant, `f6171faa`,
 la fusion de #495 : la version 5.2.0, avec la synthèse de #488, #489 et #491
 à #494, #496 la portant dans `master`,
@@ -130,6 +133,13 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 12 décembre 2026
 
+- **#502, hors des points, fusionnée le 12 décembre** (2.3 et 3.111) : sur
+  macOS 15 x86_64, où Homebrew 7 ne fait plus de bouteilles, les jobs de
+  `build-systems.yml` gardent le `pipx` de l'image au lieu de le compiler,
+  la configuration à `gcc@15` de `macos.yml` garde de même son `gcc@15`, et
+  b14 n'installe plus `coreutils`, dont les exécuteurs Intel n'ont pas pu
+  télécharger les sources chez GNU (`make check` y tourne sans limite par
+  test). Restent deux questions à décider (`TODO.md`).
 - **#498, hors des points, fusionnée le 12 décembre** (2.3 et 3.110) : à
   chaque étiquette, `release.yml` construit la bibliothèque sur les 39
   configurations de la Release v2.2.0 de Codac et 9 variantes AVX-512 (avec
@@ -7485,6 +7495,34 @@ tournait au moment des registres.
   mainteneur le 12 décembre à 13 h 33 UTC (`2e8b9209`, tête `9eae992e`) ; sa
   branche n'est plus sur GitHub, la copie locale est supprimée.
 
+- #502 (hors des points : `pipx`, `gcc@15` et `coreutils` sur macOS 15
+  x86_64 ; `macos-intel-pipx-no-upgrade`, vers `dev`, 3.111) : cinq commits,
+  `7e826d97`, `f3c30c5a`, `a474c4e8`, `81cc19d2` et `55e7e92f`. Sur l'image
+  macos-15 du 7 décembre (Homebrew 7, sans bouteilles pour macOS sur Intel),
+  `brew install pipx` compilait `pipx` et neuf formules, puis échouait après
+  45 minutes (b15, b14 c2) : les actions `buildsystems-meson` et
+  `buildsystems-agree` gardent le `pipx` de l'image (`command -v pipx ||
+  brew install pipx`), plutôt que `HOMEBREW_NO_INSTALL_UPGRADE=1`, qui écrit
+  sous GitHub Actions une annotation d'erreur pour une formule périmée ;
+  `macos-sanitizers` n'installe `gcc@N` que si l'image ne l'a pas (`brew
+  list --versions`) ; `doc/continuous-integration.md` donne les durées des
+  deux jobs ; `buildsystems-autotools` n'installe plus `coreutils` sur macOS
+  Intel (`RUNNER_ARCH` autre que `X64` seulement), b14 c1 ayant échoué deux
+  fois, le 11 décembre, à télécharger chez GNU les sources de `coreutils`
+  9.12, et `doc/tests.md` le dit (et que Homebrew installe `timeout` et
+  `gtimeout`). Vérifié en local : les YAML se lisent ; les étapes « Tools »
+  et « Compiler », tirées du YAML, sous `bash -e` avec des programmes
+  simulés et un `PATH` qui ne contient qu'eux. Relue trois fois par un
+  relecteur indépendant : rien de bloquant ; les formulations corrigées sur
+  ses remarques (« `gtimeout` where Homebrew installs it » était faux). Pour
+  la synthèse : rien (des outils de la CI). Sa CI à la fusion (`55e7e92f`) :
+  62 contrôles verts au premier essai, les jobs Intel sur l'image
+  `20261207.0896.2` (b14 en 16 minutes, sans `brew`, `configure` sans
+  `timeout` ; b15 en 8 ; b13, arm64, avec la bouteille de `coreutils` et
+  `timeout`). Fusionnée par le mainteneur le 12 décembre à 13 h 34 UTC
+  (`98cea339`, tête `55e7e92f`) ; sa branche n'est plus sur GitHub, la copie
+  locale et son arbre de travail sont supprimés.
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -13312,6 +13350,35 @@ sur les points de VF qui restent. Ses réponses :
     (« relancer »), sans repli sur qemu ; sur une étiquette, la Release
     attend la relance (`process.md` §10 et §13).
 
+### 3.111 Du 10 au 12 décembre : macOS 15 x86_64 sans bouteilles (#502)
+
+- **Trouvé** (10 décembre, la CI de `dev` sur `bfe2fe5a`) : b15 et b14 c2
+  échouent sur l'image du 7 décembre, `brew install pipx` compilant `pipx`
+  et ses dépendances, le cas prévu par la question ouverte de #497 (3.107).
+  La session lui en donne la cause et une correction, sans pull request
+  (*décidé le 10 décembre*, 3.107).
+- **Décidé le 11 décembre** : « oui, fais la PR pipx sur dev » (#502,
+  ouverte le même jour). Puis, à « as-tu des questions ? » (trois questions,
+  quatre options chacune) : les jobs Intel de #502, tombés sur l'ancienne
+  image, ne sont pas relancés (« la CI de dev le dira ») ; la ligne `gcc@N`
+  de #497 prend la même forme, dans #502 ; les durées de
+  `doc/continuous-integration.md` sont corrigées dans #502. Sur la nouvelle
+  image, b14 c1 échoue à télécharger chez GNU les sources de `coreutils`
+  (quatre délais de `curl` dépassés), alors que les deux adresses répondent
+  hors de GitHub : « oui, relance b14 une fois » ; même échec.
+- **Décidé le 12 décembre** : la session propose de ne plus installer
+  `coreutils` sur macOS Intel (ou d'en tolérer l'échec avec un
+  avertissement, ou de ne rien changer) et demande si elle l'ajoute à #502 ;
+  sa réponse : « continue ». `55e7e92f` le fait : `make check` tourne sur
+  Intel sans limite par test, et les tests la gardent sur macOS arm64 et sur
+  Linux. Le mainteneur fusionne #502 le 12 décembre à 13 h 34 UTC (2.3).
+- **Questions ouvertes de #502** : les deux de sa description, tranchées le
+  11 décembre (la ligne `gcc@N` et les durées, ci-dessus ; `coreutils` revu
+  le 12) ; deux autres, ajoutées après la CI de `55e7e92f`, à décider
+  (`TODO.md`) : la phrase des durées de `doc/continuous-integration.md`, que
+  le retrait de `coreutils` rend fausse, et « gtimeout where Homebrew
+  installs it » dans `configure.ac` et `macos-universal-autotools`.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -17061,6 +17128,16 @@ leurs registres n'étaient pas faits :
   `release-all-configurations` n'est plus sur GitHub ; la copie locale est
   supprimée. #502, fusionnée juste après, a ses registres par sa session.
 
+### 7.147 Le 12 décembre (#502 fusionnée : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, « Les jobs macOS 15 x86_64
+  de `build-systems.yml` »), ce fichier (l'en-tête, 1, 2.3, 3.111, 7.147 et
+  8.1), `TODO_AFTER.md` (l'en-tête et 4.14 : `coreutils` sur macOS arm64
+  seulement) et `process.md` (l'en-tête et §12). Par `gh` : #179, #178, et
+  le titre et la description de #502 (le retrait de `coreutils`, sa CI, deux
+  questions ouvertes). La branche `macos-intel-pipx-no-upgrade` n'est plus
+  sur GitHub ; la copie locale et son arbre de travail sont supprimés.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -17546,6 +17623,10 @@ leurs registres n'étaient pas faits :
   dans `dev` ; la branche jetable `experiment-release-matrix` (run
   48659153344), jamais fusionnée, supprimée le 10 décembre sur GitHub et en
   local.
+- [x] Celle de #502 (`macos-intel-pipx-no-upgrade`), supprimée sur GitHub à
+  la fusion le 12 décembre, et sa copie locale dans `GAOL_V8`, avec son arbre
+  de travail du scratchpad (`git worktree remove`), sa pointe étant dans
+  `dev`.
 
 ### 8.2 Les branches inachevées
 
