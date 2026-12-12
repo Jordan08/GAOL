@@ -317,8 +317,6 @@ check applies.
     unit tests of GAOL~4: the results of the operations on chosen
     intervals; \code{misc} checks the names of the namespaces and the
     alignment of the intervals\\
-  \code{intervalf}, \code{interval2f} & The intervals of floats, built and
-    run only where a developer compiles them\\
   \code{nodiscard\_\allowbreak discard\_cxx11},\newline
     \code{\dots\_cxx14}, \code{\dots\_cxx17};\newline
     \code{nodiscard\_\allowbreak used\_cxx11},\newline
@@ -1097,12 +1095,7 @@ calls its threads with the stack aligned on 4 bytes
 \option{-O2} fails on Linux for 32-bit x86 without \option{-mstackrealign});
 and which builds with \option{GAOL\_PRESERVE\_ROUNDING} write MXCSR alone
 (\code{test\_rounding\_macros\_\allowbreak write\_mxcsr\_alone}).\newinvfive{}
-\code{intervalf} and \code{interval2f} test the intervals of floats where a
-developer compiles them (\code{GAOL\_FLOAT\_INTERVALS}), \code{interval2f}
-where the build uses the SSE3 instructions (not in a universal build of macOS,
-whose arm64 part would skip it): the three builds read the line of
-\file{gaol/gaol\_config.h}, build and run them only then, and otherwise leave
-them out, which no report of the tests shows. \file{check/fpu.cpp}, an empty test,
+\file{check/fpu.cpp}, an empty test,
 \file{check/essai.cpp} and \file{check/performances.cpp}, the benchmark of
 GAOL~4, are gone, \cmd{make perf} replacing the last.\newinvfive
 
@@ -1953,13 +1946,6 @@ September 2026, building it past its refusal.
     and CMake 3.18.4 installed from snapshot.debian.org. & Left out of the
     continuous integration: Debian 12 and 13 are built. Debian 11 arm64 is
     built, from archive.debian.org, for its GCC 10.2.\\
-  The intervals of floats (\code{gaol::\allowbreak intervalf},
-    \code{gaol::\allowbreak interval2f})
-    & Unfinished: \code{sqrt(intervalf)} returns its argument and
-    \code{interval2f::inverse()} aborts; neither IBEX nor Codac uses them.
-    & Compiled by none of the three builds, which have no option for them:
-    only a developer of GAOL defines \code{GAOL\_FLOAT\_INTERVALS}. The
-    audit still compares it between the builds.\\
 \end{longtable}
 \endgroup
 
@@ -2063,9 +2049,6 @@ and the tools and the CI of CORE-MATH under \file{3rd/math-core/}.
   \file{gaol/parser/regenerate\_parser.sh} & Regenerates the lexer and the
     parser from the \file{.lpp} and \file{.ypp} sources (flex 2.6.4, bison
     3.8.2), after any change of them (\cmd{make parser})\\
-  \file{gaol/float/gaol\_generator\_mul\_i2f.py} & Writes the 256 cases of the
-    multiplication of \code{interval2f} by the signs of the operands: a tool for the
-    developers (Python~3 and \code{ply}), which no build runs\\
   \file{manual/build-pdf.sh} & Builds the manual v5 with \cmd{pdflatex}, in
     \file{manual/Manual\_GAOLv5.pdf}; \cmd{make pdf} and the target
     \code{pdf} of CMake and meson call it\\
@@ -2334,7 +2317,6 @@ overflow, has no test, since the text is read through two more copies of
 it; the checks of several threads reading or writing at once are commented
 out, the tests running no thread; the refusal of the mingw-w64 of ARM is tested with macros defined by
 hand on an x86 system, not with a toolchain for ARM, which no job builds; Debian 11 is left out of the
-continuous integration, except on arm64, and the intervals of floats are compiled by none of
-the builds. The next chapter turns to the programs written for GAOL~4: how
+continuous integration, except on arm64. The next chapter turns to the programs written for GAOL~4: how
 to compile and link them with GAOL v5, which results change, and the
 register of the differences by theme.

@@ -663,8 +663,8 @@ which the three builds use to decide `GAOL_AVX512_ARITHMETIC` and the
 continuous integration prints, and `GAOL_UNIVERSAL_SSE2` and
 `GAOL_UNIVERSAL_NEON`, which only the configuration header reads, to define the
 macros of the architecture being compiled; and `GAOL_USING_SSE3_INSTRUCTIONS`
-is read only by the code of the intervals of floats, which a developer of GAOL
-compiles.
+is read by no source of GAOL, since the intervals of floats that read it are
+gone (GAOL v5).
 Each macro of the table but the version, `GAOL_UNIVERSAL_SSE2` and
 `GAOL_UNIVERSAL_NEON`, which stay undefined outside a universal build, is 1
 where the table says, and 0 otherwise (GAOL v5): it was left undefined, so that a header reading it with

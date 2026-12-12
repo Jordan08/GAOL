@@ -1699,16 +1699,3 @@ namespace gaol_core {
   }
 
 } // namespace gaol_core
-
-/*
-  The intervals of floats, gaol::intervalf and gaol::interval2f: unfinished,
-  and compiled only where a developer of GAOL defines GAOL_FLOAT_INTERVALS
-  (see gaol/gaol_config.h); none of the three builds has an option for them
-  (GAOL v5)
-*/
-#ifdef GAOL_FLOAT_INTERVALS
-#  include "gaol/float/gaol_intervalf_impl.h"
-#  if GAOL_USING_SSE3_INSTRUCTIONS
-#    include "gaol/float/gaol_interval2f_impl.h"
-#  endif
-#endif // GAOL_FLOAT_INTERVALS

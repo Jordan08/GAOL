@@ -167,8 +167,6 @@ set(GAOL_ARM64 ${GAOL_SIMD})
 # report in coverage/ (see coverage/README.md). GCC and Clang only; the build has
 # to be a Debug or an unoptimized one for the counts to follow the source.
 option(GAOL_COVERAGE "Compile GAOL and its tests with the counters of gcov, and add the target coverage, which runs the tests and writes the report in coverage/" OFF)
-# No option for the intervals of floats, gaol::intervalf and gaol::interval2f,
-# unfinished, which only a developer of GAOL compiles (see gaol/gaol_config.h)
 # Interprocedural optimization (link-time optimization) is not offered
 #
 # No option of GAOL turns it on, and GAOL does not turn it off on its own
@@ -1661,9 +1659,7 @@ configure_file(cmake/gaol_configuration.h.in "${CMAKE_CURRENT_BINARY_DIR}/gaol/g
 # The sources listed in gaol/meson.build, those of the intervals in gaol/core/
 # (GAOL v5). gaol_interval_core.cpp includes gaol_interval_neon_impl.h,
 # gaol_interval_sse_impl.h or gaol_interval_fpu_impl.h itself, according to
-# GAOL_USING_NEON_INSTRUCTIONS and GAOL_USING_SSE2_INSTRUCTIONS, and
-# gaol/float/gaol_intervalf_impl.h and gaol/float/gaol_interval2f_impl.h where a
-# developer of GAOL defines GAOL_FLOAT_INTERVALS (see gaol/gaol_config.h).
+# GAOL_USING_NEON_INSTRUCTIONS and GAOL_USING_SSE2_INSTRUCTIONS.
 #
 # A static library, or a shared one with BUILD_SHARED_LIBS=ON: for Visual
 # C++, always a static one, GAOL's declarations being compiled without
@@ -1914,8 +1910,7 @@ install(TARGETS gaol EXPORT gaolTargets
 # CORE-MATH's sources need to compile within GAOL (math/gaol_core_math_port.h,
 # math/gaol_ldexp.h, math/gaol_roundeven.h, math/gaol_round.h, math/gaol_fma.h), the bounds
 # at doubles, *_dn() and *_up(), which are not part of GAOL's interface
-# (math/gaol_double_op.h), and the intervals of floats, which only a developer
-# of GAOL compiles (see gaol/gaol_config.h)
+# (math/gaol_double_op.h)
 set(GAOL_HEADERS
   gaol/gaol.h gaol/gaol_common.h
   gaol/gaol_config.h

@@ -249,8 +249,6 @@ endif
 if preserve_rounding
   conf_data.set('GAOL_PRESERVE_ROUNDING', 1)
 endif
-# No option for the intervals of floats, gaol::intervalf and gaol::interval2f,
-# unfinished, which only a developer of GAOL compiles (see gaol/gaol_config.h)
 if get_option('enable-verbose-mode')
   conf_data.set('GAOL_VERBOSE_MODE', 1)
 endif

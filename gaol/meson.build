@@ -182,14 +182,8 @@ EXTRA_DIST = [
   'core/gaol_interval_fpu_impl.h',
   'core/gaol_interval_avx512_impl.h',
   # Headers and sources of GAOL, not installed: the bounds at doubles, *_dn()
-  # and *_up(), which are not part of its interface, and the intervals of
-  # floats, which gaol_interval_core.cpp includes where a developer of GAOL
-  # defines GAOL_FLOAT_INTERVALS (see gaol_config.h) (GAOL v5)
+  # and *_up(), which are not part of its interface (GAOL v5)
   'math/gaol_double_op.h',
-  'float/gaol_intervalf.h',
-  'float/gaol_intervalf_impl.h',
-  'float/gaol_interval2f.h',
-  'float/gaol_interval2f_impl.h',
 ]
 
 
