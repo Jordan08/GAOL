@@ -82,6 +82,23 @@
 #  define GAOL_OUT_OF_LINE inline
 #endif
 
+/* GAOL_INLINE_BODY: an inline function of the headers that an operation
+   computes with once its InvalidOperand test has passed, certainly_leq() for
+   x <= y or hull_unwatched() for x |= y, and the relations <= to != that
+   carry the test, which Visual C++ (cl, not clang-cl) is told to inline
+   (GAOL v5). With the test and the call to the twin in front of it
+   (GAOL_RETURN_IF_WATCHED()), cl 19.51 no longer inlined certainly_leq() into
+   operator<=, nor hull_unwatched() and intersect_unwatched() into |= and &=,
+   and for arm64 operator<= into the loop, and called them at each turn of the
+   loops of gaol_performance where the code of dev inlined them (read in the
+   code of cl for x64 and arm64); x <= y took 1.3 to 2.3 times as long on the
+   runners of GitHub. GCC and Clang inline them without being told */
+#if defined(_MSC_VER) && !defined(__clang__)
+#  define GAOL_INLINE_BODY __forceinline
+#else
+#  define GAOL_INLINE_BODY inline
+#endif
+
 /* GAOL_PUBLIC: what GAOL's public declarations carry, __GAOL_PUBLIC__ in
    GAOL 4 (GAOL v5). With GCC and Clang, the default visibility where the
    library is compiled with -fvisibility=hidden (GAOL_HAVE_VISIBILITY_OPTIONS),

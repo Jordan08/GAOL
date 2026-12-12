@@ -378,6 +378,10 @@ namespace gaol_core {
   - With the FPU intervals, whose operations check nothing (see
     gaol_detail::invalid_operand()), the test of the second form is always
     false: f is the code it was, f_unwatched() inlined into it.
+  The second form calls f_unwatched() in the block of its if, the value for
+  an invalid operand after it, so that Visual C++, which lays the block of an
+  if out right after the test, has the usual path go straight on (see
+  GAOL_RETURN_IF_WATCHED() in gaol_interval_core.h).
   GAOL_EXCEPTIONS_NOINLINE is what the functions kept out of line carry:
   gaol_detail::signal_exception() and invalid_operand_lanes() too, which,
   inlined into max() or sqrt(), gave those functions the frame of their
@@ -417,8 +421,8 @@ namespace gaol_core {
 #    define GAOL_WATCHED static inline
 #  endif
 #  define GAOL_WATCHED_CALL(f, args, tested, value) \
-     if (::gaol_detail::invalid_operand tested) { value } \
-     return f##_unwatched args;
+     if (!::gaol_detail::invalid_operand tested) { return f##_unwatched args; } \
+     value
 #endif
 
 // The functions that inline the operations of pown_er_ops (and the ones

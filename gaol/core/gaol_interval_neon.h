@@ -332,11 +332,11 @@ GAOL_OUT_OF_LINE float64x2_t interval::opposite_watched(float64x2_t x)
 */
 GAOL_INLINE interval& interval::operator&=(const interval& I)
 {
-  if (gaol_detail::invalid_operand_watched()) {
-    neonbounds = intersect_watched(neonbounds, I.neonbounds);
-    return *this;
+  if (!gaol_detail::invalid_operand_watched()) {
+    return intersect_unwatched(I);
   }
-  return intersect_unwatched(I);
+  neonbounds = intersect_watched(neonbounds, I.neonbounds);
+  return *this;
 }
 
 GAOL_OUT_OF_LINE float64x2_t interval::intersect_watched(float64x2_t x, float64x2_t y)
@@ -349,7 +349,7 @@ GAOL_OUT_OF_LINE float64x2_t interval::intersect_watched(float64x2_t x, float64x
   return r.get_neoninterval();
 }
 
-GAOL_INLINE interval& interval::intersect_unwatched(const interval& I)
+GAOL_INLINE_BODY interval& interval::intersect_unwatched(const interval& I)
 {
   using namespace neon_detail;
   if (any_lane(vorrq_u64(nan_lanes(neonbounds), nan_lanes(I.neonbounds)))) {
@@ -372,11 +372,11 @@ GAOL_INLINE interval& interval::intersect_unwatched(const interval& I)
 // The hull; the empty operand has the lowest keys, and is left out
 GAOL_INLINE interval& interval::operator|=(const interval& I)
 {
-  if (gaol_detail::invalid_operand_watched()) {
-    neonbounds = hull_watched(neonbounds, I.neonbounds);
-    return *this;
+  if (!gaol_detail::invalid_operand_watched()) {
+    return hull_unwatched(I);
   }
-  return hull_unwatched(I);
+  neonbounds = hull_watched(neonbounds, I.neonbounds);
+  return *this;
 }
 
 GAOL_OUT_OF_LINE float64x2_t interval::hull_watched(float64x2_t x, float64x2_t y)
@@ -389,7 +389,7 @@ GAOL_OUT_OF_LINE float64x2_t interval::hull_watched(float64x2_t x, float64x2_t y
   return r.get_neoninterval();
 }
 
-GAOL_INLINE interval& interval::hull_unwatched(const interval& I)
+GAOL_INLINE_BODY interval& interval::hull_unwatched(const interval& I)
 {
   using namespace neon_detail;
   neonbounds = vbslq_f64(vcltq_s64(bound_keys_nan_lowest(neonbounds), bound_keys_nan_lowest(I.neonbounds)),

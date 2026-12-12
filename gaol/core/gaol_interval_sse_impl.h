@@ -186,7 +186,9 @@ namespace gaol_detail {
     they return the lanes of the empty set. The operators of the header that
     call the kernels test nothing themselves: one load and one jump inside the
     kernel, where no thread has the mode on, and no instruction more in the
-    code of the program.
+    code of the program. The kernel computes in the block of its if, its twin
+    after it, for Visual C++ (see GAOL_RETURN_IF_WATCHED() in
+    gaol_interval_core.h).
   */
   GAOL_INLINE bool invalid_lanes(__m128d x)
   {
@@ -260,10 +262,10 @@ namespace gaol_detail {
 
   GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL sqr_bounds(__m128d x)
   {
-    if (invalid_operand_watched()) {
-      return sqr_bounds_watched(x);
+    if (!invalid_operand_watched()) {
+      return sqr_bounds_body(x);
     }
-    return sqr_bounds_body(x);
+    return sqr_bounds_watched(x);
   }
 
 } // namespace gaol_detail
@@ -295,10 +297,10 @@ namespace gaol_detail {
 
   GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL add_bounds(__m128d x, __m128d y)
   {
-    if (invalid_operand_watched()) {
-      return add_bounds_watched(x, y);
+    if (!invalid_operand_watched()) {
+      return add_bounds_body(x, y);
     }
-    return add_bounds_body(x, y);
+    return add_bounds_watched(x, y);
   }
 
   static GAOL_KERNEL_BODY GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL sub_bounds_body(__m128d x, __m128d y)
@@ -326,10 +328,10 @@ namespace gaol_detail {
 
   GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL sub_bounds(__m128d x, __m128d y)
   {
-    if (invalid_operand_watched()) {
-      return sub_bounds_watched(x, y);
+    if (!invalid_operand_watched()) {
+      return sub_bounds_body(x, y);
     }
-    return sub_bounds_body(x, y);
+    return sub_bounds_watched(x, y);
   }
 
 } // namespace gaol_detail
@@ -959,10 +961,10 @@ static GAOL_KERNEL_WATCHED GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL mul_bounds
 
 GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL mul_bounds(__m128d x, __m128d y)
 {
-  if (invalid_operand_watched()) {
-    return mul_bounds_watched(x, y);
+  if (!invalid_operand_watched()) {
+    return mul_bounds_body(x, y);
   }
-  return mul_bounds_body(x, y);
+  return mul_bounds_watched(x, y);
 }
 
 } // namespace gaol_detail
@@ -1240,10 +1242,10 @@ static GAOL_KERNEL_WATCHED GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL div_bounds
 
 GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL div_bounds(__m128d x, __m128d y)
 {
-  if (invalid_operand_watched()) {
-    return div_bounds_watched(x, y);
+  if (!invalid_operand_watched()) {
+    return div_bounds_body(x, y);
   }
-  return div_bounds_body(x, y);
+  return div_bounds_watched(x, y);
 }
 
 } // namespace gaol_detail

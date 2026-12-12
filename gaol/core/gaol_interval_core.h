@@ -1095,11 +1095,23 @@ namespace gaol_detail {
       x | y compare, on every path, and those operations three times slower
       in a loop (1.6 ns to 5 ns, Intel i7-1185G7, and in the CI with GCC 13);
     - a twin given x by its address, a member function of x, made Clang 21
-      store x in memory at each turn of such a loop, 0.2 ns more.
+      store x in memory at each turn of such a loop, 0.2 ns more;
+    - the usual path is the block of the if and the call of the twin its
+      else: Visual C++, which has no __builtin_expect, lays the block of an
+      if out right after the test, and with if (watched) { return twin; } the
+      usual path jumped over the call (read in the code of cl 19.51 for x64
+      and arm64); the kernels of the library and GAOL_WATCHED_CALL() are
+      written so too. GCC and Clang lay them out by GAOL_UNLIKELY.
+    What no form of the twin avoids: a loop whose body may call a function,
+    even one that never runs, reads again at each turn the addresses it
+    cannot prove the call leaves alone, those of the arrays of std::vector
+    held by reference in gaol_performance, which the code of dev kept in
+    registers: with GCC 15 and 16, and with Clang 21 where the loop, larger,
+    was no longer inlined into its caller (read in their code).
     With the FPU intervals, which check nothing, it is empty.
   */
 #  define GAOL_RETURN_IF_WATCHED(twin) \
-     if (::gaol_detail::invalid_operand_watched()) { return twin; }
+     if (!::gaol_detail::invalid_operand_watched()) { } else { return twin; }
 
   //! (x.*relation)(y) of the intervals of the lanes, false for an invalid operand: out of line (GAOL v5)
   GAOL_OUT_OF_LINE bool GAOL_VECTORCALL watched_relation_lanes(bool (gaol_core::interval::*relation)(const gaol_core::interval&) const,
@@ -1199,7 +1211,7 @@ namespace gaol_core {
     statement of ucomisd or fcmp, which tells the compiler nothing of the bounds
     (GAOL v5, gaol_port.h).
   */
-  GAOL_INLINE
+  GAOL_INLINE_BODY
   bool interval::is_empty(void) const
   {
 #if (defined(__arm__) && !defined(__aarch64__)) || defined(_ARCH_PWR9)
@@ -1249,7 +1261,7 @@ namespace gaol_core {
     SSE2 intervals. bound_bits() keeps Clang from making a comparison of
     doubles of the test of the bits.
   */
-  GAOL_INLINE
+  GAOL_INLINE_BODY
   bool interval::is_entire(void) const
   {
     return gaol_detail::bound_bits(left()) == 0xfff0000000000000ULL
@@ -1260,7 +1272,7 @@ namespace gaol_core {
     The empty set is bounded to interval::is_finite(), its bounds being NaN,
     which is no infinity: a common interval has to be nonempty as well
   */
-  GAOL_INLINE
+  GAOL_INLINE_BODY
   bool interval::is_common_interval(void) const
   {
     return !is_empty() && is_finite();
@@ -1287,7 +1299,7 @@ namespace gaol_core {
     of the empty set is the same under these modes,
     which keep two bounds in their order and a NaN a NaN.
   */
-  GAOL_INLINE
+  GAOL_INLINE_BODY
   bool interval::less(const interval& I) const
   {
     if (is_empty() || I.is_empty()) {
@@ -1300,7 +1312,7 @@ namespace gaol_core {
     <' of Table 10.3: < but for -oo <' -oo and +oo <' +oo, which are true, so
     that [-oo, 1] is strictly less than [-oo, 2]
   */
-  GAOL_INLINE
+  GAOL_INLINE_BODY
   bool interval::strictly_less(const interval& I) const
   {
     if (is_empty() || I.is_empty()) {
@@ -1435,7 +1447,7 @@ namespace gaol_core {
     instance: where these come first, as with -DGAOL_RELATION_BOUNDS_FIRST=0,
     which a job of the continuous integration builds on Debian 13 amd64.
   */
-  GAOL_INLINE bool interval::certainly_ge(const interval &I) const
+  GAOL_INLINE_BODY bool interval::certainly_ge(const interval &I) const
   {
     const double r = I.right(), l = left();
 #if GAOL_RELATION_BOUNDS_FIRST
@@ -1445,7 +1457,7 @@ namespace gaol_core {
 #endif
   }
 
-  GAOL_INLINE bool interval::certainly_geq(const interval &I) const
+  GAOL_INLINE_BODY bool interval::certainly_geq(const interval &I) const
   {
     const double r = I.right(), l = left();
 #if GAOL_RELATION_BOUNDS_FIRST
@@ -1455,7 +1467,7 @@ namespace gaol_core {
 #endif
   }
 
-  GAOL_INLINE bool interval::certainly_le(const interval &I) const
+  GAOL_INLINE_BODY bool interval::certainly_le(const interval &I) const
   {
     const double r = right(), l = I.left();
 #if GAOL_RELATION_BOUNDS_FIRST
@@ -1465,7 +1477,7 @@ namespace gaol_core {
 #endif
   }
 
-  GAOL_INLINE bool interval::certainly_leq(const interval &I) const
+  GAOL_INLINE_BODY bool interval::certainly_leq(const interval &I) const
   {
     const double r = right(), l = I.left();
 #if GAOL_RELATION_BOUNDS_FIRST
@@ -1560,7 +1572,7 @@ namespace gaol_core {
     return gaol_detail::bound_less(l, 0.0) && gaol_detail::bound_greater(r, 0.0);
   }
 
-  GAOL_INLINE
+  GAOL_INLINE_BODY
   bool interval::is_a_double(void) const
   {
     return gaol_detail::bound_equal(left(), right());
@@ -1608,30 +1620,30 @@ namespace gaol_core {
     return gaol_detail::bound_less(l, d) && gaol_detail::bound_greater(r, d);
   }
 
-  GAOL_INLINE bool interval::set_disjoint(const interval &I) const
+  GAOL_INLINE_BODY bool interval::set_disjoint(const interval &I) const
   {
       return gaol_detail::bound_less(right(), I.left()) || gaol_detail::bound_greater(left(), I.right())
 	  || (is_empty() || I.is_empty());
   }
 
-  GAOL_INLINE bool interval::set_eq(const interval& I) const
+  GAOL_INLINE_BODY bool interval::set_eq(const interval& I) const
   {
     return (is_empty() && I.is_empty()) || (gaol_detail::bound_equal(left(), I.left()) && gaol_detail::bound_equal(right(), I.right()));
   }
 
-  GAOL_INLINE bool interval::set_neq(const interval& I) const
+  GAOL_INLINE_BODY bool interval::set_neq(const interval& I) const
   {
     return !set_eq(I);
   }
 
    // *this is interior to I (see set_strictly_contains()): GAOL gave false
    // for the empty set in the empty set (GAOL v5)
-   GAOL_INLINE bool interval::set_le(const interval& I) const
+   GAOL_INLINE_BODY bool interval::set_le(const interval& I) const
    {
        return I.set_strictly_contains(*this);
    }
 
-   GAOL_INLINE bool interval::set_leq(const interval& I) const
+   GAOL_INLINE_BODY bool interval::set_leq(const interval& I) const
    {
        return is_empty() || (gaol_detail::bound_greater_equal(left(), I.left()) && gaol_detail::bound_less_equal(right(), I.right()));
    }
@@ -2831,25 +2843,25 @@ GAOL_INLINE interval interval::centered_form(double m, double r)
 
   //! Relations
   //@{
-GAOL_NODISCARD GAOL_INLINE bool operator<=(const interval &I1, const interval &I2)
+GAOL_NODISCARD GAOL_INLINE_BODY bool operator<=(const interval &I1, const interval &I2)
   {
     GAOL_RETURN_IF_WATCHED(gaol_detail::watched_relation(&interval::certainly_leq, I1, I2))
     return I1.certainly_leq(I2);
   }
 
-GAOL_NODISCARD GAOL_INLINE bool operator>=(const interval &I1, const interval &I2)
+GAOL_NODISCARD GAOL_INLINE_BODY bool operator>=(const interval &I1, const interval &I2)
   {
     GAOL_RETURN_IF_WATCHED(gaol_detail::watched_relation(&interval::certainly_geq, I1, I2))
     return I1.certainly_geq(I2);
   }
 
-GAOL_NODISCARD GAOL_INLINE bool operator<(const interval &I1, const interval &I2)
+GAOL_NODISCARD GAOL_INLINE_BODY bool operator<(const interval &I1, const interval &I2)
   {
     GAOL_RETURN_IF_WATCHED(gaol_detail::watched_relation(&interval::certainly_le, I1, I2))
     return I1.certainly_le(I2);
   }
 
-GAOL_NODISCARD GAOL_INLINE bool operator>(const interval &I1, const interval &I2)
+GAOL_NODISCARD GAOL_INLINE_BODY bool operator>(const interval &I1, const interval &I2)
   {
     GAOL_RETURN_IF_WATCHED(gaol_detail::watched_relation(&interval::certainly_ge, I1, I2))
     return I1.certainly_ge(I2);
@@ -2862,13 +2874,13 @@ GAOL_NODISCARD GAOL_INLINE bool operator>(const interval &I1, const interval &I2
     is defined too: with C++20, a != b would be !(a == b) otherwise, and not
     compile in an earlier standard.
   */
-GAOL_NODISCARD GAOL_INLINE bool operator==(const interval &I1, const interval &I2)
+GAOL_NODISCARD GAOL_INLINE_BODY bool operator==(const interval &I1, const interval &I2)
   {
     GAOL_RETURN_IF_WATCHED(gaol_detail::watched_relation(&interval::set_eq, I1, I2))
     return I1.set_eq(I2);
   }
 
-GAOL_NODISCARD GAOL_INLINE bool operator!=(const interval &I1, const interval &I2)
+GAOL_NODISCARD GAOL_INLINE_BODY bool operator!=(const interval &I1, const interval &I2)
   {
     GAOL_RETURN_IF_WATCHED(gaol_detail::watched_relation(&interval::set_neq, I1, I2))
     return I1.set_neq(I2);

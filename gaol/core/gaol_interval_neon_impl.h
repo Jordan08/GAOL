@@ -29,7 +29,8 @@ namespace gaol_detail {
     Whether the lanes of the operands of a kernel hold no interval while the
     InvalidOperand mode of the thread is on, as in gaol_interval_sse_impl.h
     (GAOL v5): the kernels below call their f_watched() twin where some thread
-    has the mode on (see GAOL_KERNEL_BODY in gaol_interval_internal.h)
+    has the mode on (see GAOL_KERNEL_BODY in gaol_interval_internal.h), after
+    the block of their if, which computes, for Visual C++
   */
   GAOL_INLINE bool invalid_lanes(float64x2_t x)
   {
@@ -95,10 +96,10 @@ namespace gaol_detail {
 #  endif
   float64x2_t add_bounds(float64x2_t x, float64x2_t y)
   {
-    if (invalid_operand_watched()) {
-      return add_bounds_watched(x, y);
+    if (!invalid_operand_watched()) {
+      return add_bounds_body(x, y);
     }
-    return add_bounds_body(x, y);
+    return add_bounds_watched(x, y);
   }
 
 #  if defined(_MSC_VER) && !defined(__clang__) && defined(_M_ARM64)
@@ -107,10 +108,10 @@ namespace gaol_detail {
 #  endif
   float64x2_t sub_bounds(float64x2_t x, float64x2_t y)
   {
-    if (invalid_operand_watched()) {
-      return sub_bounds_watched(x, y);
+    if (!invalid_operand_watched()) {
+      return sub_bounds_body(x, y);
     }
-    return sub_bounds_body(x, y);
+    return sub_bounds_watched(x, y);
   }
 #  if defined(_MSC_VER) && !defined(__clang__) && defined(_M_ARM64)
 #    pragma code_seg(pop)
@@ -148,10 +149,10 @@ namespace gaol_detail {
 
   float64x2_t sqr_bounds(float64x2_t x)
   {
-    if (invalid_operand_watched()) {
-      return sqr_bounds_watched(x);
+    if (!invalid_operand_watched()) {
+      return gaol_core::neon_detail::sqr_bounds_inline(x);
     }
-    return gaol_core::neon_detail::sqr_bounds_inline(x);
+    return sqr_bounds_watched(x);
   }
 
 } // namespace gaol_detail
@@ -288,10 +289,10 @@ namespace gaol_detail {
 
   float64x2_t mul_bounds(float64x2_t x, float64x2_t y)
   {
-    if (invalid_operand_watched()) {
-      return mul_bounds_watched(x, y);
+    if (!invalid_operand_watched()) {
+      return mul_bounds_body(x, y);
     }
-    return mul_bounds_body(x, y);
+    return mul_bounds_watched(x, y);
   }
 
 } // namespace gaol_detail
@@ -324,10 +325,10 @@ namespace gaol_detail {
 
   float64x2_t div_bounds(float64x2_t x, float64x2_t y)
   {
-    if (invalid_operand_watched()) {
-      return div_bounds_watched(x, y);
+    if (!invalid_operand_watched()) {
+      return div_bounds_body(x, y);
     }
-    return div_bounds_body(x, y);
+    return div_bounds_watched(x, y);
   }
 
 } // namespace gaol_detail

@@ -164,11 +164,11 @@ empty (GAOL v5).
 */
 GAOL_INLINE interval& interval::operator&=(const interval& I)
 {
-  if (gaol_detail::invalid_operand_watched()) {
-    xmmbounds = intersect_watched(xmmbounds, I.xmmbounds);
-    return *this;
+  if (!gaol_detail::invalid_operand_watched()) {
+    return intersect_unwatched(I);
   }
-  return intersect_unwatched(I);
+  xmmbounds = intersect_watched(xmmbounds, I.xmmbounds);
+  return *this;
 }
 
 GAOL_OUT_OF_LINE __m128d GAOL_VECTORCALL interval::intersect_watched(__m128d x, __m128d y)
@@ -181,7 +181,7 @@ GAOL_OUT_OF_LINE __m128d GAOL_VECTORCALL interval::intersect_watched(__m128d x, 
   return r.get_xmminterval();
 }
 
-GAOL_INLINE interval& interval::intersect_unwatched(const interval& I)
+GAOL_INLINE_BODY interval& interval::intersect_unwatched(const interval& I)
 {
   xmm2d bd, Ibd;
   _mm_store_pd(bd,xmmbounds);
@@ -227,11 +227,11 @@ GAOL_INLINE interval& interval::intersect_unwatched(const interval& I)
 // [3, 100]*2^-1074
 GAOL_INLINE interval& interval::operator|=(const interval& I)
 {
-  if (gaol_detail::invalid_operand_watched()) {
-    xmmbounds = hull_watched(xmmbounds, I.xmmbounds);
-    return *this;
+  if (!gaol_detail::invalid_operand_watched()) {
+    return hull_unwatched(I);
   }
-  return hull_unwatched(I);
+  xmmbounds = hull_watched(xmmbounds, I.xmmbounds);
+  return *this;
 }
 
 GAOL_OUT_OF_LINE __m128d GAOL_VECTORCALL interval::hull_watched(__m128d x, __m128d y)
@@ -244,7 +244,7 @@ GAOL_OUT_OF_LINE __m128d GAOL_VECTORCALL interval::hull_watched(__m128d x, __m12
   return r.get_xmminterval();
 }
 
-GAOL_INLINE interval& interval::hull_unwatched(const interval& I)
+GAOL_INLINE_BODY interval& interval::hull_unwatched(const interval& I)
 {
   if (is_empty()) {
     *this = I;
