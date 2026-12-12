@@ -1378,7 +1378,11 @@ git ls-remote --heads origin
   *décidées le 12 décembre* : le retrait de `gaol/float/`, et du namespace `nearest`),
   ouvertes le 12 ; #503 retire aussi `GAOL_USING_SSE3_INSTRUCTIONS` et
   `-msse3`, et refait la couverture, la part NEON par MACarm5 (*décidé le 12
-  décembre*, `TODO_DONE.md` 3.112). #499 (VN.1, le diagnostic de `reverse`
+  décembre*, `TODO_DONE.md` 3.112). #506 (hors des points : les durées des
+  jobs macOS 15 x86_64 sans `coreutils`, et `timeout` que Homebrew installe
+  sous deux noms, les deux questions restées ouvertes de #502 ; *décidé le
+  12 décembre*, `TODO_DONE.md` 3.111) est ouverte le 12 décembre. #499 (VN.1,
+  le diagnostic de `reverse`
   sous Rosetta) et #500 (VN.2, les textes de `-DGAOL_FMA=OFF`, avec le PDF)
   sont fusionnées le 12 décembre, les registres faits (`TODO_DONE.md` 2.3 et
   7.148) : la tâche VN est faite. #498 (hors des points : les bibliothèques
@@ -1390,8 +1394,8 @@ git ls-remote --heads origin
   `gcc@15` tels que l'image les a, et plus de `coreutils`, dont les
   exécuteurs Intel n'ont pas pu télécharger les sources ; *décidé les 11 et
   12 décembre*, `TODO_DONE.md` 3.111) est fusionnée juste après, les
-  registres faits (`TODO_DONE.md` 2.3 et 7.147), deux de ses questions à
-  décider (`TODO.md`). #497 (hors des points : la
+  registres faits (`TODO_DONE.md` 2.3 et 7.147), ses deux questions restées
+  ouvertes corrigées par #506. #497 (hors des points : la
   configuration « macOS 15 x86_64 GCC Debug ASan+UBSan » prend `gcc@15`, que
   l'image a déjà, Homebrew 7 ne faisant plus de bouteilles pour macOS sur
   Intel ; *décidé le 10 décembre*, `TODO_DONE.md` 3.107) est fusionnée le 10

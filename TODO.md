@@ -26,7 +26,8 @@ la version 5.2.0, faite le 10 décembre, et ce que laissent #498 et #502
 (ci-dessous).
 Trois pull requests sont ouvertes : #501 (la
 simplification de `gaol/`), #503 et #504 (ses deux suites : le retrait de
-`gaol/float/`, et du namespace `nearest`).
+`gaol/float/`, et du namespace `nearest`). #506 (hors des points : les deux
+questions de #502 restées ouvertes) est ouverte le 12 décembre.
 Les tâches de ce fichier, de PA à VN, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -208,18 +209,21 @@ n'exécute pas le code ARM 32 bits se relance, sans qemu (3.110). Restent :
   limite par test (sa réponse du 12 décembre ; `TODO_DONE.md` 3.111). Le
   mainteneur l'a fusionnée le 12 décembre à 13 h 34 UTC (`98cea339` ;
   `TODO_DONE.md` 2.3), sa CI verte sur la nouvelle image. Deux de ses
-  questions ouvertes restent :
+  questions ouvertes restaient, que #506, ouverte le 12 décembre sur son mot
+  (« oui, fais la PR sur dev », *décidé le 12 décembre*, `TODO_DONE.md`
+  3.111), corrige :
   - les durées de `doc/continuous-integration.md` (vers la ligne 500) disent
     encore que, sur l'image du 7 décembre, `brew` compile `coreutils` et
     OpenSSL 4 et que la configuration autotools prend 22 minutes ; depuis
     #502, b14 y prend 16 minutes et b15 8, et la conclusion ne change pas
-    (les deux ensemble dépassent les quinze minutes d'un groupe). Corriger
-    la phrase dans une autre pull request ? *À décider.*
+    (les deux ensemble dépassent les quinze minutes d'un groupe). #506
+    donne b15 de 6 à 11 minutes et b14 de 13 à 20, mesurés du 9 au 12
+    décembre sur les deux images.
   - les commentaires de `configure.ac` (lignes 1106-1107) et de l'action
     `macos-universal-autotools` (ligne 40) disent que Homebrew donne
     `gtimeout`, alors qu'il installe `timeout` sans préfixe, que `configure`
-    trouve en premier ; rien n'en dépend. Les corriger dans une autre pull
-    request ? *À décider.*
+    trouve en premier ; rien n'en dépend. #506 dit que Homebrew installe les
+    deux noms (`configure` engendré de nouveau).
 
 ## Comment tenir ce fichier
 

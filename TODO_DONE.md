@@ -152,7 +152,8 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   la configuration à `gcc@15` de `macos.yml` garde de même son `gcc@15`, et
   b14 n'installe plus `coreutils`, dont les exécuteurs Intel n'ont pas pu
   télécharger les sources chez GNU (`make check` y tourne sans limite par
-  test). Restent deux questions à décider (`TODO.md`).
+  test). Ses deux questions restées ouvertes sont corrigées par #506,
+  ouverte le 12 décembre (3.111).
 - **#498, hors des points, fusionnée le 12 décembre** (2.3 et 3.110) : à
   chaque étiquette, `release.yml` construit la bibliothèque sur les 39
   configurations de la Release v2.2.0 de Codac et 9 variantes AVX-512 (avec
@@ -13439,10 +13440,18 @@ sur les points de VF qui restent. Ses réponses :
   Linux. Le mainteneur fusionne #502 le 12 décembre à 13 h 34 UTC (2.3).
 - **Questions ouvertes de #502** : les deux de sa description, tranchées le
   11 décembre (la ligne `gcc@N` et les durées, ci-dessus ; `coreutils` revu
-  le 12) ; deux autres, ajoutées après la CI de `55e7e92f`, à décider
-  (`TODO.md`) : la phrase des durées de `doc/continuous-integration.md`, que
-  le retrait de `coreutils` rend fausse, et « gtimeout where Homebrew
-  installs it » dans `configure.ac` et `macos-universal-autotools`.
+  le 12) ; deux autres, ajoutées après la CI de `55e7e92f` : la phrase des
+  durées de `doc/continuous-integration.md`, que le retrait de `coreutils`
+  rend fausse, et « gtimeout where Homebrew installs it » dans
+  `configure.ac` et `macos-universal-autotools`.
+- **Décidé le 12 décembre, après la fusion** : « oui, fais la PR sur dev »,
+  à la question de la session (une pull request vers `dev` qui corrige la
+  phrase des durées et les deux commentaires). C'est #506, ouverte le même
+  jour, relue par un relecteur indépendant : les plages de durées viennent
+  de onze runs du 9 au 12 décembre (b15 de 6 à 11 minutes, b14 de 13 à 20),
+  et le commentaire de `configure.ac` dit pourquoi `gtimeout` reste cherché,
+  sur ses remarques.
+
 ### 3.112 Le 12 décembre : `GAOL_USING_SSE3_INSTRUCTIONS`, et la couverture (#503)
 
 - **Demandé** : « Dans #503, supprime complètement
@@ -17242,6 +17251,12 @@ leurs registres n'étaient pas faits :
   `gh` : #179 et #178. Les branches `todo-vn1-reverse-rosetta-diagnostic` et
   `manual-vn2-fma-off-any-processor` ne sont plus sur GitHub ; les copies
   locales sont supprimées.
+
+### 7.149 Le 12 décembre (#506 ouverte : les registres)
+
+- Directement sur `dev` : `TODO.md` (les pull requests ouvertes, les deux
+  questions de #502 corrigées par #506), ce fichier (1, 3.111 et 7.149) et
+  `process.md` (§12). Par `gh` : #179.
 
 ## 8. Le ménage fait
 
