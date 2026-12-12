@@ -25,6 +25,7 @@
 #include "gaol/parser/gaol_parser.h"
 
 #include <algorithm>
+#include <exception>
 
 /*
   operator>> and operator<< of the intervals, their formats and precision,
@@ -106,20 +107,46 @@ namespace gaol_core {
     }
 
     bool read;
+    literal_signals signals = { false, false };
+#if GAOL_EXCEPTIONS_ENABLED
+    // An error the reader raised as it read the line is thrown again after the
+    // signal of UndefinedOperation, outside the catch, so that the handler may
+    // replace it with its own exception (GAOL v5); std::bad_alloc and the
+    // other errors, which no literal makes, go through as before
+    std::exception_ptr refused;
     try {
-      read = gaol_parse_string(buffer.data(), buffer.size(), I, parsing_names::gaol);
-    } catch (...) { // An error the reader raised as it read the line
+      read = gaol_parse_string(buffer.data(), buffer.size(), I, parsing_names::gaol, signals);
+    } catch (const std::invalid_argument&) {
+      refused = std::current_exception();
+      read = false;
+    } catch (const std::domain_error&) {
+      refused = std::current_exception();
+      read = false;
+    } catch (...) {
       I = interval::emptyset();
       set_failbit(is);
       throw;
     }
+    if (refused) {
+      I = interval::emptyset();
+      set_failbit(is);
+      signal_reading(true, signals);
+      std::rethrow_exception(refused);
+    }
+#else
+    read = gaol_parse_string(buffer.data(), buffer.size(), I, parsing_names::gaol, signals);
+#endif
     if (!read) {
+      // I and the stream are set before the signal, as for an error of the
+      // reader above, so that they are the same when the handler throws
       std::string err_msg("Syntax error in expression of interval: ");
       err_msg += gaol_detail::text_in_message(buffer);
       I = interval::emptyset();
       set_failbit(is);
+      signal_reading(true, signals);
       GAOL_ERROR(std::invalid_argument,err_msg.c_str());
     }
+    signal_reading(false, signals);
     return is;
   }
 
@@ -684,6 +711,13 @@ namespace gaol_core {
   */
   std::string exact_string(const interval& I)
   {
+    // The text of the empty set for an object that holds no interval, the
+    // InvalidOperand mode of the thread being on: in the function itself, a
+    // std::string, which is not trivially destructible, not being returned
+    // through the jumps of GAOL_WATCHED_CALL() (GAOL v5)
+    if (gaol_detail::invalid_operand(I)) {
+      return "[empty]";
+    }
     if (I.is_empty()) {
       return "[empty]";
     }
@@ -749,6 +783,11 @@ namespace gaol_core {
   */
   std::ostream& operator<<(std::ostream& os, const interval& I)
   {
+    // An object that holds no interval, the InvalidOperand mode of the thread
+    // being on: the text of the empty set (GAOL v5)
+    if (gaol_detail::invalid_operand(I)) {
+      return os << interval::emptyset();
+    }
     //    double l = ((I.left()==0.0) ? 0.0  : I.left()); // Avoids printing -0
     //    double r = ((I.right()==0.0) ? 0.0 : I.right());  // Avoids printing -0
     std::string text;
@@ -928,6 +967,19 @@ namespace gaol_core {
       return os << names[k];
     }
     return os << "overlapping_state(" + std::to_string(k) + ")";
+  }
+
+  // The name of an exception as 12.1.3 spells it, written as a string is, as
+  // the states of overlap() above (GAOL v5)
+  std::ostream& operator<<(std::ostream& os, interval_exception e)
+  {
+    static const char* const names[4] = {
+      "UndefinedOperation", "PossiblyUndefinedOperation", "IntvlPartOfNaI", "InvalidOperand" };
+    const unsigned k = static_cast<unsigned>(e);
+    if (k < 4) {
+      return os << names[k];
+    }
+    return os << "interval_exception(" + std::to_string(k) + ")";
   }
 
 

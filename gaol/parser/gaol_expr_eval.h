@@ -90,11 +90,11 @@ namespace gaol_core {
       // an expression is the largest interval reaching it, so that "[dmax, inf]"
       // is [dmax, +oo] and "inf" is [dmax, +oo]
       if (v == GAOL_INFINITY) {
-        stack.push(interval(std::numeric_limits<double>::max(), GAOL_INFINITY));
+        stack.push(interval(std::numeric_limits<double>::max(), GAOL_INFINITY, gaol_detail::silent));
       } else if (v == -GAOL_INFINITY) {
-        stack.push(interval(-GAOL_INFINITY, -std::numeric_limits<double>::max()));
+        stack.push(interval(-GAOL_INFINITY, -std::numeric_limits<double>::max(), gaol_detail::silent));
       } else {
-        stack.push(interval(v));
+        stack.push(interval(v, gaol_detail::silent));
       }
     }
     void visit(interval_node* node) {

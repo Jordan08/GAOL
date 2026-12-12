@@ -391,7 +391,7 @@ namespace gaol_core {
     }
     pown_point(c0, n, lo, other);
     pown_point(c1, n, other, hi);
-    return interval(lo, hi);
+    return interval(lo, hi, gaol_detail::silent);
   }
 
   /*
@@ -488,7 +488,7 @@ namespace gaol_core {
           const double t1 = ((m & 1u) != 0u && std::signbit(c1)) ? -1.0 : 1.0;
           const double down = -t0*h.l0 + fma_once(K0, h.l0, -t0*l.l0);
           const double up = t1*h.l1 + fma_once(K1, h.l1, t1*l.l1);
-          return interval(-down, up);
+          return interval(-down, up, gaol_detail::silent);
         }
       }
       return pown_by_corners(a, b, n);
@@ -700,7 +700,7 @@ namespace gaol_core {
     return (a == 0.0 || b == 0.0) ? c : -gaol_core::rnd_keep(fma_once(-a, b, -c));
   }
 
-  interval fma(const interval& X, const interval& Y, const interval& Z)
+  GAOL_UNWATCHED interval fma_unwatched(const interval& X, const interval& Y, const interval& Z)
   {
     if (X.is_empty() || Y.is_empty() || Z.is_empty()) {
       return interval::emptyset();
@@ -721,7 +721,20 @@ namespace gaol_core {
     }
     GAOL_RND_KEEP(lower); GAOL_RND_KEEP(upper);
     GAOL_RND_LEAVE();
-    return interval(lower, upper);
+    return interval(lower, upper, gaol_detail::silent);
+    }
+
+  GAOL_WATCHED interval fma_watched(const interval& X, const interval& Y, const interval& Z)
+  {
+    if (gaol_detail::invalid_operand(X, Y, Z)) {
+      return interval::emptyset();
+    }
+    return fma_unwatched(X, Y, Z);
+  }
+
+  interval fma(const interval& X, const interval& Y, const interval& Z)
+  {
+    GAOL_WATCHED_CALL(fma, (X, Y, Z), (X, Y, Z), return interval::emptyset();)
   }
 
   /*
@@ -823,21 +836,47 @@ namespace gaol_core {
     // [xl - yl, xr - yr] rounded outward: xl - yl downward as -(yl - xl)
     const double lower = -(yl - xl);
     const double upper = xr - yr;
-    return interval(lower, upper);
+    return interval(lower, upper, gaol_detail::silent);
   }
 
-  interval cancel_minus(const interval& X, const interval& Y)
+  GAOL_UNWATCHED interval cancel_minus_unwatched(const interval& X, const interval& Y)
   {
     GAOL_RND_ENTER();
     interval res = cancel_minus_upward(X, Y);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval cancel_minus_watched(const interval& X, const interval& Y)
+  {
+    if (gaol_detail::invalid_operand(X, Y)) {
+      return interval::emptyset();
+    }
+    return cancel_minus_unwatched(X, Y);
+  }
+
+  interval cancel_minus(const interval& X, const interval& Y)
+  {
+    GAOL_WATCHED_CALL(cancel_minus, (X, Y), (X, Y), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval cancel_plus_unwatched(const interval& X, const interval& Y)
+  {
+    return cancel_minus(X, -Y);
+    }
+
+  GAOL_WATCHED interval cancel_plus_watched(const interval& X, const interval& Y)
+  {
+    if (gaol_detail::invalid_operand(X, Y)) {
+      return interval::emptyset();
+    }
+    return cancel_plus_unwatched(X, Y);
   }
 
   interval cancel_plus(const interval& X, const interval& Y)
   {
-    return cancel_minus(X, -Y);
+    GAOL_WATCHED_CALL(cancel_plus, (X, Y), (X, Y), return interval::emptyset();)
   }
 
   /*
@@ -865,15 +904,28 @@ namespace gaol_core {
     return x == 0.0 || !is_finite(x);
   }
 
-  interval erf(const interval& I)
+  GAOL_UNWATCHED interval erf_unwatched(const interval& I)
   {
     // Within [-1, 1]: |erf(x)| < 1 at every finite x, and above 1 - 2^-53,
     // the double below 1, from |x| = 5.87 on, where CORE-MATH rounds erf(x)
     // upward to 1 and the lower bound is 1 - 2^-53
     return increasing_cr(I, gaol_cr_erf, erf_is_exact, -1.0, 1.0);
+    }
+
+  GAOL_WATCHED interval erf_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return erf_unwatched(I);
   }
 
-  interval erfc(const interval& I)
+  interval erf(const interval& I)
+  {
+    GAOL_WATCHED_CALL(erf, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval erfc_unwatched(const interval& I)
   {
     if (I.is_empty()) {
       return interval::emptyset();
@@ -890,16 +942,29 @@ namespace gaol_core {
     const double v = gaol_cr_erfc(l);
     const double w = gaol_cr_erfc(r);
     const double u = erf_is_exact(r) ? w : previous_float(w);
-    interval res(maximum(0.0, u), minimum(2.0, v));
+    interval res(maximum(0.0, u), minimum(2.0, v), gaol_detail::silent);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval erfc_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return erfc_unwatched(I);
+  }
+
+  interval erfc(const interval& I)
+  {
+    GAOL_WATCHED_CALL(erfc, (I), (I), return interval::emptyset();)
   }
 
   /*
    * abs
    */
-  interval abs(const interval& I)
+  GAOL_UNWATCHED interval abs_unwatched(const interval& I)
   {
     if (I.is_empty()) {
       return I;
@@ -909,13 +974,26 @@ namespace gaol_core {
       return I;
     }
     if (I.certainly_negative()) {
-      return interval(-I.right(),-I.left());
+      return interval(-I.right(),-I.left(), gaol_detail::silent);
     }
-    return interval(0.0,maximum(-I.left(),I.right()));
+    return interval(0.0,maximum(-I.left(),I.right()), gaol_detail::silent);
+    }
+
+  GAOL_WATCHED interval abs_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return abs_unwatched(I);
+  }
+
+  interval abs(const interval& I)
+  {
+    GAOL_WATCHED_CALL(abs, (I), (I), return interval::emptyset();)
   }
 
 
-  double chi(const interval &I)
+  GAOL_UNWATCHED double chi_unwatched(const interval &I)
   {
     // NaN for the empty set, as width() and mig() give (GAOL v5): the
     // quotient of its NaN bounds had the sign the generated code left it,
@@ -954,6 +1032,19 @@ namespace gaol_core {
 	return res;
       }
     }
+    }
+
+  GAOL_WATCHED double chi_watched(const interval &I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return std::numeric_limits<double>::quiet_NaN();
+    }
+    return chi_unwatched(I);
+  }
+
+  double chi(const interval &I)
+  {
+    GAOL_WATCHED_CALL(chi, (I), (I), return std::numeric_limits<double>::quiet_NaN();)
   }
 
   bool interval::is_finite(void) const
@@ -1008,12 +1099,12 @@ namespace gaol_core {
   // The other cases, out of line: the stored bounds of the interval that the other kinds of intervals give
   static GAOL_NOINLINE_COLD __m128d max_of_bounds(const interval &I, const interval &J)
   {
-    return upward_access::stored_bounds(interval(maximum(I.left(),J.left()), maximum(I.right(),J.right())));
+    return upward_access::stored_bounds(interval(maximum(I.left(),J.left()), maximum(I.right(),J.right()), gaol_detail::silent));
   }
 
   static GAOL_NOINLINE_COLD __m128d min_of_bounds(const interval &I, const interval &J)
   {
-    return upward_access::stored_bounds(interval(minimum(I.left(),J.left()), minimum(I.right(),J.right())));
+    return upward_access::stored_bounds(interval(minimum(I.left(),J.left()), minimum(I.right(),J.right()), gaol_detail::silent));
   }
 
   //! All ones in the lanes where x and y are equal as doubles and have different bits
@@ -1074,7 +1165,7 @@ namespace gaol_core {
   // reread_bounds() keeps the comparison behind the test of NaN where a compiler
   // would compute it first (Clang did with the test of NaN of mul_bounds() on NEON);
   // none of the compilers tried moves it here
-  interval  max(const interval &I, const interval &J)
+  GAOL_UNWATCHED interval max_unwatched(const interval &I, const interval &J)
   {
     const __m128d x = upward_access::stored_bounds(I), y = upward_access::stored_bounds(J);
     __m128d res = _mm_set1_pd(std::numeric_limits<double>::quiet_NaN()); // the empty set, for an empty operand
@@ -1090,9 +1181,22 @@ namespace gaol_core {
       }
     }
     return interval(res, gaol_detail::unchecked_bounds);
+    }
+
+  GAOL_WATCHED interval max_watched(const interval &I, const interval &J)
+  {
+    if (gaol_detail::invalid_operand(I, J)) {
+      return interval::emptyset();
+    }
+    return max_unwatched(I, J);
   }
 
-  interval  min(const interval &I, const interval &J)
+  interval  max(const interval &I, const interval &J)
+  {
+    GAOL_WATCHED_CALL(max, (I, J), (I, J), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval min_unwatched(const interval &I, const interval &J)
   {
     const __m128d x = upward_access::stored_bounds(I), y = upward_access::stored_bounds(J);
     __m128d res = _mm_set1_pd(std::numeric_limits<double>::quiet_NaN());
@@ -1108,6 +1212,19 @@ namespace gaol_core {
       }
     }
     return interval(res, gaol_detail::unchecked_bounds);
+    }
+
+  GAOL_WATCHED interval min_watched(const interval &I, const interval &J)
+  {
+    if (gaol_detail::invalid_operand(I, J)) {
+      return interval::emptyset();
+    }
+    return min_unwatched(I, J);
+  }
+
+  interval  min(const interval &I, const interval &J)
+  {
+    GAOL_WATCHED_CALL(min, (I, J), (I, J), return interval::emptyset();)
   }
 #elif GAOL_USING_NEON_INSTRUCTIONS
   /*
@@ -1248,7 +1365,7 @@ namespace gaol_core {
       return nan_pair();
     }
     const float64x2_t res = max_min_stored(x, y, maximum_wanted);
-    return upward_access::stored_bounds(interval(-vgetq_lane_f64(res, 0), vgetq_lane_f64(res, 1)));
+    return upward_access::stored_bounds(interval(-vgetq_lane_f64(res, 0), vgetq_lane_f64(res, 1), gaol_detail::silent));
   }
 
   template<bool maximum_wanted> GAOL_MAXMIN_INLINE interval max_min_words(const interval &I, const interval &J)
@@ -1290,24 +1407,76 @@ namespace gaol_core {
     return interval::emptyset();
   }
 
-  interval  max(const interval &I, const interval &J)
+  GAOL_UNWATCHED interval max_unwatched(const interval &I, const interval &J)
   {
     return max_min_words<true>(I, J);
+    }
+
+  GAOL_WATCHED interval max_watched(const interval &I, const interval &J)
+  {
+    if (gaol_detail::invalid_operand(I, J)) {
+      return interval::emptyset();
+    }
+    return max_unwatched(I, J);
   }
 
-  interval  min(const interval &I, const interval &J)
-  {
-    return max_min_words<false>(I, J);
-  }
-#else
   interval  max(const interval &I, const interval &J)
   {
-    return interval(maximum(I.left(),J.left()), maximum(I.right(),J.right()));
+    GAOL_WATCHED_CALL(max, (I, J), (I, J), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval min_unwatched(const interval &I, const interval &J)
+  {
+    return max_min_words<false>(I, J);
+    }
+
+  GAOL_WATCHED interval min_watched(const interval &I, const interval &J)
+  {
+    if (gaol_detail::invalid_operand(I, J)) {
+      return interval::emptyset();
+    }
+    return min_unwatched(I, J);
   }
 
   interval  min(const interval &I, const interval &J)
   {
-    return interval(minimum(I.left(),J.left()), minimum(I.right(),J.right()));
+    GAOL_WATCHED_CALL(min, (I, J), (I, J), return interval::emptyset();)
+  }
+#else
+  GAOL_UNWATCHED interval max_unwatched(const interval &I, const interval &J)
+  {
+    return interval(maximum(I.left(),J.left()), maximum(I.right(),J.right()), gaol_detail::silent);
+    }
+
+  GAOL_WATCHED interval max_watched(const interval &I, const interval &J)
+  {
+    if (gaol_detail::invalid_operand(I, J)) {
+      return interval::emptyset();
+    }
+    return max_unwatched(I, J);
+  }
+
+  interval  max(const interval &I, const interval &J)
+  {
+    GAOL_WATCHED_CALL(max, (I, J), (I, J), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval min_unwatched(const interval &I, const interval &J)
+  {
+    return interval(minimum(I.left(),J.left()), minimum(I.right(),J.right()), gaol_detail::silent);
+    }
+
+  GAOL_WATCHED interval min_watched(const interval &I, const interval &J)
+  {
+    if (gaol_detail::invalid_operand(I, J)) {
+      return interval::emptyset();
+    }
+    return min_unwatched(I, J);
+  }
+
+  interval  min(const interval &I, const interval &J)
+  {
+    GAOL_WATCHED_CALL(min, (I, J), (I, J), return interval::emptyset();)
   }
 #endif
 
@@ -1340,40 +1509,105 @@ namespace gaol_core {
 #elif GAOL_USING_NEON_INSTRUCTIONS
     return interval(neon_detail::stored(-l, r), unchecked_bounds);
 #else
-    return interval(l, r);
+    return interval(l, r, gaol_detail::silent);
 #endif
+  }
+
+  GAOL_UNWATCHED interval floor_unwatched(const interval &I)
+  {
+    return rounded_bounds(bound_floor(I.left()), bound_floor(I.right()));
+    }
+
+  GAOL_WATCHED interval floor_watched(const interval &I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return floor_unwatched(I);
   }
 
   interval floor(const interval &I)
   {
-    return rounded_bounds(bound_floor(I.left()), bound_floor(I.right()));
+    GAOL_WATCHED_CALL(floor, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval ceil_unwatched(const interval &I)
+  {
+    return rounded_bounds(bound_ceil(I.left()), bound_ceil(I.right()));
+    }
+
+  GAOL_WATCHED interval ceil_watched(const interval &I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return ceil_unwatched(I);
   }
 
   interval ceil(const interval &I)
   {
-    return rounded_bounds(bound_ceil(I.left()), bound_ceil(I.right()));
+    GAOL_WATCHED_CALL(ceil, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval integer_unwatched(const interval &I)
+  {
+    return interval(bound_ceil(I.left()), bound_floor(I.right()), gaol_detail::silent);
+    }
+
+  GAOL_WATCHED interval integer_watched(const interval &I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return integer_unwatched(I);
   }
 
   interval integer(const interval &I)
   {
-    return interval(bound_ceil(I.left()), bound_floor(I.right()));
+    GAOL_WATCHED_CALL(integer, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval trunc_unwatched(const interval &I)
+  {
+    return rounded_bounds(bound_trunc(I.left()), bound_trunc(I.right()));
+    }
+
+  GAOL_WATCHED interval trunc_watched(const interval &I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return trunc_unwatched(I);
   }
 
   interval trunc(const interval &I)
   {
-    return rounded_bounds(bound_trunc(I.left()), bound_trunc(I.right()));
+    GAOL_WATCHED_CALL(trunc, (I), (I), return interval::emptyset();)
   }
 
   /*
     gaol_roundeven() reads the bits of its argument: it is exact whatever the
     rounding direction, and this function changes none.
   */
-  interval round_ties_to_even(const interval& I)
+  GAOL_UNWATCHED interval round_ties_to_even_unwatched(const interval& I)
   {
     if (I.is_empty()) {
       return interval::emptyset();
     }
-    return interval(gaol_roundeven(I.left()), gaol_roundeven(I.right()));
+    return interval(gaol_roundeven(I.left()), gaol_roundeven(I.right()), gaol_detail::silent);
+    }
+
+  GAOL_WATCHED interval round_ties_to_even_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return round_ties_to_even_unwatched(I);
+  }
+
+  interval round_ties_to_even(const interval& I)
+  {
+    GAOL_WATCHED_CALL(round_ties_to_even, (I), (I), return interval::emptyset();)
   }
 
   /*
@@ -1382,16 +1616,29 @@ namespace gaol_core {
     reads the bits, as gaol_roundeven() above, and is exact whatever the
     direction, which this function does not change (GAOL v5).
   */
-  interval round_ties_to_away(const interval& I)
+  GAOL_UNWATCHED interval round_ties_to_away_unwatched(const interval& I)
   {
     if (I.is_empty()) {
       return interval::emptyset();
     }
 #if GAOL_MINGW_OWN_MATH
-    return interval(gaol_round(I.left()), gaol_round(I.right()));
+    return interval(gaol_round(I.left()), gaol_round(I.right()), gaol_detail::silent);
 #else
-    return interval(bound_round(I.left()), bound_round(I.right()));
+    return interval(bound_round(I.left()), bound_round(I.right()), gaol_detail::silent);
 #endif
+    }
+
+  GAOL_WATCHED interval round_ties_to_away_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return round_ties_to_away_unwatched(I);
+  }
+
+  interval round_ties_to_away(const interval& I)
+  {
+    GAOL_WATCHED_CALL(round_ties_to_away, (I), (I), return interval::emptyset();)
   }
 
   // The floor of a subnormal l is 0 or -1 (bound_floor(), gaol_double_op.h), which no
@@ -1682,23 +1929,161 @@ namespace gaol_core {
       // c <= r of the constructor of [c, r] met a comparison of c and r made before the
       // modes changed (bound_equal(c, r) above), which the compiler does not know can
       // differ (not verified)
-      interval first(l, c), second(c, r);
+      interval first(l, c, gaol_detail::silent), second(c, r, gaol_detail::silent);
       GAOL_RND_KEEP(first);
       GAOL_RND_KEEP(second);
       GAOL_RND_LEAVE();
       return std::make_pair(first, second);
     }
-    return std::make_pair(interval(l, c), interval(c, r));
+    return std::make_pair(interval(l, c, gaol_detail::silent), interval(c, r, gaol_detail::silent));
   }
 
   // The body is sqrt_checked() of gaol_interval_internal.h, which nth_root(I, q)
   // for q = -2 takes inline too (GAOL v5)
-  interval sqrt(const interval& I)
+  GAOL_UNWATCHED interval sqrt_unwatched(const interval& I)
   {
     return sqrt_checked(I);
+    }
+
+  GAOL_WATCHED interval sqrt_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return sqrt_unwatched(I);
+  }
+
+  interval sqrt(const interval& I)
+  {
+    GAOL_WATCHED_CALL(sqrt, (I), (I), return interval::emptyset();)
+  }
+
+  /*
+    The exceptions of IEEE 1788-2015 (interval_exception, GAOL v5): the
+    handler and the InvalidOperand mode of each thread. Both are thread-local
+    variables of the library, initialized by constants (a pointer and a bool,
+    no constructor, no destructor), which only the functions below read: the
+    code of the headers reads gaol_detail::invalid_operand_threads, the number
+    of threads whose mode is on, and calls these functions where it is not
+    zero.
+  */
+  namespace {
+    thread_local exception_handler thread_handler = nullptr;
+    thread_local bool thread_invalid_operand_mode = false;
+
+    /*
+      Whether the bits of the two stored bounds <-l, r>, A of -l and B of r,
+      hold an interval: two quiet NaN, the empty set; or no NaN, neither
+      l = +oo nor r = -oo (-oo in neither lane) and l <= r, told by the
+      integer keys of the bounds as gaol_detail::bound_key() makes them (-0
+      and +0 both 0), so that no floating-point exception is raised and the
+      modes that flush the subnormals to zero change nothing. Two signaling
+      NaN are no empty set: no constructor makes them, and the operations
+      raise the invalid-operation exception on them. Checked against plain
+      comparisons of doubles on 1,024 pairs of special lanes and 8,000,000
+      random ones, in the four flush modes
+    */
+    bool valid_stored_bits(std::uint64_t A, std::uint64_t B)
+    {
+      const std::uint64_t nan_above = 0xffe0000000000000ull; // the exponent bits all set, after the sign is shifted out
+      const bool a_nan = (A << 1) > nan_above;
+      const bool b_nan = (B << 1) > nan_above;
+      if (a_nan || b_nan) {
+        return a_nan && b_nan && (A & B & 0x0008000000000000ull) != 0;
+      }
+      const std::uint64_t minus_infinity = 0xfff0000000000000ull;
+      if (A == minus_infinity || B == minus_infinity) {
+        return false;
+      }
+      const std::uint64_t magnitude = 0x7fffffffffffffffull;
+      const std::int64_t ma = static_cast<std::int64_t>(A & magnitude);
+      const std::int64_t mb = static_cast<std::int64_t>(B & magnitude);
+      const std::int64_t key_minus_l = (A >> 63) != 0 ? -ma : ma;
+      const std::int64_t key_r = (B >> 63) != 0 ? -mb : mb;
+      return -key_minus_l <= key_r;
+    }
+  } // namespace
+
+  exception_handler set_exception_handler(exception_handler h) noexcept
+  {
+    const exception_handler previous = thread_handler;
+    thread_handler = h;
+    return previous;
+  }
+
+  exception_handler get_exception_handler() noexcept
+  {
+    return thread_handler;
+  }
+
+  bool set_invalid_operand_mode(bool on) noexcept
+  {
+    const bool previous = thread_invalid_operand_mode;
+    if (on != previous) {
+      thread_invalid_operand_mode = on;
+      // The thread reads its own change in the order of its code; the other
+      // threads need not see it at once, their own mode being what they read
+      if (on) {
+        gaol_detail::invalid_operand_threads.fetch_add(1u, std::memory_order_relaxed);
+      } else {
+        gaol_detail::invalid_operand_threads.fetch_sub(1u, std::memory_order_relaxed);
+      }
+    }
+    return previous;
+  }
+
+  bool get_invalid_operand_mode() noexcept
+  {
+    return thread_invalid_operand_mode;
   }
 
 } // namespace gaol_core
+
+
+namespace gaol_detail {
+
+  std::atomic<unsigned> invalid_operand_threads(0u);
+
+  GAOL_EXCEPTIONS_NOINLINE void signal_exception(gaol_core::interval_exception e)
+  {
+    const gaol_core::exception_handler h = gaol_core::thread_handler;
+    if (h != nullptr) {
+      h(e);
+    }
+  }
+
+  GAOL_EXCEPTIONS_NOINLINE bool invalid_operand_bits(std::uint64_t x0, std::uint64_t x1)
+  {
+    if (!gaol_core::thread_invalid_operand_mode || gaol_core::valid_stored_bits(x0, x1)) {
+      return false;
+    }
+    signal_exception(gaol_core::interval_exception::InvalidOperand);
+    return true;
+  }
+
+  GAOL_EXCEPTIONS_NOINLINE bool invalid_operand_bits(std::uint64_t x0, std::uint64_t x1, std::uint64_t y0, std::uint64_t y1)
+  {
+    if (!gaol_core::thread_invalid_operand_mode
+        || (gaol_core::valid_stored_bits(x0, x1) && gaol_core::valid_stored_bits(y0, y1))) {
+      return false;
+    }
+    signal_exception(gaol_core::interval_exception::InvalidOperand);
+    return true;
+  }
+
+  GAOL_EXCEPTIONS_NOINLINE bool invalid_operand_bits(std::uint64_t x0, std::uint64_t x1, std::uint64_t y0, std::uint64_t y1,
+                                                     std::uint64_t z0, std::uint64_t z1)
+  {
+    if (!gaol_core::thread_invalid_operand_mode
+        || (gaol_core::valid_stored_bits(x0, x1) && gaol_core::valid_stored_bits(y0, y1)
+            && gaol_core::valid_stored_bits(z0, z1))) {
+      return false;
+    }
+    signal_exception(gaol_core::interval_exception::InvalidOperand);
+    return true;
+  }
+
+} // namespace gaol_detail
 
 /*
   The intervals of floats, gaol::intervalf and gaol::interval2f: unfinished,

@@ -216,7 +216,8 @@ check applies.
   \code{rounding\_direction} & The same bounds from every rounding direction
     and flush mode; the direction left upward or preserved; the control
     registers; the flags and the masks kept; no \code{SIGFPE} on an empty
-    operand\\
+    operand, and \ieee{UndefinedOperation} from the constructors that fail
+    only\\
   \code{fast\_math\_link} & A program linked with \option{-ffast-math}: the
     flush modes that \file{crtfastmath.o} sets\\
   \code{project\_options\_*} & A program whose project gives
@@ -243,6 +244,11 @@ check applies.
   \code{ieee1788} & \code{gaol\_ieee1788} as a program uses it: \code{pow},
     \code{pown}, \code{rootn}, \code{pownRev}, \code{overlap},
     \code{intervalToText}, \code{mulRevToPair}\\
+  \code{exceptions} & The exceptions of IEEE 1788-2015: which call signals
+    which, once, in both namespaces; the handler and the InvalidOperand mode
+    of each thread, in two threads, the only test that starts threads; a
+    handler that throws; the operations given objects that hold no interval,
+    the mode on and off\newinvfive\\
   \code{core\_math} & The bounds against CORE-MATH called in the rounding
     direction in effect; the \code{fma()} and \code{round()} of the C library, and
     \code{gaol\_ldexp()}; the accurate paths of \code{sin} and
@@ -532,7 +538,15 @@ overflow nor the division-by-zero flag;\newinvfive{} 27 cases such as
 \code{sqrt([1, DBL\_MAX])}, \code{tan([DBL\_MAX])} and
 \code{pow([2\textasciicircum{}-1074], [1.5 2\textasciicircum{}1014])} have to give their tightest
 bounds, computed apart, with neither flag, and the same bounds in a child
-process that enabled both exceptions.
+process that enabled both exceptions. A handler counts the
+\ieee{UndefinedOperation} that the 67 checks of an empty operand and the 18
+of a NaN double signal: one for each of the seven constructors that fail
+among them, \code{interval(NAN)}, \code{interval(NAN, 1)},
+\code{interval(1, NAN)}, \code{interval(NAN, NAN)}, \code{x = NAN} and
+\code{textToInterval(sl, sr)} with an empty side, either way, and none for
+the operations, which build their results from the NaN bounds of the empty
+set or from the NaN double without the signal
+(\pxref{sec:ieee1788-exceptions}).\newinvfive
 
 \medskip
 With a mode that flushes the subnormal numbers set, and the direction upward
@@ -737,6 +751,45 @@ as an interval containing $x$: under a comma locale the literal
 first, tight on cases whose parts have exact bounds, and every $x=k/4$ of
 the set on every $b$ and $c$ with integer bounds in $[-3, 3]$ has to be in
 one of the two parts.\newinvfive
+
+\medskip
+\code{exceptions} checks the exceptions of IEEE 1788-2015 and the
+InvalidOperand mode (\pxref{sec:ieee1788-exceptions}).\newinvfive{} A handler
+counts the exceptions of its thread, and each case, written by hand, has to
+give its value and to signal the exception it states, once, or none: the
+constructors that fail and those that do not, in both namespaces; the
+readers, \code{gaol::textToInterval()} of one string and of two,
+\code{gaol\_ieee1788::textToInterval()}, \code{exactToInterval()},
+\code{operator>{}>} and \code{parse\_interval()}, on strings that are no
+interval, wrong calls, literals that hold no interval or whose order is not
+decided, and strings whose value is the empty set, which signal nothing;
+and the calls of the library that give their constructors the NaN bounds of
+an empty operand or a double of the program, which signal nothing either.
+It is the only test that starts threads, and the three builds link it with
+the threads of the system: two threads, started together and meeting at an
+atomic barrier, have to see each its own handler and its own mode, and a
+thread has to start with no handler and the mode off. The handler has to
+run in the rounding direction of the program, and to be able to throw: its
+exception reaches the program in place of the value or of the error of
+GAOL, and the direction of the program is the one before the call. With the
+SSE2 and the NEON intervals, six objects made from the lanes of a register
+that hold no interval, bounds in the wrong order, a NaN bound next to a
+number or to $-0$, $[+\infty, +\infty]$, $[-\infty, -\infty]$ and two
+signaling NaN, are given to over forty operations: with the mode on, each
+has to signal \ieee{InvalidOperand} once and return the canonical value,
+with the mode off nothing, and \code{is\_empty()}, \code{left()},
+\code{right()} and \code{set\_contains()} never signal; with
+every kind of intervals, valid operands signal nothing with the mode on.
+Each of the thirteen mutations of the library written with the test fails it: a
+handler or a mode shared by the threads, a signal for every reading, no
+\ieee{PossiblyUndefinedOperation}, one signal for each string of
+\code{textToInterval(sl, sr)}, the constructors of the code of GAOL
+signalling, no canonical value, the signal inside a \code{catch} of GAOL,
+\code{sqrt} that checks no operand, two signaling NaN taken for the
+empty set, \ieee{PossiblyUndefinedOperation} for a literal with a written
+infinity, \code{nth\_root\_rel()} with an order beyond the \code{int}s
+that signals twice, and \code{operator>{}>} that sets its interval and its
+stream after the signal.
 
 \medskip
 \code{reverse} checks the relational functions against the reverse functions
@@ -989,7 +1042,8 @@ Every allocation of a reading has to be able to fail, each in turn: the
 reading has to throw \code{std::bad\_alloc} and free all it allocated,
 which the test counts with a replacement of the global \code{operator new},
 where flex ended the program with \code{exit(2)}. The checks of several
-threads reading at once are commented out, the tests running no thread.
+threads reading at once are commented out, the tests running no thread but
+\code{exceptions}.
 
 \medskip
 \code{debugging} compiles GAOL's headers with \code{GAOL\_DEBUGGING}, which
@@ -2332,7 +2386,8 @@ Some checks are deferred or left out, for the reasons the documentation
 gives: the reading of a text of 512~MiB, which found a 32-bit exponent
 overflow, has no test, since the text is read through two more copies of
 it; the checks of several threads reading or writing at once are commented
-out, the tests running no thread; the refusal of the mingw-w64 of ARM is tested with macros defined by
+out, the tests running no thread but \code{exceptions}, which checks that
+the handler and the InvalidOperand mode belong to each thread; the refusal of the mingw-w64 of ARM is tested with macros defined by
 hand on an x86 system, not with a toolchain for ARM, which no job builds; Debian 11 is left out of the
 continuous integration, except on arm64, and the intervals of floats are compiled by none of
 the builds. The next chapter turns to the programs written for GAOL~4: how

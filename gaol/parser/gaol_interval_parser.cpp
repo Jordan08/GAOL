@@ -152,6 +152,7 @@ struct gaol_parsing_context {
   bool out_of_memory;             // an allocation of the stack of the parser failed
   gaol_flex_block *flex_blocks;   // the blocks flex allocated and has not freed
   std::vector<char> numbers;      // the texts of the numbers that are not doubles, each with its NUL, in the order read
+  ::gaol_core::literal_signals signals; // the exceptions of IEEE 1788-2015 the literals read call for (GAOL v5)
 };
 
 static gaol_parsing_context *gaol_context(void *context)
@@ -939,7 +940,10 @@ enum gaol_literal_form {
   doubles around them. Where they cannot be (a bound is pi and the other
   not, or a number far beyond the doubles, or the result of an operation:
   1/3, sqrt(2)...), the literal is the interval from the lower bound of l to
-  the upper bound of u.
+  the upper bound of u, and the reading signals PossiblyUndefinedOperation
+  (12.12.7, case (b); GAOL v5). A literal that holds no interval, l above u
+  for certain or an infinity on the wrong side, is the empty set, and the
+  reading signals UndefinedOperation (GAOL v5): see the end of the function.
 
   The bounds of <a, b> are doubles (GAOL v5): a number
   that is not a double is refused. <0.1, 0x1.9999999999999p-4>, the double
@@ -964,15 +968,42 @@ static expr_node *gaol_literal(void *context, gaol_literal_form form, expr_node 
                                                            : gaol_literal_infinity(l) > 0))
                             || (r != 0 && gaol_literal_infinity(r) < 0);
       if (form == gaol_point) {
+        // [+inf] and [-inf] hold no interval (10.5.8): UndefinedOperation
+        // (GAOL v5). The value of an expression that is the empty set is no
+        // failure: [empty] is the point literal of the expression empty
+        if (infinite) {
+          gaol_context(context)->signals.undefined = true;
+        }
         result = gaol_leaf(infinite ? interval::emptyset() : lv);
       } else if (form != gaol_degenerate) {
         // l is above u: the numbers lie on both sides of a double, or strictly inside the same interval
+        const bool same = (form == gaol_bounded)
+                          && ::gaol_detail::bound_equal(lv.left(), rv.left())
+                          && ::gaol_detail::bound_equal(lv.right(), rv.right());
+        const int order = same ? gaol_compare_inside(context, l, r) : 2;
         const bool crossed = (form == gaol_bounded)
                              && ((::gaol_detail::bound_equal(lv.left(), rv.right()) && (gaol_inside(l) || gaol_inside(r)))
-                                 || (::gaol_detail::bound_equal(lv.left(), rv.left())
-                                     && ::gaol_detail::bound_equal(lv.right(), rv.right())
-                                     && gaol_compare_inside(context, l, r) == 1));
-        result = gaol_leaf((infinite || crossed) ? interval::emptyset() : interval(lv.left(), rv.right()));
+                                 || (same && order == 1));
+        const interval value = (infinite || crossed) ? interval::emptyset()
+                                                     : interval(lv.left(), rv.right(), ::gaol_detail::silent);
+        /*
+          The exceptions of 12.12.7 (GAOL v5): UndefinedOperation for a
+          literal that holds no interval, l above u for certain, +inf on the
+          left or -inf on the right, or a bound whose value is empty;
+          PossiblyUndefinedOperation for [l, u] whose order is not decided,
+          the interval of l reaching above that of u where they are not the
+          same interval of two numbers compared as digits (case (b)); an
+          infinity written as a bound, l = -inf or u = +inf, decides it,
+          whatever the other bound: [1e400, inf] signals nothing
+        */
+        if (value.is_empty()) {
+          gaol_context(context)->signals.undefined = true;
+        } else if (form == gaol_bounded && !::gaol_detail::bound_less_equal(lv.right(), rv.left())
+                   && !(same && (order == -1 || order == 0))
+                   && gaol_literal_infinity(l) >= 0 && gaol_literal_infinity(r) <= 0) {
+          gaol_context(context)->signals.possibly_undefined = true;
+        }
+        result = gaol_leaf(value);
       } else if (gaol_inside(l) || gaol_inside(r)) {
         GAOL_PARSING_ERROR(context, std::invalid_argument,
           "a bound of a degenerate interval is a number that is not a double");
@@ -981,7 +1012,7 @@ static expr_node *gaol_literal(void *context, gaol_literal_form form, expr_node 
         GAOL_PARSING_ERROR(context, std::invalid_argument,
           "a bound of a degenerate interval is not a double: its value is not a point");
       } else if (::gaol_detail::bound_equal(lv.left(), rv.right())) {
-        result = gaol_leaf(interval(lv.left(), rv.right()));
+        result = gaol_leaf(interval(lv.left(), rv.right(), ::gaol_detail::silent));
       } else {
         GAOL_PARSING_ERROR(context, std::invalid_argument,
           "bounds of degenerate interval do not evaluate to the same value");
@@ -1018,7 +1049,7 @@ static bool gaol_result(void *context, expr_node *e)
   return computed;
 }
 
-#line 1022 "y.tab.c"
+#line 1053 "y.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -1101,7 +1132,7 @@ extern int gaol_debug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 947 "gaol_interval_parser.ypp"
+#line 978 "gaol_interval_parser.ypp"
 
   int i;
   double d;
@@ -1110,7 +1141,7 @@ union YYSTYPE
   expr_node* expr;
   const void* fn;
 
-#line 1114 "y.tab.c"
+#line 1145 "y.tab.c"
 
 };
 typedef union YYSTYPE YYSTYPE;
@@ -1166,7 +1197,7 @@ typedef enum yysymbol_kind_t yysymbol_kind_t;
 
 
 /* Second part of user prologue.  */
-#line 965 "gaol_interval_parser.ypp"
+#line 996 "gaol_interval_parser.ypp"
 
 // The lexer of flex, a reentrant one given the value of the token to set
 // (%option bison-bridge in gaol/parser/gaol_interval_lexer.lpp)
@@ -1183,7 +1214,7 @@ int gaol_lex(YYSTYPE *lval, void *scanner);
 #  pragma GCC diagnostic ignored "-Wunused-but-set-variable"
 #endif
 
-#line 1187 "y.tab.c"
+#line 1218 "y.tab.c"
 
 
 #ifdef short
@@ -1567,10 +1598,10 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,  1007,  1007,  1015,  1016,  1017,  1018,  1019,  1020,  1021,
-    1022,  1023,  1024,  1025,  1026,  1027,  1028,  1029,  1030,  1031,
-    1040,  1041,  1042,  1043,  1044,  1045,  1046,  1047,  1051,  1052,
-    1054
+       0,  1038,  1038,  1046,  1047,  1048,  1049,  1050,  1051,  1052,
+    1053,  1054,  1055,  1056,  1057,  1058,  1059,  1060,  1061,  1062,
+    1071,  1072,  1073,  1074,  1075,  1076,  1077,  1078,  1082,  1083,
+    1085
 };
 #endif
 
@@ -1928,21 +1959,21 @@ yydestruct (const char *yymsg,
   switch (yykind)
     {
     case YYSYMBOL_expression: /* expression  */
-#line 996 "gaol_interval_parser.ypp"
+#line 1027 "gaol_interval_parser.ypp"
             { gaol_release(((*yyvaluep).expr)); }
-#line 1934 "y.tab.c"
+#line 1965 "y.tab.c"
         break;
 
     case YYSYMBOL_literal: /* literal  */
-#line 996 "gaol_interval_parser.ypp"
+#line 1027 "gaol_interval_parser.ypp"
             { gaol_release(((*yyvaluep).expr)); }
-#line 1940 "y.tab.c"
+#line 1971 "y.tab.c"
         break;
 
     case YYSYMBOL_function_call: /* function_call  */
-#line 996 "gaol_interval_parser.ypp"
+#line 1027 "gaol_interval_parser.ypp"
             { gaol_release(((*yyvaluep).expr)); }
-#line 1946 "y.tab.c"
+#line 1977 "y.tab.c"
         break;
 
       default:
@@ -2216,181 +2247,181 @@ yyreduce:
   switch (yyn)
     {
   case 2: /* itv_expr: expression  */
-#line 1007 "gaol_interval_parser.ypp"
+#line 1038 "gaol_interval_parser.ypp"
                                                         { if (!gaol_result(context,(yyvsp[0].expr))) YYABORT; }
-#line 2222 "y.tab.c"
+#line 2253 "y.tab.c"
     break;
 
   case 3: /* expression: NUMBER  */
-#line 1015 "gaol_interval_parser.ypp"
+#line 1046 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_number(context,(yyvsp[0].d))) == 0) YYABORT; }
-#line 2228 "y.tab.c"
+#line 2259 "y.tab.c"
     break;
 
   case 4: /* expression: DMIN_STR  */
-#line 1016 "gaol_interval_parser.ypp"
+#line 1047 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_number(context,std::numeric_limits<double>::min())) == 0) YYABORT; }
-#line 2234 "y.tab.c"
+#line 2265 "y.tab.c"
     break;
 
   case 5: /* expression: DMAX_STR  */
-#line 1017 "gaol_interval_parser.ypp"
+#line 1048 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_number(context,std::numeric_limits<double>::max())) == 0) YYABORT; }
-#line 2240 "y.tab.c"
+#line 2271 "y.tab.c"
     break;
 
   case 6: /* expression: INFINITY_STR  */
-#line 1018 "gaol_interval_parser.ypp"
+#line 1049 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_number(context,GAOL_INFINITY)) == 0) YYABORT; }
-#line 2246 "y.tab.c"
+#line 2277 "y.tab.c"
     break;
 
   case 7: /* expression: PI_STR  */
-#line 1019 "gaol_interval_parser.ypp"
+#line 1050 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_inside_number(context,interval::pi(),0)) == 0) YYABORT; }
-#line 2252 "y.tab.c"
+#line 2283 "y.tab.c"
     break;
 
   case 8: /* expression: INTERVAL_CST  */
-#line 1020 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_inside_number(context,interval((yyvsp[0].num).l,(yyvsp[0].num).r),(yyvsp[0].num).id)) == 0) YYABORT; }
-#line 2258 "y.tab.c"
+#line 1051 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_inside_number(context,interval((yyvsp[0].num).l,(yyvsp[0].num).r,::gaol_detail::silent),(yyvsp[0].num).id)) == 0) YYABORT; }
+#line 2289 "y.tab.c"
     break;
 
   case 9: /* expression: UNCERTAIN_CST  */
-#line 1021 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_uncertain_number(context,interval((yyvsp[0].itv).l,(yyvsp[0].itv).r))) == 0) YYABORT; }
-#line 2264 "y.tab.c"
+#line 1052 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_uncertain_number(context,interval((yyvsp[0].itv).l,(yyvsp[0].itv).r,::gaol_detail::silent))) == 0) YYABORT; }
+#line 2295 "y.tab.c"
     break;
 
   case 10: /* expression: EMPTY_STR  */
-#line 1022 "gaol_interval_parser.ypp"
+#line 1053 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_constant(context,interval::emptyset())) == 0) YYABORT; }
-#line 2270 "y.tab.c"
+#line 2301 "y.tab.c"
     break;
 
   case 11: /* expression: literal  */
-#line 1023 "gaol_interval_parser.ypp"
+#line 1054 "gaol_interval_parser.ypp"
                                                         { (yyval.expr) = (yyvsp[0].expr); }
-#line 2276 "y.tab.c"
+#line 2307 "y.tab.c"
     break;
 
   case 12: /* expression: expression '+' expression  */
-#line 1024 "gaol_interval_parser.ypp"
+#line 1055 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_operation(context,'+',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
-#line 2282 "y.tab.c"
+#line 2313 "y.tab.c"
     break;
 
   case 13: /* expression: expression '-' expression  */
-#line 1025 "gaol_interval_parser.ypp"
+#line 1056 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_operation(context,'-',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
-#line 2288 "y.tab.c"
+#line 2319 "y.tab.c"
     break;
 
   case 14: /* expression: expression '*' expression  */
-#line 1026 "gaol_interval_parser.ypp"
+#line 1057 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_operation(context,'*',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
-#line 2294 "y.tab.c"
+#line 2325 "y.tab.c"
     break;
 
   case 15: /* expression: expression '/' expression  */
-#line 1027 "gaol_interval_parser.ypp"
+#line 1058 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_operation(context,'/',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
-#line 2300 "y.tab.c"
+#line 2331 "y.tab.c"
     break;
 
   case 16: /* expression: '-' expression  */
-#line 1028 "gaol_interval_parser.ypp"
+#line 1059 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_negation(context,(yyvsp[0].expr))) == 0) YYABORT; }
-#line 2306 "y.tab.c"
+#line 2337 "y.tab.c"
     break;
 
   case 17: /* expression: '+' expression  */
-#line 1029 "gaol_interval_parser.ypp"
+#line 1060 "gaol_interval_parser.ypp"
                                                         { (yyval.expr) = (yyvsp[0].expr); }
-#line 2312 "y.tab.c"
+#line 2343 "y.tab.c"
     break;
 
   case 18: /* expression: function_call  */
-#line 1030 "gaol_interval_parser.ypp"
+#line 1061 "gaol_interval_parser.ypp"
                                                         { (yyval.expr) = (yyvsp[0].expr); }
-#line 2318 "y.tab.c"
+#line 2349 "y.tab.c"
     break;
 
   case 19: /* expression: '(' expression ')'  */
-#line 1031 "gaol_interval_parser.ypp"
+#line 1062 "gaol_interval_parser.ypp"
                                                         { (yyval.expr) = (yyvsp[-1].expr); }
-#line 2324 "y.tab.c"
+#line 2355 "y.tab.c"
     break;
 
   case 20: /* literal: '[' expression ']'  */
-#line 1040 "gaol_interval_parser.ypp"
+#line 1071 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_literal(context,gaol_point,(yyvsp[-1].expr),0)) == 0) YYABORT; }
-#line 2330 "y.tab.c"
+#line 2361 "y.tab.c"
     break;
 
   case 21: /* literal: '[' expression ',' expression ']'  */
-#line 1041 "gaol_interval_parser.ypp"
+#line 1072 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_literal(context,gaol_bounded,(yyvsp[-3].expr),(yyvsp[-1].expr))) == 0) YYABORT; }
-#line 2336 "y.tab.c"
+#line 2367 "y.tab.c"
     break;
 
   case 22: /* literal: '[' ']'  */
-#line 1042 "gaol_interval_parser.ypp"
+#line 1073 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_constant(context,interval::emptyset())) == 0) YYABORT; }
-#line 2342 "y.tab.c"
+#line 2373 "y.tab.c"
     break;
 
   case 23: /* literal: '[' ENTIRE_STR ']'  */
-#line 1043 "gaol_interval_parser.ypp"
+#line 1074 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_constant(context,interval::universe())) == 0) YYABORT; }
-#line 2348 "y.tab.c"
+#line 2379 "y.tab.c"
     break;
 
   case 24: /* literal: '[' ',' ']'  */
-#line 1044 "gaol_interval_parser.ypp"
+#line 1075 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_constant(context,interval::universe())) == 0) YYABORT; }
-#line 2354 "y.tab.c"
+#line 2385 "y.tab.c"
     break;
 
   case 25: /* literal: '[' expression ',' ']'  */
-#line 1045 "gaol_interval_parser.ypp"
+#line 1076 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_literal(context,gaol_left_only,(yyvsp[-2].expr),0)) == 0) YYABORT; }
-#line 2360 "y.tab.c"
+#line 2391 "y.tab.c"
     break;
 
   case 26: /* literal: '[' ',' expression ']'  */
-#line 1046 "gaol_interval_parser.ypp"
+#line 1077 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_literal(context,gaol_right_only,0,(yyvsp[-1].expr))) == 0) YYABORT; }
-#line 2366 "y.tab.c"
+#line 2397 "y.tab.c"
     break;
 
   case 27: /* literal: '<' expression ',' expression '>'  */
-#line 1047 "gaol_interval_parser.ypp"
+#line 1078 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_literal(context,gaol_degenerate,(yyvsp[-3].expr),(yyvsp[-1].expr))) == 0) YYABORT; }
-#line 2372 "y.tab.c"
+#line 2403 "y.tab.c"
     break;
 
   case 28: /* function_call: FUNCTION_NAME '(' expression ')'  */
-#line 1051 "gaol_interval_parser.ypp"
+#line 1082 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_call(context,(yyvsp[-3].fn),1,(yyvsp[-1].expr),0,0)) == 0) YYABORT; }
-#line 2378 "y.tab.c"
+#line 2409 "y.tab.c"
     break;
 
   case 29: /* function_call: FUNCTION_NAME '(' expression ',' expression ')'  */
-#line 1053 "gaol_interval_parser.ypp"
+#line 1084 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_call(context,(yyvsp[-5].fn),2,(yyvsp[-3].expr),(yyvsp[-1].expr),0)) == 0) YYABORT; }
-#line 2384 "y.tab.c"
+#line 2415 "y.tab.c"
     break;
 
   case 30: /* function_call: FUNCTION_NAME '(' expression ',' expression ',' expression ')'  */
-#line 1055 "gaol_interval_parser.ypp"
+#line 1086 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_call(context,(yyvsp[-7].fn),3,(yyvsp[-5].expr),(yyvsp[-3].expr),(yyvsp[-1].expr))) == 0) YYABORT; }
-#line 2390 "y.tab.c"
+#line 2421 "y.tab.c"
     break;
 
 
-#line 2394 "y.tab.c"
+#line 2425 "y.tab.c"
 
       default: break;
     }
@@ -2583,7 +2614,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 1058 "gaol_interval_parser.ypp"
+#line 1089 "gaol_interval_parser.ypp"
 
 
 void gaol_error_bison(void *, void *context, const char *)
@@ -2597,12 +2628,19 @@ void gaol_error_bison(void *, void *context, const char *)
   are an expression, and false, with out unchanged, otherwise. Throws again
   the exception an action or the lexer raised, and std::bad_alloc when the
   stack of the parser could not grow (GAOL v5). Its scanner and its context
-  are its own, and several threads call it at once.
+  are its own, and several threads call it at once. signals is set to the
+  exceptions of IEEE 1788-2015 its literals call for, which it signals not
+  itself: the reader calling it does, after it (gaol_core::signal_reading(),
+  GAOL v5).
 */
-bool gaol_core::gaol_parse_string(const char *const s, std::size_t n, interval& out, ::gaol_core::parsing_names names)
+bool gaol_core::gaol_parse_string(const char *const s, std::size_t n, interval& out, ::gaol_core::parsing_names names,
+                                  ::gaol_core::literal_signals& signals)
 {
   gaol_parsing_context context;
   context.ok = false;
+  context.signals.undefined = false;
+  context.signals.possibly_undefined = false;
+  signals = context.signals;
   context.names = names;
   context.input = s;
   context.input_left = n;
@@ -2631,6 +2669,7 @@ bool gaol_core::gaol_parse_string(const char *const s, std::size_t n, interval& 
     throw;
   }
   gaol_cleanup_parsing(scanner);
+  signals = context.signals;
   if (context.exception) {
     // Thrown in the parser, which aborted to free its nodes
     std::rethrow_exception(context.exception);

@@ -25,7 +25,10 @@
 #ifndef GAOL_INTERVAL_CORE_H
 #define GAOL_INTERVAL_CORE_H
 
+#include <atomic>
 #include <cmath>
+#include <cstdint>
+#include <cstring>
 #include <iosfwd>
 #include <ios>
 #include <string>
@@ -174,6 +177,102 @@ namespace gaol_core {
     after
   };
 
+  /*!
+    \brief The exceptions of IEEE 1788-2015 (12.1.3), signalled to a handler
+    that the program installs (GAOL v5)
+
+    An operation of the standard always returns a value, and signals an
+    exception besides where the standard says so, by calling the handler of
+    the thread (set_exception_handler()); without a handler, nothing is
+    called and the value is all the program gets. The value is the same with
+    or without a handler: Empty for a constructor that fails, as before.
+    - UndefinedOperation: a constructor from numbers or from text fails, the
+      value being the empty set (12.12.7, 13.4): interval(l, u) and
+      numsToInterval(l, u) for l > u, a NaN, l = +oo or u = -oo; interval(d)
+      and x = d for an infinite d or a NaN; centered_form(m, r) for an
+      infinite m, a NaN, or r < 0; textToInterval() of a text that is no
+      literal, of a literal such as "[2, 1]" or "[+inf]" that holds no
+      interval, or of a null pointer; textToInterval(sl, sr) whose bounds give
+      no interval; operator>> and parse_interval() likewise.
+    - PossiblyUndefinedOperation: the reader cannot decide whether the lower
+      bound of a literal [l, u] is at most its upper one, both lying in the
+      same interval of doubles (12.12.7, case (b)): its value is that of
+      GAOL, the interval from the lower bound of l to the upper bound of u.
+    - IntvlPartOfNaI: intervalPart() of NaI, which the decorated intervals
+      will give (12.12.11); no operation signals it yet.
+    - InvalidOperand: an operation is given an object that holds no interval,
+      such as [2, 1] or [-0, NaN] made from the lanes of a register, while
+      the mode of the thread asks for it (set_invalid_operand_mode(), 14.3).
+
+    One call signals at most one exception, UndefinedOperation rather than
+    PossiblyUndefinedOperation for a text holding both. The handler may throw
+    a C++ exception, which then leaves the call in place of its value: GAOL
+    calls it after the rounding direction of the program is restored, and
+    outside every catch of GAOL, so that the exception reaches the program
+    (with gaol::textToInterval(), in place of the std::invalid_argument that
+    a syntax error throws). The functions of GAOL calling one of the
+    operations that signal are not noexcept.
+  */
+  enum class interval_exception : unsigned char {
+    UndefinedOperation,
+    PossiblyUndefinedOperation,
+    IntvlPartOfNaI,
+    InvalidOperand
+  };
+
+  //! The handler of the exceptions of IEEE 1788-2015: a function called with the exception signalled (GAOL v5)
+  typedef void (*exception_handler)(interval_exception);
+
+  /*!
+    \brief Installs h as the handler of the calling thread and returns the
+    previous one (GAOL v5)
+
+    Each thread has its own handler, none at its start: a handler installed
+    by a thread is called for the exceptions signalled in that thread alone.
+    nullptr removes it, after which nothing is called.
+  */
+  GAOL_PUBLIC exception_handler set_exception_handler(exception_handler h) noexcept;
+  //! The handler of the calling thread, nullptr when it has none (GAOL v5)
+  GAOL_NODISCARD GAOL_PUBLIC exception_handler get_exception_handler() noexcept;
+
+  /*!
+    \brief Turns the InvalidOperand mode of the calling thread on or off and
+    returns its previous state (GAOL v5)
+
+    With the mode on, every operation of the thread that takes an interval,
+    a function or an operator (not the member functions such as left(),
+    right() or is_empty(), but for inflate() and the conversion to a
+    std::string, which compute with + and operator<<), checks that each
+    interval it is given holds an
+    interval: two NaN bounds (the empty set), or bounds l <= r with neither
+    l = +oo nor r = -oo, the NaN being quiet ones. An object that holds none
+    can only be made from the lanes of a register (interval(const __m128d&),
+    the constructor with the tag unchecked_bounds, get_xmminterval() and
+    their NEON forms); for one, the operation signals InvalidOperand (14.3)
+    and returns the empty set, false or NaN as its value, rather than what
+    it computes from the object. The mode is off at the start of each thread.
+    With it off, each operation reads one shared number more, and jumps on
+    it: a thread that ends with the mode on leaves the operations of the
+    other threads checking theirs, a thread should turn it off before it
+    ends.
+  */
+  GAOL_PUBLIC bool set_invalid_operand_mode(bool on) noexcept;
+  //! The InvalidOperand mode of the calling thread (GAOL v5)
+  GAOL_NODISCARD GAOL_PUBLIC bool get_invalid_operand_mode() noexcept;
+
+} // namespace gaol_core
+
+namespace gaol_detail {
+  /*
+    invalid_operand(x) below, for the members of interval that the class
+    defines in itself, before that function: a template, whose call the
+    class can name before its definition (GAOL v5)
+  */
+  template <class Interval> GAOL_INLINE bool invalid_operand_of(const Interval& x);
+}
+
+namespace gaol_core {
+
 #if !GAOL_VECTOR_INTERVALS
   class interval;
   // rnd_keep() of an FPU interval, a friend of it, defined after it (GAOL v5)
@@ -191,21 +290,30 @@ namespace gaol_core {
       -oo, bounds in the wrong order and NaN bounds, as in IBEX: IEEE 1788-2015
       has no interval [+oo, +oo] nor [-oo, -oo] (10.5.8), and its constructor
       gives the empty set there (12.12.7). A NaN bound raises no
-      floating-point exception (GAOL v5).
+      floating-point exception (GAOL v5). The empty set given for bounds that
+      make no interval signals UndefinedOperation to the handler of the
+      thread, as numsToInterval() of the standard does (GAOL v5, see
+      interval_exception).
     */
     interval(double a, double b);
+    //! interval(a, b) without the signal of UndefinedOperation, for the code of GAOL (see gaol_detail::silent, GAOL v5)
+    interval(double a, double b, gaol_detail::silent_t);
     /*!
       \brief Creates [a, a], and the empty set for an infinite a or a NaN,
-      which raises no floating-point exception (GAOL v5)
+      which raises no floating-point exception (GAOL v5), and signals
+      UndefinedOperation then, as interval(a, a) does (GAOL v5)
 
       Explicit (GAOL v5): a double no longer converts silently to an
       interval, which made gaol::sin(0.5) the sin of [0.5] and, where
       gaol/parser/gaol_expression.h was included, ambiguous with the sin of an
       expression. Assigning a double, &= and |= with one, and the relations
       between an interval and a double have overloads of their own, which
-      take interval(d).
+      take interval(d); the assignment signals as interval(d) does, the
+      others, which are no constructors, signal nothing.
     */
     explicit interval(double a);
+    //! interval(a) without the signal of UndefinedOperation, for the code of GAOL (see gaol_detail::silent, GAOL v5)
+    interval(double a, gaol_detail::silent_t);
     /*!
       \brief Creates the tightest interval containing the integer n (GAOL v5)
 
@@ -237,9 +345,9 @@ namespace gaol_core {
     // the type is a double, as before (GAOL v5), the two doubles around n
     // otherwise
     template <class T>
-    static interval integer_interval(T n, std::true_type) { return interval(gaol_detail::double_of_integer(n)); }
+    static interval integer_interval(T n, std::true_type) { return interval(gaol_detail::double_of_integer(n), gaol_detail::silent); }
     template <class T>
-    static interval integer_interval(T n, std::false_type) { return interval(gaol_detail::double_below(n), gaol_detail::double_above(n)); }
+    static interval integer_interval(T n, std::false_type) { return interval(gaol_detail::double_below(n), gaol_detail::double_above(n), gaol_detail::silent); }
   public:
     //! Creates a copy of I
     interval(const interval& I);
@@ -250,7 +358,7 @@ namespace gaol_core {
       is deprecated.
     */
     interval& operator=(const interval& I) = default;
-    //! Assigns interval(d): [d, d], and the empty set for an infinite d or a NaN
+    //! Assigns interval(d): [d, d], and the empty set for an infinite d or a NaN, which signals UndefinedOperation
     interval& operator=(double d);
     //! Assigns interval(n), the tightest interval containing the integer n (GAOL v5)
     template <class T, gaol_detail::if_integer<T> = 0>
@@ -342,7 +450,7 @@ namespace gaol_core {
       is empty, not [2^53, 2^53]
     */
     template <class T, gaol_detail::if_integer<T> = 0>
-    interval& operator&=(T n) { return *this = set_contains(n) ? interval(n) : interval::emptyset(); }
+    interval& operator&=(T n) { return *this = (!gaol_detail::invalid_operand_of(*this) && set_contains(n)) ? interval(n) : interval::emptyset(); }
     //! Union of *this and I
     interval& operator|=(const interval& I);
     //! Union of *this and interval(d)
@@ -637,7 +745,8 @@ namespace gaol_core {
       m + r] (+-oo past the largest double); interval(m - r, m + r) with
       doubles does not, the two bounds being rounded upward. r = 0 gives the
       point m and r = +oo the whole line; r < 0 or NaN, or m NaN, gives the
-      empty set, and so does an infinite m, as interval(m) does (IBEX's rules).
+      empty set, and so does an infinite m, as interval(m) does (IBEX's rules),
+      which signals UndefinedOperation, a constructor failing (GAOL v5).
     */
     GAOL_NODISCARD static interval centered_form(double m, double r);
 
@@ -813,6 +922,123 @@ namespace gaol_core {
   }
 #endif
 
+} // namespace gaol_core
+
+namespace gaol_detail {
+  /*
+    The exceptions of IEEE 1788-2015 (gaol_core::interval_exception, GAOL v5).
+    signal_exception(e) calls the handler of the thread with e, if it has one:
+    out of line and cold, in gaol/core/gaol_interval_core.cpp, which reads the
+    handler, so that the test leading to it is all the usual path of an
+    operation pays. It may throw what the handler throws. It is called outside
+    every window of the upward direction (GAOL_RND_ENTER()), so that the
+    handler runs in the direction of the program.
+  */
+  GAOL_PUBLIC GAOL_COLD void signal_exception(gaol_core::interval_exception e);
+
+  /*
+    The InvalidOperand mode (gaol_core::set_invalid_operand_mode(), GAOL v5).
+    The mode of each thread is a thread-local flag of the library, which
+    the code of the headers does not read: a thread-local variable read from a
+    header is a call of the library on macOS, in a shared library compiled
+    with -fPIC and with the emulated thread-local storage of MinGW-w64, and
+    cannot be imported from a DLL of Windows. The operations read instead
+    invalid_operand_threads, the number of threads whose mode is on, in
+    the order relaxed, one load and one jump that is almost never taken;
+    where it is not zero, invalid_operand_bits() reads the flag of the thread
+    and checks the operands. The operands are given to it as the bits of their
+    stored bounds, by value: an interval given by its address, which leaves the
+    function, kept GCC from holding the accumulator of a loop of additions in
+    a register, which made it twice as slow (measured).
+  */
+  extern GAOL_PUBLIC std::atomic<unsigned> invalid_operand_threads;
+
+  /*
+    Whether the mode of the thread is on and one of the intervals of the bits
+    given holds no interval, the bits of each being those of its two stored
+    bounds, <-l, r>; it then signals InvalidOperand once (signal_exception())
+    and returns true, and the operation returns its value for an invalid
+    operand (the empty set, false or NaN). Integer tests on the bits, which
+    raise no floating-point exception and which the modes that flush the
+    subnormals to zero do not change. Not declared GAOL_COLD: the operators of
+    the headers that call them run inside the windows of the upward direction
+    of the library too (an intersection in asin_rel()), and GCC moved the code
+    after a call to a cold function into a part of its own (.cold), which the
+    check of the order of the rounding (tests/tools/asm-order/check_order.py)
+    reads apart from the window it is in; the jump to the call is marked
+    unlikely instead (invalid_operand_watched())
+  */
+  GAOL_PUBLIC bool invalid_operand_bits(std::uint64_t x0, std::uint64_t x1);
+  GAOL_PUBLIC bool invalid_operand_bits(std::uint64_t x0, std::uint64_t x1,
+                                        std::uint64_t y0, std::uint64_t y1);
+  GAOL_PUBLIC bool invalid_operand_bits(std::uint64_t x0, std::uint64_t x1,
+                                        std::uint64_t y0, std::uint64_t y1,
+                                        std::uint64_t z0, std::uint64_t z1);
+
+  //! Whether some thread has the InvalidOperand mode on, one load and a test (GAOL v5)
+  GAOL_INLINE bool invalid_operand_watched()
+  {
+    return GAOL_UNLIKELY(invalid_operand_threads.load(std::memory_order_relaxed) != 0u);
+  }
+
+  /*
+    The bits of the two stored bounds of x, <-l, r>, the 16 bytes of the
+    object in each kind of intervals (GAOL v5): copied as bytes, they are never
+    loaded as doubles, which would quieten a signaling NaN on x87
+  */
+  GAOL_INLINE void stored_bits(const gaol_core::interval& x, std::uint64_t (&b)[2])
+  {
+    static_assert(sizeof(gaol_core::interval) == 2 * sizeof(std::uint64_t), "an interval is its two stored bounds");
+    std::memcpy(b, static_cast<const void*>(&x), sizeof b);
+  }
+
+  /*
+    Whether an operation given x (and y, z) returns its value for an invalid
+    operand rather than computing (GAOL v5): false at the cost of one load and
+    one jump while no thread has the InvalidOperand mode on, the bits of the
+    operands being read only after that jump
+  */
+  GAOL_INLINE bool invalid_operand(const gaol_core::interval& x)
+  {
+    if (!invalid_operand_watched()) {
+      return false;
+    }
+    std::uint64_t bx[2];
+    stored_bits(x, bx);
+    return invalid_operand_bits(bx[0], bx[1]);
+  }
+
+  GAOL_INLINE bool invalid_operand(const gaol_core::interval& x, const gaol_core::interval& y)
+  {
+    if (!invalid_operand_watched()) {
+      return false;
+    }
+    std::uint64_t bx[2], by[2];
+    stored_bits(x, bx);
+    stored_bits(y, by);
+    return invalid_operand_bits(bx[0], bx[1], by[0], by[1]);
+  }
+
+  GAOL_INLINE bool invalid_operand(const gaol_core::interval& x, const gaol_core::interval& y,
+                                   const gaol_core::interval& z)
+  {
+    if (!invalid_operand_watched()) {
+      return false;
+    }
+    std::uint64_t bx[2], by[2], bz[2];
+    stored_bits(x, bx);
+    stored_bits(y, by);
+    stored_bits(z, bz);
+    return invalid_operand_bits(bx[0], bx[1], by[0], by[1], bz[0], bz[1]);
+  }
+
+  template <class Interval> GAOL_INLINE bool invalid_operand_of(const Interval& x)
+  {
+    return invalid_operand(x);
+  }
+} // namespace gaol_detail
+
+namespace gaol_core {
 
 #if GAOL_USING_SSE2_INSTRUCTIONS
 #   include "gaol/core/gaol_interval_sse.h"
@@ -826,12 +1052,18 @@ namespace gaol_core {
   //! 1/I: I.inverse(), the recip of IEEE 1788-2015, which is that of 1/x for the x of I other than 0
   GAOL_NODISCARD GAOL_INLINE interval inverse(const interval& I)
   {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
     return I.inverse();
   }
 
   GAOL_INLINE
   interval interval::operator+(void) const
   {
+    if (gaol_detail::invalid_operand(*this)) {
+      return interval::emptyset();
+    }
     return *this;
   }
 
@@ -1307,8 +1539,8 @@ namespace gaol_core {
   GAOL_INLINE void interval::split(interval &I1, interval &I2) const
   {
     const double l = left(), m = midpoint(), r = right();
-    I1 = interval(l,m);
-    I2 = interval(m,r);
+    I1 = interval(l,m, gaol_detail::silent);
+    I2 = interval(m,r, gaol_detail::silent);
   }
 
   /*
@@ -1332,12 +1564,12 @@ namespace gaol_core {
 
   GAOL_INLINE interval interval::split_left(void) const
   {
-    return interval(left(),midpoint());
+    return interval(left(),midpoint(), gaol_detail::silent);
   }
 
   GAOL_INLINE interval interval::split_right(void) const
   {
-    return interval(midpoint(),right());
+    return interval(midpoint(),right(), gaol_detail::silent);
   }
 
   //! \brief Prototypes
@@ -1416,6 +1648,15 @@ namespace gaol_core {
   */
   extern GAOL_PUBLIC std::ostream& operator<<(std::ostream& os, overlapping_state s);
   /*!
+    \brief Writes the name of an exception of IEEE 1788-2015 (GAOL v5)
+
+    UndefinedOperation, PossiblyUndefinedOperation, IntvlPartOfNaI or
+    InvalidOperand, the names of 12.1.3, as a string; interval_exception(k)
+    for a value k that is none of them. The width of os applies to the name
+    as a whole.
+  */
+  extern GAOL_PUBLIC std::ostream& operator<<(std::ostream& os, interval_exception e);
+  /*!
     \brief Reads an interval, written on a line, from is
 
     The blanks before the line, line ends included, are skipped as before a
@@ -1427,7 +1668,10 @@ namespace gaol_core {
     I and throws std::invalid_argument (std::domain_error for a function
     called with an argument it does not take); where GAOL is built without
     exceptions, it writes an error message on std::cerr and aborts the
-    program instead.
+    program instead. Such a line signals UndefinedOperation first, and so
+    does a line holding a literal that is no interval ("[2, 1]"), which gives
+    the empty set without a throw; an undecided literal [l, u] signals
+    PossiblyUndefinedOperation (GAOL v5, see interval_exception).
   */
   extern GAOL_PUBLIC std::istream& operator>>(std::istream& is,  interval& I);
   /*!
@@ -2028,10 +2272,13 @@ GAOL_NODISCARD extern GAOL_PUBLIC   interval integer(const interval &I);
   */
 GAOL_NODISCARD GAOL_INLINE interval sign(const interval &I)
   {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
     if (I.is_empty()) {
       return interval::emptyset();
     }
-    return interval(gaol_sign_of(I.left()),gaol_sign_of(I.right()));
+    return interval(gaol_sign_of(I.left()),gaol_sign_of(I.right()), gaol_detail::silent);
   }
 
   /*!
@@ -2097,12 +2344,12 @@ GAOL_NODISCARD GAOL_INLINE interval operator%(const interval& I, double d)
 
 GAOL_NODISCARD GAOL_INLINE interval operator+(double d,const interval& I)
   {
-    return interval(d)+=I;
+    return interval(d, gaol_detail::silent)+=I;
   }
 
 GAOL_NODISCARD GAOL_INLINE interval operator-(double d, const interval& I)
   {
-    return interval(d)-=I;
+    return interval(d, gaol_detail::silent)-=I;
   }
 
 /*
@@ -2120,12 +2367,12 @@ GAOL_NODISCARD GAOL_INLINE interval operator*(double d, const interval& I)
 
 GAOL_NODISCARD GAOL_INLINE interval operator/(double d, const interval& I)
   {
-    return interval(d)/=I;
+    return interval(d, gaol_detail::silent)/=I;
   }
 
 GAOL_NODISCARD GAOL_INLINE interval operator%(double d, const interval& I)
   {
-    return interval(d)%=I;
+    return interval(d, gaol_detail::silent)%=I;
   }
 
   /*
@@ -2247,7 +2494,7 @@ namespace gaol_detail {
   GAOL_INLINE gaol_core::interval huge_root(const gaol_core::interval& I, T q)
   {
     const gaol_core::interval magnitude = integer_is_negative(q) ? -gaol_core::interval(q) : gaol_core::interval(q);
-    const gaol_core::interval inverse = gaol_core::interval(1.0) / magnitude;
+    const gaol_core::interval inverse = gaol_core::interval(1.0, gaol_detail::silent) / magnitude;
     const gaol_core::interval exponent = integer_is_negative(q) ? -inverse : inverse;
     const gaol_core::interval roots = gaol_core::gaol_pow_hybrid(I & gaol_core::interval::positive(), exponent);
     if (q % 2 == 0) {
@@ -2297,6 +2544,9 @@ namespace gaol_core {
   template <class T, gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD GAOL_INLINE interval nth_root(const interval& I, T q)
   {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
     if (gaol_detail::integer_fits<int>(q)) {
       return nth_root(I, static_cast<int>(q));
     }
@@ -2327,6 +2577,11 @@ namespace gaol_core {
   template <class T, gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD GAOL_INLINE interval nth_root_rel(const interval& J, T p, const interval& I)
   {
+    // One check of the operands, which the intersections below would make
+    // twice (GAOL v5)
+    if (gaol_detail::invalid_operand(J, I)) {
+      return interval::emptyset();
+    }
     if (gaol_detail::integer_fits<int>(p)) {
       return nth_root_rel(J, static_cast<int>(p), I);
     }
@@ -2356,9 +2611,9 @@ GAOL_INLINE interval interval::width_enclosure(void) const
         return *this;
     }
     if (std::isinf(left()) || std::isinf(right())) {
-        return interval(std::numeric_limits<double>::max(), GAOL_INFINITY);
+        return interval(std::numeric_limits<double>::max(), GAOL_INFINITY, gaol_detail::silent);
     }
-    return interval(right()) - interval(left());
+    return interval(right(), gaol_detail::silent) - interval(left(), gaol_detail::silent);
 }
 
 /*
@@ -2370,16 +2625,25 @@ GAOL_INLINE interval interval::width_enclosure(void) const
 */
 GAOL_INLINE interval interval::inflate(double r) const
 {
-    return *this + interval(-r, r);
+    return *this + interval(-r, r, gaol_detail::silent);
 }
 
 /*
   interval(m) + [-r, r] (GAOL v5): see inflate(). interval(m) is the empty set
-  for an infinite or a NaN m, and interval(-r, r) for r < 0 or a NaN r.
+  for an infinite or a NaN m, and interval(-r, r) for r < 0 or a NaN r. The
+  constructor fails then, which signals UndefinedOperation once (GAOL v5): the
+  two intervals are built silently, and the sum of two nonempty intervals is
+  never empty.
 */
 GAOL_INLINE interval interval::centered_form(double m, double r)
 {
-    return interval(m) + interval(-r, r);
+    const interval c(m, gaol_detail::silent);
+    const interval e(-r, r, gaol_detail::silent);
+    if (c.is_empty() || e.is_empty()) {
+        gaol_detail::signal_exception(interval_exception::UndefinedOperation);
+        return interval::emptyset();
+    }
+    return c + e;
 }
 
   /*
@@ -2452,21 +2716,33 @@ GAOL_INLINE interval interval::centered_form(double m, double r)
   //@{
 GAOL_NODISCARD GAOL_INLINE bool operator<=(const interval &I1, const interval &I2)
   {
+    if (gaol_detail::invalid_operand(I1, I2)) {
+      return false;
+    }
     return I1.certainly_leq(I2);
   }
 
 GAOL_NODISCARD GAOL_INLINE bool operator>=(const interval &I1, const interval &I2)
   {
+    if (gaol_detail::invalid_operand(I1, I2)) {
+      return false;
+    }
     return I1.certainly_geq(I2);
   }
 
 GAOL_NODISCARD GAOL_INLINE bool operator<(const interval &I1, const interval &I2)
   {
+    if (gaol_detail::invalid_operand(I1, I2)) {
+      return false;
+    }
     return I1.certainly_le(I2);
   }
 
 GAOL_NODISCARD GAOL_INLINE bool operator>(const interval &I1, const interval &I2)
   {
+    if (gaol_detail::invalid_operand(I1, I2)) {
+      return false;
+    }
     return I1.certainly_ge(I2);
   }
 
@@ -2479,11 +2755,17 @@ GAOL_NODISCARD GAOL_INLINE bool operator>(const interval &I1, const interval &I2
   */
 GAOL_NODISCARD GAOL_INLINE bool operator==(const interval &I1, const interval &I2)
   {
+    if (gaol_detail::invalid_operand(I1, I2)) {
+      return false;
+    }
     return I1.set_eq(I2);
   }
 
 GAOL_NODISCARD GAOL_INLINE bool operator!=(const interval &I1, const interval &I2)
   {
+    if (gaol_detail::invalid_operand(I1, I2)) {
+      return false;
+    }
     return I1.set_neq(I2);
   }
 
@@ -2495,42 +2777,42 @@ GAOL_NODISCARD GAOL_INLINE bool operator!=(const interval &I1, const interval &I
   */
 GAOL_NODISCARD GAOL_INLINE bool operator<=(const interval &I, double d)
   {
-    return I <= interval(d);
+    return I <= interval(d, gaol_detail::silent);
   }
 
 GAOL_NODISCARD GAOL_INLINE bool operator<=(double d, const interval &I)
   {
-    return interval(d) <= I;
+    return interval(d, gaol_detail::silent) <= I;
   }
 
 GAOL_NODISCARD GAOL_INLINE bool operator>=(const interval &I, double d)
   {
-    return I >= interval(d);
+    return I >= interval(d, gaol_detail::silent);
   }
 
 GAOL_NODISCARD GAOL_INLINE bool operator>=(double d, const interval &I)
   {
-    return interval(d) >= I;
+    return interval(d, gaol_detail::silent) >= I;
   }
 
 GAOL_NODISCARD GAOL_INLINE bool operator<(const interval &I, double d)
   {
-    return I < interval(d);
+    return I < interval(d, gaol_detail::silent);
   }
 
 GAOL_NODISCARD GAOL_INLINE bool operator<(double d, const interval &I)
   {
-    return interval(d) < I;
+    return interval(d, gaol_detail::silent) < I;
   }
 
 GAOL_NODISCARD GAOL_INLINE bool operator>(const interval &I, double d)
   {
-    return I > interval(d);
+    return I > interval(d, gaol_detail::silent);
   }
 
 GAOL_NODISCARD GAOL_INLINE bool operator>(double d, const interval &I)
   {
-    return interval(d) > I;
+    return interval(d, gaol_detail::silent) > I;
   }
 
   /*
@@ -2632,6 +2914,9 @@ GAOL_NODISCARD GAOL_INLINE bool operator>(T n, const interval &I)
     GAOL_NODISCARD GAOL_INLINE
     bool operator()(const interval &I1, const interval &I2) const
     {
+      if (gaol_detail::invalid_operand(I1, I2)) {
+        return false;
+      }
       if (I1.is_empty() || I2.is_empty()) {
         return I1.is_empty() && !I2.is_empty();
       }
@@ -2656,13 +2941,13 @@ GAOL_NODISCARD GAOL_INLINE bool operator>(T n, const interval &I)
   GAOL_INLINE interval&
   interval::operator&=(double d)
   {
-    return *this &= interval(d);
+    return *this &= interval(d, gaol_detail::silent);
   }
 
   GAOL_INLINE interval&
   interval::operator|=(double d)
   {
-    return *this |= interval(d);
+    return *this |= interval(d, gaol_detail::silent);
   }
 
 GAOL_INLINE double
@@ -2696,31 +2981,31 @@ GAOL_NODISCARD extern GAOL_PUBLIC bool feven(double d);
    // static intervals initialized when the program starts (GAOL v5)
    GAOL_INLINE interval interval::one(void)
 	{
-		return interval(1.0);
+		return interval(1.0, gaol_detail::silent);
 	}
    GAOL_INLINE interval interval::minus_one_plus_one(void)
 	{
-		return interval(-1.0, 1.0);
+		return interval(-1.0, 1.0, gaol_detail::silent);
 	}
 
    GAOL_INLINE interval interval::pi(void)
 	{
-		return interval(gaol_pi_dn, gaol_pi_up);
+		return interval(gaol_pi_dn, gaol_pi_up, gaol_detail::silent);
 	}
 
    GAOL_INLINE interval interval::two_pi(void)
 	{
-		return interval(2.0*gaol_pi_dn, 2.0*gaol_pi_up); // No rounding when multiplying by 2
+		return interval(2.0*gaol_pi_dn, 2.0*gaol_pi_up, gaol_detail::silent); // No rounding when multiplying by 2
 	}
 
    GAOL_INLINE interval interval::half_pi(void)
 	{
-		return interval(gaol_half_pi_dn, gaol_half_pi_up);
+		return interval(gaol_half_pi_dn, gaol_half_pi_up, gaol_detail::silent);
 	}
 
    GAOL_INLINE interval interval::one_plus_infinity(void)
 	{
-		return interval(1.0, GAOL_INFINITY);
+		return interval(1.0, GAOL_INFINITY, gaol_detail::silent);
 	}
 
 

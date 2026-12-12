@@ -507,7 +507,11 @@ the whole manual.
   \code{textToInterval} of the namespace \code{gaol\_ieee1788} reads the
   names of the functions of the standard and returns the empty set for a
   string that is no interval (12.1.3), where that of \code{gaol} reads the
-  names of GAOL and throws (\pxref{sec:ieee1788-text}).\newinvfive
+  names of GAOL and throws (\pxref{sec:ieee1788-text}). A literal that holds
+  no interval, as \code{[2, 1]}, is the empty set in both, and signals the
+  exception \ieee{UndefinedOperation} of the standard to a handler of the
+  program, as a constructor given no interval does
+  (\pxref{sec:ieee1788-exceptions}).\newinvfive
   \cindex{interval literal}%
 \item[$\bullet$] \textbf{The powers.} The \ieee{pow} of Table~9.1 is
   defined for $x>0$, and for $x=0$ when $y>0$; the power with an integer

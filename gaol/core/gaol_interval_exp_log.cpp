@@ -84,7 +84,7 @@ namespace gaol_core {
     return gaol_cr_exp10(n) == x;
   }
 
-  interval exp2(const interval& I)
+  GAOL_UNWATCHED interval exp2_unwatched(const interval& I)
   {
     if (I.is_empty()) {
       return interval::emptyset();
@@ -97,13 +97,26 @@ namespace gaol_core {
     const double u = exp2_is_exact(l) ? w : previous_float(w);
     const double v = gaol_cr_exp2(r);
     // Within [0, +oo], as exp: 2^x is positive
-    interval res(maximum(0.0, u), v);
+    interval res(maximum(0.0, u), v, gaol_detail::silent);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval exp2_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return exp2_unwatched(I);
   }
 
-  interval exp10(const interval& I)
+  interval exp2(const interval& I)
+  {
+    GAOL_WATCHED_CALL(exp2, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval exp10_unwatched(const interval& I)
   {
     if (I.is_empty()) {
       return interval::emptyset();
@@ -113,13 +126,26 @@ namespace gaol_core {
     const double w = gaol_cr_exp10(l);
     const double u = exp10_is_exact(l) ? w : previous_float(w);
     const double v = gaol_cr_exp10(r);
-    interval res(maximum(0.0, u), v);
+    interval res(maximum(0.0, u), v, gaol_detail::silent);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval exp10_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return exp10_unwatched(I);
   }
 
-  interval log2(const interval& I)
+  interval exp10(const interval& I)
+  {
+    GAOL_WATCHED_CALL(exp10, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval log2_unwatched(const interval& I)
   {
     // Defined on (0, +oo), as log: I holding no positive number gives the
     // empty set (IEEE 1788-2015, Table 9.1), the bounds being compared after
@@ -137,10 +163,23 @@ namespace gaol_core {
     const double u = log2_is_exact(l) ? w : previous_float(w);
     const double v = gaol_cr_log2(r);
     GAOL_RND_LEAVE();
-    return interval(u, v);
+    return interval(u, v, gaol_detail::silent);
+    }
+
+  GAOL_WATCHED interval log2_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return log2_unwatched(I);
   }
 
-  interval log10(const interval& I)
+  interval log2(const interval& I)
+  {
+    GAOL_WATCHED_CALL(log2, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval log10_unwatched(const interval& I)
   {
     if (I.is_empty()) {
       return interval::emptyset();
@@ -155,7 +194,20 @@ namespace gaol_core {
     const double u = log10_is_exact(l) ? w : previous_float(w);
     const double v = gaol_cr_log10(r);
     GAOL_RND_LEAVE();
-    return interval(u, v);
+    return interval(u, v, gaol_detail::silent);
+    }
+
+  GAOL_WATCHED interval log10_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return log10_unwatched(I);
+  }
+
+  interval log10(const interval& I)
+  {
+    GAOL_WATCHED_CALL(log10, (I), (I), return interval::emptyset();)
   }
 
   /*
@@ -204,19 +256,58 @@ namespace gaol_core {
     return res;
   }
 
-  interval expm1(const interval& I)
+  GAOL_UNWATCHED interval expm1_unwatched(const interval& I)
   {
     return increasing_cr_from_minus_one(I, gaol_cr_expm1, expm1_is_exact);
+    }
+
+  GAOL_WATCHED interval expm1_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return expm1_unwatched(I);
+  }
+
+  interval expm1(const interval& I)
+  {
+    GAOL_WATCHED_CALL(expm1, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval exp2m1_unwatched(const interval& I)
+  {
+    return increasing_cr_from_minus_one(I, gaol_cr_exp2m1, exp2m1_is_exact);
+    }
+
+  GAOL_WATCHED interval exp2m1_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return exp2m1_unwatched(I);
   }
 
   interval exp2m1(const interval& I)
   {
-    return increasing_cr_from_minus_one(I, gaol_cr_exp2m1, exp2m1_is_exact);
+    GAOL_WATCHED_CALL(exp2m1, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval exp10m1_unwatched(const interval& I)
+  {
+    return increasing_cr_from_minus_one(I, gaol_cr_exp10m1, exp10m1_is_exact);
+    }
+
+  GAOL_WATCHED interval exp10m1_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return exp10m1_unwatched(I);
   }
 
   interval exp10m1(const interval& I)
   {
-    return increasing_cr_from_minus_one(I, gaol_cr_exp10m1, exp10m1_is_exact);
+    GAOL_WATCHED_CALL(exp10m1, (I), (I), return interval::emptyset();)
   }
 
   /*
@@ -282,29 +373,68 @@ namespace gaol_core {
     }
     GAOL_RND_ENTER();
     interval res = !(I.right() > -1.0) ? interval::emptyset()
-      : increasing_cr_upward(interval(maximum(-1.0, I.left()), I.right()), f, exact,
+      : increasing_cr_upward(interval(maximum(-1.0, I.left()), I.right(), gaol_detail::silent), f, exact,
                              -GAOL_INFINITY, GAOL_INFINITY);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
   }
 
-  interval log1p(const interval& I)
+  GAOL_UNWATCHED interval log1p_unwatched(const interval& I)
   {
     return log_p1(I, gaol_cr_log1p, log1p_is_exact);
+    }
+
+  GAOL_WATCHED interval log1p_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return log1p_unwatched(I);
+  }
+
+  interval log1p(const interval& I)
+  {
+    GAOL_WATCHED_CALL(log1p, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval log2p1_unwatched(const interval& I)
+  {
+    return log_p1(I, gaol_cr_log2p1, log2p1_is_exact);
+    }
+
+  GAOL_WATCHED interval log2p1_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return log2p1_unwatched(I);
   }
 
   interval log2p1(const interval& I)
   {
-    return log_p1(I, gaol_cr_log2p1, log2p1_is_exact);
+    GAOL_WATCHED_CALL(log2p1, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval log10p1_unwatched(const interval& I)
+  {
+    return log_p1(I, gaol_cr_log10p1, log10p1_is_exact);
+    }
+
+  GAOL_WATCHED interval log10p1_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return log10p1_unwatched(I);
   }
 
   interval log10p1(const interval& I)
   {
-    return log_p1(I, gaol_cr_log10p1, log10p1_is_exact);
+    GAOL_WATCHED_CALL(log10p1, (I), (I), return interval::emptyset();)
   }
 
-  interval exp(const interval& I)
+  GAOL_UNWATCHED interval exp_unwatched(const interval& I)
   {
     // The empty set tested first: its NaN bounds would give the empty set
     // too, through the quiet comparison of the constructor, but after the
@@ -327,10 +457,23 @@ namespace gaol_core {
     double v = (r == 0.0) ? 1.0 : upward::exp_up(r);
     GAOL_RND_KEEP(u); GAOL_RND_KEEP(v);
     GAOL_RND_LEAVE();
-    return interval(u, v);
+    return interval(u, v, gaol_detail::silent);
+    }
+
+  GAOL_WATCHED interval exp_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return exp_unwatched(I);
   }
 
-  interval log(const interval& I)
+  interval exp(const interval& I)
+  {
+    GAOL_WATCHED_CALL(exp, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval log_unwatched(const interval& I)
   {
     // log is defined on (0,+oo) (IEEE 1788-2015, Table 9.1, GAOL v5): I
     // holding no positive number, as [-4,0] and [0], gives the empty set, where
@@ -356,7 +499,20 @@ namespace gaol_core {
     const double u = (l == 1.0) ? 0.0 : previous_float(gaol_cr_log(l));
     const double v = (r == 1.0) ? 0.0 : gaol_cr_log(r);
     GAOL_RND_LEAVE();
-    return interval(u, v);
+    return interval(u, v, gaol_detail::silent);
+    }
+
+  GAOL_WATCHED interval log_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return log_unwatched(I);
+  }
+
+  interval log(const interval& I)
+  {
+    GAOL_WATCHED_CALL(log, (I), (I), return interval::emptyset();)
   }
 
 } // namespace gaol_core

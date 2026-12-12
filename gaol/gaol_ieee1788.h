@@ -42,7 +42,16 @@
  *   - textToInterval and exactToInterval read the names of the functions of
  *     the standard (pown, rootn, sinPi, cancelMinus, convexHull...), where
  *     gaol::textToInterval reads those of GAOL, and return the empty set for
- *     a string that is no interval literal (12.1.3), where GAOL throws.
+ *     a string that is no interval literal (12.1.3), where GAOL throws; both
+ *     signal UndefinedOperation then (GAOL v5).
+ *
+ * The exceptions of the standard (12.1.3) are signalled to the handler the
+ * thread installs, set_exception_handler(), which every namespace shares
+ * (GAOL v5): UndefinedOperation where a constructor or a reading fails,
+ * PossiblyUndefinedOperation where the order of the bounds of a literal
+ * cannot be decided, InvalidOperand for an object that holds no interval
+ * where the thread asks for it (set_invalid_operand_mode(), 14.3); see
+ * interval_exception in gaol/core/gaol_interval_core.h.
  *
  * Only bare intervals are provided: GAOL has no decorations (Clause 11). The
  * operations of the standard GAOL does not provide are listed at the end of
@@ -76,6 +85,13 @@ namespace gaol_ieee1788 {
   using ::gaol_core::interval;
   //! The 16 states of overlap(), under the names of Table 10.7 (GAOL v5)
   using ::gaol_core::overlapping_state;
+  //! The exceptions of 12.1.3, signalled to the handler of the thread, and the InvalidOperand mode of 14.3 (GAOL v5)
+  using ::gaol_core::interval_exception;
+  using ::gaol_core::exception_handler;
+  using ::gaol_core::set_exception_handler;
+  using ::gaol_core::get_exception_handler;
+  using ::gaol_core::set_invalid_operand_mode;
+  using ::gaol_core::get_invalid_operand_mode;
   
   //! The version of the library (gaol/gaol_version.h)
   using ::gaol_core::version_major;
@@ -102,12 +118,12 @@ namespace gaol_ieee1788 {
   //! entire(): interval::universe()
   GAOL_NODISCARD inline interval entire() { return interval::universe(); }
   
-  //! numsToInterval(l, u): interval(l, u), the empty set for l > u, l = +oo, u = -oo or a NaN
+  //! numsToInterval(l, u): interval(l, u), the empty set for l > u, l = +oo, u = -oo or a NaN, which signals UndefinedOperation (12.12.7, GAOL v5)
   GAOL_NODISCARD inline interval numsToInterval(double l, double u) { return interval(l, u); }
-  //! numsToInterval(l, u) with an integer bound: interval(l, u), which contains the integers given (GAOL v5)
+  //! numsToInterval(l, u) with an integer bound: interval(l, u), which contains the integers given, and signals UndefinedOperation for l > u (GAOL v5)
   template <class A, class B, ::gaol_detail::if_integer_bounds<A, B> = 0>
   GAOL_NODISCARD inline interval numsToInterval(A l, B u) { return interval(l, u); }
-  //! centeredForm(m, r): interval::centered_form(m, r), the interval of midpoint m and radius r, each bound rounded outward; not in the standard (GAOL v5)
+  //! centeredForm(m, r): interval::centered_form(m, r), the interval of midpoint m and radius r, each bound rounded outward, UndefinedOperation for no interval; not in the standard (GAOL v5)
   GAOL_NODISCARD inline interval centeredForm(double m, double r) { return interval::centered_form(m, r); }
   
   /*!
@@ -116,15 +132,22 @@ namespace gaol_ieee1788 {
   intersection...), where gaol::textToInterval() reads those of GAOL (GAOL
   v5); the empty set for a string that is no interval (12.12.7), a wrong call
   or a NUL character included, where GAOL throws, and with or without
-  exceptions. Throws std::bad_alloc when memory runs out.
+  exceptions. Throws std::bad_alloc when memory runs out. It signals one
+  exception of the standard at most (12.12.7, GAOL v5): UndefinedOperation for
+  a string that is no interval, or that holds a literal that is none, as
+  "[2, 1]" or "[+inf]" anywhere in it; otherwise PossiblyUndefinedOperation for
+  a literal [l, u] whose order it cannot decide (case (b), see the end of this
+  file), with the interval it gives then. The value of an expression that is
+  the empty set, as "sqrt(-1)" or "[empty]", is no failure. The handler is
+  called outside the catch of this function, and may throw.
   */
   GAOL_NODISCARD extern GAOL_PUBLIC interval textToInterval(const std::string& s);
   
   /*!
   textToInterval(s) for a C string (GAOL v5): the same, except for a null
   pointer, which is no string and throws std::invalid_argument as
-  gaol::textToInterval() does, where a string that is no interval gives the
-  empty set. A null pointer given to the overload of std::string builds a
+  gaol::textToInterval() does, after the signal of UndefinedOperation, where a
+  string that is no interval gives the empty set. A null pointer given to the overload of std::string builds a
   std::string from it, which the standard leaves undefined. Without
   exceptions, a message and abort() then, as for any error of GAOL.
   */
@@ -213,7 +236,7 @@ namespace gaol_ieee1788 {
   [2]), not the integer power pown(x, 2): pow([-4, -1], 2) is the empty set
   here, and [1, 16] in gaol.
   */
-  GAOL_NODISCARD inline interval pow(const interval& x, double p) { return pow(x, interval(p)); }
+  GAOL_NODISCARD inline interval pow(const interval& x, double p) { return pow(x, interval(p, ::gaol_detail::silent)); }
   template <class T, ::gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline interval pow(const interval& x, T p) { return pow(x, interval(p)); }
   
@@ -422,6 +445,9 @@ namespace gaol_ieee1788 {
   */
   GAOL_NODISCARD inline double inf(const interval& x)
   {
+    if (::gaol_detail::invalid_operand(x)) {
+      return std::numeric_limits<double>::quiet_NaN();
+    }
     if (x.is_empty()) {
       return GAOL_INFINITY;
     }
@@ -430,57 +456,118 @@ namespace gaol_ieee1788 {
   //! sup(x): right(); -oo for the empty set, and +0 for an upper bound 0
   GAOL_NODISCARD inline double sup(const interval& x)
   {
+    if (::gaol_detail::invalid_operand(x)) {
+      return std::numeric_limits<double>::quiet_NaN();
+    }
     if (x.is_empty()) {
       return -GAOL_INFINITY;
     }
     return ::gaol_detail::bound_equal(x.right(), 0.0) ? 0.0 : x.right();
   }
   //! mid(x): midpoint(); NaN for the empty set, 0 for [-oo, +oo]
-  GAOL_NODISCARD inline double mid(const interval& x) { return x.midpoint(); }
+  GAOL_NODISCARD inline double mid(const interval& x)
+  {
+    return ::gaol_detail::invalid_operand(x) ? std::numeric_limits<double>::quiet_NaN() : x.midpoint();
+  }
   //! wid(x): width(); NaN for the empty set
-  GAOL_NODISCARD inline double wid(const interval& x) { return x.width(); }
+  GAOL_NODISCARD inline double wid(const interval& x)
+  {
+    return ::gaol_detail::invalid_operand(x) ? std::numeric_limits<double>::quiet_NaN() : x.width();
+  }
   //! rad(x): rad(); NaN for the empty set, +oo for an unbounded interval
-  GAOL_NODISCARD inline double rad(const interval& x) { return x.rad(); }
+  GAOL_NODISCARD inline double rad(const interval& x)
+  {
+    return ::gaol_detail::invalid_operand(x) ? std::numeric_limits<double>::quiet_NaN() : x.rad();
+  }
   //! mag(x), mig(x): mag(), mig(); NaN for the empty set
-  GAOL_NODISCARD inline double mag(const interval& x) { return x.mag(); }
-  GAOL_NODISCARD inline double mig(const interval& x) { return x.mig(); }
+  GAOL_NODISCARD inline double mag(const interval& x)
+  {
+    return ::gaol_detail::invalid_operand(x) ? std::numeric_limits<double>::quiet_NaN() : x.mag();
+  }
+  GAOL_NODISCARD inline double mig(const interval& x)
+  {
+    return ::gaol_detail::invalid_operand(x) ? std::numeric_limits<double>::quiet_NaN() : x.mig();
+  }
   //! midRad(x, m, r): mid_rad(m, r), mid and rad at once (10.5.9)
-  inline void midRad(const interval& x, double& m, double& r) { x.mid_rad(m, r); }
+  inline void midRad(const interval& x, double& m, double& r)
+  {
+    if (::gaol_detail::invalid_operand(x)) {
+      m = r = std::numeric_limits<double>::quiet_NaN();
+      return;
+    }
+    x.mid_rad(m, r);
+  }
   
   // ----------------------------------------------------------------------
   // Boolean functions of intervals (10.5.10, Tables 10.3 and 10.4; 10.6.3)
   // ----------------------------------------------------------------------
   
-  GAOL_NODISCARD inline bool isEmpty(const interval& x) { return x.is_empty(); }
-  GAOL_NODISCARD inline bool isEntire(const interval& x) { return x.is_entire(); }
+  GAOL_NODISCARD inline bool isEmpty(const interval& x)
+  {
+    return !::gaol_detail::invalid_operand(x) && x.is_empty();
+  }
+  GAOL_NODISCARD inline bool isEntire(const interval& x)
+  {
+    return !::gaol_detail::invalid_operand(x) && x.is_entire();
+  }
   //! equal(a, b): a.set_eq(b)
-  GAOL_NODISCARD inline bool equal(const interval& a, const interval& b) { return a.set_eq(b); }
+  GAOL_NODISCARD inline bool equal(const interval& a, const interval& b)
+  {
+    return !::gaol_detail::invalid_operand(a, b) && a.set_eq(b);
+  }
   //! subset(a, b): a.set_leq(b), a in b
-  GAOL_NODISCARD inline bool subset(const interval& a, const interval& b) { return a.set_leq(b); }
+  GAOL_NODISCARD inline bool subset(const interval& a, const interval& b)
+  {
+    return !::gaol_detail::invalid_operand(a, b) && a.set_leq(b);
+  }
   //! less(a, b), strictLess(a, b): a.less(b), a.strictly_less(b)
-  GAOL_NODISCARD inline bool less(const interval& a, const interval& b) { return a.less(b); }
-  GAOL_NODISCARD inline bool strictLess(const interval& a, const interval& b) { return a.strictly_less(b); }
+  GAOL_NODISCARD inline bool less(const interval& a, const interval& b)
+  {
+    return !::gaol_detail::invalid_operand(a, b) && a.less(b);
+  }
+  GAOL_NODISCARD inline bool strictLess(const interval& a, const interval& b)
+  {
+    return !::gaol_detail::invalid_operand(a, b) && a.strictly_less(b);
+  }
   //! precedes(a, b), strictPrecedes(a, b): a.certainly_leq(b), a.certainly_le(b)
-  GAOL_NODISCARD inline bool precedes(const interval& a, const interval& b) { return a.certainly_leq(b); }
-  GAOL_NODISCARD inline bool strictPrecedes(const interval& a, const interval& b) { return a.certainly_le(b); }
+  GAOL_NODISCARD inline bool precedes(const interval& a, const interval& b)
+  {
+    return !::gaol_detail::invalid_operand(a, b) && a.certainly_leq(b);
+  }
+  GAOL_NODISCARD inline bool strictPrecedes(const interval& a, const interval& b)
+  {
+    return !::gaol_detail::invalid_operand(a, b) && a.certainly_le(b);
+  }
   //! interior(a, b): a.set_le(b), a interior to b
-  GAOL_NODISCARD inline bool interior(const interval& a, const interval& b) { return a.set_le(b); }
+  GAOL_NODISCARD inline bool interior(const interval& a, const interval& b)
+  {
+    return !::gaol_detail::invalid_operand(a, b) && a.set_le(b);
+  }
   //! disjoint(a, b): a.set_disjoint(b)
-  GAOL_NODISCARD inline bool disjoint(const interval& a, const interval& b) { return a.set_disjoint(b); }
+  GAOL_NODISCARD inline bool disjoint(const interval& a, const interval& b)
+  {
+    return !::gaol_detail::invalid_operand(a, b) && a.set_disjoint(b);
+  }
   //! isCommonInterval(x): is_common_interval(), nonempty and bounded
-  GAOL_NODISCARD inline bool isCommonInterval(const interval& x) { return x.is_common_interval(); }
+  GAOL_NODISCARD inline bool isCommonInterval(const interval& x)
+  {
+    return !::gaol_detail::invalid_operand(x) && x.is_common_interval();
+  }
   //! isSingleton(x): is_a_double()
-  GAOL_NODISCARD inline bool isSingleton(const interval& x) { return x.is_a_double(); }
+  GAOL_NODISCARD inline bool isSingleton(const interval& x)
+  {
+    return !::gaol_detail::invalid_operand(x) && x.is_a_double();
+  }
   //! isMember(m, x): set_contains(m), false for an infinite or NaN m
   GAOL_NODISCARD inline bool isMember(double m, const interval& x)
   {
-    return std::isfinite(m) && x.set_contains(m);
+    return !::gaol_detail::invalid_operand(x) && std::isfinite(m) && x.set_contains(m);
   }
   //! isMember(n, x) for an integer n: set_contains(n), n compared as the integer it is (GAOL v5)
   template <class T, ::gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline bool isMember(T n, const interval& x)
   {
-    return x.set_contains(n);
+    return !::gaol_detail::invalid_operand(x) && x.set_contains(n);
   }
   
   // ----------------------------------------------------------------------
@@ -499,7 +586,12 @@ namespace gaol_ieee1788 {
   overlap(a, b) meeting disjointMask = 0xF001: bothEmpty, firstEmpty,
   secondEmpty, before or after.
   */
-  GAOL_NODISCARD inline overlapping_state overlap(const interval& a, const interval& b) { return a.overlap(b); }
+  GAOL_NODISCARD inline overlapping_state overlap(const interval& a, const interval& b)
+  {
+    // An object that holds no interval, the InvalidOperand mode of the thread
+    // being on: the state of two empty sets (GAOL v5)
+    return ::gaol_detail::invalid_operand(a, b) ? overlapping_state::bothEmpty : a.overlap(b);
+  }
 
   // ----------------------------------------------------------------------
   // Input and output (Clause 13)
@@ -534,7 +626,7 @@ namespace gaol_ieee1788 {
   */
   GAOL_NODISCARD inline std::string intervalToExact(const interval& x) { return ::gaol_core::exact_string(x); }
   
-  //! exactToInterval(s): textToInterval(s)
+  //! exactToInterval(s): textToInterval(s), with its exceptions (13.4)
   GAOL_NODISCARD inline interval exactToInterval(const std::string& s) { return textToInterval(s); }
   //! exactToInterval(s) for a C string: textToInterval(s), which throws std::invalid_argument for a null pointer (GAOL v5)
   GAOL_NODISCARD inline interval exactToInterval(const char* s) { return textToInterval(s); }
@@ -552,14 +644,14 @@ namespace gaol_ieee1788 {
   */
   GAOL_NODISCARD inline std::pair<interval, interval> mulRevToPair(const interval& b, const interval& c)
   {
-    if (b.is_empty() || c.is_empty()) {
+    if (::gaol_detail::invalid_operand(b, c) || b.is_empty() || c.is_empty()) {
       return std::make_pair(interval::emptyset(), interval::emptyset());
     }
     if (b.set_contains(0.0) && !c.set_contains(0.0)) {
       // b' of either sign: the part of b at most 0, then the part at least 0,
       // either of which may be [0], which gives no x
-      const interval below = ::gaol_core::div_rel(c, b & interval(-GAOL_INFINITY, 0.0), interval::universe());
-      const interval above = ::gaol_core::div_rel(c, b & interval(0.0, GAOL_INFINITY), interval::universe());
+      const interval below = ::gaol_core::div_rel(c, b & interval(-GAOL_INFINITY, 0.0, ::gaol_detail::silent), interval::universe());
+      const interval above = ::gaol_core::div_rel(c, b & interval(0.0, GAOL_INFINITY, ::gaol_detail::silent), interval::universe());
       if (below.is_empty()) {
         return std::make_pair(above, below);
       }
@@ -583,17 +675,21 @@ namespace gaol_ieee1788 {
       - the reduction operations sum, dot, sumSquare and sumAbs (12.12.12),
         and the exact ones of 12.13.5;
       - the conversion specifier cs of intervalToText (13.3);
-      - the exceptions UndefinedOperation and PossiblyUndefinedOperation that
-        textToInterval and exactToInterval signal (12.12.7, 13.4): for a text
-        that is no interval they return the empty set silently. Where they
-        cannot tell whether l <= u in a literal [l, u], which is case (b) of
-        12.12.7 (pi and another number between the same two doubles, a number
-        far beyond the doubles, bounds that are computed, as 1/3 or sqrt(2)),
-        they return the interval from the lower bound of l to the upper bound
-        of u, without PossiblyUndefinedOperation. It holds [l, u] where l <=
-        u; where l is above u it is a false positive that 12.12.7 permits, but
-        it may miss l or u when a bound is computed, where case (b) asks for
-        an interval that contains both.
+      - the exception IntvlPartOfNaI, which intervalPart of the decorated
+        intervals signals (12.12.11), and the signals that 8.1 and 11.3
+        leave to the implementation; IntvlOverflow (7.5.3) never arises, the
+        type of GAOL containing the whole line (12.5.1).
+
+    Where textToInterval and exactToInterval cannot tell whether l <= u in a
+    literal [l, u], which is case (b) of 12.12.7 (pi and another number
+    between the same two doubles, a number far beyond the doubles, bounds
+    that are computed, as 1/3 or sqrt(2)), they signal
+    PossiblyUndefinedOperation and return the interval from the lower bound
+    of l to the upper bound of u (GAOL v5: they signalled nothing). It holds
+    [l, u] where l <= u; where l is above u it is a false positive that
+    12.12.7 permits, but it may miss l or u when a bound is computed, where
+    case (b) asks for an interval that contains both, and exactToInterval
+    returns it, where 13.4 asks for the empty set.
   */
   
 } // namespace gaol_ieee1788

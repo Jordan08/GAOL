@@ -1018,7 +1018,11 @@ the reader of strings included. A build without
 \code{GAOL\_EXCEPTIONS\_ENABLED} prints a message and aborts instead of
 throwing; the three builds can be asked to do so (a setting of the developers). The classes of GAOL~4, what
 became of each, the messages, the warnings and the builds that abort are
-detailed in \exref{sec:exceptions}.
+detailed in \exref{sec:exceptions}. The constructors and the readers signal
+besides the exceptions of IEEE 1788-2015, \ieee{UndefinedOperation} for a
+construction or a reading that fails, to a handler that the program
+installs: these are no exceptions of C++, and stop nothing unless the
+handler throws (\pxref{sec:ieee1788-exceptions}).\newinvfive
 
 \section{Common errors}\label{sec:common-errors}
 %%---------------------
@@ -1299,14 +1303,19 @@ try {
 
 \noindent
 \code{gaol\_ieee1788::textToInterval()} throws neither: it gives the empty set
-for every text that is no interval, as IEEE 1788-2015 has it, so that a
-malformed text cannot be told from \code{"[empty]"}:
+for every text that is no interval, as IEEE 1788-2015 has it, so that its
+value does not tell a malformed text from \code{"[empty]"}:
 
 \begin{example}
 cout << gaol_ieee1788::textToInterval("[1, 2") << ' '
      << gaol_ieee1788::textToInterval("[empty]");
 @outputs^[empty] [empty]~
 \end{example}
+
+\noindent
+The malformed text signals the exception \ieee{UndefinedOperation} of the
+standard besides, and \code{"[empty]"} nothing: a handler that the program
+installs tells them apart (\pxref{sec:ieee1788-exceptions}).\newinvfive
 
 \noindent
 A null pointer is no text, and the \code{textToInterval()} of both namespaces
@@ -1351,7 +1360,9 @@ the threads that write: it sets them before starting its threads, or takes a
 lock of its own around the setting and around each output. Without a setting
 in between, several threads may write intervals at once, and read strings at
 once (\pxref{sec:reading-intervals}); \code{exact\_string()} reads neither
-setting.\newinvfive
+setting.\newinvfive{} The handler of the exceptions of IEEE 1788-2015 and the
+InvalidOperand mode, on the contrary, belong to each thread, which starts
+with no handler and the mode off (\pxref{sec:ieee1788-exceptions}).\newinvfive
 
 \subsection{The options that GAOL refuses}
 %%...........................................
