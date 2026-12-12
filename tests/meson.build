@@ -36,25 +36,6 @@ gaol_tests = [
   'generic_functions', 'input_output', 'interval_functions', 'misc', 'non_arithmetic',
   'relations', 'reverse_mappings', 'trigonometric',
 ]
-# intervalf and interval2f: built and run only where a developer of GAOL
-# defines GAOL_FLOAT_INTERVALS in gaol/gaol_config.h, interval2f where the build
-# uses the SSE3 instructions (not in a universal build of macOS), and otherwise
-# neither run nor reported skipped (GAOL v5; see CMakeLists.txt). The line of
-# gaol_config.h is read, as CMake and configure read it, as bytes (latin-1),
-# whatever the locale; a file that cannot be read stops the configuration. A
-# change of the file configures again: meson follows the files that
-# configure_file() reads, not those of run_command()
-configure_file(input: '../gaol/gaol_config.h', output: 'gaol_config.h.read', copy: true)
-gaol_float_intervals = run_command(find_program('python3', 'python', native: true), '-c',
-  'import re, sys\nwith open(sys.argv[-1], encoding=\'latin-1\') as f: text = f.read()\nprint(\'yes\' if re.search(r\'^[ \\t]*#[ \\t]*define[ \\t]+GAOL_FLOAT_INTERVALS([ \\t]|$)\', text, re.M) else \'no\')',
-  join_paths(meson.current_source_dir(), '..', 'gaol', 'gaol_config.h'),
-  check: true).stdout().strip() == 'yes'
-if gaol_float_intervals
-  gaol_tests += ['intervalf']
-  if conf_data.get('GAOL_USING_SSE3_INSTRUCTIONS', 0) == 1
-    gaol_tests += ['interval2f']
-  endif
-endif
 # The rounding direction after the automatic cleanup of GAOL, read by a
 # function registered in a constructor of priority 101, which ELF runs before
 # GAOL initializes itself: a static libgaol only, a shared one initializing

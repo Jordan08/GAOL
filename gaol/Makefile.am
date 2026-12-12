@@ -100,9 +100,7 @@ library_parser_include_HEADERS = parser/gaol_parser.h
 # parser/gaol_interval_parser.h, which did not compile when included, the parts
 # of the library, the operations of each kind of intervals, which
 # core/gaol_interval_core.cpp includes (core/*_impl.h), the bounds at doubles,
-# *_dn() and *_up(), which are not part of its interface, and the intervals of
-# floats, which gaol_interval_core.cpp includes where a developer of GAOL
-# defines GAOL_FLOAT_INTERVALS (see gaol_config.h)
+# *_dn() and *_up(), which are not part of its interface
 noinst_HEADERS = math/gaol_core_math.h \
 	gaol_init_cleanup.h parser/gaol_interval_parser.h \
 	parser/gaol_expression.h parser/gaol_expr_eval.h \
@@ -112,8 +110,7 @@ noinst_HEADERS = math/gaol_core_math.h \
 	core/gaol_interval_neon_kernels.h core/gaol_interval_fpu_kernels.h \
 	core/gaol_interval_sse_impl.h core/gaol_interval_neon_impl.h \
 	core/gaol_interval_fpu_impl.h core/gaol_interval_avx512_impl.h \
-	math/gaol_double_op.h float/gaol_intervalf.h float/gaol_interval2f.h \
-	float/gaol_intervalf_impl.h float/gaol_interval2f_impl.h \
+	math/gaol_double_op.h \
 	math/gaol_ldexp.h math/gaol_roundeven.h math/gaol_round.h \
 	math/gaol_fma.h math/gaol_compoundm1.h
 
@@ -146,7 +143,6 @@ distclean-local:
 # file added to the repository is added to this list too, or the job Archives
 # of the sources of the CI, which compares the three archives, fails
 EXTRA_DIST = \
-	float/gaol_generator_mul_i2f.py \
 	gaol_configuration_meson.h.in \
 	math/gaol_core_math_port.h \
 	meson.build \

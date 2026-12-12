@@ -33,7 +33,7 @@ File to be included by applications that use the gaol library
 #include "gaol/gaol_interval.h"
 // The operations of IEEE 1788-2015 under their own names (GAOL v5)
 #include "gaol/gaol_ieee1788.h"
-// Not the intervals of floats, gaol::intervalf and gaol::interval2f, which
-// only a developer of GAOL compiles (see gaol/gaol_config.h) (GAOL v5)
+// The intervals of floats of GAOL 4, gaol::intervalf and gaol::interval2f,
+// unfinished, are removed (GAOL v5)
 
 #endif /* GAOL_GAOL */

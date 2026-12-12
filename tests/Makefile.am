@@ -52,17 +52,6 @@ GAOL_TESTS = interval_ieee_basic arithmetic elementary rounding_direction number
 	arithmetic_operators assignment constants constructor float_functions \
 	generic_functions input_output interval_functions misc non_arithmetic \
 	relations reverse_mappings trigonometric
-# intervalf and interval2f: built and run only where a developer of GAOL
-# defines GAOL_FLOAT_INTERVALS in gaol/gaol_config.h, interval2f where the build
-# uses the SSE3 instructions (not in a universal build of macOS), and otherwise
-# neither run nor reported skipped (GAOL v5; see CMakeLists.txt): configure
-# reads the line of gaol_config.h
-if GAOL_FLOAT_INTERVALS_TESTS
-GAOL_TESTS += intervalf
-endif
-if GAOL_INTERVAL2F_TESTS
-GAOL_TESTS += interval2f
-endif
 # u128_select: a program in C, as the sources of CORE-MATH are, which only
 # includes gaol/math/gaol_u128.h and links nothing of GAOL (GAOL v5)
 u128_select_SOURCES = u128_select.c
