@@ -14,10 +14,10 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 12 décembre 2026, au commit `98cea339` de `dev` (la
-fusion de #502, hors des points : `pipx`, `gcc@15` et `coreutils` sur macOS
-15 x86_64 ; #499 et #500, fusionnées ensuite, ont leurs registres par leur
-session), après
+Dernière mise à jour : 12 décembre 2026, au commit `23fe7f7d` de `dev` (la
+fusion de #500 : VN.2, la tâche VN est faite), après `4f7ccbff` (la fusion de
+#499 : VN.1), après `98cea339` (la fusion de #502, hors des points : `pipx`,
+`gcc@15` et `coreutils` sur macOS 15 x86_64), après
 `2e8b9209` (la fusion de #498, hors des points : les bibliothèques de la
 Release), après `bfe2fe5a` (la
 fusion de #497, hors des points : les sanitizers de macOS 15 x86_64 avec GCC
@@ -1368,16 +1368,21 @@ git ls-remote --heads origin
   points : les bibliothèques de la Release ; 2.3, 3.110 et 7.146) à 13 h 33
   UTC (`2e8b9209`), et #502 (hors des points : `pipx`, `gcc@15` et
   `coreutils` sur macOS 15 x86_64 ; 2.3, 3.111 et 7.147) à 13 h 34 UTC
-  (`98cea339`) ;
+  (`98cea339`), et #499 (VN.1 ; 2.3, 3.108 et 7.148) à 13 h 54 UTC
+  (`4f7ccbff`), et #500 (VN.2 ; 2.3, 3.108 et 7.148) à 18 h 21 UTC
+  (`23fe7f7d`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : #499 (VN.1, le diagnostic de `reverse` sous Rosetta), #500
-  (VN.2, les textes de `-DGAOL_FMA=OFF`, avec le PDF) et #501 (la
-  simplification de `gaol/`, l'assembleur identique sur x86-64 et aarch64),
-  ouvertes le 11 décembre, #503 et #504 (ses suites, *décidées le 12
-  décembre* : le retrait de `gaol/float/`, et du namespace `nearest`),
-  ouvertes le 12. #498 (hors des points : les bibliothèques de la Release,
-  sur les 39 configurations de celle de Codac et 9 variantes AVX-512) est
+- **En cours** : #501 (la simplification de `gaol/`, l'assembleur identique
+  sur x86-64 et aarch64), ouverte le 11 décembre, #503 et #504 (ses suites,
+  *décidées le 12 décembre* : le retrait de `gaol/float/`, et du namespace `nearest`),
+  ouvertes le 12 ; #503 retire aussi `GAOL_USING_SSE3_INSTRUCTIONS` et
+  `-msse3`, et refait la couverture, la part NEON par MACarm5 (*décidé le 12
+  décembre*, `TODO_DONE.md` 3.112). #499 (VN.1, le diagnostic de `reverse`
+  sous Rosetta) et #500 (VN.2, les textes de `-DGAOL_FMA=OFF`, avec le PDF)
+  sont fusionnées le 12 décembre, les registres faits (`TODO_DONE.md` 2.3 et
+  7.148) : la tâche VN est faite. #498 (hors des points : les bibliothèques
+  de la Release, sur les 39 configurations de celle de Codac et 9 variantes AVX-512) est
   fusionnée le 12 décembre, les registres faits (`TODO_DONE.md` 2.3, 3.110
   et 7.146), deux de ses questions tranchées (les variantes restent, un job
   armhf arrêté par « exec format error » se relance), trois à décider
@@ -1609,8 +1614,9 @@ git ls-remote --heads origin
   `TODO_DONE.md` 3.99, §13). La version est faite.
 - **À faire** : la tâche VN de `TODO.md`, ajoutée le 6 décembre sur les
   réponses du mainteneur aux questions de `TODO_AFTER.md`, nettoyé ce jour-là
-  (`TODO_DONE.md` 3.98) : il en reste le diagnostic de `reverse` sous Rosetta
-  (VN.1, #499) et les textes de `-DGAOL_FMA=OFF` (VN.2, #500) ; la Table 10.7
+  (`TODO_DONE.md` 3.98), est faite : le diagnostic de `reverse` sous Rosetta
+  (VN.1, #499) et les textes de `-DGAOL_FMA=OFF` (VN.2, #500) sont fusionnés
+  le 12 décembre, la Table 10.7
   dans les textes d'ITF1788 (VN.3) est faite le 11 décembre, et le test de la
   pull request de Boost.Interval (VN.4) abandonné (*décidé le 11 décembre* :
   aucun test factice, aucun correctif ni test pour le bogue d'une autre

@@ -1,9 +1,10 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 12 décembre
-2026 (le commit `98cea339` de `dev`, la fusion de #502, hors des points :
-`pipx`, `gcc@15` et `coreutils` sur macOS 15 x86_64 ; #499 et #500,
-fusionnées ensuite, ont leurs registres par leur session ; avant,
+2026 (le commit `23fe7f7d` de `dev`, la fusion de #500 : VN.2, la tâche VN
+est faite ; avant, `4f7ccbff`, la fusion de #499 : VN.1 ; avant,
+`98cea339`, la fusion de #502, hors des points :
+`pipx`, `gcc@15` et `coreutils` sur macOS 15 x86_64 ; avant,
 `2e8b9209`, la fusion de
 #498, hors des points : les bibliothèques de la Release ; avant, `bfe2fe5a`,
 la fusion de #497, hors des points : les
@@ -133,6 +134,18 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 12 décembre 2026
 
+- **La tâche VN est faite : #499 et #500, fusionnées le 12 décembre** (2.3
+  et 3.108). VN.1 : sur un point non décidé, le contrôle de
+  `tests/reverse.cpp` qui échoue parfois sous Rosetta écrit les réponses des
+  comparaisons d'`angle_in()` et du test de l'origine telles qu'elles ont été
+  faites, puis refaites, pour savoir quelle instruction Rosetta exécute mal
+  (`TODO_AFTER.md` 4.8). VN.2 : `doc/building.md`, `doc/three-builds.md` et le
+  manuel disent qu'un paquet pour tout processeur demande `-march=x86-64` en
+  plus de `-DGAOL_FMA=OFF` là où le compilateur vise plus haut par défaut
+  (`TODO_AFTER.md` 5.21). VN.3 est fait le 11 décembre, VN.4 abandonné ; reste
+  la part de VN dans la synthèse (`TODO.md`). Le même jour,
+  la question ouverte de #503 est tranchée : `GAOL_USING_SSE3_INSTRUCTIONS`
+  et `-msse3` partent, et la couverture est refaite, dans #503 (3.112).
 - **#502, hors des points, fusionnée le 12 décembre** (2.3 et 3.111) : sur
   macOS 15 x86_64, où Homebrew 7 ne fait plus de bouteilles, les jobs de
   `build-systems.yml` gardent le `pipx` de l'image au lieu de le compiler,
@@ -7523,6 +7536,56 @@ tournait au moment des registres.
   (`98cea339`, tête `55e7e92f`) ; sa branche n'est plus sur GitHub, la copie
   locale et son arbre de travail sont supprimés.
 
+- #499 (VN.1 ; `todo-vn1-reverse-rosetta-diagnostic`, vers `dev`, 3.108) :
+  deux commits, `db706947` et `748b3d7c`. Sur un point non décidé, le
+  contrôle « atan2_rel_y and atan2_rel_x: whether the angle of a sampled
+  point is in c is always decided » de `tests/reverse.cpp` écrit, après la
+  boîte, l'atan2 vu et l'atan2 refait, les réponses des comparaisons
+  d'`angle_in()` telles qu'elle les a faites (dont le double que
+  `next_double()` donne après la borne inférieure de l'atan2 vu), puis
+  refaites, et la réponse de `y == 0` du test de l'origine de `sample()`
+  telle qu'il l'a faite, puis `x == 0` et `y == 0` refaites. Les réponses
+  gardées sont des membres `volatile` d'une structure `Decision`, et l'atan2
+  et le point sont relus par des pointeurs `volatile`, pour que le
+  compilateur refasse les comparaisons au lieu de reprendre la réponse
+  gardée. Vérifié en local : le même nombre de contrôles que sur `dev`
+  (2 490 014) ; CMake GCC SSE2 `-Werror`, FPU, Clang 18 et 21, ASan+UBSan et
+  la locale `fr_FR` ; `reverse` avec autotools et meson ; C++20 et C++23 sans
+  avertissement de `-Wvolatile`. Relue par un relecteur indépendant : un point
+  bloquant, GCC 15 reprenant la réponse de `left == right` au lieu de la
+  refaire (vu sous `gdb`), corrigé par les `volatile` (`748b3d7c`) ; vérifié
+  sous `gdb` en effaçant ZF une fois après chacune des trois comparaisons :
+  le message désigne chaque fois la bonne. Pour la synthèse : une ligne du
+  `ChangeLog` (dans sa description), rien pour `doc/differences.md`. Sa CI à
+  la fusion : 62 contrôles verts (les deux jobs macOS 15 x86_64 relancés,
+  `pipx` : #502). Fusionnée par le mainteneur le 12 décembre à 13 h 54 UTC
+  (`4f7ccbff`, tête `748b3d7c`) ; sa branche n'est plus sur GitHub, la copie
+  locale est supprimée.
+
+- #500 (VN.2 ; `manual-vn2-fma-off-any-processor`, vers `dev`, 3.108) : trois
+  commits, `c8f6188c`, `068a4752` et `ecb7f37e` (le PDF). `doc/building.md`
+  (la ligne de `-DGAOL_FMA=OFF` du tableau des réglages, avec les drapeaux de
+  chaque build, celle de `GAOL_FMA_SOFTWARE`, et la phrase des paquets),
+  `doc/three-builds.md` et le chapitre 2 du manuel disent que
+  `-DGAOL_FMA=OFF` laisse de côté le drapeau des instructions FMA, non ce
+  que donne la cible par défaut du compilateur : une bibliothèque pour tout
+  processeur demande aussi `-march=x86-64` là où le compilateur vise plus
+  haut par défaut (x86-64-v3 pour le GCC du runner ubuntu-26.04). Le PDF du
+  manuel est refait (409 pages). Vérifié en local avec un compilateur qui
+  vise x86-64-v3 (une enveloppe de GCC 15.2) : `-DGAOL_FMA=OFF` seul garde
+  1 631 lignes d'instructions FMA dans `libgaol.a`, avec CMake (qui
+  avertit) comme avec meson (qui n'avertit pas) ; avec `-march=x86-64`,
+  aucune, dans les trois builds. Relue par un relecteur indépendant : la
+  condition était trop étroite (un compilateur qui vise x86-64-v2 n'a pas
+  FMA), devenue « vise plus haut par défaut » partout, et des textes ; une
+  première cellule du tableau du manuel, trop longue, laissait une demi-page
+  vide, raccourcie par un renvoi. Pour la synthèse : une ligne du
+  `ChangeLog` (dans sa description), rien pour `doc/differences.md`. Sa CI à
+  la fusion : 63 contrôles verts (le job armhf relancé deux fois, `exec
+  format error`). Fusionnée par le mainteneur le 12 décembre à 18 h 21 UTC
+  (`23fe7f7d`, tête `ecb7f37e`) ; sa branche n'est plus sur GitHub, la copie
+  locale est supprimée.
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -13230,13 +13293,15 @@ sur les points de VF qui restent. Ses réponses :
   `left == right` au lieu de la refaire ; la même simulation a montré que GCC
   recalculait celle de `y == 0` au lieu de la garder. Vérifié sous `gdb`, en
   effaçant ZF une fois après chacune des trois comparaisons : le message
-  désigne chaque fois la bonne.
+  désigne chaque fois la bonne. Fusionnée par le mainteneur le 12 décembre à
+  13 h 54 UTC (`4f7ccbff` ; 2.3).
 - **VN.2** (`-DGAOL_FMA=OFF` et `-march=x86-64`) : ouvert par #500, le 11
   décembre, une branche `manual*` avec le PDF (409 pages). Vérifié avec un
   compilateur qui vise x86-64-v3 (une enveloppe de GCC 15.2) : `-DGAOL_FMA=OFF`
   seul garde 1 631 lignes d'instructions FMA dans `libgaol.a`, avec CMake (qui
   avertit) comme avec meson (qui n'avertit pas) ; avec `-march=x86-64`, aucune,
-  dans les trois builds.
+  dans les trois builds. Fusionnée par le mainteneur le 12 décembre à 18 h 21
+  UTC (`23fe7f7d` ; 2.3).
 - **VN.3** (la Table 10.7 dans les textes d'ITF1788) : fait le 11 décembre,
   sans code. Un troisième texte, en anglais, est ajouté à #129
   (`129-itf1788-overlap-table-10-7.md`), et la section « À décider » de #129
@@ -13378,6 +13443,32 @@ sur les points de VF qui restent. Ses réponses :
   (`TODO.md`) : la phrase des durées de `doc/continuous-integration.md`, que
   le retrait de `coreutils` rend fausse, et « gtimeout where Homebrew
   installs it » dans `configure.ac` et `macos-universal-autotools`.
+### 3.112 Le 12 décembre : `GAOL_USING_SSE3_INSTRUCTIONS`, et la couverture (#503)
+
+- **Demandé** : « Dans #503, supprime complètement
+  GAOL_USING_SSE3_INSTRUCTIONS. Met à jour la couverture et les registres »,
+  sur la question ouverte de #503 (la macro, qu'aucune source ne lit plus
+  depuis le retrait des intervalles de floats, est dans l'en-tête de
+  configuration installé ; `-msse3` resterait donné, ou partirait aussi).
+- **Fait dans #503** (`8496eaf7`) : la macro part des trois builds (la sonde
+  de `-msse3` de `CMakeLists.txt`, de `configure.ac` et de `meson.build`), des
+  trois modèles de `gaol_configuration.h`, de l'audit (`compare.py`,
+  `make_probe.py`, avec `-msse3` et `__SSE3__`), de `tests.sh`, de
+  `check_flags.py`, de l'exemple d'`amalgamate.py`, de `doc/building.md`, de
+  `doc/three-builds.md` et du chapitre 2 du manuel. La session a lu
+  « complètement » comme la macro, sa sonde et le drapeau qu'elle suivait :
+  GAOL et CORE-MATH ne sont plus compilés avec `-msse3`. L'assembleur de la
+  bibliothèque est le même sans lui, pour chacune des 56 sources : x86-64 avec
+  GCC 15 et Clang 18 et 21 (SSE2, chemin AVX-512, direction préservée ou non),
+  i386 avec GCC 14 dans Debian 13 (SSE2, préservée ou non). Les scripts de
+  `doc/compare/` gardent `-msse2 -msse3`, ceux des mesures publiées.
+- **La couverture** : refaite dans #503, au même commit, en quatre runs comme
+  pour VJ.4 (SSE2, chemin AVX-512 et FPU sur l'Intel Core i7, NEON sur l'Apple
+  M2). La session a demandé, avec l'outil de questions, comment faire la part
+  NEON, la session MACarm5 n'étant pas en ligne. *Décidé le 12 décembre* : par
+  MACarm5, que le mainteneur relance (même méthode que VJ.4, Apple clang 21).
+  Les autres choix étaient GCC aarch64 sous qemu dans Docker, sans NEON, ou
+  reporter (une issue).
 
 ## 4. Les points faits, par lettre
 
@@ -13776,6 +13867,10 @@ leur partie faite.
 - **VN.3.** Le troisième texte de #129, sur l'ambiguïté de la Table 10.7
   d'`overlap`, est écrit le 11 décembre (3.108). VN.4 est abandonné sans code
   (3.108) ; VN.1 et VN.2 sont ouverts par #499 et #500.
+
+- **VN.1 et VN.2.** Le diagnostic de `reverse` sous Rosetta (#499) et
+  `-DGAOL_FMA=OFF` avec `-march=x86-64` pour un paquet pour tout processeur
+  (#500), fusionnées le 12 décembre (2.3 et 3.108) : la tâche VN est faite.
 
 ## 5. Les anciens numéros faits
 
@@ -17137,6 +17232,16 @@ leurs registres n'étaient pas faits :
   le titre et la description de #502 (le retrait de `coreutils`, sa CI, deux
   questions ouvertes). La branche `macos-intel-pipx-no-upgrade` n'est plus
   sur GitHub ; la copie locale et son arbre de travail sont supprimés.
+
+### 7.148 Le 12 décembre (#499 et #500 fusionnées, les réponses sur #503 : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, la tâche VN faite, sa part de
+  la synthèse, les pull requests ouvertes, la question de #503 tranchée), ce
+  fichier (l'en-tête, 1, 2.3, 3.108, 3.112, 4 et 7.148), `TODO_AFTER.md`
+  (4.8 et 5.21 : VN.1 et VN.2 faits) et `process.md` (l'en-tête, §12). Par
+  `gh` : #179 et #178. Les branches `todo-vn1-reverse-rosetta-diagnostic` et
+  `manual-vn2-fma-off-any-processor` ne sont plus sur GitHub ; les copies
+  locales sont supprimées.
 
 ## 8. Le ménage fait
 

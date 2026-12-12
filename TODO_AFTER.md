@@ -735,7 +735,8 @@ autres registres restent justes.
      (`==` ici ; là, celles d'`angle_in()` ou le `std::nextafter` de
      `next_double()`) a donné un résultat faux, une fois, sous Rosetta, dans un
      état du processeur normal et avec un atan2 de GAOL juste. *Décidé le 6
-     décembre* (`TODO_DONE.md` 3.98) : un diagnostic de plus (`TODO.md`, VN.1) :
+     décembre* (`TODO_DONE.md` 3.98) : un diagnostic de plus (VN.1, fait par
+     #499, fusionnée le 12 décembre) :
      sur un échec, le contrôle écrit aussi ce que `next_double()` rend pour la
      borne inférieure de l'atan2 vu, et le résultat de chaque comparaison
      d'`angle_in()` et du test de l'origine de `sample()`, refaites, pour savoir
@@ -952,9 +953,10 @@ qu'elle a relevées sont inscrites ici, en une fois, sans rien changer au code
     des réglages de `doc/building.md` (lignes 241 et 244 : « a library for any
     processor of the architecture »), sa phrase de la ligne 396 et le manuel
     (`02_installation.tex`, lignes 238, 1093, 1107 et 1232) disent
-    `-DGAOL_FMA=OFF` seul, ce qui est faux avec un tel compilateur. *Décidé le 6
-    décembre* (`TODO_DONE.md` 3.98) : les corriger dans une pull request
-    `manual*`, qui refait le PDF (`TODO.md`, VN.2).
+    `-DGAOL_FMA=OFF` seul, ce qui était faux avec un tel compilateur. *Décidé
+    le 6 décembre* (`TODO_DONE.md` 3.98) : les corriger dans une pull request
+    `manual*`, qui refait le PDF (VN.2) ; fait par #500, fusionnée le 12
+    décembre.
 
 22. **Les llvm-mingw 20230504 à 20231017** (#478, Clang 16.0.3 à 17.0.3 ;
     l'ancien article 4.17, fermé tel quel le 6 décembre : `TODO_DONE.md` 3.95).

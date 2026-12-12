@@ -1,10 +1,11 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `98cea339` de `dev` (la fusion
-de #502 le 12 décembre 2026 à 13 h 34 UTC, hors des points : `pipx`,
+Ce qui reste à faire sur GAOL v5 au commit `23fe7f7d` de `dev` (la fusion
+de #500 le 12 décembre 2026 à 18 h 21 UTC : VN.2, la tâche VN est faite ;
+avant, `4f7ccbff`, la fusion de #499 à 13 h 54 UTC : VN.1 ; avant,
+`98cea339`, la fusion de #502 à 13 h 34 UTC, hors des points : `pipx`,
 `gcc@15` et `coreutils` sur macOS 15 x86_64, où Homebrew 7 ne fait plus de
-bouteilles ; #499 et #500, fusionnées ensuite, `4f7ccbff` et `23fe7f7d`, ont
-leurs registres par leur session ; avant, `2e8b9209`, la fusion de #498 à
+bouteilles ; avant, `2e8b9209`, la fusion de #498 à
 13 h 33 UTC, hors des points : les bibliothèques de la Release, sur les 39
 configurations de celle de Codac et 9 variantes AVX-512 ; avant, `bfe2fe5a`,
 la fusion de
@@ -18,15 +19,15 @@ fusion de #493 à 20 h 03 UTC, hors des points ; avant, `43178590`, la
 fusion de #492 à 13 h 31 UTC, hors des points ; avant, `c50bfd35`, la fusion
 de #491 à 10 h 39 UTC, hors des points, après celle de #490 à 8 h 14 UTC, dont
 les registres viennent de sa session ; avant, `6b501a43`, la fusion de #488 le
-8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et #485) : la tâche
-VN, ajoutée le 6 décembre après le nettoyage de `TODO_AFTER.md`
-(`TODO_DONE.md` 3.98), ce que #485 à #489 laissent à faire, et ce que laisse
+8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et #485) : la part
+de la synthèse de la tâche VN, faite le 12 décembre (`TODO_DONE.md` 3.108),
+ce que #485 à #489 laissent à faire, et ce que laisse
 la version 5.2.0, faite le 10 décembre, et ce que laissent #498 et #502
 (ci-dessous).
-Cinq pull requests sont ouvertes : #499 (VN.1), #500 (VN.2), #501 (la
+Trois pull requests sont ouvertes : #501 (la
 simplification de `gaol/`), #503 et #504 (ses deux suites : le retrait de
 `gaol/float/`, et du namespace `nearest`).
-Les tâches de ce fichier, de PA à VM, sont toutes faites, closes ou retirées
+Les tâches de ce fichier, de PA à VN, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
 (`TODO_DONE.md` 3.97) ; l'ancien texte se lit par `git show bc203c00:TODO.md`,
@@ -41,37 +42,20 @@ dans `TODO_AFTER.md` (issue #178), dont les signalements à d'autres projets,
 dans leurs issues (#125 à #138 sauf #128, et #175 : 2.6). Ces registres sont
 gardés après la version (*décidé le 6 décembre*, `TODO_DONE.md` 3.98).
 
-## La tâche VN : les suites du nettoyage de `TODO_AFTER.md`
+## La tâche VN est faite
 
-Ajoutée le 6 décembre, sur les réponses du mainteneur aux questions qui
-restaient dans `TODO_AFTER.md` (`TODO_DONE.md` 3.98). Quatre points sans lien
-entre eux, chacun une pull request ou un texte à part. Le 10 décembre au soir,
-le mainteneur demande de les traiter un par un (« traite une par une les
-tâches qu'il reste dans le fichier TODO.md », `TODO_DONE.md` 3.108) : VN.1 et
-VN.2 sont ouverts par #499 et #500, le 11 décembre ; VN.3 est fait (le
-troisième texte de #129) ; VN.4 est abandonné sans code (*décidé le 11
+Ajoutée le 6 décembre (`TODO_DONE.md` 3.98), traitée un point après l'autre
+sur la demande du mainteneur du 10 décembre au soir (3.108) : VN.1 (le
+diagnostic de `reverse` sous Rosetta) et VN.2 (`-DGAOL_FMA=OFF` et
+`-march=x86-64` pour un paquet pour tout processeur) sont fusionnées le 12
+décembre, #499 à 13 h 54 UTC et #500 à 18 h 21 UTC (2.3) ; VN.3 est fait le
+11 (le troisième texte de #129) ; VN.4 est abandonné sans code (*décidé le 11
 décembre* : « ne pas écrire ce test. ne jamais faire de test factice, ni
-corriger des bug dans d'autre librairie »). Rien n'est envoyé à un autre
-projet sans son accord.
+corriger des bug dans d'autre librairie »). Reste :
 
-- **VN.1** [S] : le diagnostic de `reverse` sous Rosetta (`TODO_AFTER.md`
-  4.8). Sur un point non décidé, le contrôle « atan2_rel_y and atan2_rel_x:
-  whether the angle of a sampled point is in c is always decided » de
-  `tests/reverse.cpp` écrit aussi ce que `next_double()` rend pour la borne
-  inférieure de l'atan2 vu, et le résultat de chaque comparaison
-  d'`angle_in()` et du test de l'origine de `sample()` (ligne 1172), refaites,
-  pour savoir quelle instruction Rosetta exécute mal ; on relance en
-  attendant. Une pull request ; un échec forcé montre le message. Ouvert
-  par #499 le 11 décembre (les réponses d'`angle_in()` et de `y == 0`
-  gardées dans des `volatile`, et refaites).
-- **VN.2** [S] : `-DGAOL_FMA=OFF` et les paquets pour tout processeur
-  (`TODO_AFTER.md` 5.21). Le tableau des réglages de `doc/building.md`
-  (lignes 241 et 244), sa phrase de la ligne 396 et le manuel
-  (`02_installation.tex`, lignes 238, 1093, 1107 et 1232) disent que
-  `-DGAOL_FMA=OFF` seul fait une bibliothèque pour tout processeur : les
-  compléter de `-march=x86-64` là où le compilateur vise plus haut par défaut,
-  comme la section des paquets de `doc/building.md` (lignes 368 et 369). Une
-  pull request `manual*`, qui refait le PDF. Ouvert par #500 le 11 décembre.
+- **Sa part de la synthèse**, dans la pull request de la prochaine version :
+  une ligne du `ChangeLog` pour #499 et une pour #500, dont les textes sont
+  dans leurs descriptions ; rien pour `doc/differences.md`.
 
 ## Après les pull requests des 8 et 9 décembre
 
@@ -110,8 +94,12 @@ traitée l'une après l'autre :
   d'`intervalf(const char*)`, qui oubliait le signe de la borne inférieure
   (#501, question 6). #501 touche aussi trois fichiers de `gaol/float/` : la
   seconde fusionnée des deux prendra `dev` par un merge. Ouvert par #503 le
-  12 décembre (45 fichiers, −5 326 lignes) ; sa question ouverte :
-  `GAOL_USING_SSE3_INSTRUCTIONS`, qu'aucune source ne lit plus.
+  12 décembre (45 fichiers, −5 326 lignes). Sa question ouverte est tranchée
+  le 12 décembre (`TODO_DONE.md` 3.112) : `GAOL_USING_SSE3_INSTRUCTIONS`,
+  qu'aucune source ne lisait plus, part des trois builds et de l'en-tête de
+  configuration, avec `-msse3`, dans #503 (l'assembleur de la bibliothèque
+  est le même sans `-msse3`), et la couverture y est refaite, la part NEON
+  par la session MACarm5 sur l'Apple M2.
 - **Le namespace `nearest` de `gaol/math/gaol_double_op.h`** [S] : ses 32
   fonctions, qu'aucun fichier n'appelle, retirées dans une pull request à part
   (#501, question 1), avec l'assembleur identique aux numéros des étiquettes
