@@ -941,8 +941,8 @@ namespace gaol_core {
 	GAOL_RND_PRESERVE();
 	round_upward_if_needed();
 	round_nearest();
-	// A quiet comparison: the empty set, whose bounds are NaN, gives NaN
-	// without the invalid-operation exception (GAOL v5)
+	// A quiet comparison (GAOL v5), kept from when the empty set came here:
+	// the empty set now returns first, and its NaN bounds never reach it
 	if (gaol_detail::quiet_less_equal(std::fabs(I.left()), std::fabs(I.right()))) {
 	  res = I.left() / I.right();
 	} else {

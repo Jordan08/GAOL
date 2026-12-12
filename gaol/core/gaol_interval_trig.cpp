@@ -443,8 +443,8 @@ namespace gaol_core {
     Computes k_left and k_right for I=[a,b] such that
     * a = k_left*\pi + a'  with |a'|<\pi
     * b = k_right*\pi + b' with |b'|<\pi
-    \return 0 if neither l_left nor l_right could be computed accurately,
-    1 if l_right could be computed, 2 if l_left could be computed and
+    \return 0 if neither k_left nor k_right could be computed accurately,
+    1 if k_right could be computed, 2 if k_left could be computed and
     3 if both could be computed.
 
     \note There might be more than one integer in
@@ -701,10 +701,10 @@ namespace gaol_core {
     middle of I tells, each half being narrower than pi. The bounds are then
     within one double of the tightest ones at every magnitude.
 
-    That the test w < gaol_pi_dn below gives the tightest bounds was measured,
-    not proved: sin and cos gave the tightest bounds over 29 400 intervals
-    of width about pi whose bounds are next to extrema of sin (GAOL v5, decided
-    on 3 October).
+    That the test half_width < 0.5*gaol_pi_dn below, the width of I below
+    gaol_pi_dn, gives the tightest bounds was measured, not proved: sin and
+    cos gave the tightest bounds over 29 400 intervals of width about pi whose
+    bounds are next to extrema of sin (GAOL v5, decided on 3 October).
   */
 template<bool sine>
 static inline interval cos_or_sin(double Il, double Ir)

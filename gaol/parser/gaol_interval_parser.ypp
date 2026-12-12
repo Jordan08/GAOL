@@ -945,7 +945,6 @@ static bool gaol_result(void *context, expr_node *e)
 %}
 
 %union {
-  int i;
   double d;
   Interval_struct itv;
   ::gaol_core::gaol_number_token num;

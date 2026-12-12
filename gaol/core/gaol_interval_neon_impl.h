@@ -100,7 +100,7 @@ namespace gaol_core {
     u * v for the four products of the product of two intervals, where a
     factor is 0 and the other infinite: both are set to +0, so that the product
     is +0 and raises no invalid-operation exception (0 * oo is NaN, and
-    [0, 1] * [+oo, +oo] is [0, +oo]), as products_with_infinities() of the SSE2
+    [0, 1] * [1, +oo] is [0, +oo]), as products_with_infinities() of the SSE2
     intervals does. Integer instructions only until the product
   */
   GAOL_INLINE float64x2_t guarded_products(float64x2_t u, float64x2_t v)

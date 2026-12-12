@@ -95,14 +95,13 @@ union YYSTYPE
 {
 #line 947 "gaol_interval_parser.ypp"
 
-  int i;
   double d;
   Interval_struct itv;
   ::gaol_core::gaol_number_token num;
   expr_node* expr;
   const void* fn;
 
-#line 106 "y.tab.h"
+#line 105 "y.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;
