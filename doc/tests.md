@@ -2187,8 +2187,9 @@ which `numbers` checks there too.
   reader refuses `<-inf, -inf>` and `<inf, inf>`, whose bounds are not
   one value (`-inf` reads [-oo, -MAX]), where the check of GAOL 4 expected
   an interval: the exception went to a `try` around the checks, which
-  skipped the six after it (GAOL v5). `constructor`, `assignment`, `arithmetic_operators` and
-  `relations` also check the integers (GAOL v5): `interval(n)` and
+  skipped the six after it (GAOL v5). `constructor`, `assignment`,
+  `arithmetic_operators` and `relations` also check the integers (GAOL v5):
+  `interval(n)` and
   `interval(a, b)` around 2^53, 2^63 and 2^64, for integers of every width
   and in the four rounding directions, and empty for bounds in the wrong
   order that lie between the same two doubles (`interval(2^53 + 1, 2^53)`),

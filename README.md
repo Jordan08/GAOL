@@ -338,8 +338,6 @@ only (see [Using GAOL](doc/using.md#the-names-of-ieee-1788-2015)). Out of
 scope: the interprocedural optimization (`-flto`) as an option of the build
 (see
 [The three builds](doc/three-builds.md#interprocedural-optimization-is-not-offered)).
-The intervals of floats of GAOL 4 (`intervalf`, `interval2f`), unfinished,
-are removed.
 
 ## Contributing
 

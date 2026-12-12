@@ -1910,8 +1910,7 @@ install(TARGETS gaol EXPORT gaolTargets
 # CORE-MATH's sources need to compile within GAOL (math/gaol_core_math_port.h,
 # math/gaol_ldexp.h, math/gaol_roundeven.h, math/gaol_round.h, math/gaol_fma.h), the bounds
 # at doubles, *_dn() and *_up(), which are not part of GAOL's interface
-# (math/gaol_double_op.h), and the intervals of floats, which only a developer
-# of GAOL compiles (see gaol/gaol_config.h)
+# (math/gaol_double_op.h)
 set(GAOL_HEADERS
   gaol/gaol.h gaol/gaol_common.h
   gaol/gaol_config.h

@@ -20,7 +20,7 @@
 # to the including file. A file that guards itself against a second inclusion
 # (#ifndef and #define, or #pragma once at its start) is put in once, the
 # first time it is met outside every #if: met under an #if that may be false
-# (the intervals of floats, an inactive path), it would be missing where it is
+# (an inactive path), it would be missing where it is
 # needed next, so each such occurrence has its copy, and the guard of the copy
 # keeps the compiler from reading it twice. The includes of the system (<...>)
 # are kept. The file
@@ -42,7 +42,7 @@
 # and Clang on x86, /std:c++17 /O2 /fp:strict with Visual C++; and
 # -faligned-new=8 for GCC and Clang on 32-bit Windows with the SSE2 intervals
 # (gaol/gaol_config.h refuses them without it). The result is large (the
-# units, 37 000 lines), and a Compiler Explorer stops a compilation at about 20
+# units, 35 000 lines), and a Compiler Explorer stops a compilation at about 20
 # seconds.
 #
 # Copyright (c) 2026 ENSTA, France
