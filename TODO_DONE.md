@@ -13199,6 +13199,34 @@ sur les points de VF qui restent. Ses réponses :
   décembre à 8 h 20 UTC) ; la branche que cette session avait préparée pour
   la même chose, du même nom, n'est pas poussée et est supprimée.
 
+### 3.109 Le 12 décembre : les questions ouvertes de #500 et de #501, et #130
+
+- **Demandé** : « continue », après la fin de la CI de #499, #500 et #501,
+  toutes vertes (après des relances des jobs armhf de Debian 13, `exec format
+  error`, et des deux jobs macOS 15 x86_64 de #499). La session a posé quatre
+  questions, quatre options chacune.
+- **Décidé** :
+  - #501, le namespace `nearest` de `gaol/math/gaol_double_op.h` (32
+    fonctions qu'aucun fichier n'appelle) : une pull request à part (`TODO.md`,
+    « Les suites de #500 et #501 »). Les autres choix étaient le garder (le
+    choix conseillé), le retirer dans #501, ou une issue ;
+  - #501, `intervalf(const char*)` qui oublie le signe de la borne
+    inférieure : « finalement retirer complètement intervalf et interval2f,
+    c'est-à-dire tout le dossier gaol/float » (`TODO.md`, même section). Les
+    choix proposés étaient une pull request de correction avec son test (le
+    choix conseillé), une note dans `TODO_AFTER.md`, rien, ou une issue ;
+  - #500, les commentaires de `configure.ac` et de `meson.build`, la
+    description d'`enable-fma` et l'avertissement que seul CMake donne :
+    laisser ; la documentation et le manuel suffisent. Les autres choix étaient
+    une pull request des textes et de l'avertissement (le choix conseillé),
+    des textes seuls, ou une issue ;
+  - #130 (Boost.Interval) : le correctif reste décrit dans le texte de
+    l'issue, sans offre de pull request (« A possible fix: » au lieu de « A
+    possible fix, which I can send as a pull request: »), et le texte de la
+    pull request est retiré ; fait le 12 décembre. Les autres choix étaient
+    retirer le correctif et la pull request (le choix conseillé), laisser tel
+    quel, ou une issue.
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -16922,6 +16950,13 @@ leurs registres n'étaient pas faits :
 - Directement sur `dev` : `TODO.md` (#501 et #502 dans les pull requests
   ouvertes, la simplification ouverte par #501), ce fichier (3.108 et 7.143)
   et `process.md` (§12). Par `gh` : #179.
+
+### 7.144 Le 12 décembre (les réponses sur #500, #501 et #130 : les registres)
+
+- Directement sur `dev` : `TODO.md` (« Les suites de #500 et #501 »), ce
+  fichier (3.109 et 7.144) et `TODO_AFTER.md` (2.6, #130). Par `gh` : le corps
+  de #130 (sans offre de pull request, sans le texte de la pull request), #179
+  et #178.
 
 ## 8. Le ménage fait
 

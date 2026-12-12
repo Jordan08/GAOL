@@ -89,6 +89,24 @@ tranchées, sans autre code que #493 (3.103). Restent :
   la pull request de la version 5.2.0, fusionnée le 9 décembre (ci-dessous ;
   `TODO_DONE.md` 2.3 et 3.107).
 
+## Les suites de #500 et #501
+
+*Décidé le 12 décembre*, sur les questions ouvertes de ces deux pull
+requests (`TODO_DONE.md` 3.109) ; chaque point est une pull request à part,
+traitée l'une après l'autre :
+
+- **Le retrait des intervalles de floats** [M] : `intervalf` et `interval2f`,
+  tout le dossier `gaol/float/`, avec ce qui les nomme (`GAOL_FLOAT_INTERVALS`
+  de `gaol/gaol_config.h`, les tests `intervalf` et `interval2f` dans les
+  trois builds, les textes et le manuel). Décidé à la place d'une correction
+  d'`intervalf(const char*)`, qui oubliait le signe de la borne inférieure
+  (#501, question 6). #501 touche aussi trois fichiers de `gaol/float/` : la
+  seconde fusionnée des deux prendra `dev` par un merge.
+- **Le namespace `nearest` de `gaol/math/gaol_double_op.h`** [S] : ses 32
+  fonctions, qu'aucun fichier n'appelle, retirées dans une pull request à part
+  (#501, question 1), avec l'assembleur identique aux numéros des étiquettes
+  `.LFB` et `.LFE` près.
+
 ## Pour la prochaine version
 
 - La version 5.1.0, qui porte VK (le soname `libgaol.so.5` gardé malgré la

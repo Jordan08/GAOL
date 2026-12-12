@@ -355,9 +355,9 @@ autres registres restent justes.
      d'abord, la pull request seulement si Boost la demande (le choix
      conseillé), ou rien à Boost. *Décidé le 11 décembre* : ni ce test ni la
      pull request (« ne jamais faire de test factice, ni corriger des bug dans
-     d'autre librairie », `TODO_DONE.md` 3.108) ; reste l'issue, dont le texte
-     propose encore le correctif (« A possible fix, which I can send as a pull
-     request ») et que suit, dans #130, le texte de la pull request.
+     d'autre librairie », `TODO_DONE.md` 3.108) ; reste l'issue. *Décidé le
+     12 décembre* (3.109) : le correctif y reste décrit, sans offre de pull
+     request, et le texte de la pull request est retiré de #130.
    - #131 Microsoft : trois rapports sur la Developer Community (compte
      Microsoft), un quatrième facultatif.
    - #134 gmpy2 : rien à l'amont ; un bogue Launchpad facultatif.
