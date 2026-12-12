@@ -25,6 +25,8 @@
 #include <iostream>
 #include <cstring>
 #include <cctype>
+#include <exception>
+#include <stdexcept>
 
 using std::istream;
 
@@ -47,11 +49,44 @@ namespace gaol_core {
   bool parse_interval(const char* const s, interval& out, parsing_names names)
   {
     // A null pointer is no string, so no expression: std::strlen() would read
-    // it (GAOL v5)
+    // it (GAOL v5). Its reading fails, which signals UndefinedOperation
+    literal_signals signals = { false, false };
     if (s == nullptr) {
+      signal_reading(true, signals);
       return false;
     }
-    return gaol_parse_string(s, std::strlen(s), out, names);
+    bool read;
+#if GAOL_EXCEPTIONS_ENABLED
+    // The error of the reader is thrown again after the signal, which the
+    // handler may replace with its own exception
+    std::exception_ptr refused;
+    try {
+      read = gaol_parse_string(s, std::strlen(s), out, names, signals);
+    } catch (const std::invalid_argument&) {
+      refused = std::current_exception();
+      read = false;
+    } catch (const std::domain_error&) {
+      refused = std::current_exception();
+      read = false;
+    }
+    signal_reading(!read, signals);
+    if (refused) {
+      std::rethrow_exception(refused);
+    }
+#else
+    read = gaol_parse_string(s, std::strlen(s), out, names, signals);
+    signal_reading(!read, signals);
+#endif
+    return read;
+  }
+
+  void signal_reading(bool failed, const literal_signals& signals)
+  {
+    if (failed || signals.undefined) {
+      gaol_detail::signal_exception(interval_exception::UndefinedOperation);
+    } else if (signals.possibly_undefined) {
+      gaol_detail::signal_exception(interval_exception::PossiblyUndefinedOperation);
+    }
   }
 
 } // namespace gaol_core

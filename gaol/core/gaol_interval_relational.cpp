@@ -61,7 +61,7 @@ namespace gaol_core {
     if (K.right() < 0.0) { // [this] N1
       if (J.right() < 0.0) { // [J] N1
 	// I & [K.r/J.l, K.l/J.r]
-	interval tmp(-(quotient_sat(K.right(), -J.left())),quotient_sat(-K.left(), -J.right()));
+	interval tmp(-(quotient_sat(K.right(), -J.left())),quotient_sat(-K.left(), -J.right()), gaol_detail::silent);
 	return I & tmp; // N1 N1
       } else { // [J] P or Z
 	if (J.right() == 0.0) { // [J] N0 or Z
@@ -69,22 +69,22 @@ namespace gaol_core {
 	    return interval::emptyset(); // N1 Z
 	  }
 	  // I & [K.r/J.l,+oo]
-	  interval tmp(-(quotient_sat(K.right(), -J.left())),GAOL_INFINITY);
+	  interval tmp(-(quotient_sat(K.right(), -J.left())),GAOL_INFINITY, gaol_detail::silent);
 	  return I & tmp; // N1 N0
 	} else { // [I] P or M
 	  if (J.left() < 0.0) { // [J] M
-	    interval tmp(-GAOL_INFINITY,quotient_sat(K.right(), J.right()));
+	    interval tmp(-GAOL_INFINITY,quotient_sat(K.right(), J.right()), gaol_detail::silent);
 	    // The lower bound rounded downward, the rounding direction being
 	    // upward (GAOL v5: K.right()/J.left() was rounded upward, and the
 	    // result left out the doubles below it that belong to the hull)
-	    interval tmp2(-(quotient_sat(K.right(), -J.left())),GAOL_INFINITY);
+	    interval tmp2(-(quotient_sat(K.right(), -J.left())),GAOL_INFINITY, gaol_detail::silent);
 	    return (I&tmp) | (I&tmp2); // N1 M
 	  } else { // [J] P0 or P1
 	    if (J.left() == 0.0) { // [J] P0
-	      interval tmp2 = I & interval(-GAOL_INFINITY,quotient_sat(K.right(), J.right())); // N1 P0
+	      interval tmp2 = I & interval(-GAOL_INFINITY,quotient_sat(K.right(), J.right()), gaol_detail::silent); // N1 P0
 	      return tmp2; // N1 P0
 	    } else { // [J] P1
-	      interval tmp(-(quotient_sat(-K.left(), J.left())),quotient_sat(K.right(), J.right()));
+	      interval tmp(-(quotient_sat(-K.left(), J.left())),quotient_sat(K.right(), J.right()), gaol_detail::silent);
 	      return I & tmp; // N1 P1
 	    }
 	  }
@@ -100,7 +100,7 @@ namespace gaol_core {
 	  }
 	} else { // [this] N0
 	  if (J.right() < 0.0) { // [J] N1
-	    interval tmp2 = I & interval(0.0,quotient_sat(K.left(), J.right())); // N0 N1
+	    interval tmp2 = I & interval(0.0,quotient_sat(K.left(), J.right()), gaol_detail::silent); // N0 N1
 	    return tmp2;
 	  } else { // [J] P or Z
 	    if (J.right() == 0.0) { // [J] N0 or Z
@@ -115,7 +115,7 @@ namespace gaol_core {
 		if (J.left() == 0.0) { // [J] P0
 		  return I; // N0 P0
 		} else { // [J] P1
-		  interval tmp(-(quotient_sat(-K.left(), J.left())),0.0);
+		  interval tmp(-(quotient_sat(-K.left(), J.left())),0.0, gaol_detail::silent);
 		  return I & tmp; // N0 P1
 		}
 	      }
@@ -125,7 +125,7 @@ namespace gaol_core {
       } else { // [this] M, P0, or P1
 	if (K.left() < 0.0) { // [this] M
 	  if (J.right() < 0.0) { // [J] N1
-	    interval tmp(-(quotient_sat(K.right(), -J.right())),quotient_sat(-K.left(), -J.right()));
+	    interval tmp(-(quotient_sat(K.right(), -J.right())),quotient_sat(-K.left(), -J.right()), gaol_detail::silent);
 	    return I & tmp; // M N1
 	  } else { // [J] P or Z
 	    if (J.right() == 0.0) { // [J] N0 or Z
@@ -137,7 +137,7 @@ namespace gaol_core {
 		if (J.left() == 0.0) { // [J] P0
 		  return I; // M P0
 		} else { // [J] P1
-		  interval tmp(-(quotient_sat(-K.left(), J.left())),quotient_sat(K.right(), J.left()));
+		  interval tmp(-(quotient_sat(-K.left(), J.left())),quotient_sat(K.right(), J.left()), gaol_detail::silent);
 		  return I & tmp; // M P1
 		}
 	      }
@@ -146,7 +146,7 @@ namespace gaol_core {
 	} else { // [this] P0 or P1
 	  if (K.left() == 0.0) { // [this] P0
 	    if (J.right() < 0.0) { // [J] N1
-	      interval tmp(-(quotient_sat(K.right(), -J.right())),0.0);
+	      interval tmp(-(quotient_sat(K.right(), -J.right())),0.0, gaol_detail::silent);
 	      return I & tmp; // P0 N1
 	    } else { // [J] P or Z
 	      if (J.right() == 0.0) { // [J] N0 or Z
@@ -158,7 +158,7 @@ namespace gaol_core {
 		  if (J.left() == 0.0) { // [J] P0
 		    return I; // P0 P0
 		  } else { // [J] P1
-		    interval tmp2 = I & interval(0.0,quotient_sat(K.right(), J.left())); // P0 P1
+		    interval tmp2 = I & interval(0.0,quotient_sat(K.right(), J.left()), gaol_detail::silent); // P0 P1
 		    return tmp2;
 		  }
 		}
@@ -166,26 +166,26 @@ namespace gaol_core {
 	    }
 	  } else { // [this] P1
 	    if (J.right() < 0.0) { // [J] N1
-	      interval tmp(-(quotient_sat(K.right(), -J.right())),quotient_sat(-K.left(), -J.left()));
+	      interval tmp(-(quotient_sat(K.right(), -J.right())),quotient_sat(-K.left(), -J.left()), gaol_detail::silent);
 	      return I & tmp; // P1 N1
 	    } else { // [J] P or Z
 	      if (J.right() == 0.0) { // [J] N0 or Z
 		if (J.left() == 0.0) { // [J] Z
 		  return interval::emptyset(); // P1 Z
 		}
-		interval tmp2 = I & interval(-GAOL_INFINITY,quotient_sat(-K.left(), -J.left())); // P1 N0
+		interval tmp2 = I & interval(-GAOL_INFINITY,quotient_sat(-K.left(), -J.left()), gaol_detail::silent); // P1 N0
 		return tmp2;
 	      } else { // [J] P or M
 		if (J.left() < 0.0) { // [J] M
-		  interval tmp(-GAOL_INFINITY,quotient_sat(-K.left(), -J.left()));
-		  interval tmp2 = interval(-(quotient_sat(-K.left(), J.right())),GAOL_INFINITY);
+		  interval tmp(-GAOL_INFINITY,quotient_sat(-K.left(), -J.left()), gaol_detail::silent);
+		  interval tmp2 = interval(-(quotient_sat(-K.left(), J.right())),GAOL_INFINITY, gaol_detail::silent);
 		  return (I&tmp) | (I&tmp2); // P1 M
 		} else { // [J] P0 or P1
 		  if (J.left() == 0.0) { // [J] P0
-		    interval tmp(-(quotient_sat(-K.left(), J.right())),GAOL_INFINITY);
+		    interval tmp(-(quotient_sat(-K.left(), J.right())),GAOL_INFINITY, gaol_detail::silent);
 		    return I & tmp; // P1 P0
 		  } else { // [J] P1
-		    interval tmp(-(quotient_sat(-K.left(), J.right())),quotient_sat(K.right(), J.left()));
+		    interval tmp(-(quotient_sat(-K.left(), J.right())),quotient_sat(K.right(), J.left()), gaol_detail::silent);
 		    return I & tmp; // P1 P1
 		  }
 		}
@@ -204,7 +204,7 @@ namespace gaol_core {
     gaol_interval_neon_impl.h and gaol_interval_fpu_impl.h)
   */
 #if GAOL_USING_SSE2_INSTRUCTIONS
-interval div_rel(const interval &K, const interval &J, const interval &I)
+GAOL_UNWATCHED interval div_rel_unwatched(const interval &K, const interval &J, const interval &I)
 {
   // One check, before the bounds are compared (GAOL v5, see gaol/gaol_fpu.h):
   // the branches made their own checks, after comparing the bounds with 0,
@@ -427,8 +427,21 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
   GAOL_RND_LEAVE_SSE();
   return res;
 }
+
+GAOL_WATCHED interval div_rel_watched(const interval &K, const interval &J, const interval &I)
+{
+  if (gaol_detail::invalid_operand(K, J, I)) {
+    return interval::emptyset();
+  }
+  return div_rel_unwatched(K, J, I);
+}
+
+interval div_rel(const interval &K, const interval &J, const interval &I)
+{
+  GAOL_WATCHED_CALL(div_rel, (K, J, I), (K, J, I), return interval::emptyset();)
+}
 #else
-  interval div_rel(const interval &K, const interval &J, const interval &I)
+  GAOL_UNWATCHED interval div_rel_unwatched(const interval &K, const interval &J, const interval &I)
   {
     // One check, before the bounds are compared, as in the SSE2 build (GAOL
     // v5, see gaol/gaol_fpu.h). The quotients are those of div_rel_upward()
@@ -438,6 +451,19 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval div_rel_watched(const interval &K, const interval &J, const interval &I)
+  {
+    if (gaol_detail::invalid_operand(K, J, I)) {
+      return interval::emptyset();
+    }
+    return div_rel_unwatched(K, J, I);
+  }
+
+  interval div_rel(const interval &K, const interval &J, const interval &I)
+  {
+    GAOL_WATCHED_CALL(div_rel, (K, J, I), (K, J, I), return interval::emptyset();)
   }
 #endif // GAOL_USING_SSE2_INSTRUCTIONS
 
@@ -914,16 +940,29 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
       }
     }
     // Empty where nothing was added, lo being +oo and hi -oo
-    return interval(lo, hi);
+    return interval(lo, hi, gaol_detail::silent);
   }
 
-  interval pow_standard_rel(const interval& K, const interval& J, const interval& I)
+  GAOL_UNWATCHED interval pow_standard_rel_unwatched(const interval& K, const interval& J, const interval& I)
   {
     GAOL_RND_ENTER();
     interval res = pow_standard_rel_upward(K, J, I);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval pow_standard_rel_watched(const interval& K, const interval& J, const interval& I)
+  {
+    if (gaol_detail::invalid_operand(K, J, I)) {
+      return interval::emptyset();
+    }
+    return pow_standard_rel_unwatched(K, J, I);
+  }
+
+  interval pow_standard_rel(const interval& K, const interval& J, const interval& I)
+  {
+    GAOL_WATCHED_CALL(pow_standard_rel, (K, J, I), (K, J, I), return interval::emptyset();)
   }
 
   /*
@@ -1016,16 +1055,29 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
         }
       }
     }
-    return interval(lo, hi);
+    return interval(lo, hi, gaol_detail::silent);
   }
 
-  interval pow_standard_exponent_rel(const interval& K, const interval& H, const interval& I)
+  GAOL_UNWATCHED interval pow_standard_exponent_rel_unwatched(const interval& K, const interval& H, const interval& I)
   {
     GAOL_RND_ENTER();
     interval res = pow_standard_exponent_rel_upward(K, H, I);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval pow_standard_exponent_rel_watched(const interval& K, const interval& H, const interval& I)
+  {
+    if (gaol_detail::invalid_operand(K, H, I)) {
+      return interval::emptyset();
+    }
+    return pow_standard_exponent_rel_unwatched(K, H, I);
+  }
+
+  interval pow_standard_exponent_rel(const interval& K, const interval& H, const interval& I)
+  {
+    GAOL_WATCHED_CALL(pow_standard_exponent_rel, (K, H, I), (K, H, I), return interval::emptyset();)
   }
 
   /*
@@ -1048,7 +1100,7 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
   */
   static bool has_solution_for_integer(const interval& Kp, double n, const interval& T)
   {
-    return !pow_standard_rel_upward(Kp, interval(n), T).is_empty();
+    return !pow_standard_rel_upward(Kp, interval(n, gaol_detail::silent), T).is_empty();
   }
 
   /*
@@ -1122,7 +1174,7 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     interval res = pow_standard_rel_upward(K, J, I); // The bases x >= 0
     // 0^0 = 1
     if (I.set_contains(0.0) && J.set_contains(0.0) && K.set_contains(1.0)) {
-      res |= interval(0.0);
+      res |= interval(0.0, gaol_detail::silent);
     }
     /*
       The bases x < 0, with T = -(I & [-oo, 0]): pown(-t, n) = (-1)^n t^n, so
@@ -1140,11 +1192,11 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
       const interval T = -negative;
       for (int parity = 0; parity < 2; ++parity) {
         const interval Kp = ((parity != 0) ? -K : K) & interval::positive();
-        const interval sides[2] = { J & interval(1.0, GAOL_INFINITY), J & interval(-GAOL_INFINITY, -1.0) };
+        const interval sides[2] = { J & interval(1.0, GAOL_INFINITY, gaol_detail::silent), J & interval(-GAOL_INFINITY, -1.0, gaol_detail::silent) };
         for (int s = 0; s < 2; ++s) {
           double lo, hi;
           if (extreme_integers(Kp, T, sides[s], parity, lo, hi)) {
-            res |= -pow_standard_rel_upward(Kp, interval(lo, hi), T);
+            res |= -pow_standard_rel_upward(Kp, interval(lo, hi, gaol_detail::silent), T);
           }
         }
       }
@@ -1155,13 +1207,26 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     return res;
   }
 
-  interval pow_rel(const interval& K, const interval& J, const interval& I)
+  GAOL_UNWATCHED interval pow_rel_unwatched(const interval& K, const interval& J, const interval& I)
   {
     GAOL_RND_ENTER();
     interval res = pow_rel_upward(K, J, I);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval pow_rel_watched(const interval& K, const interval& J, const interval& I)
+  {
+    if (gaol_detail::invalid_operand(K, J, I)) {
+      return interval::emptyset();
+    }
+    return pow_rel_unwatched(K, J, I);
+  }
+
+  interval pow_rel(const interval& K, const interval& J, const interval& I)
+  {
+    GAOL_WATCHED_CALL(pow_rel, (K, J, I), (K, J, I), return interval::emptyset();)
   }
 
   /*
@@ -1177,35 +1242,48 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     interval res = pow_standard_exponent_rel_upward(K, H, I); // The bases x >= 0
     // 0^0 = 1
     if (H.set_contains(0.0) && I.set_contains(0.0) && K.set_contains(1.0)) {
-      res |= interval(0.0);
+      res |= interval(0.0, gaol_detail::silent);
     }
     const interval negative = H & interval::negative();
     if (!negative.is_empty() && negative.left() < 0.0) {
       const interval T = -negative;
       for (int parity = 0; parity < 2; ++parity) {
         const interval Kp = ((parity != 0) ? -K : K) & interval::positive();
-        const interval sides[2] = { I & interval(1.0, GAOL_INFINITY), I & interval(-GAOL_INFINITY, -1.0) };
+        const interval sides[2] = { I & interval(1.0, GAOL_INFINITY, gaol_detail::silent), I & interval(-GAOL_INFINITY, -1.0, gaol_detail::silent) };
         for (int s = 0; s < 2; ++s) {
           double lo, hi;
           if (extreme_integers(Kp, T, sides[s], parity, lo, hi)) {
-            res |= interval(lo, hi);
+            res |= interval(lo, hi, gaol_detail::silent);
           }
         }
       }
       if (I.set_contains(0.0) && K.set_contains(1.0)) {
-        res |= interval(0.0); // x^0 = 1
+        res |= interval(0.0, gaol_detail::silent); // x^0 = 1
       }
     }
     return res;
   }
 
-  interval pow_exponent_rel(const interval& K, const interval& H, const interval& I)
+  GAOL_UNWATCHED interval pow_exponent_rel_unwatched(const interval& K, const interval& H, const interval& I)
   {
     GAOL_RND_ENTER();
     interval res = pow_exponent_rel_upward(K, H, I);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval pow_exponent_rel_watched(const interval& K, const interval& H, const interval& I)
+  {
+    if (gaol_detail::invalid_operand(K, H, I)) {
+      return interval::emptyset();
+    }
+    return pow_exponent_rel_unwatched(K, H, I);
+  }
+
+  interval pow_exponent_rel(const interval& K, const interval& H, const interval& I)
+  {
+    GAOL_WATCHED_CALL(pow_exponent_rel, (K, H, I), (K, H, I), return interval::emptyset();)
   }
 
   // The body of sqrt_rel(), defined below, which does not check the rounding
@@ -1256,13 +1334,26 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     return ((tmp & I) | ((-tmp) & I));
   }
 
-  interval nth_root_rel(const interval& J, unsigned int n, const interval& I)
+  GAOL_UNWATCHED interval nth_root_rel_unwatched(const interval& J, unsigned int n, const interval& I)
   {
     GAOL_RND_ENTER();
     interval res = nth_root_rel_upward(J, n, I);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval nth_root_rel_watched(const interval& J, unsigned int n, const interval& I)
+  {
+    if (gaol_detail::invalid_operand(J, I)) {
+      return interval::emptyset();
+    }
+    return nth_root_rel_unwatched(J, n, I);
+  }
+
+  interval nth_root_rel(const interval& J, unsigned int n, const interval& I)
+  {
+    GAOL_WATCHED_CALL(nth_root_rel, (J, n, I), (J, I), return interval::emptyset();)
   }
 
   /*
@@ -1288,7 +1379,7 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     }
     const double upper = l_is_0 ? GAOL_INFINITY : quotient_sat(1.0, l);
     const double lower = r_is_0 ? -GAOL_INFINITY : -quotient_sat(-1.0, r);
-    return interval(lower, upper);
+    return interval(lower, upper, gaol_detail::silent);
   }
 
   /*
@@ -1331,7 +1422,7 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     return gaol_detail::nonzero_part(roots, I) | gaol_detail::nonzero_part(-roots, I);
   }
 
-  interval nth_root_rel(const interval& J, int p, const interval& I)
+  GAOL_UNWATCHED interval nth_root_rel_unwatched(const interval& J, int p, const interval& I)
   {
     if (p > 0) {
       return nth_root_rel(J, static_cast<unsigned int>(p), I);
@@ -1344,6 +1435,19 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval nth_root_rel_watched(const interval& J, int p, const interval& I)
+  {
+    if (gaol_detail::invalid_operand(J, I)) {
+      return interval::emptyset();
+    }
+    return nth_root_rel_unwatched(J, p, I);
+  }
+
+  interval nth_root_rel(const interval& J, int p, const interval& I)
+  {
+    GAOL_WATCHED_CALL(nth_root_rel, (J, p, I), (J, I), return interval::emptyset();)
   }
 
   /*
@@ -1371,7 +1475,7 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
   static inline interval signed_interval(bool negated, double a, double b)
   {
     const double l = negated ? -b : a, u = negated ? -a : b;
-    return interval((l == 0.0) ? 0.0 : l, (u == 0.0) ? 0.0 : u);
+    return interval((l == 0.0) ? 0.0 : l, (u == 0.0) ? 0.0 : u, gaol_detail::silent);
   }
 
   /*
@@ -1484,7 +1588,7 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     }
   }
 
-  interval atan2_rel_y(const interval& C, const interval& X, const interval& Y)
+  GAOL_UNWATCHED interval atan2_rel_y_unwatched(const interval& C, const interval& X, const interval& Y)
   {
     GAOL_RND_ENTER();
     interval Yr, Xr;
@@ -1492,9 +1596,22 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     GAOL_RND_KEEP(Yr);
     GAOL_RND_LEAVE();
     return Yr;
+    }
+
+  GAOL_WATCHED interval atan2_rel_y_watched(const interval& C, const interval& X, const interval& Y)
+  {
+    if (gaol_detail::invalid_operand(C, X, Y)) {
+      return interval::emptyset();
+    }
+    return atan2_rel_y_unwatched(C, X, Y);
   }
 
-  interval atan2_rel_x(const interval& C, const interval& Y, const interval& X)
+  interval atan2_rel_y(const interval& C, const interval& X, const interval& Y)
+  {
+    GAOL_WATCHED_CALL(atan2_rel_y, (C, X, Y), (C, X, Y), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval atan2_rel_x_unwatched(const interval& C, const interval& Y, const interval& X)
   {
     GAOL_RND_ENTER();
     interval Yr, Xr;
@@ -1502,6 +1619,19 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     GAOL_RND_KEEP(Xr);
     GAOL_RND_LEAVE();
     return Xr;
+    }
+
+  GAOL_WATCHED interval atan2_rel_x_watched(const interval& C, const interval& Y, const interval& X)
+  {
+    if (gaol_detail::invalid_operand(C, Y, X)) {
+      return interval::emptyset();
+    }
+    return atan2_rel_x_unwatched(C, Y, X);
+  }
+
+  interval atan2_rel_x(const interval& C, const interval& Y, const interval& X)
+  {
+    GAOL_WATCHED_CALL(atan2_rel_x, (C, Y, X), (C, Y, X), return interval::emptyset();)
   }
 
   /*
@@ -1531,7 +1661,7 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     const double lo_lo = -((-k)*below), lo_hi = k*above;
     const double hi = p + ((e + lo_hi) + X.right());
     const double lo = -((-p) + (((-e) - lo_lo) - X.left()));
-    return interval(lo,hi);
+    return interval(lo,hi, gaol_detail::silent);
   }
 
   /*
@@ -1660,23 +1790,36 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     if (Ileft.is_empty() || Iright.is_empty()) {
       return interval::emptyset();
     }
-    return interval(Ileft.left(),Iright.right());
+    return interval(Ileft.left(),Iright.right(), gaol_detail::silent);
   }
 
-  interval acos_rel(const interval& J, const interval &I)
+  GAOL_UNWATCHED interval acos_rel_unwatched(const interval& J, const interval &I)
   {
     // The preimage of J: i pi + acos(J) for an even i, (i + 1) pi - acos(J)
     // for an odd i. acos(J) as acos() computes it, J & [-1, 1] being non-empty
     return periodic_rel(J, I, 0.0, true,
 			[](const interval& X) {
 			  const interval K = X & interval::minus_one_plus_one();
-			  return interval(acos_lo(K.right()), acos_hi(K.left()));
+			  return interval(acos_lo(K.right()), acos_hi(K.left()), gaol_detail::silent);
 			},
 			[](double i, const interval& Jacos) { return integer_is_even(i) ? k_pi_plus(i, Jacos) : k_pi_plus(i + 1.0, -Jacos); },
 			[](const interval& X) { return cos(X); });
+    }
+
+  GAOL_WATCHED interval acos_rel_watched(const interval& J, const interval &I)
+  {
+    if (gaol_detail::invalid_operand(J, I)) {
+      return interval::emptyset();
+    }
+    return acos_rel_unwatched(J, I);
   }
 
-  interval asin_rel(const interval& J, const interval &I)
+  interval acos_rel(const interval& J, const interval &I)
+  {
+    GAOL_WATCHED_CALL(acos_rel, (J, I), (J, I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval asin_rel_unwatched(const interval& J, const interval &I)
   {
     // The preimage of J: i pi + asin(J) for an even i, i pi - asin(J) for an
     // odd i (GAOL v5: GAOL computed pi/2 + acos_rel(J, I - pi/2), two
@@ -1685,22 +1828,48 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     return periodic_rel(J, I, 0.5, true,
 			[](const interval& X) {
 			  const interval K = X & interval::minus_one_plus_one();
-			  return interval(asin_lo(K.left()), asin_hi(K.right()));
+			  return interval(asin_lo(K.left()), asin_hi(K.right()), gaol_detail::silent);
 			},
 			[](double i, const interval& Jasin) { return k_pi_plus(i, integer_is_even(i) ? Jasin : -Jasin); },
 			[](const interval& X) { return sin(X); });
+    }
+
+  GAOL_WATCHED interval asin_rel_watched(const interval& J, const interval &I)
+  {
+    if (gaol_detail::invalid_operand(J, I)) {
+      return interval::emptyset();
+    }
+    return asin_rel_unwatched(J, I);
   }
 
-  interval atan_rel(const interval& J, const interval& I)
+  interval asin_rel(const interval& J, const interval &I)
+  {
+    GAOL_WATCHED_CALL(asin_rel, (J, I), (J, I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval atan_rel_unwatched(const interval& J, const interval& I)
   {
     if (I.is_empty() || J.is_empty()) {
       return interval::emptyset();
     }
     // The preimage of J: i pi + atan(J), atan(J) as atan() computes it
     return periodic_rel(J, I, 0.5, false,
-			[](const interval& X) { return interval(atan_lo(X.left()), atan_hi(X.right())); },
+			[](const interval& X) { return interval(atan_lo(X.left()), atan_hi(X.right()), gaol_detail::silent); },
 			[](double i, const interval& Jatan) { return k_pi_plus(i, Jatan); },
 			[](const interval& X) { return tan(X); });
+    }
+
+  GAOL_WATCHED interval atan_rel_watched(const interval& J, const interval& I)
+  {
+    if (gaol_detail::invalid_operand(J, I)) {
+      return interval::emptyset();
+    }
+    return atan_rel_unwatched(J, I);
+  }
+
+  interval atan_rel(const interval& J, const interval& I)
+  {
+    GAOL_WATCHED_CALL(atan_rel, (J, I), (J, I), return interval::emptyset();)
   }
 
   /*
@@ -1728,31 +1897,70 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     return (I & -tmp) | (I & tmp);
   }
 
-  interval acosh_rel(const interval &J, const interval &I)
+  GAOL_UNWATCHED interval acosh_rel_unwatched(const interval &J, const interval &I)
   {
     GAOL_RND_ENTER();
     interval res = acosh_rel_upward(J, I);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval acosh_rel_watched(const interval &J, const interval &I)
+  {
+    if (gaol_detail::invalid_operand(J, I)) {
+      return interval::emptyset();
+    }
+    return acosh_rel_unwatched(J, I);
   }
 
-  interval asinh_rel(const interval &J, const interval &I)
+  interval acosh_rel(const interval &J, const interval &I)
+  {
+    GAOL_WATCHED_CALL(acosh_rel, (J, I), (J, I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval asinh_rel_unwatched(const interval &J, const interval &I)
   {
     GAOL_RND_ENTER();
     interval res = asinh_upward(J) & I;
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval asinh_rel_watched(const interval &J, const interval &I)
+  {
+    if (gaol_detail::invalid_operand(J, I)) {
+      return interval::emptyset();
+    }
+    return asinh_rel_unwatched(J, I);
   }
 
-  interval atanh_rel(const interval &J, const interval &I)
+  interval asinh_rel(const interval &J, const interval &I)
+  {
+    GAOL_WATCHED_CALL(asinh_rel, (J, I), (J, I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval atanh_rel_unwatched(const interval &J, const interval &I)
   {
     GAOL_RND_ENTER();
     interval res = atanh_upward(J, false) & I;
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval atanh_rel_watched(const interval &J, const interval &I)
+  {
+    if (gaol_detail::invalid_operand(J, I)) {
+      return interval::emptyset();
+    }
+    return atanh_rel_unwatched(J, I);
+  }
+
+  interval atanh_rel(const interval &J, const interval &I)
+  {
+    GAOL_WATCHED_CALL(atanh_rel, (J, I), (J, I), return interval::emptyset();)
   }
 
   /*
@@ -1761,7 +1969,7 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
    * GAOL took it as one, invabs_rel([-2, -1], I) being [-2, 2] & I instead of
    * the empty set, and invabs_rel([-2, 0], I) [-2, 2] & I instead of [0])
    */
-  interval invabs_rel(const interval &Jall, const interval &I)
+  GAOL_UNWATCHED interval invabs_rel_unwatched(const interval &Jall, const interval &I)
   {
     const interval J = Jall & interval::positive();
     if (J.is_empty()) {
@@ -1775,6 +1983,19 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
       return ((-J) & I);
     }
     return (J&I) | ((-J)&I);
+    }
+
+  GAOL_WATCHED interval invabs_rel_watched(const interval &Jall, const interval &I)
+  {
+    if (gaol_detail::invalid_operand(Jall, I)) {
+      return interval::emptyset();
+    }
+    return invabs_rel_unwatched(Jall, I);
+  }
+
+  interval invabs_rel(const interval &Jall, const interval &I)
+  {
+    GAOL_WATCHED_CALL(invabs_rel, (Jall, I), (Jall, I), return interval::emptyset();)
   }
 
   /*
@@ -1811,19 +2032,32 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     // A y of Y in Z: max(x, y) is y for x <= y and x for y < x <= sup Z, in Z
     // both, so that every x up to sup Z is kept
     if (gaol_detail::quiet_greater_equal(Y.right(), Z.left())) {
-      return X & interval(-GAOL_INFINITY, Z.right());
+      return X & interval(-GAOL_INFINITY, Z.right(), gaol_detail::silent);
     }
     // Every y below Z: max(x, y) has to be x, in Z
     return X & Z;
   }
 
-  interval max_rel(const interval& Z, const interval& Y, const interval& X)
+  GAOL_UNWATCHED interval max_rel_unwatched(const interval& Z, const interval& Y, const interval& X)
   {
     GAOL_RND_ENTER();
     interval res = max_rel_upward(Z, Y, X);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval max_rel_watched(const interval& Z, const interval& Y, const interval& X)
+  {
+    if (gaol_detail::invalid_operand(Z, Y, X)) {
+      return interval::emptyset();
+    }
+    return max_rel_unwatched(Z, Y, X);
+  }
+
+  interval max_rel(const interval& Z, const interval& Y, const interval& X)
+  {
+    GAOL_WATCHED_CALL(max_rel, (Z, Y, X), (Z, Y, X), return interval::emptyset();)
   }
 
   // min_rel() after its check, max_rel() turned upside down: min(x, y) is in Z
@@ -1839,19 +2073,32 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     }
     // A y of Y in Z: every x from inf Z on is kept
     if (gaol_detail::quiet_less_equal(Y.left(), Z.right())) {
-      return X & interval(Z.left(), GAOL_INFINITY);
+      return X & interval(Z.left(), GAOL_INFINITY, gaol_detail::silent);
     }
     // Every y above Z: min(x, y) has to be x, in Z
     return X & Z;
   }
 
-  interval min_rel(const interval& Z, const interval& Y, const interval& X)
+  GAOL_UNWATCHED interval min_rel_unwatched(const interval& Z, const interval& Y, const interval& X)
   {
     GAOL_RND_ENTER();
     interval res = min_rel_upward(Z, Y, X);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval min_rel_watched(const interval& Z, const interval& Y, const interval& X)
+  {
+    if (gaol_detail::invalid_operand(Z, Y, X)) {
+      return interval::emptyset();
+    }
+    return min_rel_unwatched(Z, Y, X);
+  }
+
+  interval min_rel(const interval& Z, const interval& Y, const interval& X)
+  {
+    GAOL_WATCHED_CALL(min_rel, (Z, Y, X), (Z, Y, X), return interval::emptyset();)
   }
 
   /*
@@ -1883,16 +2130,29 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     // The lower bound of the first piece, the upper bound of the last one
     const double l = negative ? xl : ((zero || gaol_detail::quiet_less_equal(xl, 0.0)) ? 0.0 : xl);
     const double u = positive ? xu : ((zero || gaol_detail::quiet_greater_equal(xu, 0.0)) ? 0.0 : xu);
-    return interval(l, u);
+    return interval(l, u, gaol_detail::silent);
   }
 
-  interval sign_rel(const interval& Z, const interval& X)
+  GAOL_UNWATCHED interval sign_rel_unwatched(const interval& Z, const interval& X)
   {
     GAOL_RND_ENTER();
     interval res = sign_rel_upward(Z, X);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval sign_rel_watched(const interval& Z, const interval& X)
+  {
+    if (gaol_detail::invalid_operand(Z, X)) {
+      return interval::emptyset();
+    }
+    return sign_rel_unwatched(Z, X);
+  }
+
+  interval sign_rel(const interval& Z, const interval& X)
+  {
+    GAOL_WATCHED_CALL(sign_rel, (Z, X), (Z, X), return interval::emptyset();)
   }
 
   /*
@@ -1939,16 +2199,29 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
       return interval::emptyset();
     }
     return interval(gaol_detail::quiet_greater(first, xl) ? first : xl,
-                    gaol_detail::quiet_less(end, xu) ? end : xu);
+                    gaol_detail::quiet_less(end, xu) ? end : xu, gaol_detail::silent);
   }
 
-  interval floor_rel(const interval& Z, const interval& X)
+  GAOL_UNWATCHED interval floor_rel_unwatched(const interval& Z, const interval& X)
   {
     GAOL_RND_ENTER();
     interval res = floor_rel_upward(Z, X);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval floor_rel_watched(const interval& Z, const interval& X)
+  {
+    if (gaol_detail::invalid_operand(Z, X)) {
+      return interval::emptyset();
+    }
+    return floor_rel_unwatched(Z, X);
+  }
+
+  interval floor_rel(const interval& Z, const interval& X)
+  {
+    GAOL_WATCHED_CALL(floor_rel, (Z, X), (Z, X), return interval::emptyset();)
   }
 
 
@@ -1977,7 +2250,7 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
       r = gaol_sqrt_up(Jpos.right());
     }
 
-	interval Res(l,r);
+	interval Res(l,r, gaol_detail::silent);
 
     if (I.certainly_positive()) {
       return Res & I;
@@ -1988,13 +2261,26 @@ interval div_rel(const interval &K, const interval &J, const interval &I)
     return (I & Res) | (I & (-Res));
   }
 
-  interval sqrt_rel(const interval& J, const interval& I)
+  GAOL_UNWATCHED interval sqrt_rel_unwatched(const interval& J, const interval& I)
   {
     GAOL_RND_ENTER();
     interval res = sqrt_rel_upward(J, I);
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval sqrt_rel_watched(const interval& J, const interval& I)
+  {
+    if (gaol_detail::invalid_operand(J, I)) {
+      return interval::emptyset();
+    }
+    return sqrt_rel_unwatched(J, I);
+  }
+
+  interval sqrt_rel(const interval& J, const interval& I)
+  {
+    GAOL_WATCHED_CALL(sqrt_rel, (J, I), (J, I), return interval::emptyset();)
   }
 
 } // namespace gaol_core

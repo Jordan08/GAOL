@@ -64,18 +64,18 @@ GAOL_INLINE interval::interval(const __m128d& xmm)
 
 GAOL_INLINE interval interval::positive(void)
 {
-  return interval(0.0,std::numeric_limits<double>::infinity());
+  return interval(0.0,std::numeric_limits<double>::infinity(), gaol_detail::silent);
 }
 
 GAOL_INLINE interval interval::negative(void)
 {
-  return interval(-std::numeric_limits<double>::infinity(),0.0);
+  return interval(-std::numeric_limits<double>::infinity(),0.0, gaol_detail::silent);
 }
 
 // An infinite v gives the empty set, as in IBEX: IEEE 1788-2015 has no
 // interval [+oo, +oo] nor [-oo, -oo] (10.5.8). A NaN gives it too, told by
 // a quiet first comparison (see interval(double, double))
-GAOL_INLINE interval::interval(double v)
+GAOL_INLINE interval::interval(double v, gaol_detail::silent_t)
 {
   // The bounds are set in a register: written to a pair in memory, their
   // 16-byte load stalls on the two 8-byte stores, which costs several ns
@@ -83,6 +83,19 @@ GAOL_INLINE interval::interval(double v)
     xmmbounds = _mm_set_pd(v, -v);
   } else {
     xmmbounds = _mm_set1_pd(std::numeric_limits<double>::quiet_NaN());
+  }
+}
+
+// The same, which signals UndefinedOperation for the empty set: the call is
+// in the branch of the empty set alone, which the test above already takes,
+// so that a double giving an interval runs the same instructions (GAOL v5)
+GAOL_INLINE interval::interval(double v)
+{
+  if (gaol_detail::quiet_less(-GAOL_INFINITY, v) && gaol_detail::below_infinity(v)) { // false for a NaN
+    xmmbounds = _mm_set_pd(v, -v);
+  } else {
+    xmmbounds = _mm_set1_pd(std::numeric_limits<double>::quiet_NaN());
+    gaol_detail::signal_exception(interval_exception::UndefinedOperation);
   }
 }
 
@@ -97,12 +110,24 @@ GAOL_INLINE interval::interval(double v)
 // gaol_port.h): under denormals-are-zero, interval(2^-1073, 2^-1074) kept its
 // bounds in the wrong order (GAOL v5). The infinities are told for equal bounds
 // alone: l < r tells that neither bound is an infinity of the wrong side
+GAOL_INLINE interval::interval(double l, double r, gaol_detail::silent_t)
+{
+  if (gaol_detail::valid_bounds(l, r)) {
+    xmmbounds = _mm_set_pd(r, -l);
+  } else {
+    xmmbounds = _mm_set1_pd(std::numeric_limits<double>::quiet_NaN());
+  }
+}
+
+// The same, which signals UndefinedOperation for the empty set, in its branch
+// alone (GAOL v5)
 GAOL_INLINE interval::interval(double l, double r)
 {
   if (gaol_detail::valid_bounds(l, r)) {
     xmmbounds = _mm_set_pd(r, -l);
   } else {
     xmmbounds = _mm_set1_pd(std::numeric_limits<double>::quiet_NaN());
+    gaol_detail::signal_exception(interval_exception::UndefinedOperation);
   }
 }
 
@@ -139,6 +164,10 @@ empty (GAOL v5).
 */
 GAOL_INLINE interval& interval::operator&=(const interval& I)
 {
+  if (gaol_detail::invalid_operand(*this, I)) {
+    *this = interval::emptyset();
+    return *this;
+  }
   xmm2d bd, Ibd;
   _mm_store_pd(bd,xmmbounds);
   _mm_store_pd(Ibd,I.xmmbounds);
@@ -183,6 +212,10 @@ GAOL_INLINE interval& interval::operator&=(const interval& I)
 // [3, 100]*2^-1074
 GAOL_INLINE interval& interval::operator|=(const interval& I)
 {
+  if (gaol_detail::invalid_operand(*this, I)) {
+    *this = interval::emptyset();
+    return *this;
+  }
   if (is_empty()) {
     *this = I;
     return *this;
@@ -257,6 +290,9 @@ GAOL_INLINE interval::xmm_bounds& interval::get_xmminterval(void)
 // once the definitions were apart, where they had inlined it)
 GAOL_INLINE interval interval::operator-(void) const
 {
+  if (gaol_detail::invalid_operand(*this)) {
+    return interval::emptyset();
+  }
   return interval(_mm_shuffle_pd(xmmbounds,xmmbounds,_MM_SHUFFLE2(0,1)), gaol_detail::unchecked_bounds);
 }
 

@@ -59,6 +59,17 @@
 #  define GAOL_LIKELY(condition) (condition)
 #endif
 
+/* GAOL_COLD: what the functions that are rarely called carry, those that
+   signal an exception of IEEE 1788-2015 to the handler of the program
+   (gaol_core::interval_exception): the compiler puts a call to them out of
+   the way of the code that is usually run, as GAOL_UNLIKELY does, and the
+   test that leads to it is all the usual path pays (GAOL v5) */
+#if defined(__GNUC__) || defined(__clang__)
+#  define GAOL_COLD __attribute__((cold))
+#else
+#  define GAOL_COLD
+#endif
+
 /* GAOL_PUBLIC: what GAOL's public declarations carry, __GAOL_PUBLIC__ in
    GAOL 4 (GAOL v5). With GCC and Clang, the default visibility where the
    library is compiled with -fvisibility=hidden (GAOL_HAVE_VISIBILITY_OPTIONS),

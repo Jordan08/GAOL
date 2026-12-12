@@ -32,12 +32,12 @@
     // with MinGW-w64 (GAOL v5)
     GAOL_INLINE interval interval::zero(void)
     {
-        return interval(0.0);
+        return interval(0.0, gaol_detail::silent);
     }
 
     GAOL_INLINE interval interval::universe(void)
     {
-        return interval(-GAOL_INFINITY, GAOL_INFINITY);
+        return interval(-GAOL_INFINITY, GAOL_INFINITY, gaol_detail::silent);
     }
 
     // Both bounds NaN, as interval(double) sets them for a NaN, but without the
@@ -52,12 +52,12 @@
 
     GAOL_INLINE interval interval::positive(void) // [0, +oo]
     {
-        return interval(0.0, GAOL_INFINITY);
+        return interval(0.0, GAOL_INFINITY, gaol_detail::silent);
     }
 
     GAOL_INLINE interval interval::negative(void) // [-oo, 0]
     {
-        return interval(-GAOL_INFINITY, 0.0);
+        return interval(-GAOL_INFINITY, 0.0, gaol_detail::silent);
     }
 
 
@@ -73,7 +73,7 @@
   // interval [+oo, +oo] nor [-oo, -oo] (10.5.8). A NaN gives it too, told by
   // a quiet first comparison (see interval(double, double))
   GAOL_INLINE
-  interval::interval(double a)
+  interval::interval(double a, gaol_detail::silent_t)
   {
 #if (defined(__arm__) && !defined(__aarch64__)) || defined(_ARCH_PWR9)
     // std::isunordered() first, as in is_empty() and interval(double, double)
@@ -96,6 +96,35 @@
       rb_ = a;
     } else {
       lb_ = rb_ = std::numeric_limits<double>::quiet_NaN();
+    }
+#endif
+  }
+
+  // The same, which signals UndefinedOperation for the empty set, in its
+  // branch alone (GAOL v5)
+  GAOL_INLINE
+  interval::interval(double a)
+  {
+#if (defined(__arm__) && !defined(__aarch64__)) || defined(_ARCH_PWR9)
+    double b = a;
+    if (!gaol_detail::quiet_unordered(a, b)) {
+      gaol_detail::keep_ordered(a, b);
+      if (-GAOL_INFINITY < a && b < GAOL_INFINITY) {
+        lb_ = -a;
+        rb_ = b;
+        return;
+      }
+    }
+    lb_ = rb_ = std::numeric_limits<double>::quiet_NaN();
+    gaol_detail::signal_exception(interval_exception::UndefinedOperation);
+#else
+    GAOL_FPU_SCALAR(a);
+    if (gaol_detail::quiet_less(-GAOL_INFINITY, a) && gaol_detail::below_infinity(a)) { // false for a NaN
+      lb_ = -a;
+      rb_ = a;
+    } else {
+      lb_ = rb_ = std::numeric_limits<double>::quiet_NaN();
+      gaol_detail::signal_exception(interval_exception::UndefinedOperation);
     }
 #endif
   }
@@ -124,7 +153,7 @@
   // interval(2^-1073, 2^-1074) kept its bounds in the wrong order (GAOL v5); the
   // comparisons with an infinity are the same under these modes
   GAOL_INLINE
-  interval::interval(double a, double b)
+  interval::interval(double a, double b, gaol_detail::silent_t)
   {
 #if (defined(__arm__) && !defined(__aarch64__)) || defined(_ARCH_PWR9)
     if (!gaol_detail::quiet_unordered(a, b)) {
@@ -148,6 +177,35 @@
 #endif
   }
 
+  // The same, which signals UndefinedOperation for the empty set, in its
+  // branch alone (GAOL v5)
+  GAOL_INLINE
+  interval::interval(double a, double b)
+  {
+#if (defined(__arm__) && !defined(__aarch64__)) || defined(_ARCH_PWR9)
+    if (!gaol_detail::quiet_unordered(a, b)) {
+      gaol_detail::keep_ordered(a, b);
+      if (gaol_detail::bound_less_equal(a, b) && a < GAOL_INFINITY && b > -GAOL_INFINITY) {
+        lb_ = -a;
+        rb_ = b;
+        return;
+      }
+    }
+    lb_ = rb_ = std::numeric_limits<double>::quiet_NaN();
+    gaol_detail::signal_exception(interval_exception::UndefinedOperation);
+#else
+    GAOL_FPU_SCALAR(a);
+    GAOL_FPU_SCALAR(b);
+    if (gaol_detail::valid_bounds(a, b)) {
+      lb_ = -a;
+      rb_ = b;
+    } else {
+      lb_ = rb_ = std::numeric_limits<double>::quiet_NaN();
+      gaol_detail::signal_exception(interval_exception::UndefinedOperation);
+    }
+#endif
+  }
+
     GAOL_INLINE
     interval::interval(const interval& I)
     {
@@ -163,6 +221,9 @@
   GAOL_INLINE
   interval interval::operator-(void) const
   {
+    if (gaol_detail::invalid_operand(*this)) {
+      return interval::emptyset();
+    }
     interval I;
     I.lb_ = rb_;
     I.rb_ = lb_;
@@ -198,6 +259,10 @@
   GAOL_INLINE
   interval& interval::operator&=(const interval& I)
   {
+    if (gaol_detail::invalid_operand(*this, I)) {
+      *this = interval::emptyset();
+      return *this;
+    }
     if (gaol_detail::quiet_unordered(lb_, I.lb_)) {
       lb_ = rb_ = std::numeric_limits<double>::quiet_NaN();
       return *this;
@@ -233,6 +298,10 @@
   GAOL_INLINE
   interval& interval::operator|=(const interval& I)
   {
+    if (gaol_detail::invalid_operand(*this, I)) {
+      *this = interval::emptyset();
+      return *this;
+    }
     if (is_empty()) {
       *this = I;
       return *this;
