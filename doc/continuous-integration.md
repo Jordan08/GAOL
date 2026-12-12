@@ -27,9 +27,12 @@ measures only (see
 `manual/`, itself, or a file that holds the rules of the target `pdf` outside
 `manual/` (`CMakeLists.txt`, `meson.build`, `meson_options.txt`, `configure.ac`,
 `configure` and `VERSION.txt`); and so is `release.yml`, which runs for every
-tag of a commit of `master`: it builds the three packages of the version, tests
-them installed, and attaches them to the GitHub Release of the tag; a pull request that changes it or the files of
-CPack builds them without a Release (see
+tag of a commit of `master`: it builds the library of the version on 39
+configurations and 9 variants with the AVX-512 path, makes their archives and
+packages, tests them installed, and attaches them to the GitHub Release of the
+tag; a pull request that changes it, its script
+(`.github/scripts/release-package.sh`) or the files of CPack builds them without
+a Release (see
 [doc/building.md](building.md#the-archive-of-the-sources-and-the-packages);
 GAOL v5). The badges of
 [README.md](../README.md) show their state on `master`. They build on:
@@ -114,8 +117,9 @@ GAOL v5). The badges of
     operand when the equal bounds were found by `==`
     (`tests/rounding_direction.cpp`).
 - **macOS:** 15 and 26, on arm64 and x86_64 (natively or under Rosetta), 27 on
-  arm64 (on the runner labelled `xcode-27`; there is no job of macOS 27 on
-  x86_64 under Rosetta, GitHub having no runner for it), a
+  arm64 (on the runner labelled `xcode-27`; no job of these workflows builds
+  macOS 27 on x86_64, GitHub having no Intel runner for it, but `release.yml`
+  builds its package there for x86_64, its tests under Rosetta), a
   universal build (arm64 and x86_64, GAOL v5: the macros of each part, the tests
   of the arm64 part natively and the test programs of the x86_64 part under
   Rosetta, and the intervals each part says it has) with CMake, with autotools
@@ -457,7 +461,8 @@ means such a configuration.
   without `-f` an error page was saved as the archive of Ninja, which `unzip`
   refused, three times).
 - These steps that run tests fail where none ran (GAOL v5). `ctest` does with
-  `--no-tests=error`, which `release.yml` gives, and which the build of GAOL,
+  `--no-tests=error`, which `.github/scripts/release-package.sh` gives in
+  `release.yml`, and which the build of GAOL,
   `tests/find_package` and `tests/fetch_content` give to their target `test`
   (`RUN_TESTS` with Visual Studio; CMake 3.17 and later, not the CMake 3.14.7
   of `cmake-3-14`). `make check` and `meson test` pass without a test, and the

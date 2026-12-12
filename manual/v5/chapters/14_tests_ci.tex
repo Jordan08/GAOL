@@ -1418,8 +1418,10 @@ a file that holds the rules of the target \code{pdf} outside \file{manual/}
 (\file{CMakeLists.txt}, \file{meson.build}, \file{meson\_options.txt},
 \file{configure.ac}, \file{configure} and \file{VERSION.txt}),
 the third for the tags that are pushed (it makes the GitHub Release of the
-version with its three packages) and for the pull requests that change it or
-the files of CPack (\file{CMakeLists.txt} and \file{cmake/}). The badges of \file{README.md} show
+version with the library built on 39 configurations and 9 variants with the
+AVX-512 path, in archives and packages) and for the pull requests that change
+it, its script (\file{.github/scripts/release-package.sh}) or the files of
+CPack (\file{CMakeLists.txt} and \file{cmake/}). The badges of \file{README.md} show
 their state on \code{master}. Table~\ref{tab:ci-platforms} gives
 the systems, the processors and the compilers they build on; the list of
 the platforms GAOL supports is in the chapter on the installation
