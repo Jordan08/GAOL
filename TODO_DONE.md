@@ -1,8 +1,10 @@
 # Fait et décidé sur GAOL v5
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 12 décembre
-2026 (le commit `23fe7f7d` de `dev`, la fusion de #500 : VN.2, la tâche VN
-est faite ; avant, `4f7ccbff`, la fusion de #499 : VN.1 ; avant,
+2026 (le commit `47d10f30` de `dev`, la fusion de #504, hors des points : le
+namespace `nearest` retiré ; avant, `f5fcc35b`, la fusion de #501, hors des
+points : la simplification de `gaol/` ; avant, `23fe7f7d`, la fusion de #500 :
+VN.2, la tâche VN est faite ; avant, `4f7ccbff`, la fusion de #499 : VN.1 ; avant,
 `98cea339`, la fusion de #502, hors des points :
 `pipx`, `gcc@15` et `coreutils` sur macOS 15 x86_64 ; avant,
 `2e8b9209`, la fusion de
@@ -134,6 +136,13 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 12 décembre 2026
 
+- **#501 et #504, hors des points, fusionnées le 12 décembre** (2.3, 3.108 et
+  3.109) : la simplification de `gaol/` (des commentaires devenus faux, des
+  doublons, le code mort des intervalles de floats ; l'assembleur de chaque
+  source le même sur x86-64 et sur aarch64), et le retrait du namespace
+  `nearest` de `gaol/math/gaol_double_op.h` (32 fonctions qu'aucun fichier
+  n'appelait). Restent leur part de la synthèse et cinq questions de #501 à
+  décider (`TODO.md`).
 - **La tâche VN est faite : #499 et #500, fusionnées le 12 décembre** (2.3
   et 3.108). VN.1 : sur un point non décidé, le contrôle de
   `tests/reverse.cpp` qui échoue parfois sous Rosetta écrit les réponses des
@@ -4790,7 +4799,8 @@ cinq workflows sur cinq à sept avaient fini au vert.
   multiplicateur des produits sans borne infinie d'`operator*=` jusqu'à
   `cf60ef6`, le 17 octobre : plus aucun appel depuis), un `#if 1`, l'ancien
   `inverse()` et un namespace vide, 210 lignes ; le namespace `nearest` de
-  `gaol_double_op.h` (32 fonctions jamais appelées) ; la branche sans `<fenv.h>`
+  `gaol_double_op.h` (32 fonctions jamais appelées), que le dernier commit,
+  `a40879e`, remettait (#504 le retire le 12 décembre) ; la branche sans `<fenv.h>`
   de `gaol_fpu.h`, qui ne pouvait pas compiler (elle incluait `<fenv.h>` là où
   il manque), devient `#error`, et `gaol_fpu_msvc.h` est supprimé (21 en-têtes
   installés au lieu de 22 dans les trois builds) ; `root_of_large_order()` est
@@ -7586,6 +7596,52 @@ tournait au moment des registres.
   format error`). Fusionnée par le mainteneur le 12 décembre à 18 h 21 UTC
   (`23fe7f7d`, tête `ecb7f37e`) ; sa branche n'est plus sur GitHub, la copie
   locale est supprimée.
+
+- #501 (hors des points : la simplification de `gaol/` ;
+  `simplify-gaol-older-code`, vers `dev`, 3.108) : cinq commits, `2946822b`,
+  `f572a410`, `bb6dbb75`, `4a388629` et `d999335b`, 35 fichiers, +231 et
+  −338 lignes. Quatre agents de simplification, un par zone (`gaol/core/*.cpp`,
+  les en-têtes de `gaol/core/`, le haut de `gaol/` et `gaol/math/`,
+  `gaol/float/` et `gaol/parser/`), puis un commit pour la relecture. Des
+  commentaires devenus faux (dont ce que #491 a rendu faux : l'unité x87, les
+  comparaisons de `gaol_port.h`, les fonctions par lesquelles passent `pow`,
+  `sqr` et `inverse`, les cas de `div_rel`), des doublons (`#include
+  <sstream>`, des blocs `#if` et de namespace, les accolades des blocs AVX-512
+  de `gaol_interval_sse_impl.h`), le membre `int i` du `%union` de
+  `gaol_interval_parser.ypp` (le lexer et le parser régénérés) et le code
+  mort des intervalles de floats. L'assembleur de chaque source est le même :
+  x86-64 (GCC 15, Clang 18 et 21 ; SSE2, FPU et AVX-512 ; avec et sans
+  `GAOL_PRESERVE_ROUNDING` ; les tests aussi), aarch64 en conteneurs (GCC
+  12.2 et 14.2, Clang 19 ; NEON et FPU ; les tests aussi). Le commentaire de
+  `gaol_fma.h` est récrit au même nombre de lignes, son `assert` écrivant
+  `__LINE__`. Vérifié en local : `headers.sh` avec g++ 15.2 et clang++ 21,
+  CMake GCC SSE2 `-Wall -Wextra -Werror` (76 tests sur 76). Relue par un
+  relecteur indépendant : chaque commentaire confronté au code, les en-têtes
+  préprocessés sous 448 combinaisons de macros ; ses remarques prises dans le
+  dernier commit. Pour la synthèse : une ligne du `ChangeLog` (dans sa
+  description), rien pour `doc/differences.md`. Huit questions ouvertes : 1
+  et 6 tranchées le 12 décembre (3.109 : #504 et #503), 7 tombe avec le
+  retrait des intervalles de floats, 2 à 5 et 8 à décider (`TODO.md`). Sa CI
+  à la fusion : 84 contrôles verts (le job armhf relancé une fois, `exec
+  format error`). Fusionnée par le mainteneur le 12 décembre à 18 h 26 UTC
+  (`f5fcc35b`, tête `d999335b`) ; sa branche n'est plus sur GitHub, la copie
+  locale est supprimée.
+
+- #504 (hors des points : le namespace `nearest` ; `remove-nearest-double-op`,
+  vers `dev`, 3.109) : un commit, `e3d76e2a`. `gaol/math/gaol_double_op.h`
+  perd le namespace `nearest`, 32 fonctions en ligne (la valeur de CORE-MATH
+  au plus près, un double vers l'extérieur) qu'aucun fichier n'appelait, et
+  son paragraphe. Le mainteneur l'avait remis le 15 novembre (`a40879e2`),
+  après son retrait par PY.11 (`c37f73a2`) ; la description le disait.
+  Vérifié en local : les objets identiques octet pour octet avec GCC 15 (SSE2,
+  FPU, AVX-512 avec la direction préservée) et Clang 18 (SSE2, FPU) ;
+  l'assembleur de GCC le même aux numéros des étiquettes de fonction près
+  (`.LFB`, `.LFE`), celui de Clang le même tel quel. Relue par un relecteur
+  indépendant : rien de bloquant. Pour la synthèse : une ligne du `ChangeLog`
+  (dans sa description). Sa CI à la fusion : 82 contrôles verts, les deux
+  jobs macOS 15 x86_64 en cours. Fusionnée par le mainteneur le 12 décembre à
+  18 h 27 UTC (`47d10f30`, tête `e3d76e2a`) ; sa branche n'est plus sur
+  GitHub, la copie locale est supprimée.
 
 ### 2.4 Fermées sans fusion
 
@@ -13349,7 +13405,8 @@ sur les points de VF qui restent. Ses réponses :
   commentaire qui change le nombre de lignes avant eux change la
   bibliothèque ; `gaol_fma.h` est récrit au même nombre de lignes. Huit
   questions ouvertes dans #501, dont un défaut d'`intervalf(const char*)`
-  (la borne inférieure sans son signe), non corrigé.
+  (la borne inférieure sans son signe), non corrigé. Fusionnée par le
+  mainteneur le 12 décembre à 18 h 26 UTC (`f5fcc35b` ; 2.3).
 - **Les deux configurations macOS 15 x86_64 de `build-systems.yml`** ont
   échoué dans la CI de #499 sur l'image macos-15 20261207.0896.2 (`brew
   install pipx` compilait pipx, CMake et Python 3.15), le cas prévu le 10
@@ -13367,7 +13424,8 @@ sur les points de VF qui restent. Ses réponses :
   - #501, le namespace `nearest` de `gaol/math/gaol_double_op.h` (32
     fonctions qu'aucun fichier n'appelle) : une pull request à part (`TODO.md`,
     « Les suites de #500 et #501 »). Les autres choix étaient le garder (le
-    choix conseillé), le retirer dans #501, ou une issue ;
+    choix conseillé), le retirer dans #501, ou une issue. Fait par #504,
+    fusionnée le 12 décembre à 18 h 27 UTC (2.3) ;
   - #501, `intervalf(const char*)` qui oublie le signe de la borne
     inférieure : « finalement retirer complètement intervalf et interval2f,
     c'est-à-dire tout le dossier gaol/float » (`TODO.md`, même section). Les
@@ -17257,6 +17315,18 @@ leurs registres n'étaient pas faits :
 - Directement sur `dev` : `TODO.md` (les pull requests ouvertes, les deux
   questions de #502 corrigées par #506), ce fichier (1, 3.111 et 7.149) et
   `process.md` (§12). Par `gh` : #179.
+
+### 7.150 Le 12 décembre (#501 et #504 fusionnées : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, la simplification faite et
+  ses cinq questions à décider, le namespace `nearest` retiré, les pull
+  requests ouvertes), ce fichier (l'en-tête, 1, 2.3, 3.108, 3.109, la phrase de #366
+  sur `nearest`, que `a40879e` avait remis avant la fusion, et 7.150),
+  `TODO_AFTER.md` (1.1 : `nearest` retiré) et `process.md` (l'en-tête, §12).
+  Par `gh` : #179 et #178. Les branches `simplify-gaol-older-code` et
+  `remove-nearest-double-op` ne sont plus sur GitHub ; les copies locales
+  sont supprimées. `dev` est fusionnée dans #503 (`7e6aa863`), les trois
+  fichiers de `gaol/float/` que #501 changeait supprimés.
 
 ## 8. Le ménage fait
 

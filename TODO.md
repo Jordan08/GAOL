@@ -1,8 +1,10 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `23fe7f7d` de `dev` (la fusion
-de #500 le 12 décembre 2026 à 18 h 21 UTC : VN.2, la tâche VN est faite ;
-avant, `4f7ccbff`, la fusion de #499 à 13 h 54 UTC : VN.1 ; avant,
+Ce qui reste à faire sur GAOL v5 au commit `47d10f30` de `dev` (la fusion
+de #504 le 12 décembre 2026 à 18 h 27 UTC, hors des points : le namespace
+`nearest` retiré ; avant, `f5fcc35b`, la fusion de #501 à 18 h 26 UTC, hors
+des points : la simplification de `gaol/` ; avant, `23fe7f7d`, la fusion de
+#500 à 18 h 21 UTC : VN.2, la tâche VN est faite ; avant, `4f7ccbff`, la fusion de #499 à 13 h 54 UTC : VN.1 ; avant,
 `98cea339`, la fusion de #502 à 13 h 34 UTC, hors des points : `pipx`,
 `gcc@15` et `coreutils` sur macOS 15 x86_64, où Homebrew 7 ne fait plus de
 bouteilles ; avant, `2e8b9209`, la fusion de #498 à
@@ -24,10 +26,9 @@ de la synthèse de la tâche VN, faite le 12 décembre (`TODO_DONE.md` 3.108),
 ce que #485 à #489 laissent à faire, et ce que laisse
 la version 5.2.0, faite le 10 décembre, et ce que laissent #498 et #502
 (ci-dessous).
-Trois pull requests sont ouvertes : #501 (la
-simplification de `gaol/`), #503 et #504 (ses deux suites : le retrait de
-`gaol/float/`, et du namespace `nearest`). #506 (hors des points : les deux
-questions de #502 restées ouvertes) est ouverte le 12 décembre.
+Deux pull requests sont ouvertes : #503 (le retrait de `gaol/float/`, une
+suite de #501) et #506 (hors des points : les deux questions de #502 restées
+ouvertes), ouvertes le 12 décembre.
 Les tâches de ce fichier, de PA à VN, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -68,16 +69,27 @@ décembre (`TODO_DONE.md` 2.3, 3.100 à 3.102), et #490 à #494, hors des points
 aussi, le 9 (2.3, 3.103 à 3.106) ; les quatre questions de #491 y sont
 tranchées, sans autre code que #493 (3.103). Restent :
 
-- **La simplification de `gaol/`** [M] (*décidé le 8 décembre*, `TODO_DONE.md`
-  3.100) : le passage de #485 sur le code plus ancien de `gaol/`, dans une
-  nouvelle branche depuis `dev`, une pull request, avec la même preuve :
-  l'assembleur de chaque source le même avant et après, sur x86-64 (GCC et
-  Clang ; SSE2, FPU et AVX-512, avec et sans `GAOL_PRESERVE_ROUNDING`) et sur
-  aarch64 en compilation croisée. Elle vient après les registres de #485 à
-  #489 (*décidé le 8 décembre*, 3.102). Ouverte par #501 le 11 décembre
-  (`TODO_DONE.md` 3.108) : des commentaires devenus faux, des doublons et le
-  code mort des intervalles de floats, l'assembleur identique sur x86-64 et
-  sur aarch64 ; ses questions ouvertes attendent la fusion.
+- **La simplification de `gaol/`** (*décidé le 8 décembre*, `TODO_DONE.md`
+  3.100) : faite par #501, fusionnée le 12 décembre à 18 h 26 UTC (2.3 et
+  3.108). Restent sa part de la synthèse (une ligne du `ChangeLog`, dans sa
+  description) et cinq de ses questions ouvertes, **à décider** ; les
+  questions 1 et 6 sont tranchées le 12 décembre (3.109 : #504 et #503), et
+  la 7, sur les intervalles de floats, tombe avec leur retrait :
+  - la ligne `friend GAOL_PUBLIC interval sqr(const interval& I);` des
+    intervalles FPU (`gaol/core/gaol_interval_core.h`), qui ne sert plus (le
+    `sqr()` FPU passe par `upward_access::checked_sqr()`), dans un en-tête
+    installé (question 2) ;
+  - la branche `_MSC_VER` d'`is_canonical()` (`gaol_interval_core.cpp`), qui
+    donne la même valeur que l'autre : la fusionner ne change que le code de
+    Visual C++, que l'assembleur de GCC ne prouve pas (question 3) ;
+  - le bloc `\mainpage` de `gaol/gaol_common.cpp`, un reste de Doxygen, qui
+    porte deux adresses électroniques que `process.md` §4.10 exclut
+    (question 4) ;
+  - deux commentaires « in the two builds » (`gaol_interval_relational.cpp`
+    et `gaol_interval_trig.cpp`), d'avant les intervalles NEON (question 5) ;
+  - la règle `tags` de `gaol/Makefile.am`, un reste de GAOL 4, qui remplace
+    celles d'automake et passe à `etags` un `*.c` qui ne correspond à rien
+    (question 8).
 - **La synthèse de #488, #489, #491, #492, #493 et #494** : faite dans #495,
   la pull request de la version 5.2.0, fusionnée le 9 décembre (ci-dessous ;
   `TODO_DONE.md` 2.3 et 3.107).
@@ -93,21 +105,18 @@ traitée l'une après l'autre :
   de `gaol/gaol_config.h`, les tests `intervalf` et `interval2f` dans les
   trois builds, les textes et le manuel). Décidé à la place d'une correction
   d'`intervalf(const char*)`, qui oubliait le signe de la borne inférieure
-  (#501, question 6). #501 touche aussi trois fichiers de `gaol/float/` : la
-  seconde fusionnée des deux prendra `dev` par un merge. Ouvert par #503 le
-  12 décembre (45 fichiers, −5 326 lignes). Sa question ouverte est tranchée
+  (#501, question 6). #501, fusionnée la première, touchait trois fichiers de
+  `gaol/float/` : `dev` est fusionnée dans #503, les trois fichiers
+  supprimés. Ouvert par #503 le 12 décembre (45 fichiers, −5 326 lignes). Sa question ouverte est tranchée
   le 12 décembre (`TODO_DONE.md` 3.112) : `GAOL_USING_SSE3_INSTRUCTIONS`,
   qu'aucune source ne lisait plus, part des trois builds et de l'en-tête de
   configuration, avec `-msse3`, dans #503 (l'assembleur de la bibliothèque
   est le même sans `-msse3`), et la couverture y est refaite, la part NEON
   par la session MACarm5 sur l'Apple M2.
-- **Le namespace `nearest` de `gaol/math/gaol_double_op.h`** [S] : ses 32
-  fonctions, qu'aucun fichier n'appelle, retirées dans une pull request à part
-  (#501, question 1), avec l'assembleur identique aux numéros des étiquettes
-  `.LFB` et `.LFE` près. Ouvert par #504 le 12 décembre : les objets sont
-  identiques octet pour octet (GCC 15 et Clang 18). Le mainteneur avait remis
-  ce namespace le 15 novembre (`a40879e2`), après son retrait par PY.11 ;
-  #504 le dit.
+- **Le namespace `nearest` de `gaol/math/gaol_double_op.h`** : ses 32
+  fonctions, qu'aucun fichier n'appelait, retirées par #504, fusionnée le 12
+  décembre à 18 h 27 UTC (`TODO_DONE.md` 2.3). Reste sa part de la synthèse
+  (une ligne du `ChangeLog`, dans sa description).
 
 ## Après #498 : les bibliothèques de la Release
 

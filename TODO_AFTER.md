@@ -60,9 +60,9 @@ autres registres restent justes.
      - `/` et `sqrt` : le reste `fma(-q, b, a)` ou `fma(s, s, -x)` donne de quel
        côté est le résultat arrondi ;
      - les fonctions élémentaires : seules des bornes valables mais plus larges,
-       `[previous_float(r), next_float(r)]`, 2 ulp au lieu de 1 (c'est le
-       `namespace nearest` de `gaol/math/gaol_double_op.h`, qu'aucune opération
-       n'emploie) ; le signe de l'erreur de CORE-MATH n'est pas exposé, et le
+       `[previous_float(r), next_float(r)]`, 2 ulp au lieu de 1 (c'était le
+       `namespace nearest` de `gaol/math/gaol_double_op.h`, qu'aucune
+       opération n'employait, retiré par #504 le 12 décembre) ; le signe de l'erreur de CORE-MATH n'est pas exposé, et le
        modifier irait contre la règle de garder `3rd/math-core` proche de
        l'amont ;
      - `pown` : le dernier `fma(K, h, l)` est un arrondi vers le haut, à

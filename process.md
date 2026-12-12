@@ -14,8 +14,11 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 12 décembre 2026, au commit `23fe7f7d` de `dev` (la
-fusion de #500 : VN.2, la tâche VN est faite), après `4f7ccbff` (la fusion de
+Dernière mise à jour : 12 décembre 2026, au commit `47d10f30` de `dev` (la
+fusion de #504, hors des points : le namespace `nearest` retiré), après
+`f5fcc35b` (la fusion de #501, hors des points : la simplification de
+`gaol/`), après `23fe7f7d` (la fusion de #500 : VN.2, la tâche VN est faite),
+après `4f7ccbff` (la fusion de
 #499 : VN.1), après `98cea339` (la fusion de #502, hors des points : `pipx`,
 `gcc@15` et `coreutils` sur macOS 15 x86_64), après
 `2e8b9209` (la fusion de #498, hors des points : les bibliothèques de la
@@ -1370,22 +1373,26 @@ git ls-remote --heads origin
   `coreutils` sur macOS 15 x86_64 ; 2.3, 3.111 et 7.147) à 13 h 34 UTC
   (`98cea339`), et #499 (VN.1 ; 2.3, 3.108 et 7.148) à 13 h 54 UTC
   (`4f7ccbff`), et #500 (VN.2 ; 2.3, 3.108 et 7.148) à 18 h 21 UTC
-  (`23fe7f7d`) ;
+  (`23fe7f7d`), et #501 (hors des points : la simplification de `gaol/` ;
+  2.3, 3.108 et 7.150) à 18 h 26 UTC (`f5fcc35b`), et #504 (hors des points :
+  le namespace `nearest` ; 2.3, 3.109 et 7.150) à 18 h 27 UTC (`47d10f30`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : #501 (la simplification de `gaol/`, l'assembleur identique
-  sur x86-64 et aarch64), ouverte le 11 décembre, #503 et #504 (ses suites,
-  *décidées le 12 décembre* : le retrait de `gaol/float/`, et du namespace `nearest`),
-  ouvertes le 12 ; #503 retire aussi `GAOL_USING_SSE3_INSTRUCTIONS` et
-  `-msse3`, et refait la couverture, la part NEON par MACarm5 (*décidé le 12
-  décembre*, `TODO_DONE.md` 3.112). #506 (hors des points : les durées des
-  jobs macOS 15 x86_64 sans `coreutils`, et `timeout` que Homebrew installe
-  sous deux noms, les deux questions restées ouvertes de #502 ; *décidé le
-  12 décembre*, `TODO_DONE.md` 3.111) est ouverte le 12 décembre. #499 (VN.1,
-  le diagnostic de `reverse`
+- **En cours** : #503 (le retrait de `gaol/float/`, une suite de #501,
+  *décidée le 12 décembre*), ouverte le 12 ; elle retire aussi
+  `GAOL_USING_SSE3_INSTRUCTIONS` et `-msse3`, et refait la couverture, la part
+  NEON par MACarm5 (*décidé le 12 décembre*, `TODO_DONE.md` 3.112). #506 (hors
+  des points : les durées des jobs macOS 15 x86_64 sans `coreutils`, et
+  `timeout` que Homebrew installe sous deux noms, les deux questions restées
+  ouvertes de #502 ; *décidé le 12 décembre*, `TODO_DONE.md` 3.111) est
+  ouverte le 12 décembre. #499 (VN.1, le diagnostic de `reverse`
   sous Rosetta) et #500 (VN.2, les textes de `-DGAOL_FMA=OFF`, avec le PDF)
   sont fusionnées le 12 décembre, les registres faits (`TODO_DONE.md` 2.3 et
-  7.148) : la tâche VN est faite. #498 (hors des points : les bibliothèques
+  7.148) : la tâche VN est faite. #501 (la simplification de `gaol/`,
+  l'assembleur identique sur x86-64 et aarch64) et #504 (le namespace
+  `nearest` retiré) sont fusionnées le 12 décembre, les registres faits
+  (`TODO_DONE.md` 2.3 et 7.150) ; cinq questions de #501 sont à décider
+  (`TODO.md`). #498 (hors des points : les bibliothèques
   de la Release, sur les 39 configurations de celle de Codac et 9 variantes AVX-512) est
   fusionnée le 12 décembre, les registres faits (`TODO_DONE.md` 2.3, 3.110
   et 7.146), deux de ses questions tranchées (les variantes restent, un job
@@ -1625,8 +1632,9 @@ git ls-remote --heads origin
   pull request de Boost.Interval (VN.4) abandonné (*décidé le 11 décembre* :
   aucun test factice, aucun correctif ni test pour le bogue d'une autre
   bibliothèque, `TODO_DONE.md` 3.108) ; la simplification de `gaol/` (*décidé
-  le 8 décembre*, `TODO_DONE.md` 3.100), après les registres de #485 à #489 ;
-  ni elle ni VN ne commençaient sans son mot, après #497 et ses registres
+  le 8 décembre*, `TODO_DONE.md` 3.100), après les registres de #485 à #489,
+  est faite par #501, fusionnée le 12 décembre, cinq de ses questions à
+  décider (`TODO.md`) ; ni elle ni VN ne commençaient sans son mot, après #497 et ses registres
   (*décidé le 10 décembre*, `TODO_DONE.md` 3.107), et le mot est venu le 10
   décembre au soir (« traite une par une les tâches qu'il reste dans le
   fichier TODO.md », 3.108) ;
