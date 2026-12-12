@@ -1,6 +1,6 @@
 # Reporté
 
-Tout ce qui est reporté sur GAOL v5 au 11 décembre 2026 (la dernière version
+Tout ce qui est reporté sur GAOL v5 au 12 décembre 2026 (la dernière version
 publiée est 5.2.0 : `TODO_DONE.md` 3.107) : ce qui vient après la version, ce
 que le mainteneur a reporté indéfiniment, ce qu'il a écarté en laissant une
 porte ouverte, ce qui attend du matériel, et les limites connues. Ce fichier et
@@ -735,7 +735,8 @@ autres registres restent justes.
      (`==` ici ; là, celles d'`angle_in()` ou le `std::nextafter` de
      `next_double()`) a donné un résultat faux, une fois, sous Rosetta, dans un
      état du processeur normal et avec un atan2 de GAOL juste. *Décidé le 6
-     décembre* (`TODO_DONE.md` 3.98) : un diagnostic de plus (`TODO.md`, VN.1) :
+     décembre* (`TODO_DONE.md` 3.98) : un diagnostic de plus (VN.1, fait par
+     #499, fusionnée le 12 décembre) :
      sur un échec, le contrôle écrit aussi ce que `next_double()` rend pour la
      borne inférieure de l'atan2 vu, et le résultat de chaque comparaison
      d'`angle_in()` et du test de l'origine de `sample()`, refaites, pour savoir
@@ -773,11 +774,15 @@ autres registres restent justes.
     `gtimeout`) : un shell de Windows qui aurait le `timeout.exe` de Windows
     avant celui de coreutils le prendrait à tort (les shells de MSYS2 et de
     Cygwin des jobs ont `/usr/bin` en tête : non vérifié). Les jobs autotools
-    de macOS installent coreutils pour avoir `gtimeout`
-    (`buildsystems-autotools` et `macos-universal-autotools`, `brew install
-    coreutils`). `numbers` a pris de 146 à plus de 400 s sur le macOS Intel :
-    si une limite de 300 s y échoue, relancer, puis relever
-    `GAOL_TEST_TIMEOUT`. *À surveiller.*
+    de macOS arm64 installent coreutils, dont `configure` trouve `timeout`
+    (Homebrew l'installe sans préfixe, et aussi en `gtimeout` ;
+    `buildsystems-autotools` et `macos-universal-autotools`, `brew install
+    coreutils`). Celui de macOS x86_64 ne l'installe plus depuis #502
+    (Homebrew 7 n'a plus de bouteille pour Intel, et les exécuteurs n'ont pas
+    pu télécharger ses sources chez GNU, `TODO_DONE.md` 3.111) : `make check`
+    y tourne sans limite par test, et `numbers`, qui y a pris de 146 à plus
+    de 400 s, n'a plus de limite de 300 s à y dépasser. Si la limite échoue
+    ailleurs, relancer, puis relever `GAOL_TEST_TIMEOUT`. *À surveiller.*
 
 15. **GCC 13.1 et 13.2 sur aarch64** (PX.3, #353). Avec `-frounding-math`, GCC
     12.2 écrit `denorm_min()` sur 16 octets dans une liste de doubles (issue
@@ -948,9 +953,10 @@ qu'elle a relevées sont inscrites ici, en une fois, sans rien changer au code
     des réglages de `doc/building.md` (lignes 241 et 244 : « a library for any
     processor of the architecture »), sa phrase de la ligne 396 et le manuel
     (`02_installation.tex`, lignes 238, 1093, 1107 et 1232) disent
-    `-DGAOL_FMA=OFF` seul, ce qui est faux avec un tel compilateur. *Décidé le 6
-    décembre* (`TODO_DONE.md` 3.98) : les corriger dans une pull request
-    `manual*`, qui refait le PDF (`TODO.md`, VN.2).
+    `-DGAOL_FMA=OFF` seul, ce qui était faux avec un tel compilateur. *Décidé
+    le 6 décembre* (`TODO_DONE.md` 3.98) : les corriger dans une pull request
+    `manual*`, qui refait le PDF (VN.2) ; fait par #500, fusionnée le 12
+    décembre.
 
 22. **Les llvm-mingw 20230504 à 20231017** (#478, Clang 16.0.3 à 17.0.3 ;
     l'ancien article 4.17, fermé tel quel le 6 décembre : `TODO_DONE.md` 3.95).

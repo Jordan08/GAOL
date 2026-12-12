@@ -39,7 +39,15 @@ runs:
           sudo apt-get update -q
           sudo apt-get install -y -q g++ cmake pipx
         else
-          brew install pipx
+          # pipx as the image has it, where it has one: Homebrew builds no
+          # bottle for macOS on Intel any more, and on the image of 7 December
+          # 2026 (Homebrew 7) brew install tried to upgrade the pipx of the
+          # image, compiling nine formulae from source, CMake and Python 3.15
+          # among them; it failed to link Python, and pipx then failed to
+          # build, after 45 minutes (GAOL v5). HOMEBREW_NO_INSTALL_UPGRADE=1
+          # would keep it too, but Homebrew 7 then writes an error annotation
+          # in the run, though the step passes
+          command -v pipx > /dev/null || brew install pipx
         fi
         pipx install --force meson
         pipx install ninja
