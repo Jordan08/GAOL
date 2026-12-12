@@ -93,10 +93,7 @@ exception stops the program rather than give its bounds
 (\pxref{sec:fp-exceptions}). They hold on every architecture and with every
 compiler alike, CORE-MATH giving the same bits everywhere: there is no other
 mathematical library to build GAOL with (\pxref{sec:math-libraries}, and
-Chapter~\ref{chap:changes} for what differs from GAOL~4). The intervals of
-floats, \code{gaol::intervalf} and \code{gaol::interval2f}, unfinished,
-which only a developer of GAOL compiles (\file{gaol/gaol\_config.h}), are
-not covered.
+Chapter~\ref{chap:changes} for what differs from GAOL~4).
 
 \section{The tightness of each operation}\label{sec:accuracy-table}
 %%-----------------------------------------------------------------
@@ -1218,7 +1215,7 @@ between the compilers for the FPU ones, which changes no set.
 \medskip
 What remains is stated as such: the widths of \code{tan} between
 $\underline{\pi}$ and $\pi$ are a theoretical case where the result is wider
-than the tightest one, and the intervals of floats are not covered. The next chapter
+than the tightest one. The next chapter
 describes how GAOL computes these bounds: the register that holds the
 negated lower bound, the SSE2, AVX-512, NEON and FPU kernels, the check of
 the rounding direction and its cost, and the comparison with the other

@@ -100,9 +100,7 @@ them are described in the section the cross-reference names.
   \file{gaol/gaol\_config.h} refuses the options and
   the compilers that give wrong bounds (\pxref{sec:refused}).
 \item[$\bullet$] \textbf{The intervals of floats.} \code{gaol::intervalf} and
-  \code{gaol::interval2f} are compiled by none of the builds, which have no
-  option for them: only a developer of GAOL compiles them, defining
-  \code{GAOL\_FLOAT\_INTERVALS} in \file{gaol/gaol\_config.h}.
+  \code{gaol::interval2f}, unfinished, are removed.\newinvfive
 \item[$\bullet$] \textbf{The bounds at doubles.} The functions of doubles
   rounded downward and upward, \code{exp\_dn()}, \code{sin\_up()},
   \code{ipow\_up()}, \code{ipow\_dn()}, \code{pow\_up()}, \code{pow\_dn()}
@@ -1744,12 +1742,11 @@ lower bound of \code{sinh(-711)} did not enclose its value
 
 \medskip
 The intervals of floats, \code{gaol::intervalf} and \code{gaol::interval2f},
-are compiled by a developer of GAOL only.\newinvfive{} Every build compiled
-and installed them, and \file{gaol/gaol} included their headers, while
-neither IBEX nor Codac uses them, the manual leaves them undocumented, and
-they are unfinished: \code{sqrt(intervalf)} returns its argument, and
-\code{interval2f::inverse()} aborts. Their code is within
-\code{\#ifdef GAOL\_FLOAT\_INTERVALS}, a macro no build has an option for.
+are removed.\newinvfive{} Every build of GAOL~4 compiled and installed them,
+and \file{gaol/gaol} included their headers, while neither IBEX nor Codac
+uses them, the manual left them undocumented, and they were unfinished:
+\code{sqrt(intervalf)} returned its argument, and
+\code{interval2f::inverse()} aborted.
 The three builds make the same archive of the sources,
 \file{gaol-<version>.tar.gz} (\cmd{make dist} of the autotools build,
 \cmd{cmake --build <build> --target dist} and \cmd{meson dist}), and CMake

@@ -211,14 +211,14 @@ builds, which a program does not use (see [The namespaces](#the-namespaces)),
 `gaol/math/gaol_core_math.h`, `gaol/math/gaol_u128.h`,
 `gaol/math/gaol_compoundm1.h`, `gaol/math/gaol_roundeven.h`,
 `gaol/math/gaol_round.h`, `gaol/math/gaol_fma.h`, `gaol/math/gaol_ldexp.h`,
-`gaol/math/gaol_core_math_port.h`,
-`gaol/math/gaol_double_op.h`, `gaol/float/gaol_intervalf.h` and
-`gaol/float/gaol_interval2f.h`. Headers of GAOL 4 are gone: `gaol_parameters.h`,
+`gaol/math/gaol_core_math_port.h` and
+`gaol/math/gaol_double_op.h`. Headers of GAOL 4 are gone: `gaol_parameters.h`,
 which declared nothing, `gaol_double_op_apmathlib.h` and
 `gaol_double_op_crlibm.h`, of the mathematical libraries GAOL 4 was built with,
 `gaol_limits.h`, `gaol_flags.h`, `gaol_profile.h`, `gaol_allocator.h`,
-`gaol_exceptions.h`, `gaol_exact.h` with `sysdeps/`, which `dtoa.c` needed, and
-`gaol_assert.h`, whose `GAOL_ASSERT` is `assert()` now. GAOL's headers compile without a warning under
+`gaol_exceptions.h`, `gaol_exact.h` with `sysdeps/`, which `dtoa.c` needed,
+`gaol_intervalf.h` and `gaol_interval2f.h`, the unfinished intervals of floats,
+and `gaol_assert.h`, whose `GAOL_ASSERT` is `assert()` now. GAOL's headers compile without a warning under
 `-Wall -Wextra -Wold-style-cast -Wundef`, and put nothing into the global
 namespace:
 `gaol/gaol_exceptions.h` declared `string` and `exception` there, which a

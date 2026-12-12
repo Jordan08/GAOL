@@ -693,12 +693,6 @@ its meson build, and the CMake build gives the same, apart from the errors corre
   and the one of clang-cl needs the runtime library of LLVM: both tell the
   processor by \code{cpuid} and \code{xgetbv}.\newinvfive
 \cindex{AVX-512}%
-\item[$\bullet$] \textbf{Without the intervals of floats},
-  \code{gaol::intervalf} and \code{gaol::interval2f} (SSE3), unfinished, for
-  which no build has an option: only a developer of GAOL compiles them,
-  defining \code{GAOL\_FLOAT\_INTERVALS} in \file{gaol/gaol\_config.h}, and
-  the three builds, which read that line, then build and run their tests,
-  \code{intervalf} and \code{interval2f}, which they leave out otherwise.
 \item[$\bullet$] \textbf{With exceptions, the rounding direction left upward,
   and silent}: no line on the standard error when GAOL initializes and cleans
   up, unless \code{GAOL\_VERBOSE\_MODE} (\option{-DGAOL\_VERBOSE\_MODE=ON},
@@ -778,9 +772,7 @@ In the root directory of the sources:
 With Visual Studio and Xcode the target is \cmd{RUN\_TESTS}: \cmd{cmake --build
 build --config Release --target RUN\_TESTS}. On Linux with the static library
 and the SSE2 intervals, the test step runs 59 tests with GCC 12 or later (the FPU intervals give
-three fewer, the shared library two fewer), none of them skipped: the tests of the
-intervals of floats, \code{intervalf} and \code{interval2f}, are built only where a
-developer of GAOL compiles these intervals. CMake 3.14 or
+three fewer, the shared library two fewer), none of them skipped. CMake 3.14 or
 later is needed, 3.15 for the last command, which 3.14 replaces with
 \cmd{cmake --build build --config Release --target install}. The build compiles the thirty-eight sources of
 CORE-MATH that GAOL uses into \file{libgaol}, which is a static library unless
@@ -2095,8 +2087,8 @@ which the three builds use to decide \code{GAOL\_AVX512\_ARITHMETIC} and the
 continuous integration prints, and \code{GAOL\_UNIVERSAL\_SSE2} and
 \code{GAOL\_UNIVERSAL\_NEON}, which only the configuration header reads, to
 define the macros of the architecture being compiled;
-\code{GAOL\_USING\_SSE3\_INSTRUCTIONS} is read only by the code of the
-intervals of floats, which a developer of GAOL compiles.
+\code{GAOL\_USING\_SSE3\_INSTRUCTIONS} is read by no source of GAOL, the
+intervals of floats that read it being removed.\newinvfive
 
 \begin{Rem}
 Each macro of Table~\ref{tab:install-configuration} but the version,

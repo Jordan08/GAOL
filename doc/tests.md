@@ -929,8 +929,7 @@ which `numbers` checks there too.
   bounds written have to be on their side of the subnormal bounds, which
   `operator<<` writes as 2^-1022 or 0: written to nearest, the upper bound of
   `[0, 5e-324]` was below it (GAOL v5).
-- **`other_functions`:** midpoints (of subnormal bounds, and of `intervalf`
-  where a developer of GAOL compiles the float intervals, `gaol/gaol_config.h`),
+- **`other_functions`:** midpoints (of subnormal bounds),
   widths, radii (`width()`, `rad()`, `mid_rad()`, +0 for the point zero of either sign),
   magnitudes, mignitudes,
   Hausdorff distances (of intervals with infinite bounds too, equal
@@ -2188,14 +2187,7 @@ which `numbers` checks there too.
   reader refuses `<-inf, -inf>` and `<inf, inf>`, whose bounds are not
   one value (`-inf` reads [-oo, -MAX]), where the check of GAOL 4 expected
   an interval: the exception went to a `try` around the checks, which
-  skipped the six after it (GAOL v5). `intervalf` and `interval2f` test
-  the intervals of floats where a developer of GAOL compiles them
-  (`GAOL_FLOAT_INTERVALS`, see `gaol/gaol_config.h`), `interval2f` where the
-  build uses the SSE3 instructions (not in a universal build of macOS, whose
-  arm64 part would skip it): the three builds read the line of
-  `gaol_config.h` and build and run them only then, and otherwise leave them
-  out, which no test report shows (GAOL v5: they were built and skipped, exit
-  status 77). `constructor`, `assignment`, `arithmetic_operators` and
+  skipped the six after it (GAOL v5). `constructor`, `assignment`, `arithmetic_operators` and
   `relations` also check the integers (GAOL v5): `interval(n)` and
   `interval(a, b)` around 2^53, 2^63 and 2^64, for integers of every width
   and in the four rounding directions, and empty for bounds in the wrong
