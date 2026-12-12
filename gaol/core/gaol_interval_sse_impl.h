@@ -193,11 +193,7 @@ namespace gaol_detail {
     if (!invalid_operand_watched()) {
       return false;
     }
-    double b[2];
-    _mm_storeu_pd(b, x);
-    std::uint64_t u[2];
-    std::memcpy(u, b, sizeof u);
-    return invalid_operand_bits(u[0], u[1]);
+    return invalid_operand_lanes(x);
   }
 
   GAOL_INLINE bool invalid_lanes(__m128d x, __m128d y)
@@ -205,12 +201,7 @@ namespace gaol_detail {
     if (!invalid_operand_watched()) {
       return false;
     }
-    double b[4];
-    _mm_storeu_pd(b, x);
-    _mm_storeu_pd(b + 2, y);
-    std::uint64_t u[4];
-    std::memcpy(u, b, sizeof u);
-    return invalid_operand_bits(u[0], u[1], u[2], u[3]);
+    return invalid_operand_lanes(x, y);
   }
 
   /*

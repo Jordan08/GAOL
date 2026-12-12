@@ -375,10 +375,13 @@ namespace gaol_core {
     and a test that came back into the operation made Clang keep the operands
     of f in saved registers, with three pushes at its entry: max() and floor()
     0.6 ns slower, Clang 21 on x86-64.
+  - With the FPU intervals, whose operations check nothing (see
+    gaol_detail::invalid_operand()), the test of the second form is always
+    false: f is the code it was, f_unwatched() inlined into it.
   GAOL_EXCEPTIONS_NOINLINE is what the functions kept out of line carry:
-  gaol_detail::signal_exception() and invalid_operand_bits() too, which,
+  gaol_detail::signal_exception() and invalid_operand_lanes() too, which,
   inlined into max() or sqrt(), gave those functions the frame of their
-  call. Not cold, see invalid_operand_bits() in gaol_interval_core.h
+  call. Not cold, see invalid_operand_lanes() in gaol_interval_core.h
 */
 #if defined(__GNUC__) || defined(__clang__)
 #  define GAOL_EXCEPTIONS_NOINLINE __attribute__((noinline))
@@ -389,7 +392,7 @@ namespace gaol_core {
 #endif
 
 #define GAOL_MUSTTAIL_TWINS 0
-#if defined(__clang__) && defined(__has_cpp_attribute) && (defined(__x86_64__) || defined(__aarch64__)) && !defined(_WIN32)
+#if GAOL_VECTOR_INTERVALS && defined(__clang__) && defined(__has_cpp_attribute) && (defined(__x86_64__) || defined(__aarch64__)) && !defined(_WIN32)
 #  if __has_cpp_attribute(clang::musttail)
 #    undef GAOL_MUSTTAIL_TWINS
 #    define GAOL_MUSTTAIL_TWINS 1

@@ -28,7 +28,6 @@
 #include <atomic>
 #include <cmath>
 #include <cstdint>
-#include <cstring>
 #include <iosfwd>
 #include <ios>
 #include <string>
@@ -250,9 +249,11 @@ namespace gaol_core {
     the constructor with the tag unchecked_bounds, get_xmminterval() and
     their NEON forms); for one, the operation signals InvalidOperand (14.3)
     and returns the empty set, false or NaN as its value, rather than what
-    it computes from the object. The mode is off at the start of each thread.
-    With it off, each operation reads one shared number more, and jumps on
-    it: a thread that ends with the mode on leaves the operations of the
+    it computes from the object. The FPU intervals have no such object, and
+    their operations check nothing: the mode changes nothing for them. The
+    mode is off at the start of each thread. With it off, each operation of
+    the SSE2 and the NEON intervals reads one shared number more, and jumps
+    on it: a thread that ends with the mode on leaves the operations of the
     other threads checking theirs, a thread should turn it off before it
     ends.
   */
@@ -857,6 +858,22 @@ namespace gaol_core {
     static interval_format::format_t output;
     //! Number of digits to display
     static std::streamsize output_precision;
+#if GAOL_VECTOR_INTERVALS
+    // x &= y and x |= y where no thread has the InvalidOperand mode on, and
+    // the twins of x &= y, x |= y and -x, which check the operands, on their
+    // lanes (GAOL_RETURN_IF_WATCHED(), GAOL v5)
+    interval& intersect_unwatched(const interval& I);
+    interval& hull_unwatched(const interval& I);
+#  if GAOL_USING_SSE2_INSTRUCTIONS
+    static __m128d GAOL_VECTORCALL intersect_watched(__m128d x, __m128d y);
+    static __m128d GAOL_VECTORCALL hull_watched(__m128d x, __m128d y);
+    static __m128d GAOL_VECTORCALL opposite_watched(__m128d x);
+#  else
+    static float64x2_t intersect_watched(float64x2_t x, float64x2_t y);
+    static float64x2_t hull_watched(float64x2_t x, float64x2_t y);
+    static float64x2_t opposite_watched(float64x2_t x);
+#  endif
+#endif
   };
 
   /*
@@ -945,35 +962,10 @@ namespace gaol_detail {
     cannot be imported from a DLL of Windows. The operations read instead
     invalid_operand_threads, the number of threads whose mode is on, in
     the order relaxed, one load and one jump that is almost never taken;
-    where it is not zero, invalid_operand_bits() reads the flag of the thread
-    and checks the operands. The operands are given to it as the bits of their
-    stored bounds, by value: an interval given by its address, which leaves the
-    function, kept GCC from holding the accumulator of a loop of additions in
-    a register, which made it twice as slow (measured).
+    where it is not zero, invalid_operand_lanes() reads the flag of the thread
+    and checks the operands.
   */
   extern GAOL_PUBLIC std::atomic<unsigned> invalid_operand_threads;
-
-  /*
-    Whether the mode of the thread is on and one of the intervals of the bits
-    given holds no interval, the bits of each being those of its two stored
-    bounds, <-l, r>; it then signals InvalidOperand once (signal_exception())
-    and returns true, and the operation returns its value for an invalid
-    operand (the empty set, false or NaN). Integer tests on the bits, which
-    raise no floating-point exception and which the modes that flush the
-    subnormals to zero do not change. Not declared GAOL_COLD: the operators of
-    the headers that call them run inside the windows of the upward direction
-    of the library too (an intersection in asin_rel()), and GCC moved the code
-    after a call to a cold function into a part of its own (.cold), which the
-    check of the order of the rounding (tests/tools/asm-order/check_order.py)
-    reads apart from the window it is in; the jump to the call is marked
-    unlikely instead (invalid_operand_watched())
-  */
-  GAOL_PUBLIC bool invalid_operand_bits(std::uint64_t x0, std::uint64_t x1);
-  GAOL_PUBLIC bool invalid_operand_bits(std::uint64_t x0, std::uint64_t x1,
-                                        std::uint64_t y0, std::uint64_t y1);
-  GAOL_PUBLIC bool invalid_operand_bits(std::uint64_t x0, std::uint64_t x1,
-                                        std::uint64_t y0, std::uint64_t y1,
-                                        std::uint64_t z0, std::uint64_t z1);
 
   //! Whether some thread has the InvalidOperand mode on, one load and a test (GAOL v5)
   GAOL_INLINE bool invalid_operand_watched()
@@ -981,21 +973,54 @@ namespace gaol_detail {
     return GAOL_UNLIKELY(invalid_operand_threads.load(std::memory_order_relaxed) != 0u);
   }
 
+#if GAOL_VECTOR_INTERVALS
+  //! The vector of the two stored bounds, <-l, r>, of the SSE2 and NEON intervals (GAOL v5)
+#  if GAOL_USING_SSE2_INSTRUCTIONS
+  typedef __m128d stored_lanes;
+#  else
+  typedef float64x2_t stored_lanes;
+#  endif
+
   /*
-    The bits of the two stored bounds of x, <-l, r>, the 16 bytes of the
-    object in each kind of intervals (GAOL v5): copied as bytes, they are never
-    loaded as doubles, which would quieten a signaling NaN on x87
+    Whether the mode of the thread is on and one of the intervals of the lanes
+    given holds no interval, the lanes of each being its two stored bounds,
+    <-l, r>; it then signals InvalidOperand once (signal_exception()) and
+    returns true, and the operation returns its value for an invalid operand
+    (the empty set, false or NaN). Integer tests on the bits of the lanes,
+    which raise no floating-point exception and which the modes that flush
+    the subnormals to zero do not change. The operands are given by value, in
+    vector registers (GAOL_VECTORCALL, as for the kernels): an operand given
+    by its address, or whose bytes the header copied (std::memcpy()), had to
+    stay in memory on the path where no thread has the mode on too; with GCC
+    11 and 13, x &= y in a loop was three times slower, and an interval given
+    by its address kept GCC 15 from holding the accumulator of a loop of
+    additions in a register, twice as slow (measured). Not declared
+    GAOL_COLD: the operators of the headers that call them run inside the
+    windows of the upward direction of the library too (an intersection in
+    asin_rel()), and GCC moved the code after a call to a cold function into
+    a part of its own (.cold), which the check of the order of the rounding
+    (tests/tools/asm-order/check_order.py) reads apart from the window it is
+    in; the jump to the call is marked unlikely instead
+    (invalid_operand_watched())
   */
-  GAOL_INLINE void stored_bits(const gaol_core::interval& x, std::uint64_t (&b)[2])
+  GAOL_PUBLIC bool GAOL_VECTORCALL invalid_operand_lanes(stored_lanes x);
+  GAOL_PUBLIC bool GAOL_VECTORCALL invalid_operand_lanes(stored_lanes x, stored_lanes y);
+  GAOL_PUBLIC bool GAOL_VECTORCALL invalid_operand_lanes(stored_lanes x, stored_lanes y, stored_lanes z);
+
+  //! The two stored bounds of x, as a vector (GAOL v5)
+  GAOL_INLINE stored_lanes lanes_of(const gaol_core::interval& x)
   {
-    static_assert(sizeof(gaol_core::interval) == 2 * sizeof(std::uint64_t), "an interval is its two stored bounds");
-    std::memcpy(b, static_cast<const void*>(&x), sizeof b);
+#  if GAOL_USING_SSE2_INSTRUCTIONS
+    return static_cast<__m128d>(x.get_xmminterval());
+#  else
+    return x.get_neoninterval();
+#  endif
   }
 
   /*
     Whether an operation given x (and y, z) returns its value for an invalid
     operand rather than computing (GAOL v5): false at the cost of one load and
-    one jump while no thread has the InvalidOperand mode on, the bits of the
+    one jump while no thread has the InvalidOperand mode on, the lanes of the
     operands being read only after that jump
   */
   GAOL_INLINE bool invalid_operand(const gaol_core::interval& x)
@@ -1003,9 +1028,7 @@ namespace gaol_detail {
     if (!invalid_operand_watched()) {
       return false;
     }
-    std::uint64_t bx[2];
-    stored_bits(x, bx);
-    return invalid_operand_bits(bx[0], bx[1]);
+    return invalid_operand_lanes(lanes_of(x));
   }
 
   GAOL_INLINE bool invalid_operand(const gaol_core::interval& x, const gaol_core::interval& y)
@@ -1013,10 +1036,7 @@ namespace gaol_detail {
     if (!invalid_operand_watched()) {
       return false;
     }
-    std::uint64_t bx[2], by[2];
-    stored_bits(x, bx);
-    stored_bits(y, by);
-    return invalid_operand_bits(bx[0], bx[1], by[0], by[1]);
+    return invalid_operand_lanes(lanes_of(x), lanes_of(y));
   }
 
   GAOL_INLINE bool invalid_operand(const gaol_core::interval& x, const gaol_core::interval& y,
@@ -1025,17 +1045,114 @@ namespace gaol_detail {
     if (!invalid_operand_watched()) {
       return false;
     }
-    std::uint64_t bx[2], by[2], bz[2];
-    stored_bits(x, bx);
-    stored_bits(y, by);
-    stored_bits(z, bz);
-    return invalid_operand_bits(bx[0], bx[1], by[0], by[1], bz[0], bz[1]);
+    return invalid_operand_lanes(lanes_of(x), lanes_of(y), lanes_of(z));
   }
+#else
+  /*
+    The FPU intervals: every way to make one checks its bounds, and none
+    takes the lanes of a register as they are, so that every object holds an
+    interval; the operations check nothing, whatever the mode is (GAOL v5).
+    A check that could never be true was not free: with it, GCC 15 stored the
+    two bounds of x += y as two doubles rather than as one vector of 16 bytes,
+    which the caller loads at once, and such a load waits for both stores to
+    leave the processor; a line of 15 additions was three times slower with
+    GCC 15, four times with GCC 13 (CI)
+  */
+  GAOL_INLINE bool invalid_operand(const gaol_core::interval&)
+  {
+    return false;
+  }
+
+  GAOL_INLINE bool invalid_operand(const gaol_core::interval&, const gaol_core::interval&)
+  {
+    return false;
+  }
+
+  GAOL_INLINE bool invalid_operand(const gaol_core::interval&, const gaol_core::interval&,
+                                   const gaol_core::interval&)
+  {
+    return false;
+  }
+#endif // GAOL_VECTOR_INTERVALS
 
   template <class Interval> GAOL_INLINE bool invalid_operand_of(const Interval& x)
   {
     return invalid_operand(x);
   }
+
+#if GAOL_VECTOR_INTERVALS
+  /*
+    The twins of the operations of the headers (GAOL v5). An operation whose
+    code is in the headers, x &= y, x <= y or subset(a, b), starts with
+    GAOL_RETURN_IF_WATCHED(twin(...)): where some thread has the InvalidOperand
+    mode on, it returns what its twin returns, a function kept out of line
+    (GAOL_OUT_OF_LINE) that checks the operands and computes the operation;
+    otherwise it computes, the path that runs paying one load and one jump.
+    The twin takes the lanes of the operands by value and gives a value, and
+    the call never comes back into the code of the operation:
+    - a check that came back, if (invalid_operand(x, y)) ... followed by the
+      operation, made GCC 11 and 13 keep in memory the bounds that x &= y and
+      x | y compare, on every path, and those operations three times slower
+      in a loop (1.6 ns to 5 ns, Intel i7-1185G7, and in the CI with GCC 13);
+    - a twin given x by its address, a member function of x, made Clang 21
+      store x in memory at each turn of such a loop, 0.2 ns more.
+    With the FPU intervals, which check nothing, it is empty.
+  */
+#  define GAOL_RETURN_IF_WATCHED(twin) \
+     if (::gaol_detail::invalid_operand_watched()) { return twin; }
+
+  //! (x.*relation)(y) of the intervals of the lanes, false for an invalid operand: out of line (GAOL v5)
+  GAOL_OUT_OF_LINE bool GAOL_VECTORCALL watched_relation_lanes(bool (gaol_core::interval::*relation)(const gaol_core::interval&) const,
+                                                               stored_lanes x, stored_lanes y)
+  {
+    if (invalid_operand_lanes(x, y)) {
+      return false;
+    }
+    const gaol_core::interval a(x, unchecked_bounds), b(y, unchecked_bounds);
+    return (a.*relation)(b);
+  }
+
+  //! (x.*predicate)() of the interval of the lanes, false for an invalid operand: out of line (GAOL v5)
+  GAOL_OUT_OF_LINE bool GAOL_VECTORCALL watched_predicate_lanes(bool (gaol_core::interval::*predicate)() const, stored_lanes x)
+  {
+    if (invalid_operand_lanes(x)) {
+      return false;
+    }
+    const gaol_core::interval a(x, unchecked_bounds);
+    return (a.*predicate)();
+  }
+
+  //! (x.*number)() of the interval of the lanes, NaN for an invalid operand: out of line (GAOL v5)
+  GAOL_OUT_OF_LINE double GAOL_VECTORCALL watched_number_lanes(double (gaol_core::interval::*number)() const, stored_lanes x)
+  {
+    if (invalid_operand_lanes(x)) {
+      return std::numeric_limits<double>::quiet_NaN();
+    }
+    const gaol_core::interval a(x, unchecked_bounds);
+    return (a.*number)();
+  }
+
+  //! The twin of a relation of two intervals, x <= y or subset(x, y) (GAOL v5)
+  GAOL_INLINE bool watched_relation(bool (gaol_core::interval::*relation)(const gaol_core::interval&) const,
+                                    const gaol_core::interval& x, const gaol_core::interval& y)
+  {
+    return watched_relation_lanes(relation, lanes_of(x), lanes_of(y));
+  }
+
+  //! The twin of a boolean function of an interval, isEmpty(x) (GAOL v5)
+  GAOL_INLINE bool watched_predicate(bool (gaol_core::interval::*predicate)() const, const gaol_core::interval& x)
+  {
+    return watched_predicate_lanes(predicate, lanes_of(x));
+  }
+
+  //! The twin of a number of an interval, wid(x) (GAOL v5)
+  GAOL_INLINE double watched_number(double (gaol_core::interval::*number)() const, const gaol_core::interval& x)
+  {
+    return watched_number_lanes(number, lanes_of(x));
+  }
+#else
+#  define GAOL_RETURN_IF_WATCHED(twin)
+#endif // GAOL_VECTOR_INTERVALS
 } // namespace gaol_detail
 
 namespace gaol_core {
@@ -2716,33 +2833,25 @@ GAOL_INLINE interval interval::centered_form(double m, double r)
   //@{
 GAOL_NODISCARD GAOL_INLINE bool operator<=(const interval &I1, const interval &I2)
   {
-    if (gaol_detail::invalid_operand(I1, I2)) {
-      return false;
-    }
+    GAOL_RETURN_IF_WATCHED(gaol_detail::watched_relation(&interval::certainly_leq, I1, I2))
     return I1.certainly_leq(I2);
   }
 
 GAOL_NODISCARD GAOL_INLINE bool operator>=(const interval &I1, const interval &I2)
   {
-    if (gaol_detail::invalid_operand(I1, I2)) {
-      return false;
-    }
+    GAOL_RETURN_IF_WATCHED(gaol_detail::watched_relation(&interval::certainly_geq, I1, I2))
     return I1.certainly_geq(I2);
   }
 
 GAOL_NODISCARD GAOL_INLINE bool operator<(const interval &I1, const interval &I2)
   {
-    if (gaol_detail::invalid_operand(I1, I2)) {
-      return false;
-    }
+    GAOL_RETURN_IF_WATCHED(gaol_detail::watched_relation(&interval::certainly_le, I1, I2))
     return I1.certainly_le(I2);
   }
 
 GAOL_NODISCARD GAOL_INLINE bool operator>(const interval &I1, const interval &I2)
   {
-    if (gaol_detail::invalid_operand(I1, I2)) {
-      return false;
-    }
+    GAOL_RETURN_IF_WATCHED(gaol_detail::watched_relation(&interval::certainly_ge, I1, I2))
     return I1.certainly_ge(I2);
   }
 
@@ -2755,17 +2864,13 @@ GAOL_NODISCARD GAOL_INLINE bool operator>(const interval &I1, const interval &I2
   */
 GAOL_NODISCARD GAOL_INLINE bool operator==(const interval &I1, const interval &I2)
   {
-    if (gaol_detail::invalid_operand(I1, I2)) {
-      return false;
-    }
+    GAOL_RETURN_IF_WATCHED(gaol_detail::watched_relation(&interval::set_eq, I1, I2))
     return I1.set_eq(I2);
   }
 
 GAOL_NODISCARD GAOL_INLINE bool operator!=(const interval &I1, const interval &I2)
   {
-    if (gaol_detail::invalid_operand(I1, I2)) {
-      return false;
-    }
+    GAOL_RETURN_IF_WATCHED(gaol_detail::watched_relation(&interval::set_neq, I1, I2))
     return I1.set_neq(I2);
   }
 

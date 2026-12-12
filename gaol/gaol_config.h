@@ -70,6 +70,18 @@
 #  define GAOL_COLD
 #endif
 
+/* GAOL_OUT_OF_LINE: an inline function of the headers that the compiler is
+   told never to inline, the twin of an operation of the headers that checks
+   its operands where some thread has the InvalidOperand mode on (GAOL v5,
+   see GAOL_RETURN_IF_WATCHED() in gaol/core/gaol_interval_core.h) */
+#if defined(__GNUC__) || defined(__clang__)
+#  define GAOL_OUT_OF_LINE __attribute__((noinline)) inline
+#elif defined(_MSC_VER)
+#  define GAOL_OUT_OF_LINE __declspec(noinline) inline
+#else
+#  define GAOL_OUT_OF_LINE inline
+#endif
+
 /* GAOL_PUBLIC: what GAOL's public declarations carry, __GAOL_PUBLIC__ in
    GAOL 4 (GAOL v5). With GCC and Clang, the default visibility where the
    library is compiled with -fvisibility=hidden (GAOL_HAVE_VISIBILITY_OPTIONS),

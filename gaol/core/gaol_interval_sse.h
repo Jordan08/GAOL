@@ -164,10 +164,25 @@ empty (GAOL v5).
 */
 GAOL_INLINE interval& interval::operator&=(const interval& I)
 {
-  if (gaol_detail::invalid_operand(*this, I)) {
-    *this = interval::emptyset();
+  if (gaol_detail::invalid_operand_watched()) {
+    xmmbounds = intersect_watched(xmmbounds, I.xmmbounds);
     return *this;
   }
+  return intersect_unwatched(I);
+}
+
+GAOL_OUT_OF_LINE __m128d GAOL_VECTORCALL interval::intersect_watched(__m128d x, __m128d y)
+{
+  if (gaol_detail::invalid_operand_lanes(x, y)) {
+    return _mm_set1_pd(std::numeric_limits<double>::quiet_NaN());
+  }
+  interval r(x, gaol_detail::unchecked_bounds);
+  r.intersect_unwatched(interval(y, gaol_detail::unchecked_bounds));
+  return r.get_xmminterval();
+}
+
+GAOL_INLINE interval& interval::intersect_unwatched(const interval& I)
+{
   xmm2d bd, Ibd;
   _mm_store_pd(bd,xmmbounds);
   _mm_store_pd(Ibd,I.xmmbounds);
@@ -212,10 +227,25 @@ GAOL_INLINE interval& interval::operator&=(const interval& I)
 // [3, 100]*2^-1074
 GAOL_INLINE interval& interval::operator|=(const interval& I)
 {
-  if (gaol_detail::invalid_operand(*this, I)) {
-    *this = interval::emptyset();
+  if (gaol_detail::invalid_operand_watched()) {
+    xmmbounds = hull_watched(xmmbounds, I.xmmbounds);
     return *this;
   }
+  return hull_unwatched(I);
+}
+
+GAOL_OUT_OF_LINE __m128d GAOL_VECTORCALL interval::hull_watched(__m128d x, __m128d y)
+{
+  if (gaol_detail::invalid_operand_lanes(x, y)) {
+    return _mm_set1_pd(std::numeric_limits<double>::quiet_NaN());
+  }
+  interval r(x, gaol_detail::unchecked_bounds);
+  r.hull_unwatched(interval(y, gaol_detail::unchecked_bounds));
+  return r.get_xmminterval();
+}
+
+GAOL_INLINE interval& interval::hull_unwatched(const interval& I)
+{
   if (is_empty()) {
     *this = I;
     return *this;
@@ -290,10 +320,16 @@ GAOL_INLINE interval::xmm_bounds& interval::get_xmminterval(void)
 // once the definitions were apart, where they had inlined it)
 GAOL_INLINE interval interval::operator-(void) const
 {
-  if (gaol_detail::invalid_operand(*this)) {
-    return interval::emptyset();
-  }
+  GAOL_RETURN_IF_WATCHED(interval(opposite_watched(xmmbounds), gaol_detail::unchecked_bounds))
   return interval(_mm_shuffle_pd(xmmbounds,xmmbounds,_MM_SHUFFLE2(0,1)), gaol_detail::unchecked_bounds);
+}
+
+GAOL_OUT_OF_LINE __m128d GAOL_VECTORCALL interval::opposite_watched(__m128d x)
+{
+  if (gaol_detail::invalid_operand_lanes(x)) {
+    return _mm_set1_pd(std::numeric_limits<double>::quiet_NaN());
+  }
+  return _mm_shuffle_pd(x, x, _MM_SHUFFLE2(0,1));
 }
 
 /*

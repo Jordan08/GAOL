@@ -467,26 +467,31 @@ namespace gaol_ieee1788 {
   //! mid(x): midpoint(); NaN for the empty set, 0 for [-oo, +oo]
   GAOL_NODISCARD inline double mid(const interval& x)
   {
-    return ::gaol_detail::invalid_operand(x) ? std::numeric_limits<double>::quiet_NaN() : x.midpoint();
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_number(&interval::midpoint, x))
+    return x.midpoint();
   }
   //! wid(x): width(); NaN for the empty set
   GAOL_NODISCARD inline double wid(const interval& x)
   {
-    return ::gaol_detail::invalid_operand(x) ? std::numeric_limits<double>::quiet_NaN() : x.width();
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_number(&interval::width, x))
+    return x.width();
   }
   //! rad(x): rad(); NaN for the empty set, +oo for an unbounded interval
   GAOL_NODISCARD inline double rad(const interval& x)
   {
-    return ::gaol_detail::invalid_operand(x) ? std::numeric_limits<double>::quiet_NaN() : x.rad();
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_number(&interval::rad, x))
+    return x.rad();
   }
   //! mag(x), mig(x): mag(), mig(); NaN for the empty set
   GAOL_NODISCARD inline double mag(const interval& x)
   {
-    return ::gaol_detail::invalid_operand(x) ? std::numeric_limits<double>::quiet_NaN() : x.mag();
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_number(&interval::mag, x))
+    return x.mag();
   }
   GAOL_NODISCARD inline double mig(const interval& x)
   {
-    return ::gaol_detail::invalid_operand(x) ? std::numeric_limits<double>::quiet_NaN() : x.mig();
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_number(&interval::mig, x))
+    return x.mig();
   }
   //! midRad(x, m, r): mid_rad(m, r), mid and rad at once (10.5.9)
   inline void midRad(const interval& x, double& m, double& r)
@@ -504,59 +509,71 @@ namespace gaol_ieee1788 {
   
   GAOL_NODISCARD inline bool isEmpty(const interval& x)
   {
-    return !::gaol_detail::invalid_operand(x) && x.is_empty();
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_predicate(&interval::is_empty, x))
+    return x.is_empty();
   }
   GAOL_NODISCARD inline bool isEntire(const interval& x)
   {
-    return !::gaol_detail::invalid_operand(x) && x.is_entire();
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_predicate(&interval::is_entire, x))
+    return x.is_entire();
   }
   //! equal(a, b): a.set_eq(b)
   GAOL_NODISCARD inline bool equal(const interval& a, const interval& b)
   {
-    return !::gaol_detail::invalid_operand(a, b) && a.set_eq(b);
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_relation(&interval::set_eq, a, b))
+    return a.set_eq(b);
   }
   //! subset(a, b): a.set_leq(b), a in b
   GAOL_NODISCARD inline bool subset(const interval& a, const interval& b)
   {
-    return !::gaol_detail::invalid_operand(a, b) && a.set_leq(b);
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_relation(&interval::set_leq, a, b))
+    return a.set_leq(b);
   }
   //! less(a, b), strictLess(a, b): a.less(b), a.strictly_less(b)
   GAOL_NODISCARD inline bool less(const interval& a, const interval& b)
   {
-    return !::gaol_detail::invalid_operand(a, b) && a.less(b);
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_relation(&interval::less, a, b))
+    return a.less(b);
   }
   GAOL_NODISCARD inline bool strictLess(const interval& a, const interval& b)
   {
-    return !::gaol_detail::invalid_operand(a, b) && a.strictly_less(b);
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_relation(&interval::strictly_less, a, b))
+    return a.strictly_less(b);
   }
   //! precedes(a, b), strictPrecedes(a, b): a.certainly_leq(b), a.certainly_le(b)
   GAOL_NODISCARD inline bool precedes(const interval& a, const interval& b)
   {
-    return !::gaol_detail::invalid_operand(a, b) && a.certainly_leq(b);
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_relation(&interval::certainly_leq, a, b))
+    return a.certainly_leq(b);
   }
   GAOL_NODISCARD inline bool strictPrecedes(const interval& a, const interval& b)
   {
-    return !::gaol_detail::invalid_operand(a, b) && a.certainly_le(b);
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_relation(&interval::certainly_le, a, b))
+    return a.certainly_le(b);
   }
   //! interior(a, b): a.set_le(b), a interior to b
   GAOL_NODISCARD inline bool interior(const interval& a, const interval& b)
   {
-    return !::gaol_detail::invalid_operand(a, b) && a.set_le(b);
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_relation(&interval::set_le, a, b))
+    return a.set_le(b);
   }
   //! disjoint(a, b): a.set_disjoint(b)
   GAOL_NODISCARD inline bool disjoint(const interval& a, const interval& b)
   {
-    return !::gaol_detail::invalid_operand(a, b) && a.set_disjoint(b);
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_relation(&interval::set_disjoint, a, b))
+    return a.set_disjoint(b);
   }
   //! isCommonInterval(x): is_common_interval(), nonempty and bounded
   GAOL_NODISCARD inline bool isCommonInterval(const interval& x)
   {
-    return !::gaol_detail::invalid_operand(x) && x.is_common_interval();
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_predicate(&interval::is_common_interval, x))
+    return x.is_common_interval();
   }
   //! isSingleton(x): is_a_double()
   GAOL_NODISCARD inline bool isSingleton(const interval& x)
   {
-    return !::gaol_detail::invalid_operand(x) && x.is_a_double();
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_predicate(&interval::is_a_double, x))
+    return x.is_a_double();
   }
   //! isMember(m, x): set_contains(m), false for an infinite or NaN m
   GAOL_NODISCARD inline bool isMember(double m, const interval& x)

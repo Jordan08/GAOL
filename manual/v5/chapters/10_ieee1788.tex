@@ -587,12 +587,17 @@ the results are those of an operation that checks nothing.
 
 \medskip
 The mode is off at the start of each thread, and is the thread's own. With
-it off, an operation pays one load and one jump that is almost never taken:
-it reads a number that the threads share, how many of them have their mode
-on, and reads the mode of its own thread only where that number is not
-zero. A thread that ends with its mode on leaves that number above zero for
-good, and every operation of the other threads then reads its own mode, out
-of line: a thread turns its mode off before it ends.
+it off, an operation of the SSE2 and the NEON intervals pays one load and
+one jump that is almost never taken: it reads a number that the threads
+share, how many of them have their mode on, and reads the mode of its own
+thread only where that number is not zero. An operator whose code is in the
+headers, \code{x \&= y} or \code{x <= y}, then calls a function of its own,
+which checks the operands and computes, so that the call stays out of the
+path that usually runs. The FPU intervals, which no object can make
+invalid, check nothing. A thread that ends with its mode on leaves that
+number above zero for good, and every operation of the other threads then
+reads its own mode, out of line: a thread turns its mode off before it
+ends.
 
 \begin{Ex}\label{ex:ieee1788-exceptions}
 The program below installs a handler that writes the name of each exception

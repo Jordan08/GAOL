@@ -780,7 +780,7 @@ has to signal \ieee{InvalidOperand} once and return the canonical value,
 with the mode off nothing, and \code{is\_empty()}, \code{left()},
 \code{right()} and \code{set\_contains()} never signal; with
 every kind of intervals, valid operands signal nothing with the mode on.
-Each of the thirteen mutations of the library written with the test fails it: a
+Each of the twenty mutations of the library written with the test fails it: a
 handler or a mode shared by the threads, a signal for every reading, no
 \ieee{PossiblyUndefinedOperation}, one signal for each string of
 \code{textToInterval(sl, sr)}, the constructors of the code of GAOL
@@ -788,8 +788,11 @@ signalling, no canonical value, the signal inside a \code{catch} of GAOL,
 \code{sqrt} that checks no operand, two signaling NaN taken for the
 empty set, \ieee{PossiblyUndefinedOperation} for a literal with a written
 infinity, \code{nth\_root\_rel()} with an order beyond the \code{int}s
-that signals twice, and \code{operator>{}>} that sets its interval and its
-stream after the signal.
+that signals twice, \code{operator>{}>} that sets its interval and its
+stream after the signal, and the twins of the operations of the headers
+(\code{x \&= y}, \code{x |= y}, \code{-x}, the relations, the boolean
+functions and the numbers of \code{gaol\_ieee1788}) that check nothing, or
+that are never called.
 
 \medskip
 \code{reverse} checks the relational functions against the reverse functions

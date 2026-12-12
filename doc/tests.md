@@ -1180,16 +1180,19 @@ which `numbers` checks there too.
   `InvalidOperand` once and return the empty set, `false` or NaN;
   `is_empty()`, `left()`, `right()` and `set_contains()` signal nothing, and
   nothing is signalled with the mode off.
-  Thirteen mutants of the library fail it: a handler or a mode of the whole program,
+  Twenty mutants of the library fail it: a handler or a mode of the whole program,
   a signal for every reading, no `PossiblyUndefinedOperation`, one signal per
   side of `textToInterval(sl, sr)`, a construction of the library that
   signals, no value for an invalid operand, a signal inside the catch of
   `gaol_ieee1788::textToInterval()`, `sqrt()` without the check, two
   signaling NaN taken for the empty set, `PossiblyUndefinedOperation` for a
   literal with a written infinity (`[1e400, inf]`), `nth_root_rel()` with an
-  order beyond the ints that signals twice, and `operator>>` that sets its
+  order beyond the ints that signals twice, `operator>>` that sets its
   interval and its stream after the signal, which a handler that throws
-  leaves undone.
+  leaves undone, and the twins of the operations of the headers
+  (`GAOL_RETURN_IF_WATCHED()`) that check nothing, for `x &= y`, `x |= y`,
+  `-x`, the relations, the boolean functions and the numbers of
+  `gaol_ieee1788`, or that are never called.
 - **`core_math`:** the bounds of the elementary functions against CORE-MATH
   itself. CORE-MATH is correctly rounded in the rounding direction in effect,
   so the tightest bounds of f at a double x are the values it gives rounding

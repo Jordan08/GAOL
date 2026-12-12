@@ -1235,7 +1235,7 @@ of an exception, are in `gaol_core`, `gaol` and `gaol_ieee1788` alike.
   holds no interval. Only the lanes of a register make one (`[2, 1]` or
   `[-0, NaN]` from `interval(const __m128d&)`, the constructor with the tag
   `unchecked_bounds`, `get_xmminterval()` and their NEON forms; the FPU
-  intervals have none). The operation signals once and returns the empty set,
+  intervals have none, and their operations check nothing). The operation signals once and returns the empty set,
   `false`, NaN or `"[empty]"`, rather than what it would compute from the
   object; with the mode off, nothing is checked. Every operation reads the
   mode, each function and each operator taking an interval, but not the
@@ -1274,16 +1274,24 @@ int main()
 }
 ```
 
-The InvalidOperand mode costs every operation one load of a number the
-threads share (the number of threads with the mode on) and one jump that is
-almost never taken, with the mode off in every thread: 4 instructions, which
-took 0.07 to 0.28 ns more on `x + y`, `x * y` and `x / y` (1.2 to 2.9 ns),
-0.1 to 0.2 ns on `floor()` and `max()`, and left the long lines of operations
-within the noise (an Intel i7-1185G7, Clang 21, December 2026); the
-operators that are inline, as `x &= y`, took 0.3 to 0.5 ns more. A thread
-whose mode is on makes the operations of the other threads check their own
-mode, a call: a thread turns it off before it ends. A failing construction
-costs a call to the library, which reads the handler.
+With the SSE2 and the NEON intervals, the InvalidOperand mode costs every
+operation one load of a number the threads share (the number of threads with
+the mode on) and one jump that is almost never taken, with the mode off in
+every thread: 4 instructions, which took 0.07 to 0.23 ns more on `x + y`,
+`x * y` and `x / y` (1.2 to 2.9 ns), 0.1 ns on `floor()` and `max()`, 0.2
+to 0.9 ns on `sqrt()`, `exp()` and `sin()` (7 to 31 ns), and left the long
+lines of operations within the noise (an Intel i7-1185G7, Clang 21, December
+2026). The operators whose code is in the headers, `x &= y`, `x | y`, the
+relations, call a function of their own where some thread has the mode on,
+which keeps the call out of their usual path: `x &= y` took 0.4 ns more with
+Clang 21, 0.5 ns with GCC 11 and 15, and `x <= y` 0.3 ns more with GCC. The
+FPU intervals check nothing and pay nothing. A thread whose mode is on makes
+the operations of the other threads check their own mode, a call: a thread
+turns it off before it ends. A failing construction costs a call to the
+library, which reads the handler: in a loop that builds intervals,
+`interval(a, b)` took 0.8 ns rather than 0.4 with GCC, which reloads at each
+turn the addresses it kept in registers, the loop holding a call on the path
+of the failure (seen in its code), and the same 0.7 ns with Clang.
 
 ## Common errors
 

@@ -1971,6 +1971,7 @@ namespace gaol_core {
     thread_local exception_handler thread_handler = nullptr;
     thread_local bool thread_invalid_operand_mode = false;
 
+#if GAOL_VECTOR_INTERVALS
     /*
       Whether the bits of the two stored bounds <-l, r>, A of -l and B of r,
       hold an interval: two quiet NaN, the empty set; or no NaN, neither
@@ -2002,6 +2003,7 @@ namespace gaol_core {
       const std::int64_t key_r = (B >> 63) != 0 ? -mb : mb;
       return -key_minus_l <= key_r;
     }
+#endif // GAOL_VECTOR_INTERVALS (the FPU intervals check nothing, see gaol_detail::invalid_operand())
   } // namespace
 
   exception_handler set_exception_handler(exception_handler h) noexcept
@@ -2052,36 +2054,46 @@ namespace gaol_detail {
     }
   }
 
-  GAOL_EXCEPTIONS_NOINLINE bool invalid_operand_bits(std::uint64_t x0, std::uint64_t x1)
+#if GAOL_VECTOR_INTERVALS
+  namespace {
+    // Whether the lanes <-l, r> hold an interval, by the bits of each lane,
+    // copied as bytes, never loaded as doubles (GAOL v5)
+    bool valid_lanes(stored_lanes x)
+    {
+      static_assert(sizeof(stored_lanes) == 2 * sizeof(std::uint64_t), "two lanes of 64 bits");
+      std::uint64_t b[2];
+      std::memcpy(b, static_cast<const void*>(&x), sizeof b);
+      return gaol_core::valid_stored_bits(b[0], b[1]);
+    }
+  } // namespace
+
+  GAOL_EXCEPTIONS_NOINLINE bool GAOL_VECTORCALL invalid_operand_lanes(stored_lanes x)
   {
-    if (!gaol_core::thread_invalid_operand_mode || gaol_core::valid_stored_bits(x0, x1)) {
+    if (!gaol_core::thread_invalid_operand_mode || valid_lanes(x)) {
       return false;
     }
     signal_exception(gaol_core::interval_exception::InvalidOperand);
     return true;
   }
 
-  GAOL_EXCEPTIONS_NOINLINE bool invalid_operand_bits(std::uint64_t x0, std::uint64_t x1, std::uint64_t y0, std::uint64_t y1)
+  GAOL_EXCEPTIONS_NOINLINE bool GAOL_VECTORCALL invalid_operand_lanes(stored_lanes x, stored_lanes y)
   {
-    if (!gaol_core::thread_invalid_operand_mode
-        || (gaol_core::valid_stored_bits(x0, x1) && gaol_core::valid_stored_bits(y0, y1))) {
+    if (!gaol_core::thread_invalid_operand_mode || (valid_lanes(x) && valid_lanes(y))) {
       return false;
     }
     signal_exception(gaol_core::interval_exception::InvalidOperand);
     return true;
   }
 
-  GAOL_EXCEPTIONS_NOINLINE bool invalid_operand_bits(std::uint64_t x0, std::uint64_t x1, std::uint64_t y0, std::uint64_t y1,
-                                                     std::uint64_t z0, std::uint64_t z1)
+  GAOL_EXCEPTIONS_NOINLINE bool GAOL_VECTORCALL invalid_operand_lanes(stored_lanes x, stored_lanes y, stored_lanes z)
   {
-    if (!gaol_core::thread_invalid_operand_mode
-        || (gaol_core::valid_stored_bits(x0, x1) && gaol_core::valid_stored_bits(y0, y1)
-            && gaol_core::valid_stored_bits(z0, z1))) {
+    if (!gaol_core::thread_invalid_operand_mode || (valid_lanes(x) && valid_lanes(y) && valid_lanes(z))) {
       return false;
     }
     signal_exception(gaol_core::interval_exception::InvalidOperand);
     return true;
   }
+#endif // GAOL_VECTOR_INTERVALS
 
 } // namespace gaol_detail
 

@@ -33,21 +33,12 @@ namespace gaol_detail {
   */
   GAOL_INLINE bool invalid_lanes(float64x2_t x)
   {
-    double b[2];
-    vst1q_f64(b, x);
-    std::uint64_t u[2];
-    std::memcpy(u, b, sizeof u);
-    return invalid_operand_bits(u[0], u[1]);
+    return invalid_operand_lanes(x);
   }
 
   GAOL_INLINE bool invalid_lanes(float64x2_t x, float64x2_t y)
   {
-    double b[4];
-    vst1q_f64(b, x);
-    vst1q_f64(b + 2, y);
-    std::uint64_t u[4];
-    std::memcpy(u, b, sizeof u);
-    return invalid_operand_bits(u[0], u[1], u[2], u[3]);
+    return invalid_operand_lanes(x, y);
   }
 
   static GAOL_KERNEL_WATCHED float64x2_t add_bounds_watched(float64x2_t x, float64x2_t y);
