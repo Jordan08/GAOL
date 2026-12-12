@@ -341,12 +341,8 @@ namespace gaol_core {
   // The operations with a double tell an infinite d and a NaN with quiet
   // comparisons, as interval(double): a NaN d, which < compared, raised the
   // invalid-operation exception (GAOL v5)
-  interval& interval::operator+=(double d)
+  GAOL_KERNEL_BODY interval& interval::add_double_unwatched(double d)
     {
-      if (gaol_detail::invalid_operand(*this)) {
-        *this = interval::emptyset();
-        return *this;
-      }
       if (is_empty() || !(gaol_detail::quiet_less(-GAOL_INFINITY, d) && gaol_detail::quiet_less(d, GAOL_INFINITY))) { // interval(d) is empty for an infinite d and for a NaN
         *this = interval::emptyset();
         return *this;
@@ -365,12 +361,16 @@ namespace gaol_core {
 #endif
     }
 
-  interval& interval::operator-=(double d)
+  interval& interval::operator+=(double d)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return add_double_unwatched(d);
+    }
+    return gaol_detail::watched_member<&interval::add_double_unwatched>(*this, d);
+  }
+
+  GAOL_KERNEL_BODY interval& interval::sub_double_unwatched(double d)
     {
-      if (gaol_detail::invalid_operand(*this)) {
-        *this = interval::emptyset();
-        return *this;
-      }
       if (is_empty() || !(gaol_detail::quiet_less(-GAOL_INFINITY, d) && gaol_detail::quiet_less(d, GAOL_INFINITY))) { // interval(d) is empty for an infinite d and for a NaN
         *this = interval::emptyset();
         return *this;
@@ -389,12 +389,16 @@ namespace gaol_core {
 #endif
     }
 
-  interval& interval::operator*=(double d)
+  interval& interval::operator-=(double d)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return sub_double_unwatched(d);
+    }
+    return gaol_detail::watched_member<&interval::sub_double_unwatched>(*this, d);
+  }
+
+  GAOL_KERNEL_BODY interval& interval::mul_double_unwatched(double d)
     {
-      if (gaol_detail::invalid_operand(*this)) {
-        *this = interval::emptyset();
-        return *this;
-      }
       if (is_empty() || !(gaol_detail::quiet_less(-GAOL_INFINITY, d) && gaol_detail::quiet_less(d, GAOL_INFINITY))) { // interval(d) is empty for an infinite d and for a NaN
         *this = interval::emptyset();
         return *this;
@@ -442,12 +446,16 @@ namespace gaol_core {
 #endif
     }
 
-  interval& interval::operator/=(double d)
+  interval& interval::operator*=(double d)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return mul_double_unwatched(d);
+    }
+    return gaol_detail::watched_member<&interval::mul_double_unwatched>(*this, d);
+  }
+
+  GAOL_KERNEL_BODY interval& interval::div_double_unwatched(double d)
     {
-      if (gaol_detail::invalid_operand(*this)) {
-        *this = interval::emptyset();
-        return *this;
-      }
       if (is_empty() || !(gaol_detail::quiet_less(-GAOL_INFINITY, d) && gaol_detail::quiet_less(d, GAOL_INFINITY))) { // interval(d) is empty for an infinite d and for a NaN
         *this = interval::emptyset();
         return *this;
@@ -487,12 +495,16 @@ namespace gaol_core {
 #endif
     }
 
-  interval& interval::operator%=(double d)
+  interval& interval::operator/=(double d)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return div_double_unwatched(d);
+    }
+    return gaol_detail::watched_member<&interval::div_double_unwatched>(*this, d);
+  }
+
+  GAOL_KERNEL_BODY interval& interval::mod_double_unwatched(double d)
     {
-      if (gaol_detail::invalid_operand(*this)) {
-        *this = interval::emptyset();
-        return *this;
-      }
       if (is_empty() || !(gaol_detail::quiet_less(-GAOL_INFINITY, d) && gaol_detail::quiet_less(d, GAOL_INFINITY))) { // interval(d) is empty for an infinite d and for a NaN
         *this = interval::emptyset();
         return *this;
@@ -515,6 +527,14 @@ namespace gaol_core {
       GAOL_RND_LEAVE_SSE();
       return *this;
     }
+
+  interval& interval::operator%=(double d)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return mod_double_unwatched(d);
+    }
+    return gaol_detail::watched_member<&interval::mod_double_unwatched>(*this, d);
+  }
 
 
   interval interval::mid() const
@@ -1311,12 +1331,8 @@ interval interval::inverse() const
 //   }
 // #endif
 
-  interval& interval::operator%=(const interval& I)
+  GAOL_KERNEL_BODY interval& interval::mod_unwatched(const interval& I)
   {
-	if (gaol_detail::invalid_operand(*this, I)) {
-	  *this = interval::emptyset();
-	  return *this;
-	}
 	if (is_empty() || I.is_empty()) {
 		*this = interval::emptyset();
 		return *this;
@@ -1442,6 +1458,14 @@ interval interval::inverse() const
 	GAOL_RND_KEEP(xmmbounds);
 	GAOL_RND_LEAVE_SSE();
 	return *this;
+  }
+
+  interval& interval::operator%=(const interval& I)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return mod_unwatched(I);
+    }
+    return gaol_detail::watched_member<&interval::mod_unwatched>(*this, I);
   }
 
   std::ostream& operator<<(std::ostream& out, const __m128d& x)

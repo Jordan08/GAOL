@@ -864,6 +864,16 @@ namespace gaol_core {
     // lanes (GAOL_RETURN_IF_WATCHED(), GAOL v5)
     interval& intersect_unwatched(const interval& I);
     interval& hull_unwatched(const interval& I);
+    // x += d, x -= d, x *= d, x /= d, x %= d and x %= y where no thread has
+    // the InvalidOperand mode on: the operators of the library compute with
+    // them in place, and end in a call of their twin otherwise (GAOL v5, see
+    // gaol_detail::watched_member() in gaol/core/gaol_interval_internal.h)
+    interval& add_double_unwatched(double d);
+    interval& sub_double_unwatched(double d);
+    interval& mul_double_unwatched(double d);
+    interval& div_double_unwatched(double d);
+    interval& mod_double_unwatched(double d);
+    interval& mod_unwatched(const interval& I);
 #  if GAOL_USING_SSE2_INSTRUCTIONS
     static __m128d GAOL_VECTORCALL intersect_watched(__m128d x, __m128d y);
     static __m128d GAOL_VECTORCALL hull_watched(__m128d x, __m128d y);

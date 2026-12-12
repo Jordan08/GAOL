@@ -335,12 +335,8 @@ namespace gaol_detail {
 
 namespace gaol_core {
 
-  interval& interval::operator%=(const interval& I)
+  GAOL_KERNEL_BODY interval& interval::mod_unwatched(const interval& I)
   {
-    if (gaol_detail::invalid_operand(*this, I)) {
-      *this = interval::emptyset();
-      return *this;
-    }
     using namespace neon_detail;
     if (any_lane(vorrq_u64(nan_lanes(neonbounds), nan_lanes(I.neonbounds)))) { // an empty operand
       neonbounds = nan_pair();
@@ -353,6 +349,14 @@ namespace gaol_core {
     GAOL_RND_LEAVE();
     neonbounds = res;
     return *this;
+  }
+
+  interval& interval::operator%=(const interval& I)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return mod_unwatched(I);
+    }
+    return gaol_detail::watched_member<&interval::mod_unwatched>(*this, I);
   }
 
   // The body is upward_access::checked_inverse() of gaol_interval_neon_kernels.h,
@@ -372,12 +376,8 @@ namespace gaol_core {
     (rnd_reread()) before it is compared, so that the modes that flush the
     subnormals to zero, which the check clears, cannot read a subnormal d as 0.
   */
-  interval& interval::operator+=(double d)
+  GAOL_KERNEL_BODY interval& interval::add_double_unwatched(double d)
   {
-    if (gaol_detail::invalid_operand(*this)) {
-      *this = interval::emptyset();
-      return *this;
-    }
     if (is_empty() || !neon_detail::finite_double(d)) { // interval(d) is empty for an infinite d and for a NaN
       neon_detail::keep_branch();
       *this = interval::emptyset();
@@ -390,12 +390,16 @@ namespace gaol_core {
     return *this;
   }
 
-  interval& interval::operator-=(double d)
+  interval& interval::operator+=(double d)
   {
-    if (gaol_detail::invalid_operand(*this)) {
-      *this = interval::emptyset();
-      return *this;
+    if (!gaol_detail::invalid_operand_watched()) {
+      return add_double_unwatched(d);
     }
+    return gaol_detail::watched_member<&interval::add_double_unwatched>(*this, d);
+  }
+
+  GAOL_KERNEL_BODY interval& interval::sub_double_unwatched(double d)
+  {
     if (is_empty() || !neon_detail::finite_double(d)) { // interval(d) is empty for an infinite d and for a NaN
       neon_detail::keep_branch();
       *this = interval::emptyset();
@@ -408,12 +412,16 @@ namespace gaol_core {
     return *this;
   }
 
-  interval& interval::operator*=(double d)
+  interval& interval::operator-=(double d)
   {
-    if (gaol_detail::invalid_operand(*this)) {
-      *this = interval::emptyset();
-      return *this;
+    if (!gaol_detail::invalid_operand_watched()) {
+      return sub_double_unwatched(d);
     }
+    return gaol_detail::watched_member<&interval::sub_double_unwatched>(*this, d);
+  }
+
+  GAOL_KERNEL_BODY interval& interval::mul_double_unwatched(double d)
+  {
     if (is_empty() || !neon_detail::finite_double(d)) { // interval(d) is empty for an infinite d and for a NaN
       neon_detail::keep_branch();
       *this = interval::emptyset();
@@ -436,12 +444,16 @@ namespace gaol_core {
     return *this;
   }
 
-  interval& interval::operator/=(double d)
+  interval& interval::operator*=(double d)
   {
-    if (gaol_detail::invalid_operand(*this)) {
-      *this = interval::emptyset();
-      return *this;
+    if (!gaol_detail::invalid_operand_watched()) {
+      return mul_double_unwatched(d);
     }
+    return gaol_detail::watched_member<&interval::mul_double_unwatched>(*this, d);
+  }
+
+  GAOL_KERNEL_BODY interval& interval::div_double_unwatched(double d)
+  {
     if (is_empty() || !neon_detail::finite_double(d)) { // interval(d) is empty for an infinite d and for a NaN
       neon_detail::keep_branch();
       *this = interval::emptyset();
@@ -464,12 +476,16 @@ namespace gaol_core {
     return *this;
   }
 
-  interval& interval::operator%=(double d)
+  interval& interval::operator/=(double d)
   {
-    if (gaol_detail::invalid_operand(*this)) {
-      *this = interval::emptyset();
-      return *this;
+    if (!gaol_detail::invalid_operand_watched()) {
+      return div_double_unwatched(d);
     }
+    return gaol_detail::watched_member<&interval::div_double_unwatched>(*this, d);
+  }
+
+  GAOL_KERNEL_BODY interval& interval::mod_double_unwatched(double d)
+  {
     if (is_empty() || !neon_detail::finite_double(d)) { // interval(d) is empty for an infinite d and for a NaN
       neon_detail::keep_branch();
       *this = interval::emptyset();
@@ -490,6 +506,14 @@ namespace gaol_core {
     }
     GAOL_RND_LEAVE();
     return *this;
+  }
+
+  interval& interval::operator%=(double d)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return mod_double_unwatched(d);
+    }
+    return gaol_detail::watched_member<&interval::mod_double_unwatched>(*this, d);
   }
 
 

@@ -367,7 +367,13 @@ namespace gaol_core {
     line ([[clang::musttail]]: a function returning an interval through a
     hidden pointer is otherwise never ended with a jump, the pointer being
     kept across the call to be returned). The code of the operation is then
-    f_unwatched(), the code of f before, unchanged.
+    f_unwatched(), the code of f before, unchanged. f_watched() is cold: on
+    64-bit ARM, which has no conditional jump to a function, Clang 21 laid the
+    jump to it out first, and the usual path took two jumps rather than one
+    (sqrt() and floor() 0.34 ns slower on an Apple M2). Testing in place and
+    ending in a call of f_watched() alone was worse on x86-64: Clang saved a
+    register at the entry of sqrt(), and GCC checked the stack protector on
+    every path (read in their code).
   - Elsewhere, f tests the operands itself and computes in place, f_unwatched()
     being inlined into it (f_watched() is unused): GCC keeps the registers of
     the call to the test on its path alone. A call returning an interval on
@@ -405,7 +411,7 @@ namespace gaol_core {
 
 #if GAOL_MUSTTAIL_TWINS
 #  define GAOL_UNWATCHED static GAOL_EXCEPTIONS_NOINLINE
-#  define GAOL_WATCHED static GAOL_EXCEPTIONS_NOINLINE
+#  define GAOL_WATCHED static GAOL_COLD GAOL_EXCEPTIONS_NOINLINE
 #  define GAOL_WATCHED_CALL(f, args, tested, value) \
      if (::gaol_detail::invalid_operand_watched()) { [[clang::musttail]] return f##_watched args; } \
      [[clang::musttail]] return f##_unwatched args;
@@ -987,6 +993,45 @@ namespace gaol_core {
   };
 
 } // namespace gaol_core
+
+#if GAOL_VECTOR_INTERVALS
+namespace gaol_detail {
+  /*
+    The twins of the operators of the library that change their interval
+    (GAOL v5), x /= d or x %= y, out of line: they check the operands, give the
+    empty set for an invalid one, and compute with Unwatched otherwise. The
+    operator computes in the block of its if where no thread has the
+    InvalidOperand mode on, and ends in a call of its twin otherwise, which
+    takes the arguments it was given, in the same registers. The test that
+    came back into the operation, if (invalid_operand(*this)) ... followed by
+    the computation, had Clang 21 for 64-bit ARM save d, this and two more
+    registers at each x /= d, which took 3.5 ns rather than 1.9 on an Apple
+    M2 (read in its code). Cold, a whole function: Clang 21 otherwise laid the
+    jump to the twin out first, the usual path jumping over it, and no part
+    of a window of the rounding direction is split off (see
+    invalid_operand_lanes() in gaol_interval_core.h)
+  */
+  template <gaol_core::interval& (gaol_core::interval::*Unwatched)(double)>
+  GAOL_COLD GAOL_EXCEPTIONS_NOINLINE gaol_core::interval& watched_member(gaol_core::interval& x, double d)
+  {
+    if (invalid_operand(x)) {
+      x = gaol_core::interval::emptyset();
+      return x;
+    }
+    return (x.*Unwatched)(d);
+  }
+
+  template <gaol_core::interval& (gaol_core::interval::*Unwatched)(const gaol_core::interval&)>
+  GAOL_COLD GAOL_EXCEPTIONS_NOINLINE gaol_core::interval& watched_member(gaol_core::interval& x, const gaol_core::interval& y)
+  {
+    if (invalid_operand(x, y)) {
+      x = gaol_core::interval::emptyset();
+      return x;
+    }
+    return (x.*Unwatched)(y);
+  }
+} // namespace gaol_detail
+#endif
 
 /*
   The kernels of each kind of intervals that more than one source takes: the
