@@ -24,9 +24,10 @@
  * last one beyond the largest double too, where it rounds as x * 2^n does.
  * The powers are made from their bits, which no rounding direction changes.
  *
- * This header is C, and is included both by gaol/math/gaol_core_math_port.h,
- * for the sources of CORE-MATH, and by tests/core_math.cpp, which checks it in
- * the four rounding directions on every platform. It is not installed.
+ * This header is C, and is included by gaol/math/gaol_core_math_port.h, for
+ * the sources of CORE-MATH, by gaol/core/gaol_interval_core.cpp and
+ * gaol/core/gaol_interval_pow.cpp, and by tests/core_math.cpp, which checks it
+ * in the four rounding directions on every platform. It is not installed.
  *--------------------------------------------------------------------------
  * Copyright (c) 2026 ENSTA, France
  *

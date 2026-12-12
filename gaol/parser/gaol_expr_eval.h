@@ -293,8 +293,9 @@ namespace gaol_core {
     /*
     The value on the top of the stack of values. An empty stack, which a tree
     leaves when the accept() of one of its nodes visits nothing, sets the
-    error, and gives an interval that means nothing: pop() of the stack takes
-    the value of an earlier evaluation, or none (GAOL v5).
+    error, and gives an interval that means nothing (GAOL v5): pop() of an
+    empty stack gives interval() and reports nothing; before, it took the
+    value of an earlier evaluation, or none.
     */
     interval pop_value() {
       if (stack.empty()) {

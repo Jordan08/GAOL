@@ -132,16 +132,16 @@
 #include <limits.h>
 
 #if defined(__linux__) && (defined(__i386__) || defined(__x86_64__))
-/* Define this if your system is a Linux-based ix86 or compatible */
+/* Linux on an x86 processor, 32-bit or x86-64 */
 #  define GAOL_IX86_LINUX 1
 #elif defined(__linux__) && defined(__aarch64__)
-/* Define this if your system is an AARCH64-based computer under Linux */
+/* Linux on a 64-bit ARM processor */
 #  define GAOL_AARCH64_LINUX 1
 #elif defined(__APPLE__) && (defined(__i386__) || defined(__x86_64__))
-/* Define this if your system is a ix86 running MacOSX */
+/* macOS on an x86 processor */
 #  define GAOL_IX86_MACOSX 1
 #elif defined(__APPLE__) && (defined(__aarch64__) || defined(__arm__))
-/* Define this if your system is an ARM running MacOSX */
+/* macOS on an ARM processor */
 #  define GAOL_ARM_MACOSX 1
 #endif
 /* The three others are 0, as the macros of gaol/gaol_configuration.h, so

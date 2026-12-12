@@ -385,15 +385,8 @@ namespace gaol_core {
     
     expression& expression::operator-=(const expression& e)
     {
-      /* The node, built first, takes a reference on the root it replaces,
-      which the decrement after gives up: the count of that root is
-      unchanged, and the expression is left as it was when new throws (GAOL
-      v5: the decrement came first, and a root shared with another
-      expression lost a reference for good). The expression then takes a
-      reference on its new root, as every constructor does; without it the
-      count of the new root stayed 0, the destructor decremented it to
-      UINT_MAX rather than to 0, and the node was never deleted (GAOL v5,
-      found by LeakSanitizer through tests/expressions.cpp). */
+      // As in operator+=: the new node, built first, takes a reference on the
+      // root it replaces, and the expression one on its new root
       expr_node *const node = new sub_node(*this,e);
       root->dec_refcount();
       root=node;
@@ -403,15 +396,8 @@ namespace gaol_core {
     
     expression& expression::operator*=(const expression& e)
     {
-      /* The node, built first, takes a reference on the root it replaces,
-      which the decrement after gives up: the count of that root is
-      unchanged, and the expression is left as it was when new throws (GAOL
-      v5: the decrement came first, and a root shared with another
-      expression lost a reference for good). The expression then takes a
-      reference on its new root, as every constructor does; without it the
-      count of the new root stayed 0, the destructor decremented it to
-      UINT_MAX rather than to 0, and the node was never deleted (GAOL v5,
-      found by LeakSanitizer through tests/expressions.cpp). */
+      // As in operator+=: the new node, built first, takes a reference on the
+      // root it replaces, and the expression one on its new root
       expr_node *const node = new mult_node(*this,e);
       root->dec_refcount();
       root=node;
@@ -422,7 +408,7 @@ namespace gaol_core {
     // Declared, and not defined: a program using it did not link (GAOL v5)
     expression& expression::operator/=(const expression& e)
     {
-      // As in operator*=: the new node, built first, takes a reference on the
+      // As in operator+=: the new node, built first, takes a reference on the
       // root it replaces, and the expression one on its new root
       expr_node *const node = new div_node(*this,e);
       root->dec_refcount();

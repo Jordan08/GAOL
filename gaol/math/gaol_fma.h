@@ -22,8 +22,8 @@
  * takes its place where there is no instruction (GAOL_SOFT_FMA of
  * gaol/gaol_config.h is 1): GAOL_FMA=OFF, a processor without the
  * instructions (before Intel Haswell and AMD Piledriver), or a build for
- * such a processor. Every other platform keeps the fma() of its C library or
- * its instruction.
+ * such a processor, and the x87 unit with any C library (GAOL_USING_X87_UNIT).
+ * Every other platform keeps the fma() of its C library or its instruction.
  *
  * The product of the two 53-bit significands is exact on 106 bits, c is
  * aligned to it with what falls below the 126 bits kept replaced by a single

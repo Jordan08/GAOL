@@ -735,14 +735,14 @@ namespace gaol_core {
     double right_internal() const;
     /*
       The inverse and the square of a non-empty interval, the rounding
-      direction being upward already, and the square with its check, inline
-      for the sources of the intervals: the integer powers and the roots of
-      negative order, which check the direction once and take the inverse or
-      the square after it (GAOL v5: inverse_upward() and sqr_upward(), private
-      functions of the library, which these sources called). Defined in
-      gaol/core/gaol_interval_internal.h, which these sources alone include,
-      and in the header of the kernels of each kind of intervals that it
-      includes
+      direction being upward already, and the square and the inverse with
+      their check, inline for the sources of the intervals: the integer
+      powers and the roots of negative order, which check the direction once
+      and take the inverse or the square after it (GAOL v5: inverse_upward()
+      and sqr_upward(), private functions of the library, which these sources
+      called). Defined in gaol/core/gaol_interval_internal.h, which these
+      sources alone include, and in the header of the kernels of each kind of
+      intervals that it includes
     */
     friend class upward_access;
     static interval_format::format_t output;
@@ -918,9 +918,9 @@ namespace gaol_core {
   }
 
   /*
-    The relations below compare the bounds with the quiet comparisons of
-    <cmath> (std::islessequal()...) wherever a bound may be NaN, even after a
-    test of the empty set that the comparison follows (GAOL v5): a compiler
+    The relations below compare the bounds with quiet comparisons wherever a
+    bound may be NaN, even after a test of the empty set that the comparison
+    follows (GAOL v5): a compiler
     that vectorizes or if-converts a loop of them computes the comparison for
     the empty operands too, where <, <=, >= or > raise the invalid-operation
     exception on their NaN bounds, as vcmplepd did in a loop of
@@ -1185,11 +1185,13 @@ namespace gaol_core {
 
   /*
     The functions below that compare a bound of an interval that may be empty
-    use the quiet comparisons of <cmath> (std::islessequal()...), as
-    is_empty() does: false for the NaN bounds of the empty set, as <=, <, >=
-    and > are, but raising no invalid-operation exception, which kills with
-    SIGFPE a program that enabled it. On x86 each is one instruction, as the
-    comparison it replaces (ucomisd rather than comisd): Clang 18 compiles
+    use quiet comparisons, as is_empty() does: false for the NaN bounds of the
+    empty set, as <=, <, >= and > are, but raising no invalid-operation
+    exception, which kills with SIGFPE a program that enabled it. They are the
+    comparisons of bounds of the relations above (gaol_detail::bound_less()...,
+    gaol_port.h); when they were the quiet comparisons of <cmath>
+    (std::islessequal()...), each was one instruction on x86, as the
+    comparison it replaced (ucomisd rather than comisd): Clang 18 compiled
     these functions to as many instructions, at the same cost, GCC 13 to a
     few more or a few fewer (GAOL v5)
   */
@@ -1552,9 +1554,9 @@ namespace gaol_core {
     Without it, pow(I,2.5) called pow(const interval&, int), converting a
     double to an int being a standard conversion and converting it to an
     interval a user-defined one: the exponent was truncated, and pow([4],0.5)
-    returned [1]. An integer p within the ints is computed by gaol_pown_ll(),
-    which is defined for negative bases too, any other p by
-    gaol_pow_hybrid(), and an infinite or NaN p gives the empty set. Ported
+    returned [1]. An integer p within the ints gives the result of
+    gaol_pown_ll(), which is defined for negative bases too, any other p that
+    of gaol_pow_hybrid(), and an infinite or NaN p the empty set. Ported
     from the fix of Codac (commit 74086ccb, Jordan Ninin).
   */
   GAOL_NODISCARD extern GAOL_PUBLIC  interval gaol_pow_real(const interval& I, double p);
@@ -1922,10 +1924,6 @@ GAOL_NODISCARD extern GAOL_PUBLIC   interval invabs_rel(const interval &J, const
 
   // Non-methods
   //@{
-  /*!
-    \brief
-   */
-
   /*!
     \brief Returns the sign of d: -1 below 0, 0 at 0 and at -0, 1 above
 

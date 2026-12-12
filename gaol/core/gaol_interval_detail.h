@@ -61,10 +61,11 @@
    constructor (fcmgt) for an empty element too. Loops of is_empty(), of the
    relations, of constructions and of floor() raised it there
    (tests/rounding_direction.cpp, in the continuous integration). With GCC and
-   the FPU intervals, the bounds is_empty() compares, those of the relations
-   that do not call it, and the doubles given to the constructors therefore go
-   through an empty asm statement, which leaves them in their register at no
-   cost but keeps GCC from vectorizing these loops (GAOL v5), with a register
+   the FPU intervals, and the NEON ones (gaol_interval_neon.h), the bounds
+   is_empty() compares, those of the relations that do not call it, and the
+   doubles given to the constructors therefore go through an empty asm
+   statement, which leaves them in their register at no cost but keeps GCC
+   from vectorizing these loops (GAOL v5), with a register
    of the floating-point unit of each processor, memory elsewhere; not the
    constants, which GCC still folds. The scalar code then makes the first,
    quiet comparison before the others. The SSE2 intervals were not concerned,

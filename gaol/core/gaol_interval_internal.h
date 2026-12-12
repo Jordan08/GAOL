@@ -42,7 +42,6 @@
 #include <climits>
 #include <cstdint>
 #include <cstring>
-#include <sstream>
 
 #include "gaol/gaol_config.h"
 #include "gaol/gaol_fpu.h"
@@ -309,9 +308,7 @@ namespace gaol_core {
 #  define GAOL_AVX512_TARGET
 #  define GAOL_NOINLINE __declspec(noinline)
 #endif
-#endif
 
-#if (defined(__x86_64__) || defined(_M_X64)) && GAOL_USING_SSE2_INSTRUCTIONS && GAOL_AVX512_ARITHMETIC
   // The square root of the AVX-512 path (gaol_interval_avx512_impl.h), which
   // sqrt_checked() below calls (GAOL v5)
   GAOL_AVX512_TARGET __m128d fast_sqrt(__m128d x);
@@ -511,8 +508,8 @@ namespace gaol_core {
 
   /*
     The bounds of the elementary functions at the arguments where their value
-    is a double, or one of the constants whose tightest bounds GAOL knows (fork
-    of GAOL): the value of CORE-MATH with the double below it as the lower
+    is a double, or one of the constants whose tightest bounds GAOL knows (GAOL
+    v5): the value of CORE-MATH with the double below it as the lower
     bound is not the tightest bound there. sin(0) = tan(0) = asin(0) = atan(0)
     = 0, cos(0) = 1, acos(1) = 0, acos(0) = asin(1) = atan(+oo) = pi/2,
     acos(-1) = pi, atan(1) = pi/4, and for the hyperbolic functions:
@@ -872,9 +869,11 @@ namespace gaol_core {
     checked_sqr() and checked_inverse(), sqr() and inverse() with their check,
     for x^2 in gaol_pown_ll() and 1/sqrt(x) in nth_root(x, -2) (GAOL v5). A friend of interval (gaol/core/gaol_interval_core.h), for its stored
     bounds. Its functions are inline in the header of the kernels of each kind
-    of intervals, included below, and the square and the inverse of the
-    library call checked_sqr() and checked_inverse(): inverse() and sqr() were inverse_upward() and sqr_upward(), private
-    functions of interval, which gaol_interval_core.cpp alone defined
+    of intervals, included below, and inverse() of the library calls
+    checked_inverse(), its sqr() checked_sqr() with the FPU intervals and the
+    kernel of checked_sqr() with the others: inverse() and sqr() of this class
+    were inverse_upward() and sqr_upward(), private functions of interval,
+    which gaol_interval_core.cpp alone defined
   */
   class upward_access {
   public:

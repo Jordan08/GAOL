@@ -53,8 +53,9 @@ namespace gaol_core {
   // code using GAOL that is compiled with GAOL_DEBUGGING (GAOL v5)
   extern GAOL_PUBLIC int debug_level;
   
-  // GAOL_DEBUG before GAOL v5, now the option of CMake that builds GAOL for
-  // debugging (GAOL v5)
+  // GAOL_DEBUG before GAOL v5, now the name of the setting of CMake that
+  // builds GAOL for debugging (GAOL v5); the commands run where
+  // GAOL_DEBUGGING is 1, in the Debug build of the three builds
   #if GAOL_DEBUGGING
   #  define GAOL_DEBUG_VERBOSE(lvl,cmd) \
   do { if (debug_level>=lvl) {cmd;} } while(0)
