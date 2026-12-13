@@ -21783,8 +21783,9 @@ fi
 
 # The time limit of a test: 300 seconds, which meson gives all of them and CMake
 # gives numbers (GAOL_NUMBERS_TIMEOUT), by timeout of GNU coreutils (gtimeout
-# where Homebrew installs it). A test that hangs fails, rather than holding the
-# build until something stops it (GAOL v5)
+# where only the prefixed name is installed; Homebrew installs both). A test
+# that hangs fails, rather than holding the build until something stops it
+# (GAOL v5)
 for ac_prog in timeout gtimeout
 do
   # Extract the first word of "$ac_prog", so it can be a program name with args.
