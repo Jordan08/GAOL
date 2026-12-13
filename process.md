@@ -14,8 +14,10 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 12 décembre 2026, au commit `47d10f30` de `dev` (la
-fusion de #504, hors des points : le namespace `nearest` retiré), après
+Dernière mise à jour : 13 décembre 2026, au commit `1d6eb4e9` de `dev` (la
+fusion de #506, hors des points : les durées des jobs macOS 15 x86_64 et
+`timeout` sous deux noms), après `47d10f30` (la fusion de #504, hors des
+points : le namespace `nearest` retiré), après
 `f5fcc35b` (la fusion de #501, hors des points : la simplification de
 `gaol/`), après `23fe7f7d` (la fusion de #500 : VN.2, la tâche VN est faite),
 après `4f7ccbff` (la fusion de
@@ -1375,7 +1377,9 @@ git ls-remote --heads origin
   (`4f7ccbff`), et #500 (VN.2 ; 2.3, 3.108 et 7.148) à 18 h 21 UTC
   (`23fe7f7d`), et #501 (hors des points : la simplification de `gaol/` ;
   2.3, 3.108 et 7.150) à 18 h 26 UTC (`f5fcc35b`), et #504 (hors des points :
-  le namespace `nearest` ; 2.3, 3.109 et 7.150) à 18 h 27 UTC (`47d10f30`) ;
+  le namespace `nearest` ; 2.3, 3.109 et 7.150) à 18 h 27 UTC (`47d10f30`),
+  puis, le 13 décembre, #506 (hors des points : les deux questions restées
+  ouvertes de #502 ; 2.3, 3.111 et 7.151) à 7 h 44 UTC (`1d6eb4e9`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
 - **En cours** : #503 (le retrait de `gaol/float/`, une suite de #501,
@@ -1385,7 +1389,8 @@ git ls-remote --heads origin
   des points : les durées des jobs macOS 15 x86_64 sans `coreutils`, et
   `timeout` que Homebrew installe sous deux noms, les deux questions restées
   ouvertes de #502 ; *décidé le 12 décembre*, `TODO_DONE.md` 3.111) est
-  ouverte le 12 décembre. #499 (VN.1, le diagnostic de `reverse`
+  fusionnée le 13 décembre, les registres faits (`TODO_DONE.md` 2.3 et
+  7.151). #499 (VN.1, le diagnostic de `reverse`
   sous Rosetta) et #500 (VN.2, les textes de `-DGAOL_FMA=OFF`, avec le PDF)
   sont fusionnées le 12 décembre, les registres faits (`TODO_DONE.md` 2.3 et
   7.148) : la tâche VN est faite. #501 (la simplification de `gaol/`,
@@ -1402,7 +1407,8 @@ git ls-remote --heads origin
   exécuteurs Intel n'ont pas pu télécharger les sources ; *décidé les 11 et
   12 décembre*, `TODO_DONE.md` 3.111) est fusionnée juste après, les
   registres faits (`TODO_DONE.md` 2.3 et 7.147), ses deux questions restées
-  ouvertes corrigées par #506. #497 (hors des points : la
+  ouvertes corrigées par #506 (fusionnée le 13 décembre). #497 (hors des
+  points : la
   configuration « macOS 15 x86_64 GCC Debug ASan+UBSan » prend `gcc@15`, que
   l'image a déjà, Homebrew 7 ne faisant plus de bouteilles pour macOS sur
   Intel ; *décidé le 10 décembre*, `TODO_DONE.md` 3.107) est fusionnée le 10

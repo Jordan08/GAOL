@@ -1,10 +1,12 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 12 décembre
-2026 (le commit `47d10f30` de `dev`, la fusion de #504, hors des points : le
-namespace `nearest` retiré ; avant, `f5fcc35b`, la fusion de #501, hors des
-points : la simplification de `gaol/` ; avant, `23fe7f7d`, la fusion de #500 :
-VN.2, la tâche VN est faite ; avant, `4f7ccbff`, la fusion de #499 : VN.1 ; avant,
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 13 décembre
+2026 (le commit `1d6eb4e9` de `dev`, la fusion de #506, hors des points : les
+durées des jobs macOS 15 x86_64 et `timeout` sous deux noms ; avant,
+`47d10f30`, la fusion de #504, hors des points : le namespace `nearest`
+retiré ; avant, `f5fcc35b`, la fusion de #501, hors des points : la
+simplification de `gaol/` ; avant, `23fe7f7d`, la fusion de #500 : VN.2, la
+tâche VN est faite ; avant, `4f7ccbff`, la fusion de #499 : VN.1 ; avant,
 `98cea339`, la fusion de #502, hors des points :
 `pipx`, `gcc@15` et `coreutils` sur macOS 15 x86_64 ; avant,
 `2e8b9209`, la fusion de
@@ -129,13 +131,20 @@ est supprimé. Le reste du travail est dans deux autres registres :
   `todo-notes/2026-09-30/`) ; la procédure suivie pour chaque point est dans
   `process.md`.
 
-Sommaire : 1. L'état au 10 décembre ; 2. Les pull requests ; 3. Les décisions,
+Sommaire : 1. L'état au 13 décembre ; 2. Les pull requests ; 3. Les décisions,
 par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 12 décembre 2026
+## 1. L'état au 13 décembre 2026
 
+- **#506, hors des points, fusionnée le 13 décembre** (2.3 et 3.111) : les
+  deux questions restées ouvertes de #502. `doc/continuous-integration.md`
+  donne les durées des jobs macOS 15 x86_64 de `build-systems.yml` sans
+  `coreutils` sur Intel (b15 de 6 à 11 minutes, b14 de 13 à 20) ; les
+  commentaires de `configure.ac`, de `configure` et de l'action
+  `macos-universal-autotools` disent que Homebrew installe `timeout` sous les
+  deux noms.
 - **#501 et #504, hors des points, fusionnées le 12 décembre** (2.3, 3.108 et
   3.109) : la simplification de `gaol/` (des commentaires devenus faux, des
   doublons, le code mort des intervalles de floats ; l'assembleur de chaque
@@ -162,7 +171,7 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
   b14 n'installe plus `coreutils`, dont les exécuteurs Intel n'ont pas pu
   télécharger les sources chez GNU (`make check` y tourne sans limite par
   test). Ses deux questions restées ouvertes sont corrigées par #506,
-  ouverte le 12 décembre (3.111).
+  fusionnée le 13 décembre (3.111).
 - **#498, hors des points, fusionnée le 12 décembre** (2.3 et 3.110) : à
   chaque étiquette, `release.yml` construit la bibliothèque sur les 39
   configurations de la Release v2.2.0 de Codac et 9 variantes AVX-512 (avec
@@ -7643,6 +7652,37 @@ tournait au moment des registres.
   18 h 27 UTC (`47d10f30`, tête `e3d76e2a`) ; sa branche n'est plus sur
   GitHub, la copie locale est supprimée.
 
+- #506 (hors des points : les deux questions restées ouvertes de #502 ;
+  `ci-durations-timeout-comments`, vers `dev`, 3.111) : deux commits,
+  `e9584e09` et `5ab47023`. `doc/continuous-integration.md` donne les durées
+  des jobs macOS 15 x86_64 de `build-systems.yml` sans `coreutils` sur Intel
+  (« Meson, macOS 15 x86_64 » de 6 à 11 minutes, « macOS 15 x86_64,
+  autotools » de 13 à 20, mesurés sur onze runs du 9 au 12 décembre, sur les
+  images d'août et du 7 décembre) ; la conclusion ne change pas (les deux
+  ensemble dépassent les quinze minutes d'un groupe). Les commentaires de
+  `configure.ac` (et de `configure`, engendré de nouveau) et de l'action
+  `macos-universal-autotools` disent que Homebrew installe `timeout` de GNU
+  coreutils sous les noms `timeout` et `gtimeout`, et que `gtimeout` sert là
+  où seul le nom préfixé est installé. Vérifié en local : le `configure` de la
+  branche identique, octet pour octet, à ce qu'autoconf 2.72 engendre de son
+  `configure.ac` ; les YAML se lisent. Relue par un relecteur indépendant :
+  rien de bloquant ; sur ses remarques, les plages de durées élargies à tous
+  les runs du 9 au 12 décembre, « further beyond » retiré (b14 seul a pris
+  moins de quinze minutes dans 3 runs sur 10), et le commentaire de
+  `configure.ac` dit de nouveau pourquoi `gtimeout` est cherché. Pour la
+  synthèse : rien (la documentation de la CI et des commentaires). Sa CI à la
+  fusion : 62 contrôles verts sur 63. Trois jobs étaient tombés au premier
+  essai, le 12 décembre, sur des pannes des exécuteurs (`exec format error`
+  pour les deux jobs armhf ; pour « Ubuntu 24.04 x86_64, rounding direction
+  and exceptions », un `apt-get update` qui ne lisait que
+  `packages.microsoft.com`, d'où « Unable to locate package cmake ») ;
+  relancés une fois le 13 décembre à 7 h 41 UTC, « Containers armhf » et le
+  job Ubuntu sont passés (finis après la fusion), « Debian 13 armhf and arm64
+  rounding direction » est retombé sur `exec format error`. Fusionnée par le
+  mainteneur le 13 décembre à 7 h 44 UTC (`1d6eb4e9`, tête `5ab47023`) ; sa
+  branche n'est plus sur GitHub, la copie locale et son arbre de travail sont
+  supprimés.
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -13474,7 +13514,7 @@ sur les points de VF qui restent. Ses réponses :
     (« relancer »), sans repli sur qemu ; sur une étiquette, la Release
     attend la relance (`process.md` §10 et §13).
 
-### 3.111 Du 10 au 12 décembre : macOS 15 x86_64 sans bouteilles (#502)
+### 3.111 Du 10 au 13 décembre : macOS 15 x86_64 sans bouteilles (#502, #506)
 
 - **Trouvé** (10 décembre, la CI de `dev` sur `bfe2fe5a`) : b15 et b14 c2
   échouent sur l'image du 7 décembre, `brew install pipx` compilant `pipx`
@@ -13509,6 +13549,8 @@ sur les points de VF qui restent. Ses réponses :
   de onze runs du 9 au 12 décembre (b15 de 6 à 11 minutes, b14 de 13 à 20),
   et le commentaire de `configure.ac` dit pourquoi `gtimeout` reste cherché,
   sur ses remarques.
+- **Le 13 décembre** : le mainteneur fusionne #506 à 7 h 44 UTC (2.3) ;
+  rien ne reste de #502.
 
 ### 3.112 Le 12 décembre : `GAOL_USING_SSE3_INSTRUCTIONS`, et la couverture (#503)
 
@@ -17332,6 +17374,15 @@ leurs registres n'étaient pas faits :
   fichiers de `gaol/float/` que #501 changeait supprimés, et la couverture y
   est mesurée de nouveau (3.112).
 
+### 7.151 Le 13 décembre (#506 fusionnée : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, les pull requests ouvertes,
+  « Les jobs macOS 15 x86_64 de `build-systems.yml` »), ce fichier
+  (l'en-tête, le sommaire, 1, 2.3, 3.111, 7.151 et 8.1) et `process.md`
+  (l'en-tête et §12). Par `gh` : #179, et la description de #506 (sa CI à la
+  fusion). La branche `ci-durations-timeout-comments` n'est plus sur GitHub ;
+  la copie locale et son arbre de travail sont supprimés.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -17819,6 +17870,10 @@ leurs registres n'étaient pas faits :
   local.
 - [x] Celle de #502 (`macos-intel-pipx-no-upgrade`), supprimée sur GitHub à
   la fusion le 12 décembre, et sa copie locale dans `GAOL_V8`, avec son arbre
+  de travail du scratchpad (`git worktree remove`), sa pointe étant dans
+  `dev`.
+- [x] Celle de #506 (`ci-durations-timeout-comments`), supprimée sur GitHub à
+  la fusion le 13 décembre, et sa copie locale dans `GAOL_V8`, avec son arbre
   de travail du scratchpad (`git worktree remove`), sa pointe étant dans
   `dev`.
 
