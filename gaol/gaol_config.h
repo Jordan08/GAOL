@@ -97,26 +97,6 @@
 
 
 /* ---------------------------------------------------------------------------
-   The intervals of floats, gaol::intervalf and gaol::interval2f
-
-   Unfinished (sqrt(intervalf) returns its argument, interval2f::inverse()
-   aborts, pow(interval2f, int) does not handle the empty set) and used by
-   nothing: GAOL leaves them out, and none of its three builds has an option
-   to compile them (GAOL v5). A developer of GAOL working on them defines
-   GAOL_FLOAT_INTERVALS below, for GAOL and the code using them alike:
-   gaol/core/gaol_interval_core.cpp then compiles them, gaol::interval2f where SSE3
-   instructions are used (GAOL_USING_SSE3_INSTRUCTIONS), and the code using them
-   includes their headers, gaol/float/gaol_intervalf.h and
-   gaol/float/gaol_interval2f.h, which the builds do not install and
-   gaol/gaol does not include. The three builds read the line below: where it
-   defines GAOL_FLOAT_INTERVALS, they build and run the tests intervalf and
-   interval2f (tests/CMakeLists.txt), which they leave out otherwise.
-   --------------------------------------------------------------------------- */
-
-/* #define GAOL_FLOAT_INTERVALS 1 */
-
-
-/* ---------------------------------------------------------------------------
    The target, from the macros of the compiler
 
    What GAOL needs to know of the processor and the system comes from the

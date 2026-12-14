@@ -335,9 +335,8 @@ request goes to the [issues](https://github.com/Jordan08/GAOL/issues).
 Not planned: decorated intervals (issue
 [#67](https://github.com/Jordan08/GAOL/issues/67)); GAOL has bare intervals
 only (see [Using GAOL](doc/using.md#the-names-of-ieee-1788-2015)). Out of
-scope: intervals of floats (`intervalf`, `interval2f`), which only a
-developer of GAOL compiles, and the interprocedural optimization (`-flto`) as
-an option of the build (see
+scope: the interprocedural optimization (`-flto`) as an option of the build
+(see
 [The three builds](doc/three-builds.md#interprocedural-optimization-is-not-offered)).
 
 ## Contributing

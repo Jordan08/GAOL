@@ -6,7 +6,7 @@
      COPYING.LIB file for information. -->
 # Coverage of the tests
 
-*Written by `coverage/coverage_summary.py` from the report of gcovr, which `cmake --build <build> --target coverage` runs (`-DGAOL_COVERAGE=ON`). Last run: 2026-12-05.*
+*Written by `coverage/coverage_summary.py` from the report of gcovr, which `cmake --build <build> --target coverage` runs (`-DGAOL_COVERAGE=ON`). Last run: 2026-12-12.*
 
 The line-by-line report is [coverage.html](coverage.html), one page holding its own style.
 
@@ -14,10 +14,10 @@ The line-by-line report is [coverage.html](coverage.html), one page holding its 
 
 A run compiles the files of one processor family and the tests run the code of that family only. The runs below are merged (`gcovr --add-tracefile`), so that a line is covered if one of them runs it, and each file of the intervals is counted in the run that compiles it.
 
-- SSE (x86-64): GCC 15.2 on an Intel Core i7-1185G7, the SSE2 intervals, 77 tests of `dev` at `efa575f0` with the examples, none failed (`intervalf` and `interval2f` are skipped by construction), gcovr 7.2.
-- AVX-512 (x86-64): the same machine with `-DGAOL_PRESERVE_ROUNDING=ON`, which takes the AVX-512 path (`GAOL_AVX512_ARITHMETIC`) for `+`, `-`, `*`, `/`, `sqr`, `sqrt` and the integer powers, 77 tests of `dev` at `efa575f0` with the examples, none failed (the same two skipped). The run compiles the SSE2 files too, and all its files are merged: the lines it adds to them are those of the preserved rounding direction.
-- FPU: the same machine with `-DGAOL_SIMD=OFF`, 74 tests of `dev` at `efa575f0` with the examples, none failed (the same two skipped).
-- NEON (64-bit ARM): an Apple M2 with Apple clang 21.0.0 (`llvm-cov gcov`), the NEON intervals, 66 tests of `dev` at `efa575f0` with the examples, none failed (the same two skipped), gcovr 7.2. Only the three files `gaol/core/gaol_interval_neon*.h` are merged: clang does not count the lines of the other files as GCC does, so their lines would not add up.
+- SSE (x86-64): GCC 15.2 on an Intel Core i7-1185G7, the SSE2 intervals, 76 tests of #503 at `7e6aa863` with the examples, none failed, gcovr 7.2.
+- AVX-512 (x86-64): the same machine with `-DGAOL_PRESERVE_ROUNDING=ON`, which takes the AVX-512 path (`GAOL_AVX512_ARITHMETIC`) for `+`, `-`, `*`, `/`, `sqr`, `sqrt` and the integer powers, 76 tests of #503 at `7e6aa863` with the examples, none failed. The run compiles the SSE2 files too, and all its files are merged: the lines it adds to them are those of the preserved rounding direction.
+- FPU: the same machine with `-DGAOL_SIMD=OFF`, 73 tests of #503 at `7e6aa863` with the examples, none failed.
+- NEON (64-bit ARM): an Apple M2 with Apple clang 21.0.0 (`llvm-cov gcov`), the NEON intervals, 64 tests of #503 at `7e6aa863` with the examples, none failed, gcovr 7.2. Only the three files `gaol/core/gaol_interval_neon*.h` are merged: clang does not count the lines of the other files as GCC does, so their lines would not add up.
 
 Each run is `cmake -S . -B <build> -DCMAKE_BUILD_TYPE=Debug -DWITH_TESTS=ON -DWITH_EXAMPLES=ON -DGAOL_COVERAGE=ON` (with `-DGAOL_SIMD=OFF` for the FPU, and `-DGAOL_PRESERVE_ROUNDING=ON` for the AVX-512 path, which a processor with AVX-512 then takes) and `cmake --build <build> --target coverage`, which leaves `<build>/coverage.json`. The merge is `gcovr --root . --merge-mode-functions=merge-use-line-min --filter "$PWD/gaol/" --filter "$PWD/3rd/math-core/" --add-tracefile <run1>.json --add-tracefile <run2>.json ... --html --html-self-contained --html-title "Coverage of GAOL" --output coverage/coverage.html --json merged.json`, and this page is `python3 coverage/coverage_summary.py merged.json coverage/README.md --run ...`.
 
@@ -110,21 +110,21 @@ Sorted by coverage, least covered first.
 
 - `gaol/parser/gaol_expr_eval.h`: 95, 143, 149, 157, 163, 175, 181, 189, 195, 201, 207, 213, 219, 225, 231, 237, 243, 249, 255, 261, 267, 273
 - `gaol/core/gaol_interval_avx512_impl.h`: 582-583, 598, 609-610, 625, 629-630, 646-647, 652-653, 669-670, 675-677, 694-695, 720
-- `gaol/parser/gaol_expression.cpp`: 362, 518, 520, 529, 531, 719, 721, 800, 802, 835, 837, 1010, 1012, 1043, 1045-1046, 1049, 1051, 1083, 1085, 1117, 1119, 1151, 1153, 1185, 1187, 1219, 1221, 1253, 1255, 1288, 1290, 1322, 1324, 1356, 1358, 1425, 1427, 1459, 1461, 1493, 1495, 1561, 1563, 1703, 1724-1725
+- `gaol/parser/gaol_expression.cpp`: 362, 504, 506, 515, 517, 705, 707, 786, 788, 821, 823, 996, 998, 1029, 1031-1032, 1035, 1037, 1069, 1071, 1103, 1105, 1137, 1139, 1171, 1173, 1205, 1207, 1239, 1241, 1274, 1276, 1308, 1310, 1342, 1344, 1411, 1413, 1445, 1447, 1479, 1481, 1547, 1549, 1689, 1710-1711
 - `gaol/core/gaol_interval_io.cpp`: 147, 337, 346, 382, 430-431, 433-435, 458, 460, 469-472, 474-479
 - `gaol/gaol_common.cpp`: 145, 149, 169, 174
-- `gaol/core/gaol_interval_sse_impl.h`: 47, 61, 869, 879-880, 897, 912-913, 928, 937-938, 953-954, 962-964, 979-981, 988-990, 1006-1007
-- `gaol/gaol_common.h`: 308
-- `gaol/core/gaol_interval_core.h`: 1941, 2247, 2249-2254, 2256, 2309-2310, 2312, 2334
+- `gaol/core/gaol_interval_sse_impl.h`: 47, 61, 858, 868-869, 886, 901-902, 917, 926-927, 942-943, 951-953, 968-970, 977-979, 995-996
+- `gaol/gaol_common.h`: 309
+- `gaol/core/gaol_interval_core.h`: 1939, 2245, 2247-2252, 2254, 2307-2308, 2310, 2332
 - `gaol/parser/gaol_eval_stack.h`: 102
-- `gaol/core/gaol_interval_pow.cpp`: 188, 661, 700, 703, 754, 764, 809, 814, 822, 854, 864, 1055-1056, 1251, 1275, 1375
-- `gaol/math/gaol_fma.h`: 215, 226, 586-587
-- `gaol/core/gaol_interval_detail.h`: 347
+- `gaol/core/gaol_interval_pow.cpp`: 188, 660, 699, 702, 753, 763, 808, 813, 821, 853, 863, 1054-1055, 1250, 1274, 1374
+- `gaol/math/gaol_fma.h`: 228, 239, 613-614
+- `gaol/core/gaol_interval_detail.h`: 348
 - `gaol/core/gaol_interval_trig.cpp`: 267, 271, 805, 844, 847
 - `gaol/core/gaol_interval_core.cpp`: 336-338, 1655, 1668
 - `gaol/math/gaol_compoundm1.h`: 196, 372-373, 1427-1428, 1481-1482
 - `gaol/core/gaol_interval_neon_kernels.h`: 411
-- `gaol/core/gaol_interval_internal.h`: 493
+- `gaol/core/gaol_interval_internal.h`: 491
 
 ## CORE-MATH, file by file
 

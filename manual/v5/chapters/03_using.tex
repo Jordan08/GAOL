@@ -157,15 +157,16 @@ the expressions that \code{textToInterval()} builds, which a program does not
 use (\pxref{sec:namespaces}), \file{gaol\_init\_cleanup.h},
 \file{gaol/math/gaol\_core\_math.h}, \file{gaol/math/gaol\_u128.h},
 \file{gaol/math/gaol\_compoundm1.h}, \file{gaol/math/gaol\_roundeven.h},
-\file{gaol/math/gaol\_ldexp.h}, \file{gaol/math/gaol\_core\_math\_port.h},
+\file{gaol/math/gaol\_ldexp.h}, \file{gaol/math/gaol\_core\_math\_port.h} and
 \file{gaol/math/gaol\_double\_op.h} (the bounds at doubles, \code{exp\_dn()}\ldots,
-which are no longer part of the interface), and the intervals of floats,
-\file{gaol/float/gaol\_intervalf.h} and \file{gaol/float/gaol\_interval2f.h}.
+which are no longer part of the interface).
 Headers of GAOL~4 are gone: \file{gaol\_parameters.h}, which declared nothing,
 \file{gaol\_double\_op\_apmathlib.h} and \file{gaol\_double\_op\_crlibm.h}, of the
 mathematical libraries GAOL~4 was built with, \file{gaol\_limits.h}, \file{gaol\_flags.h}, \file{gaol\_profile.h},
 \file{gaol\_allocator.h}, \file{gaol\_exceptions.h}, \file{gaol\_exact.h} with
-\file{sysdeps/}, which \file{dtoa.c} needed, and \file{gaol\_assert.h}, whose
+\file{sysdeps/}, which \file{dtoa.c} needed, \file{gaol\_intervalf.h} and
+\file{gaol\_interval2f.h}, the unfinished intervals of floats, and
+\file{gaol\_assert.h}, whose
 \code{GAOL\_ASSERT} is \code{assert()} now. The header of the parser moved
 to \file{gaol/parser/}, and the headers of the expressions are no longer
 installed (Chapter~\ref{chap:changes}).
