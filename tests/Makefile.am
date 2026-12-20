@@ -159,7 +159,8 @@ gaol_performance_CXXFLAGS = -std=c++14 $(GAOL_TESTS_CXXFLAGS) @GAOL_PC_CFLAGS@
 
 # The benchmark of doc/compare/performance.md, compiled as run_bench.sh
 # compiles it (C++11, with the flags of interval arithmetic and the fused
-# multiply-add instructions, which gaol.pc no longer gives: GAOL v5) and linked
+# multiply-add instructions, which gaol.pc no longer gives: GAOL v5), but for
+# the -msse3 that env.sh adds as the published measures had it, and linked
 # with the static libgaol, as setup.sh builds GAOL v5 for it
 gaol_bench$(EXEEXT): $(top_srcdir)/doc/compare/code/bench_gaol.cpp $(top_builddir)/gaol/libgaol.la
 	$(LIBTOOL) --tag=CXX --mode=link $(CXX) $(DEFS) $(AM_CPPFLAGS) $(CPPFLAGS) \

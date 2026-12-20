@@ -51,7 +51,7 @@ build, and the CMake build follows them, apart from the errors corrected (see
   the library (`compoundm1`, `core_math`, `extended_precision`, `misc`), which
   are compiled as the library;
 - on x86 processors, the intervals are computed with SSE2 instructions
-  (`-msse2 -msse3`; no flag with Visual C++ and clang-cl for x64, where SSE2 is
+  (`-msse2`; no flag with Visual C++ and clang-cl for x64, where SSE2 is
   the baseline of the processor). On 32-bit Windows the C runtime aligns the
   memory of `new` on 8 bytes, and an SSE2 interval needs 16: GCC took it to be
   aligned on 16, and a `std::vector` of SSE2 intervals crashed. GCC and Clang
@@ -144,11 +144,6 @@ build, and the CMake build follows them, apart from the errors corrected (see
   clang-cl needs the runtime library of LLVM: both tell the processor by
   `cpuid` and `xgetbv` (GAOL v5, see
   [Using GAOL](using.md#the-avx-512-path));
-- without the intervals of floats, `gaol::intervalf` and `gaol::interval2f`
-  (SSE3), unfinished, for which no build has an option: only a developer of
-  GAOL compiles them, defining `GAOL_FLOAT_INTERVALS` in `gaol/gaol_config.h`,
-  and the three builds, which read that line, then build and run their tests,
-  `intervalf` and `interval2f`, which they leave out otherwise;
 - with exceptions, the rounding direction left upward, and silent: no line
   on the standard error when GAOL initializes and cleans up, unless
   `GAOL_VERBOSE_MODE` (`--enable-verbose-mode`, `-Denable-verbose-mode=true`)

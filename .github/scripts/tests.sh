@@ -82,7 +82,7 @@ if [ "$linking" = shared ]; then
 else
   libs="$prefix/lib/libgaol.a"
 fi
-grep -H -E "GAOL_PRESERVE_ROUNDING|GAOL_USING_SSE2_INSTRUCTIONS|GAOL_USING_SSE3_INSTRUCTIONS|GAOL_USING_NEON_INSTRUCTIONS|GAOL_VERBOSE_MODE" "$prefix/include/gaol/gaol_configuration.h" || true
+grep -H -E "GAOL_PRESERVE_ROUNDING|GAOL_USING_SSE2_INSTRUCTIONS|GAOL_USING_NEON_INSTRUCTIONS|GAOL_VERBOSE_MODE" "$prefix/include/gaol/gaol_configuration.h" || true
 status=0
 # test_ibex_codac: the cases of the unit tests that IBEX and Codac run on their
 # intervals (GAOL v5). Not expressions, which builds the expressions of

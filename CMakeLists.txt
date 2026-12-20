@@ -167,8 +167,6 @@ set(GAOL_ARM64 ${GAOL_SIMD})
 # report in coverage/ (see coverage/README.md). GCC and Clang only; the build has
 # to be a Debug or an unoptimized one for the counts to follow the source.
 option(GAOL_COVERAGE "Compile GAOL and its tests with the counters of gcov, and add the target coverage, which runs the tests and writes the report in coverage/" OFF)
-# No option for the intervals of floats, gaol::intervalf and gaol::interval2f,
-# unfinished, which only a developer of GAOL compiles (see gaol/gaol_config.h)
 # Interprocedural optimization (link-time optimization) is not offered
 #
 # No option of GAOL turns it on, and GAOL does not turn it off on its own
@@ -468,7 +466,8 @@ endif()
 # GAOL_INTERVAL_FLAGS are the flags of GAOL's own sources and of CORE-MATH, and
 # of the tests that compute in other rounding directions themselves
 # (tests/CMakeLists.txt) and of gaol_bench, the benchmark of make perf, compiled
-# as doc/compare/code/env.sh compiles it (below): the code using GAOL is given
+# as doc/compare/code/env.sh compiles it but for -msse3, which env.sh adds as
+# the published measures had it (below): the code using GAOL is given
 # none of them but -fno-fast-math, and -frounding-math without
 # GAOL_PRESERVE_ROUNDING, for its own doubles (GAOL v5;
 # gaol::gaol and gaol.pc gave them all), as no inline function of the installed
@@ -1222,9 +1221,9 @@ else()
 endif()
 
 # On x86 processors, with GAOL_SIMD (--enable-simd of configure), the intervals
-# of GAOL are computed with SSE2 instructions (gaol/core/gaol_interval_sse.h), and
-# -msse3 is given where the compiler takes it, as configure and meson do (the
-# compiler decides, not the processor). Visual C++ and clang-cl take them on x64 (GAOL v5),
+# of GAOL are computed with SSE2 instructions (gaol/core/gaol_interval_sse.h),
+# as configure and meson do (the compiler decides, not the processor). Visual
+# C++ and clang-cl take them on x64 (GAOL v5),
 # where SSE2 is the baseline of the processor and no flag is to be given
 # (cl does not know -msse2): gaol/core/gaol_interval_sse_impl.h is written for the
 # __m128d of Visual C++, a structure and not a vector, and needs no asm
@@ -1253,7 +1252,6 @@ endif()
 # intervals. On 64-bit Windows the memory is aligned on 16 bytes, and the tests
 # pass without it (MinGW-w64, MSYS2 with GCC and Clang).
 set(GAOL_USING_SSE2_INSTRUCTIONS OFF)
-set(GAOL_USING_SSE3_INSTRUCTIONS OFF)
 set(GAOL_USING_NEON_INSTRUCTIONS OFF)
 set(GAOL_ALIGNED_NEW_FLAGS "")  # for GCC and Clang, C++ only
 set(GAOL_ALIGNED_NEW_FLAGS_STRING "")
@@ -1264,8 +1262,8 @@ set(GAOL_ALIGNED_NEW_FLAGS_STRING "")
 # for arm64, where GAOL_SIMD allows them
 # (GAOL_UNIVERSAL_SSE2 and GAOL_UNIVERSAL_NEON, which the configuration header
 # turns into GAOL_USING_SSE2_INSTRUCTIONS and GAOL_USING_NEON_INSTRUCTIONS
-# according to __x86_64__ and __aarch64__; GAOL v5). No flag: SSE2 and SSE3 are
-# the baseline of the x86_64 of macOS, and NEON of its arm64. The other
+# according to __x86_64__ and __aarch64__; GAOL v5). No flag: SSE2 is the
+# baseline of the x86_64 of macOS, and NEON of its arm64. The other
 # probes of the compiler (the fused multiply-add, the AVX-512 path) fail
 # for one architecture or the other, and stay off.
 set(GAOL_UNIVERSAL_SSE2 OFF)
@@ -1334,11 +1332,6 @@ if(GAOL_SIMD AND NOT GAOL_UNIVERSAL_MACOS AND NOT GAOL_USING_X87_UNIT)
     if(GAOL_COMPILER_SUPPORTS_MSSE2)
       set(GAOL_USING_SSE2_INSTRUCTIONS ON)
       list(APPEND GAOL_INTERVAL_FLAGS -msse2)
-      check_cxx_compiler_flag(-msse3 GAOL_COMPILER_SUPPORTS_MSSE3)
-      if(GAOL_COMPILER_SUPPORTS_MSSE3)
-        set(GAOL_USING_SSE3_INSTRUCTIONS ON)
-        list(APPEND GAOL_INTERVAL_FLAGS -msse3)
-      endif()
     endif()
   endif()
 endif()
@@ -1359,7 +1352,7 @@ message(STATUS "Flags of the code using GAOL: ${GAOL_USER_FLAGS_STRING}")
 if(GAOL_UNIVERSAL_MACOS)
   message(STATUS "SSE2 intervals: by architecture, ${GAOL_UNIVERSAL_SSE2} for x86_64")
 else()
-  message(STATUS "SSE2 intervals: ${GAOL_USING_SSE2_INSTRUCTIONS}, SSE3: ${GAOL_USING_SSE3_INSTRUCTIONS}")
+  message(STATUS "SSE2 intervals: ${GAOL_USING_SSE2_INSTRUCTIONS}")
 endif()
 if(GAOL_ALIGNED_NEW_FLAGS_STRING)
   message(STATUS "Aligned memory for the SSE2 intervals on 32-bit Windows: ${GAOL_ALIGNED_NEW_FLAGS_STRING}")
@@ -1661,9 +1654,7 @@ configure_file(cmake/gaol_configuration.h.in "${CMAKE_CURRENT_BINARY_DIR}/gaol/g
 # The sources listed in gaol/meson.build, those of the intervals in gaol/core/
 # (GAOL v5). gaol_interval_core.cpp includes gaol_interval_neon_impl.h,
 # gaol_interval_sse_impl.h or gaol_interval_fpu_impl.h itself, according to
-# GAOL_USING_NEON_INSTRUCTIONS and GAOL_USING_SSE2_INSTRUCTIONS, and
-# gaol/float/gaol_intervalf_impl.h and gaol/float/gaol_interval2f_impl.h where a
-# developer of GAOL defines GAOL_FLOAT_INTERVALS (see gaol/gaol_config.h).
+# GAOL_USING_NEON_INSTRUCTIONS and GAOL_USING_SSE2_INSTRUCTIONS.
 #
 # A static library, or a shared one with BUILD_SHARED_LIBS=ON: for Visual
 # C++, always a static one, GAOL's declarations being compiled without
@@ -1914,8 +1905,7 @@ install(TARGETS gaol EXPORT gaolTargets
 # CORE-MATH's sources need to compile within GAOL (math/gaol_core_math_port.h,
 # math/gaol_ldexp.h, math/gaol_roundeven.h, math/gaol_round.h, math/gaol_fma.h), the bounds
 # at doubles, *_dn() and *_up(), which are not part of GAOL's interface
-# (math/gaol_double_op.h), and the intervals of floats, which only a developer
-# of GAOL compiles (see gaol/gaol_config.h)
+# (math/gaol_double_op.h)
 set(GAOL_HEADERS
   gaol/gaol.h gaol/gaol_common.h
   gaol/gaol_config.h
@@ -2344,9 +2334,9 @@ if(GAOL_IS_TOP_LEVEL AND NOT GAOL_DEBUG)
   target_compile_definitions(gaol_bench PRIVATE GAOL_BENCH_NAME="gaol5")
   # The flags of interval arithmetic and the fused multiply-add instructions of
   # this build, which gaol::gaol no longer gives but -frounding-math (GAOL v5),
-  # as doc/compare/code/env.sh gives them to the programs of the benchmark: the
-  # line "C++ flags" of doc/compare/performance.md, which run_perf.sh keeps,
-  # says them
+  # as doc/compare/code/env.sh gives them to the programs of the benchmark,
+  # which adds -msse3 as the published measures had it (the line "C++ flags"
+  # of doc/compare/performance.md, which run_perf.sh keeps, says its flags)
   target_compile_options(gaol_bench PRIVATE ${GAOL_INTERVAL_FLAGS} ${GAOL_FMA_FLAGS})
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     find_program(GAOL_BASH bash)

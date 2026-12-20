@@ -1,10 +1,13 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `47d10f30` de `dev` (la fusion
-de #504 le 12 décembre 2026 à 18 h 27 UTC, hors des points : le namespace
+Ce qui reste à faire sur GAOL v5 au commit `1d6eb4e9` de `dev` (la fusion
+de #506 le 13 décembre 2026 à 7 h 44 UTC, hors des points : les durées des
+jobs macOS 15 x86_64 et `timeout` sous deux noms ; avant, `47d10f30`, la
+fusion de #504 le 12 décembre à 18 h 27 UTC, hors des points : le namespace
 `nearest` retiré ; avant, `f5fcc35b`, la fusion de #501 à 18 h 26 UTC, hors
 des points : la simplification de `gaol/` ; avant, `23fe7f7d`, la fusion de
-#500 à 18 h 21 UTC : VN.2, la tâche VN est faite ; avant, `4f7ccbff`, la fusion de #499 à 13 h 54 UTC : VN.1 ; avant,
+#500 à 18 h 21 UTC : VN.2, la tâche VN est faite ; avant, `4f7ccbff`, la
+fusion de #499 à 13 h 54 UTC : VN.1 ; avant,
 `98cea339`, la fusion de #502 à 13 h 34 UTC, hors des points : `pipx`,
 `gcc@15` et `coreutils` sur macOS 15 x86_64, où Homebrew 7 ne fait plus de
 bouteilles ; avant, `2e8b9209`, la fusion de #498 à
@@ -24,11 +27,10 @@ les registres viennent de sa session ; avant, `6b501a43`, la fusion de #488 le
 8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et #485) : la part
 de la synthèse de la tâche VN, faite le 12 décembre (`TODO_DONE.md` 3.108),
 ce que #485 à #489 laissent à faire, et ce que laisse
-la version 5.2.0, faite le 10 décembre, et ce que laissent #498 et #502
-(ci-dessous).
-Deux pull requests sont ouvertes : #503 (le retrait de `gaol/float/`, une
-suite de #501) et #506 (hors des points : les deux questions de #502 restées
-ouvertes), ouvertes le 12 décembre.
+la version 5.2.0, faite le 10 décembre, et ce que laisse #498 (ci-dessous) ;
+#502 ne laisse rien depuis #506.
+Une pull request est ouverte : #503 (le retrait de `gaol/float/`, une suite
+de #501), ouverte le 12 décembre.
 Les tâches de ce fichier, de PA à VN, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -218,18 +220,19 @@ n'exécute pas le code ARM 32 bits se relance, sans qemu (3.110). Restent :
   limite par test (sa réponse du 12 décembre ; `TODO_DONE.md` 3.111). Le
   mainteneur l'a fusionnée le 12 décembre à 13 h 34 UTC (`98cea339` ;
   `TODO_DONE.md` 2.3), sa CI verte sur la nouvelle image. Deux de ses
-  questions ouvertes restaient, que #506, ouverte le 12 décembre sur son mot
+  questions ouvertes restaient ; #506, ouverte le 12 décembre sur son mot
   (« oui, fais la PR sur dev », *décidé le 12 décembre*, `TODO_DONE.md`
-  3.111), corrige :
-  - les durées de `doc/continuous-integration.md` (vers la ligne 500) disent
-    encore que, sur l'image du 7 décembre, `brew` compile `coreutils` et
-    OpenSSL 4 et que la configuration autotools prend 22 minutes ; depuis
-    #502, b14 y prend 16 minutes et b15 8, et la conclusion ne change pas
-    (les deux ensemble dépassent les quinze minutes d'un groupe). #506
-    donne b15 de 6 à 11 minutes et b14 de 13 à 20, mesurés du 9 au 12
-    décembre sur les deux images.
+  3.111) et fusionnée par le mainteneur le 13 décembre à 7 h 44 UTC
+  (`1d6eb4e9` ; `TODO_DONE.md` 2.3), les a corrigées, et rien n'en reste :
+  - les durées de `doc/continuous-integration.md` (vers la ligne 500)
+    disaient encore que, sur l'image du 7 décembre, `brew` compile
+    `coreutils` et OpenSSL 4 et que la configuration autotools prend 22
+    minutes ; depuis #502, b14 y prend 16 minutes et b15 8, et la
+    conclusion ne change pas (les deux ensemble dépassent les quinze
+    minutes d'un groupe). #506 donne b15 de 6 à 11 minutes et b14 de 13 à
+    20, mesurés du 9 au 12 décembre sur les deux images.
   - les commentaires de `configure.ac` (lignes 1106-1107) et de l'action
-    `macos-universal-autotools` (ligne 40) disent que Homebrew donne
+    `macos-universal-autotools` (ligne 40) disaient que Homebrew donnait
     `gtimeout`, alors qu'il installe `timeout` sans préfixe, que `configure`
     trouve en premier ; rien n'en dépend. #506 dit que Homebrew installe les
     deux noms (`configure` engendré de nouveau).

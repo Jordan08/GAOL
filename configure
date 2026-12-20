@@ -680,10 +680,6 @@ HOST_LINUX_TRUE
 PTHREAD_FLAGS
 WITH_EXAMPLES_FALSE
 WITH_EXAMPLES_TRUE
-GAOL_INTERVAL2F_TESTS_FALSE
-GAOL_INTERVAL2F_TESTS_TRUE
-GAOL_FLOAT_INTERVALS_TESTS_FALSE
-GAOL_FLOAT_INTERVALS_TESTS_TRUE
 GAOL_LIBRARY_FMA_FALSE
 GAOL_LIBRARY_FMA_TRUE
 GAOL_TESTS_CXXFLAGS
@@ -19339,11 +19335,10 @@ fi
 
 # On x86 processors (the target of the compiler, rather than the processor of
 # the machine building, as CMakeLists.txt): the intervals are computed with
-# SSE2 instructions (gaol_interval_sse_impl.h), -msse3 is given where the
-# compiler takes it, and on 32-bit x86 the doubles are
-# computed with SSE2 (-mfpmath=sse) rather than on the x87 unit, where CORE-MATH
-# rounds some results twice and some bounds are wrong (see CMakeLists.txt), but
-# for a processor without SSE2 (below, GAOL v5). On
+# SSE2 instructions (gaol_interval_sse_impl.h), and on 32-bit x86 the doubles
+# are computed with SSE2 (-mfpmath=sse) rather than on the x87 unit, where
+# CORE-MATH rounds some results twice and some bounds are wrong (see
+# CMakeLists.txt), but for a processor without SSE2 (below, GAOL v5). On
 # 32-bit Windows (MinGW-w64, MSYS2), where the memory of new is aligned on 8
 # bytes and an SSE2 interval needs 16, the SSE2 intervals need the compiler to
 # ask for aligned memory, -faligned-new=8, which the code using GAOL is given
@@ -19352,7 +19347,6 @@ fi
 # Visual C++ has no such flag to give, and takes the SSE2 intervals that keep
 # their bounds as two doubles (GAOL_SSE2_UNALIGNED_STORAGE of gaol/gaol_config.h).
 using_sse2=no
-has_sse3=no
 using_neon=no
 # On a 32-bit x86 processor without SSE2 (GAOL v5), the doubles are computed on
 # the x87 unit, with GCC and -ffloat-store (GAOL_USING_X87_UNIT, see
@@ -20093,92 +20087,6 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 printf "%s\n" "#define GAOL_USING_SSE2_INSTRUCTIONS 1" >>confdefs.h
 
-            ac_ext=cpp
-ac_cpp='$CXXCPP $CPPFLAGS'
-ac_compile='$CXX -c $CXXFLAGS $CPPFLAGS conftest.$ac_ext >&5'
-ac_link='$CXX -o conftest$ac_exeext $CXXFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
-ac_compiler_gnu=$ac_cv_cxx_compiler_gnu
-
-gaol_save_CXXFLAGS=$CXXFLAGS
-CXXFLAGS="-Werror -msse3"
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the C++ compiler accepts -msse3" >&5
-printf %s "checking whether the C++ compiler accepts -msse3... " >&6; }
-cat confdefs.h - <<_ACEOF >conftest.$ac_ext
-/* end confdefs.h.  */
-
-int
-main (void)
-{
-
-  ;
-  return 0;
-}
-_ACEOF
-if ac_fn_cxx_try_compile "$LINENO"
-then :
-  has_sse3=yes
-else case e in #(
-  e) has_sse3=no ;;
-esac
-fi
-rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: ${has_sse3}" >&5
-printf "%s\n" "${has_sse3}" >&6; }
-CXXFLAGS=$gaol_save_CXXFLAGS
-ac_ext=c
-ac_cpp='$CPP $CPPFLAGS'
-ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
-ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
-ac_compiler_gnu=$ac_cv_c_compiler_gnu
-
-            if test "${has_sse3}" = yes; then
-                CXXFLAGS="${CXXFLAGS} -msse3"
-                GAOL_INTERVAL_CXXFLAGS="${GAOL_INTERVAL_CXXFLAGS} -msse3"
-                ac_ext=c
-ac_cpp='$CPP $CPPFLAGS'
-ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
-ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
-ac_compiler_gnu=$ac_cv_c_compiler_gnu
-
-gaol_save_CFLAGS=$CFLAGS
-CFLAGS="-Werror -msse3"
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the C compiler accepts -msse3" >&5
-printf %s "checking whether the C compiler accepts -msse3... " >&6; }
-cat confdefs.h - <<_ACEOF >conftest.$ac_ext
-/* end confdefs.h.  */
-
-int
-main (void)
-{
-
-  ;
-  return 0;
-}
-_ACEOF
-if ac_fn_c_try_compile "$LINENO"
-then :
-  c_has_sse3=yes
-else case e in #(
-  e) c_has_sse3=no ;;
-esac
-fi
-rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: ${c_has_sse3}" >&5
-printf "%s\n" "${c_has_sse3}" >&6; }
-CFLAGS=$gaol_save_CFLAGS
-ac_ext=c
-ac_cpp='$CPP $CPPFLAGS'
-ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
-ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
-ac_compiler_gnu=$ac_cv_c_compiler_gnu
-
-                if test "${c_has_sse3}" = yes; then
-                    CFLAGS="${CFLAGS} -msse3"
-                fi
-
-printf "%s\n" "#define GAOL_USING_SSE3_INSTRUCTIONS 1" >>confdefs.h
-
-            fi
         fi
     fi
 fi
@@ -20442,9 +20350,6 @@ printf "%s\n" "#define GAOL_AVX512_ARITHMETIC 1" >>confdefs.h
 printf "%s\n" "$as_me: the AVX-512 path left out: this machine does not run the AVX-512 instructions, or GAOL is cross-compiled" >&6;}
     fi
 fi
-
-# No option for the intervals of floats, gaol::intervalf and gaol::interval2f,
-# unfinished, which only a developer of GAOL compiles (see gaol/gaol_config.h)
 
 # The fused multiply-add instructions of the processor, as CMakeLists.txt and
 # meson.build take them (see CMakeLists.txt): -mfma on x86,
@@ -21783,8 +21688,9 @@ fi
 
 # The time limit of a test: 300 seconds, which meson gives all of them and CMake
 # gives numbers (GAOL_NUMBERS_TIMEOUT), by timeout of GNU coreutils (gtimeout
-# where Homebrew installs it). A test that hangs fails, rather than holding the
-# build until something stops it (GAOL v5)
+# where only the prefixed name is installed; Homebrew installs both). A test
+# that hangs fails, rather than holding the build until something stops it
+# (GAOL v5)
 for ac_prog in timeout gtimeout
 do
   # Extract the first word of "$ac_prog", so it can be a program name with args.
@@ -21894,35 +21800,6 @@ fi
 else
   GAOL_LIBRARY_FMA_TRUE='#'
   GAOL_LIBRARY_FMA_FALSE=
-fi
-
-# intervalf and interval2f, the tests of the intervals of floats: built and run
-# only where a developer of GAOL defines GAOL_FLOAT_INTERVALS in
-# gaol/gaol_config.h, interval2f where the build uses the SSE3 instructions
-# (not in a universal build of macOS, has_sse3 being no there), as
-# tests/CMakeLists.txt and tests/meson.build read the same line of the file
-# ([[:space:]] after the name: the CR of a file checked out with CRLF line
-# endings, which CMake and Python drop). Not an option: make runs configure
-# again when the file changes (CONFIG_STATUS_DEPENDENCIES of Makefile.am, with
-# --with-tests) (GAOL v5)
-gaol_float_intervals=no
-if grep -E '^[[:blank:]]*#[[:blank:]]*define[[:blank:]]+GAOL_FLOAT_INTERVALS([[:space:]]|$)' "${srcdir}/gaol/gaol_config.h" >/dev/null 2>&1; then
-    gaol_float_intervals=yes
-fi
- if test "${gaol_float_intervals}" = yes; then
-  GAOL_FLOAT_INTERVALS_TESTS_TRUE=
-  GAOL_FLOAT_INTERVALS_TESTS_FALSE='#'
-else
-  GAOL_FLOAT_INTERVALS_TESTS_TRUE='#'
-  GAOL_FLOAT_INTERVALS_TESTS_FALSE=
-fi
-
- if test "${gaol_float_intervals}" = yes && test "${has_sse3}" = yes; then
-  GAOL_INTERVAL2F_TESTS_TRUE=
-  GAOL_INTERVAL2F_TESTS_FALSE='#'
-else
-  GAOL_INTERVAL2F_TESTS_TRUE='#'
-  GAOL_INTERVAL2F_TESTS_FALSE=
 fi
 
 
@@ -22829,14 +22706,6 @@ Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${GAOL_LIBRARY_FMA_TRUE}" && test -z "${GAOL_LIBRARY_FMA_FALSE}"; then
   as_fn_error $? "conditional \"GAOL_LIBRARY_FMA\" was never defined.
-Usually this means the macro was only invoked conditionally." "$LINENO" 5
-fi
-if test -z "${GAOL_FLOAT_INTERVALS_TESTS_TRUE}" && test -z "${GAOL_FLOAT_INTERVALS_TESTS_FALSE}"; then
-  as_fn_error $? "conditional \"GAOL_FLOAT_INTERVALS_TESTS\" was never defined.
-Usually this means the macro was only invoked conditionally." "$LINENO" 5
-fi
-if test -z "${GAOL_INTERVAL2F_TESTS_TRUE}" && test -z "${GAOL_INTERVAL2F_TESTS_FALSE}"; then
-  as_fn_error $? "conditional \"GAOL_INTERVAL2F_TESTS\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${WITH_EXAMPLES_TRUE}" && test -z "${WITH_EXAMPLES_FALSE}"; then
@@ -25318,7 +25187,6 @@ printf "fused multiply-add\t= ${gaol_fma_flags:-no}\n"
 printf "128-bit integer type\t= ${gaol_has_u128}\n"
 printf "universal macOS\t\t= ${gaol_universal} ${gaol_archs}\n"
 printf "SSE2\t\t\t= ${gaol_sse2_text}\n"
-printf "SSE3\t\t\t= ${has_sse3}\n"
 printf "NEON\t\t\t= ${gaol_neon_text}\n"
 printf "tests\t\t\t= ${with_tests}\n"
 printf "examples\t\t= ${with_examples}\n"

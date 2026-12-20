@@ -4,9 +4,8 @@
  * Tests of GAOL v5: the other functions on intervals.
  *
  * On random intervals, and for the midpoints on intervals of subnormal bounds,
- * compared exactly with the exact results: midpoints (of gaol::intervalf too,
- * where a developer of GAOL compiles it, see gaol/gaol_config.h),
- * widths, magnitudes and mignitudes, Hausdorff distances (of intervals with
+ * compared exactly with the exact results: midpoints, widths, magnitudes and
+ * mignitudes, Hausdorff distances (of intervals with
  * infinite bounds too), nb_fp_numbers() across the two zeros, splitting, integer
  * parts, radii, max() and min() of special bounds; the interval tools: width_enclosure(), inflate(),
  * interval::centered_form(), bisect(), is_bisectable(), hull() and intersect(); the
@@ -29,10 +28,6 @@
  *--------------------------------------------------------------------------*/
 
 #include "gaol_tests.h"
-#ifdef GAOL_FLOAT_INTERVALS
-// Not included by gaol/gaol (see gaol/gaol_config.h)
-#  include "gaol/float/gaol_intervalf.h"
-#endif
 
 #include <algorithm>
 #include <cfenv>
@@ -744,57 +739,6 @@ namespace
           below.set_eq(interval(-1., 0.)) && nb_fp_numbers(below.left(), below.right()) == 0x3FF0000000000001ull,
           [&] { return hex(below); });
   }
-
-#ifdef GAOL_FLOAT_INTERVALS
-  // |x - v|, exactly
-  Exact distance(double x, const Exact& v)
-  {
-    const Exact d = exact(x) + -v;
-    return (compare(d, exact(0.0)) < 0) ? -d : d;
-  }
-
-  // The midpoint of a gaol::intervalf, rounded to the nearest float, ties to
-  // even: it was rounded upward
-  void float_midpoint(const intervalf& X, const std::string& in)
-  {
-    const float finf = std::numeric_limits<float>::infinity();
-    const float l = X.left(), r = X.right(), m = X.midpoint();
-    const Exact middle = quotient(dyadic(l) + dyadic(r), dyadic(2.0));
-    const Exact d = distance(m, middle);
-    const int to_below = compare(d, distance(std::nextafter(m, -finf), middle));
-    const int to_above = compare(d, distance(std::nextafter(m, finf), middle));
-    std::uint32_t bits;
-    std::memcpy(&bits, &m, sizeof bits);
-    const auto describe = [&] { return "[" + hex(l) + ", " + hex(r) + "]: " + hex(m); };
-    check("intervalf::midpoint() within [x]" + in, l <= m && m <= r, describe);
-    check("intervalf::midpoint() the float nearest the exact midpoint, ties to even" + in,
-          to_below <= 0 && to_above <= 0 && ((to_below < 0 && to_above < 0) || (bits & 1u) == 0), describe);
-  }
-
-  template<class Draw>
-  void float_midpoints(const std::string& range, Draw draw)
-  {
-    for (int i = 0; i < nb_random_values; ++i) {
-      const float a = draw(), b = draw();
-      float_midpoint(intervalf(std::min(a, b), std::max(a, b)), " (" + range + ")");
-    }
-  }
-
-  void float_midpoints()
-  {
-    const float finf = std::numeric_limits<float>::infinity(), fmax = std::numeric_limits<float>::max();
-    const float one = 1.0f, after_one = std::nextafter(one, finf), tiny = std::numeric_limits<float>::denorm_min();
-    for (const intervalf& X : { intervalf(one, after_one), intervalf(after_one, std::nextafter(after_one, finf)),
-                                intervalf(0.0f, tiny), intervalf(tiny, 2.0f*tiny), intervalf(fmax / 2.0f, fmax),
-                                intervalf(-fmax, fmax / 4.0f) }) {
-      float_midpoint(X, " (ties, subnormal and huge bounds)");
-    }
-    check("intervalf::midpoint() of unbounded intervals",
-          intervalf(-finf, finf).midpoint() == 0.0f && intervalf(-finf, one).midpoint() == -fmax
-          && intervalf(one, finf).midpoint() == fmax);
-    check("intervalf::midpoint() of the empty set", std::isnan(intervalf::emptyset().midpoint()));
-  }
-#endif // GAOL_FLOAT_INTERVALS
 
   // The comparisons of IEEE 1788-2015 (Tables 10.3 and 10.4), from the bounds:
   // x <0 y is x < y, or x = y infinite
@@ -2007,11 +1951,6 @@ int main()
   nb_fp_numbers_across_zero();
   comparisons();
   intersections();
-#ifdef GAOL_FLOAT_INTERVALS
-  float_midpoints("floats of exponents from -30 to 30", [&] { return static_cast<float>(random(-30, 30)); });
-  float_midpoints("any floats", [&] { return static_cast<float>(random(-149, 126)); });
-  float_midpoints();
-#endif // GAOL_FLOAT_INTERVALS
   relations();
   div_rel_negative_by_mixed();
   periodic_relations_at_every_magnitude();

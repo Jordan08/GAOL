@@ -166,16 +166,6 @@ namespace gaol_unit
 #define CPPUNIT_ASSERT(a) TEST_TRUE(a)
 #define CPPUNIT_FAIL(message) gaol_unit::fail(message, __LINE__)
 
-#ifdef GAOL_FLOAT_INTERVALS
-// The intervals of floats, which only a developer of GAOL compiles (see
-// gaol/gaol_config.h)
-#define TEST_SEQ4(a,b)  TEST_TRUE(interval2f(a).set_eq_all(interval2f(b)))
-#define TEST_EMPTY4(a)  TEST_TRUE(interval2f(a).first().is_empty() || interval2f(a).second().is_empty())
-#define TEST_CONTAINS4(a,b) TEST_TRUE(interval2f(a).set_contains_all(interval2f(b)))
-#define TEST_EQ4(a,b)   TEST_TRUE(hausdorff((a).first(),(b).first())<=1e-5 \
-                                  && hausdorff((a).second(),(b).second())<=1e-5)
-#endif
-
 // main(), which runs the tests of the suite Fixture, named suite in the
 // report, and returns 0 when every check passed
 #define GAOL_UNIT_MAIN(Fixture, suite, ...)                                   \

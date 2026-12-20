@@ -71,9 +71,7 @@ stops the program rather than give its bounds (see
 [The floating-point exceptions](using.md#the-floating-point-exceptions)). They
 hold on every architecture and with every compiler alike, CORE-MATH giving the
 same bits everywhere: there is no other mathematical library to build GAOL with
-(see [What differs from GAOL](differences.md)). The float intervals
-`gaol::intervalf` and `gaol::interval2f`, unfinished, which only a developer of
-GAOL compiles (`gaol/gaol_config.h`), are not covered.
+(see [What differs from GAOL](differences.md)).
 
 ## Basic operations (Table 9.1): tightest required
 
