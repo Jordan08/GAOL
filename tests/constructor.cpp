@@ -71,10 +71,10 @@ public:
                 && std::is_constructible<interval, double, unsigned long long>::value,
                 "interval(n), interval(n, d) and interval(d, n)");
 
-  /* The class is trivially copyable (GAOL v5): an interval is passed and
-     returned in vector registers rather than through memory, with the
-     System V ABI of x86-64 and on 64-bit ARM. A copy constructor written out
-     kept it from being so. */
+  /* The class is trivially copyable (GAOL v5): with the System V ABI of
+     x86-64 and on 64-bit ARM (Linux, macOS), an interval is passed and
+     returned in registers rather than through memory. A copy constructor
+     written out kept it from being so. */
   static_assert(std::is_trivially_copyable<interval>::value, "interval is trivially copyable");
 
   void test_constructor_integers() {
