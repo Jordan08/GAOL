@@ -111,12 +111,6 @@ GAOL_INLINE interval::interval()
   xmmbounds = _mm_set1_pd(std::numeric_limits<double>::infinity());
 }
 
-
-GAOL_INLINE interval::interval(const interval& I)
-{
-  xmmbounds = I.xmmbounds;
-}
-
 /*
 One quiet comparison, std::isunordered() of the two stored lower bounds,
 tells whether either operand is empty, both bounds of the empty set being
