@@ -1,7 +1,9 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `1d6eb4e9` de `dev` (la fusion
-de #506 le 13 décembre 2026 à 7 h 44 UTC, hors des points : les durées des
+Ce qui reste à faire sur GAOL v5 au commit `3693c9b2` de `dev` (la fusion
+de #503 le 14 décembre 2026 à 15 h 25 UTC, hors des points : le retrait de
+`gaol/float/` et de `GAOL_USING_SSE3_INSTRUCTIONS` ; avant, `1d6eb4e9`, la
+fusion de #506 le 13 décembre à 7 h 44 UTC, hors des points : les durées des
 jobs macOS 15 x86_64 et `timeout` sous deux noms ; avant, `47d10f30`, la
 fusion de #504 le 12 décembre à 18 h 27 UTC, hors des points : le namespace
 `nearest` retiré ; avant, `f5fcc35b`, la fusion de #501 à 18 h 26 UTC, hors
@@ -27,10 +29,10 @@ les registres viennent de sa session ; avant, `6b501a43`, la fusion de #488 le
 8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et #485) : la part
 de la synthèse de la tâche VN, faite le 12 décembre (`TODO_DONE.md` 3.108),
 ce que #485 à #489 laissent à faire, et ce que laisse
-la version 5.2.0, faite le 10 décembre, et ce que laisse #498 (ci-dessous) ;
-#502 ne laisse rien depuis #506.
-Une pull request est ouverte : #503 (le retrait de `gaol/float/`, une suite
-de #501), ouverte le 12 décembre.
+la version 5.2.0, faite le 10 décembre, ce que laisse #498, et la part de
+#501, #503 et #504 dans la synthèse (ci-dessous) ; #502 ne laisse rien depuis
+#506.
+Aucune pull request n'est ouverte vers `dev`.
 Les tâches de ce fichier, de PA à VN, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -96,25 +98,37 @@ tranchées, sans autre code que #493 (3.103). Restent :
   la pull request de la version 5.2.0, fusionnée le 9 décembre (ci-dessous ;
   `TODO_DONE.md` 2.3 et 3.107).
 
-## Les suites de #500 et #501
+## Les suites de #500 et #501 sont faites
 
 *Décidé le 12 décembre*, sur les questions ouvertes de ces deux pull
-requests (`TODO_DONE.md` 3.109) ; chaque point est une pull request à part,
+requests (`TODO_DONE.md` 3.109) ; chaque point était une pull request à part,
 traitée l'une après l'autre :
 
 - **Le retrait des intervalles de floats** [M] : `intervalf` et `interval2f`,
-  tout le dossier `gaol/float/`, avec ce qui les nomme (`GAOL_FLOAT_INTERVALS`
-  de `gaol/gaol_config.h`, les tests `intervalf` et `interval2f` dans les
-  trois builds, les textes et le manuel). Décidé à la place d'une correction
-  d'`intervalf(const char*)`, qui oubliait le signe de la borne inférieure
-  (#501, question 6). #501, fusionnée la première, touchait trois fichiers de
-  `gaol/float/` : `dev` est fusionnée dans #503, les trois fichiers
-  supprimés. Ouvert par #503 le 12 décembre (45 fichiers, −5 326 lignes). Sa question ouverte est tranchée
-  le 12 décembre (`TODO_DONE.md` 3.112) : `GAOL_USING_SSE3_INSTRUCTIONS`,
-  qu'aucune source ne lisait plus, part des trois builds et de l'en-tête de
-  configuration, avec `-msse3`, dans #503 (l'assembleur de la bibliothèque
-  est le même sans `-msse3`), et la couverture y est refaite, la part NEON
-  par la session MACarm5 sur l'Apple M2.
+  tout le dossier `gaol/float/`, avec ce qui les nommait
+  (`GAOL_FLOAT_INTERVALS` de `gaol/gaol_config.h`, les tests `intervalf` et
+  `interval2f` dans les trois builds, les textes et le manuel). Décidé à la
+  place d'une correction d'`intervalf(const char*)`, qui oubliait le signe de
+  la borne inférieure (#501, question 6). Fait par #503, fusionnée le 14
+  décembre à 15 h 25 UTC (`TODO_DONE.md` 2.3 ; 53 fichiers, −5 452 lignes),
+  où `dev` était fusionnée après #501, qui touchait trois fichiers de
+  `gaol/float/`. Sur sa question ouverte (`TODO_DONE.md` 3.112),
+  `GAOL_USING_SSE3_INSTRUCTIONS`, qu'aucune source ne lisait plus, y part des
+  trois builds et de l'en-tête de configuration, avec `-msse3` (l'assembleur
+  de la bibliothèque est le même sans `-msse3`), et la couverture y est
+  refaite, la part NEON par la session MACarm5 sur l'Apple M2. Reste sa part
+  de la synthèse, dans la pull request de la prochaine version (les textes
+  sont dans sa description) :
+  - deux lignes du `ChangeLog`, l'une pour `gaol/float/`, l'autre pour
+    `GAOL_USING_SSE3_INSTRUCTIONS` ;
+  - dans `doc/differences.md` : le retrait des intervalles de floats, là où
+    le document dit qu'ils sont « compiled by a developer of GAOL only »
+    (lignes 2866 à 2890) ; `-msse2` seul à la ligne 3074 (« `-msse2 -msse3`
+    where the SSE2 intervals are used ») ; et une phrase pour le code qui
+    utilise GAOL : la macro n'est plus dans l'en-tête installé, et un
+    programme qui teste `#if GAOL_USING_SSE3_INSTRUCTIONS` avertit sous
+    `-Wundef` (une erreur avec `-Werror`) ;
+  - le PDF du manuel, que #503 ne refait pas.
 - **Le namespace `nearest` de `gaol/math/gaol_double_op.h`** : ses 32
   fonctions, qu'aucun fichier n'appelait, retirées par #504, fusionnée le 12
   décembre à 18 h 27 UTC (`TODO_DONE.md` 2.3). Reste sa part de la synthèse
