@@ -1249,7 +1249,8 @@ namespace gaol_core {
     told, and no floating-point instruction runs. Counted under qemu (Clang 18
     to 21, GCC 12 and 14), the common case is 33 to 36 instructions, at most 2
     of them on the vector registers (the move of the two words to a vector
-    register, when they are not stored as a pair), where the lanes compared as
+    register, when they are not stored as a pair; counted when an interval was
+    returned through memory, before the class was trivially copyable), where the lanes compared as
     vectors and told by the constructor of two bounds were 41 to 43, 28 or 29
     of them on the vector registers (47 to 50 when the bounds of the result
     are equal, the constructor then comparing their bits). The bounds are
@@ -1389,7 +1390,7 @@ namespace gaol_core {
       if (!GAOL_UNLIKELY(larger_rotated(a[1], b[1]) >= minus_infinity || la > ra || lb > rb)) {
         const std::uint64_t first = (maximum_wanted ? la > lb : la < lb) ? a[0] : b[0];
         const std::uint64_t second = (maximum_wanted ? ra > rb : ra < rb) ? a[1] : b[1];
-        // The two words are written into the result, not moved to the lanes of a vector register that is stored
+        // The two words are copied into the result, which is returned in v0 since the class is trivially copyable
         interval res = interval::emptyset();
         const std::uint64_t words[2] = { first, second };
         std::memcpy(&res.get_neoninterval(), words, sizeof words);

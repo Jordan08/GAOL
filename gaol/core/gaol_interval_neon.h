@@ -276,11 +276,6 @@ GAOL_INLINE interval::interval()
   neonbounds = vdupq_n_f64(std::numeric_limits<double>::infinity());
 }
 
-GAOL_INLINE interval::interval(const interval& I)
-{
-  neonbounds = I.neonbounds;
-}
-
 GAOL_INLINE double interval::left_internal() const
 {
   return vgetq_lane_f64(neonbounds, 0);

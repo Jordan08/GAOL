@@ -350,14 +350,21 @@ namespace gaol_core {
     template <class T>
     static interval integer_interval(T n, std::false_type) { return interval(gaol_detail::double_below(n), gaol_detail::double_above(n), gaol_detail::silent); }
   public:
-    //! Creates a copy of I
-    interval(const interval& I);
     /*!
-      Copies I: the assignment the compiler declares, written out (GAOL v5).
-      With the copy constructor above, -Wextra warned at each x = y of the
-      code using GAOL that the assignment the compiler declares implicitly
-      is deprecated.
+      Creates a copy of I, and copies I: both defaulted, defined by the
+      compiler (GAOL v5), so that the class is trivially copyable. A copy
+      constructor written out, which copied the bounds as these do, kept it
+      from being so: with the System V ABI of x86-64 and on 64-bit ARM (Linux,
+      macOS), an interval was then passed and returned through memory, at an
+      address the caller gave, where it now travels in registers (xmm0 or v0,
+      two floating-point registers for the FPU intervals). Windows and 32-bit
+      x86 pass and return it through memory either way. A program compiled
+      with the headers of an earlier GAOL is to be compiled again
+      (doc/building.md). With the copy constructor written out, -Wextra also
+      warned at each x = y of the code using GAOL that the assignment declared
+      implicitly is deprecated.
     */
+    interval(const interval& I) = default;
     interval& operator=(const interval& I) = default;
     //! Assigns interval(d): [d, d], and the empty set for an infinite d or a NaN, which signals UndefinedOperation
     interval& operator=(double d);

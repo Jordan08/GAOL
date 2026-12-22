@@ -1,6 +1,6 @@
 # Reporté
 
-Tout ce qui est reporté sur GAOL v5 au 12 décembre 2026 (la dernière version
+Tout ce qui est reporté sur GAOL v5 au 20 décembre 2026 (la dernière version
 publiée est 5.2.0 : `TODO_DONE.md` 3.107) : ce qui vient après la version, ce
 que le mainteneur a reporté indéfiniment, ce qu'il a écarté en laissant une
 porte ouverte, ce qui attend du matériel, et les limites connues. Ce fichier et
@@ -396,7 +396,8 @@ autres registres restent justes.
    à `2b5e4f9`). Depuis #456 (VI.3, le 3 décembre), les scripts redonnent aux
    programmes de GAOL v5 les options de l'arithmétique d'intervalles,
    `-msse2 -msse3` et `-mfma`, que `gaol.pc` donnait avant #449 (VF.20 ; la
-   cible `gaol_bench` de `make perf` aussi, dans les trois builds), et GAOL
+   cible `gaol_bench` de `make perf` aussi, dans les trois builds, sans
+   `-msse3` depuis #503, le 14 décembre), et GAOL
    4.2.3 reçoit `-falign-functions=64`, mais pas `-fPIC` (*décidé le 3
    décembre*, `TODO_DONE.md` 3.80). À la prochaine mesure : supprimer
    `work/prefix/gaol-goualard`, que `setup.sh` garde sinon, construit sans
@@ -885,11 +886,9 @@ qu'elle a relevées sont inscrites ici, en une fois, sans rien changer au code
     fait échouer aucun test ; la synthèse des rapports, retirée par #387
     (`git show 5d07c3a2:todo-notes/synthese.md`, lignes 1191 à 1196),
     proposait de la joindre à R.7, qui est fait.
-11. **Les marques de GAOL 4 dans `gaol/float/`** : 12 `TODO` et `FIXME`
-    (`gaol_interval2f_impl.h` 8, `gaol_intervalf_impl.h` 4) et
-    `tests/interval2f.cpp` 1 ; les intervalles de floats sont désactivés
-    (`GAOL_FLOAT_INTERVALS`) et dits inachevés (`doc/differences.md`, « The
-    intervals of floats are compiled by a developer of GAOL only »).
+11. *Retiré le 20 décembre* : les 13 marques de GAOL 4 (`TODO` et `FIXME`) de
+    `gaol/float/` et de `tests/interval2f.cpp`, parties avec les intervalles
+    de floats, que #503 retire le 14 décembre (`TODO_DONE.md` 2.3 et 3.109).
 12. **Le générateur Xcode avec GAOL inclus par `add_subdirectory`** dans un
     projet parent universel (#205) : non vérifié.
 13. **Les sections à part de Visual C++ arm64** (#262) : « si l'un en montre, la

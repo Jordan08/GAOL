@@ -1,12 +1,14 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 13 décembre
-2026 (le commit `1d6eb4e9` de `dev`, la fusion de #506, hors des points : les
-durées des jobs macOS 15 x86_64 et `timeout` sous deux noms ; avant,
-`47d10f30`, la fusion de #504, hors des points : le namespace `nearest`
-retiré ; avant, `f5fcc35b`, la fusion de #501, hors des points : la
-simplification de `gaol/` ; avant, `23fe7f7d`, la fusion de #500 : VN.2, la
-tâche VN est faite ; avant, `4f7ccbff`, la fusion de #499 : VN.1 ; avant,
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 20 décembre
+2026 (le commit `3693c9b2` de `dev`, la fusion de #503 le 14 décembre, hors des
+points : le retrait de `gaol/float/` et de `GAOL_USING_SSE3_INSTRUCTIONS` ;
+avant, `1d6eb4e9`, la fusion de #506, hors des points : les durées des jobs
+macOS 15 x86_64 et `timeout` sous deux noms ; avant, `47d10f30`, la fusion
+de #504, hors des points : le namespace `nearest` retiré ; avant,
+`f5fcc35b`, la fusion de #501, hors des points : la simplification de
+`gaol/` ; avant, `23fe7f7d`, la fusion de #500 : VN.2, la tâche VN est
+faite ; avant, `4f7ccbff`, la fusion de #499 : VN.1 ; avant,
 `98cea339`, la fusion de #502, hors des points :
 `pipx`, `gcc@15` et `coreutils` sur macOS 15 x86_64 ; avant,
 `2e8b9209`, la fusion de
@@ -131,13 +133,22 @@ est supprimé. Le reste du travail est dans deux autres registres :
   `todo-notes/2026-09-30/`) ; la procédure suivie pour chaque point est dans
   `process.md`.
 
-Sommaire : 1. L'état au 13 décembre ; 2. Les pull requests ; 3. Les décisions,
+Sommaire : 1. L'état au 20 décembre ; 2. Les pull requests ; 3. Les décisions,
 par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 13 décembre 2026
+## 1. L'état au 20 décembre 2026
 
+- **#503, hors des points, fusionnée le 14 décembre** (2.3, 3.109 et 3.112) :
+  les intervalles de floats, `gaol::intervalf` et `gaol::interval2f`, sont
+  retirés, tout le dossier `gaol/float/`, avec leurs tests et la lecture de
+  `GAOL_FLOAT_INTERVALS` par les trois builds ; `GAOL_USING_SSE3_INSTRUCTIONS`
+  part de l'en-tête de configuration et des trois builds, qui ne compilent
+  plus GAOL et CORE-MATH avec `-msse3` (l'assembleur de la bibliothèque est
+  le même sans lui) ; la couverture est mesurée de nouveau à `7e6aa863`
+  (97,6 % des 8 180 lignes de `gaol/`, les totaux du 5 décembre). Reste sa
+  part de la synthèse (`TODO.md`).
 - **#506, hors des points, fusionnée le 13 décembre** (2.3 et 3.111) : les
   deux questions restées ouvertes de #502. `doc/continuous-integration.md`
   donne les durées des jobs macOS 15 x86_64 de `build-systems.yml` sans
@@ -7683,6 +7694,48 @@ tournait au moment des registres.
   branche n'est plus sur GitHub, la copie locale et son arbre de travail sont
   supprimés.
 
+- #503 (hors des points : le retrait des intervalles de floats ;
+  `remove-float-intervals`, vers `dev`, 3.109 et 3.112) : sept commits et
+  deux fusions de `dev` (`8256dcd2` après #499, #500 et #502, `7e6aa863`
+  après #501 et #504), 53 fichiers, +146 et −5 452 lignes. `9a5a3f2d`,
+  `0342c505` et `5cb79b9c` retirent `gaol/float/` (`gaol_intervalf.h`,
+  `gaol_intervalf_impl.h`, `gaol_interval2f.h`, `gaol_interval2f_impl.h` et
+  le générateur `gaol_generator_mul_i2f.py`), les tests `intervalf` et
+  `interval2f`, la lecture de `GAOL_FLOAT_INTERVALS` dans `gaol/gaol_config.h`
+  par les trois builds (le `file(STRINGS)` de CMake, le `grep` de
+  `configure.ac` et ses deux conditionnelles, le `run_command()` de meson, et
+  les dépendances de configuration que `fbb1f01d` avait ajoutées le 8
+  décembre pour cette seule lecture), les macros `TEST_SEQ4`, `TEST_EMPTY4`,
+  `TEST_CONTAINS4` et `TEST_EQ4` de `tests/unit_tests.h`, les listes de
+  l'audit et les textes (`README.md`, sept fichiers de `doc/`, sept parties du
+  manuel ; le PDF n'est pas refait). `8496eaf7` retire
+  `GAOL_USING_SSE3_INSTRUCTIONS` et `-msse3` (3.112) ; `c87de72a` dit que
+  `gaol_bench` n'a plus `-msse3`, que `doc/compare/code/env.sh` garde pour
+  les mesures publiées. `87ce0731` puis `624c1fac` : la couverture, mesurée
+  de nouveau à `7e6aa863` (SSE2, chemin AVX-512 et FPU sur l'Intel Core i7,
+  NEON par MACarm5 sur l'Apple M2) : 97,6 % des 8 180 lignes de `gaol/`, les
+  totaux du 5 décembre, seuls les numéros des lignes jamais exécutées
+  changeant. Vérifié en local : CMake GCC 15 SSE2 `-Werror` (76 tests sur
+  76), Clang 18 FPU (55 sur 55), meson (36 sur 36), autotools (`make check`
+  36 sur 36, `make distcheck`), l'audit des trois builds avec ses six jeux
+  d'options, l'assembleur des 56 sources le même sans `-msse3` (x86-64 avec
+  GCC 15, Clang 18 et 21 ; i386 avec GCC 14), le manuel (409 pages, aucune
+  erreur). Relue par deux relecteurs indépendants, l'un pour `gaol/float/`,
+  l'autre pour SSE3 : rien de bloquant ; leurs remarques prises dans
+  `5cb79b9c` et `c87de72a`. Pour la synthèse : deux lignes du `ChangeLog` et
+  trois changements de `doc/differences.md` (dans sa description ;
+  `TODO.md`). Sa CI à la fusion : 133 contrôles verts, 2 sautés (l'étiquette
+  et la Release) ; trois jobs étaient tombés au premier essai, le 12
+  décembre, sur des pannes des exécuteurs (`exec format error` pour les deux
+  jobs armhf ; `ENOTFOUND` à l'envoi de l'artefact pour « macOS 27 x86_64
+  AppleClang (Rosetta) »), relancés le 13 décembre vers 7 h 42 UTC.
+  Fusionnée par le mainteneur le 14 décembre à 15 h 25 UTC (`3693c9b2`, tête
+  `624c1fac`) ; sa branche n'est plus sur GitHub, la copie locale est
+  supprimée. #506 et #503 changeaient toutes deux `configure.ac` et
+  `configure` : le `configure` et les `Makefile.in` de `3693c9b2` sont ceux
+  qu'engendrent autoconf 2.72 et automake 1.18.1 de ses sources (vérifié le
+  20 décembre).
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -13470,7 +13523,8 @@ sur les points de VF qui restent. Ses réponses :
     inférieure : « finalement retirer complètement intervalf et interval2f,
     c'est-à-dire tout le dossier gaol/float » (`TODO.md`, même section). Les
     choix proposés étaient une pull request de correction avec son test (le
-    choix conseillé), une note dans `TODO_AFTER.md`, rien, ou une issue ;
+    choix conseillé), une note dans `TODO_AFTER.md`, rien, ou une issue. Fait
+    par #503, fusionnée le 14 décembre à 15 h 25 UTC (2.3) ;
   - #500, les commentaires de `configure.ac` et de `meson.build`, la
     description d'`enable-fma` et l'avertissement que seul CMake donne :
     laisser ; la documentation et le manuel suffisent. Les autres choix étaient
@@ -13552,7 +13606,7 @@ sur les points de VF qui restent. Ses réponses :
 - **Le 13 décembre** : le mainteneur fusionne #506 à 7 h 44 UTC (2.3) ;
   rien ne reste de #502.
 
-### 3.112 Le 12 décembre : `GAOL_USING_SSE3_INSTRUCTIONS`, et la couverture (#503)
+### 3.112 Les 12 et 14 décembre : `GAOL_USING_SSE3_INSTRUCTIONS`, et la couverture (#503)
 
 - **Demandé** : « Dans #503, supprime complètement
   GAOL_USING_SSE3_INSTRUCTIONS. Met à jour la couverture et les registres »,
@@ -13581,6 +13635,7 @@ sur les points de VF qui restent. Ses réponses :
   `7e6aa863`, `dev` fusionnée dans #503 après #501 et #504, qui décalent des
   lignes (`624c1fac`) : 97,6 % des 8 180 lignes de `gaol/`, les totaux du 5
   décembre ; le JSON NEON de MACarm5 est le même aux deux commits.
+- **Le 14 décembre** : le mainteneur fusionne #503 à 15 h 25 UTC (2.3).
 
 ## 4. Les points faits, par lettre
 
@@ -17383,6 +17438,19 @@ leurs registres n'étaient pas faits :
   fusion). La branche `ci-durations-timeout-comments` n'est plus sur GitHub ;
   la copie locale et son arbre de travail sont supprimés.
 
+### 7.152 Le 20 décembre (#503 fusionnée : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, les pull requests ouvertes,
+  « Les suites de #500 et #501 sont faites », avec la part de #503 dans la
+  synthèse), ce fichier (l'en-tête, le sommaire, 1, 2.3, 3.109, 3.112, 7.152
+  et 8.1), `TODO_AFTER.md` (l'en-tête ; 2.7 : `gaol_bench` sans `-msse3` ;
+  5.11, les marques de GAOL 4 dans `gaol/float/`, retiré) et `process.md`
+  (l'en-tête, §4.7 et §6.2 : les intervalles de floats retirés, et §12). Par
+  `gh` : #179 et #178. La branche `remove-float-intervals` n'est plus sur
+  GitHub ; la copie locale est supprimée. Le `configure` de la fusion est
+  vérifié (2.3), et les quatre jobs macOS arm64 de la CI de `dev` sur
+  `3693c9b2`, qu'aucun exécuteur n'avait pris (« not acquired »), relancés.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -17876,6 +17944,10 @@ leurs registres n'étaient pas faits :
   la fusion le 13 décembre, et sa copie locale dans `GAOL_V8`, avec son arbre
   de travail du scratchpad (`git worktree remove`), sa pointe étant dans
   `dev`.
+- [x] Celle de #503 (`remove-float-intervals`), supprimée sur GitHub à la
+  fusion le 14 décembre, et sa copie locale dans `GAOL_V9`, le 20 décembre,
+  sa pointe étant dans `dev` ; l'arbre de travail des registres du
+  scratchpad est retiré (`git worktree remove`).
 
 ### 8.2 Les branches inachevées
 

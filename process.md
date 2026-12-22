@@ -14,10 +14,12 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 13 décembre 2026, au commit `1d6eb4e9` de `dev` (la
-fusion de #506, hors des points : les durées des jobs macOS 15 x86_64 et
-`timeout` sous deux noms), après `47d10f30` (la fusion de #504, hors des
-points : le namespace `nearest` retiré), après
+Dernière mise à jour : 20 décembre 2026, au commit `3693c9b2` de `dev` (la
+fusion de #503, hors des points : le retrait de `gaol/float/` et de
+`GAOL_USING_SSE3_INSTRUCTIONS`), après `1d6eb4e9` (la fusion de #506, hors
+des points : les durées des jobs macOS 15 x86_64 et `timeout` sous deux
+noms), après `47d10f30` (la fusion de #504, hors des points : le namespace
+`nearest` retiré), après
 `f5fcc35b` (la fusion de #501, hors des points : la simplification de
 `gaol/`), après `23fe7f7d` (la fusion de #500 : VN.2, la tâche VN est faite),
 après `4f7ccbff` (la fusion de
@@ -386,7 +388,8 @@ un est refusée, quel que soit son gain.
      implicite.
    - Les fonctions `*_dn()` et `*_up()` sur les doubles sont privées
      (`gaol_double_op.h` n'est pas installé).
-   - Les intervalles de floats restent désactivés (`GAOL_FLOAT_INTERVALS`).
+   - Les intervalles de floats, `intervalf` et `interval2f`, sont retirés par
+     #503 (*décidé le 12 décembre*, `TODO_DONE.md` 3.109).
    - Les macros des en-têtes publics commencent par `GAOL_`, et chaque en-tête
      installé compile seul en C++11 avec `-Wall -Wextra -Wold-style-cast
      -Wundef -Werror` (`.github/scripts/headers.sh`) : une macro lue par
@@ -529,8 +532,6 @@ git ls-files -co --exclude-standard | tar -c -T - | tar -x -C $N/src
    cmake --build $N/sse -j4 && (cd $N/sse && ctest -j4 --output-on-failure)
    ```
 
-   `intervalf` et `interval2f` ne sont ni construits ni lancés, sauf là où
-   `gaol/gaol_config.h` définit `GAOL_FLOAT_INTERVALS` (#489).
    `-DGAOL_SIMD=OFF` donne les intervalles FPU, sur x86 comme sur arm64, où
    les intervalles NEON sont le choix par défaut (`GAOL_ARM64` n'est plus une
    option). Les autres réglages (FMA, chemin AVX-512, entier 128 bits, débogage)
@@ -1379,13 +1380,19 @@ git ls-remote --heads origin
   2.3, 3.108 et 7.150) à 18 h 26 UTC (`f5fcc35b`), et #504 (hors des points :
   le namespace `nearest` ; 2.3, 3.109 et 7.150) à 18 h 27 UTC (`47d10f30`),
   puis, le 13 décembre, #506 (hors des points : les deux questions restées
-  ouvertes de #502 ; 2.3, 3.111 et 7.151) à 7 h 44 UTC (`1d6eb4e9`) ;
+  ouvertes de #502 ; 2.3, 3.111 et 7.151) à 7 h 44 UTC (`1d6eb4e9`), puis,
+  le 14 décembre, #503 (hors des points : le retrait des intervalles de
+  floats et de `GAOL_USING_SSE3_INSTRUCTIONS` ; 2.3, 3.109, 3.112 et 7.152) à
+  15 h 25 UTC (`3693c9b2`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : #503 (le retrait de `gaol/float/`, une suite de #501,
-  *décidée le 12 décembre*), ouverte le 12 ; elle retire aussi
-  `GAOL_USING_SSE3_INSTRUCTIONS` et `-msse3`, et refait la couverture, la part
-  NEON par MACarm5 (*décidé le 12 décembre*, `TODO_DONE.md` 3.112). #506 (hors
+- **En cours** : aucune pull request n'est ouverte vers `dev`. #503 (le
+  retrait de `gaol/float/`, une suite de #501, *décidée le 12 décembre*), qui
+  retire aussi `GAOL_USING_SSE3_INSTRUCTIONS` et `-msse3` et refait la
+  couverture, la part NEON par MACarm5 (*décidé le 12 décembre*,
+  `TODO_DONE.md` 3.112), est fusionnée le 14 décembre, les registres faits
+  (`TODO_DONE.md` 2.3 et 7.152) ; reste sa part de la synthèse (`TODO.md`).
+  #506 (hors
   des points : les durées des jobs macOS 15 x86_64 sans `coreutils`, et
   `timeout` que Homebrew installe sous deux noms, les deux questions restées
   ouvertes de #502 ; *décidé le 12 décembre*, `TODO_DONE.md` 3.111) est

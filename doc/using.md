@@ -865,6 +865,16 @@ that needs to know which of two boxes to process first, as a best-first search,
 orders them by a number of its own, the lower bound of an enclosure for
 instance, as `examples/06_global_optimization.cpp` does.
 
+An interval is trivially copyable (`std::is_trivially_copyable<interval>`, GAOL
+v5): a container may copy intervals as bytes, and a function passes and returns
+one in registers rather than through memory, `xmm0` with the System V ABI of
+x86-64 and `v0` on 64-bit ARM (Linux, macOS), two floating-point registers for
+the FPU intervals (Windows and 32-bit x86 pass and return it through memory
+either way; a program compiled with the headers of an earlier GAOL is to be
+compiled again, see `doc/building.md`). The copy constructor that GAOL wrote out kept the class from
+being so until then, with the same copy: `max(x, y)` took 2.05 ns rather than
+2.39 and `pow(x, 2)` 2.28 rather than 2.78 (GCC 15, an Intel i7-1185G7).
+
 ## Tools of interval algorithms
 
 GAOL v5 provides the operations that interval algorithms otherwise write for
