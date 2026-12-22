@@ -71,6 +71,12 @@ public:
                 && std::is_constructible<interval, double, unsigned long long>::value,
                 "interval(n), interval(n, d) and interval(d, n)");
 
+  /* The class is trivially copyable (GAOL v5): with the System V ABI of
+     x86-64 and on 64-bit ARM (Linux, macOS), an interval is passed and
+     returned in registers rather than through memory. A copy constructor
+     written out kept it from being so. */
+  static_assert(std::is_trivially_copyable<interval>::value, "interval is trivially copyable");
+
   void test_constructor_integers() {
     const double two53 = std::ldexp(1.0, 53), two63 = std::ldexp(1.0, 63), two64 = std::ldexp(1.0, 64);
     const volatile long long n = 9007199254740993LL, n2 = 9007199254740994LL; // 2^53 + 1, 2^53 + 2

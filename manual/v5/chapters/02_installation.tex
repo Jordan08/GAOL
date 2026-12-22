@@ -893,6 +893,22 @@ ordinary definition. With MinGW-w64, the GNU linker says for instance
 \emph{multiple definition of gaol\_core::interval::mid\_rad(double\&, double\&)
 const}, and LLD \emph{duplicate symbol}.\newinvfive
 
+A program compiled with the headers of GAOL 5.0.0 to 5.2.x and linked with the
+shared library of this one is to be compiled again too, and nothing says so:
+an interval is trivially copyable, and the functions of the library that
+return one, or a \code{std::pair} of two (\code{bisect()}), return it in
+registers where they returned it through memory, at an address the caller
+gave, with the System V ABI of x86-64 (Linux, macOS), on 64-bit ARM (Linux,
+macOS), and, with the FPU intervals, on 32-bit ARM with hardware floating
+point, ppc64le and RISC-V. The names of the functions and the soname of the
+shared library are the same: such a program loads the library and gets wrong
+results. Windows, 32-bit x86 and a program compiled again with the static
+library are not concerned. With GCC 9 on 64-bit ARM and on POWER, a program
+compiled in C++17 or later expects the \code{std::pair} of \code{bisect()}
+through memory, where the library, compiled in C++11, returns it in registers
+(the change of GCC 10.1 that \option{-Wpsabi} notes): it is compiled in C++11
+or C++14 there, or with GCC 10 or later.\newinvfive
+
 \subsection{Options}\label{sec:cmake-options}
 
 The options are given to the first command, as

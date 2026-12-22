@@ -148,13 +148,6 @@
 #endif
   }
 
-    GAOL_INLINE
-    interval::interval(const interval& I)
-    {
-        lb_ = I.lb_;
-        rb_ = I.rb_;
-    }
-
 
   // [-right(), -left()]: the stored bounds exchanged, as with the SSE2
   // intervals, rather than given to the constructor, which compares them and
