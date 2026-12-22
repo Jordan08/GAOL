@@ -166,9 +166,8 @@ am__EXEEXT_2 = interval_ieee_basic$(EXEEXT) arithmetic$(EXEEXT) \
 	input_output$(EXEEXT) interval_functions$(EXEEXT) \
 	misc$(EXEEXT) non_arithmetic$(EXEEXT) relations$(EXEEXT) \
 	reverse_mappings$(EXEEXT) trigonometric$(EXEEXT) \
-	exceptions$(EXEEXT) $(am__EXEEXT_1) $(am__EXEEXT_2) \
-	$(am__EXEEXT_3)
-@GAOL_TAKES_FAST_MATH_OPTIONS_TRUE@am__EXEEXT_5 = project_options_fast_math$(EXEEXT) \
+	exceptions$(EXEEXT) $(am__EXEEXT_1)
+@GAOL_TAKES_FAST_MATH_OPTIONS_TRUE@am__EXEEXT_3 = project_options_fast_math$(EXEEXT) \
 @GAOL_TAKES_FAST_MATH_OPTIONS_TRUE@	project_options_finite_math_only$(EXEEXT)
 @GAOL_TAKES_NO_HONOR_OPTIONS_TRUE@am__EXEEXT_4 = project_options_no_honor_nans$(EXEEXT) \
 @GAOL_TAKES_NO_HONOR_OPTIONS_TRUE@	project_options_no_honor_infinities$(EXEEXT)
@@ -909,8 +908,7 @@ GAOL_TESTS = interval_ieee_basic arithmetic elementary \
 	u128_select arithmetic_operators assignment constants \
 	constructor float_functions generic_functions input_output \
 	interval_functions misc non_arithmetic relations \
-	reverse_mappings trigonometric exceptions $(am__append_1) \
-	$(am__append_2) $(am__append_3)
+	reverse_mappings trigonometric exceptions $(am__append_1)
 # u128_select: a program in C, as the sources of CORE-MATH are, which only
 # includes gaol/math/gaol_u128.h and links nothing of GAOL (GAOL v5)
 u128_select_SOURCES = u128_select.c
@@ -1940,20 +1938,6 @@ trigonometric.log: trigonometric$(EXEEXT)
 exceptions.log: exceptions$(EXEEXT)
 	@p='exceptions$(EXEEXT)'; \
 	b='exceptions'; \
-	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
-	--log-file $$b.log --trs-file $$b.trs \
-	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
-	"$$tst" $(AM_TESTS_FD_REDIRECT)
-intervalf.log: intervalf$(EXEEXT)
-	@p='intervalf$(EXEEXT)'; \
-	b='intervalf'; \
-	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
-	--log-file $$b.log --trs-file $$b.trs \
-	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
-	"$$tst" $(AM_TESTS_FD_REDIRECT)
-interval2f.log: interval2f$(EXEEXT)
-	@p='interval2f$(EXEEXT)'; \
-	b='interval2f'; \
 	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
