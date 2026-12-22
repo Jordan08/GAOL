@@ -362,15 +362,24 @@ namespace gaol_core {
   - With Clang on x86-64 and 64-bit ARM, f jumps to f_watched() where some
     thread has the mode on, and to f_unwatched() otherwise, both kept out of
     line ([[clang::musttail]]: a function returning an interval through a
-    hidden pointer is otherwise never ended with a jump, the pointer being
-    kept across the call to be returned). The code of the operation is then
-    f_unwatched(), the code of f before, unchanged. f_watched() is cold: on
-    64-bit ARM, which has no conditional jump to a function, Clang 21 laid the
-    jump to it out first, and the usual path took two jumps rather than one
-    (sqrt() and floor() 0.34 ns slower on an Apple M2). Testing in place and
-    ending in a call of f_watched() alone was worse on x86-64: Clang saved a
-    register at the entry of sqrt(), and GCC checked the stack protector on
-    every path (read in their code).
+    hidden pointer, as all did before interval was trivially copyable, is
+    otherwise never ended with a jump, the pointer being kept across the call
+    to be returned). The code of the operation is then f_unwatched(), the code
+    of f before, unchanged. f_watched() is cold: on 64-bit ARM, which has no
+    conditional jump to a function, Clang 21 laid the jump to it out first,
+    and the usual path took two jumps rather than one (sqrt() and floor()
+    0.34 ns slower on an Apple M2). Testing in place and ending in a call of
+    f_watched() alone was worse on x86-64: Clang saved a register at the entry
+    of sqrt(), and GCC checked the stack protector on every path (read in
+    their code). Both twins are used: on 64-bit ARM, where an interval comes
+    back in v0 as a structure, Clang 17 to 20 changed the type these static
+    functions return into the vector alone (the dead argument elimination of
+    LLVM before its commit 5978bb2, April 2025), and the musttail calls of f
+    could no longer end it: "failed to perform tail call elimination on a call
+    site marked musttail", a fatal error (Clang 18 of Ubuntu 24.04 arm64; 17,
+    18 and 20 on Compiler Explorer). A function marked used keeps its type,
+    and the code is the same with Clang 21 on 64-bit ARM, and with Clang 18
+    and 21 on x86-64 (read on Compiler Explorer).
   - Elsewhere, f tests the operands itself and computes in place, f_unwatched()
     being inlined into it (f_watched() is unused): GCC keeps the registers of
     the call to the test on its path alone. A call returning an interval on
@@ -407,8 +416,8 @@ namespace gaol_core {
 #endif
 
 #if GAOL_MUSTTAIL_TWINS
-#  define GAOL_UNWATCHED static GAOL_EXCEPTIONS_NOINLINE
-#  define GAOL_WATCHED static GAOL_COLD GAOL_EXCEPTIONS_NOINLINE
+#  define GAOL_UNWATCHED static __attribute__((used)) GAOL_EXCEPTIONS_NOINLINE
+#  define GAOL_WATCHED static __attribute__((used)) GAOL_COLD GAOL_EXCEPTIONS_NOINLINE
 #  define GAOL_WATCHED_CALL(f, args, tested, value) \
      if (::gaol_detail::invalid_operand_watched()) { [[clang::musttail]] return f##_watched args; } \
      [[clang::musttail]] return f##_unwatched args;
