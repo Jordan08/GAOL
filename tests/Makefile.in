@@ -166,7 +166,7 @@ am__EXEEXT_2 = interval_ieee_basic$(EXEEXT) arithmetic$(EXEEXT) \
 	input_output$(EXEEXT) interval_functions$(EXEEXT) \
 	misc$(EXEEXT) non_arithmetic$(EXEEXT) relations$(EXEEXT) \
 	reverse_mappings$(EXEEXT) trigonometric$(EXEEXT) \
-	exceptions$(EXEEXT) $(am__EXEEXT_1)
+	exceptions$(EXEEXT) decorated$(EXEEXT) $(am__EXEEXT_1)
 @GAOL_TAKES_FAST_MATH_OPTIONS_TRUE@am__EXEEXT_3 = project_options_fast_math$(EXEEXT) \
 @GAOL_TAKES_FAST_MATH_OPTIONS_TRUE@	project_options_finite_math_only$(EXEEXT)
 @GAOL_TAKES_NO_HONOR_OPTIONS_TRUE@am__EXEEXT_4 = project_options_no_honor_nans$(EXEEXT) \
@@ -226,6 +226,10 @@ debugging_SOURCES = debugging.cpp
 debugging_OBJECTS = debugging.$(OBJEXT)
 debugging_LDADD = $(LDADD)
 debugging_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
+decorated_SOURCES = decorated.cpp
+decorated_OBJECTS = decorated.$(OBJEXT)
+decorated_LDADD = $(LDADD)
+decorated_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
 elementary_SOURCES = elementary.cpp
 elementary_OBJECTS = elementary.$(OBJEXT)
 elementary_LDADD = $(LDADD)
@@ -409,8 +413,8 @@ am__depfiles_remade = ./$(DEPDIR)/arithmetic.Po \
 	./$(DEPDIR)/automatic_cleanup.Po ./$(DEPDIR)/bad_snprintf.Po \
 	./$(DEPDIR)/compoundm1-compoundm1.Po ./$(DEPDIR)/constants.Po \
 	./$(DEPDIR)/constructor.Po ./$(DEPDIR)/core_math-core_math.Po \
-	./$(DEPDIR)/debugging.Po ./$(DEPDIR)/elementary.Po \
-	./$(DEPDIR)/exceptions-exceptions.Po \
+	./$(DEPDIR)/debugging.Po ./$(DEPDIR)/decorated.Po \
+	./$(DEPDIR)/elementary.Po ./$(DEPDIR)/exceptions-exceptions.Po \
 	./$(DEPDIR)/expressions.Po \
 	./$(DEPDIR)/extended_precision-extended_precision.Po \
 	./$(DEPDIR)/fast_math_link.Po ./$(DEPDIR)/float_functions.Po \
@@ -470,7 +474,7 @@ am__v_CXXLD_1 =
 SOURCES = arithmetic.cpp arithmetic_operators.cpp assignment.cpp \
 	automatic_cleanup.cpp bad_snprintf.cpp compoundm1.cpp \
 	constants.cpp constructor.cpp core_math.cpp debugging.cpp \
-	elementary.cpp exceptions.cpp expressions.cpp \
+	decorated.cpp elementary.cpp exceptions.cpp expressions.cpp \
 	extended_precision.cpp fast_math_link.cpp float_functions.cpp \
 	$(gaol_performance_SOURCES) generic_functions.cpp ieee1788.cpp \
 	input_output.cpp interval_functions.cpp \
@@ -486,7 +490,7 @@ SOURCES = arithmetic.cpp arithmetic_operators.cpp assignment.cpp \
 DIST_SOURCES = arithmetic.cpp arithmetic_operators.cpp assignment.cpp \
 	automatic_cleanup.cpp bad_snprintf.cpp compoundm1.cpp \
 	constants.cpp constructor.cpp core_math.cpp debugging.cpp \
-	elementary.cpp exceptions.cpp expressions.cpp \
+	decorated.cpp elementary.cpp exceptions.cpp expressions.cpp \
 	extended_precision.cpp fast_math_link.cpp float_functions.cpp \
 	$(gaol_performance_SOURCES) generic_functions.cpp ieee1788.cpp \
 	input_output.cpp interval_functions.cpp \
@@ -908,7 +912,8 @@ GAOL_TESTS = interval_ieee_basic arithmetic elementary \
 	u128_select arithmetic_operators assignment constants \
 	constructor float_functions generic_functions input_output \
 	interval_functions misc non_arithmetic relations \
-	reverse_mappings trigonometric exceptions $(am__append_1)
+	reverse_mappings trigonometric exceptions decorated \
+	$(am__append_1)
 # u128_select: a program in C, as the sources of CORE-MATH are, which only
 # includes gaol/math/gaol_u128.h and links nothing of GAOL (GAOL v5)
 u128_select_SOURCES = u128_select.c
@@ -1124,6 +1129,10 @@ debugging$(EXEEXT): $(debugging_OBJECTS) $(debugging_DEPENDENCIES) $(EXTRA_debug
 	@rm -f debugging$(EXEEXT)
 	$(AM_V_CXXLD)$(CXXLINK) $(debugging_OBJECTS) $(debugging_LDADD) $(LIBS)
 
+decorated$(EXEEXT): $(decorated_OBJECTS) $(decorated_DEPENDENCIES) $(EXTRA_decorated_DEPENDENCIES) 
+	@rm -f decorated$(EXEEXT)
+	$(AM_V_CXXLD)$(CXXLINK) $(decorated_OBJECTS) $(decorated_LDADD) $(LIBS)
+
 elementary$(EXEEXT): $(elementary_OBJECTS) $(elementary_DEPENDENCIES) $(EXTRA_elementary_DEPENDENCIES) 
 	@rm -f elementary$(EXEEXT)
 	$(AM_V_CXXLD)$(CXXLINK) $(elementary_OBJECTS) $(elementary_LDADD) $(LIBS)
@@ -1256,6 +1265,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/constructor.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/core_math-core_math.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/debugging.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/decorated.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/elementary.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/exceptions-exceptions.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/expressions.Po@am__quote@ # am--include-marker
@@ -1942,6 +1952,13 @@ exceptions.log: exceptions$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+decorated.log: decorated$(EXEEXT)
+	@p='decorated$(EXEEXT)'; \
+	b='decorated'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 automatic_cleanup.log: automatic_cleanup$(EXEEXT)
 	@p='automatic_cleanup$(EXEEXT)'; \
 	b='automatic_cleanup'; \
@@ -2088,6 +2105,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/constructor.Po
 	-rm -f ./$(DEPDIR)/core_math-core_math.Po
 	-rm -f ./$(DEPDIR)/debugging.Po
+	-rm -f ./$(DEPDIR)/decorated.Po
 	-rm -f ./$(DEPDIR)/elementary.Po
 	-rm -f ./$(DEPDIR)/exceptions-exceptions.Po
 	-rm -f ./$(DEPDIR)/expressions.Po
@@ -2172,6 +2190,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/constructor.Po
 	-rm -f ./$(DEPDIR)/core_math-core_math.Po
 	-rm -f ./$(DEPDIR)/debugging.Po
+	-rm -f ./$(DEPDIR)/decorated.Po
 	-rm -f ./$(DEPDIR)/elementary.Po
 	-rm -f ./$(DEPDIR)/exceptions-exceptions.Po
 	-rm -f ./$(DEPDIR)/expressions.Po
