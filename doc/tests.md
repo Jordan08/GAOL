@@ -2291,7 +2291,7 @@ which `numbers` checks there too.
   while `gaol` took `gaol_core` whole. A call `sin(x)` on an interval still
   finds the function of `gaol_core` by argument-dependent lookup.
   `test_kernels_are_not_in_gaol_core` checks, with the SSE2 and NEON intervals,
-  that the kernels the operators call (`add_bounds()`, `sub_bounds()`,
+  that the kernels of the library (`add_bounds()`, `sub_bounds()`,
   `mul_bounds()`, `div_bounds()` and `sqr_bounds()`) are in `gaol_detail`, with
   the other helpers of the library, and not in `gaol_core` (GAOL v5):
   with `using namespace gaol_core`, a call finds the function of the same name

@@ -54,7 +54,9 @@ namespace gaol_detail {
     runs included, moved them by 16 to 48 bytes (modulo 64) and the rows by 8 to 17 % (x + y 1.54 or
     1.43 ns, line of 15 + 15.3 or 13.0 ns on the runners of GitHub). A section of a name of its own is
     aligned to the section alignment of the image, 4096: the two functions then start at a multiple
-    of 4096 whatever the link holds before them, and the rows keep the faster of the two times
+    of 4096 whatever the link holds before them, and the rows keep the faster of the two times. The
+    operators of the header now compute x - y with add_bounds() (gaol_interval_neon.h): sub_bounds()
+    and its section serve the programs compiled with earlier headers
   */
 
   /*

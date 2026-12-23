@@ -299,7 +299,9 @@ namespace gaol_detail {
     9V74), and the line of 15 sums and differences twice as long, after a change of the library that
     no operation of these rows runs, while x + y stayed at 24.6 ns, and the code of cl 19.51 for
     sub_bounds() is that of add_bounds() but for one shuffle (read in its code). A section of a name of
-    its own starts at a multiple of 4096, whatever the link holds before it
+    its own starts at a multiple of 4096, whatever the link holds before it. The operators of the
+    header now compute x - y with add_bounds() (gaol_interval_sse.h): sub_bounds() and its section
+    serve the programs compiled with earlier headers
   */
 #  if defined(_MSC_VER) && !defined(__clang__) && defined(_M_X64)
 #    pragma code_seg(push, ".gadd")

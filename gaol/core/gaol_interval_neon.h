@@ -421,9 +421,12 @@ GAOL_INLINE interval& interval::operator+=(const interval& I)
   return *this;
 }
 
+// The difference is the sum with the bounds of I exchanged, as with the SSE2
+// intervals (gaol_interval_sse.h, GAOL v5); the programs compiled with earlier
+// headers call sub_bounds(), which the library keeps
 GAOL_INLINE interval& interval::operator-=(const interval& I)
 {
-  neonbounds = gaol_detail::sub_bounds(neonbounds, I.neonbounds);
+  neonbounds = gaol_detail::add_bounds(neonbounds, vextq_f64(I.neonbounds, I.neonbounds, 1));
   return *this;
 }
 
@@ -449,7 +452,8 @@ GAOL_NODISCARD GAOL_INLINE interval operator+(const interval& I1, const interval
 
 GAOL_NODISCARD GAOL_INLINE interval operator-(const interval& I1, const interval& I2)
 {
-  return interval(gaol_detail::sub_bounds(I1.get_neoninterval(), I2.get_neoninterval()), gaol_detail::unchecked_bounds);
+  const float64x2_t y = I2.get_neoninterval();
+  return interval(gaol_detail::add_bounds(I1.get_neoninterval(), vextq_f64(y, y, 1)), gaol_detail::unchecked_bounds);
 }
 
 GAOL_NODISCARD GAOL_INLINE interval operator*(const interval& I1, const interval& I2)

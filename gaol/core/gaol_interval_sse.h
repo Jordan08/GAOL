@@ -359,9 +359,20 @@ GAOL_INLINE interval& interval::operator+=(const interval& I)
   return *this;
 }
 
+/*
+  The difference is the sum with the bounds of I exchanged, <r, -l> being the
+  stored bounds of -I = [-r, -l] (GAOL v5). sub_bounds() of the library, which
+  exchanges them itself, is the same kernel but for that shuffle: with the
+  test of the InvalidOperand mode, its usual path took 66 bytes with GCC for
+  x86-64 (endbr64, and the counter read through the global offset table), it
+  crossed a line of 64 bytes, and x - y took 23 % more than without the test,
+  where x + y took 7 % more, and the line of 16 differences of doc/compare 22 %
+  more (GCC 15, an Intel i7-1185G7). The programs compiled with earlier
+  headers call sub_bounds(), which the library keeps.
+*/
 GAOL_INLINE interval& interval::operator-=(const interval& I)
 {
-  xmmbounds = gaol_detail::sub_bounds(xmmbounds, I.xmmbounds);
+  xmmbounds = gaol_detail::add_bounds(xmmbounds, _mm_shuffle_pd(I.xmmbounds, I.xmmbounds, _MM_SHUFFLE2(0,1)));
   return *this;
 }
 
@@ -386,7 +397,8 @@ GAOL_NODISCARD GAOL_INLINE interval operator+(const interval& I1, const interval
 
 GAOL_NODISCARD GAOL_INLINE interval operator-(const interval& I1, const interval& I2)
 {
-  return interval(gaol_detail::sub_bounds(I1.get_xmminterval(), I2.get_xmminterval()), gaol_detail::unchecked_bounds);
+  const __m128d y = I2.get_xmminterval();
+  return interval(gaol_detail::add_bounds(I1.get_xmminterval(), _mm_shuffle_pd(y, y, _MM_SHUFFLE2(0,1))), gaol_detail::unchecked_bounds);
 }
 
 GAOL_NODISCARD GAOL_INLINE interval operator*(const interval& I1, const interval& I2)
