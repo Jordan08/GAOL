@@ -1346,48 +1346,51 @@ values compare in that order (`ill` < `trv` < `def` < `dac` < `com`), are in
   empty set, `x.decoration_part()` and `x.is_nai()`; `gaol_ieee1788` names
   them `newDec`, `setDec`, `intervalPart`, `decorationPart` and `isNaI`.
 
-The operations take decorated intervals under the names they have for the
-bare ones: the operators `+`, `-`, `*`, `/` (and `+=`..., the unary `-`), the
+The operations take decorated intervals under the names they have for the bare
+ones: the operators `+`, `-`, `*`, `/` (and `+=`..., the unary `-`), the
 functions of Table 9.1 and of Table 10.5 that GAOL has, under GAOL's names in
 `gaol_core` and `gaol` (`sqrt`, `exp`, `nth_root`, `sinpi`...) and under those
 of the standard in `gaol_ieee1788` (`add`, `recip`, `pown`, `rootn`,
-`sinPi`...). The interval part of a result is that of the bare operation on
-the interval parts; its decoration is the smallest of the decorations of the
-inputs and of the one the operation finds for itself (the min rule of 11.6):
-`trv` where an input leaves its domain (`sqrt([-1, 4])` is `[0, 2]` with
-`trv`), `def` where the function is defined over the inputs but jumps inside
-them (`floor([1.5, 2])` is `[1, 2]_def`), `dac` where it only jumps at a
-bound of an input, being continuous on the input but not at each of its
-points (`ceil([1.1, 2])` is `[2]_dac`, `atan2` over a box that reaches the
-half-line y = 0, x < 0 from above), or where a result of `com` inputs
-overflows (`[DBL_MAX] + [DBL_MAX]` is `[DBL_MAX, +∞]_dac`); `com` otherwise
-for `com` inputs. NaI gives NaI through every operation. The domains are
-tested on the bounds compared as bounds, before the bare operation, so that
-the modes that flush the subnormals to zero do not change a decoration:
-`log([2^-1074, 1])` keeps `com` under denormals-are-zero.
+`sinPi`...). The interval part of a result is that of the bare operation on the
+interval parts; its decoration is the smallest of the decorations of the inputs
+and of the one the operation finds for itself (the min rule of 11.6): `trv`
+where an input leaves its domain (`sqrt([-1, 4])` is `[0, 2]` with `trv`);
+`def` where the function is defined over the inputs but its restriction to them
+is not continuous (`floor([1.5, 2])` is `[1, 2]_def`, the jump at 2 being
+reached from inside the input); `dac` where that restriction is continuous
+though the function is not, at a bound of an input (`ceil([1.1, 2])` is
+`[2]_dac`, its jump at 2 being reached from beyond the input; `atan2` over a
+box that reaches the half-line y = 0, x < 0 from above), or where a result of
+`com` inputs overflows (`[DBL_MAX] + [DBL_MAX]` is `[DBL_MAX, +∞]_dac`); `com`
+otherwise for `com` inputs. NaI gives NaI through every operation. The domains
+are tested on the bounds compared as bounds, which the modes that flush the
+subnormals to zero do not change, and before the bare operation, which clears
+these modes, where its result does not tell the domain (the tangents and the
+steps read it): `log([2^-1074, 1])` keeps `com` under denormals-are-zero.
 
 GAOL's own operations follow one rule each (GAOL v5): a double is the exact
 parameter `[d]` with `com` (`x + 2.0`, `pow(x, 2.5)`), and one that is no
 finite number gives NaI; `x / 0.0` and `nth_root(x, 0)` are the empty set with
 `trv`, the quotient and the root having no value; `gaol::pow`, the hybrid
-power, is decorated as the function it computes, the integer power for a
-point integer exponent, `dac` for the exponent 0 over a base that holds 0
-(`pow([0, 1], [0])` is `[1]_dac`, the function being 1 there but not
-continuous at (0, 0)), and `def` for a box that holds (0, 0) otherwise
+power, is decorated as the function it computes, the integer power for a point
+integer exponent, `dac` for the exponent `[0]` or `0.0` over a base that holds
+0 (`pow([0, 1], [0])` is `[1]_dac`, the function being 1 there but not
+continuous at (0, 0); `pow(x, 0)` with an integer exponent is the integer power
+x^0, `[1]_com`), and `def` for a box that holds (0, 0) otherwise
 (`pow([0, 1], [0, 1])` is `[0, 1]_def`), where `gaol_ieee1788::pow` is the
 standard one (`trv` there). The operations that are no interval extensions of
 point functions, the intersection `&`, the union `|`, `cancel_minus()`,
-`cancel_plus()`, `integer()`, the remainder `%` and the reverse functions,
-decorate their results `trv` (11.7.1), and give NaI for a NaI input whatever
-the bare operation gives for the empty set (the union of the empty set and
-`[1, 2]` is `[1, 2]`, that of NaI and `[1, 2]` NaI). `mulRevToPair` follows
+`cancel_plus()`, `integer()`, the relational division `%` and the reverse
+functions, decorate their results `trv` (11.7.1), and give NaI for a NaI input
+whatever the bare operation gives for the empty set (the union of the empty set
+and `[1, 2]` is `[1, 2]`, that of NaI and `[1, 2]` NaI). `mulRevToPair` follows
 12.12.3: the quotient decorated as the division where it is one, `trv`
 otherwise. The numeric functions of `gaol_ieee1788` return NaN for NaI, its
-boolean functions `false` (`equal(NaI, NaI)` included), and `==` and `!=`
-of `gaol_core` are false where an operand is NaI (11.7.2); `overlap()` takes
-NaI as the empty set, the standard giving it no value. `operator<<` writes the
-name of a decoration; the decorated literals, `"[1, 2]_com"`, are not read yet,
-nor a decorated interval written.
+boolean functions `false` (`equal(NaI, NaI)` included), and `==` and `!=` of
+`gaol_core` are false where an operand is NaI (11.7.2); `overlap()` takes NaI
+as the empty set, the standard giving it no value. `operator<<` writes the name
+of a decoration; the decorated literals, `"[1, 2]_com"`, are not read yet, nor
+a decorated interval written.
 
 ```cpp
 #include <iostream>

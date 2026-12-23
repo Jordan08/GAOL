@@ -737,14 +737,15 @@ one (12.12.2):
 \item \element{trv} where an input leaves the domain of the function:
   \code{sqrt} over \itv{-1}{4}, \code{x / y} where $y$ holds 0, \code{log}
   over \itv{0}{1};
-\item \element{def} where the function is defined over the inputs but jumps
-  inside them: \code{floor} over \itv{1.5}{2}, \code{atan2} over a box that
-  crosses the half-line $y = 0$, $x < 0$;
-\item \element{dac} where it jumps at a bound of an input only, being then
-  continuous on the input but not at each of its points (\code{ceil} over
-  \itv{1.1}{2} is $[2]$ with \element{dac}), or where the result of
-  \element{com} inputs overflows (\code{[DBL\_MAX] + [DBL\_MAX]} is
-  \itv{\textrm{DBL\_MAX}}{+\infty} with \element{dac});
+\item \element{def} where the function is defined over the inputs but its
+  restriction to them is not continuous: \code{floor} over \itv{1.5}{2},
+  whose jump at 2 is reached from inside the input, \code{atan2} over a box
+  that crosses the half-line $y = 0$, $x < 0$;
+\item \element{dac} where that restriction is continuous though the function
+  is not, at a bound of an input (\code{ceil} over \itv{1.1}{2} is $[2]$ with
+  \element{dac}, its jump at 2 being reached from beyond the input), or where
+  the result of \element{com} inputs overflows (\code{[DBL\_MAX] + [DBL\_MAX]}
+  is \itv{\textrm{DBL\_MAX}}{+\infty} with \element{dac});
 \item \element{com} otherwise, for \element{com} inputs.
 \end{itemize}
 
@@ -754,9 +755,10 @@ $[d]$ with \element{com} (\code{x + 2.0}), and one that is no finite number
 gives NaI; \code{x / 0.0} and \code{nth\_root(x, 0)} are the empty set with
 \element{trv}. \code{gaol::pow}, the hybrid power, is decorated as the
 function it computes: the integer power for a point integer exponent,
-\element{dac} for the exponent 0 over a base that holds 0, the function
-being 1 there but not continuous at $(0, 0)$, and \element{def} for a box
-that holds $(0, 0)$ otherwise; \code{gaol\_ieee1788::pow} is the standard
+\element{dac} for the exponent $[0]$ or \code{0.0} over a base that holds 0,
+the function being 1 there but not continuous at $(0, 0)$ (\code{pow(x, 0)}
+with an integer exponent is the integer power $x^0$, $[1]$ with
+\element{com}), and \element{def} for a box that holds $(0, 0)$ otherwise; \code{gaol\_ieee1788::pow} is the standard
 one. The operations that are no interval extensions of a point function,
 the intersection, the union, \ieee{cancelMinus}, \ieee{cancelPlus},
 \code{integer()}, the relational division \code{\%} and the reverse
@@ -765,9 +767,9 @@ input; \ieee{mulRevToPair} follows 12.12.3. The numeric functions of
 \code{gaol\_ieee1788} return NaN for NaI, its boolean functions
 \code{false}, \ieee{equal}$(\textrm{NaI}, \textrm{NaI})$ included, and
 \code{==} and \code{!=} are false where an operand is NaI (11.7.2). The
-domains are tested on the bounds compared as bounds, before the bare
-operation, so that the modes that flush the subnormals to zero change no
-decoration. The decorated literals, \code{"[1, 2]\_com"}, are not read yet,
+domains are tested on the bounds compared as bounds, which the modes that
+flush the subnormals to zero do not change, and before the bare operation,
+which clears these modes, where its result does not tell the domain. The decorated literals, \code{"[1, 2]\_com"}, are not read yet,
 and a decorated interval is not written.
 
 \begin{Ex}\label{ex:decorated}
