@@ -72,6 +72,22 @@ namespace {
   }
 
   /*
+    The same, the bare function computed by bare() after the test of the
+    domain, inside, which the caller computes in its call: in the direction
+    and the modes of the program, which the bare function may change (it
+    clears the modes that flush the subnormals to zero and leaves them so
+    without GAOL_PRESERVE_ROUNDING), so that the test of the domain on the
+    bounds as bounds, which these modes do not change, is the one that
+    matters, whatever the order a compiler gives the arguments
+  */
+  template <class Bare>
+  decorated_interval partial(decoration d, bool inside, Bare bare)
+  {
+    const interval r = bare();
+    return make_decorated(r, dec_partial(d, inside, r));
+  }
+
+  /*
     A function defined everywhere, monotone and constant between its points
     of discontinuity (sign(), floor(), ceil(), trunc() and the roundings to
     an integer, Table 9.1, footnotes h to j): its restriction to x is
@@ -136,11 +152,30 @@ namespace {
   bool jump_at_nonzero_integer(double x) { return integral(x) && (bound_bits(x) << 1) != 0; }
   bool jump_at_half_integer(double x) { return half_integer(x); }
 
-  // The decoration of x^e, pown of Table 9.1: defined everywhere for e >= 0,
-  // where x does not hold 0 for e < 0
-  decorated_interval pown_decorated(decoration d, const interval& x, long long e, const interval& r)
+  /*
+    The local decoration of an operation over the interval parts of its
+    inputs, found before its result (see partial()): continuous over them,
+    which gives com where the result is bounded (dec_continuous()), dac, def
+    or trv
+  */
+  enum class local { continuous, dac, def, trv };
+
+  decorated_interval decorate(decoration d, local l, const interval& r)
   {
-    return partial(d, e >= 0 || dec_without_zero(x), r);
+    switch (l) {
+    case local::continuous: return make_decorated(r, dec_continuous(d, r));
+    case local::dac: return make_decorated(r, dec_min(d, decoration::dac));
+    case local::def: return make_decorated(r, dec_min(d, decoration::def));
+    case local::trv: break;
+    }
+    return make_decorated(r, dec_min(d, decoration::trv));
+  }
+
+  // x^e, pown of Table 9.1: defined everywhere for e >= 0, where x does not
+  // hold 0 for e < 0
+  local pown_local(const interval& x, long long e)
+  {
+    return (e >= 0 || dec_without_zero(x)) ? local::continuous : local::trv;
   }
 
   // The decoration of the pow of Table 9.1 over x and y, defined for x > 0,
@@ -270,12 +305,12 @@ namespace gaol_core {
     if (!gaol_detail::dec_parameter(d)) {
       return nai();
     }
-    return partial(x.decoration_part(), dec_without_zero(part(x)), d / part(x));
+    return partial(x.decoration_part(), dec_without_zero(part(x)), [&] { return d / part(x); });
   }
 
   decorated_interval inverse(const decorated_interval& x)
   {
-    return partial(x.decoration_part(), dec_without_zero(part(x)), inverse(part(x)));
+    return partial(x.decoration_part(), dec_without_zero(part(x)), [&] { return inverse(part(x)); });
   }
 
   decorated_interval sqr(const decorated_interval& x)
@@ -285,7 +320,7 @@ namespace gaol_core {
 
   decorated_interval sqrt(const decorated_interval& x)
   {
-    return partial(x.decoration_part(), bound_greater_equal(part(x).left(), 0.0), sqrt(part(x)));
+    return partial(x.decoration_part(), bound_greater_equal(part(x).left(), 0.0), [&] { return sqrt(part(x)); });
   }
 
   decorated_interval fma(const decorated_interval& x, const decorated_interval& y, const decorated_interval& z)
@@ -296,44 +331,53 @@ namespace gaol_core {
 
   decorated_interval gaol_pown_ll(const decorated_interval& x, long long e)
   {
-    return pown_decorated(x.decoration_part(), part(x), e, gaol_pown_ll(part(x), e));
+    const local l = pown_local(part(x), e);
+    return decorate(x.decoration_part(), l, gaol_pown_ll(part(x), e));
   }
 
   decorated_interval pow_standard(const decorated_interval& x, const decorated_interval& y)
   {
     return partial(dec_min(x.decoration_part(), y.decoration_part()), standard_pow_inside(part(x), part(y)),
-                   pow_standard(part(x), part(y)));
+                   [&] { return pow_standard(part(x), part(y)); });
   }
 
   /*
-    GAOL's pow: for a point integer y = [n], the integer power x^n; else the
-    function h of gol_pow_hybrid() (gaol_interval_pow.cpp), pown(x, n) where y
-    is an integer n and the standard pow elsewhere, over x and y: defined
-    where x > 0, at x = 0 for y > 0 and at (0, 0), where h is 1 and is not
-    continuous (pown(0, 0) = 1, pow(0, y) = 0 for y > 0), and at x < 0 for
-    the integers y alone, which a y that is no point holds with the numbers
-    between them
+    The local decoration of h(x, n) over x for the point integer exponent n,
+    h being GAOL's pow below: that of the integer power x^n, but where n = 0
+    and x holds 0, where h is not continuous at (0, 0), though its
+    restriction to x by n = 0 is (h(x, 0) = 1): dac, as for ceil([1.1, 2])
+  */
+  static local hybrid_integer_local(const interval& x, double n)
+  {
+    if ((bound_bits(n) << 1) == 0 && x.set_contains(0.0)) {
+      return local::dac;
+    }
+    return (bound_greater_equal(n, 0.0) || dec_without_zero(x)) ? local::continuous : local::trv;
+  }
+
+  /*
+    GAOL's pow: the function h of gaol_pow_hybrid() (gaol_interval_pow.cpp),
+    pown(x, n) where y is an integer n and the standard pow elsewhere, over x
+    and y: defined where x > 0, at x = 0 for y > 0 and at (0, 0), where h is
+    1 and is not continuous (pown(0, 0) = 1, pow(0, y) = 0 for y > 0), and at
+    x < 0 for the integers y alone, which a y that is no point holds with the
+    numbers between them
   */
   decorated_interval gaol_pow_hybrid(const decorated_interval& x, const decorated_interval& y)
   {
     const interval& a = part(x);
     const interval& b = part(y);
-    const decoration d = dec_min(x.decoration_part(), y.decoration_part());
-    const interval r = gaol_pow_hybrid(a, b);
+    local l = local::trv;
     if (!b.is_empty() && bound_equal(b.left(), b.right())) {
-      if (integral(b.left())) {
-        return partial(d, bound_greater_equal(b.left(), 0.0) || dec_without_zero(a), r);
-      }
-      return partial(d, standard_pow_inside(a, b), r);
-    }
-    if (bound_greater(a.left(), 0.0) || (bound_greater_equal(a.left(), 0.0) && bound_greater(b.left(), 0.0))) {
-      return continuous(d, r);
-    }
-    if (bound_greater_equal(a.left(), 0.0) && bound_greater_equal(b.left(), 0.0)) {
+      l = integral(b.left()) ? hybrid_integer_local(a, b.left())
+                             : (standard_pow_inside(a, b) ? local::continuous : local::trv);
+    } else if (bound_greater(a.left(), 0.0) || (bound_greater_equal(a.left(), 0.0) && bound_greater(b.left(), 0.0))) {
+      l = local::continuous;
+    } else if (bound_greater_equal(a.left(), 0.0) && bound_greater_equal(b.left(), 0.0)) {
       // a.left() = 0 and b.left() = 0: (0, 0) inside, h defined, not continuous
-      return make_decorated(r, dec_min(d, decoration::def));
+      l = local::def;
     }
-    return make_decorated(r, dec_min(d, decoration::trv));
+    return decorate(dec_min(x.decoration_part(), y.decoration_part()), l, gaol_pow_hybrid(a, b));
   }
 
   decorated_interval gaol_pow_real(const decorated_interval& x, double p)
@@ -341,11 +385,9 @@ namespace gaol_core {
     if (!gaol_detail::dec_parameter(p)) {
       return nai();
     }
-    const interval r = gaol_pow_real(part(x), p);
-    if (integral(p)) {
-      return partial(x.decoration_part(), bound_greater_equal(p, 0.0) || dec_without_zero(part(x)), r);
-    }
-    return partial(x.decoration_part(), standard_pow_inside(part(x), interval(p, gaol_detail::silent)), r);
+    const local l = integral(p) ? hybrid_integer_local(part(x), p)
+                    : (standard_pow_inside(part(x), interval(p, gaol_detail::silent)) ? local::continuous : local::trv);
+    return decorate(x.decoration_part(), l, gaol_pow_real(part(x), p));
   }
 
   decorated_interval nth_root(const decorated_interval& x, long long q)
@@ -358,7 +400,7 @@ namespace gaol_core {
     const bool odd = (q % 2) != 0;
     const bool inside = q > 0 ? (odd || bound_greater_equal(a.left(), 0.0))
                               : (odd ? dec_without_zero(a) : bound_greater(a.left(), 0.0));
-    return partial(x.decoration_part(), inside, nth_root(a, q));
+    return partial(x.decoration_part(), inside, [&] { return nth_root(a, q); });
   }
 
   // The exponentials, defined and continuous everywhere
@@ -372,32 +414,32 @@ namespace gaol_core {
   // The logarithms, defined for x > 0, and for x > -1 those of 1 + x
   decorated_interval log(const decorated_interval& x)
   {
-    return partial(x.decoration_part(), bound_greater(part(x).left(), 0.0), log(part(x)));
+    return partial(x.decoration_part(), bound_greater(part(x).left(), 0.0), [&] { return log(part(x)); });
   }
 
   decorated_interval log2(const decorated_interval& x)
   {
-    return partial(x.decoration_part(), bound_greater(part(x).left(), 0.0), log2(part(x)));
+    return partial(x.decoration_part(), bound_greater(part(x).left(), 0.0), [&] { return log2(part(x)); });
   }
 
   decorated_interval log10(const decorated_interval& x)
   {
-    return partial(x.decoration_part(), bound_greater(part(x).left(), 0.0), log10(part(x)));
+    return partial(x.decoration_part(), bound_greater(part(x).left(), 0.0), [&] { return log10(part(x)); });
   }
 
   decorated_interval log1p(const decorated_interval& x)
   {
-    return partial(x.decoration_part(), bound_greater(part(x).left(), -1.0), log1p(part(x)));
+    return partial(x.decoration_part(), bound_greater(part(x).left(), -1.0), [&] { return log1p(part(x)); });
   }
 
   decorated_interval log2p1(const decorated_interval& x)
   {
-    return partial(x.decoration_part(), bound_greater(part(x).left(), -1.0), log2p1(part(x)));
+    return partial(x.decoration_part(), bound_greater(part(x).left(), -1.0), [&] { return log2p1(part(x)); });
   }
 
   decorated_interval log10p1(const decorated_interval& x)
   {
-    return partial(x.decoration_part(), bound_greater(part(x).left(), -1.0), log10p1(part(x)));
+    return partial(x.decoration_part(), bound_greater(part(x).left(), -1.0), [&] { return log10p1(part(x)); });
   }
 
   // (1 + x)^y - 1, defined for x > -1, and for x = -1 where y > 0 (Table 10.5)
@@ -406,7 +448,7 @@ namespace gaol_core {
     const interval& a = part(x);
     const interval& b = part(y);
     const bool inside = bound_greater(a.left(), -1.0) || (bound_greater_equal(a.left(), -1.0) && bound_greater(b.left(), 0.0));
-    return partial(dec_min(x.decoration_part(), y.decoration_part()), inside, compoundm1(a, b));
+    return partial(dec_min(x.decoration_part(), y.decoration_part()), inside, [&] { return compoundm1(a, b); });
   }
 
   decorated_interval sin(const decorated_interval& x) { return continuous(x.decoration_part(), sin(part(x))); }
@@ -439,25 +481,25 @@ namespace gaol_core {
   decorated_interval asin(const decorated_interval& x)
   {
     const interval& a = part(x);
-    return partial(x.decoration_part(), bound_greater_equal(a.left(), -1.0) && bound_less_equal(a.right(), 1.0), asin(a));
+    return partial(x.decoration_part(), bound_greater_equal(a.left(), -1.0) && bound_less_equal(a.right(), 1.0), [&] { return asin(a); });
   }
 
   decorated_interval acos(const decorated_interval& x)
   {
     const interval& a = part(x);
-    return partial(x.decoration_part(), bound_greater_equal(a.left(), -1.0) && bound_less_equal(a.right(), 1.0), acos(a));
+    return partial(x.decoration_part(), bound_greater_equal(a.left(), -1.0) && bound_less_equal(a.right(), 1.0), [&] { return acos(a); });
   }
 
   decorated_interval asinpi(const decorated_interval& x)
   {
     const interval& a = part(x);
-    return partial(x.decoration_part(), bound_greater_equal(a.left(), -1.0) && bound_less_equal(a.right(), 1.0), asinpi(a));
+    return partial(x.decoration_part(), bound_greater_equal(a.left(), -1.0) && bound_less_equal(a.right(), 1.0), [&] { return asinpi(a); });
   }
 
   decorated_interval acospi(const decorated_interval& x)
   {
     const interval& a = part(x);
-    return partial(x.decoration_part(), bound_greater_equal(a.left(), -1.0) && bound_less_equal(a.right(), 1.0), acospi(a));
+    return partial(x.decoration_part(), bound_greater_equal(a.left(), -1.0) && bound_less_equal(a.right(), 1.0), [&] { return acospi(a); });
   }
 
   decorated_interval atan2(const decorated_interval& y, const decorated_interval& x)
@@ -479,13 +521,13 @@ namespace gaol_core {
 
   decorated_interval acosh(const decorated_interval& x)
   {
-    return partial(x.decoration_part(), bound_greater_equal(part(x).left(), 1.0), acosh(part(x)));
+    return partial(x.decoration_part(), bound_greater_equal(part(x).left(), 1.0), [&] { return acosh(part(x)); });
   }
 
   decorated_interval atanh(const decorated_interval& x)
   {
     const interval& a = part(x);
-    return partial(x.decoration_part(), bound_greater(a.left(), -1.0) && bound_less(a.right(), 1.0), atanh(a));
+    return partial(x.decoration_part(), bound_greater(a.left(), -1.0) && bound_less(a.right(), 1.0), [&] { return atanh(a); });
   }
 
   decorated_interval sign(const decorated_interval& x)
@@ -537,7 +579,7 @@ namespace gaol_core {
 
   decorated_interval rsqrt(const decorated_interval& x)
   {
-    return partial(x.decoration_part(), bound_greater(part(x).left(), 0.0), rsqrt(part(x)));
+    return partial(x.decoration_part(), bound_greater(part(x).left(), 0.0), [&] { return rsqrt(part(x)); });
   }
 
   decorated_interval erf(const decorated_interval& x) { return continuous(x.decoration_part(), erf(part(x))); }

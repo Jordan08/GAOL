@@ -243,9 +243,12 @@ namespace gaol_core {
   // The quotient, defined where y does not hold 0 (Table 9.1)
   GAOL_NODISCARD GAOL_INLINE decorated_interval operator/(const decorated_interval& x, const decorated_interval& y)
   {
+    // The domain tested before the quotient, in the modes of the program (see
+    // gaol_decorated.cpp)
+    const bool inside = gaol_detail::dec_without_zero(gaol_detail::part(y));
     const interval r = gaol_detail::part(x) / gaol_detail::part(y);
     return gaol_detail::make_decorated(r, gaol_detail::dec_partial(gaol_detail::dec_min(x.decoration_part(), y.decoration_part()),
-                                                                   gaol_detail::dec_without_zero(gaol_detail::part(y)), r));
+                                                                   inside, r));
   }
 
   //! -x, defined and continuous everywhere

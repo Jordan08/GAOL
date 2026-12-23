@@ -96,6 +96,8 @@ set(GAOL_TESTS
   # having its own handler and mode: the only test that starts threads (GAOL
   # v5, see below)
   exceptions
+  # The decorated intervals of IEEE 1788-2015 (GAOL v5)
+  decorated
 )
 # The rounding direction after the automatic cleanup of GAOL, read after the
 # end of main() by a function registered in a constructor of priority 101,
