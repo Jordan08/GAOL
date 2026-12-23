@@ -1285,23 +1285,33 @@ int main()
 ```
 
 With the SSE2 and the NEON intervals, the InvalidOperand mode costs every
-operation one load of a number the threads share (the number of threads with
-the mode on) and one jump that is almost never taken, with the mode off in
-every thread: 4 instructions, which took 0.07 to 0.23 ns more on `x + y`,
-`x * y` and `x / y` (1.2 to 2.9 ns), 0.1 ns on `floor()` and `max()`, 0.2
-to 0.9 ns on `sqrt()`, `exp()` and `sin()` (7 to 31 ns), and left the long
-lines of operations within the noise (an Intel i7-1185G7, Clang 21, December
-2026). The operators whose code is in the headers, `x &= y`, `x | y`, the
-relations, call a function of their own where some thread has the mode on,
-which keeps the call out of their usual path: `x &= y` took 0.4 ns more with
-Clang 21, 0.5 ns with GCC 11 and 15, and `x <= y` 0.3 ns more with GCC. The
-FPU intervals check nothing and pay nothing. A thread whose mode is on makes
-the operations of the other threads check their own mode, a call: a thread
-turns it off before it ends. A failing construction costs a call to the
-library, which reads the handler: in a loop that builds intervals,
-`interval(a, b)` took 0.8 ns rather than 0.4 with GCC, which reloads at each
-turn the addresses it kept in registers, the loop holding a call on the path
-of the failure (seen in its code), and the same 0.7 ns with Clang.
+operation, with the mode off in every thread, the load of a number the threads
+share (the number of threads with the mode on), a test and a jump: 4
+instructions with GCC and Clang for x86-64, the address of the number read from
+the global offset table. On an Intel i7-1185G7 (Clang 21 and GCC 15, December
+2026, 9 runs of each build in turn by `.github/scripts/performance-ab.sh`),
+they took 0.1 to 0.3 ns more on `x + y`, `x - y`, `x * y` and `x / y` (1.1 to
+3.1 ns), 0.2 ns on `max()` and on `floor()` with Clang, 0 to 0.3 ns on `sqrt()`
+and `exp()` (4 to 21 ns), and 0.5 to 1.4 ns on `sin()` (31 to 33 ns). `cos()`
+took 1 ns more with GCC, and 5.7 ns more with Clang (29 to 35 ns), whose code,
+read in the program, is the same as without the mode but for the jump: the
+place of the code, not its instructions. The chains of operations of
+[doc/compare](compare/README.md) (`sum16`, `mix13`...) took at most 5 % more,
+and the lines whose operations do not wait for one another (`mul8_tree`,
+`mix_tree`), which the processor computes side by side, took 5 to 12 % more:
+there the 4 instructions add to those of each operation, where in a chain they
+run while the processor waits for the result of the one before. The operators
+whose code is in the headers, `x &= y`, `x | y`, the relations, call a function
+of their own where some thread has the mode on, which keeps the call out of
+their usual path: `x | y` took 0.35 ns more with Clang and 0.2 ns with GCC,
+`x &= y` 0.1 and 0.7 ns, `x <= y` 0.1 and 0.4 ns. The FPU intervals check
+nothing and pay nothing. A thread whose mode is on makes the operations of the
+other threads check their own mode, a call: a thread turns it off before it
+ends. A failing construction costs a call to the library, which reads the
+handler: in a loop that builds intervals, `interval(a, b)` took 0.8 ns rather
+than 0.4 with GCC, which reloads at each turn the addresses it kept in
+registers, the loop holding a call on the path of the failure (seen in its
+code), and Clang's 0.7 ns did not change.
 
 ## Common errors
 
