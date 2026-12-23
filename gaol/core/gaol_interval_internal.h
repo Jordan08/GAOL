@@ -359,34 +359,47 @@ namespace gaol_core {
   one, f_unwatched() otherwise; and f, whose body is GAOL_WATCHED_CALL(f,
   (operands of f), (intervals tested), statement giving the value). The path
   that runs whatever the mode is to pay one load and one jump, and no frame:
-  - With Clang on x86-64 and 64-bit ARM, f jumps to f_watched() where some
-    thread has the mode on, and to f_unwatched() otherwise, both kept out of
-    line ([[clang::musttail]]: a function returning an interval through a
-    hidden pointer, as all did before interval was trivially copyable, is
-    otherwise never ended with a jump, the pointer being kept across the call
-    to be returned). The code of the operation is then f_unwatched(), the code
-    of f before, unchanged. f_watched() is cold: on 64-bit ARM, which has no
-    conditional jump to a function, Clang 21 laid the jump to it out first,
-    and the usual path took two jumps rather than one (sqrt() and floor()
-    0.34 ns slower on an Apple M2). Testing in place and ending in a call of
-    f_watched() alone was worse on x86-64: Clang saved a register at the entry
-    of sqrt(), and GCC checked the stack protector on every path (read in
-    their code). Both twins are used: on 64-bit ARM, where an interval comes
-    back in v0 as a structure, Clang 17 to 20 changed the type these static
-    functions return into the vector alone (the dead argument elimination of
-    LLVM before its commit 5978bb2, April 2025), and the musttail calls of f
-    could no longer end it: "failed to perform tail call elimination on a call
-    site marked musttail", a fatal error (Clang 18 of Ubuntu 24.04 arm64; 17,
-    18 and 20 on Compiler Explorer). A function marked used keeps its type,
-    and the code is the same with Clang 21 on 64-bit ARM, and with Clang 18
-    and 21 on x86-64 (read on Compiler Explorer).
-  - Elsewhere, f tests the operands itself and computes in place, f_unwatched()
-    being inlined into it (f_watched() is unused): GCC keeps the registers of
-    the call to the test on its path alone. A call returning an interval on
-    that path gave f, with GCC, the check of the stack protector on every path,
-    and a test that came back into the operation made Clang keep the operands
-    of f in saved registers, with three pushes at its entry: max() and floor()
-    0.6 ns slower, Clang 21 on x86-64.
+  - With Clang on x86-64 and 64-bit ARM, and GCC on 64-bit ARM, Windows
+    aside, f jumps to f_watched() where some thread has the mode on, and to
+    f_unwatched() otherwise, both kept out of line. An interval comes back
+    there in a register (xmm0, v0), being trivially copyable, and f needs no
+    frame: GCC ends it with the two jumps of itself (its optimisation of
+    sibling calls, -O2), Clang with [[clang::musttail]], which it was given
+    when an interval came back through a hidden pointer, the pointer being
+    kept across the call to be returned. The code of the operation is then
+    f_unwatched(), the code of f before, unchanged. Testing in place, as
+    below, gave f with GCC for 64-bit ARM the frame of the call of the test on
+    every path, x29, x30 and a saved register (floor() 1.20 times slower than
+    without the mode, GCC 13, Ubuntu 24.04 arm64), as a call returning an
+    interval through a hidden pointer did before interval was trivially
+    copyable (read in their code). GCC for x86-64 keeps testing in place: its
+    frame there is one subtraction from rsp and one addition, and the two
+    jumps gained nothing (floor() 1.71 ns then 1.92, the other rows the same,
+    GCC 15 on an Intel Core i7-1185G7, performance-ab.sh --runs 5).
+    f_watched() is cold: on 64-bit ARM, which has no conditional jump to a
+    function, Clang 21 laid the jump to it out first, and the usual path took
+    two jumps rather than one (sqrt() and floor() 0.34 ns slower on an Apple
+    M2). Testing in place and ending in a call of f_watched() alone was worse
+    on x86-64: Clang saved a register at the entry of sqrt(), and GCC checked
+    the stack protector on every path (read in their code). Both twins are
+    used: on 64-bit ARM, where an interval comes back in v0 as a structure,
+    Clang 17 to 20 changed the type these static functions return into the
+    vector alone (the dead argument elimination of LLVM before its commit
+    5978bb2, April 2025), and the musttail calls of f could no longer end it:
+    "failed to perform tail call elimination on a call site marked musttail",
+    a fatal error (Clang 18 of Ubuntu 24.04 arm64; 17, 18 and 20 on Compiler
+    Explorer). A function marked used keeps its type, and the code is the same
+    with Clang 21 on 64-bit ARM, and with Clang 18 and 21 on x86-64 (read on
+    Compiler Explorer).
+  - Elsewhere (GCC for x86-64; Windows, where an interval comes back through
+    a hidden pointer on x64 too; 32-bit x86, 32-bit ARM and the other
+    processors), f tests the operands itself and computes in place,
+    f_unwatched() being inlined into it (f_watched() is unused): GCC keeps the
+    registers of the call to the test on its path alone. A call returning an
+    interval on that path gave f, with GCC, the check of the stack protector
+    on every path, and a test that came back into the operation made Clang
+    keep the operands of f in saved registers, with three pushes at its entry:
+    max() and floor() 0.6 ns slower, Clang 21 on x86-64.
   - With the FPU intervals, whose operations check nothing (see
     gaol_detail::invalid_operand()), the test of the second form is always
     false: f is the code it was, f_unwatched() inlined into it.
@@ -407,20 +420,34 @@ namespace gaol_core {
 #  define GAOL_EXCEPTIONS_NOINLINE
 #endif
 
-#define GAOL_MUSTTAIL_TWINS 0
-#if GAOL_VECTOR_INTERVALS && defined(__clang__) && defined(__has_cpp_attribute) && (defined(__x86_64__) || defined(__aarch64__)) && !defined(_WIN32)
-#  if __has_cpp_attribute(clang::musttail)
-#    undef GAOL_MUSTTAIL_TWINS
-#    define GAOL_MUSTTAIL_TWINS 1
+// GAOL_JUMP_TWINS: the first form above; GAOL_MUSTTAIL: [[clang::musttail]]
+// where Clang has it, nothing with GCC, whose optimisation of sibling calls
+// makes the jumps (GCC 15's [[gnu::musttail]] refuses the functions returning
+// a pair of intervals, which comes back in memory)
+#define GAOL_JUMP_TWINS 0
+#define GAOL_MUSTTAIL
+#if GAOL_VECTOR_INTERVALS && (defined(__GNUC__) || defined(__clang__)) && (defined(__x86_64__) || defined(__aarch64__)) && !defined(_WIN32)
+#  if !defined(__clang__)
+#    if defined(__aarch64__)
+#      undef GAOL_JUMP_TWINS
+#      define GAOL_JUMP_TWINS 1
+#    endif
+#  elif defined(__has_cpp_attribute)
+#    if __has_cpp_attribute(clang::musttail)
+#      undef GAOL_JUMP_TWINS
+#      define GAOL_JUMP_TWINS 1
+#      undef GAOL_MUSTTAIL
+#      define GAOL_MUSTTAIL [[clang::musttail]]
+#    endif
 #  endif
 #endif
 
-#if GAOL_MUSTTAIL_TWINS
+#if GAOL_JUMP_TWINS
 #  define GAOL_UNWATCHED static __attribute__((used)) GAOL_EXCEPTIONS_NOINLINE
 #  define GAOL_WATCHED static __attribute__((used)) GAOL_COLD GAOL_EXCEPTIONS_NOINLINE
 #  define GAOL_WATCHED_CALL(f, args, tested, value) \
-     if (::gaol_detail::invalid_operand_watched()) { [[clang::musttail]] return f##_watched args; } \
-     [[clang::musttail]] return f##_unwatched args;
+     if (::gaol_detail::invalid_operand_watched()) { GAOL_MUSTTAIL return f##_watched args; } \
+     GAOL_MUSTTAIL return f##_unwatched args;
 #else
 #  if defined(__GNUC__) || defined(__clang__)
 #    define GAOL_UNWATCHED static __attribute__((always_inline)) inline
