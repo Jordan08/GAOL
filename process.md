@@ -14,9 +14,11 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 20 décembre 2026, au commit `3693c9b2` de `dev` (la
-fusion de #503, hors des points : le retrait de `gaol/float/` et de
-`GAOL_USING_SSE3_INSTRUCTIONS`), après `1d6eb4e9` (la fusion de #506, hors
+Dernière mise à jour : 22 décembre 2026, au commit `db8a89cb` de `dev` (la
+fusion de #507, une part de la tâche W hors des points : `interval` copiable
+trivialement), après `3693c9b2` (la fusion de #503, hors des points : le
+retrait de `gaol/float/` et de `GAOL_USING_SSE3_INSTRUCTIONS`), après
+`1d6eb4e9` (la fusion de #506, hors
 des points : les durées des jobs macOS 15 x86_64 et `timeout` sous deux
 noms), après `47d10f30` (la fusion de #504, hors des points : le namespace
 `nearest` retiré), après
@@ -1383,10 +1385,18 @@ git ls-remote --heads origin
   ouvertes de #502 ; 2.3, 3.111 et 7.151) à 7 h 44 UTC (`1d6eb4e9`), puis,
   le 14 décembre, #503 (hors des points : le retrait des intervalles de
   floats et de `GAOL_USING_SSE3_INSTRUCTIONS` ; 2.3, 3.109, 3.112 et 7.152) à
-  15 h 25 UTC (`3693c9b2`) ;
+  15 h 25 UTC (`3693c9b2`), puis, le 22 décembre, #507 (une part de la tâche
+  W : `interval` copiable trivialement ; 2.3, 3.113 et 7.153) à 21 h 57 UTC
+  (`db8a89cb`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : aucune pull request n'est ouverte vers `dev`. #503 (le
+- **En cours** : #505 (la tâche W, 1/3 : les exceptions d'IEEE 1788-2015),
+  ouverte le 12 décembre, vise `dev-deco` depuis le 16 décembre (la base
+  changée par le mainteneur ; `dev-deco` avancée sur `dev`, `db8a89cb`, le
+  22 décembre sur sa décision) ; #507, la part de la tâche W
+  que le mainteneur a voulue à part (*décidé le 20 décembre*, `TODO_DONE.md`
+  3.113), est fusionnée le 22 décembre ; restent sa part de la synthèse et
+  trois questions à décider, dont le soname (`TODO.md`). #503 (le
   retrait de `gaol/float/`, une suite de #501, *décidée le 12 décembre*), qui
   retire aussi `GAOL_USING_SSE3_INSTRUCTIONS` et `-msse3` et refait la
   couverture, la part NEON par MACarm5 (*décidé le 12 décembre*,

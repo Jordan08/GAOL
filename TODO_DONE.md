@@ -1,9 +1,11 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 20 décembre
-2026 (le commit `3693c9b2` de `dev`, la fusion de #503 le 14 décembre, hors des
-points : le retrait de `gaol/float/` et de `GAOL_USING_SSE3_INSTRUCTIONS` ;
-avant, `1d6eb4e9`, la fusion de #506, hors des points : les durées des jobs
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 22 décembre
+2026 (le commit `db8a89cb` de `dev`, la fusion de #507 le 22 décembre, une part
+de la tâche W hors des points : `interval` copiable trivialement ; avant,
+`3693c9b2`, la fusion de #503 le 14 décembre, hors des points : le retrait de
+`gaol/float/` et de `GAOL_USING_SSE3_INSTRUCTIONS` ; avant, `1d6eb4e9`, la
+fusion de #506, hors des points : les durées des jobs
 macOS 15 x86_64 et `timeout` sous deux noms ; avant, `47d10f30`, la fusion
 de #504, hors des points : le namespace `nearest` retiré ; avant,
 `f5fcc35b`, la fusion de #501, hors des points : la simplification de
@@ -133,12 +135,21 @@ est supprimé. Le reste du travail est dans deux autres registres :
   `todo-notes/2026-09-30/`) ; la procédure suivie pour chaque point est dans
   `process.md`.
 
-Sommaire : 1. L'état au 20 décembre ; 2. Les pull requests ; 3. Les décisions,
+Sommaire : 1. L'état au 22 décembre ; 2. Les pull requests ; 3. Les décisions,
 par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 20 décembre 2026
+## 1. L'état au 22 décembre 2026
+
+- **#507, une part de la tâche W hors des points, fusionnée le 22 décembre**
+  (2.3 et 3.113) : le constructeur de copie de `interval` est celui du
+  compilateur, et la classe est copiable trivialement ; un intervalle passe
+  et revient dans des registres avec l'ABI System V de x86-64 et sur 64-bit
+  ARM (Linux, macOS), ce qui change l'ABI de la bibliothèque partagée sans
+  changer ses symboles. Restent sa part de la synthèse et trois questions à
+  décider, dont le soname (`TODO.md`). #505 (la tâche W, 1/3) reste ouverte,
+  vers `dev-deco`.
 
 - **#503, hors des points, fusionnée le 14 décembre** (2.3, 3.109 et 3.112) :
   les intervalles de floats, `gaol::intervalf` et `gaol::interval2f`, sont
@@ -7735,6 +7746,36 @@ tournait au moment des registres.
   `configure` : le `configure` et les `Makefile.in` de `3693c9b2` sont ceux
   qu'engendrent autoconf 2.72 et automake 1.18.1 de ses sources (vérifié le
   20 décembre).
+- #507 (une part de la tâche W, hors des points : `interval` copiable
+  trivialement ; `todo-w-trivial-copy`, vers `dev`, 3.113) : deux commits,
+  10 fichiers. `2ad63d27` déclare `interval(const interval& I) = default;`
+  dans `gaol_interval_core.h` et retire les trois constructeurs de copie
+  écrits à la main (`gaol_interval_sse.h`, `_neon.h`, `_fpu.h`), qui
+  copiaient les bornes comme le fait celui du compilateur ;
+  `tests/constructor.cpp` vérifie `std::is_trivially_copyable<interval>` par
+  un `static_assert`. `b6f83693` écrit dans `doc/building.md` et le chapitre 2
+  du manuel qu'un programme compilé avec les en-têtes de 5.0.0 à 5.2.x est à
+  compiler de nouveau, sans que rien ne le dise (les mêmes 653 symboles
+  exportés qu'en 5.2.0, `nm -D`), et la réserve de GCC 9 sur ARM et POWER
+  (`std::pair<interval, interval>` en C++17), un paragraphe de
+  `doc/using.md`, et corrige les commentaires que la relecture indépendante
+  avait trouvés faux (Windows ARM64, « déclarés par le compilateur »). Un
+  intervalle revient dans `xmm0` (x86-64 System V) ou `v0` (aarch64), deux
+  registres pour les intervalles FPU ; Windows et i386 ne changent pas.
+  Mesuré en A/B (`performance-ab.sh --runs 5`, GCC 15, i7-1185G7) :
+  `pow(x, 2)` 2,78 → 2,28 ns, `pow(x, 3)` 6,87 → 5,73, `max` et `min` 2,39
+  → 2,05, `floor` 1,89 → 1,75, le reste dans le bruit ; avec Clang 21, une
+  passe trop bruitée allait dans le même sens. Vérifié en local : CMake GCC
+  15 SSE2, FPU, préservé et Clang 21 (`-Werror`, 76, 73, 76 et 74 tests),
+  autotools et meson (36 sur 36), `check_order` et `check_inline` (0
+  constat), `headers.sh`, le `static_assert` avec cl 19.51 x64 et x86 et
+  pour aarch64 (Compiler Explorer), le manuel (0 erreur). Sa CI : 83
+  contrôles verts, 2 en échec, les jobs armhf (« exec format error » de
+  l'exécuteur) et « macOS 26, Xcode universal and arm64 » (le cas de
+  `TODO_AFTER.md` 4.8, sous Rosetta) ; fusionnée par le mainteneur le 22
+  décembre à 21 h 57 UTC (`db8a89cb`, tête `b6f83693`) ; sa branche n'est
+  plus sur GitHub, la copie locale est supprimée. Ses trois questions
+  ouvertes sont dans `TODO.md`.
 
 ### 2.4 Fermées sans fusion
 
@@ -13637,6 +13678,19 @@ sur les points de VF qui restent. Ses réponses :
   décembre ; le JSON NEON de MACarm5 est le même aux deux commits.
 - **Le 14 décembre** : le mainteneur fusionne #503 à 15 h 25 UTC (2.3).
 
+### 3.113 Le 20 décembre : `interval` copiable trivialement, à part (#507)
+
+Pendant la tâche W (#505), le cadre que GCC pour aarch64 ouvre sur le chemin
+courant de `floor()`, `sqrt()` et `max()` venait de ce qu'un `interval`
+revient par la mémoire (son constructeur de copie écrit à la main). Le
+mainteneur répond le 20 décembre :
+
+- le constructeur de copie devient celui du compilateur, dans une pull
+  request à part sur `dev`, mesurée seule, la question du soname posée là
+  (*décidé le 20 décembre*). Fait par #507, fusionnée le 22 décembre à 21 h 57
+  UTC (2.3) ; le soname, GCC 9 et les notes `-Wpsabi` restent à décider
+  (`TODO.md`).
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -17451,6 +17505,22 @@ leurs registres n'étaient pas faits :
   vérifié (2.3), et les quatre jobs macOS arm64 de la CI de `dev` sur
   `3693c9b2`, qu'aucun exécuteur n'avait pris (« not acquired »), relancés.
 
+### 7.153 Le 23 décembre (#507 fusionnée : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, les pull requests ouvertes et
+  « Après #507 : `interval` copiable trivialement », avec sa part de la
+  synthèse et trois questions à décider), ce fichier (l'en-tête, le sommaire,
+  1, 2.3, 3.113, 7.153 et 8.1), `TODO_AFTER.md` (l'en-tête ; 4.8 : le cas de
+  `pow(x, 2) is sqr(x)` sous Rosetta, dans la CI de #507, et sa relance) et
+  `process.md` (l'en-tête et §12). Par `gh` : #179 et #178. La branche
+  `todo-w-trivial-copy` n'est plus sur GitHub ; la copie locale est
+  supprimée. `dev-deco` est avancée sur `dev` (`db8a89cb`, sans `--force`)
+  le 22 décembre, sur la décision du mainteneur, pour que le diff de #505 ne
+  montre plus #507. Les jobs macOS arm64 de la CI de `dev` sur `db8a89cb`
+  qu'aucun exécuteur n'avait pris (« not acquired ») sont relancés jusqu'à ce
+  qu'ils passent, au quatrième essai pour « macOS 26, Xcode universal and
+  arm64 », la relance que demande 4.8.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -17948,6 +18018,9 @@ leurs registres n'étaient pas faits :
   fusion le 14 décembre, et sa copie locale dans `GAOL_V9`, le 20 décembre,
   sa pointe étant dans `dev` ; l'arbre de travail des registres du
   scratchpad est retiré (`git worktree remove`).
+- [x] Celle de #507 (`todo-w-trivial-copy`), supprimée sur GitHub à la fusion
+  le 22 décembre, et sa copie locale dans `GAOL_W`, le 22 décembre, sa pointe
+  étant dans `dev`.
 
 ### 8.2 Les branches inachevées
 

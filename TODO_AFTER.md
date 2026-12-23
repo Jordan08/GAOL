@@ -1,6 +1,6 @@
 # Reporté
 
-Tout ce qui est reporté sur GAOL v5 au 20 décembre 2026 (la dernière version
+Tout ce qui est reporté sur GAOL v5 au 23 décembre 2026 (la dernière version
 publiée est 5.2.0 : `TODO_DONE.md` 3.107) : ce qui vient après la version, ce
 que le mainteneur a reporté indéfiniment, ce qu'il a écarté en laissant une
 porte ouverte, ce qui attend du matériel, et les limites connues. Ce fichier et
@@ -609,18 +609,18 @@ autres registres restent justes.
    mesurer (depuis #205, sept jobs universels : CMake, autotools et meson sur
    macOS 15 et 26, et le générateur d'Xcode sur macOS 26).
 8. **Des échecs de CI sous Rosetta, non reproduits** (#189, #208, #358, #449,
-   #465, #487 et #490). Un contrôle échoue une fois, dans la tranche x86_64 d'un
-   job de macOS exécutée sous Rosetta, et passe à la relance, sans changement de
-   code ni lien avec le diff de la pull request ; jamais en arm64 natif, ni sur
-   un Apple M2 (la session MACarm3 a fait tourner `ieee1788` 16 000 fois, en
-   Release `-O3`, `-O2` et `-O0` et en Debug, sous `arch -x86_64` et en natif,
-   seul et en quatre boucles parallèles ; MACarm5, `reverse` 40 fois sous
-   Rosetta ; macOS 27.0.1, qui n'imite pas le runner de GitHub). Les tirages des
-   tests ont une graine fixe : l'aléa vient de l'exécution. Rosetta reste dans
-   la CI (« macOS 26 x86_64 (Rosetta) » et la tranche x86_64 des sept builds
-   universels) ; le job « macOS 14 x86_64 (Rosetta) », où les premiers échecs
-   sont arrivés, n'existe plus (#276 l'a passé sur `macos-27`, sans exécuteur,
-   et #336 l'a retiré de `macos.yml`).
+   #465, #487, #490 et #507). Un contrôle échoue une fois, dans la tranche
+   x86_64 d'un job de macOS exécutée sous Rosetta, et passe à la relance, sans
+   changement de code ni lien avec le diff de la pull request ; jamais en arm64
+   natif, ni sur un Apple M2 (la session MACarm3 a fait tourner `ieee1788`
+   16 000 fois, en Release `-O3`, `-O2` et `-O0` et en Debug, sous
+   `arch -x86_64` et en natif, seul et en quatre boucles parallèles ; MACarm5,
+   `reverse` 40 fois sous Rosetta ; macOS 27.0.1, qui n'imite pas le runner de
+   GitHub). Les tirages des tests ont une graine fixe : l'aléa vient de
+   l'exécution. Rosetta reste dans la CI (« macOS 26 x86_64 (Rosetta) » et la
+   tranche x86_64 des sept builds universels) ; le job « macOS 14 x86_64
+   (Rosetta) », où les premiers échecs sont arrivés, n'existe plus (#276 l'a
+   passé sur `macos-27`, sans exécuteur, et #336 l'a retiré de `macos.yml`).
    - **`arithmetic`**, `gaol_ieee1788::pow(x, [2]) is sqr(x & [0, +oo]), [0]
      for [0], the same bits` : pendant #189 (x = [-0x1.0d8146092a4f3p+345,
      0x1.d324166d86984p+204], « the caller's direction downward, flush modes
@@ -660,6 +660,24 @@ autres registres restent justes.
      L'intersection elle-même a donc donné une fois un résultat faux sous
      Rosetta, dans un état du processeur normal, comme les comparaisons de
      `non_arithmetic` et de `reverse` ci-dessous.
+   - **`arithmetic`**, une autre vérification : « FAILED pow(x, 2) is sqr(x):
+     pow([0x1.0000000000001p+0, 0x1.0000000000001p+0], 2) =
+     [0x1.0000000000002p+0, 0x1.0000000000003p+0], sqr =
+     [0x1.0000000000002p+0, 0x1.0000000000003p+0] » (400 contrôles, 1 échec :
+     les deux intervalles écrits sont les mêmes, et `!r.is_empty() && r.left()
+     == s.left() && r.right() == s.right()` a répondu faux), le 20 décembre à
+     21 h 47 UTC, CI de #507 (`b6f83693`, run 50679671061, job 156382133088,
+     « macOS 26, Xcode universal and arm64 », configuration « macOS 26 Xcode
+     generator, universal (arm64 and x86_64) », étape « Tests of the x86_64
+     part (Rosetta) », image macos-26-arm64 20261215.0569.1) ; #507 rend
+     `interval` copiable trivialement et ne touche ni `pow` ni `sqr`. Pas
+     relancé avant la fusion : la relance est le même job dans la CI de `dev`
+     sur `db8a89cb`, la fusion de #507, passé le 23 décembre au quatrième essai
+     (run 51180435886, job 158187987592, même image ; les trois premiers
+     essais n'avaient trouvé aucun exécuteur, « not acquired »). Une
+     comparaison de doubles fausse, comme `non_arithmetic` ci-dessous. *À
+     reprendre si cela revient* : lire le message dans le journal du job,
+     relancer une fois et le noter ici.
    - **`ieee1788`**, « FAILED pown(x, n) beyond the long longs: x^(2^64 - 1) as
      x^(2^63 - 1), x^(2^64 - 2) as x^(2^63 - 2) », le 28 octobre sur #208
      (`007c1f3`, run 40668659623, job 122750002962, « macOS 26 universal (arm64

@@ -1,7 +1,9 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `3693c9b2` de `dev` (la fusion
-de #503 le 14 décembre 2026 à 15 h 25 UTC, hors des points : le retrait de
+Ce qui reste à faire sur GAOL v5 au commit `db8a89cb` de `dev` (la fusion
+de #507 le 22 décembre 2026 à 21 h 57 UTC, une part de la tâche W hors des
+points : `interval` copiable trivialement ; avant, `3693c9b2`, la fusion de
+#503 le 14 décembre à 15 h 25 UTC, hors des points : le retrait de
 `gaol/float/` et de `GAOL_USING_SSE3_INSTRUCTIONS` ; avant, `1d6eb4e9`, la
 fusion de #506 le 13 décembre à 7 h 44 UTC, hors des points : les durées des
 jobs macOS 15 x86_64 et `timeout` sous deux noms ; avant, `47d10f30`, la
@@ -31,8 +33,11 @@ de la synthèse de la tâche VN, faite le 12 décembre (`TODO_DONE.md` 3.108),
 ce que #485 à #489 laissent à faire, et ce que laisse
 la version 5.2.0, faite le 10 décembre, ce que laisse #498, et la part de
 #501, #503 et #504 dans la synthèse (ci-dessous) ; #502 ne laisse rien depuis
-#506.
-Aucune pull request n'est ouverte vers `dev`.
+#506 ; ce que laisse #507 (ci-dessous).
+#505 (la tâche W, 1/3 : les exceptions d'IEEE 1788-2015, `TODO_AFTER.md` 1.4
+et 2.1), ouverte le 12 décembre, vise `dev-deco` depuis le 16 décembre (la base
+changée par le mainteneur ; `dev-deco`, avancée sur `dev` le 22 décembre sur sa
+décision, est à `db8a89cb`).
 Les tâches de ce fichier, de PA à VN, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -171,6 +176,37 @@ n'exécute pas le code ARM 32 bits se relance, sans qemu (3.110). Restent :
     -c "set -e …"`, et un `apt-get` raté au milieu d'une liste `&&` y passe,
     l'échec venant plus tard de la compilation ; #498 l'a corrigée dans son
     propre conteneur (`|| exit 1`), pas là.
+
+## Après #507 : `interval` copiable trivialement
+
+#507 (une part de la tâche W, à part de #505 sur la décision du mainteneur du
+20 décembre), fusionnée le 22 décembre à 21 h 57 UTC (`db8a89cb` ;
+`TODO_DONE.md` 2.3 et 3.113) : le constructeur de copie de `interval` est
+celui du compilateur (`= default`), et la classe est copiable trivialement ;
+un intervalle passe et revient dans des registres avec l'ABI System V de
+x86-64 et sur 64-bit ARM (Linux, macOS), et, pour les intervalles FPU, sur
+armhf, ppc64le et RISC-V. Restent :
+
+- **Sa part de la synthèse** : `doc/differences.md` (l. 2304-2310, « the class
+  is still not trivially copyable » n'est plus vrai) et une ligne du
+  `ChangeLog` (le texte est dans la description de #507).
+- **À décider** (les questions ouvertes de #507, sans réponse) :
+  - le soname : l'ABI de la bibliothèque partagée change sans rien dire
+    (les mêmes 653 symboles qu'en 5.2.0), et le soname suit la version
+    majeure (`libgaol.so.5`) : une version 6, ou un soname détaché de la
+    version (`SOVERSION` de CMake, `-version-info` de libtool, `soversion`
+    de meson), à la prochaine version ;
+  - GCC 9 sur ARM et POWER : un programme compilé en C++17 attend le
+    `std::pair<interval, interval>` de `bisect()` en mémoire, la
+    bibliothèque, compilée en C++11, le rend dans des registres ; la
+    réserve est écrite dans `doc/building.md` et le manuel ; suffit-elle ?
+  - les notes `-Wpsabi` de GCC 10 et plus en C++17 sur ARM : la CI de #507
+    en montre de 16 à 35 lignes par job arm64 (« parameter passing for
+    argument of type `std::pair<gaol_core::interval, gaol_core::interval>`
+    when C++17 is enabled changed to match C++14 in GCC 10.1 »), pour
+    `mulRevToPair()` (`gaol/gaol_ieee1788.h`, en ligne), dans le code qui
+    utilise GAOL ; les tests les taisent (`-Wno-psabi`), pas les exemples ni
+    le code des utilisateurs. Les taire dans l'en-tête, ou les laisser ?
 
 ## Pour la prochaine version
 
