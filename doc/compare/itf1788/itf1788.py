@@ -995,13 +995,12 @@ def report(out, programs, builds, gaol_label, itf_label):
         n = sum(1 for r in fails if dict((k, v) for k, _, v in CLASSES)[r.why] == verdict)
         w("| … %s | %d |\n" % (verdict, n))
     w("| Not provided by GAOL v5 | %d |\n" % count.get("notprovided", 0))
-    w("| Not applicable: decorations | %d |\n" % count.get("notapplicable", 0))
     w("| Total | %d |\n\n" % total)
 
     # Per operation, in the order of the files
     w("### Per operation\n\n")
-    w("| Operation (.itl) | GAOL v5 | Cases | Passed | Failed | Not provided | Not applicable |\n")
-    w("|---|---|---:|---:|---:|---:|---:|\n")
+    w("| Operation (.itl) | GAOL v5 | Cases | Passed | Failed | Not provided |\n")
+    w("|---|---|---:|---:|---:|---:|\n")
     ops = []
     for r in rows:
         if r.op not in ops:
@@ -1014,19 +1013,18 @@ def report(out, programs, builds, gaol_label, itf_label):
             call = "`%s`" % md(call)
         else:
             call = "—"
-        w("| `%s` | %s | %d | %d | %d | %d | %d |\n" % (op_name, call, len(rs), c["passed"], c["failed"],
-                                                       c["notprovided"], c["notapplicable"]))
-    w("| Total | | %d | %d | %d | %d | %d |\n\n" % (total, count.get("passed", 0), len(fails),
-                                                    count.get("notprovided", 0), count.get("notapplicable", 0)))
+        w("| `%s` | %s | %d | %d | %d | %d |\n" % (op_name, call, len(rs), c["passed"], c["failed"],
+                                                  c["notprovided"]))
+    w("| Total | | %d | %d | %d | %d |\n\n" % (total, count.get("passed", 0), len(fails),
+                                               count.get("notprovided", 0)))
 
     # Per file
     w("### Per file\n\n")
-    w("| File | Cases | Passed | Failed | Not provided | Not applicable |\n|---|---:|---:|---:|---:|---:|\n")
+    w("| File | Cases | Passed | Failed | Not provided |\n|---|---:|---:|---:|---:|\n")
     for file in manifest:
         rs = [r for r in rows if r.file == file]
         c = {k: sum(1 for r in rs if r.category == k) for k in ("passed", "failed", "notprovided", "notapplicable")}
-        w("| `%s` | %d | %d | %d | %d | %d |\n" % (file, len(rs), c["passed"], c["failed"], c["notprovided"],
-                                                  c["notapplicable"]))
+        w("| `%s` | %d | %d | %d | %d |\n" % (file, len(rs), c["passed"], c["failed"], c["notprovided"]))
     w("\n")
 
     # The failures, by class

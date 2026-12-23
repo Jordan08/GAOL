@@ -1156,8 +1156,8 @@ other: it compares the bounds with \code{==}, \code{<} and
 \cindex{domain of a function}%
 
 A function is computed on the part of its argument that lies in its domain
-(IEEE 1788-2015), and GAOL, which has no decorations, says nothing of the
-rest: \code{sqrt(interval(-1, 4))} is \itv{0}{2}, \code{log(interval(-1, 0))}
+(IEEE 1788-2015), and a bare interval says nothing of the rest (a decorated
+one does, \pxref{sec:decorated-intervals}): \code{sqrt(interval(-1, 4))} is \itv{0}{2}, \code{log(interval(-1, 0))}
 is empty, and so are \code{interval(1, 0)} and the interval of one infinite
 or NaN double. The empty set then passes the tests as if it were a good
 answer: it has no point that contradicts a certainly relation, and it is

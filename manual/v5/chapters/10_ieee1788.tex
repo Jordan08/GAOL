@@ -499,15 +499,19 @@ calls that signal each exception.
     given a string that is no interval, a wrong call (\code{"sin(1, 2)"}), a
     null pointer, or a literal that holds no interval anywhere in the string
     (\code{"[2, 1]"}, \code{"[+inf]"}, \code{"sin([2, 1])"});
-    \code{textToInterval(sl, sr)} whose bounds make no interval\\
+    \code{textToInterval(sl, sr)} whose bounds make no interval.\newline
+    The decorated constructor \code{decorated\_interval(l, u)} or
+    \code{decorated\_interval(d)} where the bare one fails, and
+    \code{set\_dec(x, decoration::ill)}, which give NaI
+    (\pxref{sec:decorated-intervals})\\
   \ieee{PossiblyUndefinedOperation} (12.12.7) &
     A reader given a literal \code{[l, u]} whose order it cannot decide, $l$
     and $u$ lying between the same two doubles, case (b) of 12.12.7:
     \code{"[1/3, 1/3]"}, \code{"[1e400, 1e401]"},
     \code{"[pi, 3.14159265358979323846]"} (\pxref{sec:reading-intervals})\\
   \ieee{IntvlPartOfNaI} (12.12.11) &
-    Nothing: \ieee{intervalPart} of NaI, a decorated interval, which GAOL
-    does not have\\
+    \code{interval\_part()} and \ieee{intervalPart} of NaI, which return the
+    empty set (\pxref{sec:decorated-intervals})\\
   \ieee{InvalidOperand} (14.3) &
     An operation given an object that holds no interval, the InvalidOperand
     mode of the thread being on\\
@@ -661,14 +665,146 @@ int main(void)
 \end{example}
 \end{Ex}
 
+\section{The decorated intervals}\label{sec:decorated-intervals}
+%%-------------------------------
+\cindex{decorations}\cindex{decorated intervals}\cindex{NaI}%
+\findex{decorated\_interval}\findex{decoration}%
+
+A \dfn{decorated interval} of IEEE 1788-2015 is an interval and a
+decoration, which tells what the evaluation that gave the interval proved
+of the function evaluated over its inputs (Clause~11).\newinvfive{} The five
+decorations are \element{com}, defined and continuous at each point of
+bounded nonempty inputs, with a bounded result; \element{dac}, defined and
+continuous on the inputs; \element{def}, defined on them; \element{trv},
+nothing; \element{ill}, no interval at all: the decorated interval
+\dfn{NaI}, whose interval part is the empty set. They are the values of the
+enumeration \code{decoration}, whose comparisons follow the order in which the
+standard propagates them, \element{ill} $<$ \element{trv} $<$ \element{def}
+$<$ \element{dac} $<$ \element{com}, and which \code{operator<{}<} writes
+under these names. The type and the functions below are in \code{gaol\_core},
+\code{gaol} and \code{gaol\_ieee1788} (\file{gaol/core/gaol\_decorated.h},
+which \file{gaol/gaol.h} includes).
+
+\begin{deftype}{class}{decorated\_interval}
+  An interval and a decoration: 32 bytes with the SSE2 and NEON intervals.
+  No constructor takes an interval and a decoration: \code{set\_dec()}
+  does, and corrects the pairs that the standard forbids (11.4). The
+  default constructor gives the entire line with \element{dac};
+  \code{decorated\_interval(l, u)}, the decorated \ieee{numsToInterval}
+  (12.12.7), gives \code{new\_dec(interval(l, u))}, or NaI after a signal of
+  \ieee{UndefinedOperation} where the bare constructor fails;
+  \code{decorated\_interval(d)} gives $[d, d]$ with \element{com} for a
+  finite \var{d}, NaI and the same signal otherwise.
+\end{deftype}
+
+\deffunx{decorated\_interval}{new\_dec}{(const interval\& \var{x})}
+\begin{deffun}{decorated\_interval}{set\_dec}{(const interval\& \var{x}, decoration \var{d})}
+  \ieee{newDec} and \ieee{setDec} of 11.5: the first gives \var{x} with
+  \element{com} for a nonempty bounded \var{x}, \element{dac} for an
+  unbounded one, \element{trv} for the empty set; the second gives \var{x}
+  with \var{d}, but the empty set with \element{trv} for \element{def},
+  \element{dac} or \element{com}, an unbounded \var{x} with \element{dac} for
+  \element{com}, and NaI for \element{ill}, after a signal of
+  \ieee{UndefinedOperation}. \code{gaol\_ieee1788} names them
+  \ieee{newDec} and \ieee{setDec}.
+\end{deffun}
+
+\deffunx{interval}{decorated\_interval::interval\_part}{() const}
+\deffunx{decoration}{decorated\_interval::decoration\_part}{() const}
+\deffunx{bool}{decorated\_interval::is\_nai}{() const}
+\begin{deffun}{decorated\_interval}{nai}{()}
+  The parts of a decorated interval, \ieee{intervalPart} and
+  \ieee{decorationPart} of 11.5, and whether it is NaI, \ieee{isNaI}:
+  \code{interval\_part()} of NaI returns the empty set and signals
+  \ieee{IntvlPartOfNaI} (12.12.11). \code{nai()} returns NaI.
+  \code{gaol\_ieee1788} names them \ieee{intervalPart}, \ieee{decorationPart}
+  and \ieee{isNaI}.
+\end{deffun}
+
+\noindent
+The operations take decorated intervals under the names they have for the
+bare ones: the operators \code{+}, \code{-}, \code{*}, \code{/}, the
+functions of Table~9.1 and of Table~10.5 that GAOL has, under GAOL's names
+(\code{sqrt}, \code{nth\_root}, \code{sinpi}\ldots) and under those of the
+standard in \code{gaol\_ieee1788} (\ieee{add}, \ieee{recip}, \ieee{pown},
+\ieee{rootn}, \ieee{sinPi}\ldots). The interval part of a result is the
+result of the bare operation on the interval parts; its decoration is the
+smallest of the decorations of the inputs and of the one the operation finds
+for itself over their interval parts (the min rule of 11.6), the strongest
+one (12.12.2):
+
+\begin{itemize}
+\item \element{trv} where an input leaves the domain of the function:
+  \code{sqrt} over \itv{-1}{4}, \code{x / y} where $y$ holds 0, \code{log}
+  over \itv{0}{1};
+\item \element{def} where the function is defined over the inputs but jumps
+  inside them: \code{floor} over \itv{1.5}{2}, \code{atan2} over a box that
+  crosses the half-line $y = 0$, $x < 0$;
+\item \element{dac} where it jumps at a bound of an input only, being then
+  continuous on the input but not at each of its points (\code{ceil} over
+  \itv{1.1}{2} is $[2]$ with \element{dac}), or where the result of
+  \element{com} inputs overflows (\code{[DBL\_MAX] + [DBL\_MAX]} is
+  \itv{\textrm{DBL\_MAX}}{+\infty} with \element{dac});
+\item \element{com} otherwise, for \element{com} inputs.
+\end{itemize}
+
+\noindent
+NaI gives NaI through every operation. A double is the exact parameter
+$[d]$ with \element{com} (\code{x + 2.0}), and one that is no finite number
+gives NaI; \code{x / 0.0} and \code{nth\_root(x, 0)} are the empty set with
+\element{trv}. \code{gaol::pow}, the hybrid power, is decorated as the
+function it computes: the integer power for a point integer exponent,
+\element{dac} for the exponent 0 over a base that holds 0, the function
+being 1 there but not continuous at $(0, 0)$, and \element{def} for a box
+that holds $(0, 0)$ otherwise; \code{gaol\_ieee1788::pow} is the standard
+one. The operations that are no interval extensions of a point function,
+the intersection, the union, \ieee{cancelMinus}, \ieee{cancelPlus},
+\code{integer()}, the relational division \code{\%} and the reverse
+functions, decorate their results \element{trv} (11.7.1), NaI for a NaI
+input; \ieee{mulRevToPair} follows 12.12.3. The numeric functions of
+\code{gaol\_ieee1788} return NaN for NaI, its boolean functions
+\code{false}, \ieee{equal}$(\textrm{NaI}, \textrm{NaI})$ included, and
+\code{==} and \code{!=} are false where an operand is NaI (11.7.2). The
+domains are tested on the bounds compared as bounds, before the bare
+operation, so that the modes that flush the subnormals to zero change no
+decoration. The decorated literals, \code{"[1, 2]\_com"}, are not read yet,
+and a decorated interval is not written.
+
+\begin{Ex}\label{ex:decorated}
+The decorations of a few results: a double as a parameter, a division by an
+interval that holds 0, a rounding to an integer that jumps inside its
+input, the overflow of a sum, the hybrid power at $(0, 0)$ and NaI.
+\begin{example}
+#include <iostream>
+#include <gaol/gaol.h>
+using namespace gaol;
+
+int main(void)
+{
+  const decorated_interval x(1.0, 2.0);
+  const decorated_interval y = set_dec(interval(-1.0, 1.0), decoration::dac);
+  const decorated_interval big(1.7976931348623157e308);
+  std::cout << (x + 2.0).decoration_part() << ' '
+            << (x / y).decoration_part() << ' '
+            << floor(x).decoration_part() << ' '
+            << (big + big).decoration_part() << ' '
+            << pow(decorated_interval(0.0, 1.0), decorated_interval(0.0)).decoration_part() << ' '
+            << (x + nai()).decoration_part() << std::endl;
+  gaol::cleanup();
+  return 0;
+}
+@outputs^com trv def dac dac ill~
+\end{example}
+\end{Ex}
+
 \section{What is not provided}\label{sec:ieee1788-missing}
 %%----------------------------
 \cindex{IEEE 1788-2015!operations not provided}\cindex{decorations}%
 
-GAOL has no decorations: only bare intervals are provided (Clause 11), no
-operation signals \ieee{IntvlPartOfNaI}, the exception of
-\ieee{intervalPart} of NaI (12.12.11), and the signals of the decorations
-that the standard leaves optional (8.1, 11.3) are not provided either. Nor
+The decorated literals (12.11.4) are not read yet: the decorated
+\ieee{textToInterval}, \ieee{intervalToText} and \ieee{exactToInterval}
+are not provided, nor the signals of the decorations that the standard
+leaves optional (8.1, 11.3), such as one where an operation makes NaI. Nor
 does GAOL provide the slope functions (Table~10.6), the reduction operations
 \ieee{sum}, \ieee{dot}, \ieee{sumSquare} and \ieee{sumAbs} (12.12.12), the
 exact reduction operations of 12.13.5, or the conversion specifier \var{cs}
@@ -729,9 +865,10 @@ their results, while a program written for the standard, or compared with
 another library of the standard, opens \code{gaol\_ieee1788}. Its price is
 stated in \exref{sec:ieee1788-namespace}: a program opens one of the two
 namespaces, never both, and qualifies the names of its own that are also names
-of the standard. What GAOL does not provide of the standard, the decorations
-and their exception \ieee{IntvlPartOfNaI}, the slope functions, the
-reductions, exact or not, and the conversion specifier of
+of the standard. The decorated intervals carry, besides their intervals,
+what each evaluation proved of its function, under the same names. What
+GAOL does not provide of the standard, the decorated literals, the slope
+functions, the reductions, exact or not, and the conversion specifier of
 \ieee{intervalToText}, is listed rather than approximated
 (\pxref{sec:ieee1788-missing}), and the header keeps the list.
 

@@ -709,7 +709,8 @@ point), never `meets` nor `metBy`:
 A name of the program's own that one of the standard shadows, a constant `inf`
 for instance, is to be qualified: `gaol_ieee1788::inf(x)`. So is `less(x, y)`
 next to `using namespace std;`, where it is ambiguous with the class template
-`std::less`. Only bare intervals are provided, GAOL having no decorations;
+`std::less`. The decorated intervals have the names of the standard too (see
+[The decorated intervals of IEEE 1788-2015](#the-decorated-intervals-of-ieee-1788-2015));
 `gaol/gaol_ieee1788.h` lists the operations of the standard GAOL does not
 provide. The exceptions of the standard are signalled to a handler: see [The
 exceptions of IEEE 1788-2015](#the-exceptions-of-ieee-1788-2015).
@@ -1234,7 +1235,9 @@ of an exception, are in `gaol_core`, `gaol` and `gaol_ieee1788` alike.
   throw. `gaol::textToInterval()` and `operator>>` throw their
   `std::invalid_argument` or `std::domain_error` as before, after the signal.
   The value of an expression that is the empty set, `sqrt(-1)` or `[empty]`,
-  is no failure, and signals nothing.
+  is no failure, and signals nothing. The decorated constructor
+  `decorated_interval(l, u)` and `decorated_interval(d)` signal it where the
+  bare one fails, and give NaI, and so does `set_dec(x, decoration::ill)`.
 - `PossiblyUndefinedOperation`: the reader cannot decide whether l ≤ u in a
   literal `[l, u]`, l and u lying between the same two doubles (pi and
   another number, numbers far beyond the doubles, computed bounds as `1/3`):
@@ -1252,7 +1255,9 @@ of an exception, are in `gaol_core`, `gaol` and `gaol_ieee1788` alike.
   member functions (`x.left()`, `x.right()`, `x.is_empty()`...), except
   `x.inflate(r)` and the conversion to a `std::string`, which compute with
   `+` and `operator<<`.
-- `IntvlPartOfNaI`: none yet, the decorated intervals being absent.
+- `IntvlPartOfNaI`: `x.interval_part()` and `gaol_ieee1788::intervalPart(x)`
+  of NaI, which return the empty set (12.12.11; see
+  [The decorated intervals of IEEE 1788-2015](#the-decorated-intervals-of-ieee-1788-2015)).
 
 One call signals one exception at most, `UndefinedOperation` rather than
 `PossiblyUndefinedOperation` for a text holding both; GAOL's own calls of its
@@ -1312,6 +1317,106 @@ handler: in a loop that builds intervals, `interval(a, b)` took 0.8 ns rather
 than 0.4 with GCC, which reloads at each turn the addresses it kept in
 registers, the loop holding a call on the path of the failure (seen in its
 code), and Clang's 0.7 ns did not change.
+
+## The decorated intervals of IEEE 1788-2015
+
+A decorated interval (Clause 11) is an interval and a decoration, which tells
+what the evaluation that gave the interval proved of the function evaluated
+over its inputs (GAOL v5): `com`, defined and continuous at each point of
+bounded nonempty inputs, with a bounded result; `dac`, defined and continuous
+on the inputs; `def`, defined on them; `trv`, nothing; `ill`, no interval at
+all, NaI. The type `decorated_interval` and the `enum class decoration`, whose
+values compare in that order (`ill` < `trv` < `def` < `dac` < `com`), are in
+`gaol_core`, `gaol` and `gaol_ieee1788` (`gaol/core/gaol_decorated.h`, which
+`gaol/gaol.h` includes), with the functions that make and take them apart:
+
+- `new_dec(x)`, newDec of 11.5.1: x with `com` for a nonempty bounded x,
+  `dac` for an unbounded one, `trv` for the empty set;
+- `set_dec(x, d)`, setDec of 11.5.2: x with d, but for the pairs 11.4
+  forbids: the empty set with `def`, `dac` or `com` gets `trv`, an unbounded x
+  with `com` gets `dac`, and `ill` gives NaI after a signal of
+  `UndefinedOperation`;
+- `nai()`, NaI, whose interval part is the empty set;
+- `decorated_interval(l, u)`, the decorated numsToInterval of 12.12.7:
+  `new_dec(interval(l, u))`, or NaI after a signal of `UndefinedOperation`
+  where the bare constructor fails; `decorated_interval(d)`, [d] with `com`
+  for a finite d; `decorated_interval()`, the entire line with `dac`. No
+  constructor takes an interval and a decoration: `set_dec()` does;
+- `x.interval_part()`, which signals `IntvlPartOfNaI` for NaI and returns the
+  empty set, `x.decoration_part()` and `x.is_nai()`; `gaol_ieee1788` names
+  them `newDec`, `setDec`, `intervalPart`, `decorationPart` and `isNaI`.
+
+The operations take decorated intervals under the names they have for the
+bare ones: the operators `+`, `-`, `*`, `/` (and `+=`..., the unary `-`), the
+functions of Table 9.1 and of Table 10.5 that GAOL has, under GAOL's names in
+`gaol_core` and `gaol` (`sqrt`, `exp`, `nth_root`, `sinpi`...) and under those
+of the standard in `gaol_ieee1788` (`add`, `recip`, `pown`, `rootn`,
+`sinPi`...). The interval part of a result is that of the bare operation on
+the interval parts; its decoration is the smallest of the decorations of the
+inputs and of the one the operation finds for itself (the min rule of 11.6):
+`trv` where an input leaves its domain (`sqrt([-1, 4])` is `[0, 2]` with
+`trv`), `def` where the function is defined over the inputs but jumps inside
+them (`floor([1.5, 2])` is `[1, 2]_def`), `dac` where it only jumps at a
+bound of an input, being continuous on the input but not at each of its
+points (`ceil([1.1, 2])` is `[2]_dac`, `atan2` over a box that reaches the
+half-line y = 0, x < 0 from above), or where a result of `com` inputs
+overflows (`[DBL_MAX] + [DBL_MAX]` is `[DBL_MAX, +∞]_dac`); `com` otherwise
+for `com` inputs. NaI gives NaI through every operation. The domains are
+tested on the bounds compared as bounds, before the bare operation, so that
+the modes that flush the subnormals to zero do not change a decoration:
+`log([2^-1074, 1])` keeps `com` under denormals-are-zero.
+
+GAOL's own operations follow one rule each (GAOL v5): a double is the exact
+parameter `[d]` with `com` (`x + 2.0`, `pow(x, 2.5)`), and one that is no
+finite number gives NaI; `x / 0.0` and `nth_root(x, 0)` are the empty set with
+`trv`, the quotient and the root having no value; `gaol::pow`, the hybrid
+power, is decorated as the function it computes, the integer power for a
+point integer exponent, `dac` for the exponent 0 over a base that holds 0
+(`pow([0, 1], [0])` is `[1]_dac`, the function being 1 there but not
+continuous at (0, 0)), and `def` for a box that holds (0, 0) otherwise
+(`pow([0, 1], [0, 1])` is `[0, 1]_def`), where `gaol_ieee1788::pow` is the
+standard one (`trv` there). The operations that are no interval extensions of
+point functions, the intersection `&`, the union `|`, `cancel_minus()`,
+`cancel_plus()`, `integer()`, the remainder `%` and the reverse functions,
+decorate their results `trv` (11.7.1), and give NaI for a NaI input whatever
+the bare operation gives for the empty set (the union of the empty set and
+`[1, 2]` is `[1, 2]`, that of NaI and `[1, 2]` NaI). `mulRevToPair` follows
+12.12.3: the quotient decorated as the division where it is one, `trv`
+otherwise. The numeric functions of `gaol_ieee1788` return NaN for NaI, its
+boolean functions `false` (`equal(NaI, NaI)` included), and `==` and `!=`
+of `gaol_core` are false where an operand is NaI (11.7.2); `overlap()` takes
+NaI as the empty set, the standard giving it no value. `operator<<` writes the
+name of a decoration; the decorated literals, `"[1, 2]_com"`, are not read yet,
+nor a decorated interval written.
+
+```cpp
+#include <iostream>
+#include <gaol/gaol.h>
+
+int main()
+{
+  using namespace gaol;
+  const decorated_interval x(1.0, 2.0), y = set_dec(interval(-1.0, 1.0), decoration::dac);
+  std::cout << (x + 2.0).decoration_part() << ' '  // com
+            << (x / y).decoration_part() << ' '    // trv: y holds 0
+            << floor(x).decoration_part() << ' '   // def: floor jumps at 2
+            << (x + nai()).is_nai() << '\n';       // 1
+  gaol::cleanup();
+}
+```
+
+A decorated operation costs its bare operation and a few instructions more, the
+decoration being computed after the result (the min of the decorations, then
+the test of an infinite bound, on the two lanes at once with the SSE2 and the
+NEON intervals). On an Intel i7-1185G7 (Clang 21 and GCC 15, December 2026, 5
+runs of `gaol_performance`, whose rows `..., decorated` take `com` operands),
+`x + y`, `x * y` and `x / y` took 0.9 to 1.6 ns more than the bare ones (1.3 to
+3.2 ns), `sqrt()` and `exp()` 0.8 to 2.5 ns more (4 to 23 ns), `floor()` 3.4 to
+4.8 ns more (1.8 to 2.6 ns), and the lines of 15 sums and of 13 operations 12
+to 18 ns more (15 to 26 ns), 0.8 to 1.4 ns for each operation. The inline
+operators keep a decorated result in registers; one of 32 bytes comes back
+through memory from a function of the library (`sqrt()`, `floor()`...), which
+calls the bare function in its turn.
 
 ## Common errors
 
