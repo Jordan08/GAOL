@@ -87,34 +87,6 @@ namespace {
     return make_decorated(r, dec_partial(d, inside, r));
   }
 
-  /*
-    A function defined everywhere, monotone and constant between its points
-    of discontinuity (sign(), floor(), ceil(), trunc() and the roundings to
-    an integer, Table 9.1, footnotes h to j): its restriction to x is
-    continuous if and only if it is constant on x, that is r is a single
-    number, the bounds of r being exact; it is def otherwise. Constant on x,
-    it is continuous at each point of x, as com asks (11.2), unless a bound
-    of x is a point of discontinuity, which jump tells: dac then, as for
-    ceil([1.1, 2]) = [2]_dac
-  */
-  decorated_interval stepwise(decoration d, const interval& x, const interval& r, bool (*jump)(double))
-  {
-    if (!bound_equal(r.left(), r.right())) {
-      return make_decorated(r, dec_min(d, decoration::def));
-    }
-    if (jump(x.left()) || jump(x.right())) {
-      return make_decorated(r, dec_min(d, decoration::dac));
-    }
-    return make_decorated(r, dec_continuous(d, r));
-  }
-
-  // An operation that is no interval extension of a point function (11.7.1):
-  // trv, and NaI for a NaI input
-  decorated_interval trivial(decoration d, const interval& r)
-  {
-    return d == decoration::ill ? gaol_core::nai() : make_decorated(r, dec_min(d, decoration::trv));
-  }
-
   // Whether the double x is an integer, on its bits, which no flush to zero
   // changes (GAOL v5): +-0, any double of 2^52 or more in magnitude, and those
   // between 1 and 2^52 whose fraction bits below the binary point are zero
@@ -131,26 +103,66 @@ namespace {
     return (bits & ((std::uint64_t(1) << (1075 - e)) - 1)) == 0;
   }
 
-  // Whether x is half an odd integer, on its bits (GAOL v5): |x| >= 1/2, below
-  // 2^52, the bit of weight 1/2 set and those below it clear
-  bool half_integer(double x)
+  /*
+    Whether a bound of x is a point of discontinuity of the function, n
+    being its single value over x (GAOL v5). The function being constant on
+    x, only a bound of x can be one: the integer n itself for floor() and
+    ceil() (x lies in [n, n + 1) or in (n - 1, n]), for trunc() where n is
+    not 0, and 0 for sign(); n - 1/2 or n + 1/2 for the roundings to an
+    integer, which are exact below 2^52 in magnitude, where every double
+    beyond is an integer and no bound a half-integer. One or two comparisons
+    of bounds as bounds, which the modes that flush the subnormals to zero
+    do not change
+  */
+  bool jump_at_n(const interval& x, double n)
   {
-    const std::uint64_t bits = bound_bits(x) & 0x7fffffffffffffffULL;
-    const int e = static_cast<int>(bits >> 52);
-    if (e < 1022 || e > 1074) {
-      return false;
-    }
-    const std::uint64_t m = (bits & 0x000fffffffffffffULL) | (std::uint64_t(1) << 52);
-    const int half = 1074 - e;
-    return ((m >> half) & 1) != 0 && (m & ((std::uint64_t(1) << half) - 1)) == 0;
+    return bound_equal(x.left(), n) || bound_equal(x.right(), n);
   }
 
-  // The points of discontinuity of sign(), floor() and ceil(), trunc(), and the
-  // roundings to an integer
-  bool jump_at_zero(double x) { return (bound_bits(x) << 1) == 0; }
-  bool jump_at_integer(double x) { return integral(x); }
-  bool jump_at_nonzero_integer(double x) { return integral(x) && (bound_bits(x) << 1) != 0; }
-  bool jump_at_half_integer(double x) { return half_integer(x); }
+  bool jump_at_nonzero_n(const interval& x, double n)
+  {
+    return (bound_bits(n) << 1) != 0 && jump_at_n(x, n);
+  }
+
+  bool jump_at_zero(const interval&, double n)
+  {
+    return (bound_bits(n) << 1) == 0;
+  }
+
+  bool jump_at_half(const interval& x, double n)
+  {
+    return (bound_bits(n) & 0x7ff0000000000000ULL) < 0x4330000000000000ULL
+      && (bound_equal(x.left(), n - 0.5) || bound_equal(x.right(), n + 0.5));
+  }
+
+  /*
+    A function defined everywhere, monotone and constant between its points
+    of discontinuity (sign(), floor(), ceil(), trunc() and the roundings to
+    an integer, Table 9.1, footnotes h to j): its restriction to x is
+    continuous if and only if it is constant on x, that is r is a single
+    number, the bounds of r being exact; it is def otherwise. Constant on x,
+    it is continuous at each point of x, as com asks (11.2), unless a bound
+    of x is a point of discontinuity, which jump tells: dac then, as for
+    ceil([1.1, 2]) = [2]_dac
+  */
+  template <bool (*jump)(const interval&, double)>
+  decorated_interval stepwise(decoration d, const interval& x, const interval& r)
+  {
+    if (!bound_equal(r.left(), r.right())) {
+      return make_decorated(r, dec_min(d, decoration::def));
+    }
+    if (jump(x, r.left())) {
+      return make_decorated(r, dec_min(d, decoration::dac));
+    }
+    return make_decorated(r, dec_continuous(d, r));
+  }
+
+  // An operation that is no interval extension of a point function (11.7.1):
+  // trv, and NaI for a NaI input
+  decorated_interval trivial(decoration d, const interval& r)
+  {
+    return d == decoration::ill ? gaol_core::nai() : make_decorated(r, dec_min(d, decoration::trv));
+  }
 
   /*
     The local decoration of an operation over the interval parts of its
@@ -532,32 +544,32 @@ namespace gaol_core {
 
   decorated_interval sign(const decorated_interval& x)
   {
-    return stepwise(x.decoration_part(), part(x), sign(part(x)), jump_at_zero);
+    return stepwise<jump_at_zero>(x.decoration_part(), part(x), sign(part(x)));
   }
 
   decorated_interval ceil(const decorated_interval& x)
   {
-    return stepwise(x.decoration_part(), part(x), ceil(part(x)), jump_at_integer);
+    return stepwise<jump_at_n>(x.decoration_part(), part(x), ceil(part(x)));
   }
 
   decorated_interval floor(const decorated_interval& x)
   {
-    return stepwise(x.decoration_part(), part(x), floor(part(x)), jump_at_integer);
+    return stepwise<jump_at_n>(x.decoration_part(), part(x), floor(part(x)));
   }
 
   decorated_interval trunc(const decorated_interval& x)
   {
-    return stepwise(x.decoration_part(), part(x), trunc(part(x)), jump_at_nonzero_integer);
+    return stepwise<jump_at_nonzero_n>(x.decoration_part(), part(x), trunc(part(x)));
   }
 
   decorated_interval round_ties_to_even(const decorated_interval& x)
   {
-    return stepwise(x.decoration_part(), part(x), round_ties_to_even(part(x)), jump_at_half_integer);
+    return stepwise<jump_at_half>(x.decoration_part(), part(x), round_ties_to_even(part(x)));
   }
 
   decorated_interval round_ties_to_away(const decorated_interval& x)
   {
-    return stepwise(x.decoration_part(), part(x), round_ties_to_away(part(x)), jump_at_half_integer);
+    return stepwise<jump_at_half>(x.decoration_part(), part(x), round_ties_to_away(part(x)));
   }
 
   decorated_interval abs(const decorated_interval& x) { return continuous(x.decoration_part(), abs(part(x))); }

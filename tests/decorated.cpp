@@ -429,6 +429,8 @@ public:
     TEST_TRUE(dec(trunc(dv(-1.0, 0.5, decoration::com))) == decoration::def);
     TEST_TRUE(has(round_ties_to_even(dv(1.6, 2.4, decoration::com)), 2.0, 2.0, decoration::com));
     TEST_TRUE(has(round_ties_to_even(dv(1.5, 2.5, decoration::com)), 2.0, 2.0, decoration::dac));
+    TEST_TRUE(has(round_ties_to_even(dv(1.6, 2.5, decoration::com)), 2.0, 2.0, decoration::dac));
+    TEST_TRUE(has(round_ties_to_away(dv(-3.4, -2.5, decoration::com)), -3.0, -3.0, decoration::dac));
     TEST_TRUE(dec(round_ties_to_even(dv(0.4, 0.6, decoration::com))) == decoration::def);
     TEST_TRUE(has(round_ties_to_away(dv(2.5, 2.6, decoration::com)), 3.0, 3.0, decoration::dac));
     TEST_TRUE(has(round_ties_to_away(dv(2.6, 3.4, decoration::com)), 3.0, 3.0, decoration::com));

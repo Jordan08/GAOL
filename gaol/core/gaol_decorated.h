@@ -162,10 +162,23 @@ namespace gaol_detail {
     return b < a ? b : a;
   }
 
-  // Whether r has an infinite bound, on the bits of its bounds (GAOL v5)
+  /*
+    Whether r has an infinite bound (GAOL v5): with the SSE2 and the NEON
+    intervals, whose stored bounds are <-l, r>, whether a lane is +oo, one
+    comparison of the two lanes at once, quiet (cmpeqpd raises nothing on the
+    quiet NaN of the empty set) or on their bits; on the bits of the bounds
+    with the FPU intervals
+  */
   GAOL_INLINE bool dec_unbounded(const gaol_core::interval& r)
   {
+#if GAOL_USING_SSE2_INSTRUCTIONS
+    return _mm_movemask_pd(_mm_cmpeq_pd(r.get_xmminterval(), _mm_set1_pd(GAOL_INFINITY))) != 0;
+#elif GAOL_USING_NEON_INSTRUCTIONS
+    const uint64x2_t infinite = vceqq_u64(vreinterpretq_u64_f64(r.get_neoninterval()), vdupq_n_u64(0x7ff0000000000000ULL));
+    return (vgetq_lane_u64(infinite, 0) | vgetq_lane_u64(infinite, 1)) != 0u;
+#else
     return bound_bits(r.left()) == 0xfff0000000000000ULL || bound_bits(r.right()) == 0x7ff0000000000000ULL;
+#endif
   }
 
   /*
