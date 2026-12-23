@@ -407,7 +407,6 @@ GAOL_INLINE_BODY interval& interval::hull_unwatched(const interval& I)
 
 namespace gaol_detail {
 GAOL_NODISCARD extern GAOL_PUBLIC float64x2_t add_bounds(float64x2_t x, float64x2_t y);
-GAOL_NODISCARD extern GAOL_PUBLIC float64x2_t sub_bounds(float64x2_t x, float64x2_t y);
 GAOL_NODISCARD extern GAOL_PUBLIC float64x2_t mul_bounds(float64x2_t x, float64x2_t y);
 GAOL_NODISCARD extern GAOL_PUBLIC float64x2_t div_bounds(float64x2_t x, float64x2_t y);
 GAOL_NODISCARD extern GAOL_PUBLIC float64x2_t sqr_bounds(float64x2_t x);
@@ -422,8 +421,8 @@ GAOL_INLINE interval& interval::operator+=(const interval& I)
 }
 
 // The difference is the sum with the bounds of I exchanged, as with the SSE2
-// intervals (gaol_interval_sse.h, GAOL v5); the programs compiled with earlier
-// headers call sub_bounds(), which the library keeps
+// intervals (gaol_interval_sse.h, GAOL v5), where sub_bounds() of the library,
+// now gone, exchanged them itself
 GAOL_INLINE interval& interval::operator-=(const interval& I)
 {
   neonbounds = gaol_detail::add_bounds(neonbounds, vextq_f64(I.neonbounds, I.neonbounds, 1));

@@ -202,7 +202,8 @@
     the result through out() before the destructor, two empty asm
     statements, which keep their places with respect to the writes of the
     control register and leave the doubles in their registers, at no cost.
-    Clang 18 computed the difference of fast_sub() after the destructor had
+    Clang 18 computed the difference of fast_sub(), which x - y called then
+    (fast_add() of the bounds of y exchanged now), after the destructor had
     set flush-to-zero back, with GAOL_PRESERVE_ROUNDING, and
     [3e-308] - [2.9e-308] was [0, 0] (GAOL v5,
     tests/rounding_direction.cpp).
@@ -441,14 +442,6 @@
     const flush_guard flush;
     const __m128d a = flush_guard::in(x), b = flush_guard::in(y);
     return flush_guard::out(back128(_mm512_add_round_pd(lo512(a), lo512(b), gaol_er)));
-  }
-
-  // x - y of the stored bounds: the bounds of y exchanged, as the SSE2 path
-  GAOL_AVX512_TARGET GAOL_INLINE __m128d fast_sub(__m128d x, __m128d y)
-  {
-    const flush_guard flush;
-    const __m128d a = flush_guard::in(x), b = flush_guard::in(y);
-    return flush_guard::out(back128(_mm512_add_round_pd(lo512(a), lo512(_mm_shuffle_pd(b, b, 1)), gaol_er)));
   }
 
   /*

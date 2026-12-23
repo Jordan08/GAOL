@@ -293,15 +293,15 @@ namespace gaol_detail {
   }
 
   /*
-    With Visual C++ for x64 (cl.exe, not clang-cl), add_bounds() and sub_bounds() are each in a code
-    section of their own, as for ARM64 (gaol_interval_neon_impl.h, GAOL v5): with the
-    rounding direction preserved, x - y took 69 ns rather than 25 on the runners of GitHub (AMD EPYC
-    9V74), and the line of 15 sums and differences twice as long, after a change of the library that
-    no operation of these rows runs, while x + y stayed at 24.6 ns, and the code of cl 19.51 for
-    sub_bounds() is that of add_bounds() but for one shuffle (read in its code). A section of a name of
-    its own starts at a multiple of 4096, whatever the link holds before it. The operators of the
-    header now compute x - y with add_bounds() (gaol_interval_sse.h): sub_bounds() and its section
-    serve the programs compiled with earlier headers
+    With Visual C++ for x64 (cl.exe, not clang-cl), add_bounds() is in a code section of its own, as
+    for ARM64 (gaol_interval_neon_impl.h, GAOL v5): with the rounding direction preserved, x - y took
+    69 ns rather than 25 on the runners of GitHub (AMD EPYC 9V74), and the line of 15 sums and
+    differences twice as long, after a change of the library that no operation of these rows runs,
+    while x + y stayed at 24.6 ns, the code of cl 19.51 for sub_bounds(), which computed x - y then,
+    being that of add_bounds() but for one shuffle (read in its code); sub_bounds() had a section of
+    its own too. A section of a name of its own starts at a multiple of 4096, whatever the link holds
+    before it. The operators of the header compute x - y with add_bounds() now, and sub_bounds() is
+    gone (gaol_interval_sse.h)
   */
 #  if defined(_MSC_VER) && !defined(__clang__) && defined(_M_X64)
 #    pragma code_seg(push, ".gadd")
@@ -312,43 +312,6 @@ namespace gaol_detail {
       return add_bounds_body(x, y);
     }
     return add_bounds_watched(x, y);
-  }
-#  if defined(_MSC_VER) && !defined(__clang__) && defined(_M_X64)
-#    pragma code_seg(pop)
-#  endif
-
-  static GAOL_KERNEL_BODY GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL sub_bounds_body(__m128d x, __m128d y)
-  {
-    using namespace gaol_core;
-#if GAOL_AVX512_ARITHMETIC
-    return fast_sub(x, y);
-#else
-    GAOL_RND_ENTER_SSE();
-    const __m128d xx = reread_bounds(x), yy = reread_bounds(y);
-    __m128d res = _mm_add_pd(xx, _mm_shuffle_pd(yy, yy, _MM_SHUFFLE2(0,1)));
-    GAOL_RND_KEEP(res);
-    GAOL_RND_LEAVE_SSE();
-    return res;
-#endif
-  }
-
-  static GAOL_KERNEL_WATCHED GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL sub_bounds_watched(__m128d x, __m128d y)
-  {
-    if (invalid_lanes(x, y)) {
-      return gaol_core::interval::m128_nan;
-    }
-    return sub_bounds_body(x, y);
-  }
-
-#  if defined(_MSC_VER) && !defined(__clang__) && defined(_M_X64)
-#    pragma code_seg(push, ".gsub")
-#  endif
-  GAOL_BOUNDS_TARGET __m128d GAOL_VECTORCALL sub_bounds(__m128d x, __m128d y)
-  {
-    if (!invalid_operand_watched()) {
-      return sub_bounds_body(x, y);
-    }
-    return sub_bounds_watched(x, y);
   }
 #  if defined(_MSC_VER) && !defined(__clang__) && defined(_M_X64)
 #    pragma code_seg(pop)

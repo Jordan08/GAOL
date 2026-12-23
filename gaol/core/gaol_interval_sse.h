@@ -345,7 +345,6 @@ GAOL_OUT_OF_LINE __m128d GAOL_VECTORCALL interval::opposite_watched(__m128d x)
 
 namespace gaol_detail {
 GAOL_NODISCARD extern GAOL_PUBLIC __m128d GAOL_VECTORCALL add_bounds(__m128d x, __m128d y);
-GAOL_NODISCARD extern GAOL_PUBLIC __m128d GAOL_VECTORCALL sub_bounds(__m128d x, __m128d y);
 GAOL_NODISCARD extern GAOL_PUBLIC __m128d GAOL_VECTORCALL mul_bounds(__m128d x, __m128d y);
 GAOL_NODISCARD extern GAOL_PUBLIC __m128d GAOL_VECTORCALL div_bounds(__m128d x, __m128d y);
 GAOL_NODISCARD extern GAOL_PUBLIC __m128d GAOL_VECTORCALL sqr_bounds(__m128d x);
@@ -362,13 +361,13 @@ GAOL_INLINE interval& interval::operator+=(const interval& I)
 /*
   The difference is the sum with the bounds of I exchanged, <r, -l> being the
   stored bounds of -I = [-r, -l] (GAOL v5). sub_bounds() of the library, which
-  exchanges them itself, is the same kernel but for that shuffle: with the
+  exchanged them itself, was the same kernel but for that shuffle: with the
   test of the InvalidOperand mode, its usual path took 66 bytes with GCC for
   x86-64 (endbr64, and the counter read through the global offset table), it
   crossed a line of 64 bytes, and x - y took 23 % more than without the test,
   where x + y took 7 % more, and the line of 16 differences of doc/compare 22 %
-  more (GCC 15, an Intel i7-1185G7). The programs compiled with earlier
-  headers call sub_bounds(), which the library keeps.
+  more (GCC 15, an Intel i7-1185G7). sub_bounds() is gone: a program compiled
+  with earlier headers is to be compiled again (doc/building.md).
 */
 GAOL_INLINE interval& interval::operator-=(const interval& I)
 {
