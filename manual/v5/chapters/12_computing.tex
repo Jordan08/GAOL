@@ -1406,13 +1406,13 @@ v5 adds. The generator of \file{doc/compare/itf1788/} reads the
 one call of the operation by the name \code{gaol\_ieee1788} gives it.
 
 \medskip
-The suite holds 9542 cases in 19 files. 7415 pass: GAOL v5 gives the result
-the case expects, the tightest one, the 1347 cases of \ieee{pow}, the 163
+The suite holds 9542 cases in 19 files. 7414 pass: GAOL v5 gives the result
+the case expects, the tightest one, and signals the exception it expects, the 1347 cases of \ieee{pow}, the 163
 of \ieee{pown}, the 172 of \ieee{mulRevToPair} without decorations, the 48
 of \ieee{overlap} without decorations, 802 of the 804 cases of
 \ieee{powRev1} and \ieee{powRev2}, and 84 of the 94 cases of \ieee{pownRev}
-with an exponent $p \leq 0$ included. No bug of GAOL v5 was found. The 22
-failures are of three kinds: 12 results that are valid but not the
+with an exponent $p \leq 0$ included. No bug of GAOL v5 was found. The 23
+failures are of four kinds: 12 results that are valid but not the
 tightest, from \ieee{pownRev}, 2 at the largest double and 10 with an
 exponent $p < 0$: 11 of them 1 double beyond the tightest bound and accurate in the sense of IEEE 1788-2015, and one 2 doubles beyond, valid but not accurate, the standard requiring of
 this operation a valid result and recommending an accurate one; 8 cases where
@@ -1420,11 +1420,23 @@ ITF1788 expects a result that is not the tightest, from the reverse
 functions \ieee{sinRev}, \ieee{cosRev} and \ieee{tanRev} of libieeep1788's
 tests and \ieee{powRev2} of Oliver Heimlich's, where GAOL v5's result is
 narrower than the expected one and encloses the exact result, which mpmath
-computes; and 2 cases where ITF1788 expects an interval for a literal
+computes; 2 cases where ITF1788 expects an interval and
+\ieee{PossiblyUndefinedOperation} for a literal
 \code{[l, u]} with $l$ above $u$, \code{[1.0000000000000002,1.0000000000000001]}
 and the same bounds in hexadecimal, where GAOL v5 compares the numbers
-exactly and gives the empty set, as the standard asks of an implementation
-that decides $l \leq u$. 418 cases are not provided: eight trigonometric
+exactly and gives the empty set with \ieee{UndefinedOperation}, as the
+standard asks of an implementation that decides $l \leq u$; and one case
+where ITF1788 expects \ieee{PossiblyUndefinedOperation} for the literal
+\code{[1.0000000000000001, 1.0000000000000002]}, whose numbers GAOL v5
+compares exactly too: it decides $l \leq u$, case (a) of 12.12.7, and
+signals nothing. The generated programs install a handler that records
+the exceptions of IEEE 1788-2015, and each case checks them both ways: the
+exception the case expects signalled once, and none where it expects none.
+The 29 cases that expect \ieee{UndefinedOperation} get it, the 7404 that
+expect no exception get none, and of the 4 that expect
+\ieee{PossiblyUndefinedOperation}, one gets it, and the other three are
+the literals above (\pxref{sec:ieee1788-exceptions}).\newinvfive{} 418
+cases are not provided: eight trigonometric
 functions of FI\_LIB and MPFI that are not in the standard (\code{cot},
 \code{sec}, \code{csc}, their hyperbolic versions, \code{acot} and
 \code{acoth}: 403) and the reduction operations (15). 1687 cases are not

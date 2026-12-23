@@ -46,20 +46,26 @@ namespace gaol_ieee1788 {
   */
   interval textToInterval(const std::string& s)
   {
+    ::gaol_core::literal_signals signals = { false, false };
+    interval x;
+    bool read;
 #if GAOL_EXCEPTIONS_ENABLED
     try {
-      interval x;
-      return ::gaol_core::gaol_parse_string(s.data(), s.size(), x, ::gaol_core::parsing_names::ieee1788) ? x : interval::emptyset();
+      read = ::gaol_core::gaol_parse_string(s.data(), s.size(), x, ::gaol_core::parsing_names::ieee1788, signals);
     } catch (const std::invalid_argument&) {
-      return interval::emptyset();
+      read = false;
     } catch (const std::domain_error&) {
-      return interval::emptyset();
+      read = false;
     }
 #else
     // An error of the reader fails the reading, as a syntax error does
-    interval x;
-    return ::gaol_core::gaol_parse_string(s.data(), s.size(), x, ::gaol_core::parsing_names::ieee1788) ? x : interval::emptyset();
+    read = ::gaol_core::gaol_parse_string(s.data(), s.size(), x, ::gaol_core::parsing_names::ieee1788, signals);
 #endif
+    // The exception of IEEE 1788-2015, one at most, outside the catch above, so
+    // that what the handler throws, std::invalid_argument included, reaches the
+    // program (GAOL v5)
+    ::gaol_core::signal_reading(!read, signals);
+    return read ? x : interval::emptyset();
   }
 
   /*
@@ -74,6 +80,9 @@ namespace gaol_ieee1788 {
   interval textToInterval(const char* s)
   {
     if (s == nullptr) {
+      // A reading that fails, which signals UndefinedOperation before the
+      // error of GAOL (GAOL v5)
+      ::gaol_detail::signal_exception(interval_exception::UndefinedOperation);
       GAOL_ERRNO = -1;
       GAOL_ERROR(std::invalid_argument, "Null pointer in interval initialization: a null pointer is no string");
     }
@@ -98,6 +107,11 @@ namespace gaol_ieee1788 {
   */
   std::string intervalToText(const interval& x)
   {
+    // An object that holds no interval, the InvalidOperand mode of the thread
+    // being on: the literal of the empty set (GAOL v5)
+    if (::gaol_detail::invalid_operand(x)) {
+      return "[empty]";
+    }
     return ::gaol_core::literal_text(x);
   }
 
