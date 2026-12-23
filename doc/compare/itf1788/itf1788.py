@@ -120,9 +120,18 @@ for _name in "sum dot sum_abs sum_sqr".split():
 for _name in "cot coth acot acoth sec sech csc csch".split():
     NOT_PROVIDED[_name] = _name + ": " + NOT_IN_STANDARD
 
-# The operations of the decorated intervals (Clause 11, 12.12.11): GAOL v5 has
-# none, and no NaI
-DECORATION_OPS = {"intervalPart", "decorationPart", "newDec", "setDec", "isNaI"}
+# The decorated intervals (Clause 11, 12.12; GAOL v5): the constructor of two
+# numbers, and the operations on and with decorations; X is a decoration. The
+# operations above take decorated intervals too, under the same names
+# (gaol/gaol_ieee1788.h): a case whose literals are decorated calls them so
+op("d-numsToInterval", "decorated_interval({0}, {1})")
+op("newDec intervalPart", "@({0})")
+op("setDec", "@({0}, {1})")
+op("decorationPart", "@({0})", "X")
+op("isNaI", "@({0})", "B")
+# The decorated textToInterval reads decorated literals (12.11.4), which GAOL v5
+# does not read yet
+NOT_PROVIDED["d-textToInterval"] = "the decorated literals (12.11.4): GAOL v5 does not read them yet"
 
 
 # ---------------------------------------------------------------------------
@@ -348,6 +357,15 @@ def cpp_string(s):
 
 def cpp_literal(lit, kind=None):
     """The C++ expression of a literal; kind D asks for a double"""
+    if lit.kind == "nai":
+        return "::gaol_core::nai()"
+    if lit.dec is not None:
+        # a decorated literal: setDec() of its interval, ITF1788's literals
+        # being combinations that 11.4 permits
+        bare = Literal(lit.kind, lit.value)
+        return "itf::dv(%s, decoration::%s)" % (cpp_literal(bare), lit.dec)
+    if lit.kind == "decoration":
+        return "decoration::" + lit.value
     if lit.kind == "interval":
         return "itf::iv(%s, %s)" % (cpp_double(lit.value[0]), cpp_double(lit.value[1]))
     if lit.kind == "empty":
@@ -375,13 +393,6 @@ def cpp_literal(lit, kind=None):
 
 def classify(case, not_provided):
     """(status, why) for a case that is not run, None for one that is"""
-    lits = case.inputs + (case.outputs or []) + (case.accurate or [])
-    if case.op.startswith("d-") or case.op in DECORATION_OPS:
-        return "notapplicable", "an operation of the decorated intervals (Clause 11): GAOL v5 has no decorations"
-    if any(l.kind == "nai" for l in lits):
-        return "notapplicable", "NaI, the decorated ill-formed interval (Clause 11): GAOL v5 has no decorations"
-    if any(l.dec is not None for l in lits):
-        return "notapplicable", "a decorated interval (Clause 11): GAOL v5 has no decorations"
     if case.op in not_provided:
         return "notprovided", not_provided[case.op]
     if case.op not in OPS:
@@ -419,15 +430,20 @@ def cpp_case(case, not_provided):
         raise ItlError("%s:%d: %d outputs, %d expected for %s" % (case.file, case.line, len(outs), len(kinds), case.op))
     for lit, k in zip(outs, kinds):
         ok = {"I": lit.is_interval(), "D": lit.kind in ("number", "nan", "int"), "B": lit.kind == "bool",
-              "O": lit.kind == "overlap"}[k]
+              "O": lit.kind == "overlap", "X": lit.kind == "decoration"}[k]
         if not ok:
             raise ItlError("%s:%d: output %s where %s is expected" % (case.file, case.line, lit.kind, k))
     exp = [cpp_literal(l, k) for l, k in zip(outs, kinds)]
     # The midpoint whose exact value is not 0 but rounds to it may be -0 or +0
     # (see itf1788_gaol.h)
     eq_mid = "r.eq_any_zero" if case.op in ("mid", "midRad") and midpoint_rounds_to_zero(case) else "r.eq"
+    # A decorated output, or NaI, is compared as a decorated interval
+    decorated = any(l.dec is not None or l.kind == "nai" for l in outs)
+    itype = "decorated_interval" if decorated else "interval"
     if kinds == "I":
-        body = "r.eq(interval(%s), %s);" % (expr, exp[0])
+        body = "r.eq(%s(%s), %s);" % (itype, expr, exp[0])
+    elif kinds == "X":
+        body = "r.eq(decoration(%s), %s);" % (expr, exp[0])
     elif kinds == "D":
         body = "%s(double(%s), %s);" % (eq_mid, expr, exp[0])
     elif kinds == "B":
@@ -435,8 +451,8 @@ def cpp_case(case, not_provided):
     elif kinds == "O":
         body = "r.eq(%s, %s);" % (expr, exp[0])
     elif kinds == "II":
-        body = ("const std::pair<interval, interval> p = %s; r.eq(p.first, interval(%s)); "
-                "r.eq(p.second, interval(%s));" % (expr, exp[0], exp[1]))
+        body = ("const std::pair<%s, %s> p = %s; r.eq(p.first, %s(%s)); "
+                "r.eq(p.second, %s(%s));" % (itype, itype, expr, itype, exp[0], itype, exp[1]))
     elif kinds == "DD":
         body = ("double m = 0.0, d = 0.0; midRad(%s, m, d); %s(m, %s); r.eq(d, %s);"
                 % (args[0], eq_mid, exp[0], exp[1]))
@@ -529,6 +545,8 @@ CLASSES = [
     ("zero-sign", "The sign of a zero result (12.12.8: −0 for inf, +0 for the other numeric functions)",
      "bug of GAOL v5"),
     ("boolean", "The other boolean", "bug of GAOL v5"),
+    ("decoration", "Another decoration, with the same interval part (11.2, 11.6, 12.12.2: the strongest "
+     "local decoration)", "bug of GAOL v5"),
     ("overlap-state", "Another state of overlap (Table 10.7)", "bug of GAOL v5"),
     ("threw", "An exception", "bug of GAOL v5"),
     ("valid", "Valid, not the tightest: IEEE 1788-2015 requires of this operation a valid result, and "
@@ -571,22 +589,32 @@ def next_down(x):
     return x if x != x or x == -math.inf else double_of(ordinal(x) - 1)
 
 
-OUTPUT = re.compile(r"\[empty\]|\[([^,\]]+), ([^\]]+)\]|(\S+)")
+OUTPUT = re.compile(r"\[nai\]|\[empty\](?:_(\w+))?|\[([^,\]]+), ([^\]]+)\](?:_(\w+))?|(\S+)")
 
 
-def outputs(text):
-    """The outputs a program printed: None for the empty set, (l, u) for an
-    interval, a float or a bool"""
+def outputs(text, decorations=None):
+    """The outputs a program printed: None for the empty set and NaI, (l, u)
+    for an interval, a float, a bool, or the name of a decoration; the
+    decorations of the decorated intervals, "ill" for NaI, are appended to
+    the list decorations when one is given"""
     out = []
     for m in OUTPUT.finditer(text):
-        if m.group() == "[empty]":
+        dec = m.group(1) or m.group(4)
+        if m.group() == "[nai]":
             out.append(None)
-        elif m.group(1) is not None:
-            out.append((float.fromhex(m.group(1)), float.fromhex(m.group(2))))
-        elif m.group(3) in ("true", "false"):
-            out.append(m.group(3) == "true")
+            dec = "ill"
+        elif m.group().startswith("[empty]"):
+            out.append(None)
+        elif m.group(2) is not None:
+            out.append((float.fromhex(m.group(2)), float.fromhex(m.group(3))))
+        elif m.group(5) in ("true", "false"):
+            out.append(m.group(5) == "true")
+        elif m.group(5) in DECORATIONS:
+            out.append(m.group(5))
         else:
-            out.append(float.fromhex(m.group(3)))
+            out.append(float.fromhex(m.group(5)))
+        if decorations is not None and dec is not None:
+            decorations.append(dec)
     return out
 
 
@@ -881,7 +909,14 @@ def failure_class(row):
     if row.op == "overlap":
         # the outputs are names of states, which outputs() does not read
         return "overlap-state"
-    got, exp = outputs(row.got), outputs(row.expected)
+    got_decs, exp_decs = [], []
+    got, exp = outputs(row.got, got_decs), outputs(row.expected, exp_decs)
+    if got == exp and got_decs != exp_decs:
+        # the same interval parts, another decoration
+        row.note = "%s rather than %s" % (",".join(got_decs), ",".join(exp_decs))
+        return "decoration"
+    if any(isinstance(e, str) for e in exp):
+        return "decoration"
     if any(isinstance(e, bool) for e in exp):
         return "boolean"
     if any(isinstance(e, float) for e in exp):

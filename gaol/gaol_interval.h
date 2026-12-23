@@ -27,6 +27,7 @@
 #include <string>
 
 #include "gaol/core/gaol_interval_core.h"
+#include "gaol/core/gaol_decorated.h"
 #include "gaol/gaol_version.h"
 
 /*
@@ -111,6 +112,14 @@ namespace gaol {
   using gaol_core::get_exception_handler;
   using gaol_core::set_invalid_operand_mode;
   using gaol_core::get_invalid_operand_mode;
+
+  // The decorated intervals of IEEE 1788-2015 and their decorations, which
+  // the operators and functions below take too (GAOL v5)
+  using gaol_core::decoration;
+  using gaol_core::decorated_interval;
+  using gaol_core::new_dec;
+  using gaol_core::set_dec;
+  using gaol_core::nai;
 
   // The type, its output format, and the functions and operators on intervals
   // of GAOL 4
@@ -224,6 +233,10 @@ namespace gaol {
   //! pow(I, n) for an integer n of another type, long, long long, short... (GAOL v5): see gaol_detail::integer_power()
   template <class T, gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline interval pow(const interval& I, T n) { return gaol_detail::integer_power(I, n); }
+  //! pow(x, e), pow(x, y), pow(x, p) of decorated intervals: decorated as the function each computes (GAOL v5)
+  GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, int e) { return gaol_core::gaol_pown_ll(x, e); }
+  GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, const decorated_interval& y) { return gaol_core::gaol_pow_hybrid(x, y); }
+  GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, double p) { return gaol_core::gaol_pow_real(x, p); }
 
   /*!
     textToInterval(s): the interval s writes, read with the names of the

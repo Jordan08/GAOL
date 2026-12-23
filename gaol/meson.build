@@ -107,6 +107,7 @@ gaol_SOURCES += [
   'core/gaol_interval_hyperbolic.cpp',
   'core/gaol_interval_relational.cpp',
   'core/gaol_interval_io.cpp',
+  'core/gaol_decorated.cpp',
   'gaol_ieee1788.cpp',
   'gaol_common.cpp',
   'parser/gaol_parser.cpp',
@@ -146,6 +147,7 @@ gaol_CORE_HEADERS = [
   'core/gaol_interval_fpu.h',
   'core/gaol_interval_neon.h',
   'core/gaol_interval_sse.h',
+  'core/gaol_decorated.h',
 ]
 
 # The header of the parser of the strings, which gaol_ieee1788.h includes:
