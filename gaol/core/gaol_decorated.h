@@ -87,7 +87,7 @@ namespace gaol_core {
     forbids. NaI, the decorated interval that holds no interval, has the empty
     set as its interval part and ill as its decoration.
   */
-  class decorated_interval {
+  class GAOL_PUBLIC decorated_interval {
   public:
     //! Entire_dac, newDec(Entire), the decorated entire() of 12.12.1
     decorated_interval() : x_(), d_(decoration::dac) {}
@@ -219,7 +219,7 @@ namespace gaol_detail {
     return bound_greater(x.left(), 0.0) || bound_less(x.right(), 0.0);
   }
 
-} // namespace gaol_core
+} // namespace gaol_detail
 
 namespace gaol_core {
 
@@ -294,6 +294,10 @@ namespace gaol_core {
   GAOL_INLINE decorated_interval& operator-=(decorated_interval& x, const decorated_interval& y) { return x = x - y; }
   GAOL_INLINE decorated_interval& operator*=(decorated_interval& x, const decorated_interval& y) { return x = x * y; }
   GAOL_INLINE decorated_interval& operator/=(decorated_interval& x, const decorated_interval& y) { return x = x / y; }
+  GAOL_INLINE decorated_interval& operator+=(decorated_interval& x, double d) { return x = x + d; }
+  GAOL_INLINE decorated_interval& operator-=(decorated_interval& x, double d) { return x = x - d; }
+  GAOL_INLINE decorated_interval& operator*=(decorated_interval& x, double d) { return x = x * d; }
+  GAOL_INLINE decorated_interval& operator/=(decorated_interval& x, double d) { return x = x / d; }
 
   /*
     The functions of Table 9.1 and of Table 10.5 that GAOL has, under GAOL's
@@ -318,8 +322,25 @@ namespace gaol_core {
   GAOL_NODISCARD GAOL_PUBLIC decorated_interval gaol_pow_hybrid(const decorated_interval& x, const decorated_interval& y);
   //! gaol::pow(x, p) of a double p: the integer power for an integer p, the standard pow otherwise
   GAOL_NODISCARD GAOL_PUBLIC decorated_interval gaol_pow_real(const decorated_interval& x, double p);
-  //! rootn of Table 10.5; nth_root(x, 0) is Empty_trv, as GAOL's nth_root(x, 0) is empty
-  GAOL_NODISCARD GAOL_PUBLIC decorated_interval nth_root(const decorated_interval& x, long long q);
+  /*!
+    rootn of Table 10.5, for an integer q of any type: defined everywhere for
+    an odd q > 0, on [0, +oo] for an even one, where x does not hold 0 for an
+    odd q < 0, on (0, +oo] for an even one; nth_root(x, 0) is Empty_trv, as
+    GAOL's nth_root(x, 0) is empty
+  */
+  template <class T, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE decorated_interval nth_root(const decorated_interval& x, T q)
+  {
+    const interval& a = gaol_detail::part(x);
+    if (q == 0) {
+      return x.is_nai() ? nai() : gaol_detail::make_decorated(interval::emptyset(), decoration::trv);
+    }
+    const bool odd = (q % 2) != 0;
+    const bool inside = !gaol_detail::integer_is_negative(q) ? (odd || gaol_detail::bound_greater_equal(a.left(), 0.0))
+                        : (odd ? gaol_detail::dec_without_zero(a) : gaol_detail::bound_greater(a.left(), 0.0));
+    const interval r = nth_root(a, q);
+    return gaol_detail::make_decorated(r, gaol_detail::dec_partial(x.decoration_part(), inside, r));
+  }
 
   GAOL_NODISCARD GAOL_PUBLIC decorated_interval exp(const decorated_interval& x);
   GAOL_NODISCARD GAOL_PUBLIC decorated_interval exp2(const decorated_interval& x);
@@ -373,8 +394,8 @@ namespace gaol_core {
   /*
     The operations that are not interval extensions of point functions,
     decorated trv (11.7.1), NaI for a NaI input: the intersection and the
-    union, cancel_minus() and cancel_plus(), integer() and the remainder of
-    GAOL (GAOL v5)
+    union, cancel_minus() and cancel_plus(), integer() and the relational
+    division % of GAOL (GAOL v5)
   */
   GAOL_NODISCARD GAOL_PUBLIC decorated_interval operator&(const decorated_interval& x, const decorated_interval& y);
   GAOL_NODISCARD GAOL_PUBLIC decorated_interval operator|(const decorated_interval& x, const decorated_interval& y);

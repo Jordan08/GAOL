@@ -109,8 +109,8 @@ namespace {
     x, only a bound of x can be one: the integer n itself for floor() and
     ceil() (x lies in [n, n + 1) or in (n - 1, n]), for trunc() where n is
     not 0, and 0 for sign(); n - 1/2 or n + 1/2 for the roundings to an
-    integer, which are exact below 2^52 in magnitude, where every double
-    beyond is an integer and no bound a half-integer. One or two comparisons
+    integer, which are exact below 2^52 in magnitude, and at 2^52 on the side
+    of 0, every double beyond being an integer and no bound a half-integer. One or two comparisons
     of bounds as bounds, which the modes that flush the subnormals to zero
     do not change
   */
@@ -131,8 +131,16 @@ namespace {
 
   bool jump_at_half(const interval& x, double n)
   {
-    return (bound_bits(n) & 0x7ff0000000000000ULL) < 0x4330000000000000ULL
-      && (bound_equal(x.left(), n - 0.5) || bound_equal(x.right(), n + 0.5));
+    const std::uint64_t magnitude = bound_bits(n) & 0x7fffffffffffffffULL;
+    if (magnitude < 0x4330000000000000ULL) {
+      return bound_equal(x.left(), n - 0.5) || bound_equal(x.right(), n + 0.5);
+    }
+    // n = +-2^52, reached from +-(2^52 - 1/2), a double, where n +- 1/2 beyond
+    // is none
+    if (magnitude == 0x4330000000000000ULL) {
+      return (bound_bits(n) >> 63) == 0 ? bound_equal(x.left(), n - 0.5) : bound_equal(x.right(), n + 0.5);
+    }
+    return false;
   }
 
   /*
@@ -402,19 +410,6 @@ namespace gaol_core {
     return decorate(x.decoration_part(), l, gaol_pow_real(part(x), p));
   }
 
-  decorated_interval nth_root(const decorated_interval& x, long long q)
-  {
-    const interval& a = part(x);
-    if (q == 0) {
-      // GAOL's nth_root(x, 0) is empty, rootn of Table 10.5 having q != 0
-      return x.is_nai() ? nai() : make_decorated(interval::emptyset(), decoration::trv);
-    }
-    const bool odd = (q % 2) != 0;
-    const bool inside = q > 0 ? (odd || bound_greater_equal(a.left(), 0.0))
-                              : (odd ? dec_without_zero(a) : bound_greater(a.left(), 0.0));
-    return partial(x.decoration_part(), inside, [&] { return nth_root(a, q); });
-  }
-
   // The exponentials, defined and continuous everywhere
   decorated_interval exp(const decorated_interval& x) { return continuous(x.decoration_part(), exp(part(x))); }
   decorated_interval exp2(const decorated_interval& x) { return continuous(x.decoration_part(), exp2(part(x))); }
@@ -472,21 +467,22 @@ namespace gaol_core {
 
   /*
     The tangents, defined but at the poles: GAOL's tan() and tanpi() return a
-    bounded interval for a nonempty x if and only if x holds no pole (an x
-    that holds one, an unbounded one included, gives [-oo, +oo], and the
-    tangent of a double next to a pole is far from overflowing), so that the
-    result tells whether x lies inside the domain
+    bounded nonempty interval for a nonempty x if and only if x lies inside
+    the domain (an x that holds a pole and more gives [-oo, +oo], the tangent
+    of a double next to a pole is far from overflowing, and tanpi() of a
+    point half-integer, a pole, is empty; no double is a pole of tan()), so
+    that the result tells it
   */
   decorated_interval tan(const decorated_interval& x)
   {
     const interval r = tan(part(x));
-    return partial(x.decoration_part(), !gaol_detail::dec_unbounded(r), r);
+    return partial(x.decoration_part(), !r.is_empty() && !gaol_detail::dec_unbounded(r), r);
   }
 
   decorated_interval tanpi(const decorated_interval& x)
   {
     const interval r = tanpi(part(x));
-    return partial(x.decoration_part(), !gaol_detail::dec_unbounded(r), r);
+    return partial(x.decoration_part(), !r.is_empty() && !gaol_detail::dec_unbounded(r), r);
   }
 
   // The inverse sines and cosines, defined on [-1, 1]

@@ -230,6 +230,14 @@ public:
     TEST_TRUE(has(x, 0.0, 5.0, decoration::dac));
     x /= b;
     TEST_TRUE(dec(x) == decoration::trv);
+    decorated_interval y = a;
+    y += 2.0;
+    y *= 2.0;
+    y -= 1.0;
+    y /= 2.0;
+    TEST_TRUE(has(y, 2.5, 3.5, decoration::com));
+    y /= 0.0;
+    TEST_TRUE(has(y, 1.0, 0.0, decoration::trv));
     TEST_TRUE(no_signal());
   }
 
@@ -311,6 +319,15 @@ public:
     // nth_root(x, 0) is empty in GAOL: Empty_trv; NaI stays NaI
     TEST_TRUE(has(gaol::nth_root(z, 0), 1.0, 0.0, decoration::trv));
     TEST_TRUE(is_nai(gaol::nth_root(gaol::nai(), 0)));
+    // NaI where the bare power of the empty set would be a constant
+    TEST_TRUE(is_nai(gaol_core::gaol_pown_ll(gaol::nai(), 0)) && is_nai(gaol::pow(gaol::nai(), 0.0)));
+    TEST_TRUE(is_nai(gaol::pow(gaol::nai(), dv(0.0, 0.0, decoration::com))));
+    // the integers of other types, as for the bare intervals
+    TEST_TRUE(has(gaol::pow(z, 2L), 0.0, 4.0, decoration::com) && has(gaol::pow(z, 2u), 0.0, 4.0, decoration::com));
+    TEST_TRUE(dec(gaol::pow(z, -1LL)) == decoration::trv);
+    TEST_TRUE(has(gaol_ieee1788::pown(z, 2L), 0.0, 4.0, decoration::com));
+    TEST_TRUE(dec(gaol_ieee1788::rootn(z, 2L)) == decoration::trv && dec(gaol::nth_root(z, 3u)) == decoration::com);
+    TEST_TRUE(dec(gaol::nth_root(z, -2LL)) == decoration::trv && has(gaol::nth_root(z, 0ULL), 1.0, 0.0, decoration::trv));
     TEST_TRUE(no_signal());
   }
 
@@ -392,6 +409,11 @@ public:
     TEST_TRUE(dec(tanpi(dv(-0.25, 0.25, decoration::com))) == decoration::com);
     TEST_TRUE(dec(tanpi(dv(0.25, 0.5, decoration::com))) == decoration::trv);
     TEST_TRUE(dec(tanpi(dv(0.5, 1.0, decoration::dac))) == decoration::trv);
+    // a point half-integer is a pole of tanpi(): the empty set, with trv (11.4)
+    TEST_TRUE(has(tanpi(dv(0.5, 0.5, decoration::com)), 1.0, 0.0, decoration::trv));
+    TEST_TRUE(has(tanpi(dv(-1.5, -1.5, decoration::dac)), 1.0, 0.0, decoration::trv));
+    TEST_TRUE(has(tanpi(dv(1e15 + 0.5, 1e15 + 0.5, decoration::com)), 1.0, 0.0, decoration::trv));
+    TEST_TRUE(has(gaol_ieee1788::tanPi(dv(2.5, 2.5, decoration::com)), 1.0, 0.0, decoration::trv));
     TEST_TRUE(no_signal());
   }
 
@@ -442,6 +464,13 @@ public:
     TEST_TRUE(has(floor(dv(dmax, dmax, decoration::com)), dmax, dmax, decoration::dac));
     TEST_TRUE(has(round_ties_to_even(dv(4503599627370496.0, 4503599627370496.0, decoration::com)),
                   4503599627370496.0, 4503599627370496.0, decoration::com));
+    // 2^52 - 1/2 is a double and a point of discontinuity, rounded to 2^52
+    TEST_TRUE(has(round_ties_to_even(dv(4503599627370495.5, 4503599627370495.5, decoration::com)),
+                  4503599627370496.0, 4503599627370496.0, decoration::dac));
+    TEST_TRUE(has(round_ties_to_away(dv(4503599627370495.5, 4503599627370496.0, decoration::com)),
+                  4503599627370496.0, 4503599627370496.0, decoration::dac));
+    TEST_TRUE(has(round_ties_to_even(dv(-4503599627370496.0, -4503599627370495.5, decoration::com)),
+                  -4503599627370496.0, -4503599627370496.0, decoration::dac));
     TEST_TRUE(no_signal());
   }
 
@@ -554,13 +583,108 @@ public:
     const decoration d_div = dec(u / t);
     _mm_setcsr(flush);
     const decoration d_rsqrt = dec(rsqrt(t));
+    _mm_setcsr(flush);
+    const decoration d_pown = dec(gaol_core::gaol_pown_ll(t, -1));
+    _mm_setcsr(flush);
+    const decoration d_rootn = dec(gaol::nth_root(t, -2));
+    _mm_setcsr(flush);
+    const decoration d_pow = dec(gaol_ieee1788::pow(t, dv(-1.0, 1.0, decoration::com)));
+    _mm_setcsr(flush);
+    const decoration d_hybrid = dec(gaol::pow(t, dv(-1.0, 1.0, decoration::com)));
+    _mm_setcsr(flush);
+    const decoration d_atan2 = dec(atan2(dv(tiny, 1.0, decoration::com), dv(-2.0, -1.0, decoration::com)));
+    _mm_setcsr(flush);
+    const decoration d_sign = dec(sign(t));
+    _mm_setcsr(flush);
+    const decoration d_ceil = dec(ceil(dv(-0.5, -tiny, decoration::com)));
     _mm_setcsr(csr);
     TEST_TRUE(d_log == decoration::com);
     TEST_TRUE(d_inverse == decoration::dac);
     TEST_TRUE(d_sqrt == decoration::trv);
     TEST_TRUE(d_div == decoration::dac);
     TEST_TRUE(d_rsqrt == decoration::com); // 1/sqrt(2^-1074) = 2^537
+    TEST_TRUE(d_pown == decoration::dac); // 1/2^-1074 overflows
+    TEST_TRUE(d_rootn == decoration::com);
+    TEST_TRUE(d_pow == decoration::dac); // (2^-1074)^-1 overflows
+    TEST_TRUE(d_hybrid == decoration::dac);
+    TEST_TRUE(d_atan2 == decoration::com); // y > 0: away from the half-line
+    TEST_TRUE(d_sign == decoration::com); // [1]: 0 is not in [2^-1074, 1]
+    TEST_TRUE(d_ceil == decoration::com); // [0]: -2^-1074 is no jump of ceil
 #endif
+  }
+
+  // 11.4 over every operation and a set of inputs: no empty set with def,
+  // dac or com, no com with an unbounded or empty interval, and NaI for NaI
+  void test_permitted_combinations()
+  {
+    typedef decorated_interval (*unary)(const decorated_interval&);
+    typedef decorated_interval (*binary)(const decorated_interval&, const decorated_interval&);
+    const unary unaries[] = {
+      &gaol::sqrt, &gaol::sqr, &gaol::exp, &gaol::exp2, &gaol::exp10, &gaol::expm1, &gaol::exp2m1, &gaol::exp10m1,
+      &gaol::log, &gaol::log2, &gaol::log10, &gaol::log1p, &gaol::log2p1, &gaol::log10p1,
+      &gaol::sin, &gaol::cos, &gaol::tan, &gaol::asin, &gaol::acos, &gaol::atan,
+      &gaol::sinpi, &gaol::cospi, &gaol::tanpi, &gaol::asinpi, &gaol::acospi, &gaol::atanpi,
+      &gaol::sinh, &gaol::cosh, &gaol::tanh, &gaol::asinh, &gaol::acosh, &gaol::atanh,
+      &gaol::sign, &gaol::ceil, &gaol::floor, &gaol::trunc, &gaol::round_ties_to_even, &gaol::round_ties_to_away,
+      &gaol::abs, &gaol::rsqrt, &gaol::erf, &gaol::erfc, &gaol::inverse, &gaol::integer,
+      [](const decorated_interval& x) { return -x; },
+      [](const decorated_interval& x) { return gaol::pow(x, -3); },
+      [](const decorated_interval& x) { return gaol::pow(x, 0.0); },
+      [](const decorated_interval& x) { return gaol::pow(x, 0.5); },
+      [](const decorated_interval& x) { return gaol::nth_root(x, -2); },
+      [](const decorated_interval& x) { return gaol::nth_root(x, 3); },
+      [](const decorated_interval& x) { return x / 0.0; },
+      [](const decorated_interval& x) { return 1.0 / x; },
+      [](const decorated_interval& x) { return gaol_ieee1788::sqrRev(x); },
+    };
+    const binary binaries[] = {
+      [](const decorated_interval& x, const decorated_interval& y) { return x + y; },
+      [](const decorated_interval& x, const decorated_interval& y) { return x - y; },
+      [](const decorated_interval& x, const decorated_interval& y) { return x * y; },
+      [](const decorated_interval& x, const decorated_interval& y) { return x / y; },
+      [](const decorated_interval& x, const decorated_interval& y) { return x & y; },
+      [](const decorated_interval& x, const decorated_interval& y) { return x | y; },
+      [](const decorated_interval& x, const decorated_interval& y) { return x % y; },
+      [](const decorated_interval& x, const decorated_interval& y) { return gaol::pow(x, y); },
+      &gaol::atan2, &gaol::atan2pi, &gaol::min, &gaol::max, &gaol::hypot, &gaol::compoundm1,
+      &gaol::cancel_minus, &gaol::cancel_plus, &gaol_core::pow_standard,
+    };
+    const decorated_interval inputs[] = {
+      dv(1.0, 2.0, decoration::com), dv(-1.0, 1.0, decoration::com), dv(0.0, 0.0, decoration::com),
+      dv(-0.0, 0.0, decoration::dac), dv(0.5, 0.5, decoration::com), dv(1.5, 1.5, decoration::def),
+      dv(-2.0, -1.0, decoration::def), dv(0.0, inf, decoration::dac), dv(-inf, -1.0, decoration::dac),
+      decorated_interval(), empty_trv(), dv(tiny, 1.0, decoration::com), dv(dmax, dmax, decoration::com),
+      dv(-dmax, dmax, decoration::com), dv(1000.0, 1000.0, decoration::com), dv(2.0, 2.0, decoration::trv),
+    };
+    // 11.4, and NaI for NaI
+    const auto permitted = [](const decorated_interval& r) {
+      if (r.is_nai()) {
+        return gaol_detail::part(r).is_empty();
+      }
+      const interval p = gaol_detail::part(r);
+      if (p.is_empty()) {
+        return r.decoration_part() == decoration::trv;
+      }
+      return r.decoration_part() != decoration::com
+        || !(p.left() == -inf || p.right() == inf);
+    };
+    int wrong = 0;
+    for (const unary f : unaries) {
+      for (const decorated_interval& x : inputs) {
+        wrong += permitted(f(x)) ? 0 : 1;
+      }
+      wrong += f(gaol::nai()).is_nai() ? 0 : 1;
+    }
+    for (const binary f : binaries) {
+      for (const decorated_interval& x : inputs) {
+        for (const decorated_interval& y : inputs) {
+          wrong += permitted(f(x, y)) ? 0 : 1;
+        }
+        wrong += (f(x, gaol::nai()).is_nai() && f(gaol::nai(), x).is_nai()) ? 0 : 1;
+      }
+    }
+    TEST_TRUE(wrong == 0);
+    TEST_TRUE(no_signal());
   }
 
   // The names of gaol_ieee1788 for the decorated intervals
@@ -601,4 +725,5 @@ GAOL_UNIT_MAIN(decorated_test, "decorated",
                GAOL_UNIT_TEST(test_mul_rev_to_pair),
                GAOL_UNIT_TEST(test_numeric_and_boolean),
                GAOL_UNIT_TEST(test_flush_to_zero),
+               GAOL_UNIT_TEST(test_permitted_combinations),
                GAOL_UNIT_TEST(test_ieee1788_names))

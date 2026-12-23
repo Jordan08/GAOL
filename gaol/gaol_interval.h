@@ -237,6 +237,12 @@ namespace gaol {
   GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, int e) { return gaol_core::gaol_pown_ll(x, e); }
   GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, const decorated_interval& y) { return gaol_core::gaol_pow_hybrid(x, y); }
   GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, double p) { return gaol_core::gaol_pow_real(x, p); }
+  //! pow(x, n) of a decorated interval for an integer n of another type, as for a bare one (GAOL v5)
+  template <class T, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, T n)
+  {
+    return gaol_core::gaol_pown_ll(x, gaol_detail::integer_as_long_long(n));
+  }
 
   /*!
     textToInterval(s): the interval s writes, read with the names of the
