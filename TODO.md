@@ -33,7 +33,7 @@ de la synthèse de la tâche VN, faite le 12 décembre (`TODO_DONE.md` 3.108),
 ce que #485 à #489 laissent à faire, et ce que laisse
 la version 5.2.0, faite le 10 décembre, ce que laisse #498, et la part de
 #501, #503 et #504 dans la synthèse (ci-dessous) ; #502 ne laisse rien depuis
-#506 ; ce que laisse #507 (ci-dessous).
+#506 ; ce que laisse #507 et une piste reportée pendant #505 (ci-dessous).
 #505 (la tâche W, 1/3 : les exceptions d'IEEE 1788-2015, `TODO_AFTER.md` 1.4
 et 2.1), ouverte le 12 décembre, vise `dev-deco` depuis le 16 décembre (la base
 changée par le mainteneur ; `dev-deco`, avancée sur `dev` le 22 décembre sur sa
@@ -207,6 +207,34 @@ armhf, ppc64le et RISC-V. Restent :
     `mulRevToPair()` (`gaol/gaol_ieee1788.h`, en ligne), dans le code qui
     utilise GAOL ; les tests les taisent (`-Wno-psabi`), pas les exemples ni
     le code des utilisateurs. Les taire dans l'en-tête, ou les laisser ?
+
+## Reporté pendant #505 : le test du mode par la direction d'arrondi
+
+Sur la réponse du mainteneur du 23 décembre à une question de la session de
+#505 (« reporter dans TODO.md » ; la décision va dans `TODO_DONE.md` avec les
+registres de #505) :
+
+- **Le test du mode InvalidOperand porté par la direction d'arrondi** (M à L,
+  à reprendre après #505). Avec le mode éteint partout, le test coûte 4
+  instructions par opération des intervalles SSE2 et NEON : lire le compteur
+  partagé des threads au mode allumé, le tester, sauter. Ces instructions
+  coûtent 5 à 12 % aux lignes de `doc/compare` dont les opérations ne
+  s'attendent pas (`mul8_tree`, `mix_tree`), et au plus 5 % aux chaînes
+  (i7-1185G7, Clang 21 et GCC 15, paragraphe du coût de `doc/using.md` dans
+  #505). La piste : un thread qui allume le mode garderait, entre deux
+  opérations, une direction autre que vers le haut. Le contrôle d'arrondi que
+  fait déjà chaque noyau l'enverrait alors sur le chemin lent, qui lirait le
+  mode du thread, et les threads au mode éteint ne paieraient plus rien.
+  Limites à étudier :
+  - le chemin AVX-512 n'a pas ce contrôle (l'arrondi est dans l'instruction) ;
+  - les opérateurs des en-têtes (`&=`, `|`, les relations) n'arrondissent pas
+    et garderaient le compteur ;
+  - avec `GAOL_PRESERVE_ROUNDING`, la direction du programme est rendue telle
+    qu'elle était ;
+  - le mode allumé change la direction que voit le programme entre deux
+    opérations ;
+  - un programme qui remet lui-même la direction vers le haut éteindrait le
+    contrôle sans le savoir.
 
 ## Pour la prochaine version
 
