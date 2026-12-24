@@ -124,7 +124,12 @@ the FPU intervals, on 32-bit ARM with hardware floating point, ppc64le and
 RISC-V. The names of the functions and the soname of the shared library are
 the same: such a program loads the library and gets wrong results. Windows,
 32-bit x86 and a program compiled again with the static library are not
-concerned. With GCC 9 on 64-bit ARM and on POWER, a program compiled in C++17
+concerned by that. On every system, though, such a program that subtracts
+SSE2 or NEON intervals does not run with the shared library of this one:
+its `x - y` and `x -= y` called `gaol_detail::sub_bounds()`, which the library
+no longer has (the operators call `add_bounds()` with the bounds of the right
+operand exchanged, GAOL v5), and the loader stops it on the undefined symbol,
+when it starts or at its first subtraction. With GCC 9 on 64-bit ARM and on POWER, a program compiled in C++17
 or later expects the `std::pair` of `bisect()` through memory, where the
 library, compiled in C++11, returns it in registers (the change of GCC 10.1
 that `-Wpsabi` notes): it is compiled in C++11 or C++14 there, or with GCC 10

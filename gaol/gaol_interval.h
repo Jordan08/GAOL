@@ -27,6 +27,7 @@
 #include <string>
 
 #include "gaol/core/gaol_interval_core.h"
+#include "gaol/core/gaol_decorated.h"
 #include "gaol/gaol_version.h"
 
 /*
@@ -102,6 +103,23 @@ namespace gaol {
   using gaol_core::round_upward;
   using gaol_core::round_nearest;
   using gaol_core::is_finite;
+
+  // The exceptions of IEEE 1788-2015, their handler and the InvalidOperand
+  // mode (GAOL v5)
+  using gaol_core::interval_exception;
+  using gaol_core::exception_handler;
+  using gaol_core::set_exception_handler;
+  using gaol_core::get_exception_handler;
+  using gaol_core::set_invalid_operand_mode;
+  using gaol_core::get_invalid_operand_mode;
+
+  // The decorated intervals of IEEE 1788-2015 and their decorations, which
+  // the operators and functions below take too (GAOL v5)
+  using gaol_core::decoration;
+  using gaol_core::decorated_interval;
+  using gaol_core::new_dec;
+  using gaol_core::set_dec;
+  using gaol_core::nai;
 
   // The type, its output format, and the functions and operators on intervals
   // of GAOL 4
@@ -215,6 +233,16 @@ namespace gaol {
   //! pow(I, n) for an integer n of another type, long, long long, short... (GAOL v5): see gaol_detail::integer_power()
   template <class T, gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline interval pow(const interval& I, T n) { return gaol_detail::integer_power(I, n); }
+  //! pow(x, e), pow(x, y), pow(x, p) of decorated intervals: decorated as the function each computes (GAOL v5)
+  GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, int e) { return gaol_core::gaol_pown_ll(x, e); }
+  GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, const decorated_interval& y) { return gaol_core::gaol_pow_hybrid(x, y); }
+  GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, double p) { return gaol_core::gaol_pow_real(x, p); }
+  //! pow(x, n) of a decorated interval for an integer n of another type, as for a bare one (GAOL v5)
+  template <class T, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, T n)
+  {
+    return gaol_core::gaol_pown_ll(x, gaol_detail::integer_as_long_long(n));
+  }
 
   /*!
     textToInterval(s): the interval s writes, read with the names of the
@@ -223,12 +251,19 @@ namespace gaol {
     format" of the manual of GAOL v5 (manual/v5). A string that is
     no interval throws std::invalid_argument. gaol_ieee1788 has its own, which
     reads the names of IEEE 1788-2015 and gives the empty set for such a
-    string: as for pow, a program opens one of the two namespaces.
+    string: as for pow, a program opens one of the two namespaces. Both
+    signal one exception of IEEE 1788-2015 at most to the handler of the
+    thread (GAOL v5, see interval_exception): UndefinedOperation for a string
+    that is no interval, before the throw, and for a literal that holds none,
+    as "[2, 1]" or "[+inf]" anywhere in the string, which gives the empty
+    set without a throw; otherwise PossiblyUndefinedOperation for a literal
+    [l, u] whose order the reader cannot decide.
   */
   GAOL_NODISCARD extern GAOL_PUBLIC interval textToInterval(const std::string& s);
   /*!
     textToInterval(s) for a C string (GAOL v5): the same, and a null pointer,
-    which is no string, throws std::invalid_argument. A null pointer given to the
+    which is no string, throws std::invalid_argument, after the signal of
+    UndefinedOperation. A null pointer given to the
     overload of std::string builds a std::string from it, which the standard
     leaves undefined (libstdc++ throws std::logic_error): this overload takes
     it before. textToInterval(std::getenv("UNSET")) and textToInterval(nullptr)
@@ -239,7 +274,11 @@ namespace gaol {
     textToInterval(sl, sr): the left bound of the interval sl writes and the
     right bound of the one sr writes, which the constructor from two strings
     of GAOL 4 gave; a string that is no interval throws std::invalid_argument, and
-    so does a null pointer (GAOL v5), given as C string in either place
+    so does a null pointer (GAOL v5), given as C string in either place. One
+    exception of IEEE 1788-2015 at most for both readings (GAOL v5):
+    UndefinedOperation where either fails, holds a literal that is no
+    interval, or where the two bounds make no interval (an empty side
+    included); otherwise PossiblyUndefinedOperation for an undecided literal
   */
   GAOL_NODISCARD extern GAOL_PUBLIC interval textToInterval(const std::string& sl, const std::string& sr);
   //! \overload textToInterval(sl, sr) with C strings: a null pointer throws std::invalid_argument (GAOL v5)

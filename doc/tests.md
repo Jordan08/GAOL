@@ -650,7 +650,12 @@ which `numbers` checks there too.
   themselves (GAOL v5). `erf([100·2^-1074])` and `erfc([27])`, whose values are
   subnormal, have to be the tightest enclosures with the modes that flush the
   subnormals set too, against mpmath, and `erf` and `erfc` are among the
-  operations called with each mode set (GAOL v5).
+  operations called with each mode set (GAOL v5). The operations with an
+  empty operand and with a NaN double signal no exception of IEEE 1788-2015
+  but `UndefinedOperation` of the constructors that fail, `interval(NAN)`,
+  `x = NAN`, `textToInterval("[empty]", "[1, 2]")`..., once each, a handler
+  counting them (GAOL v5): the constructions inside GAOL, which give the NaN
+  bounds of an empty operand to the constructor, signal nothing.
 - **`fast_math_link`:** a program linked with `-ffast-math` (its link only, with
   GCC and Clang), which links `crtfastmath.o` and the modes flushing the
   subnormals to zero it sets. Where they are clear when `main()` starts, the test
@@ -1148,6 +1153,84 @@ which `numbers` checks there too.
   first). `erf` and `erfc`, which the standard does not name and
   `gaol_ieee1788` does not hold, have to be found on an interval by
   argument-dependent lookup, and to remain those of C on a number (GAOL v5).
+- **`exceptions`:** the exceptions of IEEE 1788-2015 (12.1.3) and the
+  InvalidOperand mode (14.3), GAOL v5. A handler counts the exceptions of its
+  thread, and each case, written by hand from 12.12.7 and 13.4, has to give its
+  value and signal the exception it names once, or none:
+  `UndefinedOperation` for the constructors from numbers that fail
+  (`interval(2, 1)`, `interval(NAN)`, `x = +oo`, `centered_form(1, -1)`,
+  `numsToInterval(+oo, -oo)`...), in both namespaces, for the readings that
+  fail (a text that is no expression, an error of the reader, a null pointer,
+  with the `std::invalid_argument` or `std::domain_error` of `gaol`) and for a
+  literal that holds no interval anywhere in a text (`[2, 1]`, `[+inf]`,
+  `sin([2, 1])`), once for several causes; `PossiblyUndefinedOperation` for an
+  undecided literal (`[1/3, 1/3]`, `[pi, 3.14159265358979323846]`); nothing
+  for a text whose value is empty without such a literal (`sqrt(-1)`,
+  `[empty]`) nor for the calls of the library that give their constructors the
+  NaN bounds of an empty operand or the double of the program (`integer()`,
+  `split()`, `max()` of the empty set, `pow_rel()`, `x &= +oo`...). The
+  handler and the mode are the thread's own: two threads that meet before
+  they signal, and again before they remove theirs, each see their own, and a
+  thread starts with none (the only test that starts threads, linked with
+  those of the system in the three builds). The handler runs in the rounding
+  direction of the program, and the one that throws leaves the call with its
+  exception, the direction unchanged, through `gaol_ieee1788::textToInterval()`
+  too, which does not catch it. With the mode on, 45 operations given each of
+  six objects that hold no interval, made from the lanes of a register
+  (`[2, 1]`, `[-0, NaN]`, `[+oo, +oo]`, two signaling NaN...), signal
+  `InvalidOperand` once and return the empty set, `false` or NaN;
+  `is_empty()`, `left()`, `right()` and `set_contains()` signal nothing, and
+  nothing is signalled with the mode off.
+  Twenty mutants of the library fail it: a handler or a mode of the whole program,
+  a signal for every reading, no `PossiblyUndefinedOperation`, one signal per
+  side of `textToInterval(sl, sr)`, a construction of the library that
+  signals, no value for an invalid operand, a signal inside the catch of
+  `gaol_ieee1788::textToInterval()`, `sqrt()` without the check, two
+  signaling NaN taken for the empty set, `PossiblyUndefinedOperation` for a
+  literal with a written infinity (`[1e400, inf]`), `nth_root_rel()` with an
+  order beyond the ints that signals twice, `operator>>` that sets its
+  interval and its stream after the signal, which a handler that throws
+  leaves undone, and the twins of the operations of the headers
+  (`GAOL_RETURN_IF_WATCHED()`) that check nothing, for `x &= y`, `x |= y`,
+  `-x`, the relations, the boolean functions and the numbers of
+  `gaol_ieee1788`, or that are never called.
+- **`decorated`:** the decorated intervals of IEEE 1788-2015 (Clause 11,
+  12.12), GAOL v5. `new_dec()`, `set_dec()`, whose forbidden pairs are
+  corrected and whose `ill` gives NaI with `UndefinedOperation`, `nai()` and
+  the parts, `interval_part()` of NaI signalling `IntvlPartOfNaI`; the
+  decorated constructors, NaI with one `UndefinedOperation` where the bare
+  one fails; for each operation, the decoration at the edges of its domain
+  (`sqrt` at -0 and below 0, `log`, `log1p`, `asin`, `acosh`, `atanh`,
+  `rsqrt`, `1/x`, the roots of every parity and sign, `pow` of both
+  namespaces, `compoundm1`), the min rule, `com` becoming `dac` where a result
+  overflows, the tangents across a pole, `atan2` across, along and away from
+  the half-line y = 0, x < 0, and the functions that jump, which give `def`,
+  `dac` where they jump at a bound of their input only (`ceil([1.1, 2])`,
+  `round_ties_to_even([1.6, 2.5])`, `floor([DBL_MAX])`) and `com` elsewhere;
+  a double as the exact parameter, NaI for an infinite one or a NaN, `x /
+  0.0`; an integer that is no double (2^53 + 1, 2^64 - 1) contained in the
+  result of the constructors, of the operators in both orders and of `pow()`,
+  and compared as itself by `isMember()`: converted to a double, it was lost;
+  the exponents of `pownRev()` beyond the ints, which were cut to an int;
+  NaI through every kind of operation, the operations decorated `trv`
+  (intersection, union, `cancel_minus()`, `integer()`, `%`, the reverse
+  functions), which give NaI for NaI whatever they give for the empty set;
+  `mulRevToPair()`, the numeric functions, NaN for NaI, and the boolean
+  ones, false for NaI, and `overlap()`, which takes NaI as the empty set after
+  one `UndefinedOperation`; one signal for each call in the InvalidOperand
+  mode, `new_dec()`, `set_dec()`, `x / 0` and `nth_root(x, 0)` included; the
+  names of `gaol_ieee1788`, and the integers of
+  other types (`pow(x, 2L)`, `rootn(x, 2u)`); 11.4 over 53 unary and 17
+  binary operations and 16 inputs each (no empty set with `def`, `dac` or
+  `com`, no `com` unbounded, NaI for NaI: `tanpi()` of a point half-integer
+  gave the empty set with `com`); and the decorations
+  under denormals-are-zero and flush-to-zero, set again before each
+  operation, which a test of a domain by comparisons of doubles would get
+  wrong (SSE2 intervals on x86-64). Of forty-four mutants of the
+  decorations, forty-three fail it; the one that survives with GCC is a test
+  of the domain of `sqrt()` by a comparison of doubles, which GCC moves
+  after the call of the bare `sqrt()`, which clears these modes. `doc/compare/itf1788` runs the 1596
+  decorated cases of ITF1788 besides.
 - **`core_math`:** the bounds of the elementary functions against CORE-MATH
   itself. CORE-MATH is correctly rounded in the rounding direction in effect,
   so the tightest bounds of f at a double x are the values it gives rounding
@@ -2245,14 +2328,15 @@ which `numbers` checks there too.
   while `gaol` took `gaol_core` whole. A call `sin(x)` on an interval still
   finds the function of `gaol_core` by argument-dependent lookup.
   `test_kernels_are_not_in_gaol_core` checks, with the SSE2 and NEON intervals,
-  that the kernels the operators call (`add_bounds()`, `sub_bounds()`,
-  `mul_bounds()`, `div_bounds()` and `sqr_bounds()`) are in `gaol_detail`, with
+  that the kernels the operators call (`add_bounds()`, `mul_bounds()`,
+  `div_bounds()` and `sqr_bounds()`) are in `gaol_detail`, with
   the other helpers of the library, and not in `gaol_core` (GAOL v5):
   with `using namespace gaol_core`, a call finds the function of the same name
   and type that the program declares, where the kernels in `gaol_core` made it
   ambiguous and the program did not compile; and that the kernels in
   `gaol_detail`, called on the bounds in the registers, give the sum, the
-  difference, the product, the quotient and the square of `[-3, 2]` and
+  difference (`add_bounds()` on the bounds of `-y`, as `x - y` computes it),
+  the product, the quotient and the square of `[-3, 2]` and
   `[0.5, 4]`, which are exact in doubles. The FPU intervals have no such
   kernels, and nothing is checked.
   `test_heap_alignment` checks that the heap holds a type as aligned as an

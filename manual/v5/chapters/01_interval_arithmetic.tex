@@ -449,8 +449,9 @@ lie in the domain of the function, which the interval returned encloses
 set-based flavor (\exref{sec:intervals}). The standard also attaches to
 its intervals a \emph{decoration}, which records whether the function was
 defined and continuous on the whole of its argument along the computation
-(Clause 11). GAOL has no decorations: only bare intervals are provided, and
-the other parts of the standard it does not provide are listed in
+(Clause 11). GAOL has the decorated intervals besides the bare ones, under
+the same names (\pxref{sec:decorated-intervals}),\newinvfive{} and the parts
+of the standard it does not provide are listed in
 Chapter~\ref{chap:ieee1788} (\pxref{sec:ieee1788-missing}).
 \cindex{decorations}\cindex{bare interval}\cindex{set-based flavor}%
 
@@ -483,8 +484,9 @@ the whole manual.
   no point of the domain gives the empty set, as $\code{log}(\itv{-4}{0})$
   does.\newinvfive{} Every function but \code{hull} (and \code{x | y}),
   \code{cancel\_minus} and \code{cancel\_plus} gives the empty set for an empty
-  argument (Chapter~\ref{chap:arithmetic}). GAOL, which has no decorations, says nothing of the part left
-  out: $\code{sqrt}(\itv{-1}{4})$ is \itv{0}{2}.
+  argument (Chapter~\ref{chap:arithmetic}). A bare interval says nothing of the part left
+  out: $\code{sqrt}(\itv{-1}{4})$ is \itv{0}{2}; a decorated one says it
+  with \element{trv} (\pxref{sec:decorated-intervals}).
   \cindex{domain of a function}%
 \item[$\bullet$] \textbf{The empty set.} The empty set is an interval, the
   result of an operation on an argument outside the domain of the function,
@@ -507,7 +509,11 @@ the whole manual.
   \code{textToInterval} of the namespace \code{gaol\_ieee1788} reads the
   names of the functions of the standard and returns the empty set for a
   string that is no interval (12.1.3), where that of \code{gaol} reads the
-  names of GAOL and throws (\pxref{sec:ieee1788-text}).\newinvfive
+  names of GAOL and throws (\pxref{sec:ieee1788-text}). A literal that holds
+  no interval, as \code{[2, 1]}, is the empty set in both, and signals the
+  exception \ieee{UndefinedOperation} of the standard to a handler of the
+  program, as a constructor given no interval does
+  (\pxref{sec:ieee1788-exceptions}).\newinvfive
   \cindex{interval literal}%
 \item[$\bullet$] \textbf{The powers.} The \ieee{pow} of Table~9.1 is
   defined for $x>0$, and for $x=0$ when $y>0$; the power with an integer
@@ -1015,8 +1021,8 @@ is as tight as the expression allows, not as the function does.
 Two choices of GAOL v5 follow from the notions of this chapter. The
 standard IEEE 1788-2015 fixes the special cases, the empty set, the
 infinite bounds, the domains and the literals, and GAOL v5 follows it in
-the operations it provides, under two sets of names; it provides bare
-intervals only, without the decorations of the standard. The elementary
+the operations it provides, under two sets of names, for the bare intervals
+and the decorated ones. The elementary
 functions are bounded with CORE-MATH, whose correct rounding in the
 direction in effect gives the tightest bounds without a switch of the
 rounding direction, where the libm of the system gave uncertified bounds

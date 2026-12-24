@@ -3,7 +3,11 @@
 // names of IEEE 1788-2015), whose result is compared with the one the .itl
 // file gives, and written as one line on the standard output, separated by
 // tabs:
-//   status  file  testcase  line  operation  signal  got  expected  test case
+//   status  file  testcase  line  operation  signal  got  expected  test case  signalled
+// signal is the exception of IEEE 1788-2015 the case expects ("-" for none),
+// signalled the ones the operation, its inputs and the expected result
+// signalled to the handler of the program, in their order, separated by
+// commas ("-" for none: see record_signal() below).
 // status is pass, fail, threw (the operation threw an exception, whose
 // message is in got), notprovided or notapplicable (the case was not run: got
 // says why). The bounds are written in C hexadecimal (%a), a zero bound as
@@ -62,6 +66,34 @@ namespace itf {
     return "[" + hex(x.left() == 0.0 ? 0.0 : x.left()) + ", " + hex(x.right() == 0.0 ? 0.0 : x.right()) + "]";
   }
 
+  //! [lo, hi]_d, the decorated interval of a decorated literal: setDec() of its interval (GAOL v5)
+  inline gaol_ieee1788::decorated_interval dv(const gaol_ieee1788::interval& x, gaol_ieee1788::decoration d)
+  {
+    return gaol_ieee1788::setDec(x, d);
+  }
+
+  inline std::string text(gaol_ieee1788::decoration d)
+  {
+    switch (d) {
+    case gaol_ieee1788::decoration::com: return "com";
+    case gaol_ieee1788::decoration::dac: return "dac";
+    case gaol_ieee1788::decoration::def: return "def";
+    case gaol_ieee1788::decoration::trv: return "trv";
+    case gaol_ieee1788::decoration::ill: return "ill";
+    }
+    return "an unknown decoration";
+  }
+
+  // A decorated interval as ITF1788 writes it, [nai] for NaI; its interval
+  // part read without intervalPart(), which would signal IntvlPartOfNaI
+  inline std::string text(const gaol_ieee1788::decorated_interval& x)
+  {
+    if (x.is_nai()) {
+      return "[nai]";
+    }
+    return text(::gaol_detail::part(x)) + "_" + text(x.decoration_part());
+  }
+
   inline std::string text(double d) { return hex(d); }
   inline std::string text(bool b) { return b ? "true" : "false"; }
 
@@ -93,6 +125,16 @@ namespace itf {
 
   inline bool same(bool a, bool b) { return a == b; }
 
+  inline bool same(gaol_ieee1788::decoration a, gaol_ieee1788::decoration b) { return a == b; }
+
+  inline bool same(const gaol_ieee1788::decorated_interval& a, const gaol_ieee1788::decorated_interval& b)
+  {
+    if (a.is_nai() || b.is_nai()) {
+      return a.is_nai() && b.is_nai();
+    }
+    return a.decoration_part() == b.decoration_part() && same(::gaol_detail::part(a), ::gaol_detail::part(b));
+  }
+
   inline bool same(gaol_ieee1788::overlapping_state a, gaol_ieee1788::overlapping_state b) { return a == b; }
 
   // The tabs and the line ends of a field (an exception's message) as spaces
@@ -104,6 +146,34 @@ namespace itf {
       }
     }
     return s;
+  }
+
+  // The exceptions of IEEE 1788-2015 signalled since the start of the case
+  inline std::string& signalled()
+  {
+    static std::string names;
+    return names;
+  }
+
+  inline const char* exception_name(gaol_ieee1788::interval_exception e)
+  {
+    switch (e) {
+    case gaol_ieee1788::interval_exception::UndefinedOperation: return "UndefinedOperation";
+    case gaol_ieee1788::interval_exception::PossiblyUndefinedOperation: return "PossiblyUndefinedOperation";
+    case gaol_ieee1788::interval_exception::IntvlPartOfNaI: return "IntvlPartOfNaI";
+    case gaol_ieee1788::interval_exception::InvalidOperand: return "InvalidOperand";
+    }
+    return "an unknown exception";
+  }
+
+  //! The handler the generated main() installs: appends the name of e to signalled()
+  inline void record_signal(gaol_ieee1788::interval_exception e)
+  {
+    std::string& names = signalled();
+    if (!names.empty()) {
+      names += ",";
+    }
+    names += exception_name(e);
   }
 
   class recorder {
@@ -124,6 +194,7 @@ namespace itf {
       threw_ = false;
       got_.clear();
       expected_.clear();
+      signalled().clear();
     }
 
     //! Compares one output of the operation with the one the file gives
@@ -183,8 +254,9 @@ namespace itf {
     void write(const char* status, const std::string& got, const std::string& expected)
     {
       ++count_;
-      std::printf("%s\t%s\t%s\t%d\t%s\t%s\t%s\t%s\t%s\n", status, file_, testcase_.c_str(), line_, op_.c_str(),
-                  signal_.c_str(), field(got).c_str(), field(expected).c_str(), source_.c_str());
+      std::printf("%s\t%s\t%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\n", status, file_, testcase_.c_str(), line_, op_.c_str(),
+                  signal_.c_str(), field(got).c_str(), field(expected).c_str(), source_.c_str(),
+                  signalled().empty() ? "-" : signalled().c_str());
     }
 
     const char* file_;

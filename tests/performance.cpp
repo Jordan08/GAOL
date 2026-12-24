@@ -205,6 +205,27 @@ int main()
     U[i] = interval(u[i], u[i] + 1e-3*uniform(generator));
   }
 
+  // The decorated operands of the last rows (GAOL v5): the intervals above
+  // with com, new_dec() of them, which draws no number, so that the operands
+  // of the other rows stay as they were
+  std::vector<gaol::decorated_interval> DX(n), DY(n), DV[16];
+  for (std::size_t i = 0; i < n; ++i) {
+    DX[i] = gaol::new_dec(X[i]);
+    DY[i] = gaol::new_dec(Y[i]);
+  }
+  for (int k = 0; k < 16; ++k) {
+    DV[k].resize(n);
+    for (std::size_t i = 0; i < n; ++i) {
+      DV[k][i] = gaol::new_dec(V[k][i]);
+    }
+  }
+  // The interval part and the decoration of a decorated result, read so
+  // that neither is thrown away
+  auto use = [&](const gaol::decorated_interval& z) {
+    const interval& p = gaol_detail::part(z);
+    sink = p.left(); sink = p.right(); sink = static_cast<double>(z.decoration_part());
+  };
+
   struct Row
   {
     const char *operation;
@@ -321,6 +342,32 @@ int main()
         const interval z = ((((((V[0][i] + V[1][i]) * V[2][i] - V[3][i]) * V[4][i] + V[5][i]) * V[6][i] - V[7][i])
                              / V[8][i] + V[9][i]) * V[10][i] - V[11][i]) / V[12][i] + V[13][i];
         sink = z.left(); sink = z.right(); }, n),
+               nanoseconds_per_operation([&](std::size_t i) {
+        sink = ((((((D[0][i] + D[1][i]) * D[2][i] - D[3][i]) * D[4][i] + D[5][i]) * D[6][i] - D[7][i])
+                 / D[8][i] + D[9][i]) * D[10][i] - D[11][i]) / D[12][i] + D[13][i]; }, n) },
+    // The decorated intervals (GAOL v5): the rows above with com operands,
+    // their decorations computed and read too
+    { "x + y, decorated", nanoseconds_per_operation([&](std::size_t i) { use(DX[i] + DY[i]); }, n),
+               nanoseconds_per_operation([&](std::size_t i) { sink = a[i] + b[i]; }, n) },
+    { "x * y, decorated", nanoseconds_per_operation([&](std::size_t i) { use(DX[i] * DY[i]); }, n),
+               nanoseconds_per_operation([&](std::size_t i) { sink = a[i] * b[i]; }, n) },
+    { "x / y, decorated", nanoseconds_per_operation([&](std::size_t i) { use(DX[i] / DY[i]); }, n),
+               nanoseconds_per_operation([&](std::size_t i) { sink = a[i] / b[i]; }, n) },
+    { "sqrt(x), decorated", nanoseconds_per_operation([&](std::size_t i) { use(sqrt(DX[i])); }, n),
+               nanoseconds_per_operation([&](std::size_t i) { sink = std::sqrt(a[i]); }, n) },
+    { "exp(x), decorated", nanoseconds_per_operation([&](std::size_t i) { use(exp(DX[i])); }, n),
+               nanoseconds_per_operation([&](std::size_t i) { sink = std::exp(a[i]); }, n) },
+    { "floor(x), decorated", nanoseconds_per_operation([&](std::size_t i) { use(floor(DX[i])); }, n),
+               nanoseconds_per_operation([&](std::size_t i) { sink = std::floor(a[i]); }, n) },
+    { "line of 15 +, decorated", nanoseconds_per_operation([&](std::size_t i) {
+        use(DV[0][i] + DV[1][i] + DV[2][i] + DV[3][i] + DV[4][i] + DV[5][i] + DV[6][i] + DV[7][i]
+            + DV[8][i] + DV[9][i] + DV[10][i] + DV[11][i] + DV[12][i] + DV[13][i] + DV[14][i] + DV[15][i]); }, n),
+               nanoseconds_per_operation([&](std::size_t i) {
+        sink = D[0][i] + D[1][i] + D[2][i] + D[3][i] + D[4][i] + D[5][i] + D[6][i] + D[7][i]
+               + D[8][i] + D[9][i] + D[10][i] + D[11][i] + D[12][i] + D[13][i] + D[14][i] + D[15][i]; }, n) },
+    { "line of 13 + - * /, decorated", nanoseconds_per_operation([&](std::size_t i) {
+        use(((((((DV[0][i] + DV[1][i]) * DV[2][i] - DV[3][i]) * DV[4][i] + DV[5][i]) * DV[6][i] - DV[7][i])
+             / DV[8][i] + DV[9][i]) * DV[10][i] - DV[11][i]) / DV[12][i] + DV[13][i]); }, n),
                nanoseconds_per_operation([&](std::size_t i) {
         sink = ((((((D[0][i] + D[1][i]) * D[2][i] - D[3][i]) * D[4][i] + D[5][i]) * D[6][i] - D[7][i])
                  / D[8][i] + D[9][i]) * D[10][i] - D[11][i]) / D[12][i] + D[13][i]; }, n) },

@@ -35,6 +35,11 @@ gaol_tests = [
   'arithmetic_operators', 'assignment', 'constants', 'constructor', 'float_functions',
   'generic_functions', 'input_output', 'interval_functions', 'misc', 'non_arithmetic',
   'relations', 'reverse_mappings', 'trigonometric',
+  # The exceptions of IEEE 1788-2015 and the InvalidOperand mode: the only test
+  # that starts threads, linked with them (GAOL v5, see below)
+  'exceptions',
+  # The decorated intervals of IEEE 1788-2015 (GAOL v5)
+  'decorated',
 ]
 # The rounding direction after the automatic cleanup of GAOL, read by a
 # function registered in a constructor of priority 101, which ELF runs before
@@ -92,8 +97,14 @@ foreach t : gaol_tests
       test_link_args += ['-ffast-math']
     endif
   endif
+  # exceptions starts two threads at once: the threads of the system, which the
+  # glibc before 2.34 needs -pthread for (GAOL v5; see tests/CMakeLists.txt)
+  test_deps = [tests_dep]
+  if t == 'exceptions'
+    test_deps += [dependency('threads')]
+  endif
   exe = executable('gaol_test_' + t, t + '.cpp',
-    dependencies: tests_dep,
+    dependencies: test_deps,
     cpp_args: test_cpp_args,
     link_args: test_link_args,
     override_options: ['cpp_std=c++17'])

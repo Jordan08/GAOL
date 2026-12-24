@@ -168,14 +168,15 @@ namespace {
     bool inside = true;
     for (const Measurement& m : data) {
       const interval y = model(p, m.t);
-      // GAOL has no decorations: an operation returns the image of the part
-      // of its domain where it is defined, and an empty set where it is
-      // defined nowhere. The empty set is a subset of every measurement, so
-      // is_empty() must be tested before set_contains(), or a box where the
-      // model is undefined would be proved inside. And where the model is
-      // defined on a part of the box only (sqrt, log), "inside" is not
-      // proved at all: IEEE 1788 decorations would tell, GAOL cannot. exp is
-      // defined everywhere, so neither happens here.
+      // A bare interval carries no decoration: an operation returns the
+      // image of the part of its domain where it is defined, and an empty set
+      // where it is defined nowhere. The empty set is a subset of every
+      // measurement, so is_empty() must be tested before set_contains(), or a
+      // box where the model is undefined would be proved inside. And where
+      // the model is defined on a part of the box only (sqrt, log), "inside"
+      // is not proved at all: the decorated intervals of IEEE 1788, which
+      // GAOL v5 has (decorated_interval), tell it with trv. exp is defined
+      // everywhere, so neither happens here.
       if (y.is_empty() || y.set_disjoint(m.y)) {
         return Verdict::outside;
       }

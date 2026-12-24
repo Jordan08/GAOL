@@ -241,6 +241,18 @@ The exceptions are those of the standard library, declared in
 (\pxref{sec:exceptions}).\newinvfive
 
 \medskip
+A third channel, besides these two and the floating-point flags of IEEE~754
+(\pxref{sec:fp-exceptions}), carries the exceptions of IEEE 1788-2015: a
+constructor or a reader that fails, and a literal whose order the reader
+cannot decide, call the handler of the thread, if the program installed
+one, with \ieee{UndefinedOperation} or \ieee{PossiblyUndefinedOperation},
+and return their value (\pxref{sec:ieee1788-exceptions}). These signals are
+no errors: without a handler they do nothing, and a handler decides what
+follows, throwing an exception of its own if it wants to stop the
+computation. Where a reading fails, the signal comes first, and the error
+of GAOL, its exception or its message, after it.\newinvfive
+
+\medskip
 The mechanism in use depends on the way the library is configured
 (Chapter~\ref{chap:installation}). With the option
 \loption{enable-exceptions=yes} of \cmd{configure}, the default, every error of an operation
@@ -261,7 +273,9 @@ error does: \code{parse\_interval()} returns \code{false}, and
 \code{gaol\_ieee1788::textToInterval()} the empty set, as IEEE 1788-2015 has
 it (12.12.7).
 \code{gaol::textToInterval()} and the operator \code{>{}>} print a message
-and abort then, as for any string that is no interval.\newinvfive
+and abort then, as for any string that is no interval.\newinvfive{} Each of
+them signals \ieee{UndefinedOperation} first, as it does in a build that
+throws (\pxref{sec:ieee1788-exceptions}).\newinvfive
 \end{Rem}
 
 \medskip
@@ -335,7 +349,7 @@ catches the \code{std::bad\_alloc} that GAOL throws where memory runs out.
 The \code{what()} of these exceptions is
 ``\code{file:line: }\var{explanation}'': the name of the source file of GAOL,
 without its directories, and the line that threw the exception, then what
-went wrong, as in \code{gaol\_interval.cpp:43: Syntax error in interval
+went wrong, as in \code{gaol\_interval.cpp:81: Syntax error in interval
 initialization: [1, 2}. For the errors that the reader of strings finds in a
 call (\code{nth\_root(8, 1.5)}, \code{sin(1, 2)}), the file is that of the
 grammar, \code{gaol\_interval\_parser.ypp}, and the line one of that file,
@@ -355,13 +369,13 @@ try {
   std::cerr << e.what() << '\n';
 }
 \end{example}
-The handler writes \code{gaol\_interval.cpp:43: Syntax error in interval
+The handler writes \code{gaol\_interval.cpp:81: Syntax error in interval
 initialization: [1, 2} on the standard error. Had nothing caught the
 exception, the program would have ended with the same text; with libstdc++,
 the output is the following.
 \begin{onscreen}
 terminate called after throwing an instance of 'std::invalid_argument'
-  what():  gaol_interval.cpp:43: Syntax error in interval initialization: [1, 2
+  what():  gaol_interval.cpp:81: Syntax error in interval initialization: [1, 2
 \end{onscreen}
 \end{Ex}
 
@@ -402,6 +416,11 @@ attempts to create an interval from an invalid string. This situation may
 occur when reading an interval from a stream with the operator \code{>{}>},
 or when reading a string with \code{gaol::textToInterval()}, from one string
 or from two, a null pointer being no string (\pxref{sec:reading-intervals}).
+The reading signals the exception \ieee{UndefinedOperation} of IEEE
+1788-2015 before, to the handler of the thread if it has one, which may
+throw an exception of its own in place of \code{std::invalid\_argument}, and
+the same holds for the \code{std::domain\_error} of a string
+(\pxref{sec:ieee1788-exceptions}).\newinvfive{}
 The example prints what follows the first colon and the blank of
 \code{what()}, the explanation, which the file and the line precede.
 
@@ -516,6 +535,9 @@ remains available in the three builds, as a setting of the developers
 (\option{-DGAOL\_EXCEPTIONS\_ENABLED=OFF} with CMake); in that build, an error that the reader of strings finds
 makes the reading fail, so that \code{gaol\_ieee1788::textToInterval()}
 returns the empty set as IEEE 1788-2015 has it, rather than end the program.
+The exceptions of IEEE 1788-2015 are another matter: the constructors and
+the readers signal them to a handler of the thread, in both builds, before
+they return or report an error.
 The debugging facilities belong to the Debug builds, and
 \code{GAOL\_DEBUG\_VERBOSE} expands to nothing elsewhere.
 

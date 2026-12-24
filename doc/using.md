@@ -662,7 +662,9 @@ standard:
   and `convexHull` (10.5.6, 10.5.7), `pow` being the pow of Table 9.1, and
   returns the empty set for a string that is no interval, a name of GAOL alone
   (`nth_root`, `cbrt`, `log1p`, `erf`, `hull`...), a wrong call (`pown([2,5],2.5)`) and a
-  string holding a NUL character included, with or without exceptions; it
+  string holding a NUL character included, with or without exceptions, and
+  signals `UndefinedOperation` then (GAOL v5, see [The exceptions of IEEE
+  1788-2015](#the-exceptions-of-ieee-1788-2015)); it
   lets `std::bad_alloc` through. `gaol::textToInterval`, which
   replaces the constructor `interval(const char*)` of GAOL 4, reads the names
   of GAOL and throws: as for `pow`, a program calls the one of the namespace
@@ -671,8 +673,8 @@ standard:
   of a variable that is not set, or `exactToInterval(nullptr)`) is no string,
   and the standard says nothing about it: `gaol::textToInterval` and
   `gaol_ieee1788::textToInterval` and `exactToInterval` all throw
-  `std::invalid_argument` for it (GAOL v5; without exceptions, they print a
-  message and abort). They took only a `const std::string&`, which the call
+  `std::invalid_argument` for it, after the signal of `UndefinedOperation`
+  (GAOL v5; without exceptions, they print a message and abort). They took only a `const std::string&`, which the call
   builds from the pointer first, and the standard leaves that undefined:
   libstdc++ throws `std::logic_error`. They have overloads of a C string now,
   which take the null pointer before; `&gaol_ieee1788::textToInterval` needs
@@ -707,9 +709,11 @@ point), never `meets` nor `metBy`:
 A name of the program's own that one of the standard shadows, a constant `inf`
 for instance, is to be qualified: `gaol_ieee1788::inf(x)`. So is `less(x, y)`
 next to `using namespace std;`, where it is ambiguous with the class template
-`std::less`. Only bare intervals are provided, GAOL having no decorations;
+`std::less`. The decorated intervals have the names of the standard too (see
+[The decorated intervals of IEEE 1788-2015](#the-decorated-intervals-of-ieee-1788-2015));
 `gaol/gaol_ieee1788.h` lists the operations of the standard GAOL does not
-provide.
+provide. The exceptions of the standard are signalled to a handler: see [The
+exceptions of IEEE 1788-2015](#the-exceptions-of-ieee-1788-2015).
 
 ### The reverse functions of atan2
 
@@ -1140,7 +1144,9 @@ GAOL reports an error by throwing an exception of the standard library
 (`<stdexcept>`), where GAOL 4 had classes of its own (GAOL v5):
 
 - `std::invalid_argument`: a string that is no interval, given to
-  `gaol::textToInterval()` or read by `operator>>`;
+  `gaol::textToInterval()` or read by `operator>>`, which signal
+  `UndefinedOperation` first (see [The exceptions of IEEE
+  1788-2015](#the-exceptions-of-ieee-1788-2015));
 - `std::domain_error`: a function called with an argument it does not take,
   `nb_fp_numbers()` with a NaN, `bisect()` with a ratio outside (0, 1), or
   `nth_root(8, 1.5)` in a string.
@@ -1152,7 +1158,7 @@ that a handler that knows nothing of GAOL says what went wrong:
 try {
   interval x = gaol::textToInterval("[1, 2");
 } catch (const std::exception& e) {
-  std::cerr << e.what() << '\n';   // gaol_interval.cpp:43: Syntax error in interval initialization: [1, 2
+  std::cerr << e.what() << '\n';   // gaol_interval.cpp:81: Syntax error in interval initialization: [1, 2
 }
 ```
 
@@ -1165,7 +1171,7 @@ in a call (`nth_root(8, 1.5)`, `sin(1, 2)`) name the grammar,
 `gaol_interval_parser.ypp`, and a line of it, which the `#line` directives of
 the generated parser give. An exception that nothing catches ends the
 program with the same text (with libstdc++: `terminate called after throwing
-an instance of 'std::invalid_argument'`, then `what():  gaol_interval.cpp:43:
+an instance of 'std::invalid_argument'`, then `what():  gaol_interval.cpp:81:
 Syntax error in interval initialization: [1, 2`). GAOL 4 wrote `std::exception`
 in both places, whatever the error. A handler that wants one kind of error
 catches its class: a handler of `std::invalid_argument` does not catch a
@@ -1202,7 +1208,232 @@ it that is no double, makes it fail as a syntax error does, so that `parse_inter
 `gaol_ieee1788::textToInterval()` the empty set, as IEEE 1788-2015 has it
 (12.12.7), where GAOL ended the program; `gaol::textToInterval()` and
 `operator>>` print a message and abort then, as for any string that is no
-interval (GAOL v5).
+interval (GAOL v5). Each signals `UndefinedOperation` first, as with
+exceptions.
+
+## The exceptions of IEEE 1788-2015
+
+An operation of IEEE 1788-2015 returns a value, and signals besides one of
+the exceptions of 12.1.3 where the standard says so, by calling a handler;
+the mechanism is left to the implementation. In GAOL (GAOL v5) the handler
+is a function the program installs with `set_exception_handler()`, of type
+`exception_handler`, `void (*)(interval_exception)`; `get_exception_handler()`
+returns it, and `nullptr` removes it. Without a handler nothing is called, and
+the value is all the program gets: the same value as with one. The functions,
+the `enum class interval_exception` and its `operator<<`, which writes the name
+of an exception, are in `gaol_core`, `gaol` and `gaol_ieee1788` alike.
+
+- `UndefinedOperation`: a constructor from numbers or from text fails, and
+  gives the empty set (12.12.7, 13.4): `interval(l, u)` and `numsToInterval(l, u)`
+  for l > u, a NaN, l = +∞ or u = −∞; `interval(d)` and `x = d` for an
+  infinite d or a NaN; `centered_form(m, r)` for no interval; the readers
+  (`gaol::textToInterval()`, `gaol_ieee1788::textToInterval()`,
+  `exactToInterval()`, `parse_interval()`, `operator>>`) for a text that is no
+  expression, an error of the reader (`<0.1, 0.1>`, `nth_root(8, 1.5)`), a
+  null pointer, or a literal that holds no interval anywhere in the text
+  (`[2, 1]`, `[+inf]`, `sin([2, 1])`), which gives the empty set without a
+  throw. `gaol::textToInterval()` and `operator>>` throw their
+  `std::invalid_argument` or `std::domain_error` as before, after the signal.
+  The value of an expression that is the empty set, `sqrt(-1)` or `[empty]`,
+  is no failure, and signals nothing. The decorated constructor
+  `decorated_interval(l, u)` and `decorated_interval(d)` signal it where the
+  bare one fails, and give NaI, and so does `set_dec(x, decoration::ill)`;
+  `overlap(x, y)` of decorated intervals signals it where x or y is NaI.
+- `PossiblyUndefinedOperation`: the reader cannot decide whether l ≤ u in a
+  literal `[l, u]`, l and u lying between the same two doubles (pi and
+  another number, numbers far beyond the doubles, computed bounds as `1/3`):
+  the interval from the lower bound of l to the upper bound of u, as before,
+  with the signal (12.12.7, case (b)).
+- `InvalidOperand`: with the InvalidOperand mode of the thread on
+  (`set_invalid_operand_mode(true)`, 14.3), an operation given an object that
+  holds no interval. Only the lanes of a register make one (`[2, 1]` or
+  `[-0, NaN]` from `interval(const __m128d&)`, the constructor with the tag
+  `unchecked_bounds`, `get_xmminterval()` and their NEON forms; the FPU
+  intervals have none, and their operations check nothing). The operation signals once and returns the empty set,
+  `false`, NaN or `"[empty]"`, rather than what it would compute from the
+  object; with the mode off, nothing is checked. Every operation reads the
+  mode, each function and each operator taking an interval, but not the
+  member functions (`x.left()`, `x.right()`, `x.is_empty()`...), except
+  `x.inflate(r)` and the conversion to a `std::string`, which compute with
+  `+` and `operator<<`.
+- `IntvlPartOfNaI`: `x.interval_part()` and `gaol_ieee1788::intervalPart(x)`
+  of NaI, which return the empty set (12.12.11; see
+  [The decorated intervals of IEEE 1788-2015](#the-decorated-intervals-of-ieee-1788-2015)).
+
+One call signals one exception at most, `UndefinedOperation` rather than
+`PossiblyUndefinedOperation` for a text holding both; GAOL's own calls of its
+constructors, which give them the NaN bounds of an empty operand on purpose,
+signal nothing (`integer([0.2, 0.8])`, `max()` of the empty set,
+`x &= INFINITY`...). The handler and the mode belong to the thread: a thread
+starts with no handler and the mode off, and those of another thread are not
+called for it. The handler runs in the rounding direction of the program, and
+may throw a C++ exception, which then leaves the call in place of its value:
+GAOL calls it after restoring the direction and outside its own `catch`, so
+that a `std::invalid_argument` thrown by the handler through
+`gaol_ieee1788::textToInterval()` reaches the program. These exceptions are no
+floating-point exception flags: GAOL raises no `FE_*` flag for them.
+
+```cpp
+#include <iostream>
+#include <gaol/gaol_ieee1788.h>
+
+using namespace gaol_ieee1788;
+
+int main()
+{
+  set_exception_handler([](interval_exception e) { std::cout << "signalled " << e << '\n'; });
+  const interval a = textToInterval("[1, 2");   // signalled UndefinedOperation
+  const interval b = textToInterval("[empty]"); // nothing
+  std::cout << a << ' ' << b << '\n';           // [empty] [empty]
+  set_exception_handler(nullptr);
+  gaol::cleanup();
+}
+```
+
+With the SSE2 and the NEON intervals, the InvalidOperand mode costs every
+operation, with the mode off in every thread, the load of a number the threads
+share (the number of threads with the mode on), a test and a jump: 4
+instructions with GCC and Clang for x86-64, the address of the number read from
+the global offset table. On an Intel i7-1185G7 (Clang 21 and GCC 15, December
+2026, 9 runs of each build in turn by `.github/scripts/performance-ab.sh`),
+they took 0.1 to 0.3 ns more on `x + y`, `x - y`, `x * y` and `x / y` (1.1 to
+3.1 ns), 0.2 ns on `max()` and on `floor()` with Clang, 0 to 0.3 ns on `sqrt()`
+and `exp()` (4 to 21 ns), and 0.5 to 1.4 ns on `sin()` (31 to 33 ns). `cos()`
+took 1 ns more with GCC, and 5.7 ns more with Clang (29 to 35 ns), whose code,
+read in the program, is the same as without the mode but for the jump: the
+place of the code, not its instructions. The chains of operations of
+[doc/compare](compare/README.md) (`sum16`, `mix13`...) took at most 5 % more,
+and the lines whose operations do not wait for one another (`mul8_tree`,
+`mix_tree`), which the processor computes side by side, took 5 to 12 % more:
+there the 4 instructions add to those of each operation, where in a chain they
+run while the processor waits for the result of the one before. The operators
+whose code is in the headers, `x &= y`, `x | y`, the relations, call a function
+of their own where some thread has the mode on, which keeps the call out of
+their usual path: `x | y` took 0.35 ns more with Clang and 0.2 ns with GCC,
+`x &= y` 0.1 and 0.7 ns, `x <= y` 0.1 and 0.4 ns. The FPU intervals check
+nothing and pay nothing. A thread whose mode is on makes the operations of the
+other threads check their own mode, a call: a thread turns it off before it
+ends. A failing construction costs a call to the library, which reads the
+handler: in a loop that builds intervals, `interval(a, b)` took 0.8 ns rather
+than 0.4 with GCC, which reloads at each turn the addresses it kept in
+registers, the loop holding a call on the path of the failure (seen in its
+code), and Clang's 0.7 ns did not change. On an Apple M2 (Apple clang 21,
+December 2026, 5 runs of each build), `x + y` and `x - y` took the same time,
+but the line of 15 sums 11 % more, the lines of 16 sums and of 16 differences
+of [doc/compare](compare/README.md) 16 to 18 %, `floor()` and `interval(a, b)`
+15 % and `sqrt()` 10 %: its loops are bound by the number of their
+instructions, to which the test adds.
+
+## The decorated intervals of IEEE 1788-2015
+
+A decorated interval (Clause 11) is an interval and a decoration, which tells
+what the evaluation that gave the interval proved of the function evaluated
+over its inputs (GAOL v5): `com`, defined and continuous at each point of
+bounded nonempty inputs, with a bounded result; `dac`, defined and continuous
+on the inputs; `def`, defined on them; `trv`, nothing; `ill`, no interval at
+all, NaI. The type `decorated_interval` and the `enum class decoration`, whose
+values compare in that order (`ill` < `trv` < `def` < `dac` < `com`), are in
+`gaol_core`, `gaol` and `gaol_ieee1788` (`gaol/core/gaol_decorated.h`, which
+`gaol/gaol.h` includes), with the functions that make and take them apart:
+
+- `new_dec(x)`, newDec of 11.5.1: x with `com` for a nonempty bounded x,
+  `dac` for an unbounded one, `trv` for the empty set;
+- `set_dec(x, d)`, setDec of 11.5.2: x with d, but for the pairs 11.4
+  forbids: the empty set with `def`, `dac` or `com` gets `trv`, an unbounded x
+  with `com` gets `dac`, and `ill` gives NaI after a signal of
+  `UndefinedOperation`;
+- `nai()`, NaI, whose interval part is the empty set;
+- `decorated_interval(l, u)`, the decorated numsToInterval of 12.12.7:
+  `new_dec(interval(l, u))`, or NaI after a signal of `UndefinedOperation`
+  where the bare constructor fails; `decorated_interval(d)`, [d] with `com`
+  for a finite d; an integer, alone or as a bound whose other bound is an
+  integer, a double or a float, is contained in the interval, as with the bare
+  constructors (`decorated_interval(n)` for the
+  integer n = 2^53 + 1 is `[2^53, 2^53 + 2]_com`); `decorated_interval()`, the
+  entire line with `dac`. No constructor takes an interval and a decoration:
+  `set_dec()` does;
+- `x.interval_part()`, which signals `IntvlPartOfNaI` for NaI and returns the
+  empty set, `x.decoration_part()` and `x.is_nai()`; `gaol_ieee1788` names
+  them `newDec`, `setDec`, `intervalPart`, `decorationPart` and `isNaI`.
+
+The operations take decorated intervals under the names they have for the bare
+ones: the operators `+`, `-`, `*`, `/` (and `+=`..., the unary `-`), the
+functions of Table 9.1 and of Table 10.5 that GAOL has, under GAOL's names in
+`gaol_core` and `gaol` (`sqrt`, `exp`, `nth_root`, `sinpi`...) and under those
+of the standard in `gaol_ieee1788` (`add`, `recip`, `pown`, `rootn`,
+`sinPi`...). The interval part of a result is that of the bare operation on the
+interval parts; its decoration is the smallest of the decorations of the inputs
+and of the one the operation finds for itself (the min rule of 11.6): `trv`
+where an input leaves its domain (`sqrt([-1, 4])` is `[0, 2]` with `trv`);
+`def` where the function is defined over the inputs but its restriction to them
+is not continuous (`floor([1.5, 2])` is `[1, 2]_def`, the jump at 2 being
+reached from inside the input); `dac` where that restriction is continuous
+though the function is not, at a bound of an input (`ceil([1.1, 2])` is
+`[2]_dac`, its jump at 2 being reached from beyond the input; `atan2` over a
+box that reaches the half-line y = 0, x < 0 from above), or where a result of
+`com` inputs overflows (`[DBL_MAX] + [DBL_MAX]` is `[DBL_MAX, +∞]_dac`); `com`
+otherwise for `com` inputs. NaI gives NaI through every operation. The domains
+are tested on the bounds compared as bounds, which the modes that flush the
+subnormals to zero do not change, and before the bare operation, which clears
+these modes, where its result does not tell the domain (the tangents and the
+steps read it): `log([2^-1074, 1])` keeps `com` under denormals-are-zero.
+
+GAOL's own operations follow one rule each (GAOL v5): a double is the exact
+parameter `[d]` with `com` (`x + 2.0`, `pow(x, 2.5)`), and one that is no
+finite number gives NaI; an integer that is no double, beyond 2^53, is for the
+operators and `gaol_ieee1788::pow` the tightest interval containing it, with
+`com`, and the integer itself for the integer powers and the roots; `x / 0.0`
+and `nth_root(x, 0)` are the empty set with `trv`, the quotient and the root
+having no value; `gaol::pow`, the hybrid power, is decorated as the function it
+computes, the integer power for a point integer exponent, `dac` for the
+exponent `[0]` or `0.0` over a base that holds 0 (`pow([0, 1], [0])` is
+`[1]_dac`, the function being 1 there but not
+continuous at (0, 0); `pow(x, 0)` with an integer exponent is the integer power
+x^0, `[1]_com`), and `def` for a box that holds (0, 0) otherwise
+(`pow([0, 1], [0, 1])` is `[0, 1]_def`), where `gaol_ieee1788::pow` is the
+standard one (`trv` there). The operations that are no interval extensions of
+point functions, the intersection `&`, the union `|`, `cancel_minus()`,
+`cancel_plus()`, `integer()`, the relational division `%` and the reverse
+functions, decorate their results `trv` (11.7.1), and give NaI for a NaI input
+whatever the bare operation gives for the empty set (the union of the empty set
+and `[1, 2]` is `[1, 2]`, that of NaI and `[1, 2]` NaI). `mulRevToPair` follows
+12.12.3: the quotient decorated as the division where it is one, `trv`
+otherwise. The numeric functions of `gaol_ieee1788` return NaN for NaI, its
+boolean functions `false` (`equal(NaI, NaI)` included), and `==` and `!=` of
+`gaol_core` are false where an operand is NaI (11.7.2); `overlap()`, to which
+the standard gives no value for NaI, takes it as the empty set after a signal
+of `UndefinedOperation`. `operator<<` writes the name of a decoration; the
+decorated literals, `"[1, 2]_com"`, are not read yet, nor a decorated interval
+written.
+
+```cpp
+#include <iostream>
+#include <gaol/gaol.h>
+
+int main()
+{
+  using namespace gaol;
+  const decorated_interval x(1.0, 2.0), y = set_dec(interval(-1.0, 1.0), decoration::dac);
+  std::cout << (x + 2.0).decoration_part() << ' '  // com
+            << (x / y).decoration_part() << ' '    // trv: y holds 0
+            << floor(x).decoration_part() << ' '   // def: floor jumps at 2
+            << (x + nai()).is_nai() << '\n';       // 1
+  gaol::cleanup();
+}
+```
+
+A decorated operation costs its bare operation and a few instructions more, the
+decoration being computed after the result (the min of the decorations, then
+the test of an infinite bound, on the two lanes at once with the SSE2 and the
+NEON intervals). On an Intel i7-1185G7 (Clang 21 and GCC 15, December 2026, 5
+runs of `gaol_performance`, whose rows `..., decorated` take `com` operands),
+`x + y`, `x * y` and `x / y` took 0.9 to 1.6 ns more than the bare ones (1.3 to
+3.2 ns), `sqrt()` and `exp()` 0.8 to 2.5 ns more (4 to 23 ns), `floor()` 3.4 to
+4.8 ns more (1.8 to 2.6 ns), and the lines of 15 sums and of 13 operations 12
+to 18 ns more (15 to 26 ns), 0.8 to 1.4 ns for each operation. The inline
+operators keep a decorated result in registers; one of 32 bytes comes back
+through memory from a function of the library (`sqrt()`, `floor()`...), which
+calls the bare function in its turn.
 
 ## Common errors
 
@@ -1255,9 +1486,10 @@ example; they are listed here for the reader who looks in this page first.
 - **Reading text.** `nth_root(8, 1.5)` in a text throws
   `std::domain_error`, which is no `std::invalid_argument`. The
   `textToInterval` of `gaol_ieee1788` throws neither: it gives the empty set for
-  any text that is no interval, an answer that cannot be told from the one
-  for `"[empty]"`. A null pointer is no text, and
-  throws `std::invalid_argument` with both.
+  any text that is no interval, the answer it gives for `"[empty]"` too; the
+  handler of the exceptions of IEEE 1788-2015 tells them apart, the first
+  signalling `UndefinedOperation` and the second nothing (GAOL v5). A null
+  pointer is no text, and throws `std::invalid_argument` with both.
 - **A sign next to an uncertain number.** `10-3.56?1` and `10+3.56?1` throw
   `std::invalid_argument`: the lexer reads `-3.56?1` (`+3.56?1` too) as one token,
   and `10 -3.56?1` throws too. A blank is needed after the sign: `10 - 3.56?1`,
@@ -1279,7 +1511,10 @@ example; they are listed here for the reader who looks in this page first.
   program sets them before starting its threads, or takes a lock of its own
   around the setting and around each output. Without a setting in between,
   several threads write intervals at once safely (checked with
-  ThreadSanitizer), and read strings too.
+  ThreadSanitizer), and read strings too. The handler of the exceptions of
+  IEEE 1788-2015 and the InvalidOperand mode are not among these settings:
+  each thread has its own, and a thread starts with none and with the mode
+  off (GAOL v5).
 
 ## The rounding direction
 

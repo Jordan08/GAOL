@@ -120,9 +120,18 @@ for _name in "sum dot sum_abs sum_sqr".split():
 for _name in "cot coth acot acoth sec sech csc csch".split():
     NOT_PROVIDED[_name] = _name + ": " + NOT_IN_STANDARD
 
-# The operations of the decorated intervals (Clause 11, 12.12.11): GAOL v5 has
-# none, and no NaI
-DECORATION_OPS = {"intervalPart", "decorationPart", "newDec", "setDec", "isNaI"}
+# The decorated intervals (Clause 11, 12.12; GAOL v5): the constructor of two
+# numbers, and the operations on and with decorations; X is a decoration. The
+# operations above take decorated intervals too, under the same names
+# (gaol/gaol_ieee1788.h): a case whose literals are decorated calls them so
+op("d-numsToInterval", "decorated_interval({0}, {1})")
+op("newDec intervalPart", "@({0})")
+op("setDec", "@({0}, {1})")
+op("decorationPart", "@({0})", "X")
+op("isNaI", "@({0})", "B")
+# The decorated textToInterval reads decorated literals (12.11.4), which GAOL v5
+# does not read yet
+NOT_PROVIDED["d-textToInterval"] = "the decorated literals (12.11.4): GAOL v5 does not read them yet"
 
 
 # ---------------------------------------------------------------------------
@@ -348,6 +357,15 @@ def cpp_string(s):
 
 def cpp_literal(lit, kind=None):
     """The C++ expression of a literal; kind D asks for a double"""
+    if lit.kind == "nai":
+        return "::gaol_core::nai()"
+    if lit.dec is not None:
+        # a decorated literal: setDec() of its interval, ITF1788's literals
+        # being combinations that 11.4 permits
+        bare = Literal(lit.kind, lit.value)
+        return "itf::dv(%s, decoration::%s)" % (cpp_literal(bare), lit.dec)
+    if lit.kind == "decoration":
+        return "decoration::" + lit.value
     if lit.kind == "interval":
         return "itf::iv(%s, %s)" % (cpp_double(lit.value[0]), cpp_double(lit.value[1]))
     if lit.kind == "empty":
@@ -375,13 +393,6 @@ def cpp_literal(lit, kind=None):
 
 def classify(case, not_provided):
     """(status, why) for a case that is not run, None for one that is"""
-    lits = case.inputs + (case.outputs or []) + (case.accurate or [])
-    if case.op.startswith("d-") or case.op in DECORATION_OPS:
-        return "notapplicable", "an operation of the decorated intervals (Clause 11): GAOL v5 has no decorations"
-    if any(l.kind == "nai" for l in lits):
-        return "notapplicable", "NaI, the decorated ill-formed interval (Clause 11): GAOL v5 has no decorations"
-    if any(l.dec is not None for l in lits):
-        return "notapplicable", "a decorated interval (Clause 11): GAOL v5 has no decorations"
     if case.op in not_provided:
         return "notprovided", not_provided[case.op]
     if case.op not in OPS:
@@ -419,15 +430,20 @@ def cpp_case(case, not_provided):
         raise ItlError("%s:%d: %d outputs, %d expected for %s" % (case.file, case.line, len(outs), len(kinds), case.op))
     for lit, k in zip(outs, kinds):
         ok = {"I": lit.is_interval(), "D": lit.kind in ("number", "nan", "int"), "B": lit.kind == "bool",
-              "O": lit.kind == "overlap"}[k]
+              "O": lit.kind == "overlap", "X": lit.kind == "decoration"}[k]
         if not ok:
             raise ItlError("%s:%d: output %s where %s is expected" % (case.file, case.line, lit.kind, k))
     exp = [cpp_literal(l, k) for l, k in zip(outs, kinds)]
     # The midpoint whose exact value is not 0 but rounds to it may be -0 or +0
     # (see itf1788_gaol.h)
     eq_mid = "r.eq_any_zero" if case.op in ("mid", "midRad") and midpoint_rounds_to_zero(case) else "r.eq"
+    # A decorated output, or NaI, is compared as a decorated interval
+    decorated = any(l.dec is not None or l.kind == "nai" for l in outs)
+    itype = "decorated_interval" if decorated else "interval"
     if kinds == "I":
-        body = "r.eq(interval(%s), %s);" % (expr, exp[0])
+        body = "r.eq(%s(%s), %s);" % (itype, expr, exp[0])
+    elif kinds == "X":
+        body = "r.eq(decoration(%s), %s);" % (expr, exp[0])
     elif kinds == "D":
         body = "%s(double(%s), %s);" % (eq_mid, expr, exp[0])
     elif kinds == "B":
@@ -435,8 +451,8 @@ def cpp_case(case, not_provided):
     elif kinds == "O":
         body = "r.eq(%s, %s);" % (expr, exp[0])
     elif kinds == "II":
-        body = ("const std::pair<interval, interval> p = %s; r.eq(p.first, interval(%s)); "
-                "r.eq(p.second, interval(%s));" % (expr, exp[0], exp[1]))
+        body = ("const std::pair<%s, %s> p = %s; r.eq(p.first, %s(%s)); "
+                "r.eq(p.second, %s(%s));" % (itype, itype, expr, itype, exp[0], itype, exp[1]))
     elif kinds == "DD":
         body = ("double m = 0.0, d = 0.0; midRad(%s, m, d); %s(m, %s); r.eq(d, %s);"
                 % (args[0], eq_mid, exp[0], exp[1]))
@@ -482,6 +498,11 @@ def generate(itl_dir, out_dir, not_provided):
         lines.append("int main()")
         lines.append("{")
         lines.append("  itf::recorder r(%s);" % cpp_string(f))
+        # The handler of the exceptions of IEEE 1788-2015, which records them
+        # for the case being run (itf1788_gaol.h); none was installed before
+        lines.append("  if (set_exception_handler(itf::record_signal) != nullptr) {")
+        lines.append("    return 1;")
+        lines.append("  }")
         for n in range(len(chunks)):
             lines.append("  cases_%d(r);" % n)
         lines.append("  const int status = r.finish();")
@@ -524,6 +545,8 @@ CLASSES = [
     ("zero-sign", "The sign of a zero result (12.12.8: −0 for inf, +0 for the other numeric functions)",
      "bug of GAOL v5"),
     ("boolean", "The other boolean", "bug of GAOL v5"),
+    ("decoration", "Another decoration, with the same interval part (11.2, 11.6, 12.12.2: the strongest "
+     "local decoration)", "bug of GAOL v5"),
     ("overlap-state", "Another state of overlap (Table 10.7)", "bug of GAOL v5"),
     ("threw", "An exception", "bug of GAOL v5"),
     ("valid", "Valid, not the tightest: IEEE 1788-2015 requires of this operation a valid result, and "
@@ -536,6 +559,14 @@ CLASSES = [
      "set (12.12.7)", "defect of the test case"),
     ("unverified", "GAOL v5's result misses part of the expected one, and no reference was computed",
      "to be examined"),
+    ("signal-missing", "The result is right, but the exception of IEEE 1788-2015 the case expects is not "
+     "signalled", "bug of GAOL v5"),
+    ("signal-unexpected", "The result is right, but an exception of IEEE 1788-2015 is signalled that the case "
+     "does not expect", "bug of GAOL v5"),
+    ("signal-repeated", "The result is right, but the exception the case expects is signalled more than once",
+     "bug of GAOL v5"),
+    ("itf-puo-decided", "ITF1788 expects PossiblyUndefinedOperation for a literal [l, u] whose numbers GAOL v5 "
+     "compares exactly: it decides l <= u (12.12.7, case (a)), and signals nothing", "conforming"),
 ]
 
 
@@ -558,22 +589,32 @@ def next_down(x):
     return x if x != x or x == -math.inf else double_of(ordinal(x) - 1)
 
 
-OUTPUT = re.compile(r"\[empty\]|\[([^,\]]+), ([^\]]+)\]|(\S+)")
+OUTPUT = re.compile(r"\[nai\]|\[empty\](?:_(\w+))?|\[([^,\]]+), ([^\]]+)\](?:_(\w+))?|(\S+)")
 
 
-def outputs(text):
-    """The outputs a program printed: None for the empty set, (l, u) for an
-    interval, a float or a bool"""
+def outputs(text, decorations=None):
+    """The outputs a program printed: None for the empty set and NaI, (l, u)
+    for an interval, a float, a bool, or the name of a decoration; the
+    decorations of the decorated intervals, "ill" for NaI, are appended to
+    the list decorations when one is given"""
     out = []
     for m in OUTPUT.finditer(text):
-        if m.group() == "[empty]":
+        dec = m.group(1) or m.group(4)
+        if m.group() == "[nai]":
             out.append(None)
-        elif m.group(1) is not None:
-            out.append((float.fromhex(m.group(1)), float.fromhex(m.group(2))))
-        elif m.group(3) in ("true", "false"):
-            out.append(m.group(3) == "true")
+            dec = "ill"
+        elif m.group().startswith("[empty]"):
+            out.append(None)
+        elif m.group(2) is not None:
+            out.append((float.fromhex(m.group(2)), float.fromhex(m.group(3))))
+        elif m.group(5) in ("true", "false"):
+            out.append(m.group(5) == "true")
+        elif m.group(5) in DECORATIONS:
+            out.append(m.group(5))
         else:
-            out.append(float.fromhex(m.group(3)))
+            out.append(float.fromhex(m.group(5)))
+        if decorations is not None and dec is not None:
+            decorations.append(dec)
     return out
 
 
@@ -788,7 +829,7 @@ def reference(case):
 class Row:
     def __init__(self, fields):
         (self.status, self.file, self.testcase, self.line, self.op, self.signal, self.got, self.expected,
-         self.source) = fields
+         self.source, self.signalled) = fields
         self.line = int(self.line)
         self.category, self.why = None, None
 
@@ -816,17 +857,50 @@ def read_results(directory, manifest):
     return rows
 
 
+def decided_literal(case):
+    """Whether the string of a textToInterval case is a literal [l, u] whose bounds are numbers written in
+    digits, which GAOL v5 compares exactly, deciding whether l <= u (12.12.7, case (a)): a quotient p/q is a
+    bound GAOL computes, case (b)"""
+    if case.op not in ("b-textToInterval", "d-textToInterval") or case.inputs[0].kind != "string":
+        return False
+    m = re.fullmatch(r'"\s*\[([^,\[\]/]+),([^,\[\]/]+)\]\s*"', case.inputs[0].value)
+    return bool(m) and exact_number(m.group(1)) is not None and exact_number(m.group(2)) is not None
+
+
+def signal_class(row):
+    """The class of a case whose result is right but whose exceptions are not the ones it expects, None
+    when they are: none where it expects none, the one it expects, once, where it expects one"""
+    got = [] if row.signalled == "-" else row.signalled.split(",")
+    if row.signal == "-":
+        return ("signal-unexpected", "signalled " + row.signalled) if got else None
+    if row.signal not in got:
+        if not got and row.signal == "PossiblyUndefinedOperation" and decided_literal(parse_case(row.source, row.file)):
+            return "itf-puo-decided", "l <= u decided"
+        return "signal-missing", ("signalled " + row.signalled) if got else "nothing signalled"
+    if len(got) > 1:
+        others = [g for g in got if g != row.signal]
+        return ("signal-unexpected" if others else "signal-repeated"), "signalled " + row.signalled
+    return None
+
+
 def classify_row(row):
     """Sets row.category (passed, failed, notprovided, notapplicable) and
     row.why (the class of a failure, the reason of a case not run)"""
     if row.status == "pass":
-        row.category = "passed"
+        wrong = signal_class(row)
+        if wrong:
+            row.category, row.why = "failed", wrong[0]
+            row.note = wrong[1]
+        else:
+            row.category = "passed"
     elif row.status in ("notprovided", "notapplicable"):
         row.category, row.why = row.status, row.got
     elif row.status == "threw":
         row.category, row.why = "failed", "threw"
     else:
         row.category, row.why = "failed", failure_class(row)
+        if row.signalled != "-" or row.signal != "-":
+            row.note = (row.note + "; " if row.note else "") + "signalled " + row.signalled
     return row
 
 
@@ -835,7 +909,14 @@ def failure_class(row):
     if row.op == "overlap":
         # the outputs are names of states, which outputs() does not read
         return "overlap-state"
-    got, exp = outputs(row.got), outputs(row.expected)
+    got_decs, exp_decs = [], []
+    got, exp = outputs(row.got, got_decs), outputs(row.expected, exp_decs)
+    if got == exp and got_decs != exp_decs:
+        # the same interval parts, another decoration
+        row.note = "%s rather than %s" % (",".join(got_decs), ",".join(exp_decs))
+        return "decoration"
+    if any(isinstance(e, str) for e in exp):
+        return "decoration"
     if any(isinstance(e, bool) for e in exp):
         return "boolean"
     if any(isinstance(e, float) for e in exp):
@@ -890,7 +971,7 @@ def report(out, programs, builds, gaol_label, itf_label):
     for name, other in results[1:]:
         for r in other:
             b = by_key[r.key()]
-            if (r.status, r.got) != (b.status, b.got):
+            if (r.status, r.got, r.signalled) != (b.status, b.got, b.signalled):
                 differences.append((name, b, r))
     shown = [BUILD_NAMES.get(n, n) for n, _ in results]
     names = shown[0] if len(shown) == 1 else ", ".join(shown[:-1]) + " and " + shown[-1]
@@ -914,13 +995,12 @@ def report(out, programs, builds, gaol_label, itf_label):
         n = sum(1 for r in fails if dict((k, v) for k, _, v in CLASSES)[r.why] == verdict)
         w("| … %s | %d |\n" % (verdict, n))
     w("| Not provided by GAOL v5 | %d |\n" % count.get("notprovided", 0))
-    w("| Not applicable: decorations | %d |\n" % count.get("notapplicable", 0))
     w("| Total | %d |\n\n" % total)
 
     # Per operation, in the order of the files
     w("### Per operation\n\n")
-    w("| Operation (.itl) | GAOL v5 | Cases | Passed | Failed | Not provided | Not applicable |\n")
-    w("|---|---|---:|---:|---:|---:|---:|\n")
+    w("| Operation (.itl) | GAOL v5 | Cases | Passed | Failed | Not provided |\n")
+    w("|---|---|---:|---:|---:|---:|\n")
     ops = []
     for r in rows:
         if r.op not in ops:
@@ -933,19 +1013,18 @@ def report(out, programs, builds, gaol_label, itf_label):
             call = "`%s`" % md(call)
         else:
             call = "—"
-        w("| `%s` | %s | %d | %d | %d | %d | %d |\n" % (op_name, call, len(rs), c["passed"], c["failed"],
-                                                       c["notprovided"], c["notapplicable"]))
-    w("| Total | | %d | %d | %d | %d | %d |\n\n" % (total, count.get("passed", 0), len(fails),
-                                                    count.get("notprovided", 0), count.get("notapplicable", 0)))
+        w("| `%s` | %s | %d | %d | %d | %d |\n" % (op_name, call, len(rs), c["passed"], c["failed"],
+                                                  c["notprovided"]))
+    w("| Total | | %d | %d | %d | %d |\n\n" % (total, count.get("passed", 0), len(fails),
+                                               count.get("notprovided", 0)))
 
     # Per file
     w("### Per file\n\n")
-    w("| File | Cases | Passed | Failed | Not provided | Not applicable |\n|---|---:|---:|---:|---:|---:|\n")
+    w("| File | Cases | Passed | Failed | Not provided |\n|---|---:|---:|---:|---:|\n")
     for file in manifest:
         rs = [r for r in rows if r.file == file]
         c = {k: sum(1 for r in rs if r.category == k) for k in ("passed", "failed", "notprovided", "notapplicable")}
-        w("| `%s` | %d | %d | %d | %d | %d |\n" % (file, len(rs), c["passed"], c["failed"], c["notprovided"],
-                                                  c["notapplicable"]))
+        w("| `%s` | %d | %d | %d | %d |\n" % (file, len(rs), c["passed"], c["failed"], c["notprovided"]))
     w("\n")
 
     # The failures, by class
@@ -979,12 +1058,21 @@ def report(out, programs, builds, gaol_label, itf_label):
                                           md(why), ", ".join("`%s`" % o for o in ops_of), len(rs)))
     w("\n")
 
-    signals = [r for r in rows if r.signal != "-" and r.category in ("passed", "failed")]
-    if signals:
-        w("%d cases run expect an exception of IEEE 1788-2015 besides their result (%s): their result is "
-          "checked, %d of them passing; GAOL v5 signals none of these exceptions.\n\n" %
-          (len(signals), ", ".join(sorted(set(r.signal for r in signals))),
-           sum(1 for r in signals if r.category == "passed")))
+    # The exceptions of IEEE 1788-2015, among the cases run
+    run = [r for r in rows if r.category in ("passed", "failed")]
+    w("### The exceptions of IEEE 1788-2015\n\n")
+    w("| Expected | Cases run | Signalled as expected | Expected one not signalled | Another one, or more than once "
+      "| Result wrong |\n|---|---:|---:|---:|---:|---:|\n")
+    for expected in sorted(set(r.signal for r in run), key=lambda e: (e == "-", e)):
+        rs = [r for r in run if r.signal == expected]
+        got = [[] if r.signalled == "-" else r.signalled.split(",") for r in rs]
+        ok = sum(1 for g in got if (g == [] if expected == "-" else g == [expected]))
+        missing = sum(1 for g in got if expected != "-" and expected not in g)
+        other = sum(1 for g in got if (g != [] if expected == "-" else (expected in g and g != [expected])))
+        wrong = sum(1 for r in rs if r.status != "pass")
+        w("| %s | %d | %d | %s | %d | %d |\n" % ("none" if expected == "-" else expected, len(rs), ok,
+                                                 "—" if expected == "-" else str(missing), other, wrong))
+    w("\n")
 
     if differences:
         w("### The differences between the builds\n\n| Case | Line | %s | Build | Result |\n|---|---|---|---|---|\n"

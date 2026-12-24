@@ -1664,7 +1664,7 @@ set(GAOL_SOURCES
   gaol_interval.cpp core/gaol_interval_core.cpp core/gaol_interval_pow.cpp
   core/gaol_interval_exp_log.cpp core/gaol_interval_trig.cpp
   core/gaol_interval_hyperbolic.cpp core/gaol_interval_relational.cpp
-  core/gaol_interval_io.cpp gaol_ieee1788.cpp gaol_common.cpp
+  core/gaol_interval_io.cpp core/gaol_decorated.cpp gaol_ieee1788.cpp gaol_common.cpp
   parser/gaol_parser.cpp parser/gaol_expression.cpp gaol_port.cpp gaol_init_cleanup.cpp
   parser/gaol_interval_lexer.cpp
   parser/gaol_interval_parser.cpp
@@ -1919,7 +1919,7 @@ set(GAOL_HEADERS
 set(GAOL_CORE_HEADERS
   gaol/core/gaol_interval_core.h gaol/core/gaol_interval_detail.h
   gaol/core/gaol_interval_fpu.h gaol/core/gaol_interval_neon.h
-  gaol/core/gaol_interval_sse.h)
+  gaol/core/gaol_interval_sse.h gaol/core/gaol_decorated.h)
 # The header of the parser of the strings, which gaol/gaol_ieee1788.h includes:
 # installed in gaol/parser/ as in the sources
 set(GAOL_PARSER_HEADERS

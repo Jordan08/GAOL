@@ -42,11 +42,21 @@
  *   - textToInterval and exactToInterval read the names of the functions of
  *     the standard (pown, rootn, sinPi, cancelMinus, convexHull...), where
  *     gaol::textToInterval reads those of GAOL, and return the empty set for
- *     a string that is no interval literal (12.1.3), where GAOL throws.
+ *     a string that is no interval literal (12.1.3), where GAOL throws; both
+ *     signal UndefinedOperation then (GAOL v5).
  *
- * Only bare intervals are provided: GAOL has no decorations (Clause 11). The
- * operations of the standard GAOL does not provide are listed at the end of
- * this file.
+ * The exceptions of the standard (12.1.3) are signalled to the handler the
+ * thread installs, set_exception_handler(), which every namespace shares
+ * (GAOL v5): UndefinedOperation where a constructor or a reading fails,
+ * PossiblyUndefinedOperation where the order of the bounds of a literal
+ * cannot be decided, InvalidOperand for an object that holds no interval
+ * where the thread asks for it (set_invalid_operand_mode(), 14.3); see
+ * interval_exception in gaol/core/gaol_interval_core.h.
+ *
+ * The decorated intervals (Clause 11) are those of gaol/core/gaol_decorated.h,
+ * under the names of the standard below (GAOL v5); their literals and the
+ * decorated textToInterval are not provided yet. The operations of the
+ * standard GAOL does not provide are listed at the end of this file.
  *--------------------------------------------------------------------------
  * Copyright (c) 2026 ENSTA, France
  *
@@ -76,6 +86,13 @@ namespace gaol_ieee1788 {
   using ::gaol_core::interval;
   //! The 16 states of overlap(), under the names of Table 10.7 (GAOL v5)
   using ::gaol_core::overlapping_state;
+  //! The exceptions of 12.1.3, signalled to the handler of the thread, and the InvalidOperand mode of 14.3 (GAOL v5)
+  using ::gaol_core::interval_exception;
+  using ::gaol_core::exception_handler;
+  using ::gaol_core::set_exception_handler;
+  using ::gaol_core::get_exception_handler;
+  using ::gaol_core::set_invalid_operand_mode;
+  using ::gaol_core::get_invalid_operand_mode;
   
   //! The version of the library (gaol/gaol_version.h)
   using ::gaol_core::version_major;
@@ -102,12 +119,12 @@ namespace gaol_ieee1788 {
   //! entire(): interval::universe()
   GAOL_NODISCARD inline interval entire() { return interval::universe(); }
   
-  //! numsToInterval(l, u): interval(l, u), the empty set for l > u, l = +oo, u = -oo or a NaN
+  //! numsToInterval(l, u): interval(l, u), the empty set for l > u, l = +oo, u = -oo or a NaN, which signals UndefinedOperation (12.12.7, GAOL v5)
   GAOL_NODISCARD inline interval numsToInterval(double l, double u) { return interval(l, u); }
-  //! numsToInterval(l, u) with an integer bound: interval(l, u), which contains the integers given (GAOL v5)
+  //! numsToInterval(l, u) with an integer bound: interval(l, u), which contains the integers given, and signals UndefinedOperation for l > u (GAOL v5)
   template <class A, class B, ::gaol_detail::if_integer_bounds<A, B> = 0>
   GAOL_NODISCARD inline interval numsToInterval(A l, B u) { return interval(l, u); }
-  //! centeredForm(m, r): interval::centered_form(m, r), the interval of midpoint m and radius r, each bound rounded outward; not in the standard (GAOL v5)
+  //! centeredForm(m, r): interval::centered_form(m, r), the interval of midpoint m and radius r, each bound rounded outward, UndefinedOperation for no interval; not in the standard (GAOL v5)
   GAOL_NODISCARD inline interval centeredForm(double m, double r) { return interval::centered_form(m, r); }
   
   /*!
@@ -116,15 +133,22 @@ namespace gaol_ieee1788 {
   intersection...), where gaol::textToInterval() reads those of GAOL (GAOL
   v5); the empty set for a string that is no interval (12.12.7), a wrong call
   or a NUL character included, where GAOL throws, and with or without
-  exceptions. Throws std::bad_alloc when memory runs out.
+  exceptions. Throws std::bad_alloc when memory runs out. It signals one
+  exception of the standard at most (12.12.7, GAOL v5): UndefinedOperation for
+  a string that is no interval, or that holds a literal that is none, as
+  "[2, 1]" or "[+inf]" anywhere in it; otherwise PossiblyUndefinedOperation for
+  a literal [l, u] whose order it cannot decide (case (b), see the end of this
+  file), with the interval it gives then. The value of an expression that is
+  the empty set, as "sqrt(-1)" or "[empty]", is no failure. The handler is
+  called outside the catch of this function, and may throw.
   */
   GAOL_NODISCARD extern GAOL_PUBLIC interval textToInterval(const std::string& s);
   
   /*!
   textToInterval(s) for a C string (GAOL v5): the same, except for a null
   pointer, which is no string and throws std::invalid_argument as
-  gaol::textToInterval() does, where a string that is no interval gives the
-  empty set. A null pointer given to the overload of std::string builds a
+  gaol::textToInterval() does, after the signal of UndefinedOperation, where a
+  string that is no interval gives the empty set. A null pointer given to the overload of std::string builds a
   std::string from it, which the standard leaves undefined. Without
   exceptions, a message and abort() then, as for any error of GAOL.
   */
@@ -213,7 +237,7 @@ namespace gaol_ieee1788 {
   [2]), not the integer power pown(x, 2): pow([-4, -1], 2) is the empty set
   here, and [1, 16] in gaol.
   */
-  GAOL_NODISCARD inline interval pow(const interval& x, double p) { return pow(x, interval(p)); }
+  GAOL_NODISCARD inline interval pow(const interval& x, double p) { return pow(x, interval(p, ::gaol_detail::silent)); }
   template <class T, ::gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline interval pow(const interval& x, T p) { return pow(x, interval(p)); }
   
@@ -422,6 +446,9 @@ namespace gaol_ieee1788 {
   */
   GAOL_NODISCARD inline double inf(const interval& x)
   {
+    if (::gaol_detail::invalid_operand(x)) {
+      return std::numeric_limits<double>::quiet_NaN();
+    }
     if (x.is_empty()) {
       return GAOL_INFINITY;
     }
@@ -430,57 +457,135 @@ namespace gaol_ieee1788 {
   //! sup(x): right(); -oo for the empty set, and +0 for an upper bound 0
   GAOL_NODISCARD inline double sup(const interval& x)
   {
+    if (::gaol_detail::invalid_operand(x)) {
+      return std::numeric_limits<double>::quiet_NaN();
+    }
     if (x.is_empty()) {
       return -GAOL_INFINITY;
     }
     return ::gaol_detail::bound_equal(x.right(), 0.0) ? 0.0 : x.right();
   }
   //! mid(x): midpoint(); NaN for the empty set, 0 for [-oo, +oo]
-  GAOL_NODISCARD inline double mid(const interval& x) { return x.midpoint(); }
+  GAOL_NODISCARD inline double mid(const interval& x)
+  {
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_number(&interval::midpoint, x))
+    return x.midpoint();
+  }
   //! wid(x): width(); NaN for the empty set
-  GAOL_NODISCARD inline double wid(const interval& x) { return x.width(); }
+  GAOL_NODISCARD inline double wid(const interval& x)
+  {
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_number(&interval::width, x))
+    return x.width();
+  }
   //! rad(x): rad(); NaN for the empty set, +oo for an unbounded interval
-  GAOL_NODISCARD inline double rad(const interval& x) { return x.rad(); }
+  GAOL_NODISCARD inline double rad(const interval& x)
+  {
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_number(&interval::rad, x))
+    return x.rad();
+  }
   //! mag(x), mig(x): mag(), mig(); NaN for the empty set
-  GAOL_NODISCARD inline double mag(const interval& x) { return x.mag(); }
-  GAOL_NODISCARD inline double mig(const interval& x) { return x.mig(); }
+  GAOL_NODISCARD inline double mag(const interval& x)
+  {
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_number(&interval::mag, x))
+    return x.mag();
+  }
+  GAOL_NODISCARD inline double mig(const interval& x)
+  {
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_number(&interval::mig, x))
+    return x.mig();
+  }
   //! midRad(x, m, r): mid_rad(m, r), mid and rad at once (10.5.9)
-  inline void midRad(const interval& x, double& m, double& r) { x.mid_rad(m, r); }
+  inline void midRad(const interval& x, double& m, double& r)
+  {
+    if (::gaol_detail::invalid_operand(x)) {
+      m = r = std::numeric_limits<double>::quiet_NaN();
+      return;
+    }
+    x.mid_rad(m, r);
+  }
   
   // ----------------------------------------------------------------------
   // Boolean functions of intervals (10.5.10, Tables 10.3 and 10.4; 10.6.3)
   // ----------------------------------------------------------------------
   
-  GAOL_NODISCARD inline bool isEmpty(const interval& x) { return x.is_empty(); }
-  GAOL_NODISCARD inline bool isEntire(const interval& x) { return x.is_entire(); }
+  GAOL_NODISCARD inline bool isEmpty(const interval& x)
+  {
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_predicate(&interval::is_empty, x))
+    return x.is_empty();
+  }
+  GAOL_NODISCARD inline bool isEntire(const interval& x)
+  {
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_predicate(&interval::is_entire, x))
+    return x.is_entire();
+  }
   //! equal(a, b): a.set_eq(b)
-  GAOL_NODISCARD inline bool equal(const interval& a, const interval& b) { return a.set_eq(b); }
+  GAOL_NODISCARD inline bool equal(const interval& a, const interval& b)
+  {
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_relation(&interval::set_eq, a, b))
+    return a.set_eq(b);
+  }
   //! subset(a, b): a.set_leq(b), a in b
-  GAOL_NODISCARD inline bool subset(const interval& a, const interval& b) { return a.set_leq(b); }
+  GAOL_NODISCARD inline bool subset(const interval& a, const interval& b)
+  {
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_relation(&interval::set_leq, a, b))
+    return a.set_leq(b);
+  }
   //! less(a, b), strictLess(a, b): a.less(b), a.strictly_less(b)
-  GAOL_NODISCARD inline bool less(const interval& a, const interval& b) { return a.less(b); }
-  GAOL_NODISCARD inline bool strictLess(const interval& a, const interval& b) { return a.strictly_less(b); }
+  GAOL_NODISCARD inline bool less(const interval& a, const interval& b)
+  {
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_relation(&interval::less, a, b))
+    return a.less(b);
+  }
+  GAOL_NODISCARD inline bool strictLess(const interval& a, const interval& b)
+  {
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_relation(&interval::strictly_less, a, b))
+    return a.strictly_less(b);
+  }
   //! precedes(a, b), strictPrecedes(a, b): a.certainly_leq(b), a.certainly_le(b)
-  GAOL_NODISCARD inline bool precedes(const interval& a, const interval& b) { return a.certainly_leq(b); }
-  GAOL_NODISCARD inline bool strictPrecedes(const interval& a, const interval& b) { return a.certainly_le(b); }
+  GAOL_NODISCARD inline bool precedes(const interval& a, const interval& b)
+  {
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_relation(&interval::certainly_leq, a, b))
+    return a.certainly_leq(b);
+  }
+  GAOL_NODISCARD inline bool strictPrecedes(const interval& a, const interval& b)
+  {
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_relation(&interval::certainly_le, a, b))
+    return a.certainly_le(b);
+  }
   //! interior(a, b): a.set_le(b), a interior to b
-  GAOL_NODISCARD inline bool interior(const interval& a, const interval& b) { return a.set_le(b); }
+  GAOL_NODISCARD inline bool interior(const interval& a, const interval& b)
+  {
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_relation(&interval::set_le, a, b))
+    return a.set_le(b);
+  }
   //! disjoint(a, b): a.set_disjoint(b)
-  GAOL_NODISCARD inline bool disjoint(const interval& a, const interval& b) { return a.set_disjoint(b); }
+  GAOL_NODISCARD inline bool disjoint(const interval& a, const interval& b)
+  {
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_relation(&interval::set_disjoint, a, b))
+    return a.set_disjoint(b);
+  }
   //! isCommonInterval(x): is_common_interval(), nonempty and bounded
-  GAOL_NODISCARD inline bool isCommonInterval(const interval& x) { return x.is_common_interval(); }
+  GAOL_NODISCARD inline bool isCommonInterval(const interval& x)
+  {
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_predicate(&interval::is_common_interval, x))
+    return x.is_common_interval();
+  }
   //! isSingleton(x): is_a_double()
-  GAOL_NODISCARD inline bool isSingleton(const interval& x) { return x.is_a_double(); }
+  GAOL_NODISCARD inline bool isSingleton(const interval& x)
+  {
+    GAOL_RETURN_IF_WATCHED(::gaol_detail::watched_predicate(&interval::is_a_double, x))
+    return x.is_a_double();
+  }
   //! isMember(m, x): set_contains(m), false for an infinite or NaN m
   GAOL_NODISCARD inline bool isMember(double m, const interval& x)
   {
-    return std::isfinite(m) && x.set_contains(m);
+    return !::gaol_detail::invalid_operand(x) && std::isfinite(m) && x.set_contains(m);
   }
   //! isMember(n, x) for an integer n: set_contains(n), n compared as the integer it is (GAOL v5)
   template <class T, ::gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline bool isMember(T n, const interval& x)
   {
-    return x.set_contains(n);
+    return !::gaol_detail::invalid_operand(x) && x.set_contains(n);
   }
   
   // ----------------------------------------------------------------------
@@ -499,7 +604,12 @@ namespace gaol_ieee1788 {
   overlap(a, b) meeting disjointMask = 0xF001: bothEmpty, firstEmpty,
   secondEmpty, before or after.
   */
-  GAOL_NODISCARD inline overlapping_state overlap(const interval& a, const interval& b) { return a.overlap(b); }
+  GAOL_NODISCARD inline overlapping_state overlap(const interval& a, const interval& b)
+  {
+    // An object that holds no interval, the InvalidOperand mode of the thread
+    // being on: the state of two empty sets (GAOL v5)
+    return ::gaol_detail::invalid_operand(a, b) ? overlapping_state::bothEmpty : a.overlap(b);
+  }
 
   // ----------------------------------------------------------------------
   // Input and output (Clause 13)
@@ -534,7 +644,7 @@ namespace gaol_ieee1788 {
   */
   GAOL_NODISCARD inline std::string intervalToExact(const interval& x) { return ::gaol_core::exact_string(x); }
   
-  //! exactToInterval(s): textToInterval(s)
+  //! exactToInterval(s): textToInterval(s), with its exceptions (13.4)
   GAOL_NODISCARD inline interval exactToInterval(const std::string& s) { return textToInterval(s); }
   //! exactToInterval(s) for a C string: textToInterval(s), which throws std::invalid_argument for a null pointer (GAOL v5)
   GAOL_NODISCARD inline interval exactToInterval(const char* s) { return textToInterval(s); }
@@ -552,14 +662,14 @@ namespace gaol_ieee1788 {
   */
   GAOL_NODISCARD inline std::pair<interval, interval> mulRevToPair(const interval& b, const interval& c)
   {
-    if (b.is_empty() || c.is_empty()) {
+    if (::gaol_detail::invalid_operand(b, c) || b.is_empty() || c.is_empty()) {
       return std::make_pair(interval::emptyset(), interval::emptyset());
     }
     if (b.set_contains(0.0) && !c.set_contains(0.0)) {
       // b' of either sign: the part of b at most 0, then the part at least 0,
       // either of which may be [0], which gives no x
-      const interval below = ::gaol_core::div_rel(c, b & interval(-GAOL_INFINITY, 0.0), interval::universe());
-      const interval above = ::gaol_core::div_rel(c, b & interval(0.0, GAOL_INFINITY), interval::universe());
+      const interval below = ::gaol_core::div_rel(c, b & interval(-GAOL_INFINITY, 0.0, ::gaol_detail::silent), interval::universe());
+      const interval above = ::gaol_core::div_rel(c, b & interval(0.0, GAOL_INFINITY, ::gaol_detail::silent), interval::universe());
       if (below.is_empty()) {
         return std::make_pair(above, below);
       }
@@ -576,24 +686,260 @@ namespace gaol_ieee1788 {
     return std::make_pair(::gaol_core::div_rel(c, b, interval::universe()), interval::emptyset());
   }
 
+  // ----------------------------------------------------------------------
+  // Decorated intervals (Clause 11, 12.12; GAOL v5)
+  // ----------------------------------------------------------------------
+
+  /*
+    The decorated intervals of gaol/core/gaol_decorated.h: the functions of
+    gaol_core named above take them too (exp, sqrt, min...), and those below
+    give them the names of the standard. A double is an exact parameter
+    (pow(x, 2.5) as pow(x, [2.5]_com)), and one that is no finite number
+    gives NaI; an integer p of pow(x, p) is the tightest interval containing
+    it, decorated com, and the exponent of pown(x, p) and rootn(x, p) is p
+    itself. The decorated constructor d-numsToInterval(l, u) is
+    decorated_interval(l, u), the decorated empty() and entire() newDec(empty())
+    and newDec(entire()) (12.12.1).
+  */
+  using ::gaol_core::decoration;
+  using ::gaol_core::decorated_interval;
+
+  //! newDec(x) of 11.5.1
+  GAOL_NODISCARD inline decorated_interval newDec(const interval& x) { return ::gaol_core::new_dec(x); }
+  //! setDec(x, d) of 11.5.2, which signals UndefinedOperation for d = ill and returns NaI (GAOL v5)
+  GAOL_NODISCARD inline decorated_interval setDec(const interval& x, decoration d) { return ::gaol_core::set_dec(x, d); }
+  //! intervalPart(x) of 11.5.2: the empty set and a signal of IntvlPartOfNaI for NaI (12.12.11)
+  GAOL_NODISCARD inline interval intervalPart(const decorated_interval& x) { return x.interval_part(); }
+  //! decorationPart(x) of 11.5.2
+  GAOL_NODISCARD inline decoration decorationPart(const decorated_interval& x) { return x.decoration_part(); }
+  //! isNaI(x) of 12.12.9
+  GAOL_NODISCARD inline bool isNaI(const decorated_interval& x) { return x.is_nai(); }
+
+  GAOL_NODISCARD inline decorated_interval neg(const decorated_interval& x) { return -x; }
+  GAOL_NODISCARD inline decorated_interval add(const decorated_interval& x, const decorated_interval& y) { return x + y; }
+  GAOL_NODISCARD inline decorated_interval sub(const decorated_interval& x, const decorated_interval& y) { return x - y; }
+  GAOL_NODISCARD inline decorated_interval mul(const decorated_interval& x, const decorated_interval& y) { return x * y; }
+  GAOL_NODISCARD inline decorated_interval div(const decorated_interval& x, const decorated_interval& y) { return x / y; }
+  GAOL_NODISCARD inline decorated_interval recip(const decorated_interval& x) { return ::gaol_core::inverse(x); }
+  GAOL_NODISCARD inline decorated_interval pown(const decorated_interval& x, int p) { return ::gaol_core::gaol_pown_ll(x, p); }
+  //! pown(x, p) for an integer p of another type, as for a bare interval
+  template <class T, ::gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline decorated_interval pown(const decorated_interval& x, T p)
+  {
+    return ::gaol_core::gaol_pown_ll(x, ::gaol_detail::integer_as_long_long(p));
+  }
+  GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, const decorated_interval& y) { return ::gaol_core::pow_standard(x, y); }
+  //! pow(x, p) of a double p, the exact parameter [p]_com, NaI for an infinite p or a NaN
+  GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, double p)
+  {
+    return ::gaol_detail::dec_parameter(p) ? ::gaol_core::pow_standard(x, newDec(interval(p, ::gaol_detail::silent))) : ::gaol_core::nai();
+  }
+  //! pow(x, p) of an integer p, the tightest interval containing p decorated com, as for a bare interval (GAOL v5)
+  template <class T, ::gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, T p) { return ::gaol_core::pow_standard(x, decorated_interval(p)); }
+  GAOL_NODISCARD inline decorated_interval roundTiesToEven(const decorated_interval& x) { return ::gaol_core::round_ties_to_even(x); }
+  GAOL_NODISCARD inline decorated_interval roundTiesToAway(const decorated_interval& x) { return ::gaol_core::round_ties_to_away(x); }
+  //! rootn(x, q) for an integer q of any type (see nth_root())
+  template <class T, ::gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline decorated_interval rootn(const decorated_interval& x, T q) { return ::gaol_core::nth_root(x, q); }
+  GAOL_NODISCARD inline decorated_interval logp1(const decorated_interval& x) { return ::gaol_core::log1p(x); }
+  GAOL_NODISCARD inline decorated_interval rSqrt(const decorated_interval& x) { return ::gaol_core::rsqrt(x); }
+  GAOL_NODISCARD inline decorated_interval sinPi(const decorated_interval& x) { return ::gaol_core::sinpi(x); }
+  GAOL_NODISCARD inline decorated_interval cosPi(const decorated_interval& x) { return ::gaol_core::cospi(x); }
+  GAOL_NODISCARD inline decorated_interval tanPi(const decorated_interval& x) { return ::gaol_core::tanpi(x); }
+  GAOL_NODISCARD inline decorated_interval asinPi(const decorated_interval& x) { return ::gaol_core::asinpi(x); }
+  GAOL_NODISCARD inline decorated_interval acosPi(const decorated_interval& x) { return ::gaol_core::acospi(x); }
+  GAOL_NODISCARD inline decorated_interval atanPi(const decorated_interval& x) { return ::gaol_core::atanpi(x); }
+  GAOL_NODISCARD inline decorated_interval atan2Pi(const decorated_interval& y, const decorated_interval& x) { return ::gaol_core::atan2pi(y, x); }
+
+  // The trivial decorated version of a reverse function (12.12.4, 11.7.1):
+  // NaI for a NaI input, the bare function on the interval parts decorated trv
+  // otherwise
+#define GAOL_TRIVIAL_DECORATED(e, d) \
+  ((d) == decoration::ill ? ::gaol_core::nai() : ::gaol_detail::make_decorated((e), decoration::trv))
+#define GAOL_DECORATED_PART(x) ::gaol_detail::part(x)
+#define GAOL_DECORATIONS_MIN(a, b) ::gaol_detail::dec_min((a).decoration_part(), (b).decoration_part())
+
+  GAOL_NODISCARD inline decorated_interval sqrRev(const decorated_interval& c, const decorated_interval& x)
+  { return GAOL_TRIVIAL_DECORATED(sqrRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)), GAOL_DECORATIONS_MIN(c, x)); }
+  GAOL_NODISCARD inline decorated_interval sqrRev(const decorated_interval& c)
+  { return GAOL_TRIVIAL_DECORATED(sqrRev(GAOL_DECORATED_PART(c)), c.decoration_part()); }
+  GAOL_NODISCARD inline decorated_interval absRev(const decorated_interval& c, const decorated_interval& x)
+  { return GAOL_TRIVIAL_DECORATED(absRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)), GAOL_DECORATIONS_MIN(c, x)); }
+  GAOL_NODISCARD inline decorated_interval absRev(const decorated_interval& c)
+  { return GAOL_TRIVIAL_DECORATED(absRev(GAOL_DECORATED_PART(c)), c.decoration_part()); }
+  GAOL_NODISCARD inline decorated_interval pownRev(const decorated_interval& c, const decorated_interval& x, int p)
+  { return GAOL_TRIVIAL_DECORATED(pownRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x), p), GAOL_DECORATIONS_MIN(c, x)); }
+  GAOL_NODISCARD inline decorated_interval pownRev(const decorated_interval& c, int p)
+  { return GAOL_TRIVIAL_DECORATED(pownRev(GAOL_DECORATED_PART(c), p), c.decoration_part()); }
+  // pownRev(c, x, p) and pownRev(c, p) for an integer p of another type, as
+  // for a bare interval: converted to an int, 2^32 + 3 was 3
+  template <class T, ::gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline decorated_interval pownRev(const decorated_interval& c, const decorated_interval& x, T p)
+  { return GAOL_TRIVIAL_DECORATED(pownRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x), p), GAOL_DECORATIONS_MIN(c, x)); }
+  template <class T, ::gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline decorated_interval pownRev(const decorated_interval& c, T p)
+  { return GAOL_TRIVIAL_DECORATED(pownRev(GAOL_DECORATED_PART(c), p), c.decoration_part()); }
+  GAOL_NODISCARD inline decorated_interval sinRev(const decorated_interval& c, const decorated_interval& x)
+  { return GAOL_TRIVIAL_DECORATED(sinRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)), GAOL_DECORATIONS_MIN(c, x)); }
+  GAOL_NODISCARD inline decorated_interval sinRev(const decorated_interval& c)
+  { return GAOL_TRIVIAL_DECORATED(sinRev(GAOL_DECORATED_PART(c)), c.decoration_part()); }
+  GAOL_NODISCARD inline decorated_interval cosRev(const decorated_interval& c, const decorated_interval& x)
+  { return GAOL_TRIVIAL_DECORATED(cosRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)), GAOL_DECORATIONS_MIN(c, x)); }
+  GAOL_NODISCARD inline decorated_interval cosRev(const decorated_interval& c)
+  { return GAOL_TRIVIAL_DECORATED(cosRev(GAOL_DECORATED_PART(c)), c.decoration_part()); }
+  GAOL_NODISCARD inline decorated_interval tanRev(const decorated_interval& c, const decorated_interval& x)
+  { return GAOL_TRIVIAL_DECORATED(tanRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)), GAOL_DECORATIONS_MIN(c, x)); }
+  GAOL_NODISCARD inline decorated_interval tanRev(const decorated_interval& c)
+  { return GAOL_TRIVIAL_DECORATED(tanRev(GAOL_DECORATED_PART(c)), c.decoration_part()); }
+  GAOL_NODISCARD inline decorated_interval coshRev(const decorated_interval& c, const decorated_interval& x)
+  { return GAOL_TRIVIAL_DECORATED(coshRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)), GAOL_DECORATIONS_MIN(c, x)); }
+  GAOL_NODISCARD inline decorated_interval coshRev(const decorated_interval& c)
+  { return GAOL_TRIVIAL_DECORATED(coshRev(GAOL_DECORATED_PART(c)), c.decoration_part()); }
+  GAOL_NODISCARD inline decorated_interval sinhRev(const decorated_interval& c, const decorated_interval& x)
+  { return GAOL_TRIVIAL_DECORATED(sinhRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)), GAOL_DECORATIONS_MIN(c, x)); }
+  GAOL_NODISCARD inline decorated_interval sinhRev(const decorated_interval& c)
+  { return GAOL_TRIVIAL_DECORATED(sinhRev(GAOL_DECORATED_PART(c)), c.decoration_part()); }
+  GAOL_NODISCARD inline decorated_interval tanhRev(const decorated_interval& c, const decorated_interval& x)
+  { return GAOL_TRIVIAL_DECORATED(tanhRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)), GAOL_DECORATIONS_MIN(c, x)); }
+  GAOL_NODISCARD inline decorated_interval tanhRev(const decorated_interval& c)
+  { return GAOL_TRIVIAL_DECORATED(tanhRev(GAOL_DECORATED_PART(c)), c.decoration_part()); }
+  GAOL_NODISCARD inline decorated_interval mulRev(const decorated_interval& b, const decorated_interval& c, const decorated_interval& x)
+  { return GAOL_TRIVIAL_DECORATED(mulRev(GAOL_DECORATED_PART(b), GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)),
+                                  ::gaol_detail::dec_min(GAOL_DECORATIONS_MIN(b, c), x.decoration_part())); }
+  GAOL_NODISCARD inline decorated_interval mulRev(const decorated_interval& b, const decorated_interval& c)
+  { return GAOL_TRIVIAL_DECORATED(mulRev(GAOL_DECORATED_PART(b), GAOL_DECORATED_PART(c)), GAOL_DECORATIONS_MIN(b, c)); }
+  GAOL_NODISCARD inline decorated_interval powRev1(const decorated_interval& b, const decorated_interval& c, const decorated_interval& x)
+  { return GAOL_TRIVIAL_DECORATED(powRev1(GAOL_DECORATED_PART(b), GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)),
+                                  ::gaol_detail::dec_min(GAOL_DECORATIONS_MIN(b, c), x.decoration_part())); }
+  GAOL_NODISCARD inline decorated_interval powRev1(const decorated_interval& b, const decorated_interval& c)
+  { return GAOL_TRIVIAL_DECORATED(powRev1(GAOL_DECORATED_PART(b), GAOL_DECORATED_PART(c)), GAOL_DECORATIONS_MIN(b, c)); }
+  GAOL_NODISCARD inline decorated_interval powRev2(const decorated_interval& a, const decorated_interval& c, const decorated_interval& x)
+  { return GAOL_TRIVIAL_DECORATED(powRev2(GAOL_DECORATED_PART(a), GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)),
+                                  ::gaol_detail::dec_min(GAOL_DECORATIONS_MIN(a, c), x.decoration_part())); }
+  GAOL_NODISCARD inline decorated_interval powRev2(const decorated_interval& a, const decorated_interval& c)
+  { return GAOL_TRIVIAL_DECORATED(powRev2(GAOL_DECORATED_PART(a), GAOL_DECORATED_PART(c)), GAOL_DECORATIONS_MIN(a, c)); }
+  GAOL_NODISCARD inline decorated_interval atan2Rev1(const decorated_interval& x, const decorated_interval& c, const decorated_interval& y)
+  { return GAOL_TRIVIAL_DECORATED(atan2Rev1(GAOL_DECORATED_PART(x), GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(y)),
+                                  ::gaol_detail::dec_min(GAOL_DECORATIONS_MIN(x, c), y.decoration_part())); }
+  GAOL_NODISCARD inline decorated_interval atan2Rev1(const decorated_interval& x, const decorated_interval& c)
+  { return GAOL_TRIVIAL_DECORATED(atan2Rev1(GAOL_DECORATED_PART(x), GAOL_DECORATED_PART(c)), GAOL_DECORATIONS_MIN(x, c)); }
+  GAOL_NODISCARD inline decorated_interval atan2Rev2(const decorated_interval& y, const decorated_interval& c, const decorated_interval& x)
+  { return GAOL_TRIVIAL_DECORATED(atan2Rev2(GAOL_DECORATED_PART(y), GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)),
+                                  ::gaol_detail::dec_min(GAOL_DECORATIONS_MIN(y, c), x.decoration_part())); }
+  GAOL_NODISCARD inline decorated_interval atan2Rev2(const decorated_interval& y, const decorated_interval& c)
+  { return GAOL_TRIVIAL_DECORATED(atan2Rev2(GAOL_DECORATED_PART(y), GAOL_DECORATED_PART(c)), GAOL_DECORATIONS_MIN(y, c)); }
+
+  GAOL_NODISCARD inline decorated_interval cancelMinus(const decorated_interval& x, const decorated_interval& y) { return ::gaol_core::cancel_minus(x, y); }
+  GAOL_NODISCARD inline decorated_interval cancelPlus(const decorated_interval& x, const decorated_interval& y) { return ::gaol_core::cancel_plus(x, y); }
+  GAOL_NODISCARD inline decorated_interval intersection(const decorated_interval& x, const decorated_interval& y) { return x & y; }
+  GAOL_NODISCARD inline decorated_interval convexHull(const decorated_interval& x, const decorated_interval& y) { return x | y; }
+
+  /*!
+    mulRevToPair(b, c) of decorated intervals (12.12.3): (NaI, NaI) for a NaI
+    input; (c / b, Empty_trv), c / b decorated as the division, where b and c
+    are nonempty and b does not hold 0; each output trv otherwise
+  */
+  GAOL_NODISCARD inline std::pair<decorated_interval, decorated_interval> mulRevToPair(const decorated_interval& b, const decorated_interval& c)
+  {
+    if (b.is_nai() || c.is_nai()) {
+      return std::make_pair(::gaol_core::nai(), ::gaol_core::nai());
+    }
+    const interval& bb = GAOL_DECORATED_PART(b);
+    const interval& cc = GAOL_DECORATED_PART(c);
+    const decorated_interval empty_trv = newDec(interval::emptyset());
+    if (!bb.is_empty() && !cc.is_empty() && ::gaol_detail::dec_without_zero(bb)) {
+      return std::make_pair(c / b, empty_trv);
+    }
+    const std::pair<interval, interval> p = mulRevToPair(bb, cc);
+    return std::make_pair(::gaol_detail::make_decorated(p.first, decoration::trv), ::gaol_detail::make_decorated(p.second, decoration::trv));
+  }
+
+  // The numeric functions (12.12.8): NaN for NaI, the bare function on the
+  // interval part otherwise (11.7.2)
+  GAOL_NODISCARD inline double inf(const decorated_interval& x) { return x.is_nai() ? std::numeric_limits<double>::quiet_NaN() : inf(GAOL_DECORATED_PART(x)); }
+  GAOL_NODISCARD inline double sup(const decorated_interval& x) { return x.is_nai() ? std::numeric_limits<double>::quiet_NaN() : sup(GAOL_DECORATED_PART(x)); }
+  GAOL_NODISCARD inline double mid(const decorated_interval& x) { return x.is_nai() ? std::numeric_limits<double>::quiet_NaN() : mid(GAOL_DECORATED_PART(x)); }
+  GAOL_NODISCARD inline double wid(const decorated_interval& x) { return x.is_nai() ? std::numeric_limits<double>::quiet_NaN() : wid(GAOL_DECORATED_PART(x)); }
+  GAOL_NODISCARD inline double rad(const decorated_interval& x) { return x.is_nai() ? std::numeric_limits<double>::quiet_NaN() : rad(GAOL_DECORATED_PART(x)); }
+  GAOL_NODISCARD inline double mag(const decorated_interval& x) { return x.is_nai() ? std::numeric_limits<double>::quiet_NaN() : mag(GAOL_DECORATED_PART(x)); }
+  GAOL_NODISCARD inline double mig(const decorated_interval& x) { return x.is_nai() ? std::numeric_limits<double>::quiet_NaN() : mig(GAOL_DECORATED_PART(x)); }
+  inline void midRad(const decorated_interval& x, double& m, double& r)
+  {
+    if (x.is_nai()) {
+      m = r = std::numeric_limits<double>::quiet_NaN();
+      return;
+    }
+    midRad(GAOL_DECORATED_PART(x), m, r);
+  }
+
+  // The boolean functions (12.12.9): false for NaI, equal(NaI, NaI)
+  // included, the bare function on the interval parts otherwise (11.7.2)
+  GAOL_NODISCARD inline bool isEmpty(const decorated_interval& x) { return !x.is_nai() && isEmpty(GAOL_DECORATED_PART(x)); }
+  GAOL_NODISCARD inline bool isEntire(const decorated_interval& x) { return !x.is_nai() && isEntire(GAOL_DECORATED_PART(x)); }
+  GAOL_NODISCARD inline bool isCommonInterval(const decorated_interval& x) { return !x.is_nai() && isCommonInterval(GAOL_DECORATED_PART(x)); }
+  GAOL_NODISCARD inline bool isSingleton(const decorated_interval& x) { return !x.is_nai() && isSingleton(GAOL_DECORATED_PART(x)); }
+  GAOL_NODISCARD inline bool isMember(double m, const decorated_interval& x) { return !x.is_nai() && isMember(m, GAOL_DECORATED_PART(x)); }
+  //! isMember(n, x) for an integer n, compared as the integer it is, as for a bare interval (GAOL v5)
+  template <class T, ::gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline bool isMember(T n, const decorated_interval& x) { return !x.is_nai() && isMember(n, GAOL_DECORATED_PART(x)); }
+#define GAOL_DECORATED_RELATION(name) \
+  GAOL_NODISCARD inline bool name(const decorated_interval& a, const decorated_interval& b) \
+  { return !a.is_nai() && !b.is_nai() && name(GAOL_DECORATED_PART(a), GAOL_DECORATED_PART(b)); }
+  GAOL_DECORATED_RELATION(equal)
+  GAOL_DECORATED_RELATION(subset)
+  GAOL_DECORATED_RELATION(less)
+  GAOL_DECORATED_RELATION(strictLess)
+  GAOL_DECORATED_RELATION(precedes)
+  GAOL_DECORATED_RELATION(strictPrecedes)
+  GAOL_DECORATED_RELATION(interior)
+  GAOL_DECORATED_RELATION(disjoint)
+#undef GAOL_DECORATED_RELATION
+  /*
+    overlap(a, b) of decorated intervals: the state of the interval parts,
+    NaI being the empty set, after one signal of UndefinedOperation where a
+    or b is NaI (GAOL v5, decided on 2026-12-24: the standard gives it no
+    value, and the state, which is neither a boolean nor a number, has no NaN
+    or false to return as 11.7.2 does). The state is read from the emptiness
+    of the parts then, without the bare overlap(), which would signal
+    InvalidOperand besides for the other operand where the mode asks for it
+  */
+  GAOL_NODISCARD inline overlapping_state overlap(const decorated_interval& a, const decorated_interval& b)
+  {
+    if (GAOL_UNLIKELY(a.is_nai() || b.is_nai())) {
+      ::gaol_detail::signal_exception(interval_exception::UndefinedOperation);
+      return !GAOL_DECORATED_PART(a).is_empty() ? overlapping_state::secondEmpty
+             : !GAOL_DECORATED_PART(b).is_empty() ? overlapping_state::firstEmpty : overlapping_state::bothEmpty;
+    }
+    return overlap(GAOL_DECORATED_PART(a), GAOL_DECORATED_PART(b));
+  }
+
+#undef GAOL_TRIVIAL_DECORATED
+#undef GAOL_DECORATED_PART
+#undef GAOL_DECORATIONS_MIN
+
   /*
     Not provided, GAOL having no such operation:
-      - the decorations and every decorated operation (Clause 11, 12.12.11);
+      - the decorated literals (12.11.4): the decorated textToInterval and
+        intervalToText, and the decorated version of exactToInterval;
       - the slope functions (Table 10.6);
       - the reduction operations sum, dot, sumSquare and sumAbs (12.12.12),
         and the exact ones of 12.13.5;
       - the conversion specifier cs of intervalToText (13.3);
-      - the exceptions UndefinedOperation and PossiblyUndefinedOperation that
-        textToInterval and exactToInterval signal (12.12.7, 13.4): for a text
-        that is no interval they return the empty set silently. Where they
-        cannot tell whether l <= u in a literal [l, u], which is case (b) of
-        12.12.7 (pi and another number between the same two doubles, a number
-        far beyond the doubles, bounds that are computed, as 1/3 or sqrt(2)),
-        they return the interval from the lower bound of l to the upper bound
-        of u, without PossiblyUndefinedOperation. It holds [l, u] where l <=
-        u; where l is above u it is a false positive that 12.12.7 permits, but
-        it may miss l or u when a bound is computed, where case (b) asks for
-        an interval that contains both.
+      - the signals that 8.1 and 11.3 leave to the implementation (none is
+        signalled when an operation makes NaI); IntvlOverflow (7.5.3) never
+        arises, the type of GAOL containing the whole line (12.5.1).
+
+    Where textToInterval and exactToInterval cannot tell whether l <= u in a
+    literal [l, u], which is case (b) of 12.12.7 (pi and another number
+    between the same two doubles, a number far beyond the doubles, bounds
+    that are computed, as 1/3 or sqrt(2)), they signal
+    PossiblyUndefinedOperation and return the interval from the lower bound
+    of l to the upper bound of u (GAOL v5: they signalled nothing). It holds
+    [l, u] where l <= u; where l is above u it is a false positive that
+    12.12.7 permits, but it may miss l or u when a bound is computed, where
+    case (b) asks for an interval that contains both, and exactToInterval
+    returns it, where 13.4 asks for the empty set.
   */
   
 } // namespace gaol_ieee1788
