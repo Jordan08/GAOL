@@ -1208,19 +1208,23 @@ which `numbers` checks there too.
   `dac` where they jump at a bound of their input only (`ceil([1.1, 2])`,
   `round_ties_to_even([1.6, 2.5])`, `floor([DBL_MAX])`) and `com` elsewhere;
   a double as the exact parameter, NaI for an infinite one or a NaN, `x /
-  0.0`; NaI through every kind of operation, the operations decorated `trv`
+  0.0`; an integer that is no double (2^53 + 1, 2^64 - 1) contained in the
+  result of the constructors, of the operators in both orders and of `pow()`,
+  and compared as itself by `isMember()`: converted to a double, it was lost;
+  NaI through every kind of operation, the operations decorated `trv`
   (intersection, union, `cancel_minus()`, `integer()`, `%`, the reverse
   functions), which give NaI for NaI whatever they give for the empty set;
   `mulRevToPair()`, the numeric functions, NaN for NaI, and the boolean
-  ones, false for NaI; the names of `gaol_ieee1788`, and the integers of
+  ones, false for NaI, and `overlap()`, which takes NaI as the empty set after
+  one `UndefinedOperation`; the names of `gaol_ieee1788`, and the integers of
   other types (`pow(x, 2L)`, `rootn(x, 2u)`); 11.4 over 53 unary and 17
   binary operations and 16 inputs each (no empty set with `def`, `dac` or
   `com`, no `com` unbounded, NaI for NaI: `tanpi()` of a point half-integer
   gave the empty set with `com`); and the decorations
   under denormals-are-zero and flush-to-zero, set again before each
   operation, which a test of a domain by comparisons of doubles would get
-  wrong (SSE2 intervals on x86-64). Of twenty-five mutants of the
-  decorations, twenty-four fail it; the one that survives with GCC is a test
+  wrong (SSE2 intervals on x86-64). Of thirty-seven mutants of the
+  decorations, thirty-six fail it; the one that survives with GCC is a test
   of the domain of `sqrt()` by a comparison of doubles, which GCC moves
   after the call of the bare `sqrt()`, which clears these modes. `doc/compare/itf1788` runs the 1596
   decorated cases of ITF1788 besides.

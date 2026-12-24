@@ -1237,7 +1237,8 @@ of an exception, are in `gaol_core`, `gaol` and `gaol_ieee1788` alike.
   The value of an expression that is the empty set, `sqrt(-1)` or `[empty]`,
   is no failure, and signals nothing. The decorated constructor
   `decorated_interval(l, u)` and `decorated_interval(d)` signal it where the
-  bare one fails, and give NaI, and so does `set_dec(x, decoration::ill)`.
+  bare one fails, and give NaI, and so does `set_dec(x, decoration::ill)`;
+  `overlap(x, y)` of decorated intervals signals it where x or y is NaI.
 - `PossiblyUndefinedOperation`: the reader cannot decide whether l ≤ u in a
   literal `[l, u]`, l and u lying between the same two doubles (pi and
   another number, numbers far beyond the doubles, computed bounds as `1/3`):
@@ -1340,8 +1341,11 @@ values compare in that order (`ill` < `trv` < `def` < `dac` < `com`), are in
 - `decorated_interval(l, u)`, the decorated numsToInterval of 12.12.7:
   `new_dec(interval(l, u))`, or NaI after a signal of `UndefinedOperation`
   where the bare constructor fails; `decorated_interval(d)`, [d] with `com`
-  for a finite d; `decorated_interval()`, the entire line with `dac`. No
-  constructor takes an interval and a decoration: `set_dec()` does;
+  for a finite d; an integer, alone or as a bound, is contained in the
+  interval, as with the bare constructors (`decorated_interval(n)` for the
+  integer n = 2^53 + 1 is `[2^53, 2^53 + 2]_com`); `decorated_interval()`, the
+  entire line with `dac`. No constructor takes an interval and a decoration:
+  `set_dec()` does;
 - `x.interval_part()`, which signals `IntvlPartOfNaI` for NaI and returns the
   empty set, `x.decoration_part()` and `x.is_nai()`; `gaol_ieee1788` names
   them `newDec`, `setDec`, `intervalPart`, `decorationPart` and `isNaI`.
@@ -1370,9 +1374,10 @@ steps read it): `log([2^-1074, 1])` keeps `com` under denormals-are-zero.
 
 GAOL's own operations follow one rule each (GAOL v5): a double is the exact
 parameter `[d]` with `com` (`x + 2.0`, `pow(x, 2.5)`), and one that is no
-finite number gives NaI; `x / 0.0` and `nth_root(x, 0)` are the empty set with
-`trv`, the quotient and the root having no value; `gaol::pow`, the hybrid
-power, is decorated as the function it computes, the integer power for a point
+finite number gives NaI; an integer that is no double, beyond 2^53, is the
+tightest interval containing it, with `com`; `x / 0.0` and `nth_root(x, 0)`
+are the empty set with `trv`, the quotient and the root having no value;
+`gaol::pow`, the hybrid power, is decorated as the function it computes, the integer power for a point
 integer exponent, `dac` for the exponent `[0]` or `0.0` over a base that holds
 0 (`pow([0, 1], [0])` is `[1]_dac`, the function being 1 there but not
 continuous at (0, 0); `pow(x, 0)` with an integer exponent is the integer power
@@ -1387,10 +1392,11 @@ and `[1, 2]` is `[1, 2]`, that of NaI and `[1, 2]` NaI). `mulRevToPair` follows
 12.12.3: the quotient decorated as the division where it is one, `trv`
 otherwise. The numeric functions of `gaol_ieee1788` return NaN for NaI, its
 boolean functions `false` (`equal(NaI, NaI)` included), and `==` and `!=` of
-`gaol_core` are false where an operand is NaI (11.7.2); `overlap()` takes NaI
-as the empty set, the standard giving it no value. `operator<<` writes the name
-of a decoration; the decorated literals, `"[1, 2]_com"`, are not read yet, nor
-a decorated interval written.
+`gaol_core` are false where an operand is NaI (11.7.2); `overlap()`, to which
+the standard gives no value for NaI, takes it as the empty set after a signal
+of `UndefinedOperation`. `operator<<` writes the name of a decoration; the
+decorated literals, `"[1, 2]_com"`, are not read yet, nor a decorated interval
+written.
 
 ```cpp
 #include <iostream>
