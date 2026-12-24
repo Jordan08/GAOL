@@ -263,6 +263,83 @@ public:
     TEST_TRUE(no_signal());
   }
 
+  /*
+    An integer as the exact parameter it is (GAOL v5): the tightest interval
+    containing it, decorated com, as the bare interval(n) is. An integer
+    beyond 2^53, converted to the nearest double, was lost:
+    decorated_interval(2^53 + 1) and [0] + (2^53 + 1) were [2^53 + 2]_com
+  */
+  void test_integer_parameters()
+  {
+    const long long n = 9007199254740993LL; // 2^53 + 1, no double
+    const double below = 9007199254740992.0, above = 9007199254740994.0;
+    const unsigned long long m = 18446744073709551615ULL; // 2^64 - 1
+    TEST_TRUE(has(decorated_interval(n), below, above, decoration::com));
+    TEST_TRUE(has(decorated_interval(n, n), below, above, decoration::com));
+    TEST_TRUE(has(decorated_interval(0, n), 0.0, above, decoration::com));
+    TEST_TRUE(has(decorated_interval(-n, 0.5), -above, 0.5, decoration::com));
+    TEST_TRUE(has(decorated_interval(m), 18446744073709549568.0, 18446744073709551616.0, decoration::com));
+    TEST_TRUE(has(decorated_interval(1, 2), 1.0, 2.0, decoration::com));
+    TEST_TRUE(has(decorated_interval(3), 3.0, 3.0, decoration::com));
+    TEST_TRUE(no_signal());
+    // 2^53 + 1 > 2^53, compared as the integers they are, though both lie
+    // between the doubles 2^53 and 2^53 + 2: NaI, as the bare one is empty
+    TEST_TRUE(is_nai(decorated_interval(n, 9007199254740992LL)));
+    TEST_TRUE(undefined_count == 1 && other_count == 0);
+    reset();
+    TEST_TRUE(is_nai(decorated_interval(1, std::nan(""))));
+    TEST_TRUE(undefined_count == 1 && other_count == 0);
+    reset();
+
+    // The operators, in either order, give the interval part of the bare
+    // operation with the same integer
+    const decorated_interval z = dv(0.0, 0.0, decoration::com);
+    const decorated_interval a = dv(1.0, 2.0, decoration::com);
+    TEST_TRUE(has(z + n, below, above, decoration::com));
+    TEST_TRUE(has(n + z, below, above, decoration::com));
+    TEST_TRUE(has(z - n, -above, -below, decoration::com));
+    TEST_TRUE(has(n - z, below, above, decoration::com));
+    TEST_TRUE(has(z + m, 18446744073709549568.0, 18446744073709551616.0, decoration::com));
+    const interval b(1.0, 2.0);
+    TEST_SEQ(gaol_detail::part(a * n), b * n);
+    TEST_SEQ(gaol_detail::part(n * a), n * b);
+    TEST_SEQ(gaol_detail::part(a / n), b / n);
+    TEST_SEQ(gaol_detail::part(n / a), n / b);
+    TEST_TRUE(dec(a * n) == decoration::com && dec(n * a) == decoration::com);
+    TEST_TRUE(dec(a / n) == decoration::com && dec(n / a) == decoration::com);
+    TEST_TRUE(dec(n / dv(-1.0, 1.0, decoration::com)) == decoration::trv);
+    decorated_interval w = z;
+    w += n;
+    TEST_TRUE(has(w, below, above, decoration::com));
+    w -= n;
+    TEST_SEQ(gaol_detail::part(w), interval(n) - n);
+    w = a;
+    w *= n;
+    TEST_SEQ(gaol_detail::part(w), b * n);
+    w /= n;
+    TEST_SEQ(gaol_detail::part(w), b * n / n);
+    TEST_TRUE(dec(w) == decoration::com);
+    // An integer that is a double takes the double: x / 0 is Empty_trv as
+    // x / 0.0, overflow gives dac, NaI stays NaI
+    TEST_TRUE(has(a + 2, 3.0, 4.0, decoration::com) && has(2 - a, 0.0, 1.0, decoration::com));
+    TEST_TRUE(has(a / 0, 1.0, 0.0, decoration::trv) && has(a / 0LL, 1.0, 0.0, decoration::trv));
+    TEST_TRUE(has(dv(dmax, dmax, decoration::com) * n, dmax, inf, decoration::dac));
+    TEST_TRUE(is_nai(gaol::nai() + n) && is_nai(n - gaol::nai()) && is_nai(gaol::nai() / 0));
+    TEST_TRUE(no_signal());
+
+    // pow() and isMember() of gaol_ieee1788 with an integer: n converted to
+    // a double, whichever the rounding, was 2^53 or 2^53 + 2, and the lower
+    // bound of pow(1 + 2^-52, n) that of a single exponent
+    const decorated_interval c = dv(1.0000000000000002, 1.0000000000000002, decoration::com);
+    TEST_SEQ(gaol_detail::part(gaol_ieee1788::pow(c, n)), gaol_ieee1788::pow(interval(1.0000000000000002), n));
+    TEST_TRUE(dec(gaol_ieee1788::pow(c, n)) == decoration::com);
+    TEST_TRUE(!gaol_ieee1788::isMember(n, dv(below, below, decoration::com)));
+    TEST_TRUE(!gaol_ieee1788::isMember(n, dv(above, above, decoration::com)));
+    TEST_TRUE(gaol_ieee1788::isMember(n, dv(below, above, decoration::com)));
+    TEST_TRUE(!gaol_ieee1788::isMember(n, gaol::nai()));
+    TEST_TRUE(no_signal());
+  }
+
   // The functions with a domain (Table 9.1, Table 10.5): trv where the input
   // leaves it, com inside and bounded, and at its edges
   void test_partial_functions()
@@ -552,11 +629,22 @@ public:
     TEST_TRUE(!strictLess(n, a) && !strictPrecedes(n, a) && !interior(n, a) && !disjoint(n, a));
     TEST_TRUE(interior(dv(1.5, 2.0, decoration::com), a) && disjoint(a, dv(4.0, 5.0, decoration::com)));
     TEST_TRUE(overlap(a, dv(2.0, 4.0, decoration::com)) == overlapping_state::overlaps);
-    TEST_TRUE(overlap(n, a) == overlapping_state::firstEmpty);
+    TEST_TRUE(overlap(empty_trv(), a) == overlapping_state::firstEmpty);
     // == and != of gaol_core, false for NaI both
     TEST_TRUE(a == dv(1.0, 3.0, decoration::com) && !(a != dv(1.0, 3.0, decoration::com)));
     TEST_TRUE(!(n == n) && !(n != n) && !(a == n) && !(a != n));
     TEST_TRUE(no_signal());
+    // overlap() with NaI, to which the standard gives no value: NaI taken as
+    // the empty set, after one signal of UndefinedOperation (GAOL v5)
+    TEST_TRUE(overlap(n, a) == overlapping_state::firstEmpty);
+    TEST_TRUE(undefined_count == 1 && part_of_nai_count == 0 && other_count == 0);
+    reset();
+    TEST_TRUE(overlap(a, n) == overlapping_state::secondEmpty);
+    TEST_TRUE(undefined_count == 1 && part_of_nai_count == 0 && other_count == 0);
+    reset();
+    TEST_TRUE(overlap(n, n) == overlapping_state::bothEmpty);
+    TEST_TRUE(undefined_count == 1 && part_of_nai_count == 0 && other_count == 0);
+    reset();
   }
 
   // The decorations under the modes that flush the subnormals to zero, which
@@ -714,6 +802,7 @@ GAOL_UNIT_MAIN(decorated_test, "decorated",
                GAOL_UNIT_TEST(test_constructors),
                GAOL_UNIT_TEST(test_arithmetic),
                GAOL_UNIT_TEST(test_double_parameters),
+               GAOL_UNIT_TEST(test_integer_parameters),
                GAOL_UNIT_TEST(test_partial_functions),
                GAOL_UNIT_TEST(test_powers),
                GAOL_UNIT_TEST(test_pow),

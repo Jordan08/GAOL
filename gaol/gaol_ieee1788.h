@@ -695,7 +695,8 @@ namespace gaol_ieee1788 {
     gaol_core named above take them too (exp, sqrt, min...), and those below
     give them the names of the standard. A double is an exact parameter
     (pow(x, 2.5) as pow(x, [2.5]_com)), and one that is no finite number
-    gives NaI. The decorated constructor d-numsToInterval(l, u) is
+    gives NaI; an integer is the tightest interval containing it, decorated
+    com. The decorated constructor d-numsToInterval(l, u) is
     decorated_interval(l, u), the decorated empty() and entire() newDec(empty())
     and newDec(entire()) (12.12.1).
   */
@@ -732,6 +733,9 @@ namespace gaol_ieee1788 {
   {
     return ::gaol_detail::dec_parameter(p) ? ::gaol_core::pow_standard(x, newDec(interval(p, ::gaol_detail::silent))) : ::gaol_core::nai();
   }
+  //! pow(x, p) of an integer p, the tightest interval containing p decorated com, as for a bare interval (GAOL v5)
+  template <class T, ::gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, T p) { return ::gaol_core::pow_standard(x, decorated_interval(p)); }
   GAOL_NODISCARD inline decorated_interval roundTiesToEven(const decorated_interval& x) { return ::gaol_core::round_ties_to_even(x); }
   GAOL_NODISCARD inline decorated_interval roundTiesToAway(const decorated_interval& x) { return ::gaol_core::round_ties_to_away(x); }
   //! rootn(x, q) for an integer q of any type (see nth_root())
@@ -867,6 +871,9 @@ namespace gaol_ieee1788 {
   GAOL_NODISCARD inline bool isCommonInterval(const decorated_interval& x) { return !x.is_nai() && isCommonInterval(GAOL_DECORATED_PART(x)); }
   GAOL_NODISCARD inline bool isSingleton(const decorated_interval& x) { return !x.is_nai() && isSingleton(GAOL_DECORATED_PART(x)); }
   GAOL_NODISCARD inline bool isMember(double m, const decorated_interval& x) { return !x.is_nai() && isMember(m, GAOL_DECORATED_PART(x)); }
+  //! isMember(n, x) for an integer n, compared as the integer it is, as for a bare interval (GAOL v5)
+  template <class T, ::gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline bool isMember(T n, const decorated_interval& x) { return !x.is_nai() && isMember(n, GAOL_DECORATED_PART(x)); }
 #define GAOL_DECORATED_RELATION(name) \
   GAOL_NODISCARD inline bool name(const decorated_interval& a, const decorated_interval& b) \
   { return !a.is_nai() && !b.is_nai() && name(GAOL_DECORATED_PART(a), GAOL_DECORATED_PART(b)); }
@@ -879,9 +886,20 @@ namespace gaol_ieee1788 {
   GAOL_DECORATED_RELATION(interior)
   GAOL_DECORATED_RELATION(disjoint)
 #undef GAOL_DECORATED_RELATION
-  //! overlap(a, b) of decorated intervals: the state of the interval parts, NaI being the empty set (GAOL v5: the standard gives it no value)
+  /*
+    overlap(a, b) of decorated intervals: the state of the interval parts,
+    NaI being the empty set, after one signal of UndefinedOperation where a
+    or b is NaI (GAOL v5, decided on 2026-12-24: the standard gives it no
+    value, and the state, which is neither a boolean nor a number, has no NaN
+    or false to return as 11.7.2 does)
+  */
   GAOL_NODISCARD inline overlapping_state overlap(const decorated_interval& a, const decorated_interval& b)
-  { return overlap(GAOL_DECORATED_PART(a), GAOL_DECORATED_PART(b)); }
+  {
+    if (GAOL_UNLIKELY(a.is_nai() || b.is_nai())) {
+      ::gaol_detail::signal_exception(interval_exception::UndefinedOperation);
+    }
+    return overlap(GAOL_DECORATED_PART(a), GAOL_DECORATED_PART(b));
+  }
 
 #undef GAOL_TRIVIAL_DECORATED
 #undef GAOL_DECORATED_PART

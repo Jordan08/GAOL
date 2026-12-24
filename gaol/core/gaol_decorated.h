@@ -26,7 +26,8 @@
   The operations of GAOL take decorated intervals under the names they have
   for bare ones, in gaol_core and gaol (gaol_ieee1788 adds the names of the
   standard): the arithmetic operators, with a double as an exact parameter
-  (x + 2.0 as x + [2]_com, a double that is no finite number giving NaI),
+  (x + 2.0 as x + [2]_com, a double that is no finite number giving NaI)
+  and an integer as the tightest interval containing it, decorated com,
   the functions of Table 9.1 and of Table 10.5 that GAOL has, the reverse
   functions, the cancellative operations, the intersection and the union,
   which decorate their results trv (11.7.1), and the numeric and boolean
@@ -102,6 +103,21 @@ namespace gaol_core {
       signal of UndefinedOperation
     */
     explicit decorated_interval(double d);
+    /*!
+      d-numsToInterval(l, u) where a bound is an integer: newDec of the bare
+      interval(l, u), which contains the integers given, NaI where it fails
+      (l > u compared as the numbers they are, a NaN), after a signal of
+      UndefinedOperation. The conversion of an integer beyond 2^53 to a
+      double lost it: decorated_interval(2^53 + 1, 2^53 + 1) was
+      [2^53 + 2]_com (GAOL v5)
+    */
+    template <class A, class B, gaol_detail::if_integer_bounds<A, B> = 0>
+    decorated_interval(A l, B u)
+      : decorated_interval(gaol_detail::bounds_in_order(l, u) ? gaol_detail::double_below(l) : GAOL_INFINITY,
+                           gaol_detail::double_above(u)) {}
+    //! [n]_com where n is a double, the tightest interval containing the integer n otherwise, decorated com, as interval(n) (GAOL v5)
+    template <class T, gaol_detail::if_integer<T> = 0>
+    explicit decorated_interval(T n) : x_(n), d_(decoration::com) {}
 
     /*!
       The interval part, intervalPart() of 11.5.2: for NaI, the empty set,
@@ -298,6 +314,61 @@ namespace gaol_core {
   GAOL_INLINE decorated_interval& operator-=(decorated_interval& x, double d) { return x = x - d; }
   GAOL_INLINE decorated_interval& operator*=(decorated_interval& x, double d) { return x = x * d; }
   GAOL_INLINE decorated_interval& operator/=(decorated_interval& x, double d) { return x = x / d; }
+
+  /*
+    The operators with an integer n, in either order (GAOL v5): with the
+    double n where it is one for certain (every int), with the decorated
+    interval(n), the tightest interval containing n decorated com,
+    otherwise, as the bare operators do (interval::operator+=(T))
+  */
+  template <class T, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE decorated_interval operator+(const decorated_interval& x, T n)
+  {
+    return gaol_detail::integer_is_double(n) ? x + gaol_detail::double_of_integer(n) : x + decorated_interval(n);
+  }
+  template <class T, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE decorated_interval operator+(T n, const decorated_interval& x)
+  {
+    return x + n;
+  }
+  template <class T, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE decorated_interval operator-(const decorated_interval& x, T n)
+  {
+    return gaol_detail::integer_is_double(n) ? x - gaol_detail::double_of_integer(n) : x - decorated_interval(n);
+  }
+  template <class T, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE decorated_interval operator-(T n, const decorated_interval& x)
+  {
+    return gaol_detail::integer_is_double(n) ? gaol_detail::double_of_integer(n) - x : decorated_interval(n) - x;
+  }
+  template <class T, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE decorated_interval operator*(const decorated_interval& x, T n)
+  {
+    return gaol_detail::integer_is_double(n) ? x * gaol_detail::double_of_integer(n) : x * decorated_interval(n);
+  }
+  template <class T, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE decorated_interval operator*(T n, const decorated_interval& x)
+  {
+    return x * n;
+  }
+  template <class T, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE decorated_interval operator/(const decorated_interval& x, T n)
+  {
+    return gaol_detail::integer_is_double(n) ? x / gaol_detail::double_of_integer(n) : x / decorated_interval(n);
+  }
+  template <class T, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE decorated_interval operator/(T n, const decorated_interval& x)
+  {
+    return gaol_detail::integer_is_double(n) ? gaol_detail::double_of_integer(n) / x : decorated_interval(n) / x;
+  }
+  template <class T, gaol_detail::if_integer<T> = 0>
+  GAOL_INLINE decorated_interval& operator+=(decorated_interval& x, T n) { return x = x + n; }
+  template <class T, gaol_detail::if_integer<T> = 0>
+  GAOL_INLINE decorated_interval& operator-=(decorated_interval& x, T n) { return x = x - n; }
+  template <class T, gaol_detail::if_integer<T> = 0>
+  GAOL_INLINE decorated_interval& operator*=(decorated_interval& x, T n) { return x = x * n; }
+  template <class T, gaol_detail::if_integer<T> = 0>
+  GAOL_INLINE decorated_interval& operator/=(decorated_interval& x, T n) { return x = x / n; }
 
   /*
     The functions of Table 9.1 and of Table 10.5 that GAOL has, under GAOL's
