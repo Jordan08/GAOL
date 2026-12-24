@@ -24,8 +24,13 @@
 if [ "$1" = "--one" ]; then
   # One test: SDE ($2) runs the program ($4), whose output and exit status go
   # into the directory $3
+  # -update_cpuid_from_host 0: by default, SDE gives the processor it emulates
+  # the sizes of the caches of the machine (leaf 4 of cpuid), which are zero on
+  # an AMD processor. The memcpy() of glibc 2.28 (manylinux_2_28) for AVX-512
+  # then crashes, or SDE stops on "Could not read memory". With 0, the sizes
+  # are those of a Skylake-X whatever the machine
   name=$(basename "$4" .exe)
-  timeout 1500 "$2" -skx -- "$4" > "$3/$name.log" 2>&1
+  timeout 1500 "$2" -skx -update_cpuid_from_host 0 -- "$4" > "$3/$name.log" 2>&1
   status=$?
   echo "$status" > "$3/$name.status"
   [ "$status" = 77 ] && status=0
