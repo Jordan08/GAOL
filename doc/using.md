@@ -1341,8 +1341,9 @@ values compare in that order (`ill` < `trv` < `def` < `dac` < `com`), are in
 - `decorated_interval(l, u)`, the decorated numsToInterval of 12.12.7:
   `new_dec(interval(l, u))`, or NaI after a signal of `UndefinedOperation`
   where the bare constructor fails; `decorated_interval(d)`, [d] with `com`
-  for a finite d; an integer, alone or as a bound, is contained in the
-  interval, as with the bare constructors (`decorated_interval(n)` for the
+  for a finite d; an integer, alone or as a bound whose other bound is an
+  integer, a double or a float, is contained in the interval, as with the bare
+  constructors (`decorated_interval(n)` for the
   integer n = 2^53 + 1 is `[2^53, 2^53 + 2]_com`); `decorated_interval()`, the
   entire line with `dac`. No constructor takes an interval and a decoration:
   `set_dec()` does;
@@ -1374,12 +1375,14 @@ steps read it): `log([2^-1074, 1])` keeps `com` under denormals-are-zero.
 
 GAOL's own operations follow one rule each (GAOL v5): a double is the exact
 parameter `[d]` with `com` (`x + 2.0`, `pow(x, 2.5)`), and one that is no
-finite number gives NaI; an integer that is no double, beyond 2^53, is the
-tightest interval containing it, with `com`; `x / 0.0` and `nth_root(x, 0)`
-are the empty set with `trv`, the quotient and the root having no value;
-`gaol::pow`, the hybrid power, is decorated as the function it computes, the integer power for a point
-integer exponent, `dac` for the exponent `[0]` or `0.0` over a base that holds
-0 (`pow([0, 1], [0])` is `[1]_dac`, the function being 1 there but not
+finite number gives NaI; an integer that is no double, beyond 2^53, is for the
+operators and `gaol_ieee1788::pow` the tightest interval containing it, with
+`com`, and the integer itself for the integer powers and the roots; `x / 0.0`
+and `nth_root(x, 0)` are the empty set with `trv`, the quotient and the root
+having no value; `gaol::pow`, the hybrid power, is decorated as the function it
+computes, the integer power for a point integer exponent, `dac` for the
+exponent `[0]` or `0.0` over a base that holds 0 (`pow([0, 1], [0])` is
+`[1]_dac`, the function being 1 there but not
 continuous at (0, 0); `pow(x, 0)` with an integer exponent is the integer power
 x^0, `[1]_com`), and `def` for a box that holds (0, 0) otherwise
 (`pow([0, 1], [0, 1])` is `[0, 1]_def`), where `gaol_ieee1788::pow` is the
