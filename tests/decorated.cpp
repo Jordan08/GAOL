@@ -49,6 +49,7 @@ namespace {
   // The exceptions signalled since the last reset()
   int undefined_count = 0;
   int part_of_nai_count = 0;
+  int invalid_count = 0;
   int other_count = 0;
 
   void count_signal(gaol::interval_exception e)
@@ -57,6 +58,8 @@ namespace {
       ++undefined_count;
     } else if (e == gaol::interval_exception::IntvlPartOfNaI) {
       ++part_of_nai_count;
+    } else if (e == gaol::interval_exception::InvalidOperand) {
+      ++invalid_count;
     } else {
       ++other_count;
     }
@@ -64,10 +67,14 @@ namespace {
 
   void reset()
   {
-    undefined_count = part_of_nai_count = other_count = 0;
+    undefined_count = part_of_nai_count = invalid_count = other_count = 0;
   }
 
-  bool no_signal() { return undefined_count == 0 && part_of_nai_count == 0 && other_count == 0; }
+  bool signals(int undefined, int part_of_nai, int invalid)
+  {
+    return undefined_count == undefined && part_of_nai_count == part_of_nai && invalid_count == invalid && other_count == 0;
+  }
+  bool no_signal() { return signals(0, 0, 0); }
 
   // x_d, by set_dec(), for an x and a d that 11.4 permits together
   decorated_interval dv(double l, double u, decoration d) { return gaol::set_dec(interval(l, u), d); }
@@ -114,9 +121,9 @@ public:
   void test_type()
   {
     static_assert(std::is_trivially_copyable<decorated_interval>::value, "decorated_interval is trivially copyable");
-#if GAOL_USING_SSE2_INSTRUCTIONS || GAOL_USING_NEON_INSTRUCTIONS
-    static_assert(sizeof(decorated_interval) == 32, "an interval of 16 bytes aligned on 16 and a decoration");
-#endif
+    // 32 bytes with the SSE2 and the NEON intervals, aligned on 16; 24 with the
+    // SSE2 intervals of two doubles (32-bit Windows) and the FPU ones, aligned on 8
+    static_assert(sizeof(decorated_interval) == sizeof(interval) + alignof(interval), "an interval and a decoration, padded to the alignment of the interval");
     TEST_TRUE(decoration::ill < decoration::trv && decoration::trv < decoration::def
               && decoration::def < decoration::dac && decoration::dac < decoration::com);
     TEST_TRUE(static_cast<int>(decoration::ill) == 0 && static_cast<int>(decoration::trv) == 4
@@ -259,6 +266,7 @@ public:
     TEST_TRUE(is_nai(a + inf) && is_nai(inf - a) && is_nai(a * std::nan("")) && is_nai(-inf / a));
     TEST_TRUE(has(a / 0.0, 1.0, 0.0, decoration::trv));
     TEST_TRUE(has(a / -0.0, 1.0, 0.0, decoration::trv));
+    TEST_TRUE(has(dv(0.0, 0.0, decoration::com) / 0.0, 1.0, 0.0, decoration::trv) && has(decorated_interval() / 0.0, 1.0, 0.0, decoration::trv));
     TEST_TRUE(is_nai(gaol::nai() / 0.0));
     TEST_TRUE(no_signal());
   }
@@ -577,6 +585,18 @@ public:
     TEST_TRUE(is_nai(gaol_ieee1788::absRev(dv(1.0, 2.0, decoration::com), gaol::nai())));
     TEST_TRUE(dec(gaol_ieee1788::mulRev(dv(1.0, 2.0, decoration::com), dv(2.0, 4.0, decoration::com))) == decoration::trv);
     TEST_TRUE(dec(gaol_ieee1788::pownRev(dv(1.0, 8.0, decoration::com), 3)) == decoration::trv);
+    // An exponent beyond the ints, of any integer type, as with the bare
+    // pownRev(): converted to an int, 2^32 + 3 was 3 and 2^32 was 0
+    long long odd = 4294967299LL, even = 4294967296LL;
+    unsigned int wide = 3000000000u;
+    const decorated_interval c = dv(2.0, 8.0, decoration::com), x = dv(0.0, 10.0, decoration::com);
+    const interval cc(2.0, 8.0), xx(0.0, 10.0);
+    TEST_SEQ(gaol_detail::part(gaol_ieee1788::pownRev(c, x, odd)), gaol_ieee1788::pownRev(cc, xx, odd));
+    TEST_SEQ(gaol_detail::part(gaol_ieee1788::pownRev(c, x, even)), gaol_ieee1788::pownRev(cc, xx, even));
+    TEST_SEQ(gaol_detail::part(gaol_ieee1788::pownRev(c, odd)), gaol_ieee1788::pownRev(cc, odd));
+    TEST_SEQ(gaol_detail::part(gaol_ieee1788::pownRev(c, wide)), gaol_ieee1788::pownRev(cc, wide));
+    TEST_TRUE(dec(gaol_ieee1788::pownRev(c, x, odd)) == decoration::trv);
+    TEST_TRUE(is_nai(gaol_ieee1788::pownRev(gaol::nai(), odd)) && is_nai(gaol_ieee1788::pownRev(c, gaol::nai(), even)));
     TEST_TRUE(no_signal());
   }
 
@@ -637,14 +657,59 @@ public:
     // overlap() with NaI, to which the standard gives no value: NaI taken as
     // the empty set, after one signal of UndefinedOperation (GAOL v5)
     TEST_TRUE(overlap(n, a) == overlapping_state::firstEmpty);
-    TEST_TRUE(undefined_count == 1 && part_of_nai_count == 0 && other_count == 0);
+    TEST_TRUE(signals(1, 0, 0));
     reset();
     TEST_TRUE(overlap(a, n) == overlapping_state::secondEmpty);
-    TEST_TRUE(undefined_count == 1 && part_of_nai_count == 0 && other_count == 0);
+    TEST_TRUE(signals(1, 0, 0));
     reset();
     TEST_TRUE(overlap(n, n) == overlapping_state::bothEmpty);
-    TEST_TRUE(undefined_count == 1 && part_of_nai_count == 0 && other_count == 0);
+    TEST_TRUE(signals(1, 0, 0));
     reset();
+  }
+
+  /*
+    The InvalidOperand mode (14.3) on an object that holds no interval, [2, 1]
+    made from the lanes of a register (the FPU intervals have none): one
+    signal for each call, new_dec(), set_dec() and the results that no bare
+    operation computes, x / 0 and nth_root(x, 0), included, UndefinedOperation
+    alone where a call has it too (GAOL v5)
+  */
+  void test_invalid_operand()
+  {
+#if GAOL_USING_SSE2_INSTRUCTIONS || GAOL_USING_NEON_INSTRUCTIONS
+#  if GAOL_USING_SSE2_INSTRUCTIONS
+    const interval bad(_mm_set_pd(1.0, -2.0));
+#  else
+    const interval bad(vsetq_lane_f64(1.0, vdupq_n_f64(-2.0), 1));
+#  endif
+    const decorated_interval x = gaol::new_dec(bad);
+    const decorated_interval a = dv(1.0, 2.0, decoration::com);
+    TEST_TRUE(has(x, 1.0, 0.0, decoration::trv) && no_signal());
+    gaol::set_invalid_operand_mode(true);
+    TEST_TRUE(has(gaol::new_dec(bad), 1.0, 0.0, decoration::trv) && signals(0, 0, 1));
+    reset();
+    TEST_TRUE(has(gaol::set_dec(bad, decoration::dac), 1.0, 0.0, decoration::trv) && signals(0, 0, 1));
+    reset();
+    TEST_TRUE(is_nai(gaol::set_dec(bad, decoration::ill)) && signals(1, 0, 0));
+    reset();
+    TEST_TRUE(has(x + a, 1.0, 0.0, decoration::trv) && signals(0, 0, 1));
+    reset();
+    TEST_TRUE(has(x / 0.0, 1.0, 0.0, decoration::trv) && signals(0, 0, 1));
+    reset();
+    TEST_TRUE(has(x / 0, 1.0, 0.0, decoration::trv) && signals(0, 0, 1));
+    reset();
+    TEST_TRUE(has(nth_root(x, 0), 1.0, 0.0, decoration::trv) && signals(0, 0, 1));
+    reset();
+    TEST_TRUE(gaol_ieee1788::overlap(gaol::nai(), x) == gaol::overlapping_state::bothEmpty && signals(1, 0, 0));
+    reset();
+    TEST_TRUE(gaol_ieee1788::overlap(x, a) == gaol::overlapping_state::bothEmpty && signals(0, 0, 1));
+    reset();
+    // Nothing where the operands hold intervals
+    TEST_TRUE(has(gaol::new_dec(interval(1.0, 2.0)), 1.0, 2.0, decoration::com) && has(a / 0.0, 1.0, 0.0, decoration::trv));
+    TEST_TRUE(has(nth_root(a, 0), 1.0, 0.0, decoration::trv) && is_nai(nth_root(gaol::nai(), 0)));
+    TEST_TRUE(no_signal());
+    gaol::set_invalid_operand_mode(false);
+#endif
   }
 
   // The decorations under the modes that flush the subnormals to zero, which
@@ -813,6 +878,7 @@ GAOL_UNIT_MAIN(decorated_test, "decorated",
                GAOL_UNIT_TEST(test_trivial),
                GAOL_UNIT_TEST(test_mul_rev_to_pair),
                GAOL_UNIT_TEST(test_numeric_and_boolean),
+               GAOL_UNIT_TEST(test_invalid_operand),
                GAOL_UNIT_TEST(test_flush_to_zero),
                GAOL_UNIT_TEST(test_permitted_combinations),
                GAOL_UNIT_TEST(test_ieee1788_names))

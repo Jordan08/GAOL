@@ -268,7 +268,7 @@ namespace gaol_core {
       gaol_detail::signal_exception(interval_exception::UndefinedOperation);
       return nai();
     }
-    if (x.is_empty()) {
+    if (gaol_detail::invalid_operand(x) || x.is_empty()) {
       return make_decorated(interval::emptyset(), decoration::trv);
     }
     if (d == decoration::com && gaol_detail::dec_unbounded(x)) {
@@ -314,8 +314,9 @@ namespace gaol_core {
       return nai();
     }
     if ((bound_bits(d) << 1) == 0) {
-      // x / 0: no value at all (GAOL v5)
-      return make_decorated(interval::emptyset(), decoration::trv);
+      // x / 0: no value at all (GAOL v5), the empty set by the bare quotient,
+      // which checks its operand
+      return make_decorated(part(x) / d, decoration::trv);
     }
     return continuous(x.decoration_part(), part(x) / d);
   }

@@ -695,8 +695,9 @@ namespace gaol_ieee1788 {
     gaol_core named above take them too (exp, sqrt, min...), and those below
     give them the names of the standard. A double is an exact parameter
     (pow(x, 2.5) as pow(x, [2.5]_com)), and one that is no finite number
-    gives NaI; an integer is the tightest interval containing it, decorated
-    com. The decorated constructor d-numsToInterval(l, u) is
+    gives NaI; an integer p of pow(x, p) is the tightest interval containing
+    it, decorated com, and the exponent of pown(x, p) and rootn(x, p) is p
+    itself. The decorated constructor d-numsToInterval(l, u) is
     decorated_interval(l, u), the decorated empty() and entire() newDec(empty())
     and newDec(entire()) (12.12.1).
   */
@@ -770,6 +771,14 @@ namespace gaol_ieee1788 {
   GAOL_NODISCARD inline decorated_interval pownRev(const decorated_interval& c, const decorated_interval& x, int p)
   { return GAOL_TRIVIAL_DECORATED(pownRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x), p), GAOL_DECORATIONS_MIN(c, x)); }
   GAOL_NODISCARD inline decorated_interval pownRev(const decorated_interval& c, int p)
+  { return GAOL_TRIVIAL_DECORATED(pownRev(GAOL_DECORATED_PART(c), p), c.decoration_part()); }
+  // pownRev(c, x, p) and pownRev(c, p) for an integer p of another type, as
+  // for a bare interval: converted to an int, 2^32 + 3 was 3
+  template <class T, ::gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline decorated_interval pownRev(const decorated_interval& c, const decorated_interval& x, T p)
+  { return GAOL_TRIVIAL_DECORATED(pownRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x), p), GAOL_DECORATIONS_MIN(c, x)); }
+  template <class T, ::gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline decorated_interval pownRev(const decorated_interval& c, T p)
   { return GAOL_TRIVIAL_DECORATED(pownRev(GAOL_DECORATED_PART(c), p), c.decoration_part()); }
   GAOL_NODISCARD inline decorated_interval sinRev(const decorated_interval& c, const decorated_interval& x)
   { return GAOL_TRIVIAL_DECORATED(sinRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)), GAOL_DECORATIONS_MIN(c, x)); }
@@ -891,12 +900,16 @@ namespace gaol_ieee1788 {
     NaI being the empty set, after one signal of UndefinedOperation where a
     or b is NaI (GAOL v5, decided on 2026-12-24: the standard gives it no
     value, and the state, which is neither a boolean nor a number, has no NaN
-    or false to return as 11.7.2 does)
+    or false to return as 11.7.2 does). The state is read from the emptiness
+    of the parts then, without the bare overlap(), which would signal
+    InvalidOperand besides for the other operand where the mode asks for it
   */
   GAOL_NODISCARD inline overlapping_state overlap(const decorated_interval& a, const decorated_interval& b)
   {
     if (GAOL_UNLIKELY(a.is_nai() || b.is_nai())) {
       ::gaol_detail::signal_exception(interval_exception::UndefinedOperation);
+      return !GAOL_DECORATED_PART(a).is_empty() ? overlapping_state::secondEmpty
+             : !GAOL_DECORATED_PART(b).is_empty() ? overlapping_state::firstEmpty : overlapping_state::bothEmpty;
     }
     return overlap(GAOL_DECORATED_PART(a), GAOL_DECORATED_PART(b));
   }

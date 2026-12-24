@@ -83,7 +83,9 @@ namespace gaol_core {
 
     An interval and a decoration, in this order: 32 bytes with the SSE2 and
     the NEON intervals, the interval taking 16 and being aligned on 16, and
-    24 with the FPU intervals on x86-64. No constructor takes an interval and
+    24 where it is aligned on 8, the SSE2 intervals kept as two doubles
+    (GAOL_SSE2_UNALIGNED_STORAGE, 32-bit Visual C++) and the FPU intervals
+    on x86-64. No constructor takes an interval and
     a decoration: set_dec() does, and corrects the combinations that 11.4
     forbids. NaI, the decorated interval that holds no interval, has the empty
     set as its interval part and ill as its decoration.
@@ -107,7 +109,9 @@ namespace gaol_core {
       d-numsToInterval(l, u) where a bound is an integer: newDec of the bare
       interval(l, u), which contains the integers given, NaI where it fails
       (l > u compared as the numbers they are, a NaN), after a signal of
-      UndefinedOperation. The conversion of an integer beyond 2^53 to a
+      UndefinedOperation. The other bound is an integer, a double or a float:
+      with a long double, both are converted to doubles, as for the bare
+      constructor. The conversion of an integer beyond 2^53 to a
       double lost it: decorated_interval(2^53 + 1, 2^53 + 1) was
       [2^53 + 2]_com (GAOL v5)
     */
@@ -146,7 +150,9 @@ namespace gaol_core {
 
   /*!
     newDec(x) of 11.5.1: x_com for a nonempty bounded x, x_dac for an
-    unbounded one, Empty_trv for the empty set
+    unbounded one, Empty_trv for the empty set (and for an object that holds
+    no interval, after a signal of InvalidOperand where the mode of the
+    thread asks for it, set_invalid_operand_mode())
   */
   GAOL_NODISCARD GAOL_INLINE decorated_interval new_dec(const interval& x);
   /*!
@@ -246,6 +252,9 @@ namespace gaol_core {
 
   GAOL_INLINE decorated_interval new_dec(const interval& x)
   {
+    if (gaol_detail::invalid_operand(x)) {
+      return gaol_detail::make_decorated(interval::emptyset(), decoration::trv);
+    }
     return gaol_detail::make_decorated(x, x.is_empty() ? decoration::trv
                                        : gaol_detail::dec_unbounded(x) ? decoration::dac : decoration::com);
   }
@@ -404,7 +413,8 @@ namespace gaol_core {
   {
     const interval& a = gaol_detail::part(x);
     if (q == 0) {
-      return x.is_nai() ? nai() : gaol_detail::make_decorated(interval::emptyset(), decoration::trv);
+      // The empty set, by the bare function, which checks its operand
+      return x.is_nai() ? nai() : gaol_detail::make_decorated(nth_root(a, q), decoration::trv);
     }
     const bool odd = (q % 2) != 0;
     const bool inside = !gaol_detail::integer_is_negative(q) ? (odd || gaol_detail::bound_greater_equal(a.left(), 0.0))
