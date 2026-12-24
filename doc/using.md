@@ -1317,7 +1317,12 @@ ends. A failing construction costs a call to the library, which reads the
 handler: in a loop that builds intervals, `interval(a, b)` took 0.8 ns rather
 than 0.4 with GCC, which reloads at each turn the addresses it kept in
 registers, the loop holding a call on the path of the failure (seen in its
-code), and Clang's 0.7 ns did not change.
+code), and Clang's 0.7 ns did not change. On an Apple M2 (Apple clang 21,
+December 2026, 5 runs of each build), `x + y` and `x - y` took the same time,
+but the line of 15 sums 11 % more, the lines of 16 sums and of 16 differences
+of [doc/compare](compare/README.md) 16 to 18 %, `floor()` and `interval(a, b)`
+15 % and `sqrt()` 10 %: its loops are bound by the number of their
+instructions, to which the test adds.
 
 ## The decorated intervals of IEEE 1788-2015
 
