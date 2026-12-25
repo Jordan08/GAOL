@@ -33,7 +33,8 @@ number is the double nearest to it (a C++ double literal), so that
 and the intervals are built with the numeric constructor, interval(l, u), from
 these doubles, which this script computes (float.fromhex, float) and writes as
 decimal literals that convert back to the same doubles. The strings of
-b-textToInterval are read by gaol_ieee1788::textToInterval, the reader of the
+b-textToInterval and of d-textToInterval are read by
+gaol_ieee1788::textToInterval and textToDecoratedInterval, the readers of the
 standard's literals.
 
 Copyright (c) 2026 ENSTA, France
@@ -129,9 +130,10 @@ op("newDec intervalPart", "@({0})")
 op("setDec", "@({0}, {1})")
 op("decorationPart", "@({0})", "X")
 op("isNaI", "@({0})", "B")
-# The decorated textToInterval reads decorated literals (12.11.4), which GAOL v5
-# does not read yet
-NOT_PROVIDED["d-textToInterval"] = "the decorated literals (12.11.4): GAOL v5 does not read them yet"
+# The decorated textToInterval, which C++ cannot name as the bare one, their
+# results alone being different: the decorated literals (12.11.4) and the bare
+# ones, decorated by newDec
+op("d-textToInterval", "textToDecoratedInterval({0})")
 
 
 # ---------------------------------------------------------------------------
@@ -532,7 +534,7 @@ END = "<!-- END GENERATED TABLES -->"
 # constructors); the others are to be valid, and should be accurate
 TIGHTEST = set("pos neg add sub mul div recip sqr sqrt fma sign ceil floor trunc roundTiesToEven "
                "roundTiesToAway abs min max cancelMinus cancelPlus intersection convexHull "
-               "b-numsToInterval b-textToInterval".split())
+               "b-numsToInterval b-textToInterval d-numsToInterval d-textToInterval".split())
 
 # The classes of the failures: key, title, verdict
 CLASSES = [
@@ -545,8 +547,8 @@ CLASSES = [
     ("zero-sign", "The sign of a zero result (12.12.8: −0 for inf, +0 for the other numeric functions)",
      "bug of GAOL v5"),
     ("boolean", "The other boolean", "bug of GAOL v5"),
-    ("decoration", "Another decoration, with the same interval part (11.2, 11.6, 12.12.2: the strongest "
-     "local decoration)", "bug of GAOL v5"),
+    ("nai", "NaI where the case expects an interval, or an interval where it expects NaI", "bug of GAOL v5"),
+    ("decoration", "Another decoration (11.2, 11.6, 12.12.2: the strongest local decoration)", "bug of GAOL v5"),
     ("overlap-state", "Another state of overlap (Table 10.7)", "bug of GAOL v5"),
     ("threw", "An exception", "bug of GAOL v5"),
     ("valid", "Valid, not the tightest: IEEE 1788-2015 requires of this operation a valid result, and "
@@ -556,7 +558,7 @@ CLASSES = [
      "defect of the test case"),
     ("itf-literal", "ITF1788 expects an interval for a literal [l, u] whose lower bound is above its upper "
      "bound (compared exactly), where an implementation that decides l <= u, as GAOL v5 does, gives the empty "
-     "set (12.12.7)", "defect of the test case"),
+     "set, or NaI for the decorated operation (12.12.7)", "defect of the test case"),
     ("unverified", "GAOL v5's result misses part of the expected one, and no reference was computed",
      "to be examined"),
     ("signal-missing", "The result is right, but the exception of IEEE 1788-2015 the case expects is not "
@@ -674,10 +676,11 @@ def exact_number(text):
 
 def crossed_literal(case):
     """Whether the string of a textToInterval case is an inf-sup literal [l, u] whose bounds are numbers with l
-    above u, exactly: an implementation that decides l <= u gives the empty set (12.12.7), and one that
-    cannot may give an interval containing l and u, which the cases of libieeep1788 expect, signalling
-    PossiblyUndefinedOperation; a non-empty result for l above u is permitted by the standard, not required"""
-    if case.op != "b-textToInterval" or case.inputs[0].kind != "string":
+    above u, exactly: an implementation that decides l <= u gives the empty set (12.12.7), NaI for the
+    decorated operation, and one that cannot may give an interval containing l and u, which the cases of
+    libieeep1788 expect, signalling PossiblyUndefinedOperation; a non-empty result for l above u is
+    permitted by the standard, not required"""
+    if case.op not in ("b-textToInterval", "d-textToInterval") or case.inputs[0].kind != "string":
         return False
     m = re.fullmatch(r'"\s*\[([^,\[\]]+),([^,\[\]]+)\]\s*"', case.inputs[0].value)
     if not m:
@@ -911,8 +914,15 @@ def failure_class(row):
         return "overlap-state"
     got_decs, exp_decs = [], []
     got, exp = outputs(row.got, got_decs), outputs(row.expected, exp_decs)
-    if got == exp and got_decs != exp_decs:
-        # the same interval parts, another decoration
+    if got == [None] and got_decs in ([], ["ill"]) and crossed_literal(parse_case(row.source, row.file)):
+        row.note = "l is above u"
+        return "itf-literal"
+    if ("ill" in got_decs) != ("ill" in exp_decs):
+        # both are None in got and exp, as the empty set is
+        return "nai"
+    if got_decs != exp_decs and all(contains(g, e) for g, e in zip(got, exp)
+                                    if not isinstance(e, (str, bool, float))):
+        # the interval parts right, another decoration
         row.note = "%s rather than %s" % (",".join(got_decs), ",".join(exp_decs))
         return "decoration"
     if any(isinstance(e, str) for e in exp):
@@ -933,9 +943,6 @@ def failure_class(row):
             row.note += ", accurate"
         return "valid"
     case = parse_case(row.source, row.file)
-    if got == [None] and crossed_literal(case):
-        row.note = "l is above u"
-        return "itf-literal"
     ref, known = reference(case)
     if not known:
         return "unverified"
