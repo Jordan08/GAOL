@@ -150,7 +150,9 @@ following ones.
   \exref{sec:ieee1788-exceptions} for the signals). A null pointer is no
   string, and they throw \code{std::invalid\_argument} for it too, after the
   signal (\pxref{sec:constructors}).%
-  \newinvfive
+  \newinvfive{} The decorated reading, \code{textToDecoratedInterval}, gives
+  NaI after the same signal in both namespaces
+  (\pxref{sec:decorated-literals}).
 \end{itemize}
 
 \begin{Ex}\label{ex:ieee1788-differences}
@@ -206,6 +208,10 @@ is optional, and \itv{-\infty}{+\infty} when it is left out (10.5.4).
     \code{gaol::textToInterval(s)} with the names of the standard, the
     empty set and \ieee{UndefinedOperation} for a wrong string, where
     \code{gaol} throws after the signal\\
+  \code{textToDecoratedInterval(s)} &
+    \code{gaol::textToDecoratedInterval(s)} with the names of the standard,
+    both giving NaI and \ieee{UndefinedOperation} for a wrong string
+    (\pxref{sec:decorated-literals})\\
   \hline
   \multicolumn{2}{l}{\textit{Forward elementary functions (Table~9.1 of the standard)}}\\*
   \code{neg}, \code{add}, \code{sub}, \code{mul}, \code{div} &
@@ -301,6 +307,7 @@ is optional, and \itv{-\infty}{+\infty} when it is left out (10.5.4).
     current precision, whatever the format and locale\\
   \code{intervalToExact(x)} & \code{exact\_string(x)}\\
   \code{exactToInterval(s)} & \code{textToInterval(s)} of \code{gaol\_ieee1788}\\
+  \code{exactToDecoratedInterval(s)} & \code{textToDecoratedInterval(s)} of \code{gaol\_ieee1788}\\
   \hline
 \end{longtable}
 \endgroup
@@ -501,8 +508,10 @@ calls that signal each exception.
     (\code{"[2, 1]"}, \code{"[+inf]"}, \code{"sin([2, 1])"});
     \code{textToInterval(sl, sr)} whose bounds make no interval.\newline
     The decorated constructor \code{decorated\_interval(l, u)} or
-    \code{decorated\_interval(d)} where the bare one fails, and
-    \code{set\_dec(x, decoration::ill)}, which give NaI;
+    \code{decorated\_interval(d)} where the bare one fails,
+    \code{set\_dec(x, decoration::ill)}, and the decorated reading of a
+    string that is none, a null pointer or a decoration that 11.4 forbids
+    included (\code{"[empty]\_com"}), which give NaI;
     \ieee{overlap} of decorated intervals where one is NaI
     (\pxref{sec:decorated-intervals})\\
   \ieee{PossiblyUndefinedOperation} (12.12.7) &
@@ -533,7 +542,8 @@ readers of \code{gaol} throw what they threw, after the signal:
 \code{std::invalid\_argument} for a string that is no interval, and
 \code{std::domain\_error} for an order of \code{nth\_root} that is no
 integer; built without exceptions, they signal before they print their
-message and abort (Chapter~\ref{chap:errors}).
+message and abort (Chapter~\ref{chap:errors}). The decorated readings throw
+nothing, and give NaI.
 
 \medskip
 The value of an expression that is the empty set is no failure:
@@ -778,8 +788,7 @@ input; \ieee{mulRevToPair} follows 12.12.3. The numeric functions of
 empty set after a signal of \ieee{UndefinedOperation}. The
 domains are tested on the bounds compared as bounds, which the modes that
 flush the subnormals to zero do not change, and before the bare operation,
-which clears these modes, where its result does not tell the domain. The decorated literals, \code{"[1, 2]\_com"}, are not read yet,
-and a decorated interval is not written.
+which clears these modes, where its result does not tell the domain.
 
 \begin{Ex}\label{ex:decorated}
 The decorations of a few results: a double as a parameter, a division by an
@@ -808,15 +817,97 @@ int main(void)
 \end{example}
 \end{Ex}
 
+\subsection{The decorated literals}\label{sec:decorated-literals}
+\cindex{decorated literals}\cindex{interval!reading}\cindex{interval!writing}%
+
+A \dfn{decorated literal} (12.11.4) is an interval literal followed by
+\code{\_com}, \code{\_dac}, \code{\_def} or \code{\_trv}, as
+\code{[1, 2]\_com}, \code{3.56?1\_def} or \code{[empty]\_trv}, or
+\code{[nai]}, whatever the case of the letters.\newinvfive{} The pairs of an
+interval and a decoration that 11.4 forbids are no literals: the empty set
+with another decoration than \element{trv}, and \element{com} with a
+literal that writes an infinite bound, as \code{[1, inf]\_com}. The functions
+below read and write them.
+
+\deffunx{decorated\_interval}{textToDecoratedInterval}{(const std::string\& \var{s})}
+\begin{deffun}{decorated\_interval}{textToDecoratedInterval}{(const char* \var{s})}
+  The decorated interval that \var{s} writes, the decorated
+  \ieee{textToInterval} of 12.12.7, with the names of the functions of GAOL in
+  \code{gaol} and with those of the standard in \code{gaol\_ieee1788}. C++ has
+  no two functions \code{textToInterval(s)} that differ by their results only.
+  \begin{itemize}
+  \item A decorated literal gives its interval with its decoration, but
+    \element{dac} for \element{com} where the literal is bounded and its
+    interval of doubles is not: \code{"[1, 1e400]\_com"} is
+    \itv{1}{+\infty} with \element{dac}.
+  \item \code{"[nai]"} gives NaI, and signals nothing.
+  \item Any other text that \code{textToInterval(\var{s})} reads, as an
+    interval $y$, gives \code{new\_dec(y)}, as the standard has it for a bare
+    literal. An expression is decorated as its value, not as its evaluation:
+    \code{"sqrt([-1, 4])"} is \itv{0}{2} with \element{com}, as
+    \code{new\_dec(sqrt(interval(-1, 4)))} is, where \code{sqrt} of the
+    decorated \itv{-1}{4} is \itv{0}{2} with \element{trv}. No decoration
+    follows an expression: \code{"1+[1, 2]\_com"} and \code{"0.5\_com"} are
+    refused.
+  \item Any other text, a null pointer and a literal that holds no interval,
+    as \code{"[2, 1]"}, included, gives NaI after a signal of
+    \ieee{UndefinedOperation}. Nothing is thrown but \code{std::bad\_alloc},
+    in \code{gaol} either, whose \code{textToInterval()} throws: NaI, unlike
+    the empty set, is not the value of another text than \code{"[nai]"}.
+  \end{itemize}
+  The bare readings, \code{textToInterval()} and \code{operator>{}>} of an
+  \code{interval}, read no decorated literal.
+\end{deffun}
+
+\begin{deffun}{istream\&}{operator>{}>}{(istream\& \var{in}, decorated\_interval\& \var{x})}
+  Reads a line as \code{operator>{}>} does for an interval
+  (\pxref{sec:reading-intervals}), and as
+  \code{gaol::textToDecoratedInterval()} reads a string. A line that gives NaI,
+  but for \code{[nai]}, sets the \code{failbit} of \var{in} besides the
+  signal, and throws no error of GAOL.
+\end{deffun}
+
+\begin{deffun}{ostream\&}{operator<{}<}{(ostream\& \var{out}, const decorated\_interval\& \var{x})}
+  Writes the interval part of \var{x} in the format of the intervals
+  (\pxref{sec:output-format}), followed by its decoration, and \code{[nai]} for
+  NaI. The width of \var{out} applies to the whole. The formats
+  \element{bounds} and \element{hexa} write decorated literals.
+\end{deffun}
+
+\deffunx{std::string}{gaol\_ieee1788::intervalToText}{(const decorated\_interval\& \var{x})}
+\begin{deffun}{std::string}{exact\_string}{(const decorated\_interval\& \var{x})}
+  The texts of a decorated interval: the first is the decorated
+  \ieee{intervalToText} of 13.3, whatever the output format and the locale,
+  whose interval contains that of \var{x}; the second, which
+  \code{gaol\_ieee1788} names \code{intervalToExact}, writes the bounds in
+  hexadecimal, and \code{textToDecoratedInterval()} reads \var{x} back from
+  it, a zero bound but for its sign. The standard asks for the exact text of
+  the bare intervals only (13.4).
+\end{deffun}
+
+\begin{Ex}\label{ex:decorated-literals}
+A few texts read, an operation on one of them, and the exact text of another.
+\begin{example}
+cout << textToDecoratedInterval("[1, 2]_def") << ' '
+     << textToDecoratedInterval("[1, inf]") << ' '
+     << textToDecoratedInterval("[1, 1e400]_com") << endl;
+@outputs^[1, 2]_def [1, inf]_dac [1, inf]_dac~
+cout << textToDecoratedInterval("sqrt([-1, 4])") << ' '
+     << sqrt(textToDecoratedInterval("[-1, 4]")) << ' '
+     << textToDecoratedInterval("[empty]_com") << endl;
+@outputs^[0, 2]_com [0, 2]_trv [nai]~
+cout << exact_string(textToDecoratedInterval("[1, 2]_com")) << endl;
+@outputs^[0x1p+0, 0x1p+1]_com~
+\end{example}
+\end{Ex}
+
 \section{What is not provided}\label{sec:ieee1788-missing}
 %%----------------------------
 \cindex{IEEE 1788-2015!operations not provided}\cindex{decorations}%
 
-The decorated literals (12.11.4) are not read yet: the decorated
-\ieee{textToInterval}, \ieee{intervalToText} and \ieee{exactToInterval}
-are not provided, nor the signals of the decorations that the standard
-leaves optional (8.1, 11.3), such as one where an operation makes NaI. Nor
-does GAOL provide the slope functions (Table~10.6), the reduction operations
+GAOL does not provide the signals of the decorations that the standard
+leaves optional (8.1, 11.3), such as one where an operation makes NaI, nor
+the slope functions (Table~10.6), the reduction operations
 \ieee{sum}, \ieee{dot}, \ieee{sumSquare} and \ieee{sumAbs} (12.12.12), the
 exact reduction operations of 12.13.5, or the conversion specifier \var{cs}
 of \ieee{intervalToText} (13.3). \ieee{IntvlOverflow}, which an operation
@@ -877,8 +968,9 @@ another library of the standard, opens \code{gaol\_ieee1788}. Its price is
 stated in \exref{sec:ieee1788-namespace}: a program opens one of the two
 namespaces, never both, and qualifies the names of its own that are also names
 of the standard. The decorated intervals carry, besides their intervals,
-what each evaluation proved of its function, under the same names. What
-GAOL does not provide of the standard, the decorated literals, the slope
+what each evaluation proved of its function, under the same names, and are
+read and written as the decorated literals of the standard. What
+GAOL does not provide of the standard, the slope
 functions, the reductions, exact or not, and the conversion specifier of
 \ieee{intervalToText}, is listed rather than approximated
 (\pxref{sec:ieee1788-missing}), and the header keeps the list.

@@ -48,7 +48,10 @@ read and write with the names of the standard, \ieee{textToInterval},
 An interval is read from a stream with the operator \code{>{}>}, as a number
 is, and built from a string with \code{textToInterval()}
 (Chapter~\ref{chap:creation}). Both read the language of
-Section~\ref{sec:input-format}.
+Section~\ref{sec:input-format}. The decorated intervals, whose literals have a
+decoration besides, as \code{[1, 2]\_com}, have an \code{operator>{}>} and an
+\code{operator<{}<} too, and are built from a string with
+\code{textToDecoratedInterval()} (\pxref{sec:decorated-literals}).\newinvfive{}
 \cindex{interval!reading}%
 
 \begin{deffun}{istream\&}{operator>{}>}{(istream\& \var{in}, interval\& \var{I})}

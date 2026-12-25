@@ -334,11 +334,8 @@ waiting for a decision or for hardware, in issue
 [#178](https://github.com/Jordan08/GAOL/issues/178), both in French. A
 request goes to the [issues](https://github.com/Jordan08/GAOL/issues).
 
-Not planned: decorated intervals (issue
-[#67](https://github.com/Jordan08/GAOL/issues/67)); GAOL has bare intervals
-only (see [Using GAOL](doc/using.md#the-names-of-ieee-1788-2015)). Out of
-scope: the interprocedural optimization (`-flto`) as an option of the build
-(see
+Out of scope: the interprocedural optimization (`-flto`) as an option of the
+build (see
 [The three builds](doc/three-builds.md#interprocedural-optimization-is-not-offered)).
 
 ## Contributing

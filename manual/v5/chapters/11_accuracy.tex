@@ -949,7 +949,8 @@ their accuracies.
   doubles, a number far beyond the doubles, or bounds that are computed,
   which give the interval from the lower bound of $l$ to the upper bound of
   $u$.\newinvfive{} It is valid for expressions. The tests find it
-  tightest.
+  tightest. \code{textToDecoratedInterval(s)}, the decorated reading, has the
+  same interval part (\pxref{sec:decorated-literals}).\newinvfive
 \item[$\bullet$] \textbf{Bounds.} \code{left()} and \code{right()}
   (\ieee{inf}, \ieee{sup}) return the stored bounds, and NaN for the empty
   set, where IEEE 1788-2015 has $+\infty$ and $-\infty$, a zero lower bound of either sign, where \ieee{inf} gives $-0$, and a zero
