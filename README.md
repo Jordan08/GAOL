@@ -104,9 +104,10 @@ program started with (see
 - **Enclosures**: each interval GAOL computes contains the exact result,
   whatever the rounding direction the program is in.
 - **IEEE 1788-2015**: the empty set, infinite bounds, the domains of the
-  functions, the comparisons and the literals of the standard, its exceptions
-  signalled to a handler of each thread, and its names in the namespace
-  `gaol_ieee1788`.
+  functions, the comparisons and the literals of the standard, its [decorated
+  intervals](doc/using.md#the-decorated-intervals-of-ieee-1788-2015) beside the
+  bare ones, its exceptions signalled to a handler of each thread, and its
+  names in the namespace `gaol_ieee1788`.
 - **Elementary functions on CORE-MATH**: GAOL computes them with the correctly
   rounded functions of CORE-MATH, compiled into `libgaol`;
   [Accuracy of the operations](doc/accuracy.md) gives the tightness of each

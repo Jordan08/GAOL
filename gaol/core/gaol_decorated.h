@@ -32,7 +32,9 @@
   functions, the cancellative operations, the intersection and the union,
   which decorate their results trv (11.7.1), and the numeric and boolean
   functions, which discard the decorations and return NaN or false for NaI
-  (11.7.2).
+  (11.7.2). They are written and read as the decorated literals of 12.11.4,
+  "[1, 2]_com", by operator<<, exact_string(), operator>> and
+  textToDecoratedInterval() of gaol and of gaol_ieee1788.
 */
 
 #ifndef GAOL_DECORATED_H
