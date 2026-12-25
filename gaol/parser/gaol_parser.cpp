@@ -117,10 +117,8 @@ namespace gaol_core {
     }
     // The combinations that 11.4 forbids are no literal, Empty_def and an
     // unbounded x_com; where the literal writes no infinite bound, the
-    // interval of doubles alone is unbounded, and com is dac (12.12.7). One
-    // inside a bound, "[sin([entire]), 2]_com", leaves the interval bounded
-    if (x.is_empty() ? text.suffix != decoration::trv
-                     : (text.suffix == decoration::com && text.unbounded && gaol_detail::dec_unbounded(x))) {
+    // interval of doubles alone is unbounded, and com is dac (12.12.7)
+    if (x.is_empty() ? text.suffix != decoration::trv : (text.suffix == decoration::com && text.unbounded)) {
       return false;
     }
     out = set_dec(x, text.suffix);

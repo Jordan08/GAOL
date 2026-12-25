@@ -1230,18 +1230,19 @@ which `numbers` checks there too.
   decorations, forty-three fail it; the one that survives with GCC is a test
   of the domain of `sqrt()` by a comparison of doubles, which GCC moves
   after the call of the bare `sqrt()`, which clears these modes. The decorated
-  literals: their reading in both namespaces, com becoming `dac` where a
-  bounded literal overflows and refused where one writes an infinite bound, 45
+  literals: their reading in both namespaces, `com` becoming `dac` where a
+  literal overflows and refused where it writes an infinite bound, 45
   texts that give NaI after one `UndefinedOperation` (the pairs 11.4 forbids, a
-  decoration after an expression, a literal of no interval, a null pointer),
-  `[nai]` which signals nothing, `PossiblyUndefinedOperation` where the order
-  of the bounds is not decided, a handler that throws, and the bare readings,
-  which refuse them; `operator>>`, with the end of the input, `failbit` and
-  the exceptions of the stream; `operator<<` in the formats of the intervals,
-  as one item; and the decimal and exact texts of 36 decorated intervals read
-  back. The allocations that fail in the decorated reading are in
-  `expressions`. `doc/compare/itf1788` runs the 1687
-  decorated cases of ITF1788 besides.
+  decoration after an expression, a literal of no interval...), and a null
+  pointer, `[nai]` which signals nothing, `PossiblyUndefinedOperation` where
+  the order of the bounds is not decided, a handler that throws, and the bare
+  readings, which refuse them; `operator>>`, with the end of the input, `failbit` and
+  the exceptions of the stream; `operator<<` in the five formats of the
+  intervals, as one item; the decimal and exact texts of 36 pairs of an
+  interval and a decoration read back; and the writers given an object that
+  holds no interval, in the InvalidOperand mode. The allocations that fail in
+  the decorated readings are in `expressions`. `doc/compare/itf1788` runs the
+  1687 decorated cases of ITF1788 besides.
 - **`core_math`:** the bounds of the elementary functions against CORE-MATH
   itself. CORE-MATH is correctly rounded in the rounding direction in effect,
   so the tightest bounds of f at a double x are the values it gives rounding

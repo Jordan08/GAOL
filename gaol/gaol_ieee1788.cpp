@@ -132,7 +132,7 @@ namespace gaol_ieee1788 {
     if (x.is_nai()) {
       return "[nai]";
     }
-    return ::gaol_core::literal_text(::gaol_detail::part(x)) + ::gaol_core::decoration_suffix(x.decoration_part());
+    return intervalToText(::gaol_detail::part(x)) + ::gaol_core::decoration_suffix(x.decoration_part());
   }
 
 } // namespace gaol_ieee1788

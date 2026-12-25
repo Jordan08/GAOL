@@ -513,9 +513,10 @@ namespace gaol_core {
     operator>> does an interval: the blanks before the line are skipped, and at
     the end of the input failbit is set and x is left as it was. The line is
     read as gaol::textToDecoratedInterval() reads a text. One that gives NaI,
-    but for "[nai]", sets failbit, after which x is NaI, and signals
-    UndefinedOperation; no error of GAOL is thrown, where the reading of an
-    interval throws std::invalid_argument.
+    but for "[nai]", sets failbit and signals UndefinedOperation, x being NaI,
+    and throws no error of GAOL: "[2, 1]", which operator>> of an interval
+    reads as the empty set, and a line that is no expression, for which it
+    throws std::invalid_argument.
   */
   GAOL_PUBLIC std::istream& operator>>(std::istream& is, decorated_interval& x);
   /*!

@@ -30,6 +30,7 @@
 
 #include "gaol/gaol_interval.h"
 #include "gaol/core/gaol_decorated.h"
+#include "gaol/parser/gaol_parser.h"
 
 namespace gaol_detail {
 
@@ -230,16 +231,21 @@ namespace {
 
 namespace gaol_core {
 
-  std::ostream& operator<<(std::ostream& os, decoration d)
+  const char* decoration_name(decoration d)
   {
     switch (d) {
-    case decoration::com: return os << "com";
-    case decoration::dac: return os << "dac";
-    case decoration::def: return os << "def";
-    case decoration::trv: return os << "trv";
-    case decoration::ill: return os << "ill";
+    case decoration::com: return "com";
+    case decoration::dac: return "dac";
+    case decoration::def: return "def";
+    case decoration::trv: return "trv";
+    case decoration::ill: break;
     }
-    return os << "ill";
+    return "ill";
+  }
+
+  std::ostream& operator<<(std::ostream& os, decoration d)
+  {
+    return os << decoration_name(d);
   }
 
   decorated_interval::decorated_interval(double l, double u)

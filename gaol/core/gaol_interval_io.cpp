@@ -774,14 +774,7 @@ namespace gaol_core {
 
   std::string decoration_suffix(decoration d)
   {
-    switch (d) {
-    case decoration::com: return "_com";
-    case decoration::dac: return "_dac";
-    case decoration::def: return "_def";
-    case decoration::trv: return "_trv";
-    case decoration::ill: break;
-    }
-    return "_ill";
+    return std::string("_") + decoration_name(d);
   }
 
   // NaI has no other text than "[nai]" (12.11.4)
@@ -1023,7 +1016,9 @@ namespace gaol_core {
       write_text(os, text);
       return os;
     }
-    return write_interval(os, gaol_detail::part(x), decoration_suffix(x.decoration_part()));
+    // An object that holds no interval, as above
+    const interval part = gaol_detail::invalid_operand(gaol_detail::part(x)) ? interval::emptyset() : gaol_detail::part(x);
+    return write_interval(os, part, decoration_suffix(x.decoration_part()));
   }
 
   /*

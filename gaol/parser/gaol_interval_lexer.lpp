@@ -86,7 +86,7 @@ extern void gaol_lexer_failed(void *context);
 // reading, and gives its rank (gaol/parser/gaol_interval_parser.ypp; GAOL v5)
 extern unsigned long long gaol_note_number(void *context, const char *text);
 
-// Notes that a literal writes an infinite bound (gaol/parser/gaol_interval_parser.ypp, GAOL v5)
+// Notes that an uncertain number has the infinite radius ? (gaol/parser/gaol_interval_parser.ypp, GAOL v5)
 extern void gaol_note_unbounded(void *context);
 
 // The function of a name, in the table of the names the string is read with,

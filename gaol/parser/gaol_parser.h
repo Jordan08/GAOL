@@ -181,10 +181,10 @@ namespace gaol_core {
   /*
     What a decorated literal (12.11.4) says beside its interval (GAOL v5), for
     gaol_parse_decorated() below: nai for "[nai]"; suffixed and suffix for its
-    decoration, "[1, 2]_dac"; unbounded where a literal of the text writes an
-    infinite bound (inf, a bound left out, [entire], the radius ? of "3.5??"),
-    which tells "[1, inf]_com", no literal, from "[1, 1e400]_com", which
-    overflows: the interval of doubles is the same.
+    decoration, "[1, 2]_dac"; unbounded where this literal writes an infinite
+    bound (inf, a bound left out, [entire], the radius ? of "3.5??"), which
+    tells "[1, inf]_com", no literal, from "[1, 1e400]_com", which overflows:
+    the interval of doubles is the same.
   */
   struct decorated_text {
     bool nai;
@@ -215,7 +215,7 @@ namespace gaol_core {
     for "[nai]".
   */
   bool gaol_parse_string(const char* const s, std::size_t n, interval& out, parsing_names names,
-                         literal_signals& signals, decorated_text* decorated = 0);
+                         literal_signals& signals, decorated_text* decorated = nullptr);
 
   /*
     The decorated reading of the n characters at s, d-textToInterval(s) of
@@ -271,9 +271,11 @@ namespace gaol_core {
   std::string literal_text(const interval& x);
 
   /*
-    The text of d after an interval, "_com" (GAOL v5): a decorated literal
-    (12.11.4) after an interval literal. Defined in gaol/core/gaol_interval_io.cpp
+    The name of d, "com", which operator<< writes, and the text of d after an
+    interval, "_com", a decorated literal (12.11.4) after an interval literal
+    (GAOL v5). Defined in gaol/core/gaol_decorated.cpp and gaol_interval_io.cpp
   */
+  const char* decoration_name(decoration d);
   std::string decoration_suffix(decoration d);
 
   /*

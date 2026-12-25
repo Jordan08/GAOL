@@ -2317,6 +2317,42 @@ namespace
       }
     }
 
+    /* operator>> of a decorated interval, each allocation failing in turn:
+       std::bad_alloc leaves it, x being NaI and failbit set, but where
+       std::getline() runs out of memory, which it tells with badbit, x being
+       left as it was */
+    for (const char* const t : { "[0.3, 0.30000000000000001]_com", "3.56?1_def                  ", "[1/3, sqrt(2)]                 " }) {
+      const decorated_interval expected = gaol::textToDecoratedInterval(t);
+      bool right = true, freed = true;
+      std::size_t failing = 1, wrong = 0;
+      for (;; ++failing) {
+        std::istringstream in(t);
+        decorated_interval x(5.0, 6.0);
+        const std::size_t live = allocations_live;
+        failing_allocation = allocations_made + failing;
+        bool ran_out = false;
+        try {
+          in >> x;
+        } catch (const std::bad_alloc&) {
+          ran_out = true;
+        }
+        const bool failed = allocations_made >= failing_allocation;
+        failing_allocation = 0;
+        freed = freed && allocations_live == live;
+        right = ran_out ? failed && x.is_nai() && in.fail() && !in.bad()
+                        : failed ? in.bad() && x == decorated_interval(5.0, 6.0)
+                                 : !in.fail() && x == expected && x.decoration_part() == expected.decoration_part();
+        if (!failed || !right || !freed || failing > 5000) {
+          wrong = failing;
+          break;
+        }
+      }
+      check("allocation failure: operator>> of a decorated interval throws std::bad_alloc, x being NaI and failbit set", right,
+            [&] { return std::string(t) + ": allocation " + std::to_string(wrong); });
+      check("allocation failure: operator>> of a decorated interval frees all it allocated", freed && failing > 2,
+            [&] { return std::string(t) + ": allocation " + std::to_string(wrong); });
+    }
+
     /* A bare reading refuses a decorated literal once it has read its
        interval, which it frees */
     for (const char* const t : { "[1, 2]_com", "3.56?1_def", "[1/3, 2]_trv", "[nai]" }) {

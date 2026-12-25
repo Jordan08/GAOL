@@ -220,12 +220,9 @@ unsigned long long gaol_note_number(void *context, const char *text)
 }
 
 /*
-  Notes, in a decorated reading, that a literal writes an infinite bound: inf,
-  a bound left out, [entire] or the radius ? of an uncertain number (GAOL v5).
-  Its value is unbounded, which com does not decorate, "[1, inf]_com" being no
-  literal (12.11.4), where a bound beyond the doubles overflows only,
-  "[1, 1e400]_com" being [1, +oo]_dac (12.12.7): the interval of doubles is
-  the same.
+  Notes, in a decorated reading, that the lexer has read an uncertain number
+  with the radius ?, which is infinite (GAOL v5): what unbounded_node says of
+  the other literals
 */
 void gaol_note_unbounded(void *context)
 {
@@ -405,11 +402,47 @@ static expr_node *gaol_constant(void *context, const interval& I)
   }
 }
 
-// The leaf of [entire] and of [,], whose bounds are infinite
+/*
+  The leaf of a literal that writes an infinite bound (GAOL v5): inf, alone or
+  behind signs, a bound left out, [entire], or a literal of these in the place
+  of the bound, [1, [2, inf]]. The literal is unbounded, which com does not
+  decorate, "[1, inf]_com" being no literal (12.11.4), where a bound beyond the
+  doubles overflows only, "[1, 1e400]_com" being [1, +oo]_dac (12.12.7): the
+  interval of doubles is the same. An infinity inside an operation is no bound
+  that is written: the bound is computed, and its overflow gives dac too,
+  "[1, 2*inf]_com" as "[1, 2*1e400]_com".
+*/
+class unbounded_node : public interval_node {
+public:
+  unbounded_node(const interval& I, bool left, bool right) : interval_node(I), left_(left), right_(right) {}
+  bool left() const { return left_; }
+  bool right() const { return right_; }
+private:
+  bool left_, right_;
+};
+
+// Whether the left bound of a literal whose left bound is e writes an infinity, and the right one
+static bool gaol_unbounded_left(expr_node *e)
+{
+  const unbounded_node *const literal = dynamic_cast<const unbounded_node*>(e);
+  return literal != 0 ? literal->left() : gaol_literal_infinity(e) != 0;
+}
+
+static bool gaol_unbounded_right(expr_node *e)
+{
+  const unbounded_node *const literal = dynamic_cast<const unbounded_node*>(e);
+  return literal != 0 ? literal->right() : gaol_literal_infinity(e) != 0;
+}
+
+// The leaf of [entire] and of [,], whose bounds are infinite, as gaol_number()
 static expr_node *gaol_entire(void *context)
 {
-  gaol_note_unbounded(context);
-  return gaol_constant(context, interval::universe());
+  try {
+    return gaol_node(new unbounded_node(interval::universe(), true, true));
+  } catch (...) {
+    gaol_context(context)->exception = std::current_exception();
+    return 0;
+  }
 }
 
 /*
@@ -915,10 +948,12 @@ static expr_node *gaol_literal(void *context, gaol_literal_form form, expr_node 
       const bool infinite = (l != 0 && (form == gaol_point ? gaol_literal_infinity(l) != 0
                                                            : gaol_literal_infinity(l) > 0))
                             || (r != 0 && gaol_literal_infinity(r) < 0);
-      if (form == gaol_left_only || form == gaol_right_only || (l != 0 && gaol_literal_infinity(l) != 0)
-          || (r != 0 && gaol_literal_infinity(r) != 0)) {
-        gaol_note_unbounded(context);
-      }
+      const bool unbounded_left = (l == 0) || gaol_unbounded_left(l);
+      const bool unbounded_right = (form == gaol_point) ? gaol_unbounded_right(l) : (r == 0) || gaol_unbounded_right(r);
+      const auto literal = [&](const interval& I) {
+        return (unbounded_left || unbounded_right) ? gaol_node(new unbounded_node(I, unbounded_left, unbounded_right))
+                                                   : gaol_leaf(I);
+      };
       if (form == gaol_point) {
         // [+inf] and [-inf] hold no interval (10.5.8): UndefinedOperation
         // (GAOL v5). The value of an expression that is the empty set is no
@@ -926,7 +961,7 @@ static expr_node *gaol_literal(void *context, gaol_literal_form form, expr_node 
         if (infinite) {
           gaol_context(context)->signals.undefined = true;
         }
-        result = gaol_leaf(infinite ? interval::emptyset() : lv);
+        result = literal(infinite ? interval::emptyset() : lv);
       } else if (form != gaol_degenerate) {
         // l is above u: the numbers lie on both sides of a double, or strictly inside the same interval
         const bool same = (form == gaol_bounded)
@@ -955,7 +990,7 @@ static expr_node *gaol_literal(void *context, gaol_literal_form form, expr_node 
                    && gaol_literal_infinity(l) >= 0 && gaol_literal_infinity(r) <= 0) {
           gaol_context(context)->signals.possibly_undefined = true;
         }
-        result = gaol_leaf(value);
+        result = literal(value);
       } else if (gaol_inside(l) || gaol_inside(r)) {
         GAOL_PARSING_ERROR(context, std::invalid_argument,
           "a bound of a degenerate interval is a number that is not a double");
@@ -1003,7 +1038,8 @@ static bool gaol_result(void *context, expr_node *e)
 
 /*
   The decorated literal sx_sd that the whole string is, e being the leaf of
-  sx, which it releases, and d its decoration (12.11.4, GAOL v5), and [nai]:
+  sx, which it releases, and d its decoration (12.11.4, GAOL v5), and [nai];
+  the lexer has noted whether an uncertain number is unbounded:
   false, which the parsing aborts with as for a syntax error, in a bare
   reading, which reads neither. The combinations that 11.4 forbids are left to
   the caller of the parser (gaol_core::gaol_parse_decorated()).
@@ -1014,6 +1050,9 @@ static bool gaol_decorated_result(void *context, expr_node *e, ::gaol_core::deco
   if (text == 0) {
     gaol_release(e);
     return false;
+  }
+  if (dynamic_cast<uncertain_node*>(e) == 0) {
+    text->unbounded = dynamic_cast<unbounded_node*>(e) != 0;
   }
   text->suffixed = true;
   text->suffix = d;
