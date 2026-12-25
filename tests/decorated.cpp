@@ -914,6 +914,7 @@ public:
     TEST_TRUE(reads("[2]_def", 2.0, 2.0, decoration::def) && reads("[-inf, 2]_dac", -inf, 2.0, decoration::dac));
     // Whatever the case of the letters, and the blanks between the tokens
     TEST_TRUE(reads("[1,2]_COM", 1.0, 2.0, decoration::com) && reads("\t[ 1 , 2 ] _Dac \n", 1.0, 2.0, decoration::dac));
+    TEST_TRUE(reads("[1, 2]_DEF", 1.0, 2.0, decoration::def) && reads("[1, 2]_Trv", 1.0, 2.0, decoration::trv));
     // The empty set and the whole line
     TEST_TRUE(reads("[empty]", 1.0, 0.0, decoration::trv) && reads("[ ]_trv", 1.0, 0.0, decoration::trv));
     TEST_TRUE(reads("[entire]", -inf, inf, decoration::dac) && reads("[,]_def", -inf, inf, decoration::def));
@@ -952,6 +953,8 @@ public:
     TEST_TRUE(reads("[-1, sin([entire])]_com", -1.0, 1.0, decoration::com) && reads("[sin([1, inf]), 2]_com", -1.0, 2.0, decoration::com));
     TEST_TRUE(reads("[sin([entire]), 1e400]_com", -1.0, inf, decoration::dac) && reads("[1, 2*inf]_com", 1.0, inf, decoration::dac));
     TEST_TRUE(reads("[-inf-1, 2]_com", -inf, 2.0, decoration::dac) && reads("[1, 1*5??u]_com", 1.0, inf, decoration::dac));
+    // nor is the one of a literal behind a sign
+    TEST_TRUE(reads("[1, -[-inf, -2]]_com", 1.0, inf, decoration::dac) && reads("[-[2, inf], 3]_com", -inf, 3.0, decoration::dac));
     // The infinite bound of a literal in the place of a bound, on the side that is taken and on the other
     TEST_TRUE(reads("[[-inf, 1], 1e400]_dac", -inf, inf, decoration::dac) && reads("[[-3, 1], [2, 4]]_com", -3.0, 4.0, decoration::com));
     reset();
@@ -962,7 +965,7 @@ public:
       "[1, inf]_com", "[-inf, 1]_com", "[-inf, inf]_com", "[1, +infinity]_com", "[1,]_com", "[,1]_com", "[,]_com",
       "[entire]_com", "5??_com", "5??u_com", "5??d_com", "[-inf, 1e400]_com", "[[1, inf]]_com", "[[entire]]_com",
       "[1, (inf)]_com", "[1, -(-inf)]_com", "[1, [2, inf]]_com", "[1, [2,]]_com", "[[-inf, 2], 3]_com", "[[,2],]_com",
-      "[[-inf, [1, 2]]]_com", "[1, [entire]]_com" };
+      "[[-inf, [1, 2]]]_com", "[1, [entire]]_com", "[[entire], 3]_com", "[[,], 3]_com" };
     for (const char* s : unbounded) {
       gaol_unit::check(refuses(s), __LINE__, std::string("NaI for ") + s);
     }
@@ -976,7 +979,8 @@ public:
       "[empty]_com", "[empty]_dac", "[ ]_def", "[sqrt(-1)]_com", "[1, 2]_ill", "[empty]_ill", "[nai]_ill", "[nai]_trv",
       "[1, 2]_", "[1, 2]_co", "[1, 2]_comm", "[1, 2]_com_", "[1, 2]com", "[1, 2]_com_com", "[1, 2]_ com",
       // a decoration after what is no literal, or inside an expression
-      "_com", "0.5_com", "pi_com", "1+[1, 2]_com", "[1, 2]_com+1", "-[1, 2]_com", "([1, 2])_com", "sqrt([1, 2])_com",
+      "_com", "0.5_com", "pi_com", "1+[1, 2]_com", "[1, 2]_com+1", "-[1, 2]_com", "+[1, 2]_com", "([1, 2])_com",
+      "sqrt([1, 2])_com",
       "sqrt([1, 2]_com)", "[[1, 2]_com, 3]", "empty_trv", "nai", "[nai]+1", "[nai, 1]", "-[nai]",
       // the literals that hold no interval, and the texts that are none
       "[2, 1]", "[2, 1]_com", "[2, 1]_trv", "[inf]", "[1, -inf]_dac", "[2, 1]+1", "[1.00000000000000002, 1.00000000000000001]_com",
@@ -985,6 +989,11 @@ public:
       gaol_unit::check(refuses(s), __LINE__, std::string("NaI for ") + s);
     }
     TEST_TRUE(refuses(std::string("[1, 2]_com\0", 11)) && refuses(std::string("[1, 2]\0_com", 11)));
+    // A literal that holds no interval, inside an expression whose value is one
+    TEST_TRUE(refuses("exp([2, 1])") && refuses("[-1, [2, 1]]_com"));
+    reset();
+    TEST_TRUE(is_nai(gaol::textToDecoratedInterval("hull([2, 1], 3)")) && signals(1, 0, 0));
+    TEST_TRUE(is_nai(gaol_ieee1788::textToDecoratedInterval("convexHull([2, 1], 3)")) && signals(2, 0, 0));
     // An error the reader throws for the bare reading of GAOL
     reset();
     TEST_TRUE(is_nai(gaol::textToDecoratedInterval("nth_root(8, 1.5)")) && signals(1, 0, 0));
@@ -1037,9 +1046,22 @@ public:
         thrown = true;
       }
       gaol_unit::check(thrown && signals(1, 0, 0), __LINE__, std::string("std::invalid_argument for ") + s);
+      std::istringstream is(s);
+      interval I(5.0, 6.0);
+      reset();
+      thrown = false;
+      try {
+        is >> I;
+      } catch (const std::invalid_argument&) {
+        thrown = true;
+      }
+      gaol_unit::check(thrown && I.is_empty() && is.fail() && signals(1, 0, 0), __LINE__, std::string("operator>> refuses ") + s);
 #else
       static_cast<void>(thrown);
 #endif
+      interval parsed(5.0, 6.0);
+      reset();
+      gaol_unit::check(!gaol_core::parse_interval(s, parsed) && signals(1, 0, 0), __LINE__, std::string("parse_interval() refuses ") + s);
     }
   }
 
@@ -1094,6 +1116,24 @@ public:
     TEST_TRUE(has(exactToDecoratedInterval("rootn(8, 3)"), 2.0, 2.0, decoration::com));
     TEST_TRUE(has(exactToDecoratedInterval(std::string("rootn(8, 3)")), 2.0, 2.0, decoration::com));
     TEST_TRUE(no_signal());
+    TEST_TRUE(is_nai(exactToDecoratedInterval(std::string("[1, 2]_com\0", 11))) && signals(1, 0, 0));
+    reset();
+    // intervalToText() follows neither the format of the intervals nor a stream, which operator<< does
+    for (const gaol::interval_format::format_t f : { gaol::interval_format::width, gaol::interval_format::center,
+                                                     gaol::interval_format::hexa, gaol::interval_format::agreeing }) {
+      interval::format(f);
+      TEST_TRUE(intervalToText(dv(1.0, 2.0, decoration::com)) == "[1, 2]_com");
+    }
+    interval::format(gaol::interval_format::center);
+    std::ostringstream internal;
+    internal << std::internal << std::setw(12) << dv(-2.0, -1.0, decoration::def) << '|' << std::setw(6) << decoration::com << '|';
+    interval::format(gaol::interval_format::bounds);
+    TEST_TRUE(internal.str() == "-    1.5_def|   com|");
+    std::ostringstream signs, bare_signs;
+    signs << std::scientific << std::showpos << dv(1.0, 2.0, decoration::com);
+    bare_signs << std::scientific << std::showpos << interval(1.0, 2.0);
+    TEST_TRUE(signs.str() == bare_signs.str() + "_com" && bare_signs.str() != "[1, 2]");
+    TEST_TRUE(no_signal());
   }
 
   // operator>>: a line each, NaI and failbit for one that is no decorated interval
@@ -1121,8 +1161,11 @@ public:
     std::istringstream nul(std::string("[1, 2]_com\0 junk\n", 17));
     reset();
     TEST_TRUE(!(nul >> x) && is_nai(x) && signals(1, 0, 0));
-    x = dv(5.0, 5.0, decoration::trv);
+    // The blanks before the text are skipped whatever the flag skipws, as for an interval
+    std::istringstream blanks("\n  [1, 2]_com\n");
     reset();
+    TEST_TRUE(blanks >> std::noskipws >> x && has(x, 1.0, 2.0, decoration::com) && no_signal());
+    x = dv(5.0, 5.0, decoration::trv);
     // The end of the input: failbit, x left as it was, and no signal
     is.clear();
     TEST_TRUE(!(is >> x) && has(x, 5.0, 5.0, decoration::trv) && no_signal());
@@ -1153,8 +1196,17 @@ public:
     } catch (const handler_error&) {
       thrown = true;
     }
-    gaol::set_exception_handler(count_signal);
     TEST_TRUE(thrown && is_nai(x) && throwing.fail());
+    // An undecided order is no failure: x is read and the stream good
+    std::istringstream undecided("[1/3, 1/3]_def\n");
+    thrown = false;
+    try {
+      undecided >> x;
+    } catch (const handler_error&) {
+      thrown = true;
+    }
+    gaol::set_exception_handler(count_signal);
+    TEST_TRUE(thrown && dec(x) == decoration::def && undecided.good());
   }
 };
 

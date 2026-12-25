@@ -2269,7 +2269,9 @@ namespace
       "[0.3, 0.30000000000000001]", "[0.30000000000000001, 0.3]",
       "[0." + std::string(300, '3') + ", 0." + std::string(300, '3') + "1]",
       // The decorated literals, which only the decorated reading reads
-      "[0.3, 0.30000000000000001]_com", "3.56?1_def", "[" + digits + ", inf]_dac",
+      "[0.3, 0.30000000000000001]_com", "3.56?1_def", "[" + digits + ", inf]_dac", "[,]_def",
+      // [entire], alone in its class of leaves, built apart
+      "1+[entire]", "[1, [entire]]",
     };
     // The bare readings of the two namespaces, and the decorated one
     for (const std::string& t : texts) {
@@ -2327,6 +2329,10 @@ namespace
       std::size_t failing = 1, wrong = 0;
       for (;; ++failing) {
         std::istringstream in(t);
+        if (failing % 2 == 0) {
+          // std::bad_alloc leaves operator>>, not the exception of the stream
+          in.exceptions(std::ios_base::failbit);
+        }
         decorated_interval x(5.0, 6.0);
         const std::size_t live = allocations_live;
         failing_allocation = allocations_made + failing;
