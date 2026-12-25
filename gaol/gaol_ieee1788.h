@@ -54,8 +54,8 @@
  * interval_exception in gaol/core/gaol_interval_core.h.
  *
  * The decorated intervals (Clause 11) are those of gaol/core/gaol_decorated.h,
- * under the names of the standard below (GAOL v5); their literals and the
- * decorated textToInterval are not provided yet. The operations of the
+ * under the names of the standard below (GAOL v5), the decorated
+ * textToInterval being textToDecoratedInterval. The operations of the
  * standard GAOL does not provide are listed at the end of this file.
  *--------------------------------------------------------------------------
  * Copyright (c) 2026 ENSTA, France
@@ -715,6 +715,33 @@ namespace gaol_ieee1788 {
   //! isNaI(x) of 12.12.9
   GAOL_NODISCARD inline bool isNaI(const decorated_interval& x) { return x.is_nai(); }
 
+  /*!
+    d-textToInterval(s) of 12.12.7 (GAOL v5), C++ having no two functions of
+    the same name that differ by their result only: y_d for a decorated
+    literal (12.11.4), "[1, 2]_com", NaI for "[nai]", and newDec(y) for a text
+    that textToInterval(s) reads as y. NaI for any other, after a signal of
+    UndefinedOperation, one that holds a literal of no interval ("[2, 1]") or a
+    decoration that 11.4 forbids ("[empty]_def", "[1, inf]_com") included; com
+    is dac where a bounded literal overflows, "[1, 1e400]_com". See
+    gaol::textToDecoratedInterval(), which reads the names of GAOL where this
+    one reads those of the standard.
+  */
+  GAOL_NODISCARD extern GAOL_PUBLIC decorated_interval textToDecoratedInterval(const std::string& s);
+  //! textToDecoratedInterval(s) for a C string: a null pointer, which is no string, gives NaI and signals UndefinedOperation (GAOL v5)
+  GAOL_NODISCARD extern GAOL_PUBLIC decorated_interval textToDecoratedInterval(const char* s);
+  /*!
+    intervalToText(x) of 13.3 for a decorated interval (GAOL v5): the text of
+    its interval part followed by its decoration, "[1, 2]_com", and "[nai]"
+    for NaI, a decorated literal whose interval contains that of x
+  */
+  GAOL_NODISCARD extern GAOL_PUBLIC std::string intervalToText(const decorated_interval& x);
+  //! exact_string(x), which exactToDecoratedInterval() reads back as x; not in the standard, whose intervalToExact is of bare intervals (13.4; GAOL v5)
+  GAOL_NODISCARD inline std::string intervalToExact(const decorated_interval& x) { return ::gaol_core::exact_string(x); }
+  //! textToDecoratedInterval(s), with its signals (GAOL v5)
+  GAOL_NODISCARD inline decorated_interval exactToDecoratedInterval(const std::string& s) { return textToDecoratedInterval(s); }
+  //! textToDecoratedInterval(s) for a C string (GAOL v5)
+  GAOL_NODISCARD inline decorated_interval exactToDecoratedInterval(const char* s) { return textToDecoratedInterval(s); }
+
   GAOL_NODISCARD inline decorated_interval neg(const decorated_interval& x) { return -x; }
   GAOL_NODISCARD inline decorated_interval add(const decorated_interval& x, const decorated_interval& y) { return x + y; }
   GAOL_NODISCARD inline decorated_interval sub(const decorated_interval& x, const decorated_interval& y) { return x - y; }
@@ -920,8 +947,6 @@ namespace gaol_ieee1788 {
 
   /*
     Not provided, GAOL having no such operation:
-      - the decorated literals (12.11.4): the decorated textToInterval and
-        intervalToText, and the decorated version of exactToInterval;
       - the slope functions (Table 10.6);
       - the reduction operations sum, dot, sumSquare and sumAbs (12.12.12),
         and the exact ones of 12.13.5;

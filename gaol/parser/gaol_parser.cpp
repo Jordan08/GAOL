@@ -86,4 +86,54 @@ namespace gaol_core {
     }
   }
 
+  bool gaol_parse_decorated(const char* s, std::size_t n, decorated_interval& out, parsing_names names,
+                            literal_signals& signals)
+  {
+    out = nai();
+    interval x;
+    decorated_text text;
+    bool read;
+#if GAOL_EXCEPTIONS_ENABLED
+    // NaI is the answer to a text that the reader refuses with an error too
+    try {
+      read = gaol_parse_string(s, n, x, names, signals, &text);
+    } catch (const std::invalid_argument&) {
+      read = false;
+    } catch (const std::domain_error&) {
+      read = false;
+    }
+#else
+    read = gaol_parse_string(s, n, x, names, signals, &text);
+#endif
+    if (!read || signals.undefined) {
+      return false;
+    }
+    if (text.nai) {
+      return true;
+    }
+    if (!text.suffixed) {
+      out = new_dec(x);
+      return true;
+    }
+    // The combinations that 11.4 forbids are no literal, Empty_def and an
+    // unbounded x_com; where the literal writes no infinite bound, the
+    // interval of doubles alone is unbounded, and com is dac (12.12.7). One
+    // inside a bound, "[sin([entire]), 2]_com", leaves the interval bounded
+    if (x.is_empty() ? text.suffix != decoration::trv
+                     : (text.suffix == decoration::com && text.unbounded && gaol_detail::dec_unbounded(x))) {
+      return false;
+    }
+    out = set_dec(x, text.suffix);
+    return true;
+  }
+
+  decorated_interval read_decorated(const char* s, std::size_t n, parsing_names names)
+  {
+    literal_signals signals = { false, false };
+    decorated_interval x = nai();
+    const bool read = s != nullptr && gaol_parse_decorated(s, n, x, names, signals);
+    signal_reading(!read, signals);
+    return x;
+  }
+
 } // namespace gaol_core

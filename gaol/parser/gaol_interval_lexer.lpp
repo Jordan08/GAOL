@@ -86,6 +86,9 @@ extern void gaol_lexer_failed(void *context);
 // reading, and gives its rank (gaol/parser/gaol_interval_parser.ypp; GAOL v5)
 extern unsigned long long gaol_note_number(void *context, const char *text);
 
+// Notes that a literal writes an infinite bound (gaol/parser/gaol_interval_parser.ypp, GAOL v5)
+extern void gaol_note_unbounded(void *context);
+
 // The function of a name, in the table of the names the string is read with,
 // which the context of the reading gives (gaol/parser/gaol_interval_parser.ypp); 0
 // for a name that is not in it
@@ -662,9 +665,11 @@ namespace {
     or ?, for an infinite radius, v the direction d or u, and e an exponent
     written as e and an integer. Returns UNCERTAIN_CST, with lval->itv set
     to the tightest interval of doubles enclosing the interval the number
-    denotes: [m-r, m+r] times 10^e, [m-r, m] for d, [m, m+r] for u.
+    denotes: [m-r, m+r] times 10^e, [m-r, m] for d, [m, m+r] for u. An
+    infinite radius is noted in the context of the reading, for the
+    decoration com of a decorated literal (gaol_note_unbounded()).
   */
-  int gaol_read_uncertain(const char *s, YYSTYPE *lval)
+  int gaol_read_uncertain(const char *s, YYSTYPE *lval, void *context)
   {
     const long long exponent_bound = gaol_exponent_bound(s);
     gaol_decimal m;
@@ -723,6 +728,7 @@ namespace {
     double l, r;
     if (infinite) {
       // m??d is [-oo, m], m??u is [m, +oo], m?? is [-oo, +oo]
+      gaol_note_unbounded(context);
       double ml, mr;
       gaol_enclose_decimal(m, exponent - places, ml, mr);
       l = (direction == 'u') ? ml : -GAOL_INFINITY;
@@ -834,6 +840,15 @@ SPACE		[ \t\r\n]+
 "pi"		{ return PI_STR; }
 "dmin"                     { return DMIN_STR; }
 "dmax"                    { return DMAX_STR; }
+"nai"		{ /* NaI and the decorations of the decorated literals
+			     (12.11.4, GAOL v5), which the grammar takes in a
+			     decorated reading only: before, a name that is no
+			     function, as "_ill" and "_co" still are */
+			  return NAI_STR; }
+"_com"		{ yylval->dec = ::gaol_core::decoration::com; return DECORATION; }
+"_dac"		{ yylval->dec = ::gaol_core::decoration::dac; return DECORATION; }
+"_def"		{ yylval->dec = ::gaol_core::decoration::def; return DECORATION; }
+"_trv"		{ yylval->dec = ::gaol_core::decoration::trv; return DECORATION; }
 [a-z_][a-z0-9_]*	{ /* The name of a function, looked for in the table of the
 			     names the string is read with, those of GAOL or those
 			     of IEEE 1788-2015 (gaol_lookup_function() in
@@ -861,7 +876,7 @@ SPACE		[ \t\r\n]+
 0x({HEXDIGIT}*"."{HEXDIGIT}+|{HEXDIGIT}+"."?)(p[+-]?{DIGIT}+)?	{ return gaol_read_number(yytext, yylval, yyextra); }
 0o({OCTDIGIT}*"."{OCTDIGIT}+|{OCTDIGIT}+"."?)(p[+-]?{DIGIT}+)?	{ return gaol_read_number(yytext, yylval, yyextra); }
 0b({BINDIGIT}*"."{BINDIGIT}+|{BINDIGIT}+"."?)(p[+-]?{DIGIT}+)?	{ return gaol_read_number(yytext, yylval, yyextra); }
-[+-]?({DECSIGNIFICAND})"?"({DIGIT}+|"?")?[du]?({E})?	{ return gaol_read_uncertain(yytext, yylval); }
+[+-]?({DECSIGNIFICAND})"?"({DIGIT}+|"?")?[du]?({E})?	{ return gaol_read_uncertain(yytext, yylval, yyextra); }
 {SPACE}		{  }
 .		{ return UNEXPECTED_CHAR; /* Just to avoid stopping here */ }
 %%

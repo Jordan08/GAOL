@@ -287,6 +287,32 @@ namespace gaol {
   GAOL_NODISCARD extern GAOL_PUBLIC interval textToInterval(const char* sl, const std::string& sr);
   //! \overload textToInterval(sl, sr) with a std::string and a C string: a null pointer throws std::invalid_argument (GAOL v5)
   GAOL_NODISCARD extern GAOL_PUBLIC interval textToInterval(const std::string& sl, const char* sr);
+  /*!
+    textToDecoratedInterval(s): the decorated interval s writes (GAOL v5), the
+    decorated textToInterval of IEEE 1788-2015 (12.12.7) with the names of the
+    functions of GAOL. s is
+    - a decorated literal (12.11.4), an interval literal followed by a
+      decoration, "[1, 2]_com", "[1, inf]_dac", "3.56?1_def" or
+      "[empty]_trv", whatever the case of the letters. The decorations that
+      11.4 forbids make no literal: "[empty]_com", and "[1, inf]_com", com
+      asking for a bounded interval. com is read as dac where the interval of
+      doubles alone is unbounded, "[1, 1e400]_com" being [1, +oo]_dac;
+    - "[nai]", NaI;
+    - or any other text that textToInterval(s) reads, y: new_dec(y), com for
+      "[1, 2]" and dac for "[1, inf]". An expression is decorated as its value,
+      not as its evaluation: "sqrt([-1, 4])" is [0, 2]_com, as
+      new_dec(sqrt(interval(-1, 4))).
+    Any other text gives NaI, after a signal of UndefinedOperation to the
+    handler of the thread (see interval_exception), and throws nothing, where
+    textToInterval() throws std::invalid_argument: a text that is no literal,
+    one that holds a literal of no interval, as "[2, 1]", and a decoration
+    after an expression, "1+[1, 2]_com". A literal [l, u] whose order the
+    reader cannot decide signals PossiblyUndefinedOperation, as for
+    textToInterval(). Throws std::bad_alloc when memory runs out.
+  */
+  GAOL_NODISCARD extern GAOL_PUBLIC decorated_interval textToDecoratedInterval(const std::string& s);
+  //! \overload textToDecoratedInterval(s) for a C string: a null pointer, which is no string, gives NaI and signals UndefinedOperation (GAOL v5)
+  GAOL_NODISCARD extern GAOL_PUBLIC decorated_interval textToDecoratedInterval(const char* s);
 
 } // namespace gaol
 

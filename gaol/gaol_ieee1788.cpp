@@ -18,6 +18,7 @@
   \date   2026-10-16
 */
 
+#include <cstring>
 #include <stdexcept>
 #include <string>
 
@@ -113,6 +114,25 @@ namespace gaol_ieee1788 {
       return "[empty]";
     }
     return ::gaol_core::literal_text(x);
+  }
+
+  // The decorated reading and writing (gaol/gaol_ieee1788.h, GAOL v5)
+  decorated_interval textToDecoratedInterval(const std::string& s)
+  {
+    return ::gaol_core::read_decorated(s.data(), s.size(), ::gaol_core::parsing_names::ieee1788);
+  }
+
+  decorated_interval textToDecoratedInterval(const char* s)
+  {
+    return ::gaol_core::read_decorated(s, s == nullptr ? 0 : std::strlen(s), ::gaol_core::parsing_names::ieee1788);
+  }
+
+  std::string intervalToText(const decorated_interval& x)
+  {
+    if (x.is_nai()) {
+      return "[nai]";
+    }
+    return ::gaol_core::literal_text(::gaol_detail::part(x)) + ::gaol_core::decoration_suffix(x.decoration_part());
   }
 
 } // namespace gaol_ieee1788

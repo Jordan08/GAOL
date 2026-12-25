@@ -39,6 +39,7 @@
 #define GAOL_DECORATED_H
 
 #include <iosfwd>
+#include <string>
 #include <utility>
 
 #include "gaol/core/gaol_interval_core.h"
@@ -495,6 +496,33 @@ namespace gaol_core {
   GAOL_NODISCARD GAOL_PUBLIC bool operator==(const decorated_interval& x, const decorated_interval& y);
   //! The negation of ==, false for NaI as the other comparisons are
   GAOL_NODISCARD GAOL_PUBLIC bool operator!=(const decorated_interval& x, const decorated_interval& y);
+
+  /*!
+    Writes x (GAOL v5): its interval part as operator<< writes an interval, in
+    the format of the intervals (interval::format()), and its decoration after
+    it, "[1, 2]_com", "[empty]_trv"; "[nai]" for NaI. The width of os applies
+    to the whole. In the bounds format, the default one, and in the hexa one,
+    the text is a decorated literal of IEEE 1788-2015 (12.11.4), which
+    operator>> and textToDecoratedInterval() read.
+  */
+  GAOL_PUBLIC std::ostream& operator<<(std::ostream& os, const decorated_interval& x);
+  /*!
+    Reads a decorated interval, written on a line, from is (GAOL v5), as
+    operator>> does an interval: the blanks before the line are skipped, and at
+    the end of the input failbit is set and x is left as it was. The line is
+    read as gaol::textToDecoratedInterval() reads a text. One that gives NaI,
+    but for "[nai]", sets failbit, after which x is NaI, and signals
+    UndefinedOperation; no error of GAOL is thrown, where the reading of an
+    interval throws std::invalid_argument.
+  */
+  GAOL_PUBLIC std::istream& operator>>(std::istream& is, decorated_interval& x);
+  /*!
+    The exact text of x (GAOL v5): exact_string() of its interval part,
+    followed by its decoration, "[0x1p+0, 0x1p+1]_com"; "[nai]" for NaI.
+    textToDecoratedInterval() reads it back as x, a zero bound but for its
+    sign.
+  */
+  GAOL_NODISCARD GAOL_PUBLIC std::string exact_string(const decorated_interval& x);
 
 } // namespace gaol_core
 

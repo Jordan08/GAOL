@@ -2268,12 +2268,19 @@ namespace
       // [l, u] of numbers between the same two doubles, compared by their texts, kept by the reading
       "[0.3, 0.30000000000000001]", "[0.30000000000000001, 0.3]",
       "[0." + std::string(300, '3') + ", 0." + std::string(300, '3') + "1]",
+      // The decorated literals, which only the decorated reading reads
+      "[0.3, 0.30000000000000001]_com", "3.56?1_def", "[" + digits + ", inf]_dac",
     };
+    // The bare readings of the two namespaces, and the decorated one
     for (const std::string& t : texts) {
-      for (int standard = 0; standard < 2; ++standard) {
-        const auto read = [&] { return standard ? gaol_ieee1788::textToInterval(t) : textToInterval(t); };
+      for (int reader = (t.find('_') != std::string::npos && t.find('(') == std::string::npos) ? 2 : 0; reader < 3; ++reader) {
+        const auto read = [&] {
+          return reader == 2 ? ::gaol_detail::part(gaol::textToDecoratedInterval(t))
+                             : reader == 1 ? gaol_ieee1788::textToInterval(t) : textToInterval(t);
+        };
         const interval expected = read();
-        const std::string what = std::string(standard ? "gaol_ieee1788::" : "gaol::") + "textToInterval(\""
+        const std::string what = std::string(reader == 2 ? "gaol::textToDecoratedInterval(\""
+                                             : reader == 1 ? "gaol_ieee1788::textToInterval(\"" : "gaol::textToInterval(\"")
                                  + t.substr(0, 40) + (t.size() > 40 ? "...\")" : "\")");
         bool right = true, freed = true;
         std::size_t failing = 1, wrong = 0;
@@ -2308,6 +2315,15 @@ namespace
         check("allocation failure: a reading frees all it allocated", freed,
               [&] { return what + ": allocation " + std::to_string(wrong); });
       }
+    }
+
+    /* A bare reading refuses a decorated literal once it has read its
+       interval, which it frees */
+    for (const char* const t : { "[1, 2]_com", "3.56?1_def", "[1/3, 2]_trv", "[nai]" }) {
+      const std::size_t live = allocations_live;
+      const bool empty = gaol_ieee1788::textToInterval(t).is_empty();
+      const bool freed = (allocations_live == live);
+      check("decorated literal: a bare reading refuses it and frees all it allocated", empty && freed, [&] { return std::string(t); });
     }
 
     /* The evaluation of a chain of 300 sums, 1 + (1 + (...)), whose values
