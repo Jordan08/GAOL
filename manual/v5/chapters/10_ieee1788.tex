@@ -42,7 +42,8 @@ between the names of the standard and those of GAOL, then details
 functions of \ieee{atan2}. The fourth describes the reading of intervals
 with the names of the standard, the fifth the exceptions of the standard,
 which the constructors and the readers signal to a handler of the program,
-and the sixth lists what GAOL does not
+the sixth the decorated intervals and their literals,
+and the seventh lists what GAOL does not
 provide of the standard. The names of the other interval libraries, next to
 those of GAOL and of the standard, are compared in
 Chapter~\ref{chap:overview} (\pxref{sec:other-libraries}).
@@ -90,7 +91,8 @@ int main(void)
 A program opens \code{gaol} or \code{gaol\_ieee1788}, not both
 (\pxref{sec:namespaces}). The functions that have the same name and the same
 meaning in both are the same functions; the ones whose meaning differs,
-\code{pow} and \code{textToInterval}, exist in each namespace, and a program
+\code{pow}, \code{textToInterval} and \code{textToDecoratedInterval}, exist in
+each namespace, and a program
 that opened both would find each call ambiguous.
 
 \begin{Rem}\label{rem:ieee1788-shadow}
@@ -307,7 +309,8 @@ is optional, and \itv{-\infty}{+\infty} when it is left out (10.5.4).
     current precision, whatever the format and locale\\
   \code{intervalToExact(x)} & \code{exact\_string(x)}\\
   \code{exactToInterval(s)} & \code{textToInterval(s)} of \code{gaol\_ieee1788}\\
-  \code{exactToDecoratedInterval(s)} & \code{textToDecoratedInterval(s)} of \code{gaol\_ieee1788}\\
+  \code{exactToDecoratedInterval(s)} (not in the standard, named after
+    \ieee{exactToInterval}) & \code{textToDecoratedInterval(s)} of \code{gaol\_ieee1788}\\
   \hline
 \end{longtable}
 \endgroup
@@ -694,7 +697,8 @@ standard propagates them, \element{ill} $<$ \element{trv} $<$ \element{def}
 $<$ \element{dac} $<$ \element{com}, and which \code{operator<{}<} writes
 under these names. The type and the functions below are in \code{gaol\_core},
 \code{gaol} and \code{gaol\_ieee1788} (\file{gaol/core/gaol\_decorated.h},
-which \file{gaol/gaol.h} includes).
+which \file{gaol/gaol.h} includes), but for the readers of strings, which each
+of the last two has (\pxref{sec:decorated-literals}).
 
 \begin{deftype}{class}{decorated\_interval}
   An interval and a decoration: 32 bytes with the SSE2 and NEON intervals, 24
@@ -821,12 +825,17 @@ int main(void)
 \cindex{decorated literals}\cindex{interval!reading}\cindex{interval!writing}%
 
 A \dfn{decorated literal} (12.11.4) is an interval literal followed by
-\code{\_com}, \code{\_dac}, \code{\_def} or \code{\_trv}, as
-\code{[1, 2]\_com}, \code{3.56?1\_def} or \code{[empty]\_trv}, or
+\mbox{\code{\_com}}, \mbox{\code{\_dac}}, \mbox{\code{\_def}} or
+\mbox{\code{\_trv}}, as
+\mbox{\code{[1, 2]\_com}}, \mbox{\code{3.56?1\_def}} or
+\mbox{\code{[empty]\_trv}}, or
 \code{[nai]}, whatever the case of the letters.\newinvfive{} The pairs of an
 interval and a decoration that 11.4 forbids are no literals: the empty set
-with another decoration than \element{trv}, and \element{com} with a
-literal that writes an infinite bound, as \code{[1, inf]\_com}. The functions
+with a decoration other than \element{trv}, and \element{com} with a
+literal that writes an infinite bound, \code{inf}, a bound left out,
+\code{[entire]} or the radius \code{??}, as \mbox{\code{[1, inf]\_com}}. GAOL
+reads more than the standard has: blanks before the decoration, and bounds that
+are expressions, as in a bare literal. The functions
 below read and write them.
 
 \deffunx{decorated\_interval}{textToDecoratedInterval}{(const std::string\& \var{s})}
@@ -837,9 +846,10 @@ below read and write them.
   no two functions \code{textToInterval(s)} that differ by their results only.
   \begin{itemize}
   \item A decorated literal gives its interval with its decoration, but
-    \element{dac} for \element{com} where the literal is bounded and its
-    interval of doubles is not: \code{"[1, 1e400]\_com"} is
-    \itv{1}{+\infty} with \element{dac}.
+    \element{dac} for \element{com} where the literal writes no infinite bound
+    and its interval of doubles is unbounded all the same:
+    \code{"[1, 1e400]\_com"} is \itv{1}{+\infty} with \element{dac}, and so
+    is \code{"[1, 2*inf]\_com"}, whose bound is computed.
   \item \code{"[nai]"} gives NaI, and signals nothing.
   \item Any other text that \code{textToInterval(\var{s})} reads, as an
     interval $y$, gives \code{new\_dec(y)}, as the standard has it for a bare
@@ -851,9 +861,9 @@ below read and write them.
     refused.
   \item Any other text, a null pointer and a literal that holds no interval,
     as \code{"[2, 1]"}, included, gives NaI after a signal of
-    \ieee{UndefinedOperation}. Nothing is thrown but \code{std::bad\_alloc},
-    in \code{gaol} either, whose \code{textToInterval()} throws: NaI, unlike
-    the empty set, is not the value of another text than \code{"[nai]"}.
+    \ieee{UndefinedOperation}. Only \code{std::bad\_alloc} is thrown, in both
+    namespaces: NaI, unlike the empty set, is the value of no text but
+    \code{"[nai]"}.
   \end{itemize}
   The bare readings, \code{textToInterval()} and \code{operator>{}>} of an
   \code{interval}, read no decorated literal.
@@ -930,7 +940,9 @@ is not in \code{gaol\_ieee1788} either, but for \code{sinhRev} and
 \code{tanhRev}, which are named after \ieee{coshRev}
 (Table~\ref{tab:ieee1788-operations}), for \code{centeredForm(m, r)}, the
 constructor \code{interval::centered\_form(m, r)} of a midpoint and a radius
-(\pxref{sec:constructors}), and for the operators of intervals, the
+(\pxref{sec:constructors}), for \code{exactToDecoratedInterval(s)} and the
+\code{intervalToExact(x)} of a decorated interval
+(\pxref{sec:decorated-literals}), and for the operators of intervals, the
 relational division \code{\%} among them, which the namespace names as
 \code{gaol\_core} does. \code{erf} and \code{erfc}, the
 error function and its complement, are two functions of GAOL that the

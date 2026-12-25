@@ -1062,7 +1062,8 @@ To take:
 
 ### Priority 5: longer term
 
-17. Decorations, or at least a "domain left" flag.
+17. Decorations, or at least a "domain left" flag. (Done since: the decorated
+    intervals of IEEE 1788-2015, `decorated_interval`.)
 18. A rounding that does not leak: per-instruction rounding (AVX-512, the
     FPCR of AArch64 in asm), as inari does, in the direction of P2746.
 19. Optional headers above the scalar core, from the examples: a box type,
