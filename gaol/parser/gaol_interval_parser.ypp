@@ -412,7 +412,8 @@ static expr_node *gaol_constant(void *context, const interval& I)
   that is written: the bound is computed, and its overflow gives dac too,
   "[1, 2*inf]_com" as "[1, 2*1e400]_com". So is a literal behind a minus sign,
   "[1, -[-inf, -2]]_com", but not behind a plus sign, which the grammar drops:
-  "[1, +[2, inf]]_com" is no literal, as "[1, [2, inf]]_com".
+  "[1, +[2, inf]]_com" is no literal, as "[1, [2, inf]]_com". A bare reading
+  makes such a leaf for [entire] and [,] only (gaol_literal()).
 */
 class unbounded_node : public interval_node {
 public:
@@ -950,8 +951,12 @@ static expr_node *gaol_literal(void *context, gaol_literal_form form, expr_node 
       const bool infinite = (l != 0 && (form == gaol_point ? gaol_literal_infinity(l) != 0
                                                            : gaol_literal_infinity(l) > 0))
                             || (r != 0 && gaol_literal_infinity(r) < 0);
-      const bool unbounded_left = (l == 0) || gaol_unbounded_left(l);
-      const bool unbounded_right = (form == gaol_point) ? gaol_unbounded_right(l) : (r == 0) || gaol_unbounded_right(r);
+      // In a decorated reading only, which alone asks for it: the casts took
+      // 5 to 15% of the time of a bare one
+      const bool decorated = gaol_context(context)->decorated != 0;
+      const bool unbounded_left = decorated && ((l == 0) || gaol_unbounded_left(l));
+      const bool unbounded_right = decorated && ((form == gaol_point) ? gaol_unbounded_right(l)
+                                                                      : (r == 0) || gaol_unbounded_right(r));
       const auto literal = [&](const interval& I) {
         return (unbounded_left || unbounded_right) ? gaol_node(new unbounded_node(I, unbounded_left, unbounded_right))
                                                    : gaol_leaf(I);
