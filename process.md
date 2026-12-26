@@ -14,7 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 22 décembre 2026, au commit `db8a89cb` de `dev` (la
+Dernière mise à jour : 26 décembre 2026, au commit `aadb30b1` de `dev` (la
+fusion de #509, hors des points : les tests sous Intel SDE sans les tailles de
+caches de la machine), après `db8a89cb` (la
 fusion de #507, une part de la tâche W hors des points : `interval` copiable
 trivialement), après `3693c9b2` (la fusion de #503, hors des points : le
 retrait de `gaol/float/` et de `GAOL_USING_SSE3_INSTRUCTIONS`), après
@@ -1112,7 +1114,7 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
   est passé sur `master` le 17 novembre), fais les registres dans un clone du
   scratchpad, dont tu pousses `origin` vers GitHub par SSH, sans le toucher.
 
-## 12. Où en est le travail (12 décembre 2026)
+## 12. Où en est le travail (26 décembre 2026)
 
 Les tâches de `TODO.md` (l'issue #179) ont été, depuis la version, celles de
 la relecture des 19 et 20 novembre (VA à VF, VH et VI sont faites, VG close),
@@ -1387,15 +1389,23 @@ git ls-remote --heads origin
   floats et de `GAOL_USING_SSE3_INSTRUCTIONS` ; 2.3, 3.109, 3.112 et 7.152) à
   15 h 25 UTC (`3693c9b2`), puis, le 22 décembre, #507 (une part de la tâche
   W : `interval` copiable trivialement ; 2.3, 3.113 et 7.153) à 21 h 57 UTC
-  (`db8a89cb`) ;
+  (`db8a89cb`), puis, le 26 décembre, #509 (hors des points : les tests sous
+  Intel SDE sans les tailles de caches de la machine ; 2.3, 3.114 et 7.154) à
+  12 h 43 UTC (`aadb30b1`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : #505 (la tâche W, 1/3 : les exceptions d'IEEE 1788-2015),
-  ouverte le 12 décembre, vise `dev-deco` depuis le 16 décembre (la base
+- **En cours** : la tâche W, en trois pull requests vers `dev-deco`, à
+  fusionner dans cet ordre : #505 (1/3 : les exceptions d'IEEE 1788-2015),
+  ouverte le 12 décembre, qui vise `dev-deco` depuis le 16 décembre (la base
   changée par le mainteneur ; `dev-deco` avancée sur `dev`, `db8a89cb`, le
-  22 décembre sur sa décision) ; #507, la part de la tâche W
-  que le mainteneur a voulue à part (*décidé le 20 décembre*, `TODO_DONE.md`
-  3.113), est fusionnée le 22 décembre ; restent sa part de la synthèse et
+  22 décembre sur sa décision), #508 (2/3 : le type et les opérations),
+  ouverte le 24, et #510 (3/3 : les littéraux décorés), ouverte le 26 ; #509
+  (hors des points : SDE sans les tailles de caches de la machine) est
+  fusionnée le 26 décembre, les registres faits (`TODO_DONE.md` 2.3 et 7.154),
+  et reste à reporter de `dev` dans `dev-deco` et les trois branches ; #507,
+  la part de la tâche W que le mainteneur a voulue à part (*décidé le 20
+  décembre*, `TODO_DONE.md` 3.113), est fusionnée le 22 décembre ; restent sa
+  part de la synthèse et
   trois questions à décider, dont le soname (`TODO.md`). #503 (le
   retrait de `gaol/float/`, une suite de #501, *décidée le 12 décembre*), qui
   retire aussi `GAOL_USING_SSE3_INSTRUCTIONS` et `-msse3` et refait la

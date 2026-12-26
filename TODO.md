@@ -1,7 +1,9 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `db8a89cb` de `dev` (la fusion
-de #507 le 22 décembre 2026 à 21 h 57 UTC, une part de la tâche W hors des
+Ce qui reste à faire sur GAOL v5 au commit `aadb30b1` de `dev` (la fusion
+de #509 le 26 décembre 2026 à 12 h 43 UTC, hors des points : les tests sous
+Intel SDE sans les tailles de caches de la machine ; avant, `db8a89cb`, la
+fusion de #507 le 22 décembre à 21 h 57 UTC, une part de la tâche W hors des
 points : `interval` copiable trivialement ; avant, `3693c9b2`, la fusion de
 #503 le 14 décembre à 15 h 25 UTC, hors des points : le retrait de
 `gaol/float/` et de `GAOL_USING_SSE3_INSTRUCTIONS` ; avant, `1d6eb4e9`, la
@@ -33,11 +35,15 @@ de la synthèse de la tâche VN, faite le 12 décembre (`TODO_DONE.md` 3.108),
 ce que #485 à #489 laissent à faire, et ce que laisse
 la version 5.2.0, faite le 10 décembre, ce que laisse #498, et la part de
 #501, #503 et #504 dans la synthèse (ci-dessous) ; #502 ne laisse rien depuis
-#506 ; ce que laisse #507 et une piste reportée pendant #505 (ci-dessous).
-#505 (la tâche W, 1/3 : les exceptions d'IEEE 1788-2015, `TODO_AFTER.md` 1.4
-et 2.1), ouverte le 12 décembre, vise `dev-deco` depuis le 16 décembre (la base
-changée par le mainteneur ; `dev-deco`, avancée sur `dev` le 22 décembre sur sa
-décision, est à `db8a89cb`).
+#506 ; ce que laissent #507 et #509, et une piste reportée pendant #505
+(ci-dessous).
+Trois pull requests sont ouvertes, celles de la tâche W (les décorations
+d'IEEE 1788-2015, `TODO_AFTER.md` 1.4 et 2.1), à fusionner dans cet ordre vers
+`dev-deco` : #505 (1/3 : les exceptions), ouverte le 12 décembre, qui vise
+`dev-deco` depuis le 16 décembre (la base changée par le mainteneur) ; #508
+(2/3 : le type et les opérations), ouverte le 24 ; #510 (3/3 : les littéraux
+décorés), ouverte le 26. `dev-deco`, avancée sur `dev` le 22 décembre sur sa
+décision, est à `db8a89cb`, sans #509.
 Les tâches de ce fichier, de PA à VN, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -207,6 +213,22 @@ armhf, ppc64le et RISC-V. Restent :
     `mulRevToPair()` (`gaol/gaol_ieee1788.h`, en ligne), dans le code qui
     utilise GAOL ; les tests les taisent (`-Wno-psabi`), pas les exemples ni
     le code des utilisateurs. Les taire dans l'en-tête, ou les laisser ?
+
+## Après #509 : les tests sous Intel SDE
+
+#509 (hors des points, sur le mot du mainteneur du 24 décembre), fusionnée le
+26 décembre à 12 h 43 UTC (`aadb30b1` ; `TODO_DONE.md` 2.3 et 3.114) : SDE ne
+recopie plus dans le processeur qu'il émule les tailles de caches de la
+machine, nulles sur AMD, avec lesquelles le `memcpy()` de la glibc 2.28
+plantait dans le job « manylinux_2_28 x86_64 GCC 14, AVX-512 » de
+`release.yml`. Rien pour la synthèse. Restent :
+
+- **`dev` dans `dev-deco`**, puis dans les branches de #505, #508 et #510 : ce
+  job peut encore y échouer tant que ce n'est pas fait.
+- **À décider** (la question ouverte de #509, sans réponse) : afficher le
+  processeur dans les jobs en conteneur de `release.yml` (`grep -m 1 "model
+  name" /proc/cpuinfo`), comme ceux de `linux-sde`, pour attribuer un
+  prochain échec.
 
 ## Reporté pendant #505 : le test du mode par la direction d'arrondi
 

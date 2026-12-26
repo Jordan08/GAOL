@@ -1,7 +1,9 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 22 décembre
-2026 (le commit `db8a89cb` de `dev`, la fusion de #507 le 22 décembre, une part
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 26 décembre
+2026 (le commit `aadb30b1` de `dev`, la fusion de #509 le 26 décembre, hors des
+points : les tests sous Intel SDE sans les tailles de caches de la machine ;
+avant, `db8a89cb`, la fusion de #507 le 22 décembre, une part
 de la tâche W hors des points : `interval` copiable trivialement ; avant,
 `3693c9b2`, la fusion de #503 le 14 décembre, hors des points : le retrait de
 `gaol/float/` et de `GAOL_USING_SSE3_INSTRUCTIONS` ; avant, `1d6eb4e9`, la
@@ -135,12 +137,19 @@ est supprimé. Le reste du travail est dans deux autres registres :
   `todo-notes/2026-09-30/`) ; la procédure suivie pour chaque point est dans
   `process.md`.
 
-Sommaire : 1. L'état au 22 décembre ; 2. Les pull requests ; 3. Les décisions,
+Sommaire : 1. L'état au 26 décembre ; 2. Les pull requests ; 3. Les décisions,
 par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 22 décembre 2026
+## 1. L'état au 26 décembre 2026
+
+- **#509, hors des points, fusionnée le 26 décembre** (2.3 et 3.114) : les
+  tests sous Intel SDE ne prennent plus les tailles de caches de la machine ;
+  le job « manylinux_2_28 x86_64 GCC 14, AVX-512 » de `release.yml` échouait
+  là où elles sont nulles. Reste une question à décider (`TODO.md`). Les trois
+  pull requests de la tâche W sont ouvertes, vers `dev-deco` : #505, #508 et
+  #510.
 
 - **#507, une part de la tâche W hors des points, fusionnée le 22 décembre**
   (2.3 et 3.113) : le constructeur de copie de `interval` est celui du
@@ -7776,6 +7785,25 @@ tournait au moment des registres.
   décembre à 21 h 57 UTC (`db8a89cb`, tête `b6f83693`) ; sa branche n'est
   plus sur GitHub, la copie locale est supprimée. Ses trois questions
   ouvertes sont dans `TODO.md`.
+- #509 (hors des points : les tests sous Intel SDE sans les tailles de caches
+  de la machine ; `sde-cache-sizes`, vers `dev`, 3.114) : deux commits, un
+  fichier, `.github/scripts/sde-tests.sh`, qui donne à SDE
+  `-update_cpuid_from_host 0`, avec un commentaire qui dit pourquoi. Le job
+  « manylinux_2_28 x86_64 GCC 14, AVX-512 » de `release.yml` échouait de temps
+  en temps (#503 le 12 décembre, #508 trois fois le 24), toujours sur les huit
+  mêmes programmes (`arithmetic`, `bad_snprintf`, `compoundm1`, `elementary`,
+  `expressions`, `ieee1788`, `other_functions`, `rounding_direction`), avec
+  l'état 139 ou « SDE ERROR: Could not read memory ». SDE 10.13.1 recopie par
+  défaut la feuille 4 de `cpuid` de la machine, qu'un processeur AMD laisse à
+  zéro ; la glibc 2.28 d'AlmaLinux 8 en tire un seuil nul, et `memcpy()`
+  plante. Que les exécuteurs en échec soient des AMD est une déduction : le job
+  n'affiche pas le processeur. Vérifié dans l'image, avec les programmes de
+  #508 : 26 sur 34 avec la feuille à zéro, 34 sur 34 avec l'option, qui ne
+  change que cette feuille ; une relecture indépendante, sans point bloquant.
+  Sa CI : 110 contrôles verts, 2 sautés ; fusionnée par le mainteneur le 26
+  décembre à 12 h 43 UTC (`aadb30b1`, tête `ae038b86`) ; sa branche n'est plus
+  sur GitHub, la copie locale est supprimée. Sa question ouverte est dans
+  `TODO.md`.
 
 ### 2.4 Fermées sans fusion
 
@@ -13691,6 +13719,15 @@ mainteneur répond le 20 décembre :
   UTC (2.3) ; le soname, GCC 9 et les notes `-Wpsabi` restent à décider
   (`TODO.md`).
 
+### 3.114 Le 24 décembre : les tailles de caches sous SDE, à part (#509)
+
+Le job « manylinux_2_28 x86_64 GCC 14, AVX-512 » échoue trois fois dans la CI
+de #508, sans lien avec les décorations. Le mainteneur répond le 24 décembre :
+
+- la correction de `sde-tests.sh` dans une pull request à part, vers `dev`
+  (« oui, ouvre la PR vers dev », *décidé le 24 décembre*). Fait par #509,
+  fusionnée le 26 décembre à 12 h 43 UTC (2.3).
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -17521,6 +17558,16 @@ leurs registres n'étaient pas faits :
   qu'ils passent, au quatrième essai pour « macOS 26, Xcode universal and
   arm64 », la relance que demande 4.8.
 
+### 7.154 Le 26 décembre (#509 fusionnée : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, les trois pull requests
+  ouvertes de la tâche W et « Après #509 : les tests sous Intel SDE », avec une
+  question à décider), ce fichier (l'en-tête, le sommaire, 1, 2.3, 3.114, 7.154
+  et 8.1) et `process.md` (l'en-tête et §12). Par `gh` : #179. Les trois jobs
+  de la CI de `dev` sur `aadb30b1` qui n'ont pas tourné, armhf (« exec format
+  error » de l'exécuteur) et deux jobs macOS arm64 (« not acquired »), sont
+  relancés.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -18021,6 +18068,9 @@ leurs registres n'étaient pas faits :
 - [x] Celle de #507 (`todo-w-trivial-copy`), supprimée sur GitHub à la fusion
   le 22 décembre, et sa copie locale dans `GAOL_W`, le 22 décembre, sa pointe
   étant dans `dev`.
+- [x] Celle de #509 (`sde-cache-sizes`), supprimée sur GitHub à la fusion le 26
+  décembre, et sa copie locale dans `GAOL_W`, avec son arbre de travail, le 26
+  décembre, sa pointe étant dans `dev`.
 
 ### 8.2 Les branches inachevées
 
