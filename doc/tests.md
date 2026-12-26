@@ -1796,7 +1796,9 @@ which `numbers` checks there too.
   ends the program by `std::terminate()` (Visual C++ Debug, which checks its
   iterators). What `operator>>` of a decorated interval frees is not checked
   where `std::getline()` is in a DLL, as with MinGW-w64: the line is allocated
-  by the `operator new` of the DLL and freed by that of the program.
+  by the `operator new` of the DLL and freed by that of the program. Nor is it
+  with a stream that throws `std::ios_base::failure`, which leaves an
+  allocation in the count with libc++ 18, without GAOL.
 - **`u128`:** the accurate phases of CORE-MATH's `log`, `sin`,
   `cos`, `tan`, `atan2` and `pow`, and of `log10` and seven functions
   of Table 10.5, compute with a 128-bit unsigned integer, which Visual C++

@@ -2325,14 +2325,20 @@ namespace
       }
     }
 
-    /* operator>> of a decorated interval, each allocation failing in turn:
-       std::bad_alloc leaves it, x being NaI and failbit set, but where
-       std::getline() runs out of memory, which it tells with badbit, x being
-       left as it was. What it frees is checked where std::getline() allocates
-       the line with the operator new of this program: a library of C++ in a
-       DLL (libstdc++-6.dll of MinGW-w64) has its own, and the line, which the
-       code of GAOL deletes with that of this program, leaves the count of the
-       allocations live one below what it was */
+    /* operator>> of a decorated interval, each allocation failing in turn, from
+       a stream that throws no exception, then from one that does:
+       std::bad_alloc leaves it, not the exception of the stream, x being NaI
+       and failbit set, but where std::getline() runs out of memory, which it
+       tells with badbit, and with failbit too in libstdc++, for which the
+       stream throws, x being left as it was. What it frees is checked
+       where the library of C++ keeps to the count of this program:
+       - with the stream that throws nothing: a std::ios_base::failure thrown
+         and caught, without GAOL, leaves one allocation live in the count with
+         libc++ 18;
+       - where std::getline() allocates the line with the operator new of this
+         program: a library of C++ in a DLL (libstdc++-6.dll of MinGW-w64) has
+         its own, and the line, which the code of GAOL deletes with that of this
+         program, leaves the count of the allocations live one below what it was */
     bool lines_counted = false;
     {
       std::istringstream in(std::string(100, 'x'));
@@ -2348,37 +2354,43 @@ namespace
     for (const char* const t : { "[0.3, 0.30000000000000001]_com", "3.56?1_def                  ", "[1/3, sqrt(2)]                 " }) {
       const decorated_interval expected = gaol::textToDecoratedInterval(t);
       bool right = true, freed = true;
-      std::size_t failing = 1, wrong = 0;
-      for (;; ++failing) {
-        std::istringstream in(t);
-        if (failing % 2 == 0) {
-          // std::bad_alloc leaves operator>>, not the exception of the stream
-          in.exceptions(std::ios_base::failbit);
-        }
-        decorated_interval x(5.0, 6.0);
-        const std::size_t live = allocations_live;
-        failing_allocation = allocations_made + failing;
-        bool ran_out = false;
-        try {
-          in >> x;
-        } catch (const std::bad_alloc&) {
-          ran_out = true;
-        }
-        const bool failed = allocations_made >= failing_allocation;
-        failing_allocation = 0;
-        freed = freed && (allocations_live == live || !lines_counted);
-        right = ran_out ? failed && x.is_nai() && in.fail() && !in.bad()
-                        : failed ? in.bad() && x == decorated_interval(5.0, 6.0)
-                                 : !in.fail() && x == expected && x.decoration_part() == expected.decoration_part();
-        if (!failed || !right || !freed || failing > 5000) {
+      std::size_t wrong = 0;
+      for (const bool throwing : { false, true }) {
+        std::size_t failing = 1;
+        for (bool failed = true; failed && right && freed && failing <= 5000; ++failing) {
+          std::istringstream in(t);
+          if (throwing) {
+            in.exceptions(std::ios_base::failbit);
+          }
+          decorated_interval x(5.0, 6.0);
+          const std::size_t live = allocations_live;
+          failing_allocation = allocations_made + failing;
+          bool ran_out = false, stream_threw = false;
+          try {
+            in >> x;
+          } catch (const std::bad_alloc&) {
+            ran_out = true;
+          } catch (const std::ios_base::failure&) {
+            stream_threw = true;
+          }
+          failed = allocations_made >= failing_allocation;
+          failing_allocation = 0;
+          freed = throwing || !lines_counted || allocations_live == live;
+          right = ran_out ? failed && x.is_nai() && in.fail() && !in.bad()
+                          : failed ? in.bad() && x == decorated_interval(5.0, 6.0) && (throwing || !stream_threw)
+                                   : !in.fail() && !stream_threw && x == expected && x.decoration_part() == expected.decoration_part();
           wrong = failing;
+        }
+        // The readings without a failure are the last ones, after more than one with
+        right = right && failing > 3 && failing <= 5000;
+        if (!right || !freed) {
           break;
         }
       }
       check("allocation failure: operator>> of a decorated interval throws std::bad_alloc, x being NaI and failbit set", right,
             [&] { return std::string(t) + ": allocation " + std::to_string(wrong); });
       if (lines_counted) {
-        check("allocation failure: operator>> of a decorated interval frees all it allocated", freed && failing > 2,
+        check("allocation failure: operator>> of a decorated interval frees all it allocated", freed,
               [&] { return std::string(t) + ": allocation " + std::to_string(wrong); });
       }
     }
