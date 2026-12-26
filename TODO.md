@@ -1,7 +1,11 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `3693c9b2` de `dev` (la fusion
-de #503 le 14 décembre 2026 à 15 h 25 UTC, hors des points : le retrait de
+Ce qui reste à faire sur GAOL v5 au commit `aadb30b1` de `dev` (la fusion
+de #509 le 26 décembre 2026 à 12 h 43 UTC, hors des points : les tests sous
+Intel SDE sans les tailles de caches de la machine ; avant, `db8a89cb`, la
+fusion de #507 le 22 décembre à 21 h 57 UTC, une part de la tâche W hors des
+points : `interval` copiable trivialement ; avant, `3693c9b2`, la fusion de
+#503 le 14 décembre à 15 h 25 UTC, hors des points : le retrait de
 `gaol/float/` et de `GAOL_USING_SSE3_INSTRUCTIONS` ; avant, `1d6eb4e9`, la
 fusion de #506 le 13 décembre à 7 h 44 UTC, hors des points : les durées des
 jobs macOS 15 x86_64 et `timeout` sous deux noms ; avant, `47d10f30`, la
@@ -31,8 +35,15 @@ de la synthèse de la tâche VN, faite le 12 décembre (`TODO_DONE.md` 3.108),
 ce que #485 à #489 laissent à faire, et ce que laisse
 la version 5.2.0, faite le 10 décembre, ce que laisse #498, et la part de
 #501, #503 et #504 dans la synthèse (ci-dessous) ; #502 ne laisse rien depuis
-#506.
-Aucune pull request n'est ouverte vers `dev`.
+#506 ; ce que laissent #507 et #509, et une piste reportée pendant #505
+(ci-dessous).
+Trois pull requests sont ouvertes, celles de la tâche W (les décorations
+d'IEEE 1788-2015, `TODO_AFTER.md` 1.4 et 2.1), à fusionner dans cet ordre vers
+`dev-deco` : #505 (1/3 : les exceptions), ouverte le 12 décembre, qui vise
+`dev-deco` depuis le 16 décembre (la base changée par le mainteneur) ; #508
+(2/3 : le type et les opérations), ouverte le 24 ; #510 (3/3 : les littéraux
+décorés), ouverte le 26. `dev-deco`, avancée sur `dev` le 22 décembre sur sa
+décision, est à `db8a89cb`, sans #509.
 Les tâches de ce fichier, de PA à VN, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -171,6 +182,81 @@ n'exécute pas le code ARM 32 bits se relance, sans qemu (3.110). Restent :
     -c "set -e …"`, et un `apt-get` raté au milieu d'une liste `&&` y passe,
     l'échec venant plus tard de la compilation ; #498 l'a corrigée dans son
     propre conteneur (`|| exit 1`), pas là.
+
+## Après #507 : `interval` copiable trivialement
+
+#507 (une part de la tâche W, à part de #505 sur la décision du mainteneur du
+20 décembre), fusionnée le 22 décembre à 21 h 57 UTC (`db8a89cb` ;
+`TODO_DONE.md` 2.3 et 3.113) : le constructeur de copie de `interval` est
+celui du compilateur (`= default`), et la classe est copiable trivialement ;
+un intervalle passe et revient dans des registres avec l'ABI System V de
+x86-64 et sur 64-bit ARM (Linux, macOS), et, pour les intervalles FPU, sur
+armhf, ppc64le et RISC-V. Restent :
+
+- **Sa part de la synthèse** : `doc/differences.md` (l. 2304-2310, « the class
+  is still not trivially copyable » n'est plus vrai) et une ligne du
+  `ChangeLog` (le texte est dans la description de #507).
+- **À décider** (les questions ouvertes de #507, sans réponse) :
+  - le soname : l'ABI de la bibliothèque partagée change sans rien dire
+    (les mêmes 653 symboles qu'en 5.2.0), et le soname suit la version
+    majeure (`libgaol.so.5`) : une version 6, ou un soname détaché de la
+    version (`SOVERSION` de CMake, `-version-info` de libtool, `soversion`
+    de meson), à la prochaine version ;
+  - GCC 9 sur ARM et POWER : un programme compilé en C++17 attend le
+    `std::pair<interval, interval>` de `bisect()` en mémoire, la
+    bibliothèque, compilée en C++11, le rend dans des registres ; la
+    réserve est écrite dans `doc/building.md` et le manuel ; suffit-elle ?
+  - les notes `-Wpsabi` de GCC 10 et plus en C++17 sur ARM : la CI de #507
+    en montre de 16 à 35 lignes par job arm64 (« parameter passing for
+    argument of type `std::pair<gaol_core::interval, gaol_core::interval>`
+    when C++17 is enabled changed to match C++14 in GCC 10.1 »), pour
+    `mulRevToPair()` (`gaol/gaol_ieee1788.h`, en ligne), dans le code qui
+    utilise GAOL ; les tests les taisent (`-Wno-psabi`), pas les exemples ni
+    le code des utilisateurs. Les taire dans l'en-tête, ou les laisser ?
+
+## Après #509 : les tests sous Intel SDE
+
+#509 (hors des points, sur le mot du mainteneur du 24 décembre), fusionnée le
+26 décembre à 12 h 43 UTC (`aadb30b1` ; `TODO_DONE.md` 2.3 et 3.114) : SDE ne
+recopie plus dans le processeur qu'il émule les tailles de caches de la
+machine, nulles sur AMD, avec lesquelles le `memcpy()` de la glibc 2.28
+plantait dans le job « manylinux_2_28 x86_64 GCC 14, AVX-512 » de
+`release.yml`. Rien pour la synthèse. Restent :
+
+- **`dev` dans `dev-deco`**, puis dans les branches de #505, #508 et #510 : ce
+  job peut encore y échouer tant que ce n'est pas fait.
+- **À décider** (la question ouverte de #509, sans réponse) : afficher le
+  processeur dans les jobs en conteneur de `release.yml` (`grep -m 1 "model
+  name" /proc/cpuinfo`), comme ceux de `linux-sde`, pour attribuer un
+  prochain échec.
+
+## Reporté pendant #505 : le test du mode par la direction d'arrondi
+
+Sur la réponse du mainteneur du 23 décembre à une question de la session de
+#505 (« reporter dans TODO.md » ; la décision va dans `TODO_DONE.md` avec les
+registres de #505) :
+
+- **Le test du mode InvalidOperand porté par la direction d'arrondi** (M à L,
+  à reprendre après #505). Avec le mode éteint partout, le test coûte 4
+  instructions par opération des intervalles SSE2 et NEON : lire le compteur
+  partagé des threads au mode allumé, le tester, sauter. Ces instructions
+  coûtent 5 à 12 % aux lignes de `doc/compare` dont les opérations ne
+  s'attendent pas (`mul8_tree`, `mix_tree`), et au plus 5 % aux chaînes
+  (i7-1185G7, Clang 21 et GCC 15, paragraphe du coût de `doc/using.md` dans
+  #505). La piste : un thread qui allume le mode garderait, entre deux
+  opérations, une direction autre que vers le haut. Le contrôle d'arrondi que
+  fait déjà chaque noyau l'enverrait alors sur le chemin lent, qui lirait le
+  mode du thread, et les threads au mode éteint ne paieraient plus rien.
+  Limites à étudier :
+  - le chemin AVX-512 n'a pas ce contrôle (l'arrondi est dans l'instruction) ;
+  - les opérateurs des en-têtes (`&=`, `|`, les relations) n'arrondissent pas
+    et garderaient le compteur ;
+  - avec `GAOL_PRESERVE_ROUNDING`, la direction du programme est rendue telle
+    qu'elle était ;
+  - le mode allumé change la direction que voit le programme entre deux
+    opérations ;
+  - un programme qui remet lui-même la direction vers le haut éteindrait le
+    contrôle sans le savoir.
 
 ## Pour la prochaine version
 
