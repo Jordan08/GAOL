@@ -1008,7 +1008,8 @@ and 07 contracts with \code{div\_rel()}, \code{sqrt\_rel()} and
 GAOL reports an error by throwing an exception of the standard library
 (\file{<stdexcept>}), where GAOL~4 had classes of its own:\newinvfive{}
 \code{std::invalid\_argument} for a string that is no interval, given to
-\code{gaol::textToInterval()} or read by \code{operator>{}>}, and
+\code{gaol::textToInterval()} or read by the \code{operator>{}>} of an
+interval, and
 \code{std::domain\_error} for a function called with an argument it does not
 take, \code{nb\_fp\_numbers()} with a NaN, an infinity or $a>b$, \code{bisect()} with a ratio
 outside $(0,1)$, or \code{nth\_root(8, 1.5)} in a string. Both derive from

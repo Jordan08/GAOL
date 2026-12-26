@@ -382,8 +382,8 @@ as it computes (a wrong call, an uncertain number as a bound, two different
 bounds in \code{<a, b>}, or a bound of it that is no double) makes the
 reading fail, as a syntax error does: \code{gaol\_core::parse\_interval()}, of
 \file{gaol/parser/gaol\_parser.h}, returns
-\code{false}, and \code{gaol::textToInterval()} and \code{operator>{}>}
-report the error and abort, as for any string that is not an
+\code{false}, and \code{gaol::textToInterval()} and the \code{operator>{}>}
+of an interval report the error and abort, as for any string that is not an
 expression.\newinvfive{} GAOL~4 reported the error, and aborted, inside the
 reader.
 

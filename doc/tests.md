@@ -1198,51 +1198,50 @@ which `numbers` checks there too.
   12.12), GAOL v5. `new_dec()`, `set_dec()`, whose forbidden pairs are
   corrected and whose `ill` gives NaI with `UndefinedOperation`, `nai()` and
   the parts, `interval_part()` of NaI signalling `IntvlPartOfNaI`; the
-  decorated constructors, NaI with one `UndefinedOperation` where the bare
-  one fails; for each operation, the decoration at the edges of its domain
-  (`sqrt` at -0 and below 0, `log`, `log1p`, `asin`, `acosh`, `atanh`,
-  `rsqrt`, `1/x`, the roots of every parity and sign, `pow` of both
-  namespaces, `compoundm1`), the min rule, `com` becoming `dac` where a result
-  overflows, the tangents across a pole, `atan2` across, along and away from
-  the half-line y = 0, x < 0, and the functions that jump, which give `def`,
-  `dac` where they jump at a bound of their input only (`ceil([1.1, 2])`,
-  `round_ties_to_even([1.6, 2.5])`, `floor([DBL_MAX])`) and `com` elsewhere;
-  a double as the exact parameter, NaI for an infinite one or a NaN, `x /
-  0.0`; an integer that is no double (2^53 + 1, 2^64 - 1) contained in the
-  result of the constructors, of the operators in both orders and of `pow()`,
-  and compared as itself by `isMember()`: converted to a double, it was lost;
-  the exponents of `pownRev()` beyond the ints, which were cut to an int;
-  NaI through every kind of operation, the operations decorated `trv`
+  decorated constructors, NaI with one `UndefinedOperation` where the bare one
+  fails; for each operation, the decoration at the edges of its domain (`sqrt`
+  at -0 and below 0, `log`, `log1p`, `asin`, `acosh`, `atanh`, `rsqrt`, `1/x`,
+  the roots of every parity and sign, `pow` of both namespaces, `compoundm1`),
+  the min rule, `com` becoming `dac` where a result overflows, the tangents
+  across a pole, `atan2` across, along and away from the half-line y = 0, x <
+  0, and the functions that jump, which give `def`, `dac` where they jump at a
+  bound of their input only (`ceil([1.1, 2])`,
+  `round_ties_to_even([1.6, 2.5])`, `floor([DBL_MAX])`) and `com` elsewhere; a
+  double as the exact parameter, NaI for an infinite one or a NaN, `x / 0.0`;
+  an integer that is no double (2^53 + 1, 2^64 - 1) contained in the result of
+  the constructors, of the operators in both orders and of `pow()`, and
+  compared as itself by `isMember()`: converted to a double, it was lost; the
+  exponents of `pownRev()` beyond the ints, which were cut to an int; NaI
+  through every kind of operation, the operations decorated `trv`
   (intersection, union, `cancel_minus()`, `integer()`, `%`, the reverse
   functions), which give NaI for NaI whatever they give for the empty set;
-  `mulRevToPair()`, the numeric functions, NaN for NaI, and the boolean
-  ones, false for NaI, and `overlap()`, which takes NaI as the empty set after
-  one `UndefinedOperation`; one signal for each call in the InvalidOperand
-  mode, `new_dec()`, `set_dec()`, `x / 0` and `nth_root(x, 0)` included; the
-  names of `gaol_ieee1788`, and the integers of
-  other types (`pow(x, 2L)`, `rootn(x, 2u)`); 11.4 over 53 unary and 17
-  binary operations and 16 inputs each (no empty set with `def`, `dac` or
-  `com`, no `com` unbounded, NaI for NaI: `tanpi()` of a point half-integer
-  gave the empty set with `com`); and the decorations
-  under denormals-are-zero and flush-to-zero, set again before each
-  operation, which a test of a domain by comparisons of doubles would get
-  wrong (SSE2 intervals on x86-64). Of forty-four mutants of the
-  decorations, forty-three fail it; the one that survives with GCC is a test
-  of the domain of `sqrt()` by a comparison of doubles, which GCC moves
-  after the call of the bare `sqrt()`, which clears these modes. The decorated
-  literals: their reading in both namespaces, `com` becoming `dac` where a
-  literal overflows and refused where it writes an infinite bound, 45
-  texts that give NaI after one `UndefinedOperation` (the pairs 11.4 forbids, a
-  decoration after an expression, a literal of no interval...), and a null
-  pointer, `[nai]` which signals nothing, `PossiblyUndefinedOperation` where
-  the order of the bounds is not decided, a handler that throws, and the bare
-  readings, which refuse them; `operator>>`, with the end of the input, `failbit` and
-  the exceptions of the stream; `operator<<` in the five formats of the
-  intervals, as one item; the decimal and exact texts of 36 pairs of an
-  interval and a decoration read back; and the writers given an object that
-  holds no interval, in the InvalidOperand mode. The allocations that fail in
-  the decorated readings are in `expressions`. `doc/compare/itf1788` runs the
-  1687 decorated cases of ITF1788 besides.
+  `mulRevToPair()`, the numeric functions, NaN for NaI, and the boolean ones,
+  false for NaI, and `overlap()`, which takes NaI as the empty set after one
+  `UndefinedOperation`; one signal for each call in the InvalidOperand mode,
+  `new_dec()`, `set_dec()`, `x / 0` and `nth_root(x, 0)` included; the names of
+  `gaol_ieee1788`, and the integers of other types (`pow(x, 2L)`,
+  `rootn(x, 2u)`); 11.4 over 53 unary and 17 binary operations and 16 inputs
+  each (no empty set with `def`, `dac` or `com`, no `com` unbounded, NaI for
+  NaI: `tanpi()` of a point half-integer gave the empty set with `com`); and
+  the decorations under denormals-are-zero and flush-to-zero, set again before
+  each operation, which a test of a domain by comparisons of doubles would get
+  wrong (SSE2 intervals on x86-64). Of forty-four mutants of the decorations,
+  forty-three fail it; the one that survives with GCC is a test of the domain
+  of `sqrt()` by a comparison of doubles, which GCC moves after the call of the
+  bare `sqrt()`, which clears these modes. The decorated literals: their
+  reading in both namespaces, `com` becoming `dac` where a literal overflows
+  and refused where it writes an infinite bound, 48 texts that give NaI after
+  one `UndefinedOperation` (the pairs 11.4 forbids, a decoration after an
+  expression, a literal of no interval...), and a null pointer, `[nai]` which
+  signals nothing, `PossiblyUndefinedOperation` where the order of the bounds
+  is not decided, a handler that throws, and the bare readings, which refuse
+  them; `operator>>`, with the end of the input, `failbit` and the exceptions
+  of the stream; `operator<<` in the five formats of the intervals, as one
+  item; the decimal and exact texts of 36 pairs of an interval and a decoration
+  read back; and the writers given an object that holds no interval, in the
+  InvalidOperand mode. The allocations that fail in the decorated readings are
+  in `expressions`. `doc/compare/itf1788` runs the 1687 decorated cases of
+  ITF1788 besides.
 - **`core_math`:** the bounds of the elementary functions against CORE-MATH
   itself. CORE-MATH is correctly rounded in the rounding direction in effect,
   so the tightest bounds of f at a double x are the values it gives rounding
@@ -2567,12 +2566,13 @@ and after their kernels of `*`, `/`, `%` and `sqr` (the tool records the
 invalid-operation and division-by-zero exceptions only).
 
 `manual/check_examples.py` compiles each example of the manual of GAOL v5
-(`manual/v5/chapters/`) that shows what it prints, 113 of them, with an installed
-GAOL and the flags of `pkg-config gaol`, runs it, and compares what it prints
-with the manual, line by line (GAOL v5): until #55, the examples printed 1 and
-0 where the manual showed `true` and `false`. It is no test of the builds; the
-job Ubuntu 24.04 x86_64 GCC of `linux.yml` runs it, in C++11, on the GAOL it
-installs (see [Continuous integration](continuous-integration.md)).
+(`manual/v5/chapters/`) that shows what it prints, 121 of them, with an
+installed GAOL and the flags of `pkg-config gaol`, runs it, and compares what
+it prints with the manual, line by line (GAOL v5): until #55, the examples
+printed 1 and 0 where the manual showed `true` and `false`. It is no test of
+the builds; the job Ubuntu 24.04 x86_64 GCC of `linux.yml` runs it, in C++11,
+on the GAOL it installs (see [Continuous
+integration](continuous-integration.md)).
 
 What they show of GAOL, beyond the fixes of
 [What differs from GAOL](differences.md):

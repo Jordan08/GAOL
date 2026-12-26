@@ -534,7 +534,8 @@ END = "<!-- END GENERATED TABLES -->"
 # constructors); the others are to be valid, and should be accurate
 TIGHTEST = set("pos neg add sub mul div recip sqr sqrt fma sign ceil floor trunc roundTiesToEven "
                "roundTiesToAway abs min max cancelMinus cancelPlus intersection convexHull "
-               "b-numsToInterval b-textToInterval d-numsToInterval d-textToInterval".split())
+               "b-numsToInterval b-textToInterval d-numsToInterval d-textToInterval newDec setDec "
+               "intervalPart".split())
 
 # The classes of the failures: key, title, verdict
 CLASSES = [
@@ -948,6 +949,10 @@ def failure_class(row):
         return "unverified"
     row.note = "tightest: " + ("[empty]" if ref is None else "[%s, %s]" % (ref[0].hex(), ref[1].hex()))
     if len(got) == 1 and contains(got[0], ref):
+        if got_decs != exp_decs:
+            # narrower than the expected one and right, with another decoration
+            row.note = "%s rather than %s" % (",".join(got_decs), ",".join(exp_decs))
+            return "decoration"
         return "itf-not-tightest"
     return "unsound"
 
