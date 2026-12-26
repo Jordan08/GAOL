@@ -777,6 +777,11 @@ public:
     const decorated_interval u = dv(1.0, 2.0, decoration::com);
     const decorated_interval dt = dv(tiny, tiny, decoration::com);
     const decorated_interval dw = dv(-tiny, tiny + tiny, decoration::com);
+    // [2^-1073, 2^-1074], no interval, whose bounds are both read as 0:
+    // is_empty() is false for it, and it was decorated com. Made before the
+    // modes are set: Visual C++, and Clang without optimization, compute the
+    // sum where it stands, and it is 0 under flush-to-zero
+    const interval reversed(_mm_set_pd(tiny, -(tiny + tiny)));
     _mm_setcsr(flush);
     const decoration d_log = dec(log(t));
     _mm_setcsr(flush);
@@ -801,14 +806,11 @@ public:
     const decoration d_sign = dec(sign(t));
     _mm_setcsr(flush);
     const decoration d_ceil = dec(ceil(dv(-0.5, -tiny, decoration::com)));
-    // [2^-1073, 2^-1074], no interval, whose bounds are both read as 0:
-    // is_empty() is false for it, and it was decorated com
-    const interval reversed(_mm_set_pd(tiny, -(tiny + tiny)));
     _mm_setcsr(flush);
     const decorated_interval d_reversed = gaol::new_dec(reversed);
     _mm_setcsr(flush);
     const decorated_interval d_set = gaol::set_dec(reversed, decoration::com);
-    // and the intervals whose bounds are read as 0 keep their decorations
+    // The intervals whose bounds are read as 0 keep their decorations
     _mm_setcsr(flush);
     const decoration d_point = dec(gaol::new_dec(gaol_detail::part(dt)));
     _mm_setcsr(flush);
