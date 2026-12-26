@@ -2328,7 +2328,23 @@ namespace
     /* operator>> of a decorated interval, each allocation failing in turn:
        std::bad_alloc leaves it, x being NaI and failbit set, but where
        std::getline() runs out of memory, which it tells with badbit, x being
-       left as it was */
+       left as it was. What it frees is checked where std::getline() allocates
+       the line with the operator new of this program: a library of C++ in a
+       DLL (libstdc++-6.dll of MinGW-w64) has its own, and the line, which the
+       code of GAOL deletes with that of this program, leaves the count of the
+       allocations live one below what it was */
+    bool lines_counted = false;
+    {
+      std::istringstream in(std::string(100, 'x'));
+      std::string line;
+      const std::size_t made = allocations_made;
+      std::getline(in, line);
+      lines_counted = (allocations_made != made);
+    }
+    if (!lines_counted) {
+      std::printf("allocation failure: std::getline() does not allocate with the operator new of this program "
+                  "(a library of C++ in a DLL on Windows): what operator>> frees is not checked\n");
+    }
     for (const char* const t : { "[0.3, 0.30000000000000001]_com", "3.56?1_def                  ", "[1/3, sqrt(2)]                 " }) {
       const decorated_interval expected = gaol::textToDecoratedInterval(t);
       bool right = true, freed = true;
@@ -2350,7 +2366,7 @@ namespace
         }
         const bool failed = allocations_made >= failing_allocation;
         failing_allocation = 0;
-        freed = freed && allocations_live == live;
+        freed = freed && (allocations_live == live || !lines_counted);
         right = ran_out ? failed && x.is_nai() && in.fail() && !in.bad()
                         : failed ? in.bad() && x == decorated_interval(5.0, 6.0)
                                  : !in.fail() && x == expected && x.decoration_part() == expected.decoration_part();
@@ -2361,8 +2377,10 @@ namespace
       }
       check("allocation failure: operator>> of a decorated interval throws std::bad_alloc, x being NaI and failbit set", right,
             [&] { return std::string(t) + ": allocation " + std::to_string(wrong); });
-      check("allocation failure: operator>> of a decorated interval frees all it allocated", freed && failing > 2,
-            [&] { return std::string(t) + ": allocation " + std::to_string(wrong); });
+      if (lines_counted) {
+        check("allocation failure: operator>> of a decorated interval frees all it allocated", freed && failing > 2,
+              [&] { return std::string(t) + ": allocation " + std::to_string(wrong); });
+      }
     }
 
     /* A bare reading refuses a decorated literal once it has read its

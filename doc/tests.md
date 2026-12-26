@@ -1794,7 +1794,9 @@ which `numbers` checks there too.
   reach the library (a DLL on Windows), and where the library of C++ allocates
   in the moves of its containers, which may not throw, so that a failure there
   ends the program by `std::terminate()` (Visual C++ Debug, which checks its
-  iterators).
+  iterators). What `operator>>` of a decorated interval frees is not checked
+  where `std::getline()` is in a DLL, as with MinGW-w64: the line is allocated
+  by the `operator new` of the DLL and freed by that of the program.
 - **`u128`:** the accurate phases of CORE-MATH's `log`, `sin`,
   `cos`, `tan`, `atan2` and `pow`, and of `log10` and seven functions
   of Table 10.5, compute with a 128-bit unsigned integer, which Visual C++
