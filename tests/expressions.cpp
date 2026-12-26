@@ -2310,6 +2310,35 @@ namespace
       }
     }
 
+    /* operator>> of a line that is no interval: failbit and the empty set,
+       whatever it throws, std::invalid_argument or std::bad_alloc where its
+       message finds no memory, which left the stream good and x as it was. A
+       line that std::getline() has no memory to read sets badbit, and leaves x
+       as it was. */
+    for (const std::string& line : { std::string("foo"), std::string(300, 'x') }) {
+      for (std::size_t failing = 1; failing < 5000; ++failing) {
+        std::istringstream is(line);
+        interval x(1.0, 2.0);
+        bool threw = false;
+        failing_allocation = allocations_made + failing;
+        try {
+          is >> x;
+        } catch (const std::bad_alloc&) {
+          threw = true;
+        } catch (const std::invalid_argument&) {
+          threw = true;
+        }
+        const bool failed = allocations_made >= failing_allocation;
+        failing_allocation = 0;
+        check("allocation failure: operator>> of a line that is no interval sets failbit and gives the empty set",
+              is.fail() && (is.bad() || (threw && x.is_empty())),
+              [&] { return "a line of " + std::to_string(line.size()) + " characters, allocation " + std::to_string(failing); });
+        if (!failed) {
+          break;
+        }
+      }
+    }
+
     /* The evaluation of a chain of 300 sums, 1 + (1 + (...)), whose values
        and nodes left to combine fill the stacks of the evaluator, and then
        its deletion, whose list of the nodes left to delete, as long as the
