@@ -2314,7 +2314,8 @@ namespace
        whatever it throws, std::invalid_argument or std::bad_alloc where its
        message finds no memory, which left the stream good and x as it was. A
        line that std::getline() has no memory to read sets badbit, and leaves x
-       as it was. */
+       as it was. Without exceptions, the error is a message and abort(). */
+#if GAOL_EXCEPTIONS_ENABLED
     for (const std::string& line : { std::string("foo"), std::string(300, 'x') }) {
       for (std::size_t failing = 1; failing < 5000; ++failing) {
         std::istringstream is(line);
@@ -2338,6 +2339,7 @@ namespace
         }
       }
     }
+#endif
 
     /* The evaluation of a chain of 300 sums, 1 + (1 + (...)), whose values
        and nodes left to combine fill the stacks of the evaluator, and then
