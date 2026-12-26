@@ -2275,13 +2275,19 @@ namespace
     };
     // The bare readings of the two namespaces, and the decorated one
     for (const std::string& t : texts) {
-      for (int reader = (t.find('_') != std::string::npos && t.find('(') == std::string::npos) ? 2 : 0; reader < 3; ++reader) {
+      for (int reader = (t.find('_') != std::string::npos && t.find('(') == std::string::npos) ? 2 : 0; reader < 6; ++reader) {
         const auto read = [&] {
-          return reader == 2 ? ::gaol_detail::part(gaol::textToDecoratedInterval(t))
+          return reader == 5 ? ::gaol_detail::part(gaol_ieee1788::textToDecoratedInterval(t.c_str()))
+                             : reader == 4 ? ::gaol_detail::part(gaol_ieee1788::textToDecoratedInterval(t))
+                             : reader == 3 ? ::gaol_detail::part(gaol::textToDecoratedInterval(t.c_str()))
+                             : reader == 2 ? ::gaol_detail::part(gaol::textToDecoratedInterval(t))
                              : reader == 1 ? gaol_ieee1788::textToInterval(t) : textToInterval(t);
         };
         const interval expected = read();
-        const std::string what = std::string(reader == 2 ? "gaol::textToDecoratedInterval(\""
+        const std::string what = std::string(reader == 5 ? "gaol_ieee1788::textToDecoratedInterval(C string \""
+                                             : reader == 4 ? "gaol_ieee1788::textToDecoratedInterval(\""
+                                             : reader == 3 ? "gaol::textToDecoratedInterval(C string \""
+                                             : reader == 2 ? "gaol::textToDecoratedInterval(\""
                                              : reader == 1 ? "gaol_ieee1788::textToInterval(\"" : "gaol::textToInterval(\"")
                                  + t.substr(0, 40) + (t.size() > 40 ? "...\")" : "\")");
         bool right = true, freed = true;

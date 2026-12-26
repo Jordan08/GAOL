@@ -772,18 +772,16 @@ namespace gaol_core {
     return std::string("[") + lo + ", " + hi + "]";
   }
 
-  std::string decoration_suffix(decoration d)
-  {
-    return std::string("_") + decoration_name(d);
-  }
-
   // NaI has no other text than "[nai]" (12.11.4)
   std::string exact_string(const decorated_interval& x)
   {
     if (x.is_nai()) {
       return "[nai]";
     }
-    return exact_string(gaol_detail::part(x)) + decoration_suffix(x.decoration_part());
+    // An object that holds no interval, or the empty set computed from one, has
+    // the decoration of the empty set (11.4), whatever its own is
+    const std::string text = exact_string(gaol_detail::part(x));
+    return text + gaol_detail::decoration_suffix(text == "[empty]" ? decoration::trv : x.decoration_part());
   }
 
   /*
@@ -1018,7 +1016,7 @@ namespace gaol_core {
     }
     // An object that holds no interval, as above
     const interval part = gaol_detail::invalid_operand(gaol_detail::part(x)) ? interval::emptyset() : gaol_detail::part(x);
-    return write_interval(os, part, decoration_suffix(x.decoration_part()));
+    return write_interval(os, part, gaol_detail::decoration_suffix(part.is_empty() ? decoration::trv : x.decoration_part()));
   }
 
   /*

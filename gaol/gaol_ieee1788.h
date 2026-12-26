@@ -965,7 +965,9 @@ namespace gaol_ieee1788 {
     [l, u] where l <= u; where l is above u it is a false positive that
     12.12.7 permits, but it may miss l or u when a bound is computed, where
     case (b) asks for an interval that contains both, and exactToInterval
-    returns it, where 13.4 asks for the empty set.
+    returns it, where 13.4 asks for the empty set. The decorated readings,
+    textToDecoratedInterval and exactToDecoratedInterval, do the same, and
+    decorate that interval as any other.
   */
   
 } // namespace gaol_ieee1788

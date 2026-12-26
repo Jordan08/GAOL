@@ -300,18 +300,20 @@ namespace gaol {
       same: "[1, 1e400]_com" is [1, +oo]_dac, and so is "[1, 2*inf]_com",
       whose bound is computed. Blanks may stand before the decoration;
     - "[nai]", NaI;
-    - or any other text that textToInterval(s) reads, y: new_dec(y), com for
-      "[1, 2]" and dac for "[1, inf]". An expression is decorated as its value,
-      not as its evaluation: "sqrt([-1, 4])" is [0, 2]_com, as
+    - or any other text that textToInterval(s) reads without a signal of
+      UndefinedOperation, y: new_dec(y), com for "[1, 2]" and dac for
+      "[1, inf]". An expression is decorated as its value, not as its
+      evaluation: "sqrt([-1, 4])" is [0, 2]_com, as
       new_dec(sqrt(interval(-1, 4))).
     Any other text gives NaI, after a signal of UndefinedOperation to the
     handler of the thread (see interval_exception), and throws nothing: a text
     that is no expression, for which textToInterval() throws
     std::invalid_argument, one that holds a literal of no interval, as
-    "[2, 1]", for which it returns the empty set, and a decoration
-    after an expression, "1+[1, 2]_com". A literal [l, u] whose order the
-    reader cannot decide signals PossiblyUndefinedOperation, as for
-    textToInterval(). Throws std::bad_alloc when memory runs out.
+    "[2, 1]" or "hull([2, 1], 3)", which it reads with the empty set in the
+    place of that literal, and a decoration after an expression,
+    "1+[1, 2]_com". A literal [l, u] whose order the reader cannot decide
+    signals PossiblyUndefinedOperation, as for textToInterval(). Throws
+    std::bad_alloc when memory runs out.
   */
   GAOL_NODISCARD extern GAOL_PUBLIC decorated_interval textToDecoratedInterval(const std::string& s);
   //! \overload textToDecoratedInterval(s) for a C string: a null pointer, which is no string, gives NaI and signals UndefinedOperation (GAOL v5)

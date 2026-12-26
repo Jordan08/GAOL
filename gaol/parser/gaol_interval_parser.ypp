@@ -410,7 +410,9 @@ static expr_node *gaol_constant(void *context, const interval& I)
   doubles overflows only, "[1, 1e400]_com" being [1, +oo]_dac (12.12.7): the
   interval of doubles is the same. An infinity inside an operation is no bound
   that is written: the bound is computed, and its overflow gives dac too,
-  "[1, 2*inf]_com" as "[1, 2*1e400]_com".
+  "[1, 2*inf]_com" as "[1, 2*1e400]_com". So is a literal behind a minus sign,
+  "[1, -[-inf, -2]]_com", but not behind a plus sign, which the grammar drops:
+  "[1, +[2, inf]]_com" is no literal, as "[1, [2, inf]]_com".
 */
 class unbounded_node : public interval_node {
 public:

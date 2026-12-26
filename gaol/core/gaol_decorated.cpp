@@ -39,6 +39,23 @@ namespace gaol_detail {
     signal_exception(gaol_core::interval_exception::IntvlPartOfNaI);
   }
 
+  const char* decoration_name(gaol_core::decoration d)
+  {
+    switch (d) {
+    case gaol_core::decoration::com: return "com";
+    case gaol_core::decoration::dac: return "dac";
+    case gaol_core::decoration::def: return "def";
+    case gaol_core::decoration::trv: return "trv";
+    case gaol_core::decoration::ill: break;
+    }
+    return "ill";
+  }
+
+  std::string decoration_suffix(gaol_core::decoration d)
+  {
+    return std::string("_") + decoration_name(d);
+  }
+
 } // namespace gaol_detail
 
 namespace {
@@ -231,21 +248,9 @@ namespace {
 
 namespace gaol_core {
 
-  const char* decoration_name(decoration d)
-  {
-    switch (d) {
-    case decoration::com: return "com";
-    case decoration::dac: return "dac";
-    case decoration::def: return "def";
-    case decoration::trv: return "trv";
-    case decoration::ill: break;
-    }
-    return "ill";
-  }
-
   std::ostream& operator<<(std::ostream& os, decoration d)
   {
-    return os << decoration_name(d);
+    return os << gaol_detail::decoration_name(d);
   }
 
   decorated_interval::decorated_interval(double l, double u)

@@ -271,14 +271,6 @@ namespace gaol_core {
   std::string literal_text(const interval& x);
 
   /*
-    The name of d, "com", which operator<< writes, and the text of d after an
-    interval, "_com", a decorated literal (12.11.4) after an interval literal
-    (GAOL v5). Defined in gaol/core/gaol_decorated.cpp and gaol_interval_io.cpp
-  */
-  const char* decoration_name(decoration d);
-  std::string decoration_suffix(decoration d);
-
-  /*
     The value of the token of a number that is not a double (GAOL v5): the
     tightest interval of doubles [l, r] enclosing it, and the
     rank of its text in the context of the reading, which keeps it (never 0),
@@ -316,6 +308,15 @@ namespace gaol_detail {
     gaol/parser/gaol_interval_lexer.lpp.
   */
   int compare_numbers(const char* a, const char* b);
+
+  /*
+    The name of d, "com", which operator<< writes, and the text of d after an
+    interval, "_com", a decorated literal (12.11.4) after an interval literal
+    (GAOL v5). Defined in gaol/core/gaol_decorated.cpp; not in gaol_core, where
+    argument-dependent lookup would find them for any gaol::decoration
+  */
+  const char* decoration_name(gaol_core::decoration d);
+  std::string decoration_suffix(gaol_core::decoration d);
 
 } // namespace gaol_detail
 

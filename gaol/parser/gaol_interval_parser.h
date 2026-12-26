@@ -97,7 +97,7 @@ extern int gaol_debug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 1073 "gaol_interval_parser.ypp"
+#line 1075 "gaol_interval_parser.ypp"
 
   double d;
   Interval_struct itv;
