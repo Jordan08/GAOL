@@ -127,13 +127,14 @@ namespace gaol_ieee1788 {
     return ::gaol_core::read_decorated(s, s == nullptr ? 0 : std::strlen(s), ::gaol_core::parsing_names::ieee1788);
   }
 
-  std::string intervalToText(const decorated_interval& x)
-  {
-    if (x.is_nai()) {
-      return "[nai]";
-    }
-    const std::string text = intervalToText(::gaol_detail::part(x));
-    return text + ::gaol_detail::decoration_suffix(text == "[empty]" ? decoration::trv : x.decoration_part());
-  }
-
 } // namespace gaol_ieee1788
+
+// gaol_ieee1788::intervalToText() of a decorated interval (gaol/gaol_ieee1788.h)
+std::string gaol_detail::dec::interval_to_text(const decorated_interval& x)
+{
+  if (x.is_nai()) {
+    return "[nai]";
+  }
+  const std::string text = ::gaol_ieee1788::intervalToText(part(x));
+  return text + decoration_suffix(text == "[empty]" ? gaol_core::decoration::trv : x.decoration_part());
+}

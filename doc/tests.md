@@ -1218,7 +1218,14 @@ which `numbers` checks there too.
   `mulRevToPair()`, the numeric functions, NaN for NaI, and the boolean ones,
   false for NaI, and `overlap()`, which takes NaI as the empty set after one
   `UndefinedOperation`; one signal for each call in the InvalidOperand mode,
-  `new_dec()`, `set_dec()`, `x / 0` and `nth_root(x, 0)` included; the names of
+  `new_dec()`, `set_dec()`, `x / 0` and `nth_root(x, 0)` included; an object
+  that holds no interval, [+∞, +∞] or subnormal bounds in the wrong order under
+  denormals-are-zero, decorated `trv` while the mode is off, the operations
+  given one once it is on returning the empty set, which had `dac` or `com`;
+  braces round numbers, which make a bare interval for each function that takes
+  the two types (`sqrt({1.0, 2.0})` was ambiguous) and never a decorated one,
+  and the calls under `using namespace std` (`min(x, y)`), for a derived class,
+  a `reference_wrapper` and through a pointer; the names of
   `gaol_ieee1788`, and the integers of other types (`pow(x, 2L)`,
   `rootn(x, 2u)`); 11.4 over 53 unary and 17 binary operations and 16 inputs
   each (no empty set with `def`, `dac` or `com`, no `com` unbounded, NaI for

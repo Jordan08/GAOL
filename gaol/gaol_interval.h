@@ -233,13 +233,17 @@ namespace gaol {
   //! pow(I, n) for an integer n of another type, long, long long, short... (GAOL v5): see gaol_detail::integer_power()
   template <class T, gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline interval pow(const interval& I, T n) { return gaol_detail::integer_power(I, n); }
-  //! pow(x, e), pow(x, y), pow(x, p) of decorated intervals: decorated as the function each computes (GAOL v5)
+  //! pow(x, e), pow(x, y), pow(x, p) of decorated intervals: decorated as the function each computes (GAOL v5; templates
+  //! that leave pow({1.0, 2.0}, 2) to the bare functions, see gaol/core/gaol_decorated.h)
+  template <int = 0>
   GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, int e) { return gaol_core::gaol_pown_ll(x, e); }
+  template <int = 0>
   GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, const decorated_interval& y) { return gaol_core::gaol_pow_hybrid(x, y); }
+  template <int = 0>
   GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, double p) { return gaol_core::gaol_pow_real(x, p); }
   //! pow(x, n) of a decorated interval for an integer n of another type, as for a bare one (GAOL v5)
-  template <class T, gaol_detail::if_integer<T> = 0>
-  GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, T n)
+  template <class D, class T, gaol_detail::if_decorated<D> = 0, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline decorated_interval pow(const D& x, T n)
   {
     return gaol_core::gaol_pown_ll(x, gaol_detail::integer_as_long_long(n));
   }

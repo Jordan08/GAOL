@@ -17,13 +17,18 @@
   com becoming dac on overflow (11.9), NaI through every operation, the
   trivial decorations of 11.7.1, the numeric and boolean functions of
   11.7.2, and the decorations under the modes that flush the subnormals to
-  zero, which the domain tests on the bounds compared as bounds do not see.
-  The decorated literals (12.11.4): their reading, d-textToInterval of
-  12.12.7, with its signals, their writing (13.3), and both on streams.
+  zero, which the domain tests on the bounds compared as bounds do not see;
+  the braces, which make bare intervals alone. The decorated literals
+  (12.11.4): their reading, d-textToInterval of 12.12.7, with its signals,
+  their writing (13.3), and both on streams.
   doc/compare/itf1788 runs the decorated cases of ITF1788 besides.
 */
 
+#include <algorithm>
+#include <array>
 #include <cmath>
+#include <functional>
+#include <initializer_list>
 #include <iomanip>
 #include <limits>
 #include <locale>
@@ -32,6 +37,7 @@
 #include <string>
 #include <type_traits>
 #include <utility>
+#include <vector>
 
 #include "unit_tests.h"
 #include <gaol/gaol.h>
@@ -110,6 +116,28 @@ namespace {
 
   // The decoration of x, NaI or not
   decoration dec(const decorated_interval& x) { return x.decoration_part(); }
+
+  /*
+    Whether braces round the numbers T... make or change a decorated interval
+    (the type D, so that the test is one of a template): D{...}, a D to be
+    made from {...}, x = {...}, x += {...} and max(x, {...})
+  */
+  template <class D> void take(const D&);
+  template <class D, class... T>
+  auto braces_make(int) -> decltype(void(D{std::declval<T>()...}), std::true_type());
+  template <class D, class... T> std::false_type braces_make(...);
+  template <class D, class... T>
+  auto braces_convert(int) -> decltype(take<D>({std::declval<T>()...}), std::true_type());
+  template <class D, class... T> std::false_type braces_convert(...);
+  template <class D, class... T>
+  auto braces_assign(int) -> decltype(void(std::declval<D&>() = {std::declval<T>()...}), std::true_type());
+  template <class D, class... T> std::false_type braces_assign(...);
+  template <class D, class... T>
+  auto braces_add(int) -> decltype(void(std::declval<D&>() += {std::declval<T>()...}), std::true_type());
+  template <class D, class... T> std::false_type braces_add(...);
+  template <class D, class... T>
+  auto braces_max(int) -> decltype(void(max(std::declval<D&>(), {std::declval<T>()...})), std::true_type());
+  template <class D, class... T> std::false_type braces_max(...);
 
   // What operator<< writes of a decoration or of a decorated interval
   template <class T> std::string text(const T& x)
@@ -777,6 +805,27 @@ public:
     TEST_TRUE(has(gaol::new_dec(interval(1.0, 2.0)), 1.0, 2.0, decoration::com) && has(a / 0.0, 1.0, 0.0, decoration::trv));
     TEST_TRUE(has(nth_root(a, 0), 1.0, 0.0, decoration::trv) && is_nai(nth_root(gaol::nai(), 0)));
     TEST_TRUE(no_signal());
+    // The lanes of [+oo, +oo] and of [-oo, -oo], decorated while the mode is
+    // off: is_empty() is false for them, and an operation given one gave
+    // Empty_dac, or Empty_def, once the mode was on (11.4)
+    for (const double side : { inf, -inf }) {
+#  if GAOL_USING_SSE2_INSTRUCTIONS
+      const interval at_infinity(_mm_set_pd(side, -side), gaol_detail::unchecked_bounds);
+#  else
+      const interval at_infinity(vsetq_lane_f64(side, vdupq_n_f64(-side), 1), gaol_detail::unchecked_bounds);
+#  endif
+      gaol::set_invalid_operand_mode(false);
+      const decorated_interval made[] = { gaol::new_dec(at_infinity), gaol::set_dec(at_infinity, decoration::com),
+                                          gaol::set_dec(at_infinity, decoration::dac), gaol::set_dec(at_infinity, decoration::def) };
+      gaol::set_invalid_operand_mode(true);
+      for (const decorated_interval& z : made) {
+        TEST_TRUE(dec(z) == decoration::trv && no_signal());
+        TEST_TRUE(has(z + a, 1.0, 0.0, decoration::trv) && has(-z, 1.0, 0.0, decoration::trv));
+        TEST_TRUE(has(exp(z), 1.0, 0.0, decoration::trv) && has(floor(z), 1.0, 0.0, decoration::trv));
+        TEST_TRUE(has(max(a, z), 1.0, 0.0, decoration::trv) && has(z * 2.0, 1.0, 0.0, decoration::trv));
+        reset();
+      }
+    }
     gaol::set_invalid_operand_mode(false);
 #endif
   }
@@ -795,6 +844,8 @@ public:
     const decorated_interval t = dv(tiny, 1.0, decoration::com);
     const decorated_interval s = dv(-tiny, 1.0, decoration::com);
     const decorated_interval u = dv(1.0, 2.0, decoration::com);
+    const decorated_interval dt = dv(tiny, tiny, decoration::com);
+    const decorated_interval dw = dv(-tiny, tiny + tiny, decoration::com);
     _mm_setcsr(flush);
     const decoration d_log = dec(log(t));
     _mm_setcsr(flush);
@@ -819,7 +870,21 @@ public:
     const decoration d_sign = dec(sign(t));
     _mm_setcsr(flush);
     const decoration d_ceil = dec(ceil(dv(-0.5, -tiny, decoration::com)));
+    // [2^-1073, 2^-1074], no interval, whose bounds are both read as 0:
+    // is_empty() is false for it, and it was decorated com
+    const interval reversed(_mm_set_pd(tiny, -(tiny + tiny)));
+    _mm_setcsr(flush);
+    const decorated_interval d_reversed = gaol::new_dec(reversed);
+    _mm_setcsr(flush);
+    const decorated_interval d_set = gaol::set_dec(reversed, decoration::com);
+    // and the intervals whose bounds are read as 0 keep their decorations
+    _mm_setcsr(flush);
+    const decoration d_point = dec(gaol::new_dec(gaol_detail::part(dt)));
+    _mm_setcsr(flush);
+    const decoration d_wide = dec(gaol::set_dec(gaol_detail::part(dw), decoration::com));
     _mm_setcsr(csr);
+    TEST_TRUE(dec(d_reversed) == decoration::trv && dec(d_set) == decoration::trv);
+    TEST_TRUE(d_point == decoration::com && d_wide == decoration::com);
     TEST_TRUE(d_log == decoration::com);
     TEST_TRUE(d_inverse == decoration::dac);
     TEST_TRUE(d_sqrt == decoration::trv);
@@ -1292,6 +1357,138 @@ public:
     gaol::set_exception_handler(count_signal);
     TEST_TRUE(thrown && dec(x) == decoration::def && undecided.good());
   }
+
+  /*
+    Braces make bare intervals alone. A function given numbers between braces
+    is the bare one, for each name that takes intervals of the two types: the
+    calls below do not compile where one is ambiguous, or takes the decorated
+    function, whose operand would be made by a deleted constructor. And no
+    braces make a decorated interval of numbers.
+  */
+  void test_braces()
+  {
+#define BARE_1(f) static_assert(std::is_same<decltype(f({1.0, 2.0})), decltype(f(interval()))>::value, #f)
+#define BARE_2(f) \
+    static_assert(std::is_same<decltype(f({1.0, 2.0}, {3.0, 4.0})), decltype(f(interval(), interval()))>::value, #f); \
+    static_assert(std::is_same<decltype(f(interval(), {3.0, 4.0})), decltype(f(interval(), interval()))>::value, #f); \
+    static_assert(std::is_same<decltype(f({1.0, 2.0}, interval())), decltype(f(interval(), interval()))>::value, #f)
+#define BARE_3(f) \
+    static_assert(std::is_same<decltype(f({1.0, 2.0}, {3.0, 4.0}, {5.0, 6.0})), interval>::value, #f)
+#define BARE_N(f, n) static_assert(std::is_same<decltype(f({1.0, 2.0}, n)), interval>::value, #f)
+    BARE_1(gaol::inverse); BARE_1(gaol::sqr); BARE_1(gaol::sqrt); BARE_1(gaol::exp); BARE_1(gaol::exp2); BARE_1(gaol::exp10);
+    BARE_1(gaol::expm1); BARE_1(gaol::exp2m1); BARE_1(gaol::exp10m1); BARE_1(gaol::log); BARE_1(gaol::log2);
+    BARE_1(gaol::log10); BARE_1(gaol::log1p); BARE_1(gaol::log2p1); BARE_1(gaol::log10p1); BARE_1(gaol::sin);
+    BARE_1(gaol::cos); BARE_1(gaol::tan); BARE_1(gaol::asin); BARE_1(gaol::acos); BARE_1(gaol::atan); BARE_1(gaol::sinpi);
+    BARE_1(gaol::cospi); BARE_1(gaol::tanpi); BARE_1(gaol::asinpi); BARE_1(gaol::acospi); BARE_1(gaol::atanpi);
+    BARE_1(gaol::sinh); BARE_1(gaol::cosh); BARE_1(gaol::tanh); BARE_1(gaol::asinh); BARE_1(gaol::acosh); BARE_1(gaol::atanh);
+    BARE_1(gaol::sign); BARE_1(gaol::ceil); BARE_1(gaol::floor); BARE_1(gaol::trunc); BARE_1(gaol::round_ties_to_even);
+    BARE_1(gaol::round_ties_to_away); BARE_1(gaol::abs); BARE_1(gaol::rsqrt); BARE_1(gaol::erf); BARE_1(gaol::erfc);
+    BARE_1(gaol::integer); BARE_1(gaol::exact_string);
+    BARE_2(gaol::atan2); BARE_2(gaol::atan2pi); BARE_2(gaol::min); BARE_2(gaol::max); BARE_2(gaol::hypot);
+    BARE_2(gaol::compoundm1); BARE_2(gaol::cancel_minus); BARE_2(gaol::cancel_plus); BARE_2(gaol::pow);
+    BARE_2(gaol_core::pow_standard);
+    BARE_3(gaol_core::fma);
+    BARE_N(gaol::pow, 3); BARE_N(gaol::pow, 3L); BARE_N(gaol::pow, 3u); BARE_N(gaol::pow, 0.5);
+    BARE_N(gaol::nth_root, 3); BARE_N(gaol::nth_root, 3L);
+    BARE_1(gaol_ieee1788::neg); BARE_1(gaol_ieee1788::recip); BARE_1(gaol_ieee1788::sqrt); BARE_1(gaol_ieee1788::roundTiesToEven);
+    BARE_1(gaol_ieee1788::roundTiesToAway); BARE_1(gaol_ieee1788::logp1); BARE_1(gaol_ieee1788::rSqrt);
+    BARE_1(gaol_ieee1788::sinPi); BARE_1(gaol_ieee1788::cosPi); BARE_1(gaol_ieee1788::tanPi); BARE_1(gaol_ieee1788::asinPi);
+    BARE_1(gaol_ieee1788::acosPi); BARE_1(gaol_ieee1788::atanPi); BARE_1(gaol_ieee1788::sqrRev); BARE_1(gaol_ieee1788::absRev);
+    BARE_1(gaol_ieee1788::sinRev); BARE_1(gaol_ieee1788::cosRev); BARE_1(gaol_ieee1788::tanRev); BARE_1(gaol_ieee1788::sinhRev);
+    BARE_1(gaol_ieee1788::coshRev); BARE_1(gaol_ieee1788::tanhRev);
+    BARE_1(gaol_ieee1788::intervalToText); BARE_1(gaol_ieee1788::intervalToExact);
+    BARE_1(gaol_ieee1788::inf); BARE_1(gaol_ieee1788::sup); BARE_1(gaol_ieee1788::mid); BARE_1(gaol_ieee1788::wid);
+    BARE_1(gaol_ieee1788::rad); BARE_1(gaol_ieee1788::mag); BARE_1(gaol_ieee1788::mig); BARE_1(gaol_ieee1788::isEmpty);
+    BARE_1(gaol_ieee1788::isEntire); BARE_1(gaol_ieee1788::isCommonInterval); BARE_1(gaol_ieee1788::isSingleton);
+    BARE_2(gaol_ieee1788::add); BARE_2(gaol_ieee1788::sub); BARE_2(gaol_ieee1788::mul); BARE_2(gaol_ieee1788::div);
+    BARE_2(gaol_ieee1788::pow); BARE_2(gaol_ieee1788::atan2Pi); BARE_2(gaol_ieee1788::sqrRev); BARE_2(gaol_ieee1788::absRev);
+    BARE_2(gaol_ieee1788::sinRev); BARE_2(gaol_ieee1788::cosRev); BARE_2(gaol_ieee1788::tanRev); BARE_2(gaol_ieee1788::sinhRev);
+    BARE_2(gaol_ieee1788::coshRev); BARE_2(gaol_ieee1788::tanhRev); BARE_2(gaol_ieee1788::mulRev); BARE_2(gaol_ieee1788::powRev1);
+    BARE_2(gaol_ieee1788::powRev2); BARE_2(gaol_ieee1788::atan2Rev1); BARE_2(gaol_ieee1788::atan2Rev2);
+    BARE_2(gaol_ieee1788::cancelMinus); BARE_2(gaol_ieee1788::cancelPlus); BARE_2(gaol_ieee1788::intersection);
+    BARE_2(gaol_ieee1788::convexHull); BARE_2(gaol_ieee1788::mulRevToPair); BARE_2(gaol_ieee1788::equal);
+    BARE_2(gaol_ieee1788::subset); BARE_2(gaol_ieee1788::less); BARE_2(gaol_ieee1788::strictLess);
+    BARE_2(gaol_ieee1788::precedes); BARE_2(gaol_ieee1788::strictPrecedes); BARE_2(gaol_ieee1788::interior);
+    BARE_2(gaol_ieee1788::disjoint); BARE_2(gaol_ieee1788::overlap);
+    BARE_3(gaol_ieee1788::fma); BARE_3(gaol_ieee1788::mulRev); BARE_3(gaol_ieee1788::powRev1); BARE_3(gaol_ieee1788::powRev2);
+    BARE_3(gaol_ieee1788::atan2Rev1); BARE_3(gaol_ieee1788::atan2Rev2);
+    BARE_N(gaol_ieee1788::pown, 3); BARE_N(gaol_ieee1788::pown, 3L); BARE_N(gaol_ieee1788::pow, 3); BARE_N(gaol_ieee1788::pow, 0.5);
+    BARE_N(gaol_ieee1788::rootn, 3); BARE_N(gaol_ieee1788::rootn, 3L); BARE_N(gaol_ieee1788::pownRev, 3); BARE_N(gaol_ieee1788::pownRev, 3L);
+    static_assert(std::is_same<decltype(gaol_ieee1788::pownRev({1.0, 2.0}, {3.0, 4.0}, 3)), interval>::value, "pownRev");
+    static_assert(std::is_same<decltype(gaol_ieee1788::pownRev({1.0, 2.0}, {3.0, 4.0}, 3L)), interval>::value, "pownRev");
+    static_assert(std::is_same<decltype(gaol_ieee1788::isMember(1.5, {1.0, 2.0})), bool>::value, "isMember");
+    static_assert(std::is_same<decltype(gaol_ieee1788::isMember(1, {1.0, 2.0})), bool>::value, "isMember");
+#undef BARE_1
+#undef BARE_2
+#undef BARE_3
+#undef BARE_N
+    // The values are those of the bare intervals, and {} is interval()
+    TEST_TRUE(gaol::sqrt({1.0, 4.0}).set_eq(interval(1.0, 2.0)) && gaol::sqrt({4, 9}).set_eq(interval(2.0, 3.0)));
+    TEST_TRUE(gaol::exp({}).set_eq(interval(0.0, inf)) && gaol::max({1.0, 2.0}, {0.0, 3.0}).set_eq(interval(1.0, 3.0)));
+    TEST_TRUE(gaol_ieee1788::add({1.0, 2.0}, {3.0, 4.0}).set_eq(interval(4.0, 6.0)) && gaol_ieee1788::isMember(1, {1.0, 2.0}));
+    double m = 0.0, r = 0.0;
+    gaol_ieee1788::midRad({1.0, 3.0}, m, r);
+    TEST_TRUE(m == 2.0 && r == 1.0);
+    TEST_TRUE(gaol::exact_string({1.0, 2.0}) == "[0x1p+0, 0x1p+1]" && gaol_ieee1788::intervalToText({1.0, 2.0}) == "[1, 2]");
+    TEST_TRUE(gaol_ieee1788::intervalToText({}) == gaol_ieee1788::intervalToText(interval()));
+
+    // No braces round numbers make a decorated interval, where the test does
+    // find the braces that make a bare one; the constructor does
+    typedef decorated_interval D;
+    static_assert(decltype(braces_make<interval, double, double>(0))::value && decltype(braces_convert<interval, double, double>(0))::value
+                  && decltype(braces_assign<interval, double, double>(0))::value && decltype(braces_add<interval, double, double>(0))::value
+                  && decltype(braces_max<interval, double, double>(0))::value, "braces make bare intervals");
+    static_assert(!decltype(braces_make<D, double, double>(0))::value && !decltype(braces_make<D, int, int>(0))::value
+                  && !decltype(braces_make<D, double>(0))::value && !decltype(braces_make<D, int>(0))::value, "D{1.0, 2.0}");
+    static_assert(!decltype(braces_convert<D, double, double>(0))::value && !decltype(braces_convert<D, int, int>(0))::value
+                  && !decltype(braces_convert<D, double>(0))::value, "a D from {1.0, 2.0}");
+    static_assert(!decltype(braces_assign<D, double, double>(0))::value && !decltype(braces_assign<D, double>(0))::value
+                  && !decltype(braces_assign<D>(0))::value, "x = {1.0, 2.0}");
+    static_assert(!decltype(braces_add<D, double, double>(0))::value && !decltype(braces_max<D, double, double>(0))::value,
+                  "x += {1.0, 2.0}, max(x, {1.0, 2.0})");
+    static_assert(!std::is_constructible<D, std::initializer_list<double>>::value, "D({1.0, 2.0})");
+    static_assert(std::is_constructible<D, double, double>::value && std::is_constructible<D, int, int>::value
+                  && std::is_constructible<D, double>::value, "D(1.0, 2.0)");
+
+    // Braces round decorated intervals copy them, and the containers are made
+    // as before
+    const D x(1.0, 2.0);
+    const D copy{x};
+    D assigned;
+    assigned = {x};
+    std::vector<D> v{x, copy};
+    v.emplace_back(3.0, 4.0);
+    v.resize(4);
+    const std::array<D, 3> a = {{x, copy}};
+    TEST_TRUE(has(copy, 1.0, 2.0, decoration::com) && has(assigned, 1.0, 2.0, decoration::com) && has(a[1], 1.0, 2.0, decoration::com));
+    TEST_TRUE(has(v[1], 1.0, 2.0, decoration::com) && has(v[2], 3.0, 4.0, decoration::com) && has(v[3], -inf, inf, decoration::dac));
+    TEST_TRUE(has(D{}, -inf, inf, decoration::dac) && has(a[2], -inf, inf, decoration::dac));
+    TEST_TRUE(no_signal());
+  }
+
+  // The decorated functions, templates that the braces leave aside, are the
+  // ones called for a decorated interval in a program that opens std too, for
+  // a class derived from it, for a reference_wrapper and through a pointer
+  void test_overloads()
+  {
+    using namespace std;
+    using namespace gaol;
+    struct derived : decorated_interval {
+      derived() : decorated_interval(1.0, 4.0) {}
+    };
+    const decorated_interval x = dv(1.0, 4.0, decoration::com), y = dv(2.0, 3.0, decoration::dac);
+    const derived z;
+    TEST_TRUE(has(min(x, y), 1.0, 3.0, decoration::dac) && has(max(x, y), 2.0, 4.0, decoration::dac));
+    TEST_TRUE(has(sqrt(x), 1.0, 2.0, decoration::com) && has(abs(x), 1.0, 4.0, decoration::com));
+    TEST_TRUE(has(sqrt(z), 1.0, 2.0, decoration::com) && has(nth_root(z, 2), 1.0, 2.0, decoration::com));
+    TEST_TRUE(has(gaol::pow(z, 2), 1.0, 16.0, decoration::com) && has(gaol::pow(z, 2L), 1.0, 16.0, decoration::com));
+    TEST_TRUE(has(gaol::sqrt(std::cref(x)), 1.0, 2.0, decoration::com) && has(gaol::nth_root(std::cref(x), 2), 1.0, 2.0, decoration::com));
+    TEST_TRUE(has(gaol_ieee1788::pownRev(std::cref(x), 2L), -2.0, 2.0, decoration::trv) && gaol_ieee1788::isMember(2, std::cref(x)));
+    decorated_interval (*const f)(const decorated_interval&) = &gaol::sqrt;
+    interval (*const g)(const interval&) = &gaol::sqrt;
+    TEST_TRUE(has(f(x), 1.0, 2.0, decoration::com) && g(interval(1.0, 4.0)).set_eq(interval(1.0, 2.0)));
+    TEST_TRUE(no_signal());
+  }
 };
 
 GAOL_UNIT_MAIN(decorated_test, "decorated",
@@ -1315,6 +1512,8 @@ GAOL_UNIT_MAIN(decorated_test, "decorated",
                GAOL_UNIT_TEST(test_flush_to_zero),
                GAOL_UNIT_TEST(test_permitted_combinations),
                GAOL_UNIT_TEST(test_ieee1788_names),
+               GAOL_UNIT_TEST(test_braces),
+               GAOL_UNIT_TEST(test_overloads),
                GAOL_UNIT_TEST(test_reading),
                GAOL_UNIT_TEST(test_reading_overflow),
                GAOL_UNIT_TEST(test_reading_failures),

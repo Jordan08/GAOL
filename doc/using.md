@@ -1343,7 +1343,8 @@ values compare in that order (`ill` < `trv` < `def` < `dac` < `com`), are in
 `gaol/gaol.h` includes), with the functions that make and take them apart:
 
 - `new_dec(x)`, newDec of 11.5.1: x with `com` for a nonempty bounded x,
-  `dac` for an unbounded one, `trv` for the empty set;
+  `dac` for an unbounded one, `trv` for the empty set, and for an object that
+  holds no interval, whatever the InvalidOperand mode;
 - `set_dec(x, d)`, setDec of 11.5.2: x with d, but for the pairs 11.4
   forbids: the empty set with `def`, `dac` or `com` gets `trv`, an unbounded x
   with `com` gets `dac`, and `ill` gives NaI after a signal of
@@ -1359,6 +1360,12 @@ values compare in that order (`ill` < `trv` < `def` < `dac` < `com`), are in
   integer n = 2^53 + 1 is `[2^53, 2^53 + 2]_com`); `decorated_interval()`, the
   entire line with `dac`. No constructor takes an interval and a decoration:
   `set_dec()` does;
+- braces make bare intervals alone (GAOL v5): `sqrt({1.0, 2.0})` is the
+  `sqrt()` of `interval(1.0, 2.0)`, and so for every function that takes the
+  two types. `decorated_interval{1.0, 2.0}`, `x = {1.0, 2.0}` and
+  `max(x, {1.0, 2.0})`, for a decorated x, do not compile:
+  `decorated_interval(1.0, 2.0)` does. Braces round a decorated interval copy
+  it, and `decorated_interval{}` is `decorated_interval()`, as C++ has it;
 - `x.interval_part()`, which signals `IntvlPartOfNaI` for NaI and returns the
   empty set, `x.decoration_part()` and `x.is_nai()`; `gaol_ieee1788` names
   them `newDec`, `setDec`, `intervalPart`, `decorationPart` and `isNaI`;
@@ -1552,6 +1559,11 @@ example; they are listed here for the reader who looks in this page first.
   `pow(x, 2)`, with an `int` or an `unsigned int`, compiles and takes the `pow`
   of `gaol`: `pow(interval(-4, -1), 2)` is [1, 16], not the empty set of
   `gaol_ieee1788::pow`.
+- **The address of a function.** `gaol::sqrt` names two functions, of the bare
+  and of the decorated intervals (GAOL v5): `auto f = &gaol::sqrt;` and
+  `std::transform(b, e, b, gaol::sqrt)` do not compile. The type of the pointer
+  tells which, `interval (*f)(const interval&) = &gaol::sqrt;`, and so does a
+  lambda, `[](const interval& x) { return sqrt(x); }`.
 - **Bisection.** `bisect()` and `split()` cut [1, +∞] at `DBL_MAX`, and
   [DBL_MAX, +∞] at `DBL_MAX` again: a loop on `width() > eps` never ends on an
   unbounded interval, and stops on `is_bisectable()` (GAOL v5), which is also
