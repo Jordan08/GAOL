@@ -1234,6 +1234,26 @@ int main(void)
 @outputs^[1, 16]~
 \end{example}
 
+\subsection{The address of a function}
+%%....................................
+\cindex{pointer to a function}%
+
+A function such as \code{gaol::sqrt} takes the bare and the decorated
+intervals (\pxref{sec:decorated-intervals}), and its name alone does not tell
+which of the two functions a program wants. The type of the pointer does, or a
+function that calls it:\newinvfive
+
+\begin{example}
+interval (*f)(const interval&) = &gaol::sqrt;
+auto g = [](const interval& x) { return sqrt(x); };
+cout << f(interval(1,4)) << ' ' << g(interval(1,4));
+@outputs^[1, 2] [1, 2]~
+\end{example}
+
+\noindent
+\code{auto f = \&gaol::sqrt;} and
+\code{std::transform(b, e, b, gaol::sqrt)} do not compile.
+
 \subsection{Bisection}
 %%....................
 \cindex{bisection!of an unbounded interval}%

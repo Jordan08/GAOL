@@ -268,13 +268,12 @@ namespace gaol_core {
       gaol_detail::signal_exception(interval_exception::UndefinedOperation);
       return nai();
     }
-    if (gaol_detail::invalid_operand(x) || x.is_empty()) {
+    // trv for an object that holds no interval, dac at most for an unbounded one
+    const decoration most = gaol_detail::invalid_operand(x) ? decoration::trv : gaol_detail::new_decoration(x);
+    if (most == decoration::trv) {
       return make_decorated(interval::emptyset(), decoration::trv);
     }
-    if (d == decoration::com && gaol_detail::dec_unbounded(x)) {
-      d = decoration::dac;
-    }
-    return make_decorated(x, d);
+    return make_decorated(x, dec_min(d, most));
   }
 
   // The operators with a double, an exact parameter [d]_com
@@ -328,6 +327,38 @@ namespace gaol_core {
     }
     return partial(x.decoration_part(), dec_without_zero(part(x)), [&] { return d / part(x); });
   }
+
+  decorated_interval operator&(const decorated_interval& x, const decorated_interval& y)
+  {
+    return trivial(dec_min(x.decoration_part(), y.decoration_part()), part(x) & part(y));
+  }
+
+  decorated_interval operator|(const decorated_interval& x, const decorated_interval& y)
+  {
+    return trivial(dec_min(x.decoration_part(), y.decoration_part()), part(x) | part(y));
+  }
+
+  decorated_interval operator%(const decorated_interval& x, const decorated_interval& y)
+  {
+    return trivial(dec_min(x.decoration_part(), y.decoration_part()), part(x) % part(y));
+  }
+
+  bool operator==(const decorated_interval& x, const decorated_interval& y)
+  {
+    return !x.is_nai() && !y.is_nai() && part(x).set_eq(part(y));
+  }
+
+  bool operator!=(const decorated_interval& x, const decorated_interval& y)
+  {
+    return !x.is_nai() && !y.is_nai() && !part(x).set_eq(part(y));
+  }
+
+} // namespace gaol_core
+
+// The functions that the templates of gaol/core/gaol_decorated.h call: the bare
+// ones, of gaol_core, are found for the interval parts by their type (GAOL v5)
+namespace gaol_detail {
+namespace dec {
 
   decorated_interval inverse(const decorated_interval& x)
   {
@@ -404,7 +435,7 @@ namespace gaol_core {
   decorated_interval gaol_pow_real(const decorated_interval& x, double p)
   {
     if (!gaol_detail::dec_parameter(p)) {
-      return nai();
+      return gaol_core::nai();
     }
     const local l = integral(p) ? hybrid_integer_local(part(x), p)
                     : (standard_pow_inside(part(x), interval(p, gaol_detail::silent)) ? local::continuous : local::trv);
@@ -594,16 +625,6 @@ namespace gaol_core {
   decorated_interval erf(const decorated_interval& x) { return continuous(x.decoration_part(), erf(part(x))); }
   decorated_interval erfc(const decorated_interval& x) { return continuous(x.decoration_part(), erfc(part(x))); }
 
-  decorated_interval operator&(const decorated_interval& x, const decorated_interval& y)
-  {
-    return trivial(dec_min(x.decoration_part(), y.decoration_part()), part(x) & part(y));
-  }
-
-  decorated_interval operator|(const decorated_interval& x, const decorated_interval& y)
-  {
-    return trivial(dec_min(x.decoration_part(), y.decoration_part()), part(x) | part(y));
-  }
-
   decorated_interval cancel_minus(const decorated_interval& x, const decorated_interval& y)
   {
     return trivial(dec_min(x.decoration_part(), y.decoration_part()), cancel_minus(part(x), part(y)));
@@ -619,19 +640,5 @@ namespace gaol_core {
     return trivial(x.decoration_part(), integer(part(x)));
   }
 
-  decorated_interval operator%(const decorated_interval& x, const decorated_interval& y)
-  {
-    return trivial(dec_min(x.decoration_part(), y.decoration_part()), part(x) % part(y));
-  }
-
-  bool operator==(const decorated_interval& x, const decorated_interval& y)
-  {
-    return !x.is_nai() && !y.is_nai() && part(x).set_eq(part(y));
-  }
-
-  bool operator!=(const decorated_interval& x, const decorated_interval& y)
-  {
-    return !x.is_nai() && !y.is_nai() && !part(x).set_eq(part(y));
-  }
-
-} // namespace gaol_core
+} // namespace dec
+} // namespace gaol_detail
