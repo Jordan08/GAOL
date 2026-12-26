@@ -818,11 +818,11 @@ public:
       const decorated_interval made[] = { gaol::new_dec(at_infinity), gaol::set_dec(at_infinity, decoration::com),
                                           gaol::set_dec(at_infinity, decoration::dac), gaol::set_dec(at_infinity, decoration::def) };
       gaol::set_invalid_operand_mode(true);
-      for (const decorated_interval& z : made) {
-        TEST_TRUE(dec(z) == decoration::trv && no_signal());
-        TEST_TRUE(has(z + a, 1.0, 0.0, decoration::trv) && has(-z, 1.0, 0.0, decoration::trv));
-        TEST_TRUE(has(exp(z), 1.0, 0.0, decoration::trv) && has(floor(z), 1.0, 0.0, decoration::trv));
-        TEST_TRUE(has(max(a, z), 1.0, 0.0, decoration::trv) && has(z * 2.0, 1.0, 0.0, decoration::trv));
+      for (const decorated_interval& y : made) {
+        TEST_TRUE(dec(y) == decoration::trv && no_signal());
+        TEST_TRUE(has(y + a, 1.0, 0.0, decoration::trv) && has(-y, 1.0, 0.0, decoration::trv));
+        TEST_TRUE(has(exp(y), 1.0, 0.0, decoration::trv) && has(floor(y), 1.0, 0.0, decoration::trv));
+        TEST_TRUE(has(max(a, y), 1.0, 0.0, decoration::trv) && has(y * 2.0, 1.0, 0.0, decoration::trv));
         reset();
       }
     }
