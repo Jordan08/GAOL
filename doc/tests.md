@@ -710,6 +710,9 @@ which `numbers` checks there too.
   bounds written with the wrong `snprintf()` were on the wrong side (92 lower
   ones and 110 upper ones: the rounding of the 17th digit puts the number above
   the double or below it), and none of those written with the right one. The
+  texts written with the wrong one have to be the same under a global locale
+  that groups the digits by one or two: 50 of the 528 were not, whose
+  exponent, which GAOL then writes itself, had the grouping of that locale. The
   test is skipped (exit status 77) where the functions of the test are not
   called: a shared library is out of the reach of the linker, and Clang with
   `_FORTIFY_SOURCE` has the library call `__vsnprintf_chk()`, which is not
@@ -837,6 +840,12 @@ which `numbers` checks there too.
   sign under `showpos` (it wrote `+2 (+/- +1)`), and a midpoint 0 as `0` (it
   wrote `-0` for [-2u, u]): 33 cases of four formats, over zeros,
   infinities, the empty set and point intervals (GAOL v5). The
+  bounds format, `exact_string()` and `intervalToText()` have to write the
+  same texts under a global locale of the program that groups the digits by
+  one or two, as `unm_US` of the C library of GNU groups them by two: the
+  exponent of a bound that its rounding outward moved below a power of ten was
+  written with that grouping, and `interval(1e-299, 1)` was
+  `[0.009999999999999999, 1]`, which does not contain it (GAOL v5). The
   width and center formats have to write the `midpoint()` and the `rad()`
   of IEEE 1788-2015: with every precision and flag, over the special values,
   the subnormals, the largest doubles, unbounded intervals and random
@@ -1791,7 +1800,10 @@ which `numbers` checks there too.
   literals, a number of 20000 digits, longer than the buffer of flex, 300
   nested parentheses, beyond the stack of the parser kept in the stack of the
   program, and 300 minus signs, and so do the evaluation and the deletion of a
-  chain of 300 sums. flex ended the program with `exit(2)` where it could not
+  chain of 300 sums. `operator>>` of a line that is no interval has to set
+  `failbit` and give the empty set even where its error message finds no
+  memory: `std::bad_alloc` left the stream good and the interval as it was
+  (GAOL v5). flex ended the program with `exit(2)` where it could not
   allocate its buffer, the `std::bad_alloc` of
   the lexer or of an action went through the parser and left the nodes on its
   stack, a stack of the parser that could not grow gave `std::invalid_argument`,

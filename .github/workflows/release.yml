@@ -444,6 +444,10 @@ jobs:
           if [ -n "$RELEASE_SDE" ]; then
             sde="-v $SDE_PATH:/sde:ro"
           fi
+          # The processor of the runner, which is the one of the container: a
+          # failure may depend on it, as the crash of memcpy() under SDE that
+          # .github/scripts/sde-tests.sh tells of (GAOL v5)
+          lscpu | grep -E '^ *Model name' || true
           # shellcheck disable=SC2086
           docker run --rm --platform ${{ matrix.cfg.platform }} -v "$PWD:/gaol" -w /gaol $sde \
             -e RELEASE_NAME -e RELEASE_COMPILER -e RELEASE_TARGET -e RELEASE_OPTIONS -e RELEASE_NATIVE -e RELEASE_DEB_RELEASE \

@@ -138,13 +138,14 @@ namespace gaol_core {
     read = gaol_parse_string(buffer.data(), buffer.size(), I, parsing_names::gaol, signals);
 #endif
     if (!read) {
-      // I and the stream are set before the signal, as for an error of the
-      // reader above, so that they are the same when the handler throws
-      std::string err_msg("Syntax error in expression of interval: ");
-      err_msg += gaol_detail::text_in_message(buffer);
+      // I and the stream are set first, as for an error of the reader above:
+      // they are then the same when the handler of the signal throws, and
+      // when an allocation of the message fails, which keeps its signal (GAOL v5)
       I = interval::emptyset();
       set_failbit(is);
       signal_reading(true, signals);
+      std::string err_msg("Syntax error in expression of interval: ");
+      err_msg += gaol_detail::text_in_message(buffer);
       GAOL_ERROR(std::invalid_argument,err_msg.c_str());
     }
     signal_reading(false, signals);
@@ -186,6 +187,19 @@ namespace gaol_core {
   }
 
   /*
+    The exponent e as the scientific format writes it after its 'e': a sign and
+    two digits at least. Not by a stream, whose locale, the global one of the
+    program, may group the digits: where it groups them by two, as unm_US of
+    the C library of GNU does, interval(1e-299, 1) was written
+    [0.009999999999999999, 1], which does not contain it (GAOL v5)
+  */
+  static std::string exponent_text(long e)
+  {
+    const std::string digits = std::to_string((e < 0) ? -e : e);
+    return ((e < 0) ? "-" : "+") + ((digits.size() < 2) ? "0" + digits : digits);
+  }
+
+  /*
     The text of 10^exponent in the format of the digits of a bound: `fraction`
     digits after the point, none and no point if 0; in the scientific format
     d.ddde+XX, in the fixed one ddd.ddd, where a power of ten below the last
@@ -195,10 +209,7 @@ namespace gaol_core {
   {
     const std::string zeros(fraction, '0');
     if (scientific) {
-      std::ostringstream suffix;
-      suffix << 'e' << ((exponent < 0) ? '-' : '+') << std::setw(2) << std::setfill('0')
-             << ((exponent < 0) ? -exponent : exponent);
-      return std::string("1") + ((fraction > 0) ? "." + zeros : std::string()) + suffix.str();
+      return std::string("1") + ((fraction > 0) ? "." + zeros : std::string()) + "e" + exponent_text(exponent);
     }
     if (exponent >= 0) {
       return "1" + std::string(static_cast<std::size_t>(exponent), '0')
@@ -300,9 +311,7 @@ namespace gaol_core {
       }
       if (exponent_move != 0) {
         const long e = std::strtol(text.c_str() + last + 1, NULL, 10) + exponent_move;
-        std::ostringstream exponent;
-        exponent << ((e < 0) ? '-' : '+') << std::setw(2) << std::setfill('0') << ((e < 0) ? -e : e);
-        text.replace(last + 1, std::string::npos, exponent.str());
+        text.replace(last + 1, std::string::npos, exponent_text(e));
       }
     }
   }

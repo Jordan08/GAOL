@@ -14,8 +14,11 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 26 décembre 2026, au commit `aadb30b1` de `dev` (la
-fusion de #509, hors des points : les tests sous Intel SDE sans les tailles de
+Dernière mise à jour : 27 décembre 2026, au commit `3d089d32` de `dev` (la
+fusion de #511, hors des points : deux défauts des textes), après `d8b9420d`
+(la fusion de #512, hors des points : le processeur dans les conteneurs de
+`release.yml`), après `aadb30b1` (la fusion de #509, hors des points : les
+tests sous Intel SDE sans les tailles de
 caches de la machine), après `db8a89cb` (la
 fusion de #507, une part de la tâche W hors des points : `interval` copiable
 trivialement), après `3693c9b2` (la fusion de #503, hors des points : le
@@ -959,9 +962,10 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
     la CI de #446) ; les autres configurations du job tournent quand même ;
   - les conteneurs ARM 32 bits (armhf de Debian, Raspbian de `release.yml`)
     s'arrêtent parfois au démarrage sur « exec format error » : le runner
-    arm64 n'exécute pas le code 32 bits, et il n'y a pas de qemu. On relance
-    le job, sans repli sur qemu (*décidé le 12 décembre*, `TODO_DONE.md`
-    3.110) ;
+    arm64 n'exécute pas le code 32 bits, et il n'y a pas de qemu. On relance le
+    job, sans repli sur qemu (*décidé le 12 décembre*, `TODO_DONE.md` 3.110) ;
+    dans #512, le seul job tombé sur un Neoverse-V3, qui n'exécute que du code
+    64 bits, est celui qui a échoué (un seul cas observé) ;
   - une expérience de CI (comparer deux builds sur les jobs de Windows, sans
     lancer les autres workflows) se fait par un workflow à part qui se lance par
     `on: push: branches: [<la branche>]` : un push vers une branche autre que
@@ -1114,7 +1118,7 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
   est passé sur `master` le 17 novembre), fais les registres dans un clone du
   scratchpad, dont tu pousses `origin` vers GitHub par SSH, sans le toucher.
 
-## 12. Où en est le travail (26 décembre 2026)
+## 12. Où en est le travail (27 décembre 2026)
 
 Les tâches de `TODO.md` (l'issue #179) ont été, depuis la version, celles de
 la relecture des 19 et 20 novembre (VA à VF, VH et VI sont faites, VG close),
@@ -1391,7 +1395,10 @@ git ls-remote --heads origin
   W : `interval` copiable trivialement ; 2.3, 3.113 et 7.153) à 21 h 57 UTC
   (`db8a89cb`), puis, le 26 décembre, #509 (hors des points : les tests sous
   Intel SDE sans les tailles de caches de la machine ; 2.3, 3.114 et 7.154) à
-  12 h 43 UTC (`aadb30b1`) ;
+  12 h 43 UTC (`aadb30b1`), puis, le 27 décembre, #512 (hors des points : le
+  processeur dans les jobs en conteneur de `release.yml`) à 9 h 07 UTC
+  (`d8b9420d`) et #511 (hors des points : deux défauts des textes ; 2.3, 3.115
+  et 7.155) à 9 h 08 UTC (`3d089d32`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
 - **En cours** : la tâche W, en trois pull requests vers `dev-deco`, à
@@ -1402,7 +1409,11 @@ git ls-remote --heads origin
   ouverte le 24, et #510 (3/3 : les littéraux décorés), ouverte le 26 ; #509
   (hors des points : SDE sans les tailles de caches de la machine) est
   fusionnée le 26 décembre, les registres faits (`TODO_DONE.md` 2.3 et 7.154),
-  et reste à reporter de `dev` dans `dev-deco` et les trois branches ; #507,
+  comme #511 et #512 le 27 (7.155) ; #509 est reporté le 26 décembre dans
+  `dev-deco` et les trois branches, #511 et #512 le seront quand leur CI est
+  finie (*décidé le 27 décembre*,
+  `TODO_DONE.md` 3.116), et la PR ι viendra après la tâche W ou sur elle
+  (`TODO.md`) ; #507,
   la part de la tâche W que le mainteneur a voulue à part (*décidé le 20
   décembre*, `TODO_DONE.md` 3.113), est fusionnée le 22 décembre ; restent sa
   part de la synthèse et
