@@ -1587,6 +1587,77 @@ namespace
     interval::format(saved_format);
   }
 
+  // A locale of C++ whose digits are grouped by one or two, as unm_US of the C library of GNU groups them by two
+  struct short_groups_punct : std::numpunct<char>
+  {
+    explicit short_groups_punct(char size) : groups(1, size) {}
+    char do_thousands_sep() const override { return '.'; }
+    std::string do_grouping() const override { return groups; }
+    std::string groups;
+  };
+
+  /*
+    The texts of the intervals under a global locale that groups the digits,
+    set by the program: those of the C locale (GAOL v5). The exponent that the
+    rounding outward of a bound writes again, 9.99e-300 below 1e-299, was
+    written by a stream, which had the global locale: "3.00" for 300 by groups
+    of two, and "3.0.0" by groups of one, and what the reader made of it did not
+    contain the interval.
+  */
+  void grouping_global_locale()
+  {
+    const interval_format::format_t saved_format = interval::format();
+    const std::streamsize saved_precision = interval::precision();
+    interval::format(interval_format::bounds);
+    std::vector<interval> values;
+    for (int e = -323; e <= 308; e += (e < -290 || (e > -12 && e < 12) || e > 290) ? 1 : 13) {
+      const interval power = textToInterval("1e" + std::to_string(e));
+      values.push_back(power);
+      values.push_back(-power);
+      values.push_back(interval(power.left(), std::numeric_limits<double>::max()));
+      values.push_back(power * interval(0.99999, 1.00001));
+    }
+    // The precisions and the flags of the texts, then the exact ones and those of gaol_ieee1788
+    const std::ios_base::fmtflags flags[] = { std::ios_base::fmtflags(), std::ios_base::scientific, std::ios_base::fixed };
+    const auto texts = [&] {
+      std::vector<std::string> all;
+      for (const interval& x : values) {
+        for (const int precision : { 1, 2, 5, 16, 17, 25 }) {
+          for (const std::ios_base::fmtflags f : flags) {
+            if (f == std::ios_base::fixed && x.right() > 1e10) {
+              continue; // hundreds of digits, and no exponent
+            }
+            interval::precision(precision);
+            std::ostringstream os;
+            os.imbue(std::locale::classic());
+            os.flags(f);
+            os << x;
+            all.push_back(os.str());
+          }
+        }
+        all.push_back(exact_string(x));
+        all.push_back(gaol_ieee1788::intervalToText(x));
+      }
+      return all;
+    };
+    const std::vector<std::string> expected = texts();
+    for (const char size : { '\1', '\2' }) {
+      const std::locale before = std::locale::global(std::locale(std::locale::classic(), new short_groups_punct(size)));
+      const std::vector<std::string> got = texts();
+      std::ostringstream grouped;
+      grouped << 300;
+      std::locale::global(before);
+      check("the test groups the digits of a stream by the global locale", grouped.str() == (size == '\1' ? "3.0.0" : "3.00"),
+            [&] { return grouped.str(); });
+      for (std::size_t i = 0; i < expected.size(); ++i) {
+        check("the text of an interval under a global locale that groups the digits by one or two", got[i] == expected[i],
+              [&] { return "\"" + got[i] + "\" rather than \"" + expected[i] + "\""; });
+      }
+    }
+    interval::precision(saved_precision);
+    interval::format(saved_format);
+  }
+
   // What while (in >> x) reads from text, and how it ends
   struct loop_result
   {
@@ -2452,6 +2523,7 @@ int main()
   decimal_output();
   stream_output();
   stream_settings();
+  grouping_global_locale();
   width_and_center_output();
   stream_input();
   long_exponents();

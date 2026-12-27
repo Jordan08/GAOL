@@ -38,6 +38,11 @@
  * double. How loose a bound is, up to ten times
  * away from zero, is not checked: in the fixed format, a bound is no closer
  * than its last digit.
+ *
+ * The exponent of a number written that way is written by GAOL, no longer by
+ * the C library: the same intervals are written under a global locale of the
+ * program that groups the digits by one or two, and the texts have to be
+ * those of the C locale.
  *--------------------------------------------------------------------------
  * Copyright (c) 2026 ENSTA, France
  *
@@ -48,6 +53,7 @@
  *--------------------------------------------------------------------------*/
 
 #include <cstdarg>
+#include <locale>
 
 #include "gaol_tests.h"
 
@@ -141,13 +147,17 @@ namespace
 {
   const double inf = std::numeric_limits<double>::infinity();
 
-  /*
-    The intervals [x, the next double] of every x of the list, of both signs,
-    written in the three formats with four precisions, and each bound read
-    back: it is on the side of the interval. kind says what snprintf() does,
-    for the names of the checks. Returns the number of bounds written.
-  */
-  long write_and_read(const char *kind)
+  // The interval [x, the next double], and its text in one of the formats with one of the precisions
+  struct written
+  {
+    double x, next;
+    int precision;
+    std::string text;
+  };
+
+  // The intervals [x, the next double] of every x of the list, of both signs,
+  // written in the three formats with four precisions
+  std::vector<written> write_all()
   {
     // 1/3 and 2/3 to nearest as hexadecimal literals: 1.0 / 3.0 is computed
     // at run time, in the rounding direction of GAOL (-frounding-math)
@@ -157,7 +167,7 @@ namespace
     const std::ios_base::fmtflags formats[] = { std::ios_base::fmtflags(), std::ios_base::scientific,
                                                 std::ios_base::fixed };
     const std::streamsize saved_precision = interval::precision();
-    long bounds = 0;
+    std::vector<written> all;
     for (const double magnitude : values) {
       for (const double sign : { 1.0, -1.0 }) {
         const double x = sign * magnitude, next = std::nextafter(x, inf);
@@ -167,32 +177,53 @@ namespace
             std::ostringstream out;
             out.setf(format, std::ios_base::floatfield);
             out << interval(x, next);
-            const std::string text = out.str();
-            const std::size_t comma = text.find(", ");
-            const auto describe = [&] {
-              return text + " for " + hex(x) + " and " + hex(next) + ", " + std::to_string(precision) + " digits";
-            };
-            if (!check(std::string("the interval [x, next] is written [lower, upper]") + kind,
-                       text.size() > 4 && text[0] == '[' && comma != std::string::npos && text.back() == ']',
-                       describe)) {
-              continue;
-            }
-            const interval lower = textToInterval(text.substr(1, comma - 1)),
-                           upper = textToInterval(text.substr(comma + 2, text.size() - comma - 3));
-            bounds += 2;
-            // The number that the lower bound writes is at most x if the
-            // double above it is: the bounds of its reading are the doubles
-            // around it. The same for the upper bound and the next double
-            check(std::string("the lower bound written is at most x") + kind, lower.right() <= x, describe);
-            check(std::string("the upper bound written is at least the double above x") + kind,
-                  upper.left() >= next, describe);
+            all.push_back({ x, next, precision, out.str() });
           }
         }
       }
     }
     interval::precision(saved_precision);
+    return all;
+  }
+
+  // Each bound of these texts read back: it is on the side of the interval.
+  // kind says what snprintf() does, for the names of the checks. Returns the
+  // number of bounds read
+  long read_back(const std::vector<written>& all, const char *kind)
+  {
+    long bounds = 0;
+    for (const written& w : all) {
+      const std::string& text = w.text;
+      const std::size_t comma = text.find(", ");
+      const auto describe = [&] {
+        return text + " for " + hex(w.x) + " and " + hex(w.next) + ", " + std::to_string(w.precision) + " digits";
+      };
+      if (!check(std::string("the interval [x, next] is written [lower, upper]") + kind,
+                 text.size() > 4 && text[0] == '[' && comma != std::string::npos && text.back() == ']',
+                 describe)) {
+        continue;
+      }
+      const interval lower = textToInterval(text.substr(1, comma - 1)),
+                     upper = textToInterval(text.substr(comma + 2, text.size() - comma - 3));
+      bounds += 2;
+      // The number that the lower bound writes is at most x if the double
+      // above it is: the bounds of its reading are the doubles around it. The
+      // same for the upper bound and the next double
+      check(std::string("the lower bound written is at most x") + kind, lower.right() <= w.x, describe);
+      check(std::string("the upper bound written is at least the double above x") + kind,
+            upper.left() >= w.next, describe);
+    }
     return bounds;
   }
+
+  // Digits grouped by one or two, as unm_US of the C library of GNU groups them by two
+  struct short_groups_punct : std::numpunct<char>
+  {
+    explicit short_groups_punct(char size) : groups(1, size) {}
+    char do_thousands_sep() const override { return '.'; }
+    std::string do_grouping() const override { return groups; }
+    std::string groups;
+  };
 }
 
 int main()
@@ -200,7 +231,7 @@ int main()
   // The snprintf() below writes the digits right: the checks of the test hold
   // with the C library, whatever GAOL does
   wrong_digits = false;
-  write_and_read(", with the digits of the C library");
+  read_back(write_all(), ", with the digits of the C library");
   if (snprintf_calls == 0) {
     std::printf("The calls of GAOL to snprintf() are not wrapped (a shared libgaol, or a C library without it): "
                 "skipped\n");
@@ -209,10 +240,23 @@ int main()
 
   // The digits after the 17th are zeros, as the msvcrt.dll writes them
   wrong_digits = true;
-  const long bounds = write_and_read(", with the digits rounded to 17, then zeros");
+  const std::vector<written> all = write_all();
+  const long bounds = read_back(all, ", with the digits rounded to 17, then zeros");
   check("snprintf() of the test replaced digits by zeros, and bounds were read back",
         digits_replaced > 0 && bounds > 0, [&] {
           return std::to_string(digits_replaced) + " digits replaced, " + std::to_string(bounds) + " bounds";
         });
+
+  // The exponents that GAOL then writes itself do not have the locale of the program
+  for (const char size : { '\1', '\2' }) {
+    const std::locale before = std::locale::global(std::locale(std::locale::classic(), new short_groups_punct(size)));
+    const std::vector<written> grouped = write_all();
+    std::locale::global(before);
+    for (std::size_t i = 0; i < all.size(); ++i) {
+      check("the text under a global locale that groups the digits by one or two, with the digits rounded to 17",
+            grouped[i].text == all[i].text,
+            [&] { return "\"" + grouped[i].text + "\" rather than \"" + all[i].text + "\""; });
+    }
+  }
   return summary();
 }
