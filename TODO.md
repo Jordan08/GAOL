@@ -46,8 +46,9 @@ d'IEEE 1788-2015, `TODO_AFTER.md` 1.4 et 2.1), à fusionner dans cet ordre vers
 `dev-deco` : #505 (1/3 : les exceptions), ouverte le 12 décembre, qui vise
 `dev-deco` depuis le 16 décembre (la base changée par le mainteneur) ; #508
 (2/3 : le type et les opérations), ouverte le 24 ; #510 (3/3 : les littéraux
-décorés), ouverte le 26. `dev-deco`, avancée sur `dev` le 22 décembre sur sa
-décision, est à `db8a89cb`, sans #509, #511 ni #512 ; sur sa réponse du 27
+décorés), ouverte le 26. `dev-deco`, avancée sur `dev` le 22 décembre puis le
+26 (avec #509, reporté aussi dans les trois branches) sur ses décisions, est à
+`8fc9e107`, sans #511 ni #512 ; sur sa réponse du 27
 décembre, `dev` y est reporté, puis dans les trois branches, quand la CI qui
 tourne sur elles est finie (ci-dessous).
 Les tâches de ce fichier, de PA à VN, sont toutes faites, closes ou retirées
@@ -244,8 +245,6 @@ message. Restent :
   petit conflit est attendu dans `operator>>` de
   `gaol/core/gaol_interval_io.cpp` : vider la variable et mettre `failbit`,
   puis le message, puis `signal_reading(true, signals)`, puis `GAOL_ERROR`.
-  Tant que ce n'est pas fait, le job « manylinux_2_28 x86_64 GCC 14, AVX-512 »
-  peut encore échouer sur ces branches (#509).
 - **Sa part de la synthèse** : deux lignes, au `ChangeLog` et à
   `doc/differences.md`, dont les textes sont dans sa description.
 

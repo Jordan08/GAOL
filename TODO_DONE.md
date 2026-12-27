@@ -13765,10 +13765,13 @@ de #508, sans lien avec les décorations. Le mainteneur répond le 24 décembre 
   (« oui, ouvre la PR vers dev », *décidé le 24 décembre*). Fait par #509,
   fusionnée le 26 décembre à 12 h 43 UTC (2.3).
 
-### 3.115 Le 26 décembre : deux défauts des textes et le processeur (#511, #512)
+### 3.115 Le 26 décembre : le report de #509, les textes, le processeur
 
 Aux questions de la tâche W, le mainteneur répond le 26 décembre :
 
+- « Reporter partout maintenant » : `dev`, avec #509, dans `dev-deco` puis dans
+  les trois branches, par fusion et sans rebase (*décidé le 26 décembre*). Fait
+  le jour même (`ee7170e6` puis `332ec062`) ;
 - les deux défauts des textes, déjà sur `dev`, dans une petite pull request
   vers `dev` sans attendre (« Petite PR vers dev maintenant », *décidé le 26
   décembre*). Fait par #511 ;

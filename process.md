@@ -1409,8 +1409,9 @@ git ls-remote --heads origin
   ouverte le 24, et #510 (3/3 : les littéraux décorés), ouverte le 26 ; #509
   (hors des points : SDE sans les tailles de caches de la machine) est
   fusionnée le 26 décembre, les registres faits (`TODO_DONE.md` 2.3 et 7.154),
-  comme #511 et #512 le 27 (7.155) ; `dev` est à reporter dans `dev-deco` et
-  les trois branches quand leur CI est finie (*décidé le 27 décembre*,
+  comme #511 et #512 le 27 (7.155) ; #509 est reporté le 26 décembre dans
+  `dev-deco` et les trois branches, #511 et #512 le seront quand leur CI est
+  finie (*décidé le 27 décembre*,
   `TODO_DONE.md` 3.116), et la PR ι viendra après la tâche W ou sur elle
   (`TODO.md`) ; #507,
   la part de la tâche W que le mainteneur a voulue à part (*décidé le 20
