@@ -1693,7 +1693,7 @@ namespace gaol_core {
                   if (eval.error_occurred()) {
                     return false;
                   }
-                  *itv = interval(tmp_l.left(),tmp_r.right());
+                  *itv = interval(tmp_l.left(),tmp_r.right(), gaol_detail::silent);
                   return true;
                 }
                 

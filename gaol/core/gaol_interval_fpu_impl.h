@@ -32,7 +32,7 @@
 
 
 
-double hausdorff(const interval &I1, const interval &I2)
+GAOL_UNWATCHED double hausdorff_unwatched(const interval &I1, const interval &I2)
 {
 	if (I1.is_empty() || I2.is_empty()) {
 	return GAOL_NAN;
@@ -62,6 +62,19 @@ double hausdorff(const interval &I1, const interval &I2)
 	GAOL_RND_KEEP(d);
 	GAOL_RND_LEAVE();
 	return d;
+}
+
+GAOL_WATCHED double hausdorff_watched(const interval &I1, const interval &I2)
+{
+	if (gaol_detail::invalid_operand(I1, I2)) {
+	  return std::numeric_limits<double>::quiet_NaN();
+	}
+	return hausdorff_unwatched(I1, I2);
+}
+
+double hausdorff(const interval &I1, const interval &I2)
+{
+	GAOL_WATCHED_CALL(hausdorff, (I1, I2), (I1, I2), return std::numeric_limits<double>::quiet_NaN();)
 }
 
 
@@ -342,6 +355,10 @@ double hausdorff(const interval &I1, const interval &I2)
 
   interval& interval::operator+=(const interval& I)
   {
+    if (gaol_detail::invalid_operand(*this, I)) {
+      *this = interval::emptyset();
+      return *this;
+    }
     GAOL_RND_ENTER();
 		lb_ += I.lb_;
 		rb_ += I.rb_;
@@ -354,6 +371,10 @@ double hausdorff(const interval &I1, const interval &I2)
 
   interval& interval::operator-=(const interval& I)
   {
+    if (gaol_detail::invalid_operand(*this, I)) {
+      *this = interval::emptyset();
+      return *this;
+    }
     // I may be *this (x -= x): its bounds are read before one is written,
     // or x -= x was [a - b, 2b - a] for x = [a, b] (GAOL v5). They are read
     // after the check of the rounding direction, as x += y reads them: read
@@ -374,6 +395,10 @@ double hausdorff(const interval &I1, const interval &I2)
   // invalid-operation exception (GAOL v5)
   interval& interval::operator+=(double d)
   {
+    if (gaol_detail::invalid_operand(*this)) {
+      *this = interval::emptyset();
+      return *this;
+    }
     if (is_empty() || !(gaol_detail::quiet_less(-GAOL_INFINITY, d) && gaol_detail::quiet_less(d, GAOL_INFINITY))) { // interval(d) is empty for an infinite d and for a NaN
       *this = interval::emptyset();
       return *this;
@@ -388,6 +413,10 @@ double hausdorff(const interval &I1, const interval &I2)
 
   interval& interval::operator-=(double d)
   {
+    if (gaol_detail::invalid_operand(*this)) {
+      *this = interval::emptyset();
+      return *this;
+    }
     if (is_empty() || !(gaol_detail::quiet_less(-GAOL_INFINITY, d) && gaol_detail::quiet_less(d, GAOL_INFINITY))) { // interval(d) is empty for an infinite d and for a NaN
       *this = interval::emptyset();
       return *this;
@@ -402,6 +431,10 @@ double hausdorff(const interval &I1, const interval &I2)
 
   interval& interval::operator*=(double d)
   {
+    if (gaol_detail::invalid_operand(*this)) {
+      *this = interval::emptyset();
+      return *this;
+    }
     if (is_empty() || !(gaol_detail::quiet_less(-GAOL_INFINITY, d) && gaol_detail::quiet_less(d, GAOL_INFINITY))) { // interval(d) is empty for an infinite d and for a NaN
       *this = interval::emptyset();
       return *this;
@@ -432,6 +465,10 @@ double hausdorff(const interval &I1, const interval &I2)
 
   interval& interval::operator/=(double d)
   {
+    if (gaol_detail::invalid_operand(*this)) {
+      *this = interval::emptyset();
+      return *this;
+    }
     if (is_empty() || !(gaol_detail::quiet_less(-GAOL_INFINITY, d) && gaol_detail::quiet_less(d, GAOL_INFINITY))) { // interval(d) is empty for an infinite d and for a NaN
       *this = interval::emptyset();
       return *this;
@@ -460,6 +497,10 @@ double hausdorff(const interval &I1, const interval &I2)
 
   interval& interval::operator%=(double d)
   {
+    if (gaol_detail::invalid_operand(*this)) {
+      *this = interval::emptyset();
+      return *this;
+    }
     if (is_empty() || !(gaol_detail::quiet_less(-GAOL_INFINITY, d) && gaol_detail::quiet_less(d, GAOL_INFINITY))) { // interval(d) is empty for an infinite d and for a NaN
       *this = interval::emptyset();
       return *this;
@@ -532,6 +573,10 @@ double hausdorff(const interval &I1, const interval &I2)
   */
   interval& interval::operator*=(const interval& I)
   {
+    if (gaol_detail::invalid_operand(*this, I)) {
+      *this = interval::emptyset();
+      return *this;
+    }
     if (gaol_detail::quiet_unordered(lb_, I.lb_)) { // an empty operand
       *this=interval::emptyset();
       return *this;
@@ -576,6 +621,10 @@ double hausdorff(const interval &I1, const interval &I2)
   */
   interval& interval::operator/=(const interval& I)
   {
+    if (gaol_detail::invalid_operand(*this, I)) {
+      *this = interval::emptyset();
+      return *this;
+    }
     if (gaol_detail::quiet_unordered(lb_, I.lb_)) { // an empty operand
       *this = interval::emptyset();
       return *this;
@@ -591,6 +640,10 @@ double hausdorff(const interval &I1, const interval &I2)
 
   interval& interval::operator%=(const interval& I)
   {
+    if (gaol_detail::invalid_operand(*this, I)) {
+      *this = interval::emptyset();
+      return *this;
+    }
     if (gaol_detail::quiet_unordered(lb_, I.lb_)) { // an empty operand
       *this = interval::emptyset();
       return *this;
@@ -607,9 +660,22 @@ double hausdorff(const interval &I1, const interval &I2)
 
   // The body is upward_access::checked_sqr() of gaol_interval_fpu_kernels.h,
   // which the powers of gaol_interval_pow.cpp take inline too (GAOL v5)
-  interval sqr(const interval& I)
+  GAOL_UNWATCHED interval sqr_unwatched(const interval& I)
   {
     return upward_access::checked_sqr(I);
+    }
+
+  GAOL_WATCHED interval sqr_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return sqr_unwatched(I);
+  }
+
+  interval sqr(const interval& I)
+  {
+    GAOL_WATCHED_CALL(sqr, (I), (I), return interval::emptyset();)
   }
 
 
@@ -622,15 +688,15 @@ double hausdorff(const interval &I1, const interval &I2)
     GAOL_RND_ENTER();
     if (is_symmetric()) { // symmetric case handles [-oo, +oo]
       GAOL_RND_LEAVE();
-      return interval(0.0);
+      return interval(0.0, gaol_detail::silent);
     }
     if (left() == -GAOL_INFINITY) {
       GAOL_RND_LEAVE();
-      return interval(-std::numeric_limits<double>::max());
+      return interval(-std::numeric_limits<double>::max(), gaol_detail::silent);
     }
     if (right() == GAOL_INFINITY) {
       GAOL_RND_LEAVE();
-      return interval(std::numeric_limits<double>::max());
+      return interval(std::numeric_limits<double>::max(), gaol_detail::silent);
     }
     // As midpoint(), rounded outward: the half of the sum of the bounds, or the
     // sum of their halves where it may overflow, each half rounded outward too
@@ -666,7 +732,7 @@ double hausdorff(const interval &I1, const interval &I2)
     }
     GAOL_RND_KEEP(mid_left); GAOL_RND_KEEP(mid_right);
     GAOL_RND_LEAVE();
-    return interval(mid_left,mid_right);
+    return interval(mid_left,mid_right, gaol_detail::silent);
   }
 
 

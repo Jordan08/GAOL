@@ -65,7 +65,7 @@ namespace gaol_core {
     return (x == 0.0) ? 0.0 : ((x <= -20.0) ? -(1.0 - 0.5*std::numeric_limits<double>::epsilon()) : upward::tanh_up(x));
   }
 
-  interval cosh(const interval& I)
+  GAOL_UNWATCHED interval cosh_unwatched(const interval& I)
   {
 	if (I.is_empty()) {
 		return I;
@@ -84,10 +84,23 @@ namespace gaol_core {
       r = cosh_hi((abs_l >= I.right()) ? abs_l : I.right());
     }
     GAOL_RND_LEAVE();
-    return interval(l,r);
+    return interval(l,r, gaol_detail::silent);
+    }
+
+  GAOL_WATCHED interval cosh_watched(const interval& I)
+  {
+	if (gaol_detail::invalid_operand(I)) {
+	  return interval::emptyset();
+	}
+	return cosh_unwatched(I);
   }
 
-  interval sinh(const interval& I)
+  interval cosh(const interval& I)
+  {
+	GAOL_WATCHED_CALL(cosh, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval sinh_unwatched(const interval& I)
   {
 	if (I.is_empty()) {
 		return I;
@@ -95,10 +108,23 @@ namespace gaol_core {
 	GAOL_RND_ENTER();
 	const double l = sinh_lo(I.left()), r = sinh_hi(I.right());
 	GAOL_RND_LEAVE();
-	return interval(l,r);
+	return interval(l,r, gaol_detail::silent);
+    }
+
+  GAOL_WATCHED interval sinh_watched(const interval& I)
+  {
+	if (gaol_detail::invalid_operand(I)) {
+	  return interval::emptyset();
+	}
+	return sinh_unwatched(I);
   }
 
-  interval tanh(const interval& I)
+  interval sinh(const interval& I)
+  {
+	GAOL_WATCHED_CALL(sinh, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval tanh_unwatched(const interval& I)
   {
 	if (I.is_empty()) {
 		return I;
@@ -106,11 +132,24 @@ namespace gaol_core {
 	GAOL_RND_ENTER();
 	const double l = tanh_lo(I.left()), r = tanh_hi(I.right());
 	GAOL_RND_LEAVE();
-	return interval(l,r) & interval::minus_one_plus_one();
+	return interval(l,r, gaol_detail::silent) & interval::minus_one_plus_one();
+    }
+
+  GAOL_WATCHED interval tanh_watched(const interval& I)
+  {
+	if (gaol_detail::invalid_operand(I)) {
+	  return interval::emptyset();
+	}
+	return tanh_unwatched(I);
+  }
+
+  interval tanh(const interval& I)
+  {
+	GAOL_WATCHED_CALL(tanh, (I), (I), return interval::emptyset();)
   }
 
 
-  interval acosh(const interval& I)
+  GAOL_UNWATCHED interval acosh_unwatched(const interval& I)
   {
     // The check before the intersection, as in acos()
     GAOL_RND_ENTER();
@@ -118,11 +157,24 @@ namespace gaol_core {
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval acosh_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return acosh_unwatched(I);
+  }
+
+  interval acosh(const interval& I)
+  {
+    GAOL_WATCHED_CALL(acosh, (I), (I), return interval::emptyset();)
   }
 
 
 
-  interval asinh(const interval& I)
+  GAOL_UNWATCHED interval asinh_unwatched(const interval& I)
   {
     if (I.is_empty()) {
       return I;
@@ -134,9 +186,22 @@ namespace gaol_core {
     GAOL_RND_LEAVE();
     return res;
 
+    }
+
+  GAOL_WATCHED interval asinh_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return asinh_unwatched(I);
   }
 
-  interval atanh(const interval& I)
+  interval asinh(const interval& I)
+  {
+    GAOL_WATCHED_CALL(asinh, (I), (I), return interval::emptyset();)
+  }
+
+  GAOL_UNWATCHED interval atanh_unwatched(const interval& I)
   {
     // The check before the intersection, as in acos()
     GAOL_RND_ENTER();
@@ -144,6 +209,19 @@ namespace gaol_core {
     GAOL_RND_KEEP(res);
     GAOL_RND_LEAVE();
     return res;
+    }
+
+  GAOL_WATCHED interval atanh_watched(const interval& I)
+  {
+    if (gaol_detail::invalid_operand(I)) {
+      return interval::emptyset();
+    }
+    return atanh_unwatched(I);
+  }
+
+  interval atanh(const interval& I)
+  {
+    GAOL_WATCHED_CALL(atanh, (I), (I), return interval::emptyset();)
   }
 
 } // namespace gaol_core

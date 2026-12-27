@@ -970,11 +970,27 @@ namespace gaol_core {
     line of 15 additions 87 ns rather than 57 (Debian armhf on the arm64
     runners of GitHub), so that they keep the probe; the read of FPSCR serves
     where the direction is restored, GAOL_PRESERVE_ROUNDING, where it spares
-    the C library's reads and writes */
+    the C library's reads and writes.
+
+    FPCR is compared whole with upward, one cmp, and its fields of interest
+    only when it differs, two and before the cmp (GAOL v5). FPCR holds no
+    exception flag, which are in FPSR, unlike MXCSR and the FPSCR of 32-bit
+    ARM, so that the operations leave it as it is: from the 0 a thread starts
+    with on Linux, GAOL writes the upward direction alone, and the register
+    then reads 0x400000 until the program writes it. A program that sets
+    another mode (DN, AHP, AH), or a system that starts its threads with one,
+    takes the second comparison at every operation, which finds the direction
+    upward and the modes clear, and writes nothing. The add_bounds() of the
+    NEON intervals took 7 instructions, mrs, and, and, cmp, b.ne, fadd, ret,
+    in which the two and weighed: the loops of the benchmark are bound by
+    the number of instructions on the arm64 processors, not by a latency */
     const fp_control fpcr = fpcr_get();
-    if (GAOL_UNLIKELY((fpcr & (fpcr_rmode_mask | GAOL_RND_FLUSH_BITS)) != fpcr_upward)) {
-      fpcr_set((fpcr & ~(fpcr_rmode_mask | static_cast<fp_control>(GAOL_RND_FLUSH_BITS))) | fpcr_upward);
-      GAOL_RND_BARRIER();
+    if (GAOL_UNLIKELY(fpcr != fpcr_upward)) {
+      const fp_control fields = fpcr_rmode_mask | static_cast<fp_control>(GAOL_RND_FLUSH_BITS);
+      if ((fpcr & fields) != fpcr_upward) {
+        fpcr_set((fpcr & ~fields) | fpcr_upward);
+        GAOL_RND_BARRIER();
+      }
     }
     #elif GAOL_RND_PROBE && defined(GAOL_RND_FLUSH_BITS)
     // 2^-1060, as a literal for the reason of the one of 2^-60 below

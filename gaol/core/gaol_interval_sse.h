@@ -64,18 +64,18 @@ GAOL_INLINE interval::interval(const __m128d& xmm)
 
 GAOL_INLINE interval interval::positive(void)
 {
-  return interval(0.0,std::numeric_limits<double>::infinity());
+  return interval(0.0,std::numeric_limits<double>::infinity(), gaol_detail::silent);
 }
 
 GAOL_INLINE interval interval::negative(void)
 {
-  return interval(-std::numeric_limits<double>::infinity(),0.0);
+  return interval(-std::numeric_limits<double>::infinity(),0.0, gaol_detail::silent);
 }
 
 // An infinite v gives the empty set, as in IBEX: IEEE 1788-2015 has no
 // interval [+oo, +oo] nor [-oo, -oo] (10.5.8). A NaN gives it too, told by
 // a quiet first comparison (see interval(double, double))
-GAOL_INLINE interval::interval(double v)
+GAOL_INLINE interval::interval(double v, gaol_detail::silent_t)
 {
   // The bounds are set in a register: written to a pair in memory, their
   // 16-byte load stalls on the two 8-byte stores, which costs several ns
@@ -83,6 +83,19 @@ GAOL_INLINE interval::interval(double v)
     xmmbounds = _mm_set_pd(v, -v);
   } else {
     xmmbounds = _mm_set1_pd(std::numeric_limits<double>::quiet_NaN());
+  }
+}
+
+// The same, which signals UndefinedOperation for the empty set: the call is
+// in the branch of the empty set alone, which the test above already takes,
+// so that a double giving an interval runs the same instructions (GAOL v5)
+GAOL_INLINE interval::interval(double v)
+{
+  if (gaol_detail::quiet_less(-GAOL_INFINITY, v) && gaol_detail::below_infinity(v)) { // false for a NaN
+    xmmbounds = _mm_set_pd(v, -v);
+  } else {
+    xmmbounds = _mm_set1_pd(std::numeric_limits<double>::quiet_NaN());
+    gaol_detail::signal_exception(interval_exception::UndefinedOperation);
   }
 }
 
@@ -97,12 +110,24 @@ GAOL_INLINE interval::interval(double v)
 // gaol_port.h): under denormals-are-zero, interval(2^-1073, 2^-1074) kept its
 // bounds in the wrong order (GAOL v5). The infinities are told for equal bounds
 // alone: l < r tells that neither bound is an infinity of the wrong side
+GAOL_INLINE interval::interval(double l, double r, gaol_detail::silent_t)
+{
+  if (gaol_detail::valid_bounds(l, r)) {
+    xmmbounds = _mm_set_pd(r, -l);
+  } else {
+    xmmbounds = _mm_set1_pd(std::numeric_limits<double>::quiet_NaN());
+  }
+}
+
+// The same, which signals UndefinedOperation for the empty set, in its branch
+// alone (GAOL v5)
 GAOL_INLINE interval::interval(double l, double r)
 {
   if (gaol_detail::valid_bounds(l, r)) {
     xmmbounds = _mm_set_pd(r, -l);
   } else {
     xmmbounds = _mm_set1_pd(std::numeric_limits<double>::quiet_NaN());
+    gaol_detail::signal_exception(interval_exception::UndefinedOperation);
   }
 }
 
@@ -132,6 +157,25 @@ denormals-are-zero, [3, 100]*2^-1074 & [50, 200]*2^-1074 was
 empty (GAOL v5).
 */
 GAOL_INLINE interval& interval::operator&=(const interval& I)
+{
+  if (!gaol_detail::invalid_operand_watched()) {
+    return intersect_unwatched(I);
+  }
+  xmmbounds = intersect_watched(xmmbounds, I.xmmbounds);
+  return *this;
+}
+
+GAOL_OUT_OF_LINE __m128d GAOL_VECTORCALL interval::intersect_watched(__m128d x, __m128d y)
+{
+  if (gaol_detail::invalid_operand_lanes(x, y)) {
+    return _mm_set1_pd(std::numeric_limits<double>::quiet_NaN());
+  }
+  interval r(x, gaol_detail::unchecked_bounds);
+  r.intersect_unwatched(interval(y, gaol_detail::unchecked_bounds));
+  return r.get_xmminterval();
+}
+
+GAOL_INLINE_BODY interval& interval::intersect_unwatched(const interval& I)
 {
   xmm2d bd, Ibd;
   _mm_store_pd(bd,xmmbounds);
@@ -176,6 +220,25 @@ GAOL_INLINE interval& interval::operator&=(const interval& I)
 // denormals-are-zero, [3, 100]*2^-1074 | [200*2^-1074] was
 // [3, 100]*2^-1074
 GAOL_INLINE interval& interval::operator|=(const interval& I)
+{
+  if (!gaol_detail::invalid_operand_watched()) {
+    return hull_unwatched(I);
+  }
+  xmmbounds = hull_watched(xmmbounds, I.xmmbounds);
+  return *this;
+}
+
+GAOL_OUT_OF_LINE __m128d GAOL_VECTORCALL interval::hull_watched(__m128d x, __m128d y)
+{
+  if (gaol_detail::invalid_operand_lanes(x, y)) {
+    return _mm_set1_pd(std::numeric_limits<double>::quiet_NaN());
+  }
+  interval r(x, gaol_detail::unchecked_bounds);
+  r.hull_unwatched(interval(y, gaol_detail::unchecked_bounds));
+  return r.get_xmminterval();
+}
+
+GAOL_INLINE_BODY interval& interval::hull_unwatched(const interval& I)
 {
   if (is_empty()) {
     *this = I;
@@ -251,7 +314,16 @@ GAOL_INLINE interval::xmm_bounds& interval::get_xmminterval(void)
 // once the definitions were apart, where they had inlined it)
 GAOL_INLINE interval interval::operator-(void) const
 {
+  GAOL_RETURN_IF_WATCHED(interval(opposite_watched(xmmbounds), gaol_detail::unchecked_bounds))
   return interval(_mm_shuffle_pd(xmmbounds,xmmbounds,_MM_SHUFFLE2(0,1)), gaol_detail::unchecked_bounds);
+}
+
+GAOL_OUT_OF_LINE __m128d GAOL_VECTORCALL interval::opposite_watched(__m128d x)
+{
+  if (gaol_detail::invalid_operand_lanes(x)) {
+    return _mm_set1_pd(std::numeric_limits<double>::quiet_NaN());
+  }
+  return _mm_shuffle_pd(x, x, _MM_SHUFFLE2(0,1));
 }
 
 /*
@@ -273,7 +345,6 @@ GAOL_INLINE interval interval::operator-(void) const
 
 namespace gaol_detail {
 GAOL_NODISCARD extern GAOL_PUBLIC __m128d GAOL_VECTORCALL add_bounds(__m128d x, __m128d y);
-GAOL_NODISCARD extern GAOL_PUBLIC __m128d GAOL_VECTORCALL sub_bounds(__m128d x, __m128d y);
 GAOL_NODISCARD extern GAOL_PUBLIC __m128d GAOL_VECTORCALL mul_bounds(__m128d x, __m128d y);
 GAOL_NODISCARD extern GAOL_PUBLIC __m128d GAOL_VECTORCALL div_bounds(__m128d x, __m128d y);
 GAOL_NODISCARD extern GAOL_PUBLIC __m128d GAOL_VECTORCALL sqr_bounds(__m128d x);
@@ -287,9 +358,20 @@ GAOL_INLINE interval& interval::operator+=(const interval& I)
   return *this;
 }
 
+/*
+  The difference is the sum with the bounds of I exchanged, <r, -l> being the
+  stored bounds of -I = [-r, -l] (GAOL v5). sub_bounds() of the library, which
+  exchanged them itself, was the same kernel but for that shuffle: with the
+  test of the InvalidOperand mode, its usual path took 66 bytes with GCC for
+  x86-64 (endbr64, and the counter read through the global offset table), it
+  crossed a line of 64 bytes, and x - y took 23 % more than without the test,
+  where x + y took 7 % more, and the line of 16 differences of doc/compare 22 %
+  more (GCC 15, an Intel i7-1185G7). sub_bounds() is gone: a program compiled
+  with earlier headers is to be compiled again (doc/building.md).
+*/
 GAOL_INLINE interval& interval::operator-=(const interval& I)
 {
-  xmmbounds = gaol_detail::sub_bounds(xmmbounds, I.xmmbounds);
+  xmmbounds = gaol_detail::add_bounds(xmmbounds, _mm_shuffle_pd(I.xmmbounds, I.xmmbounds, _MM_SHUFFLE2(0,1)));
   return *this;
 }
 
@@ -314,7 +396,8 @@ GAOL_NODISCARD GAOL_INLINE interval operator+(const interval& I1, const interval
 
 GAOL_NODISCARD GAOL_INLINE interval operator-(const interval& I1, const interval& I2)
 {
-  return interval(gaol_detail::sub_bounds(I1.get_xmminterval(), I2.get_xmminterval()), gaol_detail::unchecked_bounds);
+  const __m128d y = I2.get_xmminterval();
+  return interval(gaol_detail::add_bounds(I1.get_xmminterval(), _mm_shuffle_pd(y, y, _MM_SHUFFLE2(0,1))), gaol_detail::unchecked_bounds);
 }
 
 GAOL_NODISCARD GAOL_INLINE interval operator*(const interval& I1, const interval& I2)

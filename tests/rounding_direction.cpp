@@ -1500,6 +1500,32 @@ namespace
     bool (*run)();
   };
 
+  /*
+    The UndefinedOperation the operations below signal (GAOL v5): one for a
+    constructor of the program that fails, the cases named here, none for the
+    operations, whose results built from the NaN bounds of the empty set or
+    from a NaN double signal nothing
+  */
+  int undefined_operations = 0;
+  void count_undefined_operations(gaol::interval_exception e)
+  {
+    if (e == gaol::interval_exception::UndefinedOperation) {
+      ++undefined_operations;
+    }
+  }
+  int undefined_operations_of(const char* name)
+  {
+    static const char* const failing_constructors[] = {
+      "textToInterval(\"[empty]\", \"[1, 2]\")", "textToInterval(\"[1, 2]\", \"[empty]\")",
+      "interval(NAN)", "interval(NAN, 1)", "interval(1, NAN)", "interval(NAN, NAN)", "x = NAN" };
+    for (const char* f : failing_constructors) {
+      if (std::strcmp(f, name) == 0) {
+        return 1;
+      }
+    }
+    return 0;
+  }
+
   const EmptyOperand empty_operands[] = {
     // The predicates and the relations
     { "is_canonical()", [] { return !E().is_canonical(); } },
@@ -5239,7 +5265,9 @@ int main()
   // Every operation with an empty operand gives its result without the
   // invalid-operation exception (GAOL v5): the other exceptions (inexact, for
   // the rounding direction checked with an addition) are not checked
+  gaol::set_exception_handler(count_undefined_operations);
   for (const EmptyOperand& e : empty_operands) {
+    undefined_operations = 0;
     std::feclearexcept(FE_ALL_EXCEPT);
     const volatile bool right = e.run();
     const int raised = std::fetestexcept(FE_INVALID);
@@ -5247,6 +5275,9 @@ int main()
           [&] { return std::string(e.name); });
     check("an operation with an empty operand gives the result of the empty set", right,
           [&] { return std::string(e.name); });
+    check("an operation with an empty operand signals UndefinedOperation for a constructor that fails only",
+          undefined_operations == undefined_operations_of(e.name),
+          [&] { return std::string(e.name) + ": " + std::to_string(undefined_operations); });
   }
 
   // A NaN the program gives, the products with a zero and an infinite bound,
@@ -5255,12 +5286,17 @@ int main()
   // with a huge bound no overflow flag (GAOL v5), nor floor_rel()
   // of a Z ending at DBL_MAX (GAOL v5)
   for (const EmptyOperand& e : nan_operands) {
+    undefined_operations = 0;
     std::feclearexcept(FE_ALL_EXCEPT);
     const volatile bool right = e.run();
     const int raised = std::fetestexcept(FE_INVALID);
     check("an operation with a NaN double raises no invalid-operation flag", raised == 0, [&] { return std::string(e.name); });
     check("an operation with a NaN double gives the result of the empty set", right, [&] { return std::string(e.name); });
+    check("an operation with a NaN double signals UndefinedOperation for a constructor that fails only",
+          undefined_operations == undefined_operations_of(e.name),
+          [&] { return std::string(e.name) + ": " + std::to_string(undefined_operations); });
   }
+  gaol::set_exception_handler(nullptr);
   {
     std::feclearexcept(FE_ALL_EXCEPT);
     const volatile bool right = products_with_zero_and_infinite_bounds_are_right();

@@ -20,6 +20,8 @@
   \date   2001-09-28
 */
 
+#include <exception>
+#include <stdexcept>
 #include <string>
 
 #include "gaol/gaol_config.h"
@@ -29,35 +31,72 @@
 
 namespace gaol {
 
-  /*
-    textToInterval(s) of gaol/gaol_interval.h: what the constructor
-    interval(const char*) of GAOL 4 did, which GAOL v5 no longer has
-  */
-  interval textToInterval(const std::string& s)
-  {
-    interval tmp;
-    if (!gaol_core::gaol_parse_string(s.data(), s.size(), tmp, gaol_core::parsing_names::gaol)) {
-      std::string err_msg("Syntax error in interval initialization: ");
-      err_msg += gaol_detail::text_in_message(s);
-      GAOL_ERRNO = -1;
-      GAOL_ERROR(std::invalid_argument,err_msg.c_str());
-    }
-    return tmp;
-  }
-
   namespace {
+    /*
+      The reading of the text s, std::invalid_argument for a text that is no
+      expression, with where the message names it (GAOL v5). One exception of
+      IEEE 1788-2015 is signalled first (gaol_core::signal_reading()):
+      UndefinedOperation where the reading fails or a literal holds no
+      interval, PossiblyUndefinedOperation where a literal is undecided. The
+      error the reader raises as it reads, as for "<0.1, 0.1>", is thrown again
+      after the signal, which the handler may replace with its own exception:
+      the signal is outside every catch. With signal false, nothing is
+      signalled and signals is set, for textToInterval(sl, sr), which signals
+      once for its two readings.
+    */
+    interval read_text(const std::string& s, const char* what, bool signal,
+                       gaol_core::literal_signals& signals)
+    {
+      interval tmp;
+      bool read;
+#if GAOL_EXCEPTIONS_ENABLED
+      std::exception_ptr refused;
+      try {
+        read = gaol_core::gaol_parse_string(s.data(), s.size(), tmp, gaol_core::parsing_names::gaol, signals);
+      } catch (const std::invalid_argument&) {
+        refused = std::current_exception();
+        read = false;
+      } catch (const std::domain_error&) {
+        refused = std::current_exception();
+        read = false;
+      }
+      if (signal || !read) {
+        gaol_core::signal_reading(!read, signals);
+      }
+      if (refused) {
+        std::rethrow_exception(refused);
+      }
+#else
+      read = gaol_core::gaol_parse_string(s.data(), s.size(), tmp, gaol_core::parsing_names::gaol, signals);
+      if (signal || !read) {
+        gaol_core::signal_reading(!read, signals);
+      }
+#endif
+      if (!read) {
+        std::string err_msg("Syntax error in ");
+        err_msg += what;
+        err_msg += " initialization: ";
+        err_msg += gaol_detail::text_in_message(s);
+        GAOL_ERRNO = -1;
+        GAOL_ERROR(std::invalid_argument,err_msg.c_str());
+      }
+      return tmp;
+    }
+
     /*
       A null pointer is no string (GAOL v5): the
       overloads of std::string would build a std::string from it, which the
       standard leaves undefined (libstdc++ throws std::logic_error, and libc++
       and Visual C++ probably read it with strlen()). what names the argument
       in the message, as a syntax error does. The throw is the error of GAOL for
-      a reading that fails, std::invalid_argument; without exceptions, a message
-      and abort() then.
+      a reading that fails, std::invalid_argument, after the signal of
+      UndefinedOperation of such a reading (GAOL v5); without exceptions, a
+      message and abort() then.
     */
     void refuse_null_pointer(const char* s, const char* what)
     {
       if (s == nullptr) {
+        gaol_detail::signal_exception(gaol_core::interval_exception::UndefinedOperation);
         std::string err_msg("Null pointer in ");
         err_msg += what;
         err_msg += " initialization: a null pointer is no string";
@@ -67,6 +106,16 @@ namespace gaol {
     }
   }
 
+  /*
+    textToInterval(s) of gaol/gaol_interval.h: what the constructor
+    interval(const char*) of GAOL 4 did, which GAOL v5 no longer has
+  */
+  interval textToInterval(const std::string& s)
+  {
+    gaol_core::literal_signals signals = { false, false };
+    return read_text(s, "interval", true, signals);
+  }
+
   // textToInterval(s) of a C string, which takes the null pointer
   interval textToInterval(const char* s)
   {
@@ -74,29 +123,31 @@ namespace gaol {
     return textToInterval(std::string(s));
   }
 
-  // The constructor interval(const char*, const char*) of GAOL 4, as a
-  // function (GAOL v5): the left bound of the interval sl writes and the
-  // right bound of the one sr writes
+  /*
+    The constructor interval(const char*, const char*) of GAOL 4, as a
+    function (GAOL v5): the left bound of the interval sl writes and the
+    right bound of the one sr writes. It signals one exception at most for
+    both readings (GAOL v5): UndefinedOperation where either fails, where a
+    literal of either holds no interval, or where the two bounds make no
+    interval, an empty side included; PossiblyUndefinedOperation where a
+    literal of either is undecided.
+  */
   interval textToInterval(const std::string& sl, const std::string& sr)
   {
-    interval tmpl, tmpr;
-    if (!gaol_core::gaol_parse_string(sl.data(), sl.size(), tmpl, gaol_core::parsing_names::gaol)) {
-      std::string err_msg("Syntax error in left bound initialization: ");
-      err_msg += gaol_detail::text_in_message(sl);
-      GAOL_ERRNO = -1;
-      GAOL_ERROR(std::invalid_argument,err_msg.c_str());
-    }
-    if (!gaol_core::gaol_parse_string(sr.data(), sr.size(), tmpr, gaol_core::parsing_names::gaol)) {
-      std::string err_msg("Syntax error in right bound initialization: ");
-      err_msg += gaol_detail::text_in_message(sr);
-      GAOL_ERRNO = -1;
-      GAOL_ERROR(std::invalid_argument,err_msg.c_str());
-    }
+    gaol_core::literal_signals left_signals = { false, false };
+    gaol_core::literal_signals right_signals = { false, false };
+    const interval tmpl = read_text(sl, "left bound", false, left_signals);
+    const interval tmpr = read_text(sr, "right bound", false, right_signals);
     // An empty one gives the empty set, from its NaN bounds, which the
     // constructor tells with a quiet comparison (GAOL v5: it was told first,
     // when the constructor compared them with <=, which raises the
     // invalid-operation exception on a NaN)
-    return interval(tmpl.left(), tmpr.right());
+    const interval result(tmpl.left(), tmpr.right(), gaol_detail::silent);
+    gaol_core::literal_signals signals;
+    signals.undefined = left_signals.undefined || right_signals.undefined;
+    signals.possibly_undefined = left_signals.possibly_undefined || right_signals.possibly_undefined;
+    gaol_core::signal_reading(result.is_empty(), signals);
+    return result;
   }
 
   // textToInterval(sl, sr) with C strings, in either place or both, which take

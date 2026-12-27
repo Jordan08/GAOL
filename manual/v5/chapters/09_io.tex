@@ -59,7 +59,9 @@ Section~\ref{sec:input-format}.
   line, or one holding only blanks, is never a line to read. An interval
   cannot be written on several lines.
 
-  If the line is syntactically ill-formed, \var{I} is set to the empty set.
+  If the line is syntactically ill-formed, \var{I} is set to the empty set,
+  and the exception \ieee{UndefinedOperation} of IEEE 1788-2015 is signalled
+  (\pxref{sec:ieee1788-exceptions}).\newinvfive{}
   A \code{std::invalid\_argument} exception is then thrown
   (\pxref{sec:exceptions}) if the library was compiled with exceptions
   enabled (\pxref{sec:install-developers}); if they were disabled, an error
@@ -275,7 +277,8 @@ used, depending on the side it appears in: \code{"[cos([0,1]), 2]"} is
 \itv{\cos 1}{2}. A bound left out is infinite.
 
 An interval literal \code{[l, u]} whose left bound is above its right bound
-is the empty set, as in IEEE 1788-2015: \code{"[2,1]"}, and also
+is the empty set, and signals \ieee{UndefinedOperation}, as in IEEE
+1788-2015 (\pxref{sec:ieee1788-exceptions}): \code{"[2,1]"}, and also
 \code{"[9007199254740993, 9007199254740992]"} and
 \code{"[1.00000000000000001, 1]"}, whose numbers are compared exactly with
 the doubles around them, a number that is not a double lying strictly
@@ -291,8 +294,10 @@ number lying between the same two doubles; a number far beyond the doubles
 or below about $2^{-1081}$, in the other bases, for certain from $2^{1029}$ and
 below $2^{-1084}$ in base 16); and bounds
 that are computed, as \code{1/3}. The literal is then the interval from the
-lower bound of the first to the upper bound of the second (case (b) of
-12.12.7, which GAOL signals by no exception: \pxref{sec:ieee1788-missing}).
+lower bound of the first to the upper bound of the second, and signals
+\ieee{PossiblyUndefinedOperation}, case (b) of 12.12.7
+(\pxref{sec:ieee1788-exceptions}).\newinvfive{} Where a bound is computed,
+that interval can miss it (\pxref{sec:ieee1788-missing}).
 
 The two bounds in the string \code{<a, b>} must be expressions that
 evaluate to the same double whatever the rounding direction; a
@@ -323,7 +328,7 @@ IEEE 1788-2015 for a point, and any other with its two bounds
 \paragraph{Infinities.} An interval literal whose left bound is $+\infty$ or
 whose right bound is $-\infty$ is the empty set, as \ieee{numsToInterval} of
 IEEE 1788-2015 has it: \code{"[inf]"} and \code{"[-inf, -inf]"} are
-empty.\newinvfive{} The expression \code{"inf"} alone is still
+empty, and signal \ieee{UndefinedOperation}.\newinvfive{} The expression \code{"inf"} alone is still
 \itv{\text{MAX}}{+\infty}, and \code{"-inf"} \itv{-\infty}{-\text{MAX}}
 (\pxref{par:inf_inf_note}).
 
@@ -360,7 +365,9 @@ was read as its first 3, as \code{"1+1"} for \code{"1+1+1+\ldots"}: the
 lexer of flex held the length of a string in an \code{int}.
 
 \paragraph{Errors.} A string that is not an expression throws
-\code{std::invalid\_argument}. An error found anywhere in the string stops
+\code{std::invalid\_argument}, and every error of the reader signals
+\ieee{UndefinedOperation} first, before the reader throws, or fails in a
+build without exceptions (\pxref{sec:ieee1788-exceptions}).\newinvfive{} An error found anywhere in the string stops
 the reading, and no interval is given: \code{"[nth\_root(8,1.5)]+[1,2]"}
 throws, where the two grammars of GAOL~4 gave
 \itv{-\infty}{+\infty}.\newinvfive{} Where memory runs out, the reading

@@ -117,6 +117,15 @@ namespace gaol_core {
     parse_interval() returning false, in every build, throwing nothing and
     leaving out as it was (GAOL v5).
 
+    \note It signals one exception of IEEE 1788-2015 at most to the handler of
+    the thread (GAOL v5, see interval_exception): UndefinedOperation where it
+    returns false or throws one of the errors below, and for a literal that
+    holds no interval ("[2, 1]", "[+inf]") anywhere in s, which gives the
+    empty set; otherwise PossiblyUndefinedOperation for a literal [l, u] whose
+    order it cannot decide. The value of an expression that is the empty set
+    is no failure. The handler is called after the reading, and an exception
+    it throws leaves the function in place of its result or of its error.
+
     \note A call with a wrong number of arguments, an uncertain number as a
     bound and two different bounds, or a bound that is no double (or whose
     value is not a point), in \<a, b\> throw std::invalid_argument, and a
@@ -151,6 +160,23 @@ namespace gaol_core {
                                          parsing_names names = parsing_names::gaol);
 
   /*
+    The exceptions of IEEE 1788-2015 that the literals of a reading call for
+    (GAOL v5), which gaol_parse_string(), one of the reader's own functions
+    below, which are no part of its interface, sets in its last argument:
+    undefined for a literal that holds no interval, [2, 1], [+inf] or
+    [1, -inf] (UndefinedOperation, 12.12.7), possibly_undefined for a
+    literal [l, u] whose order the reader cannot decide, l and u lying in the
+    same interval of doubles (PossiblyUndefinedOperation, case (b)). A literal
+    inside a longer text counts as one alone, "[2, 1] + 1" as "[2, 1]"; the
+    value of an expression that is the empty set is no failure, "sqrt(-1)"
+    and "[empty]" calling for nothing.
+  */
+  struct literal_signals {
+    bool undefined;
+    bool possibly_undefined;
+  };
+
+  /*
     The functions below are the reader's own, which the files of the library
     call across one another; they are no part of its interface, and the
     library does not export them (GAOL_PUBLIC).
@@ -164,9 +190,23 @@ namespace gaol_core {
     std::string (gaol::textToInterval(), gaol_ieee1788::textToInterval(),
     operator>>) with its length, where parse_interval() reads up to the first
     NUL character of its argument: a NUL character is no character of any
-    token, and a string holding one is no expression (GAOL v5).
+    token, and a string holding one is no expression (GAOL v5). It sets
+    signals to the exceptions its literals call for, which the reader
+    signals after it (signal_reading(), GAOL v5): it signals nothing itself.
   */
-  bool gaol_parse_string(const char* const s, std::size_t n, interval& out, parsing_names names);
+  bool gaol_parse_string(const char* const s, std::size_t n, interval& out, parsing_names names,
+                         literal_signals& signals);
+
+  /*
+    Signals the exception of a reading (GAOL v5): UndefinedOperation where the
+    reading failed (a text that is no expression, a null pointer, an error of
+    the reader such as "<0.1, 0.1>") or where a literal holds no interval,
+    otherwise PossiblyUndefinedOperation where a literal is undecided, and
+    nothing else: one exception at most for one call of a reader. The readers
+    call it after the reading, outside their catch, so that what the handler
+    throws reaches the program.
+  */
+  void signal_reading(bool failed, const literal_signals& signals);
 
   /*
     The scanner of flex for a reading, whose extra data is its context (a

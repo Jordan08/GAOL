@@ -482,6 +482,11 @@ def generate(itl_dir, out_dir, not_provided):
         lines.append("int main()")
         lines.append("{")
         lines.append("  itf::recorder r(%s);" % cpp_string(f))
+        # The handler of the exceptions of IEEE 1788-2015, which records them
+        # for the case being run (itf1788_gaol.h); none was installed before
+        lines.append("  if (set_exception_handler(itf::record_signal) != nullptr) {")
+        lines.append("    return 1;")
+        lines.append("  }")
         for n in range(len(chunks)):
             lines.append("  cases_%d(r);" % n)
         lines.append("  const int status = r.finish();")
@@ -536,6 +541,14 @@ CLASSES = [
      "set (12.12.7)", "defect of the test case"),
     ("unverified", "GAOL v5's result misses part of the expected one, and no reference was computed",
      "to be examined"),
+    ("signal-missing", "The result is right, but the exception of IEEE 1788-2015 the case expects is not "
+     "signalled", "bug of GAOL v5"),
+    ("signal-unexpected", "The result is right, but an exception of IEEE 1788-2015 is signalled that the case "
+     "does not expect", "bug of GAOL v5"),
+    ("signal-repeated", "The result is right, but the exception the case expects is signalled more than once",
+     "bug of GAOL v5"),
+    ("itf-puo-decided", "ITF1788 expects PossiblyUndefinedOperation for a literal [l, u] whose numbers GAOL v5 "
+     "compares exactly: it decides l <= u (12.12.7, case (a)), and signals nothing", "conforming"),
 ]
 
 
@@ -788,7 +801,7 @@ def reference(case):
 class Row:
     def __init__(self, fields):
         (self.status, self.file, self.testcase, self.line, self.op, self.signal, self.got, self.expected,
-         self.source) = fields
+         self.source, self.signalled) = fields
         self.line = int(self.line)
         self.category, self.why = None, None
 
@@ -816,17 +829,50 @@ def read_results(directory, manifest):
     return rows
 
 
+def decided_literal(case):
+    """Whether the string of a textToInterval case is a literal [l, u] whose bounds are numbers written in
+    digits, which GAOL v5 compares exactly, deciding whether l <= u (12.12.7, case (a)): a quotient p/q is a
+    bound GAOL computes, case (b)"""
+    if case.op not in ("b-textToInterval", "d-textToInterval") or case.inputs[0].kind != "string":
+        return False
+    m = re.fullmatch(r'"\s*\[([^,\[\]/]+),([^,\[\]/]+)\]\s*"', case.inputs[0].value)
+    return bool(m) and exact_number(m.group(1)) is not None and exact_number(m.group(2)) is not None
+
+
+def signal_class(row):
+    """The class of a case whose result is right but whose exceptions are not the ones it expects, None
+    when they are: none where it expects none, the one it expects, once, where it expects one"""
+    got = [] if row.signalled == "-" else row.signalled.split(",")
+    if row.signal == "-":
+        return ("signal-unexpected", "signalled " + row.signalled) if got else None
+    if row.signal not in got:
+        if not got and row.signal == "PossiblyUndefinedOperation" and decided_literal(parse_case(row.source, row.file)):
+            return "itf-puo-decided", "l <= u decided"
+        return "signal-missing", ("signalled " + row.signalled) if got else "nothing signalled"
+    if len(got) > 1:
+        others = [g for g in got if g != row.signal]
+        return ("signal-unexpected" if others else "signal-repeated"), "signalled " + row.signalled
+    return None
+
+
 def classify_row(row):
     """Sets row.category (passed, failed, notprovided, notapplicable) and
     row.why (the class of a failure, the reason of a case not run)"""
     if row.status == "pass":
-        row.category = "passed"
+        wrong = signal_class(row)
+        if wrong:
+            row.category, row.why = "failed", wrong[0]
+            row.note = wrong[1]
+        else:
+            row.category = "passed"
     elif row.status in ("notprovided", "notapplicable"):
         row.category, row.why = row.status, row.got
     elif row.status == "threw":
         row.category, row.why = "failed", "threw"
     else:
         row.category, row.why = "failed", failure_class(row)
+        if row.signalled != "-" or row.signal != "-":
+            row.note = (row.note + "; " if row.note else "") + "signalled " + row.signalled
     return row
 
 
@@ -890,7 +936,7 @@ def report(out, programs, builds, gaol_label, itf_label):
     for name, other in results[1:]:
         for r in other:
             b = by_key[r.key()]
-            if (r.status, r.got) != (b.status, b.got):
+            if (r.status, r.got, r.signalled) != (b.status, b.got, b.signalled):
                 differences.append((name, b, r))
     shown = [BUILD_NAMES.get(n, n) for n, _ in results]
     names = shown[0] if len(shown) == 1 else ", ".join(shown[:-1]) + " and " + shown[-1]
@@ -979,12 +1025,21 @@ def report(out, programs, builds, gaol_label, itf_label):
                                           md(why), ", ".join("`%s`" % o for o in ops_of), len(rs)))
     w("\n")
 
-    signals = [r for r in rows if r.signal != "-" and r.category in ("passed", "failed")]
-    if signals:
-        w("%d cases run expect an exception of IEEE 1788-2015 besides their result (%s): their result is "
-          "checked, %d of them passing; GAOL v5 signals none of these exceptions.\n\n" %
-          (len(signals), ", ".join(sorted(set(r.signal for r in signals))),
-           sum(1 for r in signals if r.category == "passed")))
+    # The exceptions of IEEE 1788-2015, among the cases run
+    run = [r for r in rows if r.category in ("passed", "failed")]
+    w("### The exceptions of IEEE 1788-2015\n\n")
+    w("| Expected | Cases run | Signalled as expected | Expected one not signalled | Another one, or more than once "
+      "| Result wrong |\n|---|---:|---:|---:|---:|---:|\n")
+    for expected in sorted(set(r.signal for r in run), key=lambda e: (e == "-", e)):
+        rs = [r for r in run if r.signal == expected]
+        got = [[] if r.signalled == "-" else r.signalled.split(",") for r in rs]
+        ok = sum(1 for g in got if (g == [] if expected == "-" else g == [expected]))
+        missing = sum(1 for g in got if expected != "-" and expected not in g)
+        other = sum(1 for g in got if (g != [] if expected == "-" else (expected in g and g != [expected])))
+        wrong = sum(1 for r in rs if r.status != "pass")
+        w("| %s | %d | %d | %s | %d | %d |\n" % ("none" if expected == "-" else expected, len(rs), ok,
+                                                 "—" if expected == "-" else str(missing), other, wrong))
+    w("\n")
 
     if differences:
         w("### The differences between the builds\n\n| Case | Line | %s | Build | Result |\n|---|---|---|---|---|\n"

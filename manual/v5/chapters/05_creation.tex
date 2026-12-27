@@ -34,7 +34,9 @@ in the program, as $0.1$, is rounded by the compiler before it reaches the
 constructor, and an interval built from it does not contain the number the
 programmer wrote. The constructors of GAOL v5 answer every input that makes
 no interval, bounds in the wrong order, a NaN bound or an infinite point, with
-the empty set, and they refuse the silent conversions that GAOL~4 accepted,
+the empty set, which signals the exception \ieee{UndefinedOperation} of IEEE
+1788-2015 to a handler that the program may install, and they refuse the
+silent conversions that GAOL~4 accepted,
 from a \code{double} and from a string. Each of these differences is marked
 in the text.
 
@@ -73,7 +75,10 @@ then the two functions, and we end with the intervals of one infinite point.
   where \var{l} and \var{r} are \code{double}s or of a type that is castable
   into a \code{double}. The result is the empty set when \itv{l}{r} is not an
   interval: a left bound $+\infty$, a right bound $-\infty$, bounds in the
-  wrong order ($l>r$) and NaN bounds all give the empty set.\newinvfive{}
+  wrong order ($l>r$) and NaN bounds all give the empty set, and the
+  constructor signals \ieee{UndefinedOperation} then, as
+  \ieee{numsToInterval} of IEEE 1788-2015 does
+  (\pxref{sec:ieee1788-exceptions}).\newinvfive{}
   An integer bound of any integer type but \code{bool}, the other bound being
   an integer, a \code{double} or a \code{float}, is taken as the integer it
   is: the left bound is the largest double at most \var{l}, the right one the
@@ -91,7 +96,7 @@ then the two functions, and we end with the intervals of one infinite point.
     interval x(@var^v~);
   \end{example}
   This is equivalent to \code{interval x(\var{v},\var{v});}, and gives the
-  empty set for an infinite or NaN \var{v}. The constructor is
+  empty set for an infinite or NaN \var{v}, with the same signal. The constructor is
   \code{explicit}: a \code{double} no longer converts silently to an
   interval. The statements \code{interval x = 0.5;}, \code{return 0.5;} in a
   function returning an interval, \code{gaol::sin(0.5)} and \code{min(x, 1.0)} do
@@ -170,7 +175,10 @@ interval x = textToInterval("[-23, inf]"),
   support, the function \code{gaol\_error()} prints an error message on the
   standard error stream, and the program aborts (Chapter~\ref{chap:errors}). The \code{textToInterval()} of
   \code{gaol\_ieee1788} reads the names of the functions of the standard, and
-  returns the empty set instead (Chapter~\ref{chap:ieee1788}). A null pointer
+  returns the empty set instead (Chapter~\ref{chap:ieee1788}). Both signal
+  \ieee{UndefinedOperation} before, and also for a literal that holds no
+  interval, as \code{"[2, 1]"}, which gives the empty set and no error
+  (\pxref{sec:ieee1788-exceptions}).\newinvfive{} A null pointer
   is no string: the overload for a \code{const char*}, which
   \code{textToInterval(nullptr)} reaches, throws \code{std::invalid\_argument}
   in both namespaces, and gives the same error without exception support (a
@@ -187,7 +195,9 @@ interval x = textToInterval("[-23, inf]"),
   Returns the interval whose left bound is the one of the interval the string
   \var{sl} writes, and whose right bound is the one of the interval \var{sr}
   writes. The result is the empty set when the lower bound of the first is
-  above the upper bound of the second. The comparison is between the
+  above the upper bound of the second, or when either is empty, which
+  signals \ieee{UndefinedOperation}; the call signals once at most for its
+  two readings.\newinvfive{} The comparison is between the
   intervals the two strings write, each rounded outward, not between the
   numbers, where \code{textToInterval("[l,u]")} orders the numbers.
   \begin{example}
@@ -217,7 +227,8 @@ midpoint and its radius, both given as \code{double}s.
   with \option{GAOL\_PRESERVE\_ROUNDING}. A radius $r=0$ gives the point \var{m},
   and $r=+\infty$ the whole line. A negative or NaN \var{r} gives the empty
   set, and so does an infinite or NaN \var{m}, as \code{interval(\var{m})}
-  does.\newinvfive{} \code{gaol\_ieee1788} has it as the function
+  does; the method signals \ieee{UndefinedOperation} once then
+  (\pxref{sec:ieee1788-exceptions}).\newinvfive{} \code{gaol\_ieee1788} has it as the function
   \code{centeredForm(\var{m}, \var{r})}, which the standard does not name.
   \begin{example}
 cout << interval::centered_form(1, 0.25) << ' '
@@ -256,7 +267,9 @@ The degenerate intervals \itv{+\infty}{+\infty} and \itv{-\infty}{-\infty} do
 not exist in GAOL v5.\newinvfive{} IEEE 1788-2015 \cite{IEEE1788:2015} has no
 such interval: its constructor fails there and gives the empty set (clauses
 10.5.8 and 12.12.7). The constructors of GAOL give the empty set too, as
-those of IBEX do, for an infinite point and for all the cases listed above:
+those of IBEX do, for an infinite point and for all the cases listed above,
+and signal \ieee{UndefinedOperation}, as the constructor of the standard
+does:
 \begin{example}
 cout << interval(GAOL_INFINITY) << ' '
      << interval(-GAOL_INFINITY,-GAOL_INFINITY) << ' '
@@ -272,8 +285,9 @@ intervals as any other.
 Read from a string, the constant \element{inf}, an expression, stands for
 \itv{\text{MAX}}{+\infty}, MAX being the largest double, and \element{-inf}
 for \itv{-\infty}{-\text{MAX}}. The interval literals whose left bound is
-$+\infty$ or whose right bound is $-\infty$ are the empty set, as
-\ieee{numsToInterval} of IEEE 1788-2015 has it:
+$+\infty$ or whose right bound is $-\infty$ are the empty set, and signal
+\ieee{UndefinedOperation}, as \ieee{numsToInterval} of IEEE 1788-2015 has
+it:
 \begin{example}
 cout << textToInterval("inf") << ' ' << textToInterval("[inf]") << ' '
      << textToInterval("[-inf, -inf]") << endl;
@@ -321,7 +335,8 @@ x = GAOL_INFINITY; @rem^// Now, x is empty~
 
 \noindent
 The assignments from a string and from a \code{double} follow the rules of
-\exref{sec:constructors}: assigning an infinity to an interval empties it. An
+\exref{sec:constructors}: assigning an infinity to an interval empties it,
+and signals \ieee{UndefinedOperation}, as \code{interval(\var{d})} does. An
 integer \var{n} is assigned as \code{interval(\var{n})}, the tightest interval
 containing it.\newinvfive
 
@@ -451,7 +466,9 @@ x %= interval::zero();  @rem^// Now, @code^x~ is @itv^-@infty~^+@infty~~
 The arithmetic assignments with a \code{double} (\code{+=}, \code{-=},
 \code{*=}, \code{/=}, \code{\%=}) give the result of the same operation with
 \code{interval(\var{d})}, choosing the case by the sign of \var{d}; an infinite
-or NaN \var{d} gives the empty set, as \code{interval(\var{d})} is empty.\newinvfive
+or NaN \var{d} gives the empty set, as \code{interval(\var{d})} is empty.
+These operators, and \code{\&=} and \code{|=} with a \code{double}, are no
+constructors, and signal nothing (\pxref{sec:ieee1788-exceptions}).\newinvfive
 
 \section{Interval constants}\label{sec:interval-constants}
 \cindex{interval!constants}%
@@ -504,10 +521,12 @@ radius, the straight assignment, the assignments combined with an operation,
 and the constants of the class. One rule runs through the constructors,
 \code{centered\_form()} and the assignments: an input that makes no interval, bounds in
 the wrong order, a NaN bound or an infinite point, gives the empty set rather
-than an object the operators do not support. GAOL v5 follows IEEE 1788-2015
+than an object the operators do not support, and signals
+\ieee{UndefinedOperation} to a handler of the program. GAOL v5 follows IEEE 1788-2015
 and IBEX there, where GAOL~4 built intervals of one infinite point.
 \code{textToInterval()} gives the empty set too for a literal such as
-\code{"[2, 1]"} or \code{"[inf]"}, and throws for a string that writes no
+\code{"[2, 1]"} or \code{"[inf]"}, with the same signal, and throws, after
+it, for a string that writes no
 interval, as \code{"<-inf, -inf>"}, whose bound \element{-inf} is no double.
 
 \medskip

@@ -26,15 +26,36 @@
 namespace gaol_detail {
 
   /*
-    With Visual C++ for ARM64 (cl.exe, not clang-cl) add_bounds() and sub_bounds() are each in a code
-    section of their own (GAOL v5). The linker puts the functions of one object
-    file one after the other in .text$mn, 4 bytes aligned, so that the address of these two, and the
-    time of x + y, x - y and the lines of sums and differences, changed with the size of whatever
-    comes before them in the link: any change of the library, one that no operation of these rows
-    runs included, moved them by 16 to 48 bytes (modulo 64) and the rows by 8 to 17 % (x + y 1.54 or
-    1.43 ns, line of 15 + 15.3 or 13.0 ns on the runners of GitHub). A section of a name of its own is
-    aligned to the section alignment of the image, 4096: the two functions then start at a multiple
-    of 4096 whatever the link holds before them, and the rows keep the faster of the two times
+    Whether the lanes of the operands of a kernel hold no interval while the
+    InvalidOperand mode of the thread is on, as in gaol_interval_sse_impl.h
+    (GAOL v5): the kernels below call their f_watched() twin where some thread
+    has the mode on (see GAOL_KERNEL_BODY in gaol_interval_internal.h), after
+    the block of their if, which computes, for Visual C++
+  */
+  GAOL_INLINE bool invalid_lanes(float64x2_t x)
+  {
+    return invalid_operand_lanes(x);
+  }
+
+  GAOL_INLINE bool invalid_lanes(float64x2_t x, float64x2_t y)
+  {
+    return invalid_operand_lanes(x, y);
+  }
+
+  static GAOL_KERNEL_WATCHED float64x2_t add_bounds_watched(float64x2_t x, float64x2_t y);
+
+  /*
+    With Visual C++ for ARM64 (cl.exe, not clang-cl) add_bounds() is in a code section of its own
+    (GAOL v5). The linker puts the functions of one object file one after the other in .text$mn, 4
+    bytes aligned, so that the address of add_bounds() and of sub_bounds(), which computed x - y then,
+    and the time of x + y, x - y and the lines of sums and differences, changed with the size of
+    whatever came before them in the link: any change of the library, one that no operation of these
+    rows runs included, moved them by 16 to 48 bytes (modulo 64) and the rows by 8 to 17 % (x + y 1.54
+    or 1.43 ns, line of 15 + 15.3 or 13.0 ns on the runners of GitHub). A section of a name of its own
+    is aligned to the section alignment of the image, 4096: the function then starts at a multiple of
+    4096 whatever the link holds before it, and the rows keep the faster of the two times. The
+    operators of the header compute x - y with add_bounds() now, and sub_bounds() is gone
+    (gaol_interval_neon.h)
   */
 
   /*
@@ -44,10 +65,7 @@ namespace gaol_detail {
     stored -oo would be [+oo, ..] or [.., -oo], which the constructors refuse),
     so that inf - inf is never formed.
   */
-#  if defined(_MSC_VER) && !defined(__clang__) && defined(_M_ARM64)
-#    pragma code_seg(push, ".gadd")
-#  endif
-  float64x2_t add_bounds(float64x2_t x, float64x2_t y)
+  static GAOL_KERNEL_BODY float64x2_t add_bounds_body(float64x2_t x, float64x2_t y)
   {
     using namespace gaol_core;
     using namespace neon_detail;
@@ -59,25 +77,30 @@ namespace gaol_detail {
     return res;
   }
 
+  // The kernel itself, alone in its section with Visual C++ (see above), its
+  // body inlined and its watched twin after it (GAOL v5)
 #  if defined(_MSC_VER) && !defined(__clang__) && defined(_M_ARM64)
-#    pragma code_seg(pop)
-#    pragma code_seg(push, ".gsub")
+#    pragma code_seg(push, ".gadd")
 #  endif
-  // x - y is x + [-r, -l], the bounds of y exchanged
-  float64x2_t sub_bounds(float64x2_t x, float64x2_t y)
+  float64x2_t add_bounds(float64x2_t x, float64x2_t y)
   {
-    using namespace gaol_core;
-    using namespace neon_detail;
-    GAOL_RND_ENTER();
-    const float64x2_t xx = reread_bounds(x), yy = reread_bounds(y);
-    float64x2_t res = vaddq_f64(xx, swap_lanes(yy));
-    GAOL_RND_KEEP(res);
-    GAOL_RND_LEAVE();
-    return res;
+    if (!invalid_operand_watched()) {
+      return add_bounds_body(x, y);
+    }
+    return add_bounds_watched(x, y);
   }
+
 #  if defined(_MSC_VER) && !defined(__clang__) && defined(_M_ARM64)
 #    pragma code_seg(pop)
 #  endif
+
+  static GAOL_KERNEL_WATCHED float64x2_t add_bounds_watched(float64x2_t x, float64x2_t y)
+  {
+    if (invalid_lanes(x, y)) {
+      return gaol_core::neon_detail::nan_pair();
+    }
+    return add_bounds_body(x, y);
+  }
 
 } // namespace gaol_detail
 
@@ -85,9 +108,20 @@ namespace gaol_detail {
 
   // The body is neon_detail::sqr_bounds_inline() of gaol_interval_neon_kernels.h,
   // which the powers of gaol_interval_pow.cpp take inline too (GAOL v5)
+  static GAOL_KERNEL_WATCHED float64x2_t sqr_bounds_watched(float64x2_t x)
+  {
+    if (invalid_lanes(x)) {
+      return gaol_core::neon_detail::nan_pair();
+    }
+    return gaol_core::neon_detail::sqr_bounds_inline(x);
+  }
+
   float64x2_t sqr_bounds(float64x2_t x)
   {
-    return gaol_core::neon_detail::sqr_bounds_inline(x);
+    if (!invalid_operand_watched()) {
+      return gaol_core::neon_detail::sqr_bounds_inline(x);
+    }
+    return sqr_bounds_watched(x);
   }
 
 } // namespace gaol_detail
@@ -166,7 +200,7 @@ namespace gaol_detail {
     signs, and the sign of a zero bound may differ from what it is with AH
     clear, the order of the operands of the maxima having changed.
   */
-  float64x2_t mul_bounds(float64x2_t x, float64x2_t y)
+  static GAOL_KERNEL_BODY float64x2_t mul_bounds_body(float64x2_t x, float64x2_t y)
   {
     using namespace gaol_core;
     using namespace neon_detail;
@@ -214,11 +248,27 @@ namespace gaol_detail {
     return res;
   }
 
+  static GAOL_KERNEL_WATCHED float64x2_t mul_bounds_watched(float64x2_t x, float64x2_t y)
+  {
+    if (invalid_lanes(x, y)) {
+      return gaol_core::neon_detail::nan_pair();
+    }
+    return mul_bounds_body(x, y);
+  }
+
+  float64x2_t mul_bounds(float64x2_t x, float64x2_t y)
+  {
+    if (!invalid_operand_watched()) {
+      return mul_bounds_body(x, y);
+    }
+    return mul_bounds_watched(x, y);
+  }
+
 } // namespace gaol_detail
 
 namespace gaol_detail {
 
-  float64x2_t div_bounds(float64x2_t x, float64x2_t y)
+  static GAOL_KERNEL_BODY float64x2_t div_bounds_body(float64x2_t x, float64x2_t y)
   {
     using namespace gaol_core;
     using namespace neon_detail;
@@ -234,11 +284,27 @@ namespace gaol_detail {
     return res;
   }
 
+  static GAOL_KERNEL_WATCHED float64x2_t div_bounds_watched(float64x2_t x, float64x2_t y)
+  {
+    if (invalid_lanes(x, y)) {
+      return gaol_core::neon_detail::nan_pair();
+    }
+    return div_bounds_body(x, y);
+  }
+
+  float64x2_t div_bounds(float64x2_t x, float64x2_t y)
+  {
+    if (!invalid_operand_watched()) {
+      return div_bounds_body(x, y);
+    }
+    return div_bounds_watched(x, y);
+  }
+
 } // namespace gaol_detail
 
 namespace gaol_core {
 
-  interval& interval::operator%=(const interval& I)
+  GAOL_KERNEL_BODY interval& interval::mod_unwatched(const interval& I)
   {
     using namespace neon_detail;
     if (any_lane(vorrq_u64(nan_lanes(neonbounds), nan_lanes(I.neonbounds)))) { // an empty operand
@@ -252,6 +318,14 @@ namespace gaol_core {
     GAOL_RND_LEAVE();
     neonbounds = res;
     return *this;
+  }
+
+  interval& interval::operator%=(const interval& I)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return mod_unwatched(I);
+    }
+    return gaol_detail::watched_member<&interval::mod_unwatched>(*this, I);
   }
 
   // The body is upward_access::checked_inverse() of gaol_interval_neon_kernels.h,
@@ -271,7 +345,7 @@ namespace gaol_core {
     (rnd_reread()) before it is compared, so that the modes that flush the
     subnormals to zero, which the check clears, cannot read a subnormal d as 0.
   */
-  interval& interval::operator+=(double d)
+  GAOL_KERNEL_BODY interval& interval::add_double_unwatched(double d)
   {
     if (is_empty() || !neon_detail::finite_double(d)) { // interval(d) is empty for an infinite d and for a NaN
       neon_detail::keep_branch();
@@ -285,7 +359,15 @@ namespace gaol_core {
     return *this;
   }
 
-  interval& interval::operator-=(double d)
+  interval& interval::operator+=(double d)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return add_double_unwatched(d);
+    }
+    return gaol_detail::watched_member<&interval::add_double_unwatched>(*this, d);
+  }
+
+  GAOL_KERNEL_BODY interval& interval::sub_double_unwatched(double d)
   {
     if (is_empty() || !neon_detail::finite_double(d)) { // interval(d) is empty for an infinite d and for a NaN
       neon_detail::keep_branch();
@@ -299,7 +381,15 @@ namespace gaol_core {
     return *this;
   }
 
-  interval& interval::operator*=(double d)
+  interval& interval::operator-=(double d)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return sub_double_unwatched(d);
+    }
+    return gaol_detail::watched_member<&interval::sub_double_unwatched>(*this, d);
+  }
+
+  GAOL_KERNEL_BODY interval& interval::mul_double_unwatched(double d)
   {
     if (is_empty() || !neon_detail::finite_double(d)) { // interval(d) is empty for an infinite d and for a NaN
       neon_detail::keep_branch();
@@ -323,7 +413,15 @@ namespace gaol_core {
     return *this;
   }
 
-  interval& interval::operator/=(double d)
+  interval& interval::operator*=(double d)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return mul_double_unwatched(d);
+    }
+    return gaol_detail::watched_member<&interval::mul_double_unwatched>(*this, d);
+  }
+
+  GAOL_KERNEL_BODY interval& interval::div_double_unwatched(double d)
   {
     if (is_empty() || !neon_detail::finite_double(d)) { // interval(d) is empty for an infinite d and for a NaN
       neon_detail::keep_branch();
@@ -347,7 +445,15 @@ namespace gaol_core {
     return *this;
   }
 
-  interval& interval::operator%=(double d)
+  interval& interval::operator/=(double d)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return div_double_unwatched(d);
+    }
+    return gaol_detail::watched_member<&interval::div_double_unwatched>(*this, d);
+  }
+
+  GAOL_KERNEL_BODY interval& interval::mod_double_unwatched(double d)
   {
     if (is_empty() || !neon_detail::finite_double(d)) { // interval(d) is empty for an infinite d and for a NaN
       neon_detail::keep_branch();
@@ -371,8 +477,16 @@ namespace gaol_core {
     return *this;
   }
 
+  interval& interval::operator%=(double d)
+  {
+    if (!gaol_detail::invalid_operand_watched()) {
+      return mod_double_unwatched(d);
+    }
+    return gaol_detail::watched_member<&interval::mod_double_unwatched>(*this, d);
+  }
 
-double hausdorff(const interval &I1, const interval &I2)
+
+GAOL_UNWATCHED double hausdorff_unwatched(const interval &I1, const interval &I2)
 {
 	if (I1.is_empty() || I2.is_empty()) {
 	return GAOL_NAN;
@@ -404,6 +518,19 @@ double hausdorff(const interval &I1, const interval &I2)
 	return d;
 }
 
+GAOL_WATCHED double hausdorff_watched(const interval &I1, const interval &I2)
+{
+	if (gaol_detail::invalid_operand(I1, I2)) {
+	  return std::numeric_limits<double>::quiet_NaN();
+	}
+	return hausdorff_unwatched(I1, I2);
+}
+
+double hausdorff(const interval &I1, const interval &I2)
+{
+	GAOL_WATCHED_CALL(hausdorff, (I1, I2), (I1, I2), return std::numeric_limits<double>::quiet_NaN();)
+}
+
 
   interval interval::mid() const
   {
@@ -414,15 +541,15 @@ double hausdorff(const interval &I1, const interval &I2)
     GAOL_RND_ENTER();
     if (is_symmetric()) { // symmetric case handles [-oo, +oo]
       GAOL_RND_LEAVE();
-      return interval(0.0);
+      return interval(0.0, gaol_detail::silent);
     }
     if (left() == -GAOL_INFINITY) {
       GAOL_RND_LEAVE();
-      return interval(-std::numeric_limits<double>::max());
+      return interval(-std::numeric_limits<double>::max(), gaol_detail::silent);
     }
     if (right() == GAOL_INFINITY) {
       GAOL_RND_LEAVE();
-      return interval(std::numeric_limits<double>::max());
+      return interval(std::numeric_limits<double>::max(), gaol_detail::silent);
     }
     double l = left_internal();
     double r = right_internal();
@@ -462,7 +589,7 @@ double hausdorff(const interval &I1, const interval &I2)
     }
     GAOL_RND_KEEP(mid_left); GAOL_RND_KEEP(mid_right);
     GAOL_RND_LEAVE();
-    return interval(mid_left,mid_right);
+    return interval(mid_left,mid_right, gaol_detail::silent);
   }
 
   /*

@@ -440,7 +440,6 @@ namespace kernels_of_the_program {
 }
 kernels_of_the_program::registers registers_of_the_program();
 kernels_of_the_program::result add_bounds(kernels_of_the_program::registers, kernels_of_the_program::registers);
-kernels_of_the_program::result sub_bounds(kernels_of_the_program::registers, kernels_of_the_program::registers);
 kernels_of_the_program::result mul_bounds(kernels_of_the_program::registers, kernels_of_the_program::registers);
 kernels_of_the_program::result div_bounds(kernels_of_the_program::registers, kernels_of_the_program::registers);
 kernels_of_the_program::result sqr_bounds(kernels_of_the_program::registers);
@@ -617,8 +616,6 @@ public:
     typedef kernels_of_the_program::result result;
     static_assert(std::is_same<decltype(add_bounds(registers_of_the_program(), registers_of_the_program())), result>::value,
                   "add_bounds() is found in gaol_core");
-    static_assert(std::is_same<decltype(sub_bounds(registers_of_the_program(), registers_of_the_program())), result>::value,
-                  "sub_bounds() is found in gaol_core");
     static_assert(std::is_same<decltype(mul_bounds(registers_of_the_program(), registers_of_the_program())), result>::value,
                   "mul_bounds() is found in gaol_core");
     static_assert(std::is_same<decltype(div_bounds(registers_of_the_program(), registers_of_the_program())), result>::value,
@@ -627,7 +624,8 @@ public:
                   "sqr_bounds() is found in gaol_core");
 
     // The kernels of gaol_detail, on the bounds in the registers (the left one
-    // stored negated), give the bounds of the sum, the difference, the
+    // stored negated), give the bounds of the sum, the difference (the sum
+    // with the bounds of y exchanged, as operator-() computes it), the
     // product, the quotient and the square, which are doubles here
     const interval x(-3.0, 2.0), y(0.5, 4.0);
 #  if GAOL_USING_SSE2_INSTRUCTIONS
@@ -636,7 +634,7 @@ public:
 #    define KERNEL_ARGUMENT(I) (I).get_neoninterval()
 #  endif
     TEST_SEQ(interval(gaol_detail::add_bounds(KERNEL_ARGUMENT(x), KERNEL_ARGUMENT(y))), interval(-2.5, 6.0));
-    TEST_SEQ(interval(gaol_detail::sub_bounds(KERNEL_ARGUMENT(x), KERNEL_ARGUMENT(y))), interval(-7.0, 1.5));
+    TEST_SEQ(interval(gaol_detail::add_bounds(KERNEL_ARGUMENT(x), KERNEL_ARGUMENT(-y))), interval(-7.0, 1.5));
     TEST_SEQ(interval(gaol_detail::mul_bounds(KERNEL_ARGUMENT(x), KERNEL_ARGUMENT(y))), interval(-12.0, 8.0));
     TEST_SEQ(interval(gaol_detail::div_bounds(KERNEL_ARGUMENT(x), KERNEL_ARGUMENT(y))), interval(-6.0, 4.0));
     TEST_SEQ(interval(gaol_detail::sqr_bounds(KERNEL_ARGUMENT(x))), interval(0.0, 9.0));

@@ -3,7 +3,11 @@
 // names of IEEE 1788-2015), whose result is compared with the one the .itl
 // file gives, and written as one line on the standard output, separated by
 // tabs:
-//   status  file  testcase  line  operation  signal  got  expected  test case
+//   status  file  testcase  line  operation  signal  got  expected  test case  signalled
+// signal is the exception of IEEE 1788-2015 the case expects ("-" for none),
+// signalled the ones the operation, its inputs and the expected result
+// signalled to the handler of the program, in their order, separated by
+// commas ("-" for none: see record_signal() below).
 // status is pass, fail, threw (the operation threw an exception, whose
 // message is in got), notprovided or notapplicable (the case was not run: got
 // says why). The bounds are written in C hexadecimal (%a), a zero bound as
@@ -106,6 +110,34 @@ namespace itf {
     return s;
   }
 
+  // The exceptions of IEEE 1788-2015 signalled since the start of the case
+  inline std::string& signalled()
+  {
+    static std::string names;
+    return names;
+  }
+
+  inline const char* exception_name(gaol_ieee1788::interval_exception e)
+  {
+    switch (e) {
+    case gaol_ieee1788::interval_exception::UndefinedOperation: return "UndefinedOperation";
+    case gaol_ieee1788::interval_exception::PossiblyUndefinedOperation: return "PossiblyUndefinedOperation";
+    case gaol_ieee1788::interval_exception::IntvlPartOfNaI: return "IntvlPartOfNaI";
+    case gaol_ieee1788::interval_exception::InvalidOperand: return "InvalidOperand";
+    }
+    return "an unknown exception";
+  }
+
+  //! The handler the generated main() installs: appends the name of e to signalled()
+  inline void record_signal(gaol_ieee1788::interval_exception e)
+  {
+    std::string& names = signalled();
+    if (!names.empty()) {
+      names += ",";
+    }
+    names += exception_name(e);
+  }
+
   class recorder {
   public:
     explicit recorder(const char* file) : file_(file), count_(0), line_(0), ok_(true), threw_(false) {}
@@ -124,6 +156,7 @@ namespace itf {
       threw_ = false;
       got_.clear();
       expected_.clear();
+      signalled().clear();
     }
 
     //! Compares one output of the operation with the one the file gives
@@ -183,8 +216,9 @@ namespace itf {
     void write(const char* status, const std::string& got, const std::string& expected)
     {
       ++count_;
-      std::printf("%s\t%s\t%s\t%d\t%s\t%s\t%s\t%s\t%s\n", status, file_, testcase_.c_str(), line_, op_.c_str(),
-                  signal_.c_str(), field(got).c_str(), field(expected).c_str(), source_.c_str());
+      std::printf("%s\t%s\t%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\n", status, file_, testcase_.c_str(), line_, op_.c_str(),
+                  signal_.c_str(), field(got).c_str(), field(expected).c_str(), source_.c_str(),
+                  signalled().empty() ? "-" : signalled().c_str());
     }
 
     const char* file_;

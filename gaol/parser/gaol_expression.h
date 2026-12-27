@@ -901,7 +901,7 @@ namespace gaol_core {
         return expression(1.0) / nth_root(e, 0u - static_cast<unsigned int>(n));
       }
       const interval magnitude = ::gaol_detail::integer_is_negative(n) ? -interval(n) : interval(n);
-      const interval inverse = interval(1.0) / magnitude;
+      const interval inverse = interval(1.0, gaol_detail::silent) / magnitude;
       const expression exponent(::gaol_detail::integer_is_negative(n) ? -inverse : inverse);
       if (n % 2 == 0) {
         return gaol_pow_exp(e, exponent);
