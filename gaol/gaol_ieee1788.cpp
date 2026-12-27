@@ -136,5 +136,6 @@ std::string gaol_detail::dec::interval_to_text(const decorated_interval& x)
     return "[nai]";
   }
   const std::string text = ::gaol_ieee1788::intervalToText(part(x));
-  return text + decoration_suffix(text == "[empty]" ? gaol_core::decoration::trv : x.decoration_part());
+  return text + decoration_suffix(text == "[empty]" ? gaol_core::decoration::trv : x.decoration_part())
+         + iota_suffix(x.has_iota());
 }

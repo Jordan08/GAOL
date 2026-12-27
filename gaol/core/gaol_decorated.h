@@ -78,6 +78,14 @@ namespace gaol_detail {
   // Signals IntvlPartOfNaI, for decorated_interval::interval_part() (GAOL v5)
   GAOL_PUBLIC GAOL_COLD void signal_interval_part_of_nai();
 
+  /*
+    trv with the flag iota of the total intervals (gaol/core/gaol_iota.h, GAOL
+    v5): a value of the octet below trv and above ill, so that the min rule of
+    11.6 keeps it, as iota is kept by an operation whose input holds it.
+    decoration_part() gives trv for it, and no program meets it otherwise
+  */
+  constexpr gaol_core::decoration decoration_trv_iota = static_cast<gaol_core::decoration>(3);
+
   // The smaller of two decorations in the propagation order (the min rule of 11.6)
   GAOL_INLINE gaol_core::decoration dec_min(gaol_core::decoration a, gaol_core::decoration b)
   {
@@ -125,16 +133,24 @@ namespace gaol_detail {
     The rules of the decorations (gaol/core/gaol_marked_interval.h, GAOL v5):
     the min rule of 11.6 over the decorations of the inputs, and the local
     decoration of the operation, com or, where the result is unbounded, dac
-    for one defined and continuous, dac, def or trv
+    for one defined and continuous, dac, def or trv. Outside the domain, trv
+    with iota; an intersection holds iota where both inputs do
   */
   struct decoration_mark {
     using type = gaol_core::decoration;
     static GAOL_INLINE type join(type a, type b) { return dec_min(a, b); }
+    // NaI for a NaI, else the larger decoration, the one without iota: trv at
+    // most, as not_point_function() makes it, holds iota where both do
+    static GAOL_INLINE type meet(type a, type b)
+    {
+      return dec_min(a, b) == type::ill ? type::ill : (a < b ? b : a);
+    }
     static GAOL_INLINE type continuous(type d, const gaol_core::interval& r) { return dec_continuous(d, r); }
     static GAOL_INLINE type jumps_at_bound(type d) { return dec_min(d, type::dac); }
     static GAOL_INLINE type discontinuous(type d) { return dec_min(d, type::def); }
-    static GAOL_INLINE type outside_domain(type d) { return dec_min(d, type::trv); }
+    static GAOL_INLINE type outside_domain(type d) { return dec_min(d, decoration_trv_iota); }
     static GAOL_INLINE type not_point_function(type d) { return dec_min(d, type::trv); }
+    static GAOL_INLINE type no_value(type d) { return dec_min(d, type::trv); }
     static GAOL_INLINE bool invalid(type d) { return d == type::ill; }
   };
 } // namespace gaol_detail
@@ -213,7 +229,17 @@ namespace gaol_core {
       return x_;
     }
     //! The decoration part, decorationPart() of 11.5.2: ill for NaI
-    GAOL_NODISCARD decoration decoration_part() const { return m_; }
+    GAOL_NODISCARD decoration decoration_part() const
+    {
+      // trv for trv with iota, 3, the others being multiples of 4
+      return static_cast<decoration>((static_cast<unsigned>(m_) + 1u) & ~3u);
+    }
+    /*!
+      Whether x holds iota, "not a number", beside its interval part (GAOL v5,
+      gaol/core/gaol_iota.h): an operation that led to x was applied outside
+      its domain. Its decoration is then trv. false for NaI
+    */
+    GAOL_NODISCARD bool has_iota() const { return m_ == gaol_detail::decoration_trv_iota; }
     //! Whether *this is NaI, isNaI() of 12.12.9
     GAOL_NODISCARD bool is_nai() const { return m_ == decoration::ill; }
 
@@ -590,7 +616,11 @@ namespace gaol_core {
     gaol_ieee1788, under the names of the standard, with their bare versions
     (gaol/gaol_ieee1788.h)
   */
-  //! equal() of 10.5.10: the same interval parts, false for NaI
+  /*!
+    The same set: the same interval parts, and iota in both or in neither,
+    [1, 2] and [1, 2] U {iota} being two sets (GAOL v5); false for NaI. equal()
+    of gaol_ieee1788, 10.5.10, compares the interval parts alone
+  */
   GAOL_NODISCARD GAOL_PUBLIC bool operator==(const decorated_interval& x, const decorated_interval& y);
   //! The negation of ==, false for NaI as the other comparisons are
   GAOL_NODISCARD GAOL_PUBLIC bool operator!=(const decorated_interval& x, const decorated_interval& y);

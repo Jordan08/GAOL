@@ -36,7 +36,7 @@ libgaol_la_SOURCES = \
 	gaol_interval.cpp core/gaol_interval_core.cpp core/gaol_interval_pow.cpp \
 	core/gaol_interval_exp_log.cpp core/gaol_interval_trig.cpp \
 	core/gaol_interval_hyperbolic.cpp core/gaol_interval_relational.cpp \
-	core/gaol_interval_io.cpp core/gaol_decorated.cpp gaol_ieee1788.cpp gaol_common.cpp \
+	core/gaol_interval_io.cpp core/gaol_decorated.cpp core/gaol_iota.cpp gaol_ieee1788.cpp gaol_common.cpp \
 	parser/gaol_parser.cpp parser/gaol_expression.cpp \
 	parser/gaol_interval_parser.cpp parser/gaol_interval_lexer.cpp \
 	gaol_port.cpp \
@@ -88,7 +88,7 @@ library_core_includedir = $(includedir)/gaol/core
 library_core_include_HEADERS = core/gaol_interval_core.h \
 	core/gaol_interval_detail.h core/gaol_interval_fpu.h \
 	core/gaol_interval_neon.h core/gaol_interval_sse.h \
-	core/gaol_marked_interval.h core/gaol_decorated.h
+	core/gaol_marked_interval.h core/gaol_decorated.h core/gaol_iota.h
 
 # The header of the parser of the strings, which gaol_ieee1788.h includes:
 # installed in gaol/parser/ as in the sources

@@ -32,6 +32,10 @@
   - Mark::type, the type of the mark;
   - join(a, b), the mark of the inputs of an operation, from those of two of
     them;
+  - meet(a, b), that of the inputs of an intersection, which holds what both
+    hold;
+  - no_value(m), that of an operation an input of which is empty, where it is
+    not inside the domain: nothing is outside it, and nothing is added;
   - continuous(m, r), the mark of the result r of an operation defined and
     continuous over its inputs, of mark m;
   - jumps_at_bound(m), of one that is continuous over them, but not at a
@@ -127,12 +131,17 @@ namespace gaol_detail {
     return make_marked<D>(r, D::mark_rules::continuous(m, r));
   }
 
-  // The result r of a function whose inputs, of mark m, lie inside its domain
-  // where inside, and which is continuous there
+  // What the test of the domain of a function tells of its inputs: inside it,
+  // outside, or that one of them is empty, which leaves nothing to test
+  enum class domain_test { inside, outside, no_value };
+
+  // The result r of a function of inputs of mark m, continuous where they lie
+  // inside its domain, which test tells
   template <class D>
-  GAOL_INLINE D partial_result(typename D::mark_type m, bool inside, const typename D::interval_type& r)
+  GAOL_INLINE D partial_result(typename D::mark_type m, domain_test test, const typename D::interval_type& r)
   {
-    return make_marked<D>(r, inside ? D::mark_rules::continuous(m, r) : D::mark_rules::outside_domain(m));
+    return make_marked<D>(r, test == domain_test::inside ? D::mark_rules::continuous(m, r)
+                             : test == domain_test::outside ? D::mark_rules::outside_domain(m) : D::mark_rules::no_value(m));
   }
 
   // Whether the nonempty interval x does not hold 0, on the bounds compared as
@@ -140,6 +149,22 @@ namespace gaol_detail {
   GAOL_INLINE bool dec_without_zero(const gaol_core::interval& x)
   {
     return bound_greater(x.left(), 0.0) || bound_less(x.right(), 0.0);
+  }
+
+  /*
+    The test of a domain, inside being what the comparisons of the bounds tell:
+    f of an empty set is empty, and its inputs do not leave the domain of f,
+    which the empty set, whose bounds no comparison holds of, would tell them
+    to (GAOL v5). Told apart for the mark iota, which outside_domain() adds
+  */
+  GAOL_INLINE domain_test inside_or_no_value(bool inside, const gaol_core::interval& x)
+  {
+    return inside ? domain_test::inside : x.is_empty() ? domain_test::no_value : domain_test::outside;
+  }
+
+  GAOL_INLINE domain_test inside_or_no_value(bool inside, const gaol_core::interval& x, const gaol_core::interval& y)
+  {
+    return inside ? domain_test::inside : (x.is_empty() || y.is_empty()) ? domain_test::no_value : domain_test::outside;
   }
 
   /*
@@ -197,7 +222,7 @@ namespace gaol_detail {
     {
       // The domain tested before the quotient, in the modes of the program (see
       // gaol_marked_functions.h)
-      const bool inside = dec_without_zero(part(y));
+      const domain_test inside = inside_or_no_value(dec_without_zero(part(y)), part(x), part(y));
       const typename D::interval_type r = part(x) / part(y);
       return partial_result<D>(D::mark_rules::join(mark_of(x), mark_of(y)), inside, r);
     }
@@ -223,13 +248,13 @@ namespace gaol_detail {
       if (q == 0) {
         // The empty set, by the bare function, which checks its operand
         return D::mark_rules::invalid(m) ? make_marked<D>(D::interval_type::emptyset(), m)
-                                         : make_marked<D>(nth_root(a, q), D::mark_rules::outside_domain(m));
+                                         : make_marked<D>(nth_root(a, q), a.is_empty() ? D::mark_rules::no_value(m) : D::mark_rules::outside_domain(m));
       }
       const bool odd = (q % 2) != 0;
       const bool inside = !integer_is_negative(q) ? (odd || bound_greater_equal(a.left(), 0.0))
                           : (odd ? dec_without_zero(a) : bound_greater(a.left(), 0.0));
       const typename D::interval_type r = nth_root(a, q);
-      return partial_result<D>(m, inside, r);
+      return partial_result<D>(m, inside_or_no_value(inside, a), r);
     }
 
   } // namespace marked

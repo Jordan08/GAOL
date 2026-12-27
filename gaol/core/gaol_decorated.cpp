@@ -63,6 +63,8 @@ namespace {
   using gaol_detail::bound_bits;
   using gaol_detail::dec_min;
   using gaol_detail::dec_without_zero;
+  using gaol_detail::inside_or_no_value;
+  using gaol_detail::mark_of;
   using gaol_detail::make_decorated;
   using gaol_detail::part;
   using gaol_detail::marked::partial_after_test;
@@ -119,7 +121,7 @@ namespace gaol_core {
   // The operators with a double, an exact parameter [d]_com
   decorated_interval operator+(const decorated_interval& x, double d)
   {
-    return gaol_detail::dec_parameter(d) ? continuous(x.decoration_part(), part(x) + d) : nai();
+    return gaol_detail::dec_parameter(d) ? continuous(mark_of(x), part(x) + d) : nai();
   }
 
   decorated_interval operator+(double d, const decorated_interval& x)
@@ -129,17 +131,17 @@ namespace gaol_core {
 
   decorated_interval operator-(const decorated_interval& x, double d)
   {
-    return gaol_detail::dec_parameter(d) ? continuous(x.decoration_part(), part(x) - d) : nai();
+    return gaol_detail::dec_parameter(d) ? continuous(mark_of(x), part(x) - d) : nai();
   }
 
   decorated_interval operator-(double d, const decorated_interval& x)
   {
-    return gaol_detail::dec_parameter(d) ? continuous(x.decoration_part(), d - part(x)) : nai();
+    return gaol_detail::dec_parameter(d) ? continuous(mark_of(x), d - part(x)) : nai();
   }
 
   decorated_interval operator*(const decorated_interval& x, double d)
   {
-    return gaol_detail::dec_parameter(d) ? continuous(x.decoration_part(), part(x) * d) : nai();
+    return gaol_detail::dec_parameter(d) ? continuous(mark_of(x), part(x) * d) : nai();
   }
 
   decorated_interval operator*(double d, const decorated_interval& x)
@@ -154,10 +156,12 @@ namespace gaol_core {
     }
     if ((bound_bits(d) << 1) == 0) {
       // x / 0: no value at all (GAOL v5), the empty set by the bare quotient,
-      // which checks its operand
-      return make_decorated(part(x) / d, decoration::trv);
+      // which checks its operand; iota but for an empty x
+      const decoration m = mark_of(x);
+      return make_decorated(part(x) / d, part(x).is_empty() ? gaol_detail::decoration_mark::no_value(m)
+                                                           : gaol_detail::decoration_mark::outside_domain(m));
     }
-    return continuous(x.decoration_part(), part(x) / d);
+    return continuous(mark_of(x), part(x) / d);
   }
 
   decorated_interval operator/(double d, const decorated_interval& x)
@@ -165,7 +169,8 @@ namespace gaol_core {
     if (!gaol_detail::dec_parameter(d)) {
       return nai();
     }
-    return partial_after_test<decorated_interval>(x.decoration_part(), dec_without_zero(part(x)), [&] { return d / part(x); });
+    return partial_after_test<decorated_interval>(mark_of(x), inside_or_no_value(dec_without_zero(part(x)), part(x)),
+                                                   [&] { return d / part(x); });
   }
 
   decorated_interval operator&(const decorated_interval& x, const decorated_interval& y)
@@ -185,12 +190,12 @@ namespace gaol_core {
 
   bool operator==(const decorated_interval& x, const decorated_interval& y)
   {
-    return !x.is_nai() && !y.is_nai() && part(x).set_eq(part(y));
+    return !x.is_nai() && !y.is_nai() && part(x).set_eq(part(y)) && x.has_iota() == y.has_iota();
   }
 
   bool operator!=(const decorated_interval& x, const decorated_interval& y)
   {
-    return !x.is_nai() && !y.is_nai() && !part(x).set_eq(part(y));
+    return !x.is_nai() && !y.is_nai() && !(part(x).set_eq(part(y)) && x.has_iota() == y.has_iota());
   }
 
 } // namespace gaol_core

@@ -930,6 +930,117 @@ cout << exact_string(textToDecoratedInterval("[1, 2]_com")) << endl;
 \end{example}
 \end{Ex}
 
+\section{Total intervals: iota}\label{sec:total-intervals}
+%%--------------------------------
+\cindex{total intervals}\cindex{iota}\cindex{decorations!iota}%
+\findex{iota\_interval}\findex{has\_iota}%
+
+A function applied outside its domain has no value there: $-1$ has no square
+root, and \code{sqrt} of \itv{-1}{4} is \itv{0}{2}, which says nothing of it.
+Total interval arithmetic~\cite{Filiol:2023} adds one element to the real
+numbers, $\iota$, \emph{not a number}, with $f(\iota) = \iota$, and
+$f(x) = \iota$ for an $x$ outside the domain of $f$.\newinvfive{} The image of
+a set $X$, which may hold $\iota$, is then $f(X \cap \mathrm{dom}\,f)$, with
+$\iota$ where $X$ holds $\iota$ or is not inside $\mathrm{dom}\,f$. It is no
+part of IEEE 1788-2015.
+
+Two types hold it: \code{iota\_interval}, an interval and a flag, without
+decoration, and \code{decorated\_interval}, whose decoration keeps the flag
+too: \code{has\_iota()} tells it, and \code{decoration\_part()} is then
+\element{trv}.
+
+\begin{deftype}{class}{iota\_interval}
+  An interval, with $\iota$ or not: 32 bytes with the SSE2 and NEON intervals.
+  It is made from an interval, from numbers as an interval is
+  (\code{iota\_interval(1.0, 2.0)}, \code{iota\_interval(3)}), or from a
+  decorated interval, whose interval part and $\iota$ it takes (for NaI, the
+  empty set without $\iota$, after the signal of \ieee{IntvlPartOfNaI}). From
+  numbers and from a bare interval it does not hold $\iota$:
+  \code{iota\_interval::only\_iota()} is $\{\iota\}$, and
+  \code{iota\_interval::with\_iota(x)} is $x \cup \{\iota\}$. Braces make no
+  \code{iota\_interval}, and nothing converts to one implicitly.
+  \code{interval\_part()} and \code{has\_iota()} take it apart. It is in
+  \code{gaol\_core} and \code{gaol} (\file{gaol/core/gaol\_iota.h}, which
+  \file{gaol/gaol.h} includes), \code{gaol\_ieee1788} having none.
+\end{deftype}
+
+\noindent
+The operators and the functions are those of the decorated intervals, under
+GAOL's names, and the interval part of a result is that of the bare operation.
+The result holds $\iota$ where an input holds it, or where an input leaves the
+domain:
+
+\begin{itemize}
+\item an empty input adds none: \code{sqrt} of the empty set and the empty set
+  divided by $[0]$ are empty, without $\iota$;
+\item a function defined everywhere adds none where it jumps (\code{floor},
+  \code{sign}\ldots): $\iota$ is about the domain, not about continuity;
+\item \code{nth\_root(x, 0)} and \code{x / 0.0} have no value anywhere:
+  $\{\iota\}$ for an $x$ whose interval part is not empty;
+\item \code{gaol::pow}, the hybrid power, adds none over $(0, 0)$, which is in
+  its domain, where \code{pow\_standard} does;
+\item a double that is no real number gives $\{\iota\}$ to an
+  \code{iota\_interval} (\code{x + INFINITY}, \code{pow(x, NAN)}), where a
+  decorated interval gives NaI.
+\end{itemize}
+
+\noindent
+\code{x \& y} holds $\iota$ where both $x$ and $y$ do, \code{x | y} where one
+does; \ieee{cancelMinus}, \ieee{cancelPlus}, \code{integer()} and the
+relational division \code{\%} keep the $\iota$ of their inputs.
+\code{new\_dec()} and \code{set\_dec()} make decorated intervals without it,
+NaI holds none, and the reverse functions of \code{gaol\_ieee1788} give
+\element{trv} without it.
+
+\code{==} and \code{!=} compare sets, for both types: \itv{1}{2} and
+$\itv{1}{2} \cup \{\iota\}$ are not equal. The decoration is not compared, and
+both stay false where an operand is NaI. \ieee{equal} and the other relations
+of \code{gaol\_ieee1788}, and its numeric functions, read the interval part
+alone, as the standard has them.
+
+\deffunx{iota\_interval}{textToIotaInterval}{(const std::string\& \var{s})}
+\begin{deffun}{iota\_interval}{textToIotaInterval}{(const char* \var{s})}
+  The total interval that \var{s} writes: an interval literal followed by
+  \code{U \{iota\}}, whatever the case of the letters, gives the interval with
+  $\iota$; any other text that \code{textToInterval(\var{s})} reads gives it
+  without $\iota$, an expression being evaluated by the bare functions
+  (\code{"sqrt([-1, 4])"} is \itv{0}{2}). The errors are those of
+  \code{textToInterval()}. \code{operator>{}>} reads a line so, and
+  \code{operator<{}<} and \code{exact\_string()} write \code{" U \{iota\}"}
+  after the interval part of a total interval that holds $\iota$.
+\end{deffun}
+
+\noindent
+The decorated intervals write and read it too, after their literal
+(\code{[0, 2]\_trv U \{iota\}}). A decorated reading takes \code{U \{iota\}}
+after a literal with \element{trv} or without decoration
+(\code{"[1, 2] U \{iota\}"} is \itv{1}{2} with \element{trv} and $\iota$);
+with another decoration, or after \code{[nai]}, the text is no literal, and
+gives NaI. \code{textToInterval()} refuses \code{U \{iota\}}.
+
+\begin{Ex}\label{ex:total}
+The square root and the logarithm of intervals that leave their domains, and a
+union.
+\begin{example}
+#include <iostream>
+#include <gaol/gaol.h>
+using namespace gaol;
+
+int main(void)
+{
+  const iota_interval x(-1.0, 4.0);
+  std::cout << sqrt(x) << ' ' << sqrt(x) + 1.0 << ' '
+            << log(iota_interval(-2.0, -1.0)) << std::endl;
+  std::cout << (iota_interval(1.0, 2.0) | iota_interval::only_iota()) << ' '
+            << sqrt(decorated_interval(-1.0, 4.0)) << std::endl;
+  gaol::cleanup();
+  return 0;
+}
+@outputs^[0, 2] U {iota} [1, 3] U {iota} [empty] U {iota}~
+@outputs^[1, 2] U {iota} [0, 2]_trv U {iota}~
+\end{example}
+\end{Ex}
+
 \section{What is not provided}\label{sec:ieee1788-missing}
 %%----------------------------
 \cindex{IEEE 1788-2015!operations not provided}\cindex{decorations}%

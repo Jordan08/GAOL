@@ -23,6 +23,7 @@
 
 #include "gaol/core/gaol_interval_internal.h"
 #include "gaol/core/gaol_decorated.h"
+#include "gaol/core/gaol_iota.h"
 #include "gaol/parser/gaol_parser.h"
 
 #include <algorithm>
@@ -96,7 +97,14 @@ namespace gaol_core {
     first, without skipping (std::getline() does the same): it flushes the
     tied stream, and sets failbit where is is not good.
   */
-  std::istream& operator >>(std::istream& is, interval& I)
+  /*
+    The reading of a line by operator>> of an interval and of a total one:
+    set(v, iota) gives the value read to its variable, v being the empty set,
+    and iota false, where the line is no value. With total, " U {iota}" may
+    follow an interval literal; a decoration and [nai] may not (GAOL v5)
+  */
+  template <class Set>
+  static std::istream& read_line(std::istream& is, bool total, Set set)
   {
     std::string buffer;
 
@@ -109,6 +117,9 @@ namespace gaol_core {
 
     bool read;
     literal_signals signals = { false, false };
+    interval value;
+    decorated_text text = {};
+    decorated_text* const marks = total ? &text : nullptr;
 #if GAOL_EXCEPTIONS_ENABLED
     // An error the reader raised as it read the line is thrown again after the
     // signal of UndefinedOperation, outside the catch, so that the handler may
@@ -116,7 +127,7 @@ namespace gaol_core {
     // other errors, which no literal makes, go through as before
     std::exception_ptr refused;
     try {
-      read = gaol_parse_string(buffer.data(), buffer.size(), I, parsing_names::gaol, signals);
+      read = gaol_parse_string(buffer.data(), buffer.size(), value, parsing_names::gaol, signals, marks);
     } catch (const std::invalid_argument&) {
       refused = std::current_exception();
       read = false;
@@ -124,32 +135,47 @@ namespace gaol_core {
       refused = std::current_exception();
       read = false;
     } catch (...) {
-      I = interval::emptyset();
+      set(interval::emptyset(), false);
       set_failbit(is);
       throw;
     }
     if (refused) {
-      I = interval::emptyset();
+      set(interval::emptyset(), false);
       set_failbit(is);
       signal_reading(true, signals);
       std::rethrow_exception(refused);
     }
 #else
-    read = gaol_parse_string(buffer.data(), buffer.size(), I, parsing_names::gaol, signals);
+    read = gaol_parse_string(buffer.data(), buffer.size(), value, parsing_names::gaol, signals, marks);
 #endif
+    // A decorated literal and [nai] are no total interval
+    if (read && (text.suffixed || text.nai)) {
+      read = false;
+    }
     if (!read) {
       // I and the stream are set first, as for an error of the reader above:
       // they are then the same when the handler of the signal throws, and
       // when an allocation of the message fails, which keeps its signal (GAOL v5)
-      I = interval::emptyset();
+      set(interval::emptyset(), false);
       set_failbit(is);
       signal_reading(true, signals);
       std::string err_msg("Syntax error in expression of interval: ");
       err_msg += gaol_detail::text_in_message(buffer);
       GAOL_ERROR(std::invalid_argument,err_msg.c_str());
     }
+    set(value, text.iota);
     signal_reading(false, signals);
     return is;
+  }
+
+  std::istream& operator >>(std::istream& is, interval& I)
+  {
+    return read_line(is, false, [&](const interval& v, bool) { I = v; });
+  }
+
+  std::istream& operator >>(std::istream& is, iota_interval& x)
+  {
+    return read_line(is, true, [&](const interval& v, bool iota) { x = gaol_detail::make_marked<iota_interval>(v, iota); });
   }
 
   /*
@@ -793,7 +819,14 @@ std::string gaol_detail::dec::exact_string(const decorated_interval& x)
   // An object that holds no interval, or the empty set computed from one, has
   // the decoration of the empty set (11.4), whatever its own is
   const std::string text = gaol_core::exact_string(part(x));
-  return text + decoration_suffix(text == "[empty]" ? gaol_core::decoration::trv : x.decoration_part());
+  return text + decoration_suffix(text == "[empty]" ? gaol_core::decoration::trv : x.decoration_part())
+         + iota_suffix(x.has_iota());
+}
+
+// exact_string() of a total interval (gaol/core/gaol_iota.h)
+std::string gaol_detail::total::exact_string(const iota_interval& x)
+{
+  return gaol_core::exact_string(part(x)) + iota_suffix(x.has_iota());
 }
 
 namespace gaol_core {
@@ -1030,7 +1063,15 @@ namespace gaol_core {
     }
     // An object that holds no interval, as above
     const interval part = gaol_detail::invalid_operand(gaol_detail::part(x)) ? interval::emptyset() : gaol_detail::part(x);
-    return write_interval(os, part, gaol_detail::decoration_suffix(part.is_empty() ? decoration::trv : x.decoration_part()));
+    return write_interval(os, part, gaol_detail::decoration_suffix(part.is_empty() ? decoration::trv : x.decoration_part())
+                                        + gaol_detail::iota_suffix(x.has_iota()));
+  }
+
+  // The interval part as an interval is written, and " U {iota}" where x holds iota (GAOL v5)
+  std::ostream& operator<<(std::ostream& os, const iota_interval& x)
+  {
+    const interval part = gaol_detail::invalid_operand(gaol_detail::part(x)) ? interval::emptyset() : gaol_detail::part(x);
+    return write_interval(os, part, gaol_detail::iota_suffix(x.has_iota()));
   }
 
   /*

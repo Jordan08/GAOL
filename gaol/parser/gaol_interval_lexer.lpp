@@ -849,6 +849,10 @@ SPACE		[ \t\r\n]+
 "_dac"		{ yylval->dec = ::gaol_core::decoration::dac; return DECORATION; }
 "_def"		{ yylval->dec = ::gaol_core::decoration::def; return DECORATION; }
 "_trv"		{ yylval->dec = ::gaol_core::decoration::trv; return DECORATION; }
+"U"{SPACE}?"{"{SPACE}?"iota"{SPACE}?"}"	{ /* iota after a literal (GAOL v5,
+			     gaol/core/gaol_iota.h), which the grammar takes in a
+			     decorated or a total reading only */
+			  return IOTA_MARK; }
 [a-z_][a-z0-9_]*	{ /* The name of a function, looked for in the table of the
 			     names the string is read with, those of GAOL or those
 			     of IEEE 1788-2015 (gaol_lookup_function() in

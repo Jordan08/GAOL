@@ -28,6 +28,7 @@
 
 #include "gaol/core/gaol_interval_core.h"
 #include "gaol/core/gaol_decorated.h"
+#include "gaol/core/gaol_iota.h"
 #include "gaol/gaol_version.h"
 
 /*
@@ -120,6 +121,10 @@ namespace gaol {
   using gaol_core::new_dec;
   using gaol_core::set_dec;
   using gaol_core::nai;
+
+  // The total intervals (gaol/core/gaol_iota.h), which the operators and
+  // functions below take too (GAOL v5)
+  using gaol_core::iota_interval;
 
   // The type, its output format, and the functions and operators on intervals
   // of GAOL 4
@@ -247,6 +252,18 @@ namespace gaol {
   {
     return gaol_core::gaol_pown_ll(x, gaol_detail::integer_as_long_long(n));
   }
+  //! pow(x, e), pow(x, y), pow(x, p), pow(x, n) of total intervals, as of decorated ones (GAOL v5)
+  template <int = 0>
+  GAOL_NODISCARD inline iota_interval pow(const iota_interval& x, int e) { return gaol_core::gaol_pown_ll(x, e); }
+  template <int = 0>
+  GAOL_NODISCARD inline iota_interval pow(const iota_interval& x, const iota_interval& y) { return gaol_core::gaol_pow_hybrid(x, y); }
+  template <int = 0>
+  GAOL_NODISCARD inline iota_interval pow(const iota_interval& x, double p) { return gaol_core::gaol_pow_real(x, p); }
+  template <class D, class T, gaol_detail::if_iota<D> = 0, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline iota_interval pow(const D& x, T n)
+  {
+    return gaol_core::gaol_pown_ll(x, gaol_detail::integer_as_long_long(n));
+  }
 
   /*!
     textToInterval(s): the interval s writes, read with the names of the
@@ -322,6 +339,15 @@ namespace gaol {
   GAOL_NODISCARD extern GAOL_PUBLIC decorated_interval textToDecoratedInterval(const std::string& s);
   //! \overload textToDecoratedInterval(s) for a C string: a null pointer, which is no string, gives NaI and signals UndefinedOperation (GAOL v5)
   GAOL_NODISCARD extern GAOL_PUBLIC decorated_interval textToDecoratedInterval(const char* s);
+  /*!
+    textToIotaInterval(s): the total interval s writes (GAOL v5): an interval
+    as textToInterval() reads one, without iota, or an interval literal
+    followed by "U {iota}", "[0, 2] U {iota}", "[empty] U {iota}". The errors
+    and the signals are those of textToInterval()
+  */
+  GAOL_NODISCARD extern GAOL_PUBLIC iota_interval textToIotaInterval(const std::string& s);
+  //! \overload textToIotaInterval(s) for a C string: a null pointer throws std::invalid_argument
+  GAOL_NODISCARD extern GAOL_PUBLIC iota_interval textToIotaInterval(const char* s);
 
 } // namespace gaol
 

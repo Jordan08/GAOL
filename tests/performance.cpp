@@ -226,6 +226,23 @@ int main()
     sink = p.left(); sink = p.right(); sink = static_cast<double>(z.decoration_part());
   };
 
+  // The total intervals of the rows after them: the same intervals, without
+  // iota
+  std::vector<gaol::iota_interval> TX, TY, TV[16];
+  for (std::size_t i = 0; i < n; ++i) {
+    TX.emplace_back(X[i]);
+    TY.emplace_back(Y[i]);
+  }
+  for (int k = 0; k < 16; ++k) {
+    for (std::size_t i = 0; i < n; ++i) {
+      TV[k].emplace_back(V[k][i]);
+    }
+  }
+  auto use_total = [&](const gaol::iota_interval& z) {
+    const interval& p = gaol_detail::part(z);
+    sink = p.left(); sink = p.right(); sink = static_cast<double>(z.has_iota());
+  };
+
   struct Row
   {
     const char *operation;
@@ -368,6 +385,31 @@ int main()
     { "line of 13 + - * /, decorated", nanoseconds_per_operation([&](std::size_t i) {
         use(((((((DV[0][i] + DV[1][i]) * DV[2][i] - DV[3][i]) * DV[4][i] + DV[5][i]) * DV[6][i] - DV[7][i])
              / DV[8][i] + DV[9][i]) * DV[10][i] - DV[11][i]) / DV[12][i] + DV[13][i]); }, n),
+               nanoseconds_per_operation([&](std::size_t i) {
+        sink = ((((((D[0][i] + D[1][i]) * D[2][i] - D[3][i]) * D[4][i] + D[5][i]) * D[6][i] - D[7][i])
+                 / D[8][i] + D[9][i]) * D[10][i] - D[11][i]) / D[12][i] + D[13][i]; }, n) },
+    // The total intervals (GAOL v5), as the decorated rows
+    { "x + y, iota", nanoseconds_per_operation([&](std::size_t i) { use_total(TX[i] + TY[i]); }, n),
+               nanoseconds_per_operation([&](std::size_t i) { sink = a[i] + b[i]; }, n) },
+    { "x * y, iota", nanoseconds_per_operation([&](std::size_t i) { use_total(TX[i] * TY[i]); }, n),
+               nanoseconds_per_operation([&](std::size_t i) { sink = a[i] * b[i]; }, n) },
+    { "x / y, iota", nanoseconds_per_operation([&](std::size_t i) { use_total(TX[i] / TY[i]); }, n),
+               nanoseconds_per_operation([&](std::size_t i) { sink = a[i] / b[i]; }, n) },
+    { "sqrt(x), iota", nanoseconds_per_operation([&](std::size_t i) { use_total(sqrt(TX[i])); }, n),
+               nanoseconds_per_operation([&](std::size_t i) { sink = std::sqrt(a[i]); }, n) },
+    { "exp(x), iota", nanoseconds_per_operation([&](std::size_t i) { use_total(exp(TX[i])); }, n),
+               nanoseconds_per_operation([&](std::size_t i) { sink = std::exp(a[i]); }, n) },
+    { "floor(x), iota", nanoseconds_per_operation([&](std::size_t i) { use_total(floor(TX[i])); }, n),
+               nanoseconds_per_operation([&](std::size_t i) { sink = std::floor(a[i]); }, n) },
+    { "line of 15 +, iota", nanoseconds_per_operation([&](std::size_t i) {
+        use_total(TV[0][i] + TV[1][i] + TV[2][i] + TV[3][i] + TV[4][i] + TV[5][i] + TV[6][i] + TV[7][i]
+            + TV[8][i] + TV[9][i] + TV[10][i] + TV[11][i] + TV[12][i] + TV[13][i] + TV[14][i] + TV[15][i]); }, n),
+               nanoseconds_per_operation([&](std::size_t i) {
+        sink = D[0][i] + D[1][i] + D[2][i] + D[3][i] + D[4][i] + D[5][i] + D[6][i] + D[7][i]
+               + D[8][i] + D[9][i] + D[10][i] + D[11][i] + D[12][i] + D[13][i] + D[14][i] + D[15][i]; }, n) },
+    { "line of 13 + - * /, iota", nanoseconds_per_operation([&](std::size_t i) {
+        use_total(((((((TV[0][i] + TV[1][i]) * TV[2][i] - TV[3][i]) * TV[4][i] + TV[5][i]) * TV[6][i] - TV[7][i])
+             / TV[8][i] + TV[9][i]) * TV[10][i] - TV[11][i]) / TV[12][i] + TV[13][i]); }, n),
                nanoseconds_per_operation([&](std::size_t i) {
         sink = ((((((D[0][i] + D[1][i]) * D[2][i] - D[3][i]) * D[4][i] + D[5][i]) * D[6][i] - D[7][i])
                  / D[8][i] + D[9][i]) * D[10][i] - D[11][i]) / D[12][i] + D[13][i]; }, n) },

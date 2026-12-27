@@ -159,8 +159,8 @@ am_libgaol_la_OBJECTS = gaol_interval.lo core/gaol_interval_core.lo \
 	core/gaol_interval_pow.lo core/gaol_interval_exp_log.lo \
 	core/gaol_interval_trig.lo core/gaol_interval_hyperbolic.lo \
 	core/gaol_interval_relational.lo core/gaol_interval_io.lo \
-	core/gaol_decorated.lo gaol_ieee1788.lo gaol_common.lo \
-	parser/gaol_parser.lo parser/gaol_expression.lo \
+	core/gaol_decorated.lo core/gaol_iota.lo gaol_ieee1788.lo \
+	gaol_common.lo parser/gaol_parser.lo parser/gaol_expression.lo \
 	parser/gaol_interval_parser.lo parser/gaol_interval_lexer.lo \
 	gaol_port.lo gaol_init_cleanup.lo
 libgaol_la_OBJECTS = $(am_libgaol_la_OBJECTS)
@@ -198,6 +198,7 @@ am__depfiles_remade = ./$(DEPDIR)/gaol_common.Plo \
 	core/$(DEPDIR)/gaol_interval_pow.Plo \
 	core/$(DEPDIR)/gaol_interval_relational.Plo \
 	core/$(DEPDIR)/gaol_interval_trig.Plo \
+	core/$(DEPDIR)/gaol_iota.Plo \
 	parser/$(DEPDIR)/gaol_expression.Plo \
 	parser/$(DEPDIR)/gaol_interval_lexer.Plo \
 	parser/$(DEPDIR)/gaol_interval_parser.Plo \
@@ -424,7 +425,7 @@ libgaol_la_SOURCES = \
 	gaol_interval.cpp core/gaol_interval_core.cpp core/gaol_interval_pow.cpp \
 	core/gaol_interval_exp_log.cpp core/gaol_interval_trig.cpp \
 	core/gaol_interval_hyperbolic.cpp core/gaol_interval_relational.cpp \
-	core/gaol_interval_io.cpp core/gaol_decorated.cpp gaol_ieee1788.cpp gaol_common.cpp \
+	core/gaol_interval_io.cpp core/gaol_decorated.cpp core/gaol_iota.cpp gaol_ieee1788.cpp gaol_common.cpp \
 	parser/gaol_parser.cpp parser/gaol_expression.cpp \
 	parser/gaol_interval_parser.cpp parser/gaol_interval_lexer.cpp \
 	gaol_port.cpp \
@@ -476,7 +477,7 @@ library_core_includedir = $(includedir)/gaol/core
 library_core_include_HEADERS = core/gaol_interval_core.h \
 	core/gaol_interval_detail.h core/gaol_interval_fpu.h \
 	core/gaol_interval_neon.h core/gaol_interval_sse.h \
-	core/gaol_marked_interval.h core/gaol_decorated.h
+	core/gaol_marked_interval.h core/gaol_decorated.h core/gaol_iota.h
 
 
 # The header of the parser of the strings, which gaol_ieee1788.h includes:
@@ -625,6 +626,7 @@ core/gaol_interval_io.lo: core/$(am__dirstamp) \
 	core/$(DEPDIR)/$(am__dirstamp)
 core/gaol_decorated.lo: core/$(am__dirstamp) \
 	core/$(DEPDIR)/$(am__dirstamp)
+core/gaol_iota.lo: core/$(am__dirstamp) core/$(DEPDIR)/$(am__dirstamp)
 parser/$(am__dirstamp):
 	@$(MKDIR_P) parser
 	@: >>parser/$(am__dirstamp)
@@ -666,6 +668,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@core/$(DEPDIR)/gaol_interval_pow.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@core/$(DEPDIR)/gaol_interval_relational.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@core/$(DEPDIR)/gaol_interval_trig.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@core/$(DEPDIR)/gaol_iota.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@parser/$(DEPDIR)/gaol_expression.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@parser/$(DEPDIR)/gaol_interval_lexer.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@parser/$(DEPDIR)/gaol_interval_parser.Plo@am__quote@ # am--include-marker
@@ -937,6 +940,7 @@ distclean: distclean-am
 	-rm -f core/$(DEPDIR)/gaol_interval_pow.Plo
 	-rm -f core/$(DEPDIR)/gaol_interval_relational.Plo
 	-rm -f core/$(DEPDIR)/gaol_interval_trig.Plo
+	-rm -f core/$(DEPDIR)/gaol_iota.Plo
 	-rm -f parser/$(DEPDIR)/gaol_expression.Plo
 	-rm -f parser/$(DEPDIR)/gaol_interval_lexer.Plo
 	-rm -f parser/$(DEPDIR)/gaol_interval_parser.Plo
@@ -1003,6 +1007,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f core/$(DEPDIR)/gaol_interval_pow.Plo
 	-rm -f core/$(DEPDIR)/gaol_interval_relational.Plo
 	-rm -f core/$(DEPDIR)/gaol_interval_trig.Plo
+	-rm -f core/$(DEPDIR)/gaol_iota.Plo
 	-rm -f parser/$(DEPDIR)/gaol_expression.Plo
 	-rm -f parser/$(DEPDIR)/gaol_interval_lexer.Plo
 	-rm -f parser/$(DEPDIR)/gaol_interval_parser.Plo
