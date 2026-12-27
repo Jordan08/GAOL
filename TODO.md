@@ -1,7 +1,11 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `aadb30b1` de `dev` (la fusion
-de #509 le 26 décembre 2026 à 12 h 43 UTC, hors des points : les tests sous
+Ce qui reste à faire sur GAOL v5 au commit `3d089d32` de `dev` (la fusion de
+#511 le 27 décembre 2026 à 9 h 08 UTC, hors des points : deux défauts des
+textes ; avant, `d8b9420d`, la fusion de #512 à 9 h 07 UTC, hors des points :
+le processeur dans les jobs en conteneur de `release.yml` ; avant, `aadb30b1`,
+la fusion de #509 le 26 décembre à 12 h 43 UTC, hors des points : les tests
+sous
 Intel SDE sans les tailles de caches de la machine ; avant, `db8a89cb`, la
 fusion de #507 le 22 décembre à 21 h 57 UTC, une part de la tâche W hors des
 points : `interval` copiable trivialement ; avant, `3693c9b2`, la fusion de
@@ -35,15 +39,17 @@ de la synthèse de la tâche VN, faite le 12 décembre (`TODO_DONE.md` 3.108),
 ce que #485 à #489 laissent à faire, et ce que laisse
 la version 5.2.0, faite le 10 décembre, ce que laisse #498, et la part de
 #501, #503 et #504 dans la synthèse (ci-dessous) ; #502 ne laisse rien depuis
-#506 ; ce que laissent #507 et #509, et une piste reportée pendant #505
-(ci-dessous).
+#506 ; ce que laissent #507, #509 et #511, une piste reportée pendant #505 et
+la future PR ι (ci-dessous) ; #512 ne laisse rien.
 Trois pull requests sont ouvertes, celles de la tâche W (les décorations
 d'IEEE 1788-2015, `TODO_AFTER.md` 1.4 et 2.1), à fusionner dans cet ordre vers
 `dev-deco` : #505 (1/3 : les exceptions), ouverte le 12 décembre, qui vise
 `dev-deco` depuis le 16 décembre (la base changée par le mainteneur) ; #508
 (2/3 : le type et les opérations), ouverte le 24 ; #510 (3/3 : les littéraux
 décorés), ouverte le 26. `dev-deco`, avancée sur `dev` le 22 décembre sur sa
-décision, est à `db8a89cb`, sans #509.
+décision, est à `db8a89cb`, sans #509, #511 ni #512 ; sur sa réponse du 27
+décembre, `dev` y est reporté, puis dans les trois branches, quand la CI qui
+tourne sur elles est finie (ci-dessous).
 Les tâches de ce fichier, de PA à VN, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -221,14 +227,58 @@ armhf, ppc64le et RISC-V. Restent :
 recopie plus dans le processeur qu'il émule les tailles de caches de la
 machine, nulles sur AMD, avec lesquelles le `memcpy()` de la glibc 2.28
 plantait dans le job « manylinux_2_28 x86_64 GCC 14, AVX-512 » de
-`release.yml`. Rien pour la synthèse. Restent :
+`release.yml`. Rien pour la synthèse, et plus rien à décider : sa question
+ouverte (le processeur dans les jobs en conteneur de `release.yml`) est
+répondue par #512 (`TODO_DONE.md` 2.3 et 3.115).
 
-- **`dev` dans `dev-deco`**, puis dans les branches de #505, #508 et #510 : ce
-  job peut encore y échouer tant que ce n'est pas fait.
-- **À décider** (la question ouverte de #509, sans réponse) : afficher le
-  processeur dans les jobs en conteneur de `release.yml` (`grep -m 1 "model
-  name" /proc/cpuinfo`), comme ceux de `linux-sde`, pour attribuer un
-  prochain échec.
+## Après #511 : les textes, et `dev` à reporter
+
+#511 (hors des points : deux défauts des textes trouvés pendant la tâche W),
+fusionnée le 27 décembre à 9 h 08 UTC (`3d089d32` ; `TODO_DONE.md` 2.3 et
+3.115) : le texte d'un intervalle ne dépend plus de la locale globale du
+programme, et `operator>>` met `failbit` même quand la mémoire manque pour son
+message. Restent :
+
+- **`dev` dans `dev-deco`**, puis dans les branches de #505, #508 et #510
+  (*décidé le 27 décembre*), quand la CI qui tourne sur elles est finie. Un
+  petit conflit est attendu dans `operator>>` de
+  `gaol/core/gaol_interval_io.cpp` : vider la variable et mettre `failbit`,
+  puis le message, puis `signal_reading(true, signals)`, puis `GAOL_ERROR`.
+  Tant que ce n'est pas fait, le job « manylinux_2_28 x86_64 GCC 14, AVX-512 »
+  peut encore échouer sur ces branches (#509).
+- **Sa part de la synthèse** : deux lignes, au `ChangeLog` et à
+  `doc/differences.md`, dont les textes sont dans sa description.
+
+## La PR ι : les intervalles totaux
+
+Demandée par le mainteneur « dans une futur PR » le 24 décembre, à la suite
+d'une autre session : ι, « pas un nombre », d'après
+<https://webperso.ensta.fr/jaulin/paper_iota.pdf>. Rien n'est codé.
+L'architecture qu'elle utilisera, `marked_interval<Derived, I, Mark>`, est dans
+#508 (*décidé le 27 décembre*).
+
+Décidé le 27 décembre :
+
+- un type à part, « Ninterval » (un intervalle et ι, sans décoration), et les
+  décorés portent aussi ι, par la valeur 3 de leur octet de décoration, entre
+  `ill` et `trv`, que `decoration_part()` rend `trv` ;
+- `x & y` porte ι si `x` et `y` le portent, `x | y` si `x` ou `y` le porte (la
+  règle de l'article) ;
+- `==` est l'égalité d'ensembles partout, décorés compris : [1, 2] diffère de
+  [1, 2] ∪ {ι}. Pour les décorés, c'est un écart à IEEE 1788-2015, qui compare
+  les parties intervalles : à écrire dans la documentation de la PR.
+
+À décider, avant de coder :
+
+- le nom du type : « Ninterval », ou `total_interval` à la manière de
+  `decorated_interval` ;
+- les constructeurs de {ι} et de [a, b] ∪ {ι}, et la forme texte ;
+- ce que valent `x + inf` (NaI aujourd'hui pour les décorés) et NaI vu comme un
+  « Ninterval » ;
+- quand commencer : après les fusions de #505, #508 et #510, ou empilée sur
+  #510 ;
+- quels types RISC-V viser plus tard, dont il a parlé à propos de
+  l'architecture.
 
 ## Reporté pendant #505 : le test du mode par la direction d'arrondi
 

@@ -1,7 +1,10 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 26 décembre
-2026 (le commit `aadb30b1` de `dev`, la fusion de #509 le 26 décembre, hors des
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 27 décembre
+2026 (le commit `3d089d32` de `dev`, la fusion de #511 le 27 décembre, hors des
+points : deux défauts des textes ; avant, `d8b9420d`, la fusion de #512, hors
+des points : le processeur dans les jobs en conteneur de `release.yml` ; avant,
+`aadb30b1`, la fusion de #509 le 26 décembre, hors des
 points : les tests sous Intel SDE sans les tailles de caches de la machine ;
 avant, `db8a89cb`, la fusion de #507 le 22 décembre, une part
 de la tâche W hors des points : `interval` copiable trivialement ; avant,
@@ -137,17 +140,24 @@ est supprimé. Le reste du travail est dans deux autres registres :
   `todo-notes/2026-09-30/`) ; la procédure suivie pour chaque point est dans
   `process.md`.
 
-Sommaire : 1. L'état au 26 décembre ; 2. Les pull requests ; 3. Les décisions,
+Sommaire : 1. L'état au 27 décembre ; 2. Les pull requests ; 3. Les décisions,
 par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 26 décembre 2026
+## 1. L'état au 27 décembre 2026
+
+- **#511 et #512, hors des points, fusionnées le 27 décembre** (2.3 et 3.115) :
+  le texte d'un intervalle ne dépend plus de la locale globale du programme,
+  `operator>>` met `failbit` même quand la mémoire manque pour son message, et
+  les jobs en conteneur de `release.yml` affichent le processeur. `dev` est à
+  reporter dans `dev-deco` après la CI des trois pull requests de la tâche W
+  (3.116).
 
 - **#509, hors des points, fusionnée le 26 décembre** (2.3 et 3.114) : les
   tests sous Intel SDE ne prennent plus les tailles de caches de la machine ;
   le job « manylinux_2_28 x86_64 GCC 14, AVX-512 » de `release.yml` échouait
-  là où elles sont nulles. Reste une question à décider (`TODO.md`). Les trois
+  là où elles sont nulles. Sa question ouverte est répondue par #512. Les trois
   pull requests de la tâche W sont ouvertes, vers `dev-deco` : #505, #508 et
   #510.
 
@@ -7805,6 +7815,33 @@ tournait au moment des registres.
   sur GitHub, la copie locale est supprimée. Sa question ouverte est dans
   `TODO.md`.
 
+- #511 (hors des points : deux défauts des textes ; `text-exponent-and-memory`,
+  vers `dev`, 3.115) : deux commits, cinq fichiers (+208, -39). L'exposant
+  d'une borne, réécrit quand l'arrondi vers l'extérieur le change, passait par
+  un flux, qui prend la locale globale du C++ : sous `unm_US`, qui groupe les
+  chiffres par un ou par deux, `interval(1e-299, 1)` s'écrivait
+  `[0.009999999999999999, 1]`, qui ne contient plus l'intervalle ; il est écrit
+  sans flux (`exponent_text()`). `operator>>` vide la variable et met `failbit`
+  avant de composer son message, après quoi un manque de mémoire sortait avec
+  un flux bon. Tests : `numbers`, `bad_snprintf` et `expressions`, qui échouent
+  avec l'ancien code (3 589, 50 et 9 contrôles). Pas de relecture indépendante.
+  Sa CI est verte, « Debian 13 Trixie armhf » et « macOS 27 arm64 » relancés
+  pour des pannes de machine ; fusionnée par le mainteneur le 27 décembre à 9 h
+  08 UTC (`3d089d32`, tête `6caa2946`) ; sa branche n'est plus sur GitHub, la
+  copie locale est supprimée.
+- #512 (hors des points : le processeur dans les jobs en conteneur de
+  `release.yml`, la question ouverte de #509 ; `release-container-processor`,
+  vers `dev`, 3.115) : un commit, un fichier, quatre lignes : `lscpu` sur
+  l'exécuteur, avant `docker run` (`/proc/cpuinfo` n'a pas de « model name »
+  sur arm64). Dans sa CI, « manylinux_2_28 x86_64 GCC 14, AVX-512 », le job que
+  #509 corrige, a réussi sur un AMD EPYC 9V45, l'essai sur une vraie machine
+  AMD que #509 n'avait pas ; et le seul job tombé sur un Neoverse-V3, qui
+  n'exécute que du code 64 bits, est le seul qui a échoué sur « exec format
+  error » (un seul cas observé). Release 48/48, les deux jobs à étiquette
+  ignorés ; fusionnée par le mainteneur le 27 décembre à 9 h 07 UTC
+  (`d8b9420d`, tête `6403377a`) ; sa branche n'est plus sur GitHub, la copie
+  locale est supprimée.
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -13728,6 +13765,27 @@ de #508, sans lien avec les décorations. Le mainteneur répond le 24 décembre 
   (« oui, ouvre la PR vers dev », *décidé le 24 décembre*). Fait par #509,
   fusionnée le 26 décembre à 12 h 43 UTC (2.3).
 
+### 3.115 Le 26 décembre : deux défauts des textes et le processeur (#511, #512)
+
+Aux questions de la tâche W, le mainteneur répond le 26 décembre :
+
+- les deux défauts des textes, déjà sur `dev`, dans une petite pull request
+  vers `dev` sans attendre (« Petite PR vers dev maintenant », *décidé le 26
+  décembre*). Fait par #511 ;
+- « oui, affiche le processeur dans les conteneurs de release.yml » (*décidé le
+  26 décembre*). Fait par #512.
+
+### 3.116 Le 27 décembre : `marked_interval`, le report de `dev`, la PR ι
+
+- « ok on fait avec class Derived », puis « Commence le travail pour mettre
+  l'architecture marked_interval et ceci dès la PR #508 » (*décidé le 27
+  décembre*) : fait dans #508 (`3066c734`) et reporté dans #510 (`4b1a4327`) ;
+- les registres de #511 et #512 maintenant, puis `dev` dans `dev-deco` et dans
+  les trois branches quand leur CI est finie (*décidé le 27 décembre*) ;
+- pour la PR ι : les deux types portent ι, le nouveau et les décorés ; `&` est
+  le ET et `|` le OU ; « == est l'égalité d'ensemble: [1,2] != [1,2] U {iota}
+  », partout (*décidé le 27 décembre* ; `TODO.md`, « La PR ι »).
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -17568,6 +17626,15 @@ leurs registres n'étaient pas faits :
   error » de l'exécuteur) et deux jobs macOS arm64 (« not acquired »), sont
   relancés.
 
+### 7.155 Le 27 décembre (#511 et #512 fusionnées : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, « Après #509 », « Après #511 »
+  et « La PR ι »), ce fichier (l'en-tête, le sommaire, 1, 2.3, 3.115, 3.116,
+  7.155 et 8.1) et `process.md` (l'en-tête, §11 et §12). Par `gh` : #179. Les
+  trois jobs de la CI de `dev` sur `3d089d32` tombés sur des pannes de machine,
+  deux armhf (« exec format error ») et un macOS arm64 (« not acquired »), sont
+  relancés.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -18071,6 +18138,10 @@ leurs registres n'étaient pas faits :
 - [x] Celle de #509 (`sde-cache-sizes`), supprimée sur GitHub à la fusion le 26
   décembre, et sa copie locale dans `GAOL_W`, avec son arbre de travail, le 26
   décembre, sa pointe étant dans `dev`.
+- [x] Celles de #511 (`text-exponent-and-memory`) et de #512
+  (`release-container-processor`), supprimées sur GitHub aux fusions le 27
+  décembre, et leurs copies locales dans `GAOL_W`, avec leurs arbres de
+  travail, le 27 décembre, leurs pointes étant dans `dev`.
 
 ### 8.2 Les branches inachevées
 
