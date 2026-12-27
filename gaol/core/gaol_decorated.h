@@ -44,6 +44,7 @@
 #include <utility>
 
 #include "gaol/core/gaol_interval_core.h"
+#include "gaol/core/gaol_marked_interval.h"
 
 namespace gaol_core {
 
@@ -71,157 +72,13 @@ namespace gaol_detail {
   // The decorated interval x_d, for the code of GAOL, which only makes the
   // combinations 11.4 permits (GAOL v5)
   GAOL_INLINE gaol_core::decorated_interval make_decorated(const gaol_core::interval& x, gaol_core::decoration d);
-  // The interval part of x, NaI or not, without the signal of
-  // interval_part(), for the code of GAOL (GAOL v5)
-  GAOL_INLINE const gaol_core::interval& part(const gaol_core::decorated_interval& x);
   // Signals IntvlPartOfNaI, for decorated_interval::interval_part() (GAOL v5)
   GAOL_PUBLIC GAOL_COLD void signal_interval_part_of_nai();
-}
-
-namespace gaol_core {
-
-  /*!
-    \brief A decorated interval of IEEE 1788-2015 (GAOL v5)
-
-    An interval and a decoration, in this order: 32 bytes with the SSE2 and
-    the NEON intervals, the interval taking 16 and being aligned on 16, and
-    24 where it is aligned on 8, the SSE2 intervals kept as two doubles
-    (GAOL_SSE2_UNALIGNED_STORAGE, 32-bit Visual C++) and the FPU intervals
-    on x86-64. No constructor takes an interval and
-    a decoration: set_dec() does, and corrects the combinations that 11.4
-    forbids. NaI, the decorated interval that holds no interval, has the empty
-    set as its interval part and ill as its decoration.
-  */
-  class GAOL_PUBLIC decorated_interval {
-  public:
-    //! Entire_dac, newDec(Entire), the decorated entire() of 12.12.1
-    decorated_interval() : x_(), d_(decoration::dac) {}
-    /*!
-      d-numsToInterval(l, u) of 12.12.7: newDec(interval(l, u)) where the bare
-      constructor succeeds, NaI otherwise (l > u, a NaN, l = +oo or u = -oo),
-      after a signal of UndefinedOperation
-    */
-    decorated_interval(double l, double u);
-    /*!
-      [d, d]_com for a finite d; NaI for an infinite d or a NaN, after a
-      signal of UndefinedOperation
-    */
-    explicit decorated_interval(double d);
-    /*!
-      d-numsToInterval(l, u) where a bound is an integer: newDec of the bare
-      interval(l, u), which contains the integers given, NaI where it fails
-      (l > u compared as the numbers they are, a NaN), after a signal of
-      UndefinedOperation. The other bound is an integer, a double or a float:
-      with a long double, both are converted to doubles, as for the bare
-      constructor. The conversion of an integer beyond 2^53 to a
-      double lost it: decorated_interval(2^53 + 1, 2^53 + 1) was
-      [2^53 + 2]_com (GAOL v5)
-    */
-    template <class A, class B, gaol_detail::if_integer_bounds<A, B> = 0>
-    decorated_interval(A l, B u)
-      : decorated_interval(gaol_detail::bounds_in_order(l, u) ? gaol_detail::double_below(l) : GAOL_INFINITY,
-                           gaol_detail::double_above(u)) {}
-    //! [n]_com where n is a double, the tightest interval containing the integer n otherwise, decorated com, as interval(n) (GAOL v5)
-    template <class T, gaol_detail::if_integer<T> = 0>
-    explicit decorated_interval(T n) : x_(n), d_(decoration::com) {}
-    /*!
-      Braces make bare intervals alone, never a decorated one:
-      sqrt({1.0, 2.0}) is the sqrt() of interval(1.0, 2.0), and
-      decorated_interval{1.0, 2.0}, x = {1.0, 2.0} or max(x, {1.0, 2.0}) do not
-      compile, where decorated_interval(1.0, 2.0) does (GAOL v5). Braces round
-      a decorated interval copy it, and decorated_interval{} is
-      decorated_interval()
-    */
-    decorated_interval(std::initializer_list<double>) = delete;
-    decorated_interval& operator=(std::initializer_list<double>) = delete;
-
-    /*!
-      The interval part, intervalPart() of 11.5.2: for NaI, the empty set,
-      after a signal of IntvlPartOfNaI (12.12.11)
-    */
-    GAOL_NODISCARD interval interval_part() const
-    {
-      if (GAOL_UNLIKELY(d_ == decoration::ill)) {
-        gaol_detail::signal_interval_part_of_nai();
-      }
-      return x_;
-    }
-    //! The decoration part, decorationPart() of 11.5.2: ill for NaI
-    GAOL_NODISCARD decoration decoration_part() const { return d_; }
-    //! Whether *this is NaI, isNaI() of 12.12.9
-    GAOL_NODISCARD bool is_nai() const { return d_ == decoration::ill; }
-
-  private:
-    interval x_;
-    decoration d_;
-
-    decorated_interval(const interval& x, decoration d) : x_(x), d_(d) {}
-    friend decorated_interval gaol_detail::make_decorated(const gaol_core::interval& x, gaol_core::decoration d);
-    friend const interval& gaol_detail::part(const gaol_core::decorated_interval& x);
-  };
-
-  /*!
-    newDec(x) of 11.5.1: x_com for a nonempty bounded x, x_dac for an
-    unbounded one, Empty_trv for the empty set; trv too for an object that
-    holds no interval, and Empty_trv after a signal of InvalidOperand where
-    the mode of the thread asks for it (set_invalid_operand_mode())
-  */
-  GAOL_NODISCARD GAOL_INLINE decorated_interval new_dec(const interval& x);
-  /*!
-    setDec(x, d) of 11.5.2: x_d, but for the combinations that 11.4 forbids:
-    Empty_trv for the empty set and def, dac or com, x_dac for an unbounded
-    x and com; NaI for ill, after a signal of UndefinedOperation (GAOL v5)
-  */
-  GAOL_NODISCARD GAOL_PUBLIC decorated_interval set_dec(const interval& x, decoration d);
-  //! NaI, the ill-formed decorated interval (11.3)
-  GAOL_NODISCARD GAOL_INLINE decorated_interval nai();
-
-} // namespace gaol_core
-
-namespace gaol_detail {
-
-  GAOL_INLINE gaol_core::decorated_interval make_decorated(const gaol_core::interval& x, gaol_core::decoration d)
-  {
-    return gaol_core::decorated_interval(x, d);
-  }
-
-  GAOL_INLINE const gaol_core::interval& part(const gaol_core::decorated_interval& x)
-  {
-    return x.x_;
-  }
-
-  /*
-    For the templates of an integer that take a decorated interval first
-    (GAOL v5): D is deduced from it, a decorated_interval or a type that
-    converts to a reference to one, and nothing is deduced from braces, which
-    leave the call to the bare function
-  */
-  template <class D>
-  using if_decorated = typename std::enable_if<std::is_convertible<const D&, const gaol_core::decorated_interval&>::value, int>::type;
 
   // The smaller of two decorations in the propagation order (the min rule of 11.6)
   GAOL_INLINE gaol_core::decoration dec_min(gaol_core::decoration a, gaol_core::decoration b)
   {
     return b < a ? b : a;
-  }
-
-  /*
-    Whether r has an infinite bound (GAOL v5): with the SSE2 and the NEON
-    intervals, whose stored bounds are <-l, r>, whether a lane is +oo, one
-    comparison of the two lanes at once, quiet (cmpeqpd raises nothing on the
-    quiet NaN of the empty set) or on their bits; on the bits of the bounds
-    with the FPU intervals
-  */
-  GAOL_INLINE bool dec_unbounded(const gaol_core::interval& r)
-  {
-#if GAOL_USING_SSE2_INSTRUCTIONS
-    return _mm_movemask_pd(_mm_cmpeq_pd(r.get_xmminterval(), _mm_set1_pd(GAOL_INFINITY))) != 0;
-#elif GAOL_USING_NEON_INSTRUCTIONS
-    const uint64x2_t infinite = vceqq_u64(vreinterpretq_u64_f64(r.get_neoninterval()), vdupq_n_u64(0x7ff0000000000000ULL));
-    return (vgetq_lane_u64(infinite, 0) | vgetq_lane_u64(infinite, 1)) != 0u;
-#else
-    return bound_bits(r.left()) == 0xfff0000000000000ULL || bound_bits(r.right()) == 0x7ff0000000000000ULL;
-#endif
   }
 
   /*
@@ -262,27 +119,145 @@ namespace gaol_detail {
   }
 
   /*
-    The decoration of the result r of an operation, d being the smallest of
-    the decorations of its inputs, and inside whether its inputs lie inside
-    its domain, where it is continuous: trv where they do not
+    The rules of the decorations (gaol/core/gaol_marked_interval.h, GAOL v5):
+    the min rule of 11.6 over the decorations of the inputs, and the local
+    decoration of the operation, com or, where the result is unbounded, dac
+    for one defined and continuous, dac, def or trv
   */
-  GAOL_INLINE gaol_core::decoration dec_partial(gaol_core::decoration d, bool inside, const gaol_core::interval& r)
+  struct decoration_mark {
+    using type = gaol_core::decoration;
+    static GAOL_INLINE type join(type a, type b) { return dec_min(a, b); }
+    static GAOL_INLINE type continuous(type d, const gaol_core::interval& r) { return dec_continuous(d, r); }
+    static GAOL_INLINE type jumps_at_bound(type d) { return dec_min(d, type::dac); }
+    static GAOL_INLINE type discontinuous(type d) { return dec_min(d, type::def); }
+    static GAOL_INLINE type outside_domain(type d) { return dec_min(d, type::trv); }
+    static GAOL_INLINE type not_point_function(type d) { return dec_min(d, type::trv); }
+    static GAOL_INLINE bool invalid(type d) { return d == type::ill; }
+  };
+} // namespace gaol_detail
+
+namespace gaol_core {
+
+  /*!
+    \brief A decorated interval of IEEE 1788-2015 (GAOL v5)
+
+    An interval and a decoration, in this order: 32 bytes with the SSE2 and
+    the NEON intervals, the interval taking 16 and being aligned on 16, and
+    24 where it is aligned on 8, the SSE2 intervals kept as two doubles
+    (GAOL_SSE2_UNALIGNED_STORAGE, 32-bit Visual C++) and the FPU intervals
+    on x86-64. No constructor takes an interval and
+    a decoration: set_dec() does, and corrects the combinations that 11.4
+    forbids. NaI, the decorated interval that holds no interval, has the empty
+    set as its interval part and ill as its decoration.
+
+    It is the marked interval whose mark is a decoration (see
+    gaol/core/gaol_marked_interval.h), whose two members are the interval and
+    the decoration.
+  */
+  class GAOL_PUBLIC decorated_interval
+    : public marked_interval<decorated_interval, interval, gaol_detail::decoration_mark> {
+  public:
+    //! Entire_dac, newDec(Entire), the decorated entire() of 12.12.1
+    decorated_interval() : marked_interval(interval(), decoration::dac) {}
+    /*!
+      d-numsToInterval(l, u) of 12.12.7: newDec(interval(l, u)) where the bare
+      constructor succeeds, NaI otherwise (l > u, a NaN, l = +oo or u = -oo),
+      after a signal of UndefinedOperation
+    */
+    decorated_interval(double l, double u);
+    /*!
+      [d, d]_com for a finite d; NaI for an infinite d or a NaN, after a
+      signal of UndefinedOperation
+    */
+    explicit decorated_interval(double d);
+    /*!
+      d-numsToInterval(l, u) where a bound is an integer: newDec of the bare
+      interval(l, u), which contains the integers given, NaI where it fails
+      (l > u compared as the numbers they are, a NaN), after a signal of
+      UndefinedOperation. The other bound is an integer, a double or a float:
+      with a long double, both are converted to doubles, as for the bare
+      constructor. The conversion of an integer beyond 2^53 to a
+      double lost it: decorated_interval(2^53 + 1, 2^53 + 1) was
+      [2^53 + 2]_com (GAOL v5)
+    */
+    template <class A, class B, gaol_detail::if_integer_bounds<A, B> = 0>
+    decorated_interval(A l, B u)
+      : decorated_interval(gaol_detail::bounds_in_order(l, u) ? gaol_detail::double_below(l) : GAOL_INFINITY,
+                           gaol_detail::double_above(u)) {}
+    //! [n]_com where n is a double, the tightest interval containing the integer n otherwise, decorated com, as interval(n) (GAOL v5)
+    template <class T, gaol_detail::if_integer<T> = 0>
+    explicit decorated_interval(T n) : marked_interval(interval(n), decoration::com) {}
+    /*!
+      Braces make bare intervals alone, never a decorated one:
+      sqrt({1.0, 2.0}) is the sqrt() of interval(1.0, 2.0), and
+      decorated_interval{1.0, 2.0}, x = {1.0, 2.0} or max(x, {1.0, 2.0}) do not
+      compile, where decorated_interval(1.0, 2.0) does (GAOL v5). Braces round
+      a decorated interval copy it, and decorated_interval{} is
+      decorated_interval()
+    */
+    decorated_interval(std::initializer_list<double>) = delete;
+    decorated_interval& operator=(std::initializer_list<double>) = delete;
+
+    /*!
+      The interval part, intervalPart() of 11.5.2: for NaI, the empty set,
+      after a signal of IntvlPartOfNaI (12.12.11)
+    */
+    GAOL_NODISCARD interval interval_part() const
+    {
+      if (GAOL_UNLIKELY(m_ == decoration::ill)) {
+        gaol_detail::signal_interval_part_of_nai();
+      }
+      return x_;
+    }
+    //! The decoration part, decorationPart() of 11.5.2: ill for NaI
+    GAOL_NODISCARD decoration decoration_part() const { return m_; }
+    //! Whether *this is NaI, isNaI() of 12.12.9
+    GAOL_NODISCARD bool is_nai() const { return m_ == decoration::ill; }
+
+  private:
+    decorated_interval(const interval& x, decoration d) : marked_interval(x, d) {}
+    friend struct gaol_detail::marked_access;
+  };
+
+  /*!
+    newDec(x) of 11.5.1: x_com for a nonempty bounded x, x_dac for an
+    unbounded one, Empty_trv for the empty set; trv too for an object that
+    holds no interval, and Empty_trv after a signal of InvalidOperand where
+    the mode of the thread asks for it (set_invalid_operand_mode())
+  */
+  GAOL_NODISCARD GAOL_INLINE decorated_interval new_dec(const interval& x);
+  /*!
+    setDec(x, d) of 11.5.2: x_d, but for the combinations that 11.4 forbids:
+    Empty_trv for the empty set and def, dac or com, x_dac for an unbounded
+    x and com; NaI for ill, after a signal of UndefinedOperation (GAOL v5)
+  */
+  GAOL_NODISCARD GAOL_PUBLIC decorated_interval set_dec(const interval& x, decoration d);
+  //! NaI, the ill-formed decorated interval (11.3)
+  GAOL_NODISCARD GAOL_INLINE decorated_interval nai();
+
+} // namespace gaol_core
+
+namespace gaol_detail {
+
+  GAOL_INLINE gaol_core::decorated_interval make_decorated(const gaol_core::interval& x, gaol_core::decoration d)
   {
-    return inside ? dec_continuous(d, r) : dec_min(d, gaol_core::decoration::trv);
+    return make_marked<gaol_core::decorated_interval>(x, d);
   }
+
+  /*
+    For the templates of an integer that take a decorated interval first
+    (GAOL v5): D is deduced from it, a decorated_interval or a type that
+    converts to a reference to one, and nothing is deduced from braces, which
+    leave the call to the bare function
+  */
+  template <class D>
+  using if_decorated = typename std::enable_if<std::is_convertible<const D&, const gaol_core::decorated_interval&>::value, int>::type;
 
   // Whether the double d is a finite number, which a decorated operation takes
   // as the exact parameter [d]_com (GAOL v5: NaI otherwise)
   GAOL_INLINE bool dec_parameter(double d)
   {
     return (bound_bits(d) & 0x7ff0000000000000ULL) != 0x7ff0000000000000ULL;
-  }
-
-  // Whether the nonempty interval x does not hold 0, on the bounds compared as
-  // bounds, which no flush to zero changes (GAOL v5)
-  GAOL_INLINE bool dec_without_zero(const gaol_core::interval& x)
-  {
-    return bound_greater(x.left(), 0.0) || bound_less(x.right(), 0.0);
   }
 
   // The decorated functions of the library, which the templates of gaol_core
@@ -365,40 +340,32 @@ namespace gaol_core {
     return gaol_detail::make_decorated(x, gaol_detail::new_decoration(x));
   }
 
-  // The sum, the difference and the product, defined and continuous everywhere (Table 9.1)
+  // The sum, the difference, the product and the quotient, and -x: those of
+  // the marked intervals (gaol/core/gaol_marked_interval.h)
   GAOL_NODISCARD GAOL_INLINE decorated_interval operator+(const decorated_interval& x, const decorated_interval& y)
   {
-    const interval r = gaol_detail::part(x) + gaol_detail::part(y);
-    return gaol_detail::make_decorated(r, gaol_detail::dec_continuous(gaol_detail::dec_min(x.decoration_part(), y.decoration_part()), r));
+    return gaol_detail::marked::add(x, y);
   }
 
   GAOL_NODISCARD GAOL_INLINE decorated_interval operator-(const decorated_interval& x, const decorated_interval& y)
   {
-    const interval r = gaol_detail::part(x) - gaol_detail::part(y);
-    return gaol_detail::make_decorated(r, gaol_detail::dec_continuous(gaol_detail::dec_min(x.decoration_part(), y.decoration_part()), r));
+    return gaol_detail::marked::sub(x, y);
   }
 
   GAOL_NODISCARD GAOL_INLINE decorated_interval operator*(const decorated_interval& x, const decorated_interval& y)
   {
-    const interval r = gaol_detail::part(x) * gaol_detail::part(y);
-    return gaol_detail::make_decorated(r, gaol_detail::dec_continuous(gaol_detail::dec_min(x.decoration_part(), y.decoration_part()), r));
+    return gaol_detail::marked::mul(x, y);
   }
 
-  // The quotient, defined where y does not hold 0 (Table 9.1)
   GAOL_NODISCARD GAOL_INLINE decorated_interval operator/(const decorated_interval& x, const decorated_interval& y)
   {
-    // The domain tested before the quotient, in the modes of the program (see
-    // gaol_decorated.cpp)
-    const bool inside = gaol_detail::dec_without_zero(gaol_detail::part(y));
-    const interval r = gaol_detail::part(x) / gaol_detail::part(y);
-    return gaol_detail::make_decorated(r, gaol_detail::dec_partial(gaol_detail::dec_min(x.decoration_part(), y.decoration_part()),
-                                                                   inside, r));
+    return gaol_detail::marked::div(x, y);
   }
 
   //! -x, defined and continuous everywhere
   GAOL_NODISCARD GAOL_INLINE decorated_interval operator-(const decorated_interval& x)
   {
-    return gaol_detail::make_decorated(-gaol_detail::part(x), x.decoration_part());
+    return gaol_detail::marked::neg(x);
   }
 
   //! +x: x
@@ -544,16 +511,7 @@ namespace gaol_core {
   GAOL_NODISCARD GAOL_INLINE decorated_interval nth_root(const D& operand, T q)
   {
     const decorated_interval& x = operand;
-    const interval& a = gaol_detail::part(x);
-    if (q == 0) {
-      // The empty set, by the bare function, which checks its operand
-      return x.is_nai() ? nai() : gaol_detail::make_decorated(nth_root(a, q), decoration::trv);
-    }
-    const bool odd = (q % 2) != 0;
-    const bool inside = !gaol_detail::integer_is_negative(q) ? (odd || gaol_detail::bound_greater_equal(a.left(), 0.0))
-                        : (odd ? gaol_detail::dec_without_zero(a) : gaol_detail::bound_greater(a.left(), 0.0));
-    const interval r = nth_root(a, q);
-    return gaol_detail::make_decorated(r, gaol_detail::dec_partial(x.decoration_part(), inside, r));
+    return gaol_detail::marked::nth_root(x, q);
   }
 
   GAOL_DECORATED_FUNCTION(exp)

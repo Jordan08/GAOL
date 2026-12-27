@@ -686,6 +686,13 @@ under these names. The type and the functions below are in \code{gaol\_core},
 \code{gaol} and \code{gaol\_ieee1788} (\file{gaol/core/gaol\_decorated.h},
 which \file{gaol/gaol.h} includes).
 
+A decorated interval is a marked interval: \code{decorated\_interval} derives
+from \code{marked\_interval<decorated\_interval, interval, \ldots>}
+(\file{gaol/core/gaol\_marked\_interval.h}), an interval and a mark that the
+operations compute beside it, here the decoration, and the decorated functions
+are written once on the rules of the mark. A program uses
+\code{decorated\_interval}, and has nothing to do with its base.
+
 \begin{deftype}{class}{decorated\_interval}
   An interval and a decoration: 32 bytes with the SSE2 and NEON intervals, 24
   where the intervals are aligned on 8 bytes.
