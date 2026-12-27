@@ -211,8 +211,8 @@ builds, which a program does not use (see [The namespaces](#the-namespaces)),
 `gaol/math/gaol_core_math.h`, `gaol/math/gaol_u128.h`,
 `gaol/math/gaol_compoundm1.h`, `gaol/math/gaol_roundeven.h`,
 `gaol/math/gaol_round.h`, `gaol/math/gaol_fma.h`, `gaol/math/gaol_ldexp.h`,
-`gaol/math/gaol_core_math_port.h` and
-`gaol/math/gaol_double_op.h`. Headers of GAOL 4 are gone: `gaol_parameters.h`,
+`gaol/math/gaol_core_math_port.h`,
+`gaol/math/gaol_double_op.h` and `gaol/core/gaol_marked_functions.h`. Headers of GAOL 4 are gone: `gaol_parameters.h`,
 which declared nothing, `gaol_double_op_apmathlib.h` and
 `gaol_double_op_crlibm.h`, of the mathematical libraries GAOL 4 was built with,
 `gaol_limits.h`, `gaol_flags.h`, `gaol_profile.h`, `gaol_allocator.h`,
@@ -1340,7 +1340,13 @@ on the inputs; `def`, defined on them; `trv`, nothing; `ill`, no interval at
 all, NaI. The type `decorated_interval` and the `enum class decoration`, whose
 values compare in that order (`ill` < `trv` < `def` < `dac` < `com`), are in
 `gaol_core`, `gaol` and `gaol_ieee1788` (`gaol/core/gaol_decorated.h`, which
-`gaol/gaol.h` includes), with the functions that make and take them apart:
+`gaol/gaol.h` includes), with the functions that make and take them apart. A
+decorated interval is a marked interval (GAOL v5): `decorated_interval` derives
+from `marked_interval<decorated_interval, interval, ...>`
+(`gaol/core/gaol_marked_interval.h`), an interval and a mark that the
+operations compute beside it, here the decoration, and the decorated functions
+are written once on the rules of the mark. A program uses
+`decorated_interval`, and has nothing to do with its base:
 
 - `new_dec(x)`, newDec of 11.5.1: x with `com` for a nonempty bounded x,
   `dac` for an unbounded one, `trv` for the empty set, and for an object that

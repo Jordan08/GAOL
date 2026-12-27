@@ -192,6 +192,15 @@ public:
     // 32 bytes with the SSE2 and the NEON intervals, aligned on 16; 24 with the
     // SSE2 intervals of two doubles (32-bit Windows) and the FPU ones, aligned on 8
     static_assert(sizeof(decorated_interval) == sizeof(interval) + alignof(interval), "an interval and a decoration, padded to the alignment of the interval");
+    // The marked interval whose mark is a decoration (gaol_marked_interval.h),
+    // which adds no data to it; a decorated interval converts to no bare one,
+    // which would lose its decoration without a word, and its base makes none,
+    // which set_dec() alone does
+    using marked = gaol_core::marked_interval<decorated_interval, interval, gaol_detail::decoration_mark>;
+    static_assert(std::is_base_of<marked, decorated_interval>::value && sizeof(marked) == sizeof(decorated_interval),
+                  "a decorated interval is a marked interval, and no more");
+    static_assert(!std::is_convertible<decorated_interval, interval>::value, "no decorated interval converts to a bare one");
+    static_assert(!std::is_constructible<decorated_interval, const marked&>::value, "the base makes no decorated interval");
     TEST_TRUE(decoration::ill < decoration::trv && decoration::trv < decoration::def
               && decoration::def < decoration::dac && decoration::dac < decoration::com);
     TEST_TRUE(static_cast<int>(decoration::ill) == 0 && static_cast<int>(decoration::trv) == 4

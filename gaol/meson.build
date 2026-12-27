@@ -147,6 +147,7 @@ gaol_CORE_HEADERS = [
   'core/gaol_interval_fpu.h',
   'core/gaol_interval_neon.h',
   'core/gaol_interval_sse.h',
+  'core/gaol_marked_interval.h',
   'core/gaol_decorated.h',
 ]
 
@@ -183,6 +184,7 @@ EXTRA_DIST = [
   'core/gaol_interval_neon_impl.h',
   'core/gaol_interval_fpu_impl.h',
   'core/gaol_interval_avx512_impl.h',
+  'core/gaol_marked_functions.h',
   # Headers and sources of GAOL, not installed: the bounds at doubles, *_dn()
   # and *_up(), which are not part of its interface (GAOL v5)
   'math/gaol_double_op.h',
