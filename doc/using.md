@@ -1484,9 +1484,10 @@ their results only. The text is
   bare literal: `[1, 2]_com` for `"[1, 2]"`. An expression is decorated as its
   value, not as its evaluation: `"sqrt([-1, 4])"` gives `[0, 2]_com`, as
   `new_dec(sqrt(interval(-1, 4)))` does, where
-  `sqrt(decorated_interval(-1, 4))` is `[0, 2]_trv`. A decoration does not
-  follow an expression: `"1+[1, 2]_com"`, `"sqrt([1, 2])_com"` and `"0.5_com"`
-  are refused.
+  `sqrt(decorated_interval(-1, 4))` is `[0, 2]_trv`, with
+  [iota](#total-intervals-iota-gaol-v5). A decoration does not follow an
+  expression: `"1+[1, 2]_com"`, `"sqrt([1, 2])_com"` and `"0.5_com"` are
+  refused.
 
 Any other text gives NaI in both namespaces, after a signal of
 `UndefinedOperation`: a text that is no expression, for which
@@ -1520,7 +1521,7 @@ int main()
   std::cout << textToDecoratedInterval("[1, 2]_def") << ' '      // [1, 2]_def
             << textToDecoratedInterval("[1, inf]") << ' '        // [1, inf]_dac
             << textToDecoratedInterval("sqrt([-1, 4])") << ' '   // [0, 2]_com
-            << sqrt(textToDecoratedInterval("[-1, 4]")) << ' '   // [0, 2]_trv
+            << sqrt(textToDecoratedInterval("[-1, 4]")) << ' '   // [0, 2]_trv U {iota}
             << textToDecoratedInterval("[empty]_com") << '\n';   // [nai]
   gaol::cleanup();
 }

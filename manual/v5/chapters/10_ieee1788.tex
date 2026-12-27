@@ -875,9 +875,9 @@ expressions, as in a bare literal. The functions below read and write them.
     expression is decorated as its value, not as its evaluation:
     \code{"sqrt([-1, 4])"} is \itv{0}{2} with \element{com}, as
     \code{new\_dec(sqrt(interval(-1, 4)))} is, where \code{sqrt} of the
-    decorated \itv{-1}{4} is \itv{0}{2} with \element{trv}. No decoration
-    follows an expression: \code{"1+[1, 2]\_com"} and \code{"0.5\_com"} are
-    refused.
+    decorated \itv{-1}{4} is \itv{0}{2} with \element{trv}, and~$\iota$
+    (\pxref{sec:total-intervals}). No decoration follows an expression:
+    \code{"1+[1, 2]\_com"} and \code{"0.5\_com"} are refused.
   \item Any other text, a null pointer and a text that holds a literal of no
     interval, as \code{"[2, 1]"} or \code{"hull([2, 1], 3)"}, included, gives
     NaI after a signal of \ieee{UndefinedOperation}. Only
@@ -924,7 +924,7 @@ cout << textToDecoratedInterval("[1, 2]_def") << ' '
 cout << textToDecoratedInterval("sqrt([-1, 4])") << ' '
      << sqrt(textToDecoratedInterval("[-1, 4]")) << ' '
      << textToDecoratedInterval("[empty]_com") << endl;
-@outputs^[0, 2]_com [0, 2]_trv [nai]~
+@outputs^[0, 2]_com [0, 2]_trv U {iota} [nai]~
 cout << exact_string(textToDecoratedInterval("[1, 2]_com")) << endl;
 @outputs^[0x1p+0, 0x1p+1]_com~
 \end{example}
