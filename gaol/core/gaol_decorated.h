@@ -211,11 +211,26 @@ namespace gaol_core {
       sqrt({1.0, 2.0}) is the sqrt() of interval(1.0, 2.0), and
       decorated_interval{1.0, 2.0}, x = {1.0, 2.0} or max(x, {1.0, 2.0}) do not
       compile, where decorated_interval(1.0, 2.0) does (GAOL v5). Braces round
-      a decorated interval copy it, and decorated_interval{} is
-      decorated_interval()
+      a decorated interval copy it, decorated_interval{} is
+      decorated_interval(), and x = {} assigns it, Entire_dac (decided on
+      2026-12-28)
     */
     decorated_interval(std::initializer_list<double>) = delete;
-    decorated_interval& operator=(std::initializer_list<double>) = delete;
+
+    /*!
+      x = d assigns decorated_interval(d), and x = n decorated_interval(n), the
+      tightest interval containing the integer n (GAOL v5, decided on
+      2026-12-28). A template, whose type braces do not give, so that x = {}
+      stays x = decorated_interval() and x = {2.0} does not compile
+    */
+    template <class T, typename std::enable_if<std::is_arithmetic<T>::value, int>::type = 0>
+    decorated_interval& operator=(T n) { return *this = decorated_interval(n); }
+    /*!
+      x = y, y a bare interval, assigns new_dec(y) (GAOL v5, decided on
+      2026-12-28), where the standard has newDec written out
+    */
+    template <class T, typename std::enable_if<std::is_convertible<const T&, interval>::value, int>::type = 0>
+    decorated_interval& operator=(const T& y);
 
     /*!
       The interval part, intervalPart() of 11.5.2: for NaI, the empty set,
@@ -258,7 +273,9 @@ namespace gaol_core {
   /*!
     setDec(x, d) of 11.5.2: x_d, but for the combinations that 11.4 forbids:
     Empty_trv for the empty set and def, dac or com, x_dac for an unbounded
-    x and com; NaI for ill, after a signal of UndefinedOperation (GAOL v5)
+    x and com; NaI for ill, after a signal of UndefinedOperation (GAOL v5).
+    Empty_trv too for an object that holds no interval, which new_dec() keeps
+    as its interval part
   */
   GAOL_NODISCARD GAOL_PUBLIC decorated_interval set_dec(const interval& x, decoration d);
   //! NaI, the ill-formed decorated interval (11.3)
@@ -369,6 +386,12 @@ namespace gaol_core {
       return gaol_detail::make_decorated(interval::emptyset(), decoration::trv);
     }
     return gaol_detail::make_decorated(x, gaol_detail::new_decoration(x));
+  }
+
+  template <class T, typename std::enable_if<std::is_convertible<const T&, interval>::value, int>::type>
+  GAOL_INLINE decorated_interval& decorated_interval::operator=(const T& y)
+  {
+    return *this = new_dec(y);
   }
 
   // The sum, the difference, the product and the quotient, and -x: those of
@@ -494,8 +517,9 @@ namespace gaol_core {
     their own for the operands, which braces could not make either, would not
     do: min(x, y) would convert to it and lose to std::min(), which converts
     nothing, in a program that opens std. The operators stay plain functions,
-    braces being no operand of theirs. These templates call the functions of
-    the library, in gaol_detail::dec.
+    C++ taking no braces as an operand of + or ==: only a call that names one,
+    as operator+({1.0, 2.0}, {3.0, 4.0}), is ambiguous. These templates call
+    the functions of the library, in gaol_detail::dec.
   */
 #define GAOL_DECORATED_FUNCTION(name) \
   template <int = 0> \
