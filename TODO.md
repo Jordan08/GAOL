@@ -271,6 +271,17 @@ tests de domaine et de continuité de ses fonctions sont écrits pour
 `interval2f`, types de RISC-V), aucun n'existant pour l'essayer (*décidé le 28
 décembre*, `TODO_DONE.md` 3.118).
 
+La relecture du commit des accolades (28 décembre) n'a rien trouvé de bloquant.
+Restent, pour une petite pull request après les fusions de #508, #510 et #513,
+pour ne pas relancer leur CI :
+
+- documenter que `x = {}` ne compile pas sur un intervalle décoré ;
+- documenter que `set_dec()` rend le vide pour un objet qui n'est pas un
+  intervalle, là où `new_dec()` le garde, et préciser le commentaire « braces
+  being no operand of theirs » de `gaol_decorated.h` ;
+- trois contrôles d'accolades dans `tests/decorated.cpp` (`gaol_pown_ll`,
+  `gaol_pow_hybrid`, `gaol_pow_real`).
+
 ## La PR ι : les intervalles totaux
 
 #513 (`todo-w-iota`, empilée sur #510), ouverte le 27 décembre :
