@@ -13837,7 +13837,15 @@ répond :
   `sub_bounds()` ; le surcoût de `cos()` avec Clang et des lignes en arbre,
   « accepter, le dire dans #505 » ; la piste de la direction d'arrondi,
   « reporter dans TODO.md » ; la PR 2 commence sans attendre (*décidé le 23
-  décembre*).
+  décembre*) ;
+- le 28 décembre, sur les questions ouvertes de #505, fusionnée : les
+  constructeurs à partir d'un registre signalent `UndefinedOperation` (fait par
+  #514) ; « Laisser » pour les deux bornes écrites à l'identique qui signalent
+  `PossiblyUndefinedOperation`, pour `inflate()` et la conversion en
+  `std::string`, qui lisent le mode, et pour les opérations qui gardent le test
+  en ligne ou l'emploient dans la bibliothèque, sans jumeau de plus (*décidé le
+  28 décembre*). Le coût qui reste n'a pas été reposé : #505 est fusionnée
+  ainsi.
 
 Pour la PR ι, en plus de 3.116, le 27 décembre :
 

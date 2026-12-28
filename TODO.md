@@ -43,13 +43,15 @@ la version 5.2.0, faite le 10 décembre, ce que laisse #498, et la part de
 #501, #503 et #504 dans la synthèse (ci-dessous) ; #502 ne laisse rien depuis
 #506 ; ce que laissent #505, #507, #509 et #511, et une piste reportée pendant
 #505 (ci-dessous) ; #512 ne laisse rien.
-Trois pull requests sont ouvertes, à fusionner dans cet ordre : #508 (la tâche
-W, 2/3 : le type et les opérations décorés) et #510 (3/3 : les littéraux
-décorés), vers `dev-deco`, puis #513 (les intervalles totaux, ι), empilée sur
-#510. La CI des trois est verte le 28 décembre. #505 (1/3 : les exceptions,
-`TODO_AFTER.md` 1.4) est fusionnée dans `dev-deco` le 27 décembre ; `dev` n'a
-pas encore ce code. `dev` à `558d93cc`, avec #511 et #512, est reporté dans
-`dev-deco` et dans les trois branches.
+Quatre pull requests sont ouvertes. Trois sont à fusionner dans cet ordre :
+#508 (la tâche W, 2/3 : le type et les opérations décorés) et #510 (3/3 : les
+littéraux décorés), vers `dev-deco`, puis #513 (les intervalles totaux, ι),
+empilée sur #510. La CI des trois est verte le 28 décembre. La quatrième, #514,
+vers `dev-deco`, fusionne sans conflit avec les trois, avant ou après elles :
+le constructeur à partir d'un registre signale (une question de #505). #505
+(1/3 : les exceptions, `TODO_AFTER.md` 1.4) est fusionnée dans `dev-deco` le 27
+décembre ; `dev` n'a pas encore ce code. `dev` à `558d93cc`, avec #511 et #512,
+est reporté dans `dev-deco` et dans les trois branches.
 Les tâches de ce fichier, de PA à VN, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -247,34 +249,19 @@ message. `dev` est reporté depuis dans `dev-deco` et dans les branches de #505,
 
 #505 (la tâche W, 1/3), fusionnée dans `dev-deco` le 27 décembre à 22 h 32 UTC
 (`80da2df8` ; `TODO_DONE.md` 2.3 et 3.117) : `set_exception_handler()`, un
-gestionnaire et un mode `InvalidOperand` par thread. Fusionnée sans réponse à
-ses questions ouvertes. Reste :
+gestionnaire et un mode `InvalidOperand` par thread. Reste :
 
 - **Sa part de la synthèse** : les puces de la section « Pour
-  `doc/differences.md` et `ChangeLog` » de sa description.
-- **À décider** : les opérateurs en ligne que la bibliothèque emploie elle-même
-  (dans `asin_rel()` par exemple) lisent aussi le mode, sans jamais signaler :
-  faut-il des jumeaux muets pour ces usages internes ?
-- **À décider** : le constructeur à partir d'un registre rend le vide pour une
-  voie −∞ sans signaler `UndefinedOperation` : faut-il qu'il signale ?
-- **À décider** : `"[1e400, 1e400]"` et `"[1e-400, 1e-400]"`, deux bornes
-  écrites avec les mêmes chiffres, signalent `PossiblyUndefinedOperation` :
-  faut-il les décider ?
-- **À décider** : `x.inflate(r)` et la conversion en `std::string` lisent le
-  mode (documenté) : faut-il qu'elles soient muettes comme les autres membres ?
-- **À décider** : le coût qui reste est-il acceptable ? `interval(a, b)` 1,0 à
-  2,0 dans une boucle, `x <= y` 1,3 avec GCC et avec clang-cl arm64, et, sur le
-  M2, des rapports base/PR de 0,86 (`sqrt`) et de 0,91 (`floor`, lignes de +).
-- **À décider** : `+x`, `sign`, `inverse`, `lexicographic_less`, `inf`, `sup`,
-  `midRad`, `isMember`, `overlap`, `mulRevToPair` et les gabarits `nth_root()`
-  et `nth_root_rel()` gardent le test en ligne : faut-il leur donner aussi un
-  jumeau hors ligne ?
-- **À confirmer** : `examples/examples.md` (la revue d'origine) dit encore
-  qu'une entrée invalide ne se distingue pas de `[empty]` sans décorations ;
-  laissé comme texte historique.
+  `doc/differences.md` et `ChangeLog` » de sa description, et celle de #514.
+- **#514, ouverte** : `interval(const __m128d&)` et `interval(const
+  float64x2_t&)` signalent `UndefinedOperation` pour une voie à −∞.
+- **Rien d'autre à décider** : ses autres questions sont tranchées le 28
+  décembre (`TODO_DONE.md` 3.117). `examples/examples.md`, qui dit encore
+  qu'une entrée invalide ne se distingue pas de `[empty]`, reste un texte
+  historique, sauf avis contraire du mainteneur.
 - Limite connue, documentée : un thread qui se termine mode allumé laisse le
-  compteur partagé non nul, et les opérations des autres threads appellent alors
-  la bibliothèque pour lire leur propre mode.
+  compteur partagé non nul, et les opérations des autres threads appellent
+  alors la bibliothèque pour lire leur propre mode.
 
 ## La PR ι : les intervalles totaux
 

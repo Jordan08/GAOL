@@ -1408,7 +1408,9 @@ git ls-remote --heads origin
   (`TODO_DONE.md` 2.3, 3.117 et 7.156). Ouvertes, à fusionner dans cet ordre :
   #508 (2/3 : le type et les opérations), #510 (3/3 : les littéraux décorés),
   puis #513 (les intervalles totaux, ι) sur #510 ; ensuite les fonctions
-  inverses, dans une pull request à part (`TODO.md`). #509 (hors des points :
+  inverses, dans une pull request à part (`TODO.md`). #514 (le constructeur
+  à partir d'un registre signale), vers `dev-deco`, est ouverte aussi. #509
+  (hors des points :
   SDE sans les tailles de caches de la machine) est fusionnée le 26 décembre,
   les registres faits (7.154), comme #511 et #512 le 27 (7.155) ; `dev`, avec
   eux, est reporté dans `dev-deco` et dans les trois branches ;
