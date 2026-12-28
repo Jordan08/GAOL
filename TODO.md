@@ -263,6 +263,14 @@ gestionnaire et un mode `InvalidOperand` par thread. Reste :
   compteur partagé non nul, et les opérations des autres threads appellent
   alors la bibliothèque pour lire leur propre mode.
 
+## #508 : reporté au premier autre type d'intervalle
+
+`marked_interval<Derived, I, Mark>` reçoit le type d'intervalle `I`, mais les
+tests de domaine et de continuité de ses fonctions sont écrits pour
+`gaol::interval` seul : à reprendre pour `I` avec le premier autre type (float,
+`interval2f`, types de RISC-V), aucun n'existant pour l'essayer (*décidé le 28
+décembre*, `TODO_DONE.md` 3.118).
+
 ## La PR ι : les intervalles totaux
 
 #513 (`todo-w-iota`, empilée sur #510), ouverte le 27 décembre :

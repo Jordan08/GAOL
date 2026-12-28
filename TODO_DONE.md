@@ -13858,6 +13858,21 @@ Pour la PR ι, en plus de 3.116, le 27 décembre :
   part, avec les noms en _rel comme GAOL » (*décidé le 27 décembre* ; `TODO.md`,
   « La PR ι »).
 
+### 3.118 Le 28 décembre : trois questions sur #508
+
+Sur les intervalles décorés (#508, ouverte), le mainteneur répond :
+
+- « Accepter » : `&gaol::sqrt` et le nom seul passé à un algorithme, qui
+  compilent avec GAOL 5.2.0, ne compilent plus, deux fonctions portant ce nom ;
+  la décision du 26 décembre sur les accolades ne réglait pas ce cas ;
+- « Avec le type » : les tests de domaine de `marked_interval`, écrits pour
+  `gaol::interval` seul, seront repris pour son paramètre `I` avec le premier
+  autre type d'intervalle (`TODO.md`) ;
+- « Oui, un agent » : une relecture indépendante du commit des accolades et de
+  `new_dec()` (`cb92c541`) avant la fusion.
+
+(*Décidé le 28 décembre.*)
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
