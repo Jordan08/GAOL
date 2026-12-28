@@ -150,6 +150,15 @@ namespace {
   auto braces_add(int) -> decltype(void(std::declval<D&>() += {std::declval<T>()...}), std::true_type());
   template <class D, class... T> std::false_type braces_add(...);
   template <class D, class... T>
+  auto braces_sub(int) -> decltype(void(std::declval<D&>() -= {std::declval<T>()...}), std::true_type());
+  template <class D, class... T> std::false_type braces_sub(...);
+  template <class D, class... T>
+  auto braces_mul(int) -> decltype(void(std::declval<D&>() *= {std::declval<T>()...}), std::true_type());
+  template <class D, class... T> std::false_type braces_mul(...);
+  template <class D, class... T>
+  auto braces_div(int) -> decltype(void(std::declval<D&>() /= {std::declval<T>()...}), std::true_type());
+  template <class D, class... T> std::false_type braces_div(...);
+  template <class D, class... T>
   auto braces_max(int) -> decltype(void(max(std::declval<D&>(), {std::declval<T>()...})), std::true_type());
   template <class D, class... T> std::false_type braces_max(...);
 
@@ -1475,6 +1484,11 @@ public:
                   && !decltype(braces_assign<D, double, int>(0))::value && !decltype(braces_assign<D, interval>(0))::value,
                   "x = {1.0, 2.0}");
     static_assert(decltype(braces_assign<D>(0))::value && decltype(braces_assign<D, D>(0))::value, "x = {}, x = {y}");
+    // x += {} and the like do not compile, {} being the number 0 there
+    static_assert(!decltype(braces_add<D>(0))::value && !decltype(braces_sub<D>(0))::value
+                  && !decltype(braces_mul<D>(0))::value && !decltype(braces_div<D>(0))::value, "x += {}, x *= {}");
+    static_assert(decltype(braces_add<D, D>(0))::value && decltype(braces_sub<D, D>(0))::value
+                  && decltype(braces_mul<D, D>(0))::value && decltype(braces_div<D, D>(0))::value, "x += {y}");
     // A number or a bare interval is assigned, but makes no decorated
     // interval where one is expected
     static_assert(std::is_assignable<D&, double>::value && std::is_assignable<D&, int>::value

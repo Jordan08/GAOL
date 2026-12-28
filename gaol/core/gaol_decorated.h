@@ -456,6 +456,17 @@ namespace gaol_core {
   GAOL_INLINE decorated_interval& operator-=(decorated_interval& x, double d) { return x = x - d; }
   GAOL_INLINE decorated_interval& operator*=(decorated_interval& x, double d) { return x = x * d; }
   GAOL_INLINE decorated_interval& operator/=(decorated_interval& x, double d) { return x = x / d; }
+  /*
+    x += {} and the other compound assignments of empty braces do not compile
+    (GAOL v5): {} would be the number 0.0 there, while x = {} assigns
+    Entire_dac. A list is preferred to a double, so that these deleted
+    operators are the ones chosen; braces that hold something make no such
+    list
+  */
+  decorated_interval& operator+=(decorated_interval& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
+  decorated_interval& operator-=(decorated_interval& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
+  decorated_interval& operator*=(decorated_interval& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
+  decorated_interval& operator/=(decorated_interval& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
 
   /*
     The operators with an integer n, in either order (GAOL v5): with the
