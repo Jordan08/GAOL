@@ -249,9 +249,11 @@ namespace gaol_core {
     Empty_trv for the empty set and def, dac or com, x_dac for an unbounded
     x and com; NaI for ill, after a signal of UndefinedOperation (GAOL v5).
     Empty_trv too for an object that holds no interval, which new_dec() keeps
-    as its interval part
+    as its interval part. Inline, d reaching the library as an int: GCC leaves
+    other bytes beside the byte of a decoration in its register, which a
+    library built by Clang reads
   */
-  GAOL_NODISCARD GAOL_PUBLIC decorated_interval set_dec(const interval& x, decoration d);
+  GAOL_NODISCARD GAOL_INLINE decorated_interval set_dec(const interval& x, decoration d);
   //! NaI, the ill-formed decorated interval (11.3)
   GAOL_NODISCARD GAOL_INLINE decorated_interval nai();
 
@@ -341,6 +343,8 @@ namespace gaol_detail {
   GAOL_PUBLIC decorated_interval cancel_minus(const decorated_interval& x, const decorated_interval& y);
   GAOL_PUBLIC decorated_interval cancel_plus(const decorated_interval& x, const decorated_interval& y);
   GAOL_PUBLIC decorated_interval integer(const decorated_interval& x);
+  // gaol_core::set_dec(), d as an int
+  GAOL_PUBLIC decorated_interval set_dec(const gaol_core::interval& x, int d);
   } // namespace dec
 
 } // namespace gaol_detail
@@ -358,6 +362,11 @@ namespace gaol_core {
       return gaol_detail::make_decorated(interval::emptyset(), decoration::trv);
     }
     return gaol_detail::make_decorated(x, gaol_detail::new_decoration(x));
+  }
+
+  GAOL_INLINE decorated_interval set_dec(const interval& x, decoration d)
+  {
+    return gaol_detail::dec::set_dec(x, static_cast<int>(d));
   }
 
   template <class T, typename std::enable_if<std::is_convertible<const T&, interval>::value
