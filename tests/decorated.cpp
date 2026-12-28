@@ -1522,6 +1522,7 @@ public:
     TEST_TRUE(has(z, 1.0, 0.0, decoration::trv));
     z = user::wrapper();
     TEST_TRUE(has(z, 1.0, 2.0, decoration::com));
+    TEST_TRUE(has(user::new_dec(user::wrapper()), 100.0, 101.0, decoration::com)); // the one not to be taken
     z = both();
     TEST_TRUE(has(z, 1.0, 2.0, decoration::trv));
     TEST_TRUE(no_signal());
