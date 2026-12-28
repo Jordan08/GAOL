@@ -101,9 +101,11 @@ namespace gaol_core {
       part gives
     */
     explicit iota_interval(const decorated_interval& x) : marked_interval(x.interval_part(), x.has_iota()) {}
-    //! Braces make bare intervals alone, as for decorated_interval
+    /*!
+      Braces make bare intervals alone, as for decorated_interval. x = {}
+      assigns iota_interval(), [-oo, +oo] without iota (decided on 2026-12-28)
+    */
     iota_interval(std::initializer_list<double>) = delete;
-    iota_interval& operator=(std::initializer_list<double>) = delete;
 
     //! x U {iota}
     GAOL_NODISCARD static iota_interval with_iota(const interval& x) { return iota_interval(x, true); }

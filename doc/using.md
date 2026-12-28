@@ -1572,8 +1572,10 @@ int main()
   empty set without iota, after the signal of `IntvlPartOfNaI`). From numbers
   and from a bare interval it does not hold iota:
   `iota_interval::only_iota()` is {iota} and `iota_interval::with_iota(x)` is
-  x ∪ {iota}. Braces make no `iota_interval`, and nothing converts to one
-  implicitly. `x.interval_part()` and `x.has_iota()` take it apart.
+  x ∪ {iota}. Braces make no `iota_interval` from numbers or from an
+  interval, `x = {}` assigns `iota_interval()`, the entire line without iota,
+  and nothing converts to an `iota_interval` implicitly. `x.interval_part()`
+  and `x.has_iota()` take it apart.
 - **Operations.** The operators and the functions of the decorated intervals,
   under GAOL's names, in `gaol_core` and `gaol`; the interval part of a result
   is that of the bare operation. It holds iota where an input holds it, or

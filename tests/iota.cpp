@@ -225,6 +225,7 @@ public:
                   "iota_interval is a marked interval");
     static_assert(sizeof(iota_interval) == sizeof(decorated_interval), "an interval and one octet");
     static_assert(!std::is_constructible<iota_interval, std::initializer_list<double>>::value, "braces make no iota_interval");
+    static_assert(!std::is_assignable<iota_interval&, std::initializer_list<double>>::value, "x = {1.0, 2.0}");
     static_assert(!std::is_convertible<interval, iota_interval>::value, "no implicit conversion from interval");
     static_assert(!std::is_convertible<decorated_interval, iota_interval>::value, "no implicit conversion from decorated_interval");
     static_assert(!std::is_convertible<iota_interval, interval>::value, "no implicit conversion to interval");
@@ -233,6 +234,10 @@ public:
     TEST_TRUE(same(gaol::sqrt({1.0, 4.0}), I(1.0, 2.0)));
     TEST_TRUE(same(gaol::nth_root({1.0, 4.0}, 2), I(1.0, 2.0)));
     TEST_TRUE(same(gaol::pow({1.0, 2.0}, 2), I(1.0, 4.0)));
+    // x = {} is [-oo, +oo] without iota
+    iota_interval z = with(I(1.0, 2.0));
+    z = {};
+    TEST_TRUE(is(z, interval::universe(), false));
   }
 
   void test_construction()
