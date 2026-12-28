@@ -964,10 +964,11 @@ too: \code{has\_iota()} tells it, and \code{decoration\_part()} is then
   empty set without $\iota$, after the signal of \ieee{IntvlPartOfNaI}). From
   numbers and from a bare interval it does not hold $\iota$:
   \code{iota\_interval::only\_iota()} is $\{\iota\}$, and
-  \code{iota\_interval::with\_iota(x)} is $x \cup \{\iota\}$. Braces make no
-  \code{iota\_interval} from numbers or from an interval, \code{x = \{\}}
-  assigns \code{iota\_interval()}, the entire line without $\iota$, and nothing
-  converts to an \code{iota\_interval} implicitly.
+  \code{iota\_interval::with\_iota(x)} is $x \cup \{\iota\}$. Braces round
+  numbers make no \code{iota\_interval} (\code{iota\_interval x\{y\}}, for an
+  interval \var{y}, is the explicit \code{iota\_interval x(y)}),
+  \code{x = \{\}} assigns \code{iota\_interval()}, the entire line without
+  $\iota$, and nothing converts to an \code{iota\_interval} implicitly.
   \code{interval\_part()} and \code{has\_iota()} take it apart. It is in
   \code{gaol\_core} and \code{gaol} (\file{gaol/core/gaol\_iota.h}, which
   \file{gaol/gaol.h} includes), \code{gaol\_ieee1788} having none.

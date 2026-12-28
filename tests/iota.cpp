@@ -23,6 +23,7 @@
 #include <stdexcept>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 #include "unit_tests.h"
@@ -54,6 +55,17 @@ namespace {
   void reset() { undefined_count = part_of_nai_count = 0; }
 
   bool same(const interval& a, const interval& b) { return a.set_eq(b); }
+
+  /*
+    Whether D x{...} and x = {...} compile, x of type D, with braces round
+    values of the types T...
+  */
+  template <class D, class... T>
+  auto braces_make(int) -> decltype(void(D{std::declval<T>()...}), std::true_type());
+  template <class D, class... T> std::false_type braces_make(...);
+  template <class D, class... T>
+  auto braces_assign(int) -> decltype(void(std::declval<D&>() = {std::declval<T>()...}), std::true_type());
+  template <class D, class... T> std::false_type braces_assign(...);
 
   // x has the interval part r and holds iota as told
   bool is(const iota_interval& x, const interval& r, bool iota)
@@ -224,8 +236,12 @@ public:
     static_assert(std::is_base_of<gaol_core::marked_interval<iota_interval, interval, gaol_detail::iota_mark>, iota_interval>::value,
                   "iota_interval is a marked interval");
     static_assert(sizeof(iota_interval) == sizeof(decorated_interval), "an interval and one octet");
-    static_assert(!std::is_constructible<iota_interval, std::initializer_list<double>>::value, "braces make no iota_interval");
-    static_assert(!std::is_assignable<iota_interval&, std::initializer_list<double>>::value, "x = {1.0, 2.0}");
+    static_assert(!decltype(braces_make<iota_interval, double, double>(0))::value
+                  && !decltype(braces_make<iota_interval, double>(0))::value, "iota_interval{1.0, 2.0}");
+    static_assert(!decltype(braces_assign<iota_interval, double, double>(0))::value
+                  && !decltype(braces_assign<iota_interval, double>(0))::value
+                  && !decltype(braces_assign<iota_interval, interval>(0))::value, "x = {1.0, 2.0}");
+    static_assert(decltype(braces_assign<iota_interval>(0))::value, "x = {}");
     static_assert(!std::is_convertible<interval, iota_interval>::value, "no implicit conversion from interval");
     static_assert(!std::is_convertible<decorated_interval, iota_interval>::value, "no implicit conversion from decorated_interval");
     static_assert(!std::is_convertible<iota_interval, interval>::value, "no implicit conversion to interval");
