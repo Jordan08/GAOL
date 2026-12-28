@@ -13835,8 +13835,9 @@ répond :
   dans le déclencheur de `performance.yml` (*décidé le 22 décembre*) ;
 - le 23 décembre : `x - y` passe par `add_bounds()` ; « La retirer » pour
   `sub_bounds()` ; le surcoût de `cos()` avec Clang et des lignes en arbre,
-  « accepter, le dire dans #505 » ; la piste de la direction d'arrondi, « reporter
-  dans TODO.md » ; la PR 2 commence sans attendre (*décidé le 23 décembre*).
+  « accepter, le dire dans #505 » ; la piste de la direction d'arrondi,
+  « reporter dans TODO.md » ; la PR 2 commence sans attendre (*décidé le 23
+  décembre*).
 
 Pour la PR ι, en plus de 3.116, le 27 décembre :
 
@@ -18216,8 +18217,8 @@ leurs registres n'étaient pas faits :
   (`release-container-processor`), supprimées sur GitHub aux fusions le 27
   décembre, et leurs copies locales dans `GAOL_W`, avec leurs arbres de
   travail, le 27 décembre, leurs pointes étant dans `dev`.
-- [x] Celle de #505 (`todo-w-exceptions`), qui n'est plus sur GitHub, et sa copie
-  locale est supprimée de `GAOL_W` le 28 décembre, sa pointe étant dans
+- [x] Celle de #505 (`todo-w-exceptions`), qui n'est plus sur GitHub, et sa
+  copie locale est supprimée de `GAOL_W` le 28 décembre, sa pointe étant dans
   `dev-deco`.
 
 ### 8.2 Les branches inachevées

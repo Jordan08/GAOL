@@ -235,10 +235,10 @@ répondue par #512 (`TODO_DONE.md` 2.3 et 3.115).
 
 #511 (hors des points : deux défauts des textes trouvés pendant la tâche W),
 fusionnée le 27 décembre à 9 h 08 UTC (`3d089d32` ; `TODO_DONE.md` 2.3 et
-3.115) : le texte d'un intervalle ne dépend plus de la locale globale du programme, et
-`operator>>` met `failbit` même quand la mémoire manque pour son message. `dev`
-est reporté depuis dans `dev-deco` et dans les branches de #505, #508 et #510.
-Reste :
+3.115) : le texte d'un intervalle ne dépend plus de la locale globale du
+programme, et `operator>>` met `failbit` même quand la mémoire manque pour son
+message. `dev` est reporté depuis dans `dev-deco` et dans les branches de #505,
+#508 et #510. Reste :
 
 - **Sa part de la synthèse** : deux lignes, au `ChangeLog` et à
   `doc/differences.md`, dont les textes sont dans sa description.
@@ -293,8 +293,8 @@ CI est verte ; elle n'a pas eu de relecture indépendante. Reste :
   `_rel` porte le nom de la fonction réciproque (`sqrt_rel` est l'inverse de
   `sqr`) : `sqr_rel`, `log_rel`, `sin_rel`..., `pown_rel` pour `nth_root` ; le
   nom de la fonction là où il n'y a pas de réciproque (`ceil_rel`,
-  `fma_rel`...) ; et pour deux opérandes `add_rel`, `sub_rel_x`, `sub_rel_y`, `div_rel_x`,
-  `div_rel_y`, `div_rel` restant l'inverse du produit.
+  `fma_rel`...) ; et pour deux opérandes `add_rel`, `sub_rel_x`, `sub_rel_y`,
+  `div_rel_x`, `div_rel_y`, `div_rel` restant l'inverse du produit.
 - **À décider** : `gaol_ieee1788::intervalToText` écrit `U {iota}`, qui n'est
   pas un littéral d'IEEE 1788-2015 : garder l'aller-retour, ou écrire le
   littéral de la norme sans ι (le conseil de la session) ?
@@ -305,9 +305,9 @@ CI est verte ; elle n'a pas eu de relecture indépendante. Reste :
 Sur la réponse du mainteneur du 23 décembre à une question de la session de
 #505 (« reporter dans TODO.md » ; `TODO_DONE.md` 3.117) :
 
-- **Le test du mode InvalidOperand porté par la direction d'arrondi** (M à L,
-  à reprendre, #505 étant fusionnée). Avec le mode éteint partout, le test
-  coûte 4 instructions par opération des intervalles SSE2 et NEON : lire le compteur
+- **Le test du mode InvalidOperand porté par la direction d'arrondi** (M à L, à
+  reprendre, #505 étant fusionnée). Avec le mode éteint partout, le test coûte 4
+  instructions par opération des intervalles SSE2 et NEON : lire le compteur
   partagé des threads au mode allumé, le tester, sauter. Ces instructions
   coûtent 5 à 12 % aux lignes de `doc/compare` dont les opérations ne
   s'attendent pas (`mul8_tree`, `mix_tree`), et au plus 5 % aux chaînes
