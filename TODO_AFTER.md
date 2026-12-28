@@ -1,6 +1,6 @@
 # Reporté
 
-Tout ce qui est reporté sur GAOL v5 au 23 décembre 2026 (la dernière version
+Tout ce qui est reporté sur GAOL v5 au 28 décembre 2026 (la dernière version
 publiée est 5.2.0 : `TODO_DONE.md` 3.107) : ce qui vient après la version, ce
 que le mainteneur a reporté indéfiniment, ce qu'il a écarté en laissant une
 porte ouverte, ce qui attend du matériel, et les limites connues. Ce fichier et
@@ -166,6 +166,10 @@ autres registres restent justes.
    `doc/compare/itf1788.md`, l'en-tête de `gaol/gaol_ieee1788.h`, l'exemple 15
    (`examples/15_text_and_ieee1788.cpp`), le manuel et le texte de
    `doc/differences.md` sur le cas (b) (`TODO_DONE.md` 3.26).
+
+   *Fait par #505*, fusionnée dans `dev-deco` le 27 décembre 2026
+   (`TODO_DONE.md` 2.3 et 3.117) ; `dev` n'a pas encore ce code : cet article
+   sort d'ici quand il l'a.
 5. **PO, les réductions d'IEEE 1788-2015 (12.12.12)** [L] (*demandé par le
    mainteneur le 5 novembre* comme tâche PO de `TODO.md`, « ajoute sum, dot,
    sumSquare et sumAbs dans une tâche PO », puis reporté ici le même jour, « met
@@ -870,6 +874,9 @@ autres registres restent justes.
    (« checked with ThreadSanitizer ») : vérifié une fois, aucun test de `ctest`
    ni job de la CI ne le revérifie. *Décidé le 5 novembre* : inscrire la limite
    ici, sans changer le code, les tests ni `doc/using.md`.
+   `tests/exceptions.cpp` de #505, dans `dev-deco`, lance des threads (les
+   signaux de deux threads) : cette limite est à revoir quand ce code est dans
+   `dev`.
 
 Les articles 5 à 19 viennent de la relecture du 4 novembre (`TODO_DONE.md`
 3.19), *décidé le 8 novembre* (3.24 et 3.25) : toutes les limites connues

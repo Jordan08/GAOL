@@ -140,12 +140,18 @@ est supprimé. Le reste du travail est dans deux autres registres :
   `todo-notes/2026-09-30/`) ; la procédure suivie pour chaque point est dans
   `process.md`.
 
-Sommaire : 1. L'état au 27 décembre ; 2. Les pull requests ; 3. Les décisions,
+Sommaire : 1. L'état au 28 décembre ; 2. Les pull requests ; 3. Les décisions,
 par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 27 décembre 2026
+## 1. L'état au 28 décembre 2026
+
+- **#505, la tâche W (1/3), fusionnée dans `dev-deco` le 27 décembre** (2.3 et
+  3.117) : les exceptions d'IEEE 1788-2015, un gestionnaire et un mode
+  `InvalidOperand` par thread. `dev` n'a pas encore ce code. Trois pull requests
+  sont ouvertes, leur CI verte le 28 : #508 et #510 (les décorations et leurs
+  littéraux, vers `dev-deco`) et #513 (les intervalles totaux, ι, sur #510).
 
 - **#511 et #512, hors des points, fusionnées le 27 décembre** (2.3 et 3.115) :
   le texte d'un intervalle ne dépend plus de la locale globale du programme,
@@ -7841,6 +7847,27 @@ tournait au moment des registres.
   ignorés ; fusionnée par le mainteneur le 27 décembre à 9 h 07 UTC
   (`d8b9420d`, tête `6403377a`) ; sa branche n'est plus sur GitHub, la copie
   locale est supprimée.
+- #505 (la tâche W, 1/3 : les exceptions d'IEEE 1788-2015 ; `todo-w-exceptions`,
+  vers `dev-deco`, la base changée de `dev` par le mainteneur le 16 décembre,
+  3.117) : 21 commits, 57 fichiers (+5218, -695). `set_exception_handler()`
+  installe un gestionnaire par thread, appelé pour `UndefinedOperation`,
+  `PossiblyUndefinedOperation` et, mode du thread allumé, `InvalidOperand`, dans
+  `gaol_core`, `gaol` et `gaol_ieee1788` ; la valeur rendue est la même avec ou
+  sans gestionnaire. `x - y` et `x -= y` des intervalles SSE2 et NEON passent
+  par `add_bounds()`, et `gaol_detail::sub_bounds()` quitte la bibliothèque : un
+  programme compilé avec les en-têtes de 5.0.0 à 5.2.x qui soustrait des
+  intervalles ne tourne plus avec la bibliothèque partagée. Coût, mode éteint :
+  une lecture et un saut par opération des intervalles SSE2 et NEON, rien pour
+  les intervalles FPU ; sur l'i7-1185G7, les lignes en arbre de `doc/compare`
+  prennent 5 à 12 % de plus, les chaînes au plus 5 %. `tests/exceptions.cpp`
+  (1090 contrôles, 261 en FPU), 24 mutants, tous pris ; ITF1788 : 9542 cas, 7414
+  réussis, 23 échecs expliqués, aucun bogue. Relecture indépendante : un
+  bloquant (en x86 32 bits à -O0, un objet invalide du test devenait le vide) et
+  d'autres constats, tous traités. Fusionnée par le mainteneur le 27 décembre à
+  22 h 32 UTC (`80da2df8`, tête `0d976229`), des jobs macOS attendant encore un
+  exécuteur ; relancés, ses 85 contrôles sont verts. Sa branche n'est plus sur
+  GitHub, la copie locale est supprimée. Ses questions ouvertes sont dans
+  `TODO.md`.
 
 ### 2.4 Fermées sans fusion
 
@@ -13789,6 +13816,39 @@ Aux questions de la tâche W, le mainteneur répond le 26 décembre :
   le ET et `|` le OU ; « == est l'égalité d'ensemble: [1,2] != [1,2] U {iota}
   », partout (*décidé le 27 décembre* ; `TODO.md`, « La PR ι »).
 
+### 3.117 Du 11 au 27 décembre : les exceptions (#505) et la PR ι
+
+Pour les exceptions, après ses réponses du 6 décembre (3.98), le mainteneur
+répond :
+
+- les 11 et 12 décembre : la tâche W en trois pull requests, les exceptions
+  d'abord ; mesurer par des comptes d'instructions puis A/B en alternance ; un
+  gestionnaire par thread et un mode `InvalidOperand` par thread ; le
+  gestionnaire peut lever une exception C++ ; au plus un signal par appel ; tous
+  les constructeurs à partir de nombres ou de texte signalent ; une opération
+  sur un objet qui ne contient pas d'intervalle rend la valeur canonique ; un
+  littéral indécidable garde sa valeur et signale (*décidé les 11 et 12
+  décembre*) ;
+- le 20 décembre : pour `x - y`, 2,75 fois plus lent avec Visual C++ x64 et la
+  direction préservée, des sections de code sur x64 (*décidé le 20 décembre*) ;
+- le 22 décembre : `dev-deco` avancée sur `dev` sans `--force`, et `dev-deco`
+  dans le déclencheur de `performance.yml` (*décidé le 22 décembre*) ;
+- le 23 décembre : `x - y` passe par `add_bounds()` ; « La retirer » pour
+  `sub_bounds()` ; le surcoût de `cos()` avec Clang et des lignes en arbre,
+  « accepter, le dire dans #505 » ; la piste de la direction d'arrondi, « reporter
+  dans TODO.md » ; la PR 2 commence sans attendre (*décidé le 23 décembre*).
+
+Pour la PR ι, en plus de 3.116, le 27 décembre :
+
+- le type s'appelle `iota_interval` ; NaI y donne l'ensemble vide sans ι ;
+  `only_iota()` et `with_iota(x)` le construisent, ni un intervalle nu ni des
+  accolades ne donnant ι ; `x + inf` et `x + NaN` y valent {ι} ; le texte
+  « U {iota} » est écrit et relu ; la PR commence sans attendre les fusions, sur
+  #510 (*décidé le 27 décembre*). Fait par #513, ouverte ;
+- les fonctions inverses sont écrites sur `marked_interval`, dans « une PR à
+  part, avec les noms en _rel comme GAOL » (*décidé le 27 décembre* ; `TODO.md`,
+  « La PR ι »).
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -14164,7 +14224,10 @@ leur partie faite.
   #224 (PG.2). Le 105 (AH) n'est pas adopté (3.10) et le reste du 112 est
   refusé (3.5, Q15c) ; restent, reportés, les 106 (b), (c) et (d)
   (`TODO_AFTER.md`, 2.2 et 4.10).
-- **AJ, AK, W, X.** Rien n'est fait ; voir `TODO_AFTER.md`.
+- **AJ, AK, X.** Rien n'est fait ; voir `TODO_AFTER.md`.
+- **W.** Les décorations (26) : le type, les opérations et les littéraux sont
+  dans #508 et #510, ouvertes ; les exceptions de la norme (`TODO_AFTER.md`
+  1.4), faites avant elles, sont dans `dev-deco` par #505.
 - **Y.** La synthèse des textes de la version (la tâche PI) est faite par #263
   à #274, avec #275 pour les phrases hors de `doc/differences.md` et du
   `ChangeLog` et #280 pour leurs restes ; dans la tâche PJ, le 32 (#315), le 33
@@ -17638,6 +17701,14 @@ leurs registres n'étaient pas faits :
   deux armhf (« exec format error ») et un macOS arm64 (« not acquired »), sont
   relancés.
 
+### 7.156 Le 28 décembre (#505 fusionnée : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, les pull requests ouvertes,
+  « Après #511 », « Après #505 » et « La PR ι »), ce fichier (l'en-tête, le
+  sommaire, 1, 2.3, 3.117, 4, 7.156 et 8.1), `TODO_AFTER.md` (l'en-tête, 1.4 et
+  5.4) et `process.md` (l'en-tête et §12). Par `gh` : #179, #178, et les
+  descriptions de #508, #510 et #513, ce que la fusion de #505 y rendait faux.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -18145,6 +18216,9 @@ leurs registres n'étaient pas faits :
   (`release-container-processor`), supprimées sur GitHub aux fusions le 27
   décembre, et leurs copies locales dans `GAOL_W`, avec leurs arbres de
   travail, le 27 décembre, leurs pointes étant dans `dev`.
+- [x] Celle de #505 (`todo-w-exceptions`), qui n'est plus sur GitHub, et sa copie
+  locale est supprimée de `GAOL_W` le 28 décembre, sa pointe étant dans
+  `dev-deco`.
 
 ### 8.2 Les branches inachevées
 

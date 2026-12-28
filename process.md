@@ -14,7 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 27 décembre 2026, au commit `3d089d32` de `dev` (la
+Dernière mise à jour : 28 décembre 2026, au commit `558d93cc` de `dev`, après
+la fusion de #505 dans `dev-deco` (`80da2df8`, la tâche W, 1/3 : les
+exceptions), après `3d089d32` (la
 fusion de #511, hors des points : deux défauts des textes), après `d8b9420d`
 (la fusion de #512, hors des points : le processeur dans les conteneurs de
 `release.yml`), après `aadb30b1` (la fusion de #509, hors des points : les
@@ -1401,19 +1403,16 @@ git ls-remote --heads origin
   et 7.155) à 9 h 08 UTC (`3d089d32`) ;
   l'audit du 13 octobre a vérifié
   dans `configure-clean` ce qu'annonçaient alors les points A, C à H et J à V.
-- **En cours** : la tâche W, en trois pull requests vers `dev-deco`, à
-  fusionner dans cet ordre : #505 (1/3 : les exceptions d'IEEE 1788-2015),
-  ouverte le 12 décembre, qui vise `dev-deco` depuis le 16 décembre (la base
-  changée par le mainteneur ; `dev-deco` avancée sur `dev`, `db8a89cb`, le
-  22 décembre sur sa décision), #508 (2/3 : le type et les opérations),
-  ouverte le 24, et #510 (3/3 : les littéraux décorés), ouverte le 26 ; #509
-  (hors des points : SDE sans les tailles de caches de la machine) est
-  fusionnée le 26 décembre, les registres faits (`TODO_DONE.md` 2.3 et 7.154),
-  comme #511 et #512 le 27 (7.155) ; #509 est reporté le 26 décembre dans
-  `dev-deco` et les trois branches, #511 et #512 le seront quand leur CI est
-  finie (*décidé le 27 décembre*,
-  `TODO_DONE.md` 3.116), et la PR ι viendra après la tâche W ou sur elle
-  (`TODO.md`) ; #507,
+- **En cours** : la tâche W, vers `dev-deco`. #505 (1/3 : les exceptions d'IEEE
+  1788-2015) est fusionnée le 27 décembre, les registres faits le 28
+  (`TODO_DONE.md` 2.3, 3.117 et 7.156). Ouvertes, à fusionner dans cet ordre :
+  #508 (2/3 : le type et les opérations), #510 (3/3 : les littéraux décorés),
+  puis #513 (les intervalles totaux, ι) sur #510 ; ensuite les fonctions
+  inverses, dans une pull request à part (`TODO.md`). #509 (hors des points :
+  SDE sans les tailles de caches de la machine) est fusionnée le 26 décembre,
+  les registres faits (7.154), comme #511 et #512 le 27 (7.155) ; `dev`, avec
+  eux, est reporté dans `dev-deco` et dans les trois branches ;
+  #507,
   la part de la tâche W que le mainteneur a voulue à part (*décidé le 20
   décembre*, `TODO_DONE.md` 3.113), est fusionnée le 22 décembre ; restent sa
   part de la synthèse et
