@@ -110,11 +110,17 @@ namespace gaol_detail {
   const unchecked_bounds_t unchecked_bounds = unchecked_bounds_t();
 
   /*
-    The element type of the list that x = {} assigns (GAOL v5): no number and
-    no interval converts to it, so that a list holding one is assigned as
-    before
+    The element type of the list that x = {} assigns (GAOL v5). Its only
+    constructor takes a reference to a private type, which no value and no
+    braces give: a list that holds something, {} included, is assigned as
+    before (x = {{}, {}} is still [0, 0]). The constructor is not defined,
+    nothing calling it
   */
-  struct empty_braces {};
+  class empty_braces {
+    struct none {};
+  public:
+    explicit empty_braces(none&);
+  };
 
   /*
     The integers GAOL takes as they are (GAOL v5):

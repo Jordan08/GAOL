@@ -266,9 +266,9 @@ namespace gaol_core {
     /*
       x = {} assigns interval(), the entire set, the value of interval x = {}
       (GAOL v5, decided on 2026-12-28): it was x = 0.0, {} converting to a
-      double without a constructor, and a list is preferred to that. No value
-      converts to the type of the elements, so that x = {2.0} or
-      x = {1.0, 2.0} are assigned as before. Not a template: Clang 21 takes
+      double without a constructor, and a list is preferred to that. Nothing
+      makes an element of the list, so that x = {2.0}, x = {1.0, 2.0} or
+      x = {{}, {}} are assigned as before. Not a template: Clang 21 takes
       operator=(double) rather than a template for x = {}
     */
     interval& operator=(std::initializer_list<gaol_detail::empty_braces>) { return *this = interval(); }

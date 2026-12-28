@@ -177,6 +177,19 @@ public:
       TEST_SEQ(x,interval(3.0, 4.0));
       x = {built};
       TEST_SEQ(x,built);
+
+      // Braces that hold braces are assigned as before x = {} changed
+#if defined(__clang__)
+#  pragma clang diagnostic push
+#  pragma clang diagnostic ignored "-Wbraced-scalar-init"
+#endif
+      x = {{}, {}};
+      TEST_SEQ(x,interval(0.0));
+      x = {{1.0}, {2.0}};
+      TEST_SEQ(x,interval(1.0, 2.0));
+#if defined(__clang__)
+#  pragma clang diagnostic pop
+#endif
   }
 
   // <-- End of tests
