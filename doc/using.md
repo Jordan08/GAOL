@@ -1371,7 +1371,12 @@ are written once on the rules of the mark. A program uses
   two types. `decorated_interval{1.0, 2.0}`, `x = {1.0, 2.0}` and
   `max(x, {1.0, 2.0})`, for a decorated x, do not compile:
   `decorated_interval(1.0, 2.0)` does. Braces round a decorated interval copy
-  it, and `decorated_interval{}` is `decorated_interval()`, as C++ has it;
+  it, `decorated_interval{}` is `decorated_interval()`, as C++ has it, and
+  `x = {}` assigns it, the entire line with `dac`;
+- `x = 2.0` and `x = n`, for an integer n, assign `decorated_interval(2.0)` and
+  `decorated_interval(n)`, and `x = y`, for a bare interval y, assigns
+  `new_dec(y)` (GAOL v5); a number or a bare interval does not become a
+  decorated one otherwise (`decorated_interval x = 2.0;` does not compile);
 - `x.interval_part()`, which signals `IntvlPartOfNaI` for NaI and returns the
   empty set, `x.decoration_part()` and `x.is_nai()`; `gaol_ieee1788` names
   them `newDec`, `setDec`, `intervalPart`, `decorationPart` and `isNaI`;

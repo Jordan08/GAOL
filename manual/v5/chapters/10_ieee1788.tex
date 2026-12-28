@@ -726,8 +726,15 @@ are written once on the rules of the mark. A program uses
   \code{sqrt()} of \code{interval(1.0, 2.0)}, and so for every function that
   takes the two types. \code{decorated\_interval\{1.0, 2.0\}} and, for a
   decorated \var{x}, \code{x = \{1.0, 2.0\}} and \code{max(x, \{1.0, 2.0\})}
-  do not compile. Braces round a decorated interval copy it, and
-  \code{decorated\_interval\{\}} is \code{decorated\_interval()}.
+  do not compile. Braces round a decorated interval copy it,
+  \code{decorated\_interval\{\}} is \code{decorated\_interval()}, and
+  \code{x = \{\}} assigns it, the entire line with \element{dac}.
+
+  \code{x = d}, for a \code{double} \var{d}, and \code{x = n}, for an integer
+  \var{n}, assign \code{decorated\_interval(d)} and
+  \code{decorated\_interval(n)}; \code{x = y}, for a bare interval \var{y},
+  assigns \code{new\_dec(y)}. A number or a bare interval becomes a decorated
+  one no other way without a constructor or \code{new\_dec()}.
 \end{deftype}
 
 \deffunx{decorated\_interval}{new\_dec}{(const interval\& \var{x})}
@@ -737,9 +744,9 @@ are written once on the rules of the mark. A program uses
   unbounded one, \element{trv} for the empty set and for an object that holds
   no interval; the second gives \var{x}
   with \var{d}, but the empty set with \element{trv} for \element{def},
-  \element{dac} or \element{com}, an unbounded \var{x} with \element{dac} for
-  \element{com}, and NaI for \element{ill}, after a signal of
-  \ieee{UndefinedOperation}. \code{gaol\_ieee1788} names them
+  \element{dac} or \element{com}, and for an object that holds no interval, an
+  unbounded \var{x} with \element{dac} for \element{com}, and NaI for
+  \element{ill}, after a signal of \ieee{UndefinedOperation}. \code{gaol\_ieee1788} names them
   \ieee{newDec} and \ieee{setDec}.
 \end{deffun}
 
