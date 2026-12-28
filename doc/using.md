@@ -1365,7 +1365,9 @@ are written once on the rules of the mark. A program uses
   `max(x, {1.0, 2.0})`, for a decorated x, do not compile:
   `decorated_interval(1.0, 2.0)` does. Braces round a decorated interval copy
   it, `decorated_interval{}` is `decorated_interval()`, as C++ has it, and
-  `x = {}` assigns it, the entire line with `dac`;
+  `x = {}` assigns it, the entire line with `dac`. `x += {}`, `x *= {}` and
+  the other compound assignments of empty braces do not compile: `{}` would
+  be the number 0 there;
 - `x = 2.0` and `x = n`, for an integer n, assign `decorated_interval(2.0)` and
   `decorated_interval(n)`, and `x = y`, for a bare interval y, assigns
   `new_dec(y)` (GAOL v5). Initialisation is unchanged:

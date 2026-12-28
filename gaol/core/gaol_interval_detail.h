@@ -110,6 +110,19 @@ namespace gaol_detail {
   const unchecked_bounds_t unchecked_bounds = unchecked_bounds_t();
 
   /*
+    The element type of the list that x = {} assigns (GAOL v5). Its only
+    constructor takes a reference to a private type, which no value and no
+    braces give: a list that holds something, {} included, is assigned as
+    before (x = {{}, {}} is still [0, 0]). The constructor is not defined,
+    nothing calling it
+  */
+  class empty_braces {
+    struct none {};
+  public:
+    explicit empty_braces(none&);
+  };
+
+  /*
     The tag of the constructors from doubles that signal nothing (GAOL v5):
     interval(l, u, silent) is interval(l, u), the empty set where [l, u] is
     no interval, without the UndefinedOperation of IEEE 1788-2015 that the

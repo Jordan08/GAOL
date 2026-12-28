@@ -713,7 +713,9 @@ are written once on the rules of the mark. A program uses
   decorated \var{x}, \code{x = \{1.0, 2.0\}} and \code{max(x, \{1.0, 2.0\})}
   do not compile. Braces round a decorated interval copy it,
   \code{decorated\_interval\{\}} is \code{decorated\_interval()}, and
-  \code{x = \{\}} assigns it, the entire line with \element{dac}.
+  \code{x = \{\}} assigns it, the entire line with \element{dac}. \code{x += \{\}},
+  \code{x *= \{\}} and the other assignments combined with an operation do not
+  compile with empty braces: \code{\{\}} would be the number $0$ there.
 
   \code{x = d}, for a \code{double} \var{d}, and \code{x = n}, for an integer
   \var{n}, assign \code{decorated\_interval(d)} and
