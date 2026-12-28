@@ -1577,10 +1577,9 @@ int main()
   x ∪ {iota}. Braces round numbers make no `iota_interval`
   (`iota_interval x{y}`, for an interval y, is the explicit
   `iota_interval x(y)`), `x = {}` assigns `iota_interval()`, the entire line
-  without iota, and nothing converts to an `iota_interval` implicitly. An
-  assignment takes what the constructors take: `x = 2.0`, `x = 3` and
-  `x = y`, for a bare interval y, give no iota, and `x = d`, for a decorated
-  interval d, takes its iota. `x += {}`, `x *= {}` and the other compound
+  without iota, and nothing converts to an `iota_interval` implicitly.
+  `x = 2.0`, `x = 3` and `x = y`, for a bare interval y, assign an interval
+  without iota, and `x = d`, for a decorated interval d, takes its iota. `x += {}`, `x *= {}` and the other compound
   assignments of empty braces do not compile.
   `x.interval_part()` and `x.has_iota()` take it apart.
 - **Operations.** The operators and the functions of the decorated intervals,
