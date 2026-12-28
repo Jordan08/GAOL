@@ -965,6 +965,9 @@ public:
     BARE_2(gaol::atan2); BARE_2(gaol::atan2pi); BARE_2(gaol::min); BARE_2(gaol::max); BARE_2(gaol::hypot);
     BARE_2(gaol::compoundm1); BARE_2(gaol::cancel_minus); BARE_2(gaol::cancel_plus); BARE_2(gaol::pow);
     BARE_2(gaol_core::pow_standard);
+    BARE_2(gaol_core::gaol_pow_hybrid);
+    BARE_N(gaol_core::gaol_pow_real, 0.5);
+    BARE_N(gaol_core::gaol_pown_ll, 3LL);
     BARE_3(gaol_core::fma);
     BARE_N(gaol::pow, 3); BARE_N(gaol::pow, 3L); BARE_N(gaol::pow, 3u); BARE_N(gaol::pow, 0.5);
     BARE_N(gaol::nth_root, 3); BARE_N(gaol::nth_root, 3L);
@@ -1017,8 +1020,18 @@ public:
                   && !decltype(braces_make<D, double>(0))::value && !decltype(braces_make<D, int>(0))::value, "D{1.0, 2.0}");
     static_assert(!decltype(braces_convert<D, double, double>(0))::value && !decltype(braces_convert<D, int, int>(0))::value
                   && !decltype(braces_convert<D, double>(0))::value, "a D from {1.0, 2.0}");
-    static_assert(!decltype(braces_assign<D, double, double>(0))::value && !decltype(braces_assign<D, double>(0))::value
-                  && !decltype(braces_assign<D>(0))::value, "x = {1.0, 2.0}");
+    static_assert(!decltype(braces_assign<D, double, double>(0))::value && !decltype(braces_assign<D, int, int>(0))::value
+                  && !decltype(braces_assign<D, double>(0))::value && !decltype(braces_assign<D, int>(0))::value
+                  && !decltype(braces_assign<D, double, int>(0))::value && !decltype(braces_assign<D, interval>(0))::value,
+                  "x = {1.0, 2.0}");
+    static_assert(decltype(braces_assign<D>(0))::value && decltype(braces_assign<D, D>(0))::value, "x = {}, x = {y}");
+    // A number or a bare interval is assigned, but makes no decorated
+    // interval where one is expected
+    static_assert(std::is_assignable<D&, double>::value && std::is_assignable<D&, int>::value
+                  && std::is_assignable<D&, interval>::value && std::is_assignable<D&, std::reference_wrapper<interval>>::value,
+                  "x = 2.0, x = 2, x = y");
+    static_assert(!std::is_convertible<double, D>::value && !std::is_convertible<int, D>::value
+                  && !std::is_convertible<interval, D>::value, "no implicit conversion to D");
     static_assert(!decltype(braces_add<D, double, double>(0))::value && !decltype(braces_max<D, double, double>(0))::value,
                   "x += {1.0, 2.0}, max(x, {1.0, 2.0})");
     static_assert(!std::is_constructible<D, std::initializer_list<double>>::value, "D({1.0, 2.0})");
@@ -1039,6 +1052,28 @@ public:
     TEST_TRUE(has(v[1], 1.0, 2.0, decoration::com) && has(v[2], 3.0, 4.0, decoration::com) && has(v[3], -inf, inf, decoration::dac));
     TEST_TRUE(has(D{}, -inf, inf, decoration::dac) && has(a[2], -inf, inf, decoration::dac));
     TEST_TRUE(no_signal());
+
+    // x = {} is Entire_dac, x = d and x = n what the constructors make, and
+    // x = y of a bare y what new_dec() makes
+    D z(3.0, 4.0);
+    z = {};
+    TEST_TRUE(has(z, -inf, inf, decoration::dac));
+    z = 2.5;
+    TEST_TRUE(has(z, 2.5, 2.5, decoration::com));
+    z = 7;
+    TEST_TRUE(has(z, 7.0, 7.0, decoration::com));
+    z = 9007199254740993LL; // 2^53 + 1
+    TEST_TRUE(has(z, 9007199254740992.0, 9007199254740994.0, decoration::com));
+    z = interval(1.0, 2.0);
+    TEST_TRUE(has(z, 1.0, 2.0, decoration::com));
+    z = interval(1.0, inf);
+    TEST_TRUE(has(z, 1.0, inf, decoration::dac));
+    z = interval::emptyset();
+    TEST_TRUE(has(z, 1.0, 0.0, decoration::trv));
+    TEST_TRUE(no_signal());
+    z = inf;
+    TEST_TRUE(is_nai(z) && signals(1, 0, 0));
+    reset();
   }
 
   // The decorated functions, templates that the braces leave aside, are the
