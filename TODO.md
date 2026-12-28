@@ -271,23 +271,18 @@ tests de domaine et de continuité de ses fonctions sont écrits pour
 `interval2f`, types de RISC-V), aucun n'existant pour l'essayer (*décidé le 28
 décembre*, `TODO_DONE.md` 3.118).
 
-## #515 : `x = {}`, et ce qui reste à décider
+## #515 : `x = {}` et les affectations composées
 
 - **#515, ouverte** (vers `dev`) : `x = {}` affecte l'ensemble entier à un
-  intervalle, au lieu de [0, 0] (`TODO_DONE.md` 3.119). Les retouches
-  correspondantes sont dans #508 (`5049ce5a`) et #513 (`e6f52766`), relues le
-  28 décembre.
+  intervalle, au lieu de [0, 0], et `x += {}`, `x *= {}`... ne compilent plus
+  (`TODO_DONE.md` 3.119 et 3.120). Les retouches correspondantes sont dans #508
+  (`46c1aeeb`) et #513 (`4ba75bc7`), relues le 28 décembre.
 - **Sa part de la synthèse** : sa section « Pour `doc/differences.md` et
   `ChangeLog` ».
-- **À décider** : les affectations composées prennent `{}` pour le nombre 0
-  (`x *= {}` donne [0, 0]) : les laisser, ou les traiter aussi ?
-- **À décider** : `interval_exception` est un `enum class` sur `unsigned char`,
-  passé par valeur au gestionnaire de `set_exception_handler()` (#505, dans
-  `dev-deco`, aucune version publiée). Avec une bibliothèque compilée par GCC et
-  un programme compilé par Clang 18 ou 21, le gestionnaire reçoit une valeur
-  fausse : `e == interval_exception::IntvlPartOfNaI` est faux (reproduit le
-  28 décembre). Correction proposée : `int`, dans une petite pull request sur
-  `dev-deco`, avec son test.
+- **À sa fusion dans `dev-deco`** (ou de `dev-deco` dans `dev`) : deux petits
+  conflits avec #505 et #508, la liste des `#include` de
+  `gaol_interval_core.h` et un commentaire de `gaol_interval_detail.h` ; garder
+  les deux côtés (compilé ainsi le 28 décembre).
 
 ## La PR ι : les intervalles totaux
 
@@ -295,22 +290,23 @@ décembre*, `TODO_DONE.md` 3.118).
 `iota_interval`, un intervalle et ι, « pas un nombre », et `has_iota()` sur les
 intervalles décorés, d'après <https://webperso.ensta.fr/jaulin/paper_iota.pdf>.
 Demandée par le mainteneur « dans une futur PR » le 24 décembre, à la suite
-d'une autre session ; ses réponses sont dans `TODO_DONE.md` 3.116, 3.117 et
-3.119. Seul son `x = {}` a eu une relecture indépendante (28 décembre). Reste :
+d'une autre session ; ses réponses sont dans `TODO_DONE.md` 3.116, 3.117,
+3.119 et 3.120. Seuls ses changements du 28 décembre ont eu une relecture
+indépendante. Reste :
 
-- **À décider** : `iota_interval` n'a pas `x = 2.0` ni `x = y`, que les
-  intervalles décorés ont ; et `iota_interval x{y}` (y nu) compile, là où
+- **À décider** : `iota_interval x{y}` (y nu) compile, là où
   `decorated_interval x{y}` ne compile pas.
 - **Les fonctions inverses** (*décidé le 27 décembre*) : toutes écrites sur
   `marked_interval`, donc pour les décorés et pour `iota_interval`, dans une
   pull request à part empilée sur #513, avec les noms en `_rel` de GAOL. C'est à
   quoi sert surtout l'article (la propagation arrière, proposition 5).
-- **À décider, avant de les coder** : les noms. La proposition suit GAOL, où
-  `_rel` porte le nom de la fonction réciproque (`sqrt_rel` est l'inverse de
-  `sqr`) : `sqr_rel`, `log_rel`, `sin_rel`..., `pown_rel` pour `nth_root` ; le
-  nom de la fonction là où il n'y a pas de réciproque (`ceil_rel`,
-  `fma_rel`...) ; et pour deux opérandes `add_rel`, `sub_rel_x`, `sub_rel_y`,
-  `div_rel_x`, `div_rel_y`, `div_rel` restant l'inverse du produit.
+- **À décider, avant de les coder** : faut-il des fonctions pour `+`, `-` et
+  `/` (question du mainteneur, `TODO_DONE.md` 3.120) ? Proposé : aucune, et le
+  manuel donne la recette de l'article, `if (!z.has_iota()) x = x & (z - y);`.
+  Sinon les noms `add_rel`, `sub_rel_x`, `sub_rel_y`, `div_rel_x`, `div_rel_y`,
+  `div_rel` restant l'inverse du produit. Les autres suivent GAOL, où `_rel`
+  porte le nom de la fonction réciproque (`sqrt_rel` est l'inverse de `sqr`) :
+  `sqr_rel`, `log_rel`, `sin_rel`..., `pown_rel` pour `nth_root`.
 - **À décider** : `gaol_ieee1788::intervalToText` écrit `U {iota}`, qui n'est
   pas un littéral d'IEEE 1788-2015 : garder l'aller-retour, ou écrire le
   littéral de la norme sans ι (le conseil de la session) ?

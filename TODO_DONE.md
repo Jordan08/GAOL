@@ -13896,6 +13896,34 @@ construire un intervalle nu, et la décision du 26 décembre reste.
 
 (*Décidé le 28 décembre.*)
 
+### 3.120 Le 28 décembre : l'exception, les affectations composées, ι
+
+Aux quatre questions posées une fois #515 ouverte, le mainteneur répond :
+
+- la valeur d'`interval_exception` entre GCC et Clang : « Dans #508 » ;
+- les affectations composées qui prenaient `{}` pour 0 : « Refuser
+  (Recommandé) », pour les trois types d'intervalles ;
+- `iota_interval` : « Aussi x = décoré » ;
+- les noms des fonctions inverses : « c'est opération sont-elle nécessaire? que
+  dit la norme? peut-on simplement utilisé les opération "classique" (par
+  exemple le "-" pour l'opération inverse du "+") ? »
+
+Fait le même jour : `interval_exception` est un `int` (#508, `9855dc19`) ;
+`x += {}`, `x *= {}`... ne compilent plus (#515 `b459c075`, #508 `f0d65f4c`,
+#513 `ec35b93e`) ; `iota_interval` prend `x = 2.0`, `x = y` et `x = d`, qui
+reprend le ι du décoré `d`. La relecture a trouvé le même défaut que celui de
+l'exception dans `set_dec()` (bibliothèque Clang, programme GCC : `ill` n'était
+pas reconnu), corrigé en le mettant en ligne (#508, `46c1aeeb`).
+
+Sur les inverses, la réponse donnée : IEEE 1788-2015 (10.5.4, table 10.1) n'en
+définit aucune pour `+`, `-` et `/`, et sur les intervalles nus et décorés les
+opérations classiques suffisent. Avec ι elles ne suffisent pas (article,
+formule 57) : `x & (z - y)` perd des solutions quand `y` et `z` peuvent être ι.
+La recette de l'article (algorithme 5) est de ne contracter que si `z` n'a pas
+ι. La décision est attendue (`TODO.md`).
+
+(*Décidé le 28 décembre.*)
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
