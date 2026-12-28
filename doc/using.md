@@ -1225,7 +1225,9 @@ of an exception, are in `gaol_core`, `gaol` and `gaol_ieee1788` alike.
 - `UndefinedOperation`: a constructor from numbers or from text fails, and
   gives the empty set (12.12.7, 13.4): `interval(l, u)` and `numsToInterval(l, u)`
   for l > u, a NaN, l = +∞ or u = −∞; `interval(d)` and `x = d` for an
-  infinite d or a NaN; `centered_form(m, r)` for no interval; the readers
+  infinite d or a NaN; `centered_form(m, r)` for no interval; the constructor
+  of the SSE2 and NEON intervals from a register, `interval(const __m128d&)` or
+  `interval(const float64x2_t&)`, for the lanes of [+∞] or [−∞]; the readers
   (`gaol::textToInterval()`, `gaol_ieee1788::textToInterval()`,
   `exactToInterval()`, `parse_interval()`, `operator>>`) for a text that is no
   expression, an error of the reader (`<0.1, 0.1>`, `nth_root(8, 1.5)`), a

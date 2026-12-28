@@ -139,13 +139,15 @@ GAOL_INLINE interval::interval(const float64x2_t& v, gaol_detail::unchecked_boun
 }
 
 // The stored bounds <-l, r>: -oo in a lane is l = +oo or r = -oo, which no
-// interval has (IEEE 1788-2015, 10.5.8). Told by the bits, with integer
-// instructions: nothing is compared as a double
+// interval has (IEEE 1788-2015, 10.5.8): a constructor that fails, which
+// signals UndefinedOperation. Told by the bits, with integer instructions:
+// nothing is compared as a double
 GAOL_INLINE interval::interval(const float64x2_t& v)
 {
   using namespace neon_detail;
   if (any_lane(vceqq_u64(bits_of(v), vdupq_n_u64(infinity_bits | 0x8000000000000000ull)))) {
     neonbounds = vdupq_n_f64(std::numeric_limits<double>::quiet_NaN());
+    gaol_detail::signal_exception(interval_exception::UndefinedOperation);
   } else {
     neonbounds = v;
   }
