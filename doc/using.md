@@ -1225,9 +1225,7 @@ of an exception, are in `gaol_core`, `gaol` and `gaol_ieee1788` alike.
 - `UndefinedOperation`: a constructor from numbers or from text fails, and
   gives the empty set (12.12.7, 13.4): `interval(l, u)` and `numsToInterval(l, u)`
   for l > u, a NaN, l = +∞ or u = −∞; `interval(d)` and `x = d` for an
-  infinite d or a NaN; `centered_form(m, r)` for no interval; the constructor
-  of the SSE2 and NEON intervals from a register, `interval(const __m128d&)` or
-  `interval(const float64x2_t&)`, for the lanes of [+∞] or [−∞]; the readers
+  infinite d or a NaN; `centered_form(m, r)` for no interval; the readers
   (`gaol::textToInterval()`, `gaol_ieee1788::textToInterval()`,
   `exactToInterval()`, `parse_interval()`, `operator>>`) for a text that is no
   expression, an error of the reader (`<0.1, 0.1>`, `nth_root(8, 1.5)`), a
@@ -1268,6 +1266,11 @@ GAOL calls it after restoring the direction and outside its own `catch`, so
 that a `std::invalid_argument` thrown by the handler through
 `gaol_ieee1788::textToInterval()` reaches the program. These exceptions are no
 floating-point exception flags: GAOL raises no `FE_*` flag for them.
+
+The constructors of the SSE2 and NEON intervals from a register,
+`interval(const __m128d&)` and `interval(const float64x2_t&)`, signal
+`UndefinedOperation` too, for a lane at −∞ (l = +∞ or u = −∞), and give the
+empty set.
 
 ```cpp
 #include <iostream>

@@ -494,8 +494,8 @@ calls that signal each exception.
     $u=-\infty$; \code{interval(d)} and \code{x = d} for an infinite or NaN
     $d$; \code{interval::centered\_form(m, r)} and \code{centeredForm(m, r)}
     for an infinite or NaN $m$, or a negative or NaN $r$; the constructor of
-    the SSE2 and NEON intervals from a register, for the lanes of $[+\infty]$
-    or $[-\infty]$.\newline
+    the SSE2 and NEON intervals from a register, for a lane at $-\infty$, that
+    is $l=+\infty$ or $u=-\infty$.\newline
     A reader, \code{textToInterval} of both namespaces,
     \code{exactToInterval}, \code{operator>{}>} or \code{parse\_interval()},
     given a string that is no interval, a wrong call (\code{"sin(1, 2)"}), a

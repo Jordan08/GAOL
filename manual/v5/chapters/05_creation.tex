@@ -53,12 +53,12 @@ subject of Chapter~\ref{chap:io}.
 \section{Constructors}\label{sec:constructors}
 \cindex{interval!constructors}%
 
-The class \code{interval} has four constructors from numbers. The SSE2 and
-NEON intervals have one more for a program,
+The class \code{interval} has four constructors for a program, and the SSE2
+and NEON intervals one more,
 \code{interval(const \_\_m128d\&)} or \code{interval(const float64x2\_t\&)},
 explicit, which takes the register that holds the stored bounds, the lower
 bound negated in the first lane (\pxref{sec:kernels}). Where a lane holds
-$-\infty$, the lanes of $[+\infty]$ or $[-\infty]$, it gives the empty set and
+$-\infty$, that is $l=+\infty$ or $u=-\infty$, it gives the empty set and
 signals \ieee{UndefinedOperation}; the order of the bounds is not checked. The
 code of GAOL uses a form of its own, with a second argument,
 \code{gaol\_detail::unchecked\_bounds}, which checks nothing and signals

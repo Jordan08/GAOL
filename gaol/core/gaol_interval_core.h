@@ -185,15 +185,16 @@ namespace gaol_core {
     the thread (set_exception_handler()); without a handler, nothing is
     called and the value is all the program gets. The value is the same with
     or without a handler: Empty for a constructor that fails, as before.
-    - UndefinedOperation: a constructor from numbers or from text fails, the
-      value being the empty set (12.12.7, 13.4): interval(l, u) and
+    - UndefinedOperation: a constructor from numbers, a register or text fails,
+      the value being the empty set (12.12.7, 13.4): interval(xmm) and
+      interval(v), from a register, for a lane at -oo (l = +oo or r = -oo);
+      interval(l, u) and
       numsToInterval(l, u) for l > u, a NaN, l = +oo or u = -oo; interval(d)
       and x = d for an infinite d or a NaN; centered_form(m, r) for an
-      infinite m, a NaN, or r < 0; interval(xmm) and interval(v), from a
-      register, for the lanes of [+oo] or [-oo]; textToInterval() of a text
-      that is no literal, of a literal such as "[2, 1]" or "[+inf]" that holds
-      no interval, or of a null pointer; textToInterval(sl, sr) whose bounds
-      give no interval; operator>> and parse_interval() likewise.
+      infinite m, a NaN, or r < 0; textToInterval() of a text that is no
+      literal, of a literal such as "[2, 1]" or "[+inf]" that holds no
+      interval, or of a null pointer; textToInterval(sl, sr) whose bounds give
+      no interval; operator>> and parse_interval() likewise.
     - PossiblyUndefinedOperation: the reader cannot decide whether the lower
       bound of a literal [l, u] is at most its upper one, both lying in the
       same interval of doubles (12.12.7, case (b)): its value is that of
@@ -375,27 +376,29 @@ namespace gaol_core {
 #if GAOL_USING_SSE2_INSTRUCTIONS
     /*
       The interval whose stored bounds are the two lanes of xmm, the left
-      bound negated in the first one (GAOL v5). The lanes of [+oo] and [-oo],
-      which hold no real number (IEEE 1788-2015, 10.5.8) and which no other
-      constructor makes, give the empty set (decided on 2026-10-24): the
-      operations took them for intervals, and sqr([+oo]) was [+oo]. They
-      signal UndefinedOperation, as the constructors from numbers that fail
-      do (decided on 2026-12-28). Bounds in the wrong order are not checked.
-      explicit, as GAOL v5 adds no implicit conversion
+      bound negated in the first one (GAOL v5). A lane at -oo, that is
+      l = +oo or r = -oo as in [+oo] and [-oo], which hold no real number
+      (IEEE 1788-2015, 10.5.8) and which no other constructor makes, gives the
+      empty set (decided on 2026-10-24): the operations took such objects for
+      intervals, and sqr([+oo]) was [+oo]. It signals UndefinedOperation, as
+      the constructors from numbers that fail do (decided on 2026-12-28).
+      Bounds in the wrong order are not checked. explicit, as GAOL v5 adds no
+      implicit conversion
     */
     explicit interval(const __m128d& xmm);
     //! The same without the check of [+oo] and [-oo], for the code of GAOL (see gaol_detail::unchecked_bounds)
     interval(const __m128d& xmm, gaol_detail::unchecked_bounds_t);
 #elif GAOL_USING_NEON_INSTRUCTIONS
     /*
-      The interval whose stored bounds are the two lanes of v, the left bound
-      negated in the first one (GAOL v5). The lanes of [+oo] and [-oo], which
-      hold no real number (IEEE 1788-2015, 10.5.8) and which no other
-      constructor makes, give the empty set (decided on 2026-10-24): the
-      operations took them for intervals, and sqr([+oo]) was [+oo]. They
-      signal UndefinedOperation, as the constructors from numbers that fail
-      do (decided on 2026-12-28). Bounds in the wrong order are not checked.
-      explicit, as GAOL v5 adds no implicit conversion
+      The interval whose stored bounds are the two lanes of v, the left
+      bound negated in the first one (GAOL v5). A lane at -oo, that is
+      l = +oo or r = -oo as in [+oo] and [-oo], which hold no real number
+      (IEEE 1788-2015, 10.5.8) and which no other constructor makes, gives the
+      empty set (decided on 2026-10-24): the operations took such objects for
+      intervals, and sqr([+oo]) was [+oo]. It signals UndefinedOperation, as
+      the constructors from numbers that fail do (decided on 2026-12-28).
+      Bounds in the wrong order are not checked. explicit, as GAOL v5 adds no
+      implicit conversion
     */
     explicit interval(const float64x2_t& v);
     //! The same without the check of [+oo] and [-oo], for the code of GAOL (see gaol_detail::unchecked_bounds)
