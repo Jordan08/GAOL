@@ -114,6 +114,20 @@ namespace {
     return x.is_nai() && x.decoration_part() == decoration::ill && gaol_detail::part(x).is_empty();
   }
 
+  // A user's type that is a bare interval, and a new_dec() of its namespace
+  namespace user {
+    struct wrapper {
+      operator interval() const { return interval(1.0, 2.0); }
+    };
+    inline decorated_interval new_dec(const wrapper&) { return gaol::new_dec(interval(100.0, 101.0)); }
+  }
+
+  // A user's type that is both
+  struct both {
+    operator decorated_interval() const { return dv(1.0, 2.0, decoration::trv); }
+    operator interval() const { return interval(1.0, 2.0); }
+  };
+
   // The decoration of x, NaI or not
   decoration dec(const decorated_interval& x) { return x.decoration_part(); }
 
@@ -1506,6 +1520,10 @@ public:
     TEST_TRUE(has(z, 1.0, inf, decoration::dac));
     z = interval::emptyset();
     TEST_TRUE(has(z, 1.0, 0.0, decoration::trv));
+    z = user::wrapper();
+    TEST_TRUE(has(z, 1.0, 2.0, decoration::com));
+    z = both();
+    TEST_TRUE(has(z, 1.0, 2.0, decoration::trv));
     TEST_TRUE(no_signal());
     z = inf;
     TEST_TRUE(is_nai(z) && signals(1, 0, 0));
