@@ -317,6 +317,18 @@ interval x;
 x = 1234.5; @rem^// Now, x is @itv^1234.5~^1234.5~~
 x = GAOL_INFINITY; @rem^// Now, x is empty~
 \end{example}
+\item[$\bullet$] \textbf{From empty braces.} \code{x~=~\{\}} assigns
+  \code{interval()}, $(-\infty,\,+\infty)$, the value of
+  \code{interval x~=~\{\}}. It assigned $[0,\,0]$ before, \code{\{\}} being
+  converted to a \code{double}. The assignments combined with an operation
+  still take \code{\{\}} for the number $0$.\newinvfive
+
+\begin{example}
+interval x(1.0, 2.0);
+x = {};
+cout << x;
+@outputs^[-inf, inf]~
+\end{example}
 \end{itemize}
 
 \noindent

@@ -26,6 +26,7 @@
 #define GAOL_INTERVAL_CORE_H
 
 #include <cmath>
+#include <initializer_list>
 #include <iosfwd>
 #include <ios>
 #include <string>
@@ -262,6 +263,15 @@ namespace gaol_core {
     //! Assigns interval(n), the tightest interval containing the integer n (GAOL v5)
     template <class T, gaol_detail::if_integer<T> = 0>
     interval& operator=(T n) { return *this = interval(n); }
+    /*
+      x = {} assigns interval(), the entire set, the value of interval x = {}
+      (GAOL v5, decided on 2026-12-28): it was x = 0.0, {} converting to a
+      double without a constructor, and a list is preferred to that. No value
+      converts to the type of the elements, so that x = {2.0} or
+      x = {1.0, 2.0} are assigned as before. Not a template: Clang 21 takes
+      operator=(double) rather than a template for x = {}
+    */
+    interval& operator=(std::initializer_list<gaol_detail::empty_braces>) { return *this = interval(); }
 #if GAOL_USING_SSE2_INSTRUCTIONS
     /*
       The interval whose stored bounds are the two lanes of xmm, the left
