@@ -875,7 +875,7 @@ being so until then, with the same copy: `max(x, y)` took 2.05 ns rather than
 `x = {}`, as in a container that resets one of its elements, assigns the entire
 set, the value of `interval x = {}` (GAOL v5); GAOL 5.2.0 assigned [0, 0],
 `{}` being converted to a double. The compound assignments (`x *= {}`,
-`x &= {}`...) still take `{}` for the number 0.
+`x &= {}`...) do not compile (GAOL v5): `{}` was the number 0 there.
 
 ## Tools of interval algorithms
 

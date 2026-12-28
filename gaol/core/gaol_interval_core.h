@@ -367,6 +367,21 @@ namespace gaol_core {
     //! Union of *this and interval(n), for an integer n (GAOL v5)
     template <class T, gaol_detail::if_integer<T> = 0>
     interval& operator|=(T n) { return *this |= interval(n); }
+    /*
+      x += {}, x *= {} and the other compound assignments of empty braces do
+      not compile (GAOL v5): {} was the number 0.0 there, so that x *= {} was
+      [0, 0] and x &= {} empty, while x = {} assigns Entire (operator= above).
+      The list of x = {} being preferred to a double, these deleted operators
+      are the ones chosen; braces that hold something make no such list, and
+      are taken as before
+    */
+    interval& operator+=(std::initializer_list<gaol_detail::empty_braces>) = delete;
+    interval& operator-=(std::initializer_list<gaol_detail::empty_braces>) = delete;
+    interval& operator*=(std::initializer_list<gaol_detail::empty_braces>) = delete;
+    interval& operator/=(std::initializer_list<gaol_detail::empty_braces>) = delete;
+    interval& operator%=(std::initializer_list<gaol_detail::empty_braces>) = delete;
+    interval& operator&=(std::initializer_list<gaol_detail::empty_braces>) = delete;
+    interval& operator|=(std::initializer_list<gaol_detail::empty_braces>) = delete;
 
     GAOL_NODISCARD double left(void) const;
     GAOL_NODISCARD double right(void) const;

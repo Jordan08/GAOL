@@ -16,7 +16,32 @@
 // rather than CppUnit (GAOL v5)
 #include "unit_tests.h"
 
+#include <type_traits>
+#include <utility>
+
 using namespace gaol;
+
+namespace {
+
+  // Whether x op {} compiles for an x of type T, and x op {1.0, 2.0}
+#define GAOL_TEST_BRACES(name, op) \
+  template <class T> auto name##_empty(int) -> decltype(void(std::declval<T&>() op {}), std::true_type()); \
+  template <class T> std::false_type name##_empty(...); \
+  template <class T> auto name##_values(int) -> decltype(void(std::declval<T&>() op {1.0, 2.0}), std::true_type()); \
+  template <class T> std::false_type name##_values(...); \
+  static_assert(!decltype(name##_empty<interval>(0))::value, "x " #op " {} does not compile"); \
+  static_assert(decltype(name##_values<interval>(0))::value, "x " #op " {1.0, 2.0} does");
+
+  GAOL_TEST_BRACES(add, +=)
+  GAOL_TEST_BRACES(sub, -=)
+  GAOL_TEST_BRACES(mul, *=)
+  GAOL_TEST_BRACES(div, /=)
+  GAOL_TEST_BRACES(rem, %=)
+  GAOL_TEST_BRACES(meet, &=)
+  GAOL_TEST_BRACES(join, |=)
+#undef GAOL_TEST_BRACES
+
+} // namespace
 
 class assignment_test {
 public:
