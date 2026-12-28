@@ -733,21 +733,22 @@ are written once on the rules of the mark. A program uses
   \code{x = d}, for a \code{double} \var{d}, and \code{x = n}, for an integer
   \var{n}, assign \code{decorated\_interval(d)} and
   \code{decorated\_interval(n)}; \code{x = y}, for a bare interval \var{y},
-  assigns \code{new\_dec(y)}. A number or a bare interval becomes a decorated
-  one no other way without a constructor or \code{new\_dec()}.
+  assigns \code{new\_dec(y)}. Initialisation is unchanged:
+  \code{decorated\_interval x = 2.0;} does not compile.
 \end{deftype}
 
 \deffunx{decorated\_interval}{new\_dec}{(const interval\& \var{x})}
 \begin{deffun}{decorated\_interval}{set\_dec}{(const interval\& \var{x}, decoration \var{d})}
-  \ieee{newDec} and \ieee{setDec} of 11.5: the first gives \var{x} with
+  \ieee{newDec} and \ieee{setDec} of 11.5. The first gives \var{x} with
   \element{com} for a nonempty bounded \var{x}, \element{dac} for an
-  unbounded one, \element{trv} for the empty set and for an object that holds
-  no interval; the second gives \var{x}
-  with \var{d}, but the empty set with \element{trv} for \element{def},
-  \element{dac} or \element{com}, and for an object that holds no interval, an
-  unbounded \var{x} with \element{dac} for \element{com}, and NaI for
-  \element{ill}, after a signal of \ieee{UndefinedOperation}. \code{gaol\_ieee1788} names them
-  \ieee{newDec} and \ieee{setDec}.
+  unbounded one, and \element{trv} for the empty set and for an object that
+  holds no interval. The second gives \var{x} with \var{d}, with these
+  exceptions: for an empty \var{x} and \element{def}, \element{dac} or
+  \element{com}, the empty set with \element{trv}; for an object that holds no
+  interval, which the first keeps, the empty set with \element{trv} too; for
+  an unbounded \var{x} and \element{com}, \element{dac}; and for
+  \element{ill}, NaI after a signal of \ieee{UndefinedOperation}.
+  \code{gaol\_ieee1788} names them \ieee{newDec} and \ieee{setDec}.
 \end{deffun}
 
 \deffunx{interval}{decorated\_interval::interval\_part}{() const}

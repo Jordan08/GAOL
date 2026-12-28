@@ -211,9 +211,12 @@ namespace gaol_core {
     decorated_interval& operator=(T n) { return *this = decorated_interval(n); }
     /*!
       x = y, y a bare interval, assigns new_dec(y) (GAOL v5, decided on
-      2026-12-28), where the standard has newDec written out
+      2026-12-28), where the standard has newDec written out. A type that
+      converts to a decorated interval too is assigned as one: its decoration
+      would be lost otherwise
     */
-    template <class T, typename std::enable_if<std::is_convertible<const T&, interval>::value, int>::type = 0>
+    template <class T, typename std::enable_if<std::is_convertible<const T&, interval>::value
+                                               && !std::is_convertible<const T&, decorated_interval>::value, int>::type = 0>
     decorated_interval& operator=(const T& y);
 
     /*!
@@ -362,10 +365,13 @@ namespace gaol_core {
     return gaol_detail::make_decorated(x, gaol_detail::new_decoration(x));
   }
 
-  template <class T, typename std::enable_if<std::is_convertible<const T&, interval>::value, int>::type>
+  template <class T, typename std::enable_if<std::is_convertible<const T&, interval>::value
+                                             && !std::is_convertible<const T&, decorated_interval>::value, int>::type>
   GAOL_INLINE decorated_interval& decorated_interval::operator=(const T& y)
   {
-    return *this = new_dec(y);
+    const interval& bare = y;
+    // Qualified: a new_dec() of the namespace of T would be found otherwise
+    return *this = gaol_core::new_dec(bare);
   }
 
   // The sum, the difference, the product and the quotient, and -x: those of
