@@ -971,7 +971,12 @@ too: \code{has\_iota()} tells it, and \code{decoration\_part()} is then
   numbers make no \code{iota\_interval} (\code{iota\_interval x\{y\}}, for an
   interval \var{y}, is the explicit \code{iota\_interval x(y)}),
   \code{x = \{\}} assigns \code{iota\_interval()}, the entire line without
-  $\iota$, and nothing converts to an \code{iota\_interval} implicitly.
+  $\iota$, and nothing converts to an \code{iota\_interval} implicitly. An
+  assignment takes what the constructors take: \code{x = 2.0}, \code{x = 3}
+  and \code{x = y}, for a bare interval \var{y}, give no $\iota$, and
+  \code{x = d}, for a decorated interval \var{d}, takes its $\iota$.
+  \code{x += \{\}}, \code{x *= \{\}} and the other assignments combined with
+  an operation do not compile with empty braces.
   \code{interval\_part()} and \code{has\_iota()} take it apart. It is in
   \code{gaol\_core} and \code{gaol} (\file{gaol/core/gaol\_iota.h}, which
   \file{gaol/gaol.h} includes), \code{gaol\_ieee1788} having none.

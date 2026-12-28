@@ -18,6 +18,8 @@
   the set operations, the operators with a double, == and the texts.
 */
 
+#include <cstdint>
+#include <functional>
 #include <limits>
 #include <sstream>
 #include <stdexcept>
@@ -66,6 +68,18 @@ namespace {
   template <class D, class... T>
   auto braces_assign(int) -> decltype(void(std::declval<D&>() = {std::declval<T>()...}), std::true_type());
   template <class D, class... T> std::false_type braces_assign(...);
+  template <class D, class... T>
+  auto braces_add(int) -> decltype(void(std::declval<D&>() += {std::declval<T>()...}), std::true_type());
+  template <class D, class... T> std::false_type braces_add(...);
+  template <class D, class... T>
+  auto braces_sub(int) -> decltype(void(std::declval<D&>() -= {std::declval<T>()...}), std::true_type());
+  template <class D, class... T> std::false_type braces_sub(...);
+  template <class D, class... T>
+  auto braces_mul(int) -> decltype(void(std::declval<D&>() *= {std::declval<T>()...}), std::true_type());
+  template <class D, class... T> std::false_type braces_mul(...);
+  template <class D, class... T>
+  auto braces_div(int) -> decltype(void(std::declval<D&>() /= {std::declval<T>()...}), std::true_type());
+  template <class D, class... T> std::false_type braces_div(...);
 
   // x has the interval part r and holds iota as told
   bool is(const iota_interval& x, const interval& r, bool iota)
@@ -242,6 +256,11 @@ public:
                   && !decltype(braces_assign<iota_interval, double>(0))::value
                   && !decltype(braces_assign<iota_interval, interval>(0))::value, "x = {1.0, 2.0}");
     static_assert(decltype(braces_assign<iota_interval>(0))::value, "x = {}");
+    static_assert(!decltype(braces_add<iota_interval>(0))::value && !decltype(braces_sub<iota_interval>(0))::value
+                  && !decltype(braces_mul<iota_interval>(0))::value && !decltype(braces_div<iota_interval>(0))::value,
+                  "x += {}, x *= {}");
+    static_assert(decltype(braces_add<iota_interval, iota_interval>(0))::value
+                  && decltype(braces_mul<iota_interval, iota_interval>(0))::value, "x += {y}");
     static_assert(!std::is_convertible<interval, iota_interval>::value, "no implicit conversion from interval");
     static_assert(!std::is_convertible<decorated_interval, iota_interval>::value, "no implicit conversion from decorated_interval");
     static_assert(!std::is_convertible<iota_interval, interval>::value, "no implicit conversion to interval");
@@ -254,6 +273,33 @@ public:
     iota_interval z = with(I(1.0, 2.0));
     z = {};
     TEST_TRUE(is(z, interval::universe(), false));
+    // x = d, x = n and x = y of a bare y assign what the constructors make,
+    // without iota; x = d of a decorated d takes its iota
+    z = 2.5;
+    TEST_TRUE(is(z, I(2.5, 2.5), false));
+    z = with(I(1.0, 2.0));
+    z = 7;
+    TEST_TRUE(is(z, I(7.0, 7.0), false));
+    z = (std::int64_t(1) << 53) + 1;
+    TEST_TRUE(is(z, I(9007199254740992.0, 9007199254740994.0), false));
+    z = with(I(1.0, 2.0));
+    z = I(3.0, 4.0);
+    TEST_TRUE(is(z, I(3.0, 4.0), false));
+    interval bare(5.0, 6.0);
+    z = std::ref(bare);
+    TEST_TRUE(is(z, I(5.0, 6.0), false));
+    const decorated_interval outside = gaol::sqrt(decorated_interval(-1.0, 4.0));
+    z = outside;
+    TEST_TRUE(outside.has_iota() && is(z, I(0.0, 2.0), true));
+    z = decorated_interval(1.0, 2.0);
+    TEST_TRUE(is(z, I(1.0, 2.0), false));
+    // A type that converts to both is assigned as a decorated one
+    struct both {
+      operator interval() const { return interval(1.0, 2.0); }
+      operator decorated_interval() const { return gaol::sqrt(decorated_interval(-1.0, 4.0)); }
+    };
+    z = both();
+    TEST_TRUE(is(z, I(0.0, 2.0), true));
   }
 
   void test_construction()

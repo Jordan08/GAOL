@@ -109,6 +109,32 @@ namespace gaol_core {
     */
     iota_interval(std::initializer_list<double>) = delete;
 
+    /*!
+      x = d and x = n assign iota_interval(d) and iota_interval(n), x = y, y a
+      bare interval, iota_interval(y), without iota, and x = d, d a decorated
+      interval, iota_interval(d), its interval part and its iota (GAOL v5,
+      decided on 2026-12-28). Templates, whose types braces do not give, so
+      that x = {} stays x = iota_interval() and x = {2.0} does not compile. A
+      type that converts to a decorated interval too is assigned as one
+    */
+    template <class T, typename std::enable_if<std::is_arithmetic<T>::value, int>::type = 0>
+    iota_interval& operator=(T n) { return *this = iota_interval(n); }
+    template <class T, typename std::enable_if<std::is_convertible<const T&, decorated_interval>::value
+                                               && !std::is_convertible<const T&, iota_interval>::value, int>::type = 0>
+    iota_interval& operator=(const T& y)
+    {
+      const decorated_interval& d = y;
+      return *this = iota_interval(d);
+    }
+    template <class T, typename std::enable_if<std::is_convertible<const T&, interval>::value
+                                               && !std::is_convertible<const T&, decorated_interval>::value
+                                               && !std::is_convertible<const T&, iota_interval>::value, int>::type = 0>
+    iota_interval& operator=(const T& y)
+    {
+      const interval& bare = y;
+      return *this = iota_interval(bare);
+    }
+
     //! x U {iota}
     GAOL_NODISCARD static iota_interval with_iota(const interval& x) { return iota_interval(x, true); }
     //! {iota}: the empty set and iota
@@ -253,6 +279,11 @@ namespace gaol_core {
   GAOL_INLINE iota_interval& operator-=(iota_interval& x, double d) { return x = x - d; }
   GAOL_INLINE iota_interval& operator*=(iota_interval& x, double d) { return x = x * d; }
   GAOL_INLINE iota_interval& operator/=(iota_interval& x, double d) { return x = x / d; }
+  // x += {} and the like do not compile, as on a decorated interval
+  iota_interval& operator+=(iota_interval& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
+  iota_interval& operator-=(iota_interval& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
+  iota_interval& operator*=(iota_interval& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
+  iota_interval& operator/=(iota_interval& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
 
   // The operators with an integer, as those of decorated_interval
   template <class T, gaol_detail::if_integer<T> = 0>
