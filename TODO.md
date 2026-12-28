@@ -271,16 +271,23 @@ tests de domaine et de continuité de ses fonctions sont écrits pour
 `interval2f`, types de RISC-V), aucun n'existant pour l'essayer (*décidé le 28
 décembre*, `TODO_DONE.md` 3.118).
 
-La relecture du commit des accolades (28 décembre) n'a rien trouvé de bloquant.
-Restent, pour une petite pull request après les fusions de #508, #510 et #513,
-pour ne pas relancer leur CI :
+## #515 : `x = {}`, et ce qui reste à décider
 
-- documenter que `x = {}` ne compile pas sur un intervalle décoré ;
-- documenter que `set_dec()` rend le vide pour un objet qui n'est pas un
-  intervalle, là où `new_dec()` le garde, et préciser le commentaire « braces
-  being no operand of theirs » de `gaol_decorated.h` ;
-- trois contrôles d'accolades dans `tests/decorated.cpp` (`gaol_pown_ll`,
-  `gaol_pow_hybrid`, `gaol_pow_real`).
+- **#515, ouverte** (vers `dev`) : `x = {}` affecte l'ensemble entier à un
+  intervalle, au lieu de [0, 0] (`TODO_DONE.md` 3.119). Les retouches
+  correspondantes sont dans #508 (`5049ce5a`) et #513 (`e6f52766`), relues le
+  28 décembre.
+- **Sa part de la synthèse** : sa section « Pour `doc/differences.md` et
+  `ChangeLog` ».
+- **À décider** : les affectations composées prennent `{}` pour le nombre 0
+  (`x *= {}` donne [0, 0]) : les laisser, ou les traiter aussi ?
+- **À décider** : `interval_exception` est un `enum class` sur `unsigned char`,
+  passé par valeur au gestionnaire de `set_exception_handler()` (#505, dans
+  `dev-deco`, aucune version publiée). Avec une bibliothèque compilée par GCC et
+  un programme compilé par Clang 18 ou 21, le gestionnaire reçoit une valeur
+  fausse : `e == interval_exception::IntvlPartOfNaI` est faux (reproduit le
+  28 décembre). Correction proposée : `int`, dans une petite pull request sur
+  `dev-deco`, avec son test.
 
 ## La PR ι : les intervalles totaux
 
@@ -288,9 +295,12 @@ pour ne pas relancer leur CI :
 `iota_interval`, un intervalle et ι, « pas un nombre », et `has_iota()` sur les
 intervalles décorés, d'après <https://webperso.ensta.fr/jaulin/paper_iota.pdf>.
 Demandée par le mainteneur « dans une futur PR » le 24 décembre, à la suite
-d'une autre session ; ses réponses sont dans `TODO_DONE.md` 3.116 et 3.117. Sa
-CI est verte ; elle n'a pas eu de relecture indépendante. Reste :
+d'une autre session ; ses réponses sont dans `TODO_DONE.md` 3.116, 3.117 et
+3.119. Seul son `x = {}` a eu une relecture indépendante (28 décembre). Reste :
 
+- **À décider** : `iota_interval` n'a pas `x = 2.0` ni `x = y`, que les
+  intervalles décorés ont ; et `iota_interval x{y}` (y nu) compile, là où
+  `decorated_interval x{y}` ne compile pas.
 - **Les fonctions inverses** (*décidé le 27 décembre*) : toutes écrites sur
   `marked_interval`, donc pour les décorés et pour `iota_interval`, dans une
   pull request à part empilée sur #513, avec les noms en `_rel` de GAOL. C'est à

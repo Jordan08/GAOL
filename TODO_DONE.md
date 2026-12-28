@@ -13873,6 +13873,29 @@ Sur les intervalles décorés (#508, ouverte), le mainteneur répond :
 
 (*Décidé le 28 décembre.*)
 
+### 3.119 Le 28 décembre : les accolades et les affectations
+
+Sur `x = 2.0` et `x = {}`, qui ne compilaient pas sur un intervalle décoré, le
+mainteneur répond :
+
+- « Ajouter aussi x = nu » : `x = d`, `x = n` et `x = y` (nu, `new_dec(y)`)
+  affectent un intervalle décoré ;
+- « faire une PR à part sur dev pour que : sur un interval nu, x={} donne
+  Entire. Puis corrige le #508, pou que: Sur un interval décoré, ça donne
+  Entire_dac. Sur un intervalle iata, ça donne Entire (sans le iota). » : #515
+  vers `dev` (un intervalle nu recevait [0, 0]), puis #508 et #513 ;
+- « Maintenant pour tout » : ces retouches et celles de la relecture de #508
+  tout de suite, sans attendre les fusions.
+
+Il demande ensuite comment interdire la création d'un intervalle avec des
+accolades, et les conséquences d'un `interval(std::initializer_list<double>) =
+delete;`. Sur ces conséquences (`interval x{1.0, 2.0};`, accepté par
+GAOL 5.2.0, ne compilerait plus ; #508 et #513 affirment que
+`sqrt({1.0, 4.0})` compile), il répond « non » : les accolades continuent de
+construire un intervalle nu, et la décision du 26 décembre reste.
+
+(*Décidé le 28 décembre.*)
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
