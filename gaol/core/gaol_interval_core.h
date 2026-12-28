@@ -214,7 +214,14 @@ namespace gaol_core {
     a syntax error throws). The functions of GAOL calling one of the
     operations that signal are not noexcept.
   */
-  enum class interval_exception : unsigned char {
+  /*
+    An int, though the four values fit in a char: a handler takes the
+    exception by value, and Clang reads the whole register, which it expects
+    the caller to have filled, where GCC sets the first byte of it alone: the
+    handler of a program built by Clang got a wrong value from GAOL built by
+    GCC
+  */
+  enum class interval_exception : int {
     UndefinedOperation,
     PossiblyUndefinedOperation,
     IntvlPartOfNaI,
