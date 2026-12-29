@@ -320,20 +320,26 @@ indépendante. Reste :
   l'algorithme « optimal » de la page 7 perd des solutions ; leur code publié,
   qui applique l'algorithme 5, est correct. Rien n'est envoyé
   (`TODO_AFTER.md` 2.6).
-- **À décider** : une architecture commune à tous les intervalles marqués,
-  demandée le 29 décembre (« une architecture simple [...] fait 3
-  propositions »). Présentées dans la conversation, maquettes compilées avec
-  GCC 15 et Clang 21 : (1) une classe par type sur la base commune, chaque
-  fonction écrite une fois en gabarit contraint, `min` et `max` doublés d'une
-  fonction amie de la base (sinon ambigus avec `std::`) ; (2) un seul gabarit
-  `marked<I, Mark>`, les types étant des alias ; (3) une liste des fonctions
-  dans un fichier `.def`, d'où chaque classe est engendrée. Conseil actuel :
-  (1) sans étage dans la bibliothèque, chaque calcul écrit une fois en gabarit
-  dans un en-tête installé, comme le sont déjà `+ - * /` : ni liste ni macro.
-  Essayé sur les 55 fonctions ordinaires, compilées en code utilisateur :
-  15286 cas identiques à ceux de la bibliothèque (GCC 15, Clang 21, avec et
-  sans `-ffast-math`). Coût : un objet convertible en intervalle marqué n'est
-  plus accepté, et les calculs prennent les options de l'utilisateur.
+- **L'architecture commune des intervalles marqués** (demandée le 29 décembre,
+  la proposition retenue le même jour ; à coder sur sa demande) : la base
+  `marked_interval`, une classe par type avec ce qui lui est propre, les règles
+  de marque, et chaque calcul écrit une fois en gabarit de `gaol_core` dans un
+  en-tête installé, sans liste ni étage `dec::` et `total::` dans la
+  bibliothèque. Le travail :
+  - #508 : `gaol_marked_functions.h` installé, incluant
+    `gaol_interval_core.h` (essayé : sans cela l'inclusion est circulaire) ;
+    les calculs en gabarits publics ; `min` et `max` doublés d'une amie de la
+    base (ambigus avec `std::`), les opérateurs en amies ; dans
+    `gaol_ieee1788`, convertir un argument avant de le passer au gabarit ;
+  - #510 : reporter ; #513 : `total_interval` réduit à sa classe et à ses
+    règles ; #516 : les `_rel` restent compilées ;
+  - avant de toucher au code, relever les résultats de toutes les fonctions,
+    qui doivent rester les mêmes ; tester en code utilisateur avec
+    `-ffast-math`, et les appels sans qualification sous `using namespace std` ;
+    mesurer de nouveau les coûts.
+  Restent compilés : `set_dec`, les textes et les réciproques. Un objet
+  seulement convertible en intervalle marqué ne sera plus pris par les
+  fonctions.
 - **À décider** : `gaol_ieee1788::intervalToText` écrit `U {iota}`, qui n'est
   pas un littéral d'IEEE 1788-2015 : garder l'aller-retour, ou écrire le
   littéral de la norme sans ι (le conseil de la session) ?
