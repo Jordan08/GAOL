@@ -1360,8 +1360,8 @@ and has nothing to do with its base:
   function template of the program with the same name, such as
   `template <class T> T sqr(const T&)`, is taken instead of GAOL's for a
   decorated argument, without a message; `gaol::sqr(x)` names GAOL's.
-  `gaol::pow()` and the functions that only the standard names (`recip`,
-  `pown`...) convert their arguments;
+  `gaol::pow()`, `exact_string()` and the functions that only the standard
+  names (`recip`, `pown`...) convert their arguments;
 - the operators, and `min()` and `max()` called without a namespace, are
   functions of the base, found by the type of an argument: they convert the
   other one, and win over such a template. No name calls a decorated operator
