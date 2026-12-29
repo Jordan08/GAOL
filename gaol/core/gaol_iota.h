@@ -220,6 +220,74 @@ namespace gaol_detail {
   GAOL_PUBLIC iota_interval cancel_plus(const iota_interval& x, const iota_interval& y);
   GAOL_PUBLIC iota_interval integer(const iota_interval& x);
   GAOL_PUBLIC std::string exact_string(const iota_interval& x);
+
+  // The reverse functions (gaol/core/gaol_iota_reverse.cpp)
+  GAOL_PUBLIC iota_interval sqr_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval sqrt_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval rsqrt_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval inverse_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval invabs_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval exp_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval exp2_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval exp10_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval expm1_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval exp2m1_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval exp10m1_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval log_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval log2_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval log10_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval log1p_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval log2p1_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval log10p1_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval sin_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval cos_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval tan_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval asin_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval acos_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval atan_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval sinpi_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval cospi_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval tanpi_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval asinpi_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval acospi_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval atanpi_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval sinh_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval cosh_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval tanh_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval asinh_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval acosh_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval atanh_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval sign_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval ceil_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval floor_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval trunc_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval round_ties_to_even_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval round_ties_to_away_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval erf_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval erfc_rel(const iota_interval& c, const iota_interval& x);
+  GAOL_PUBLIC iota_interval add_rel(const iota_interval& c, const iota_interval& y, const iota_interval& x);
+  GAOL_PUBLIC iota_interval sub_rel_x(const iota_interval& c, const iota_interval& y, const iota_interval& x);
+  GAOL_PUBLIC iota_interval sub_rel_y(const iota_interval& c, const iota_interval& x, const iota_interval& y);
+  GAOL_PUBLIC iota_interval div_rel(const iota_interval& c, const iota_interval& y, const iota_interval& x);
+  GAOL_PUBLIC iota_interval div_rel_x(const iota_interval& c, const iota_interval& y, const iota_interval& x);
+  GAOL_PUBLIC iota_interval div_rel_y(const iota_interval& c, const iota_interval& x, const iota_interval& y);
+  GAOL_PUBLIC iota_interval max_rel(const iota_interval& c, const iota_interval& y, const iota_interval& x);
+  GAOL_PUBLIC iota_interval min_rel(const iota_interval& c, const iota_interval& y, const iota_interval& x);
+  GAOL_PUBLIC iota_interval atan2_rel_y(const iota_interval& c, const iota_interval& x, const iota_interval& y);
+  GAOL_PUBLIC iota_interval atan2_rel_x(const iota_interval& c, const iota_interval& y, const iota_interval& x);
+  GAOL_PUBLIC iota_interval atan2pi_rel_y(const iota_interval& c, const iota_interval& x, const iota_interval& y);
+  GAOL_PUBLIC iota_interval atan2pi_rel_x(const iota_interval& c, const iota_interval& y, const iota_interval& x);
+  GAOL_PUBLIC iota_interval pow_rel(const iota_interval& c, const iota_interval& y, const iota_interval& x);
+  GAOL_PUBLIC iota_interval pow_exponent_rel(const iota_interval& c, const iota_interval& h, const iota_interval& y);
+  GAOL_PUBLIC iota_interval pow_standard_rel(const iota_interval& c, const iota_interval& y, const iota_interval& x);
+  GAOL_PUBLIC iota_interval pow_standard_exponent_rel(const iota_interval& c, const iota_interval& h, const iota_interval& y);
+  GAOL_PUBLIC iota_interval hypot_rel(const iota_interval& c, const iota_interval& y, const iota_interval& x);
+  GAOL_PUBLIC iota_interval compoundm1_rel(const iota_interval& c, const iota_interval& y, const iota_interval& x);
+  GAOL_PUBLIC iota_interval compoundm1_exponent_rel(const iota_interval& c, const iota_interval& h, const iota_interval& y);
+  GAOL_PUBLIC iota_interval fma_rel(const iota_interval& c, const iota_interval& b, const iota_interval& d, const iota_interval& a);
+  GAOL_PUBLIC iota_interval fma_addend_rel(const iota_interval& c, const iota_interval& a, const iota_interval& b, const iota_interval& d);
+  GAOL_PUBLIC iota_interval nth_root_rel(const iota_interval& c, long long q, const iota_interval& x);
+  GAOL_PUBLIC iota_interval pown_rel(const iota_interval& c, long long q, const iota_interval& x);
   } // namespace total
 
 } // namespace gaol_detail
@@ -427,6 +495,123 @@ namespace gaol_core {
 
 #undef GAOL_TOTAL_FUNCTION
 #undef GAOL_TOTAL_FUNCTION_2
+
+  /*
+    The reverse (relational) functions, under GAOL's names (GAOL v5). Each
+    one contracts its last argument, x: the hull of the t of x for which the
+    constraint holds, iota among them. c is where the result of the reversed
+    function must lie, and y, h, a, b and d hold its other arguments, as for
+    div_rel(). A reverse takes the name of the inverse function where there is
+    one, as GAOL does (sqrt_rel() reverses sqr(), asin_rel() reverses sin()):
+    sqr_rel() reverses sqrt(), sin_rel() asin(), exp_rel() log(), log_rel()
+    exp(), pown_rel() nth_root(); and that of the function otherwise
+    (floor_rel(), rsqrt_rel()...). add_rel(), sub_rel_x(), sub_rel_y(),
+    div_rel_x() and div_rel_y() reverse x + y, x - y and x / y, and div_rel()
+    x * y.
+
+    The iota of a result is that of x, where c holds iota; a function is
+    applied to iota, or outside its domain, only there (gaol_iota_reverse.cpp
+    gives the rules). So
+      add_rel([5], [1] U {iota}, [0, 10] U {iota}) is [4],
+      add_rel([5] U {iota}, [1] U {iota}, [0, 10] U {iota}) is
+      [0, 10] U {iota}, every x giving iota with y = iota,
+    and sqr_rel([-1, 2] U {iota}, [-2, 9]) is [-2, 4].
+
+    erf_rel() and erfc_rel() keep x or empty it, GAOL having no reverse of
+    erf(). There is no reverse of integer(), of the cancellations nor of
+    pow(x, p) for a double p (pow_rel() with iota_interval(p)); that of -x is
+    x & -c, which is exact
+  */
+#define GAOL_TOTAL_REVERSE(name) \
+  template <int = 0> \
+  GAOL_NODISCARD GAOL_INLINE iota_interval name(const iota_interval& c, const iota_interval& x) \
+  { return gaol_detail::total::name(c, x); }
+#define GAOL_TOTAL_REVERSE_2(name, y, x) \
+  template <int = 0> \
+  GAOL_NODISCARD GAOL_INLINE iota_interval name(const iota_interval& c, const iota_interval& y, const iota_interval& x) \
+  { return gaol_detail::total::name(c, y, x); }
+#define GAOL_TOTAL_REVERSE_3(name, a, b, x) \
+  template <int = 0> \
+  GAOL_NODISCARD GAOL_INLINE iota_interval name(const iota_interval& c, const iota_interval& a, const iota_interval& b, \
+                                                const iota_interval& x) \
+  { return gaol_detail::total::name(c, a, b, x); }
+
+  GAOL_TOTAL_REVERSE(sqr_rel)
+  GAOL_TOTAL_REVERSE(sqrt_rel)
+  GAOL_TOTAL_REVERSE(rsqrt_rel)
+  GAOL_TOTAL_REVERSE(inverse_rel)
+  GAOL_TOTAL_REVERSE(invabs_rel)
+  GAOL_TOTAL_REVERSE(exp_rel)
+  GAOL_TOTAL_REVERSE(exp2_rel)
+  GAOL_TOTAL_REVERSE(exp10_rel)
+  GAOL_TOTAL_REVERSE(expm1_rel)
+  GAOL_TOTAL_REVERSE(exp2m1_rel)
+  GAOL_TOTAL_REVERSE(exp10m1_rel)
+  GAOL_TOTAL_REVERSE(log_rel)
+  GAOL_TOTAL_REVERSE(log2_rel)
+  GAOL_TOTAL_REVERSE(log10_rel)
+  GAOL_TOTAL_REVERSE(log1p_rel)
+  GAOL_TOTAL_REVERSE(log2p1_rel)
+  GAOL_TOTAL_REVERSE(log10p1_rel)
+  GAOL_TOTAL_REVERSE(sin_rel)
+  GAOL_TOTAL_REVERSE(cos_rel)
+  GAOL_TOTAL_REVERSE(tan_rel)
+  GAOL_TOTAL_REVERSE(asin_rel)
+  GAOL_TOTAL_REVERSE(acos_rel)
+  GAOL_TOTAL_REVERSE(atan_rel)
+  GAOL_TOTAL_REVERSE(sinpi_rel)
+  GAOL_TOTAL_REVERSE(cospi_rel)
+  GAOL_TOTAL_REVERSE(tanpi_rel)
+  GAOL_TOTAL_REVERSE(asinpi_rel)
+  GAOL_TOTAL_REVERSE(acospi_rel)
+  GAOL_TOTAL_REVERSE(atanpi_rel)
+  GAOL_TOTAL_REVERSE(sinh_rel)
+  GAOL_TOTAL_REVERSE(cosh_rel)
+  GAOL_TOTAL_REVERSE(tanh_rel)
+  GAOL_TOTAL_REVERSE(asinh_rel)
+  GAOL_TOTAL_REVERSE(acosh_rel)
+  GAOL_TOTAL_REVERSE(atanh_rel)
+  GAOL_TOTAL_REVERSE(sign_rel)
+  GAOL_TOTAL_REVERSE(ceil_rel)
+  GAOL_TOTAL_REVERSE(floor_rel)
+  GAOL_TOTAL_REVERSE(trunc_rel)
+  GAOL_TOTAL_REVERSE(round_ties_to_even_rel)
+  GAOL_TOTAL_REVERSE(round_ties_to_away_rel)
+  GAOL_TOTAL_REVERSE(erf_rel)
+  GAOL_TOTAL_REVERSE(erfc_rel)
+  GAOL_TOTAL_REVERSE_2(add_rel, y, x)
+  GAOL_TOTAL_REVERSE_2(sub_rel_x, y, x)
+  GAOL_TOTAL_REVERSE_2(sub_rel_y, x, y)
+  GAOL_TOTAL_REVERSE_2(div_rel, y, x)
+  GAOL_TOTAL_REVERSE_2(div_rel_x, y, x)
+  GAOL_TOTAL_REVERSE_2(div_rel_y, x, y)
+  GAOL_TOTAL_REVERSE_2(max_rel, y, x)
+  GAOL_TOTAL_REVERSE_2(min_rel, y, x)
+  GAOL_TOTAL_REVERSE_2(atan2_rel_y, x, y)
+  GAOL_TOTAL_REVERSE_2(atan2_rel_x, y, x)
+  GAOL_TOTAL_REVERSE_2(atan2pi_rel_y, x, y)
+  GAOL_TOTAL_REVERSE_2(atan2pi_rel_x, y, x)
+  GAOL_TOTAL_REVERSE_2(pow_rel, y, x)
+  GAOL_TOTAL_REVERSE_2(pow_exponent_rel, h, y)
+  GAOL_TOTAL_REVERSE_2(pow_standard_rel, y, x)
+  GAOL_TOTAL_REVERSE_2(pow_standard_exponent_rel, h, y)
+  GAOL_TOTAL_REVERSE_2(hypot_rel, y, x)
+  GAOL_TOTAL_REVERSE_2(compoundm1_rel, y, x)
+  GAOL_TOTAL_REVERSE_2(compoundm1_exponent_rel, h, y)
+  GAOL_TOTAL_REVERSE_3(fma_rel, b, d, a)
+  GAOL_TOTAL_REVERSE_3(fma_addend_rel, a, b, d)
+  //! {t in x | t^q is in c}, the reverse of pown(x, q), as that of a bare interval
+  template <class D, class T, gaol_detail::if_iota<D> = 0, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE iota_interval nth_root_rel(const D& c, T q, const iota_interval& x)
+  { return gaol_detail::total::nth_root_rel(c, gaol_detail::integer_as_long_long(q), x); }
+  //! {t in x | nth_root(t, q) is in c}, the reverse of nth_root(x, q)
+  template <class D, class T, gaol_detail::if_iota<D> = 0, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE iota_interval pown_rel(const D& c, T q, const iota_interval& x)
+  { return gaol_detail::total::pown_rel(c, gaol_detail::integer_as_long_long(q), x); }
+
+#undef GAOL_TOTAL_REVERSE
+#undef GAOL_TOTAL_REVERSE_2
+#undef GAOL_TOTAL_REVERSE_3
 
   //! The same set: the same interval parts, and iota in both or in neither
   GAOL_NODISCARD GAOL_PUBLIC bool operator==(const iota_interval& x, const iota_interval& y);

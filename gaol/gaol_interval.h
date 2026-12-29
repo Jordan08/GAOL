@@ -228,6 +228,53 @@ namespace gaol {
   using gaol_core::tanpi;
   using gaol_core::trunc;
   using gaol_core::exact_string;
+  // The reverse functions of the total intervals alone (gaol/core/gaol_iota.h)
+  using gaol_core::acospi_rel;
+  using gaol_core::add_rel;
+  using gaol_core::asinpi_rel;
+  using gaol_core::atan2pi_rel_x;
+  using gaol_core::atan2pi_rel_y;
+  using gaol_core::atanpi_rel;
+  using gaol_core::ceil_rel;
+  using gaol_core::compoundm1_exponent_rel;
+  using gaol_core::compoundm1_rel;
+  using gaol_core::cos_rel;
+  using gaol_core::cosh_rel;
+  using gaol_core::cospi_rel;
+  using gaol_core::div_rel_x;
+  using gaol_core::div_rel_y;
+  using gaol_core::erf_rel;
+  using gaol_core::erfc_rel;
+  using gaol_core::exp10_rel;
+  using gaol_core::exp10m1_rel;
+  using gaol_core::exp2_rel;
+  using gaol_core::exp2m1_rel;
+  using gaol_core::exp_rel;
+  using gaol_core::expm1_rel;
+  using gaol_core::fma_addend_rel;
+  using gaol_core::fma_rel;
+  using gaol_core::hypot_rel;
+  using gaol_core::inverse_rel;
+  using gaol_core::log10_rel;
+  using gaol_core::log10p1_rel;
+  using gaol_core::log1p_rel;
+  using gaol_core::log2_rel;
+  using gaol_core::log2p1_rel;
+  using gaol_core::log_rel;
+  using gaol_core::pown_rel;
+  using gaol_core::round_ties_to_away_rel;
+  using gaol_core::round_ties_to_even_rel;
+  using gaol_core::rsqrt_rel;
+  using gaol_core::sin_rel;
+  using gaol_core::sinh_rel;
+  using gaol_core::sinpi_rel;
+  using gaol_core::sqr_rel;
+  using gaol_core::sub_rel_x;
+  using gaol_core::sub_rel_y;
+  using gaol_core::tan_rel;
+  using gaol_core::tanh_rel;
+  using gaol_core::tanpi_rel;
+  using gaol_core::trunc_rel;
 
   //! pow(I, e), pow(I, J), pow(I, p): GAOL's power, gaol_pown_ll(I, e), gaol_pow_hybrid(I, J), gaol_pow_real(I, p)
   GAOL_NODISCARD inline interval pow(const interval& I, int e) { return gaol_core::gaol_pown_ll(I, e); }

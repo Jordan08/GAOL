@@ -1617,6 +1617,70 @@ literal with `_trv` or without decoration (`"[1, 2] U {iota}"` is `[1, 2]_trv`
 with iota); with `_com`, `_dac`, `_def` or after `[nai]` the text is no literal,
 and gives NaI. `textToInterval()` refuses `U {iota}`.
 
+### The reverse functions of the total intervals (GAOL v5)
+
+A contractor removes from an argument the values that a constraint rules out.
+With iota, the operators are not enough for it: z = x + y is not equivalent to
+x = z − y, since 1 + iota = iota. Each reverse function of an `iota_interval`
+returns the hull of the values of its **last** argument for which the
+constraint holds, iota among them; the first argument is where the result of
+the reversed function must lie, and the others hold its other arguments, in the
+order of `div_rel(c, b, x)`.
+
+| Reversed | Reverse |
+|---|---|
+| `sqr`, `abs`, `sin`, `cos`, `tan`, `cosh`, `sinh`, `tanh`, `floor`, `sign` | `sqrt_rel`, `invabs_rel`, `asin_rel`, `acos_rel`, `atan_rel`, `acosh_rel`, `asinh_rel`, `atanh_rel`, `floor_rel`, `sign_rel` (those of the bare intervals) |
+| `sqrt`, `rsqrt`, `inverse`, `pow(x, n)`, `nth_root(x, q)` | `sqr_rel`, `rsqrt_rel`, `inverse_rel`, `nth_root_rel`, `pown_rel` |
+| `log`, `log2`, `log10`, `log1p`, `log2p1`, `log10p1` | `exp_rel`, `exp2_rel`, `exp10_rel`, `expm1_rel`, `exp2m1_rel`, `exp10m1_rel` |
+| `exp`, `exp2`, `exp10`, `expm1`, `exp2m1`, `exp10m1` | `log_rel`, `log2_rel`, `log10_rel`, `log1p_rel`, `log2p1_rel`, `log10p1_rel` |
+| `asin`, `acos`, `atan`, `asinh`, `acosh`, `atanh` | `sin_rel`, `cos_rel`, `tan_rel`, `sinh_rel`, `cosh_rel`, `tanh_rel` |
+| `sinpi`, `cospi`, `tanpi`, `asinpi`, `acospi`, `atanpi` | `asinpi_rel`, `acospi_rel`, `atanpi_rel`, `sinpi_rel`, `cospi_rel`, `tanpi_rel` |
+| `ceil`, `trunc`, `round_ties_to_even`, `round_ties_to_away`, `erf`, `erfc` | `ceil_rel`, `trunc_rel`, `round_ties_to_even_rel`, `round_ties_to_away_rel`, `erf_rel`, `erfc_rel` |
+| x + y, x − y, x × y, x / y, `fma` | `add_rel`, `sub_rel_x`, `sub_rel_y`, `div_rel`, `div_rel_x`, `div_rel_y`, `fma_rel`, `fma_addend_rel` |
+| `max`, `min`, `hypot`, `atan2`, `atan2pi` | `max_rel`, `min_rel`, `hypot_rel`, `atan2_rel_y`, `atan2_rel_x`, `atan2pi_rel_y`, `atan2pi_rel_x` |
+| `pow`, `pow_standard`, `compoundm1` | `pow_rel`, `pow_exponent_rel`, `pow_standard_rel`, `pow_standard_exponent_rel`, `compoundm1_rel`, `compoundm1_exponent_rel` |
+
+```cpp
+#include <iostream>
+#include <gaol/gaol.h>
+
+int main()
+{
+  using namespace gaol;
+  const iota_interval x = iota_interval::with_iota(interval(0.0, 10.0));
+  const iota_interval y = iota_interval::with_iota(interval(1.0));
+  // x + y = 5: y = iota would give iota, so y = 1
+  std::cout << add_rel(iota_interval(5.0), y, x) << '\n';  // [4]
+  // x + y in {5, iota}: every x goes with y = iota
+  std::cout << add_rel(iota_interval::with_iota(interval(5.0)), y, x) << '\n';  // [0, 10] U {iota}
+  // sqrt(x) in [-1, 2] or iota, x in [-2, 9]
+  std::cout << sqr_rel(iota_interval::with_iota(interval(-1.0, 2.0)), iota_interval(-2.0, 9.0)) << '\n';  // [-2, 4]
+  gaol::cleanup();
+}
+```
+
+- **The values of x.** A real x is kept where the function has a value in the
+  constraint; where the constraint holds iota, it is kept too where the
+  function has no value (outside its domain, `sqr_rel` keeping the negative x),
+  or where another argument can be iota: then nothing is contracted. An x that
+  holds iota keeps it where the constraint does, and nowhere else. An argument
+  with no value at all (the empty set without iota) leaves nothing.
+- **Against the article.** For x + y = z, these are the minimal contractors of
+  the article (the backward contractor of its page 7, in which the cases where
+  an argument is iota also keep the real values of the other one). Its
+  algorithm 5, which contracts nothing where z holds iota, is sound and wider.
+- **Tightness.** Those of the bare intervals are theirs. The others are a few
+  doubles wider than the tightest enclosure at most, but `compoundm1_rel`,
+  whose last `expm1` amplifies the error of its argument, as the power of
+  `pow_rel` does: some hundreds of doubles for a result next to the largest
+  double (605 at 1e300). Going through `log1p` and `expm1`, both `compoundm1`
+  reverses keep the precision next to 0. `erf_rel` and `erfc_rel` keep x or
+  empty it, GAOL having no reverse of `erf()`.
+- **Not provided.** `integer()`, `cancel_minus()`, `cancel_plus()` and
+  `pow(x, p)` for a double p have none (`pow_rel` takes `iota_interval(p)`);
+  that of −x is `x & -c`, which is exact. The decorated intervals have none:
+  the reverse functions of `gaol_ieee1788` give `trv`, without iota.
+
 ## Common errors
 
 The "Common errors" of the manual (chapter 3) give each of these with an

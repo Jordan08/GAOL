@@ -42,6 +42,8 @@ gaol_tests = [
   'decorated',
   # The total intervals and the flag iota (GAOL v5)
   'iota',
+  # Their reverse functions, checked against the forward ones (GAOL v5)
+  'iota_reverse',
 ]
 # The rounding direction after the automatic cleanup of GAOL, read by a
 # function registered in a constructor of priority 101, which ELF runs before

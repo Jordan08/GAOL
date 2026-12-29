@@ -1269,6 +1269,14 @@ which `numbers` checks there too.
   empty input adds iota, where `&` keeps the iota of either input, where an
   operation outside its domain gives a decorated interval without iota, and
   where `==` does not compare iota.
+- **`iota_reverse`:** the reverse functions of the total intervals. Points of
+  x and of the other arguments, iota among them, are taken through the forward
+  function, and each point that satisfies the constraint for sure must be in
+  the result of the reverse, which must stay in x, hold iota by the rule, and
+  without iota anywhere be the bare function; then exact results, those of the
+  article of total interval arithmetic among them. It fails where a contractor
+  forgets the values outside the domain, the case where another argument is
+  iota, or a point at an open end of a domain.
 - **`core_math`:** the bounds of the elementary functions against CORE-MATH
   itself. CORE-MATH is correctly rounded in the rounding direction in effect,
   so the tightest bounds of f at a double x are the values it gives rounding
