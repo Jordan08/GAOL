@@ -323,11 +323,12 @@ indépendante. Reste :
 - **À décider** : une architecture commune à tous les intervalles marqués,
   demandée le 29 décembre (« une architecture simple [...] fait 3
   propositions »). Présentées dans la conversation, maquettes compilées avec
-  GCC 15 et Clang 21 : (1) les classes gardées, chaque fonction écrite une
-  fois en gabarit contraint, `min` et `max` restant écrits par type (sinon
-  ambigus avec `std::`) ; (2) un seul gabarit `marked<I, Mark>`, les types
-  étant des alias (le conseil de la session) ; (3) une liste des fonctions
-  dans un fichier `.def`, d'où chaque classe est engendrée.
+  GCC 15 et Clang 21 : (1) une classe par type sur la base commune, chaque
+  fonction écrite une fois en gabarit contraint, `min` et `max` doublés d'une
+  fonction amie de la base (sinon ambigus avec `std::`) ; (2) un seul gabarit
+  `marked<I, Mark>`, les types étant des alias ; (3) une liste des fonctions
+  dans un fichier `.def`, d'où chaque classe est engendrée. Le conseil de la
+  session est (1), après sa question sur les inconvénients d'un alias.
 - **À décider** : `gaol_ieee1788::intervalToText` écrit `U {iota}`, qui n'est
   pas un littéral d'IEEE 1788-2015 : garder l'aller-retour, ou écrire le
   littéral de la norme sans ι (le conseil de la session) ?
