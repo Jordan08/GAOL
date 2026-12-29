@@ -1267,6 +1267,11 @@ that a `std::invalid_argument` thrown by the handler through
 `gaol_ieee1788::textToInterval()` reaches the program. These exceptions are no
 floating-point exception flags: GAOL raises no `FE_*` flag for them.
 
+The constructors of the SSE2 and NEON intervals from a register,
+`interval(const __m128d&)` and `interval(const float64x2_t&)`, signal
+`UndefinedOperation` too, for a lane at −∞ (l = +∞ or u = −∞), and give the
+empty set.
+
 ```cpp
 #include <iostream>
 #include <gaol/gaol_ieee1788.h>
