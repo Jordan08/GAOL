@@ -88,7 +88,8 @@ library_core_includedir = $(includedir)/gaol/core
 library_core_include_HEADERS = core/gaol_interval_core.h \
 	core/gaol_interval_detail.h core/gaol_interval_fpu.h \
 	core/gaol_interval_neon.h core/gaol_interval_sse.h \
-	core/gaol_marked_interval.h core/gaol_decorated.h
+	core/gaol_marked_interval.h core/gaol_marked_functions.h \
+	core/gaol_decorated.h
 
 # The header of the parser of the strings, which gaol_ieee1788.h includes:
 # installed in gaol/parser/ as in the sources
@@ -113,8 +114,7 @@ noinst_HEADERS = math/gaol_core_math.h \
 	core/gaol_interval_fpu_impl.h core/gaol_interval_avx512_impl.h \
 	math/gaol_double_op.h \
 	math/gaol_ldexp.h math/gaol_roundeven.h math/gaol_round.h \
-	math/gaol_fma.h math/gaol_compoundm1.h \
-	core/gaol_marked_functions.h
+	math/gaol_fma.h math/gaol_compoundm1.h
 
 tags: TAGS
 	etags --language=c++ *.cpp *.h *.c core/*.cpp core/*.h math/*.h

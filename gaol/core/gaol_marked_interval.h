@@ -19,11 +19,17 @@
   mark is a decoration, is the one GAOL has. A class of marked intervals
   derives from marked_interval<itself, type of the interval, rules of the
   mark>, and adds no data: it is the interval and the mark, in this order,
-  without any virtual function. Its operations are written once for all the
-  marked intervals, on the rules of their mark: here those that are inline
-  functions of the installed headers, and in
-  gaol/core/gaol_marked_functions.h, which is not installed, those of the
-  library.
+  without any virtual function.
+
+  Each operation is written once for all the marked intervals, on the rules of
+  their mark. The operators, min() and max() are friends of the base, here:
+  found by argument-dependent lookup, plain functions that convert their
+  arguments, and, for min() and max(), ones that win over std::min() and
+  std::max() in a program that opens std. The named functions are templates of
+  gaol_core over marked_interval, in gaol/core/gaol_marked_functions.h: they
+  take a marked interval or a class derived from one, but no type that only
+  converts to one, and nothing is deduced from braces, which leave a call such
+  as sqrt({1.0, 2.0}) to the bare function.
 
   The rules of a mark, a class Mark, say what the mark of a result is, from
   those of the inputs and from what the operation finds of itself over their
@@ -40,58 +46,31 @@
   - outside_domain(m), of one whose inputs leave its domain;
   - not_point_function(m), of one that is no interval extension of a point
     function (the intersection);
-  - invalid(m), whether m says that there is no interval (NaI).
+  - invalid(m), whether m says that there is no interval (NaI);
+  - no_number(), the mark of the empty set that an operand that is no real
+    number gives (x + d for an infinite d or a NaN);
+  - same(a, b), whether marks a and b leave two equal interval parts equal.
 */
 
 #ifndef GAOL_MARKED_INTERVAL_H
 #define GAOL_MARKED_INTERVAL_H
 
+#include <initializer_list>
+
 #include "gaol/core/gaol_interval_core.h"
 
-/* GAOL_MARKED_BODY: a generic function of the marked intervals that is the
-   body of a function of one of their classes, inlined into it, so that the
-   code of that function, and the choice a compiler makes of inlining it, are
-   those of a function written for the class (GAOL v5) */
+/* GAOL_MARKED_BODY: a generic function of the marked intervals, inlined where
+   it is called: the bare function it calls, and what it computes of the mark
+   beside it (GAOL v5) */
 #if defined(__GNUC__)
 #  define GAOL_MARKED_BODY inline __attribute__((always_inline))
 #else
 #  define GAOL_MARKED_BODY __forceinline
 #endif
 
-namespace gaol_detail {
-  struct marked_access;
-}
-
 namespace gaol_core {
-
-  /*!
-    \brief An interval of type I and a mark of the rules Mark, the base of the
-    class Derived (GAOL v5)
-
-    Only Derived and the code of GAOL make one, or read its two members: see
-    decorated_interval for what a program uses.
-  */
-  template <class Derived, class I, class Mark>
-  class GAOL_PUBLIC marked_interval {
-  public:
-    //! The type of the interval
-    using interval_type = I;
-    //! The rules of the mark
-    using mark_rules = Mark;
-    //! The type of the mark
-    using mark_type = typename Mark::type;
-
-  private:
-    I x_;
-    mark_type m_;
-
-    marked_interval(const I& x, mark_type m) : x_(x), m_(m) {}
-
-    friend Derived;
-    friend struct gaol_detail::marked_access;
-  };
-
-} // namespace gaol_core
+  template <class Derived, class I, class Mark> class marked_interval;
+}
 
 namespace gaol_detail {
 
@@ -135,6 +114,13 @@ namespace gaol_detail {
     return make_marked<D>(r, inside ? D::mark_rules::continuous(m, r) : D::mark_rules::outside_domain(m));
   }
 
+  // What an operand that is no real number gives
+  template <class D>
+  GAOL_INLINE D no_number_result()
+  {
+    return make_marked<D>(D::interval_type::emptyset(), D::mark_rules::no_number());
+  }
+
   // Whether the nonempty interval x does not hold 0, on the bounds compared as
   // bounds, which the modes that flush the subnormals to zero do not change
   GAOL_INLINE bool dec_without_zero(const gaol_core::interval& x)
@@ -161,11 +147,18 @@ namespace gaol_detail {
 #endif
   }
 
+  // Whether the double d is a finite number, which an operation takes as an
+  // exact parameter (GAOL v5)
+  GAOL_INLINE bool dec_parameter(double d)
+  {
+    return (bound_bits(d) & 0x7ff0000000000000ULL) != 0x7ff0000000000000ULL;
+  }
+
   /*
-    The operations of the marked intervals that are inline functions, for the
-    classes of marked intervals, D, whose operators call them. The second
-    template parameter, D::mark_rules, leaves the bare intervals out: the bare
-    functions, of gaol_core, are found for the interval parts by their type
+    The computations behind the operators, min() and max() of the marked
+    intervals, D. The second template parameter, D::mark_rules, leaves the bare
+    intervals out: the bare functions, of gaol_core, are found for the interval
+    parts by their type
   */
   namespace marked {
 
@@ -209,31 +202,237 @@ namespace gaol_detail {
       return make_marked<D>(-part(x), mark_of(x));
     }
 
-    /*
-      rootn of Table 10.5, for an integer q of any type: defined everywhere for
-      an odd q > 0, on [0, +oo] for an even one, where x does not hold 0 for an
-      odd q < 0, on (0, +oo] for an even one; nth_root(x, 0) has no value, as
-      GAOL's nth_root(x, 0) is empty
-    */
-    template <class D, class T, class = typename D::mark_rules>
-    GAOL_MARKED_BODY D nth_root(const D& x, T q)
+    // An operation that is no interval extension of a point function (11.7.1),
+    // of result r, and NaI for a NaI input
+    template <class D, class = typename D::mark_rules>
+    GAOL_INLINE D relational_result(typename D::mark_type m, const typename D::interval_type& r)
     {
-      const typename D::interval_type& a = part(x);
-      const typename D::mark_type m = mark_of(x);
-      if (q == 0) {
-        // The empty set, by the bare function, which checks its operand
-        return D::mark_rules::invalid(m) ? make_marked<D>(D::interval_type::emptyset(), m)
-                                         : make_marked<D>(nth_root(a, q), D::mark_rules::outside_domain(m));
-      }
-      const bool odd = (q % 2) != 0;
-      const bool inside = !integer_is_negative(q) ? (odd || bound_greater_equal(a.left(), 0.0))
-                          : (odd ? dec_without_zero(a) : bound_greater(a.left(), 0.0));
-      const typename D::interval_type r = nth_root(a, q);
-      return partial_result<D>(m, inside, r);
+      return D::mark_rules::invalid(m) ? make_marked<D>(D::interval_type::emptyset(), m)
+                                       : make_marked<D>(r, D::mark_rules::not_point_function(m));
+    }
+
+    template <class D, class = typename D::mark_rules>
+    GAOL_INLINE D intersection(const D& x, const D& y)
+    {
+      return relational_result<D>(D::mark_rules::join(mark_of(x), mark_of(y)), part(x) & part(y));
+    }
+
+    template <class D, class = typename D::mark_rules>
+    GAOL_INLINE D hull(const D& x, const D& y)
+    {
+      return relational_result<D>(D::mark_rules::join(mark_of(x), mark_of(y)), part(x) | part(y));
+    }
+
+    template <class D, class = typename D::mark_rules>
+    GAOL_INLINE D relational_division(const D& x, const D& y)
+    {
+      return relational_result<D>(D::mark_rules::join(mark_of(x), mark_of(y)), part(x) % part(y));
+    }
+
+    template <class D, class = typename D::mark_rules>
+    GAOL_INLINE D minimum(const D& x, const D& y)
+    {
+      return continuous_result<D>(D::mark_rules::join(mark_of(x), mark_of(y)), min(part(x), part(y)));
+    }
+
+    template <class D, class = typename D::mark_rules>
+    GAOL_INLINE D maximum(const D& x, const D& y)
+    {
+      return continuous_result<D>(D::mark_rules::join(mark_of(x), mark_of(y)), max(part(x), part(y)));
     }
 
   } // namespace marked
 
 } // namespace gaol_detail
+
+namespace gaol_core {
+
+  /*!
+    \brief An interval of type I and a mark of the rules Mark, the base of the
+    class Derived (GAOL v5)
+
+    Only Derived and the code of GAOL make one, or read its two members: see
+    decorated_interval for what a program uses.
+  */
+  template <class Derived, class I, class Mark>
+  class GAOL_PUBLIC marked_interval {
+  public:
+    //! The type of the interval
+    using interval_type = I;
+    //! The rules of the mark
+    using mark_rules = Mark;
+    //! The type of the mark
+    using mark_type = typename Mark::type;
+
+    // The sum, the difference, the product and the quotient, +x and -x
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator+(const Derived& x, const Derived& y) { return gaol_detail::marked::add(x, y); }
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator-(const Derived& x, const Derived& y) { return gaol_detail::marked::sub(x, y); }
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator*(const Derived& x, const Derived& y) { return gaol_detail::marked::mul(x, y); }
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator/(const Derived& x, const Derived& y) { return gaol_detail::marked::div(x, y); }
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator-(const Derived& x) { return gaol_detail::marked::neg(x); }
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator+(const Derived& x) { return x; }
+
+    /*
+      The operators with a double d, an exact parameter (GAOL v5): what an
+      operand that is no real number gives for an infinite d or a NaN; x / 0.0
+      is outside the domain, the quotient having no value at all
+    */
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator+(const Derived& x, double d)
+    {
+      return gaol_detail::dec_parameter(d)
+        ? gaol_detail::continuous_result<Derived>(gaol_detail::mark_of(x), gaol_detail::part(x) + d)
+        : gaol_detail::no_number_result<Derived>();
+    }
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator+(double d, const Derived& x) { return x + d; }
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator-(const Derived& x, double d)
+    {
+      return gaol_detail::dec_parameter(d)
+        ? gaol_detail::continuous_result<Derived>(gaol_detail::mark_of(x), gaol_detail::part(x) - d)
+        : gaol_detail::no_number_result<Derived>();
+    }
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator-(double d, const Derived& x)
+    {
+      return gaol_detail::dec_parameter(d)
+        ? gaol_detail::continuous_result<Derived>(gaol_detail::mark_of(x), d - gaol_detail::part(x))
+        : gaol_detail::no_number_result<Derived>();
+    }
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator*(const Derived& x, double d)
+    {
+      return gaol_detail::dec_parameter(d)
+        ? gaol_detail::continuous_result<Derived>(gaol_detail::mark_of(x), gaol_detail::part(x) * d)
+        : gaol_detail::no_number_result<Derived>();
+    }
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator*(double d, const Derived& x) { return x * d; }
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator/(const Derived& x, double d)
+    {
+      const mark_type m = gaol_detail::mark_of(x);
+      if (!gaol_detail::dec_parameter(d) || Mark::invalid(m)) {
+        return gaol_detail::no_number_result<Derived>();
+      }
+      if ((gaol_detail::bound_bits(d) << 1) == 0) {
+        // x / 0: no value at all (GAOL v5), the empty set by the bare quotient,
+        // which checks its operand
+        return gaol_detail::make_marked<Derived>(gaol_detail::part(x) / d, Mark::outside_domain(m));
+      }
+      return gaol_detail::continuous_result<Derived>(m, gaol_detail::part(x) / d);
+    }
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator/(double d, const Derived& x)
+    {
+      if (!gaol_detail::dec_parameter(d)) {
+        return gaol_detail::no_number_result<Derived>();
+      }
+      // The domain tested before the quotient, in the modes of the program
+      const bool inside = gaol_detail::dec_without_zero(gaol_detail::part(x));
+      const I r = d / gaol_detail::part(x);
+      return gaol_detail::partial_result<Derived>(gaol_detail::mark_of(x), inside, r);
+    }
+
+    friend GAOL_INLINE Derived& operator+=(Derived& x, const Derived& y) { return x = x + y; }
+    friend GAOL_INLINE Derived& operator-=(Derived& x, const Derived& y) { return x = x - y; }
+    friend GAOL_INLINE Derived& operator*=(Derived& x, const Derived& y) { return x = x * y; }
+    friend GAOL_INLINE Derived& operator/=(Derived& x, const Derived& y) { return x = x / y; }
+    friend GAOL_INLINE Derived& operator+=(Derived& x, double d) { return x = x + d; }
+    friend GAOL_INLINE Derived& operator-=(Derived& x, double d) { return x = x - d; }
+    friend GAOL_INLINE Derived& operator*=(Derived& x, double d) { return x = x * d; }
+    friend GAOL_INLINE Derived& operator/=(Derived& x, double d) { return x = x / d; }
+    /*
+      x += {} and the other compound assignments of empty braces do not compile
+      (GAOL v5): {} would be the number 0.0 there, while x = {} assigns the
+      default value of Derived. A list is preferred to a double, so that these
+      deleted operators are the ones chosen; braces that hold something make no
+      such list
+    */
+    friend Derived& operator+=(Derived& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
+    friend Derived& operator-=(Derived& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
+    friend Derived& operator*=(Derived& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
+    friend Derived& operator/=(Derived& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
+
+    /*
+      The operators with an integer n, in either order (GAOL v5): with the
+      double n where it is one for certain (every int), with Derived(n), made
+      from the tightest interval containing n, otherwise, as the bare operators
+      do (interval::operator+=(T))
+    */
+    template <class T, gaol_detail::if_integer<T> = 0>
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator+(const Derived& x, T n)
+    {
+      return gaol_detail::integer_is_double(n) ? x + gaol_detail::double_of_integer(n) : x + Derived(n);
+    }
+    template <class T, gaol_detail::if_integer<T> = 0>
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator+(T n, const Derived& x) { return x + n; }
+    template <class T, gaol_detail::if_integer<T> = 0>
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator-(const Derived& x, T n)
+    {
+      return gaol_detail::integer_is_double(n) ? x - gaol_detail::double_of_integer(n) : x - Derived(n);
+    }
+    template <class T, gaol_detail::if_integer<T> = 0>
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator-(T n, const Derived& x)
+    {
+      return gaol_detail::integer_is_double(n) ? gaol_detail::double_of_integer(n) - x : Derived(n) - x;
+    }
+    template <class T, gaol_detail::if_integer<T> = 0>
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator*(const Derived& x, T n)
+    {
+      return gaol_detail::integer_is_double(n) ? x * gaol_detail::double_of_integer(n) : x * Derived(n);
+    }
+    template <class T, gaol_detail::if_integer<T> = 0>
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator*(T n, const Derived& x) { return x * n; }
+    template <class T, gaol_detail::if_integer<T> = 0>
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator/(const Derived& x, T n)
+    {
+      return gaol_detail::integer_is_double(n) ? x / gaol_detail::double_of_integer(n) : x / Derived(n);
+    }
+    template <class T, gaol_detail::if_integer<T> = 0>
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator/(T n, const Derived& x)
+    {
+      return gaol_detail::integer_is_double(n) ? gaol_detail::double_of_integer(n) / x : Derived(n) / x;
+    }
+    template <class T, gaol_detail::if_integer<T> = 0>
+    friend GAOL_INLINE Derived& operator+=(Derived& x, T n) { return x = x + n; }
+    template <class T, gaol_detail::if_integer<T> = 0>
+    friend GAOL_INLINE Derived& operator-=(Derived& x, T n) { return x = x - n; }
+    template <class T, gaol_detail::if_integer<T> = 0>
+    friend GAOL_INLINE Derived& operator*=(Derived& x, T n) { return x = x * n; }
+    template <class T, gaol_detail::if_integer<T> = 0>
+    friend GAOL_INLINE Derived& operator/=(Derived& x, T n) { return x = x / n; }
+
+    // The intersection, the union and the relational division, which are no
+    // interval extensions of point functions
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator&(const Derived& x, const Derived& y) { return gaol_detail::marked::intersection(x, y); }
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator|(const Derived& x, const Derived& y) { return gaol_detail::marked::hull(x, y); }
+    GAOL_NODISCARD friend GAOL_INLINE Derived operator%(const Derived& x, const Derived& y) { return gaol_detail::marked::relational_division(x, y); }
+
+    //! equal() of 10.5.10: the same interval parts, and marks that are the same, false for NaI
+    GAOL_NODISCARD friend GAOL_INLINE bool operator==(const Derived& x, const Derived& y)
+    {
+      return !Mark::invalid(gaol_detail::mark_of(x)) && !Mark::invalid(gaol_detail::mark_of(y))
+        && gaol_detail::part(x).set_eq(gaol_detail::part(y)) && Mark::same(gaol_detail::mark_of(x), gaol_detail::mark_of(y));
+    }
+    //! The negation of ==, false for NaI as the other comparisons are
+    GAOL_NODISCARD friend GAOL_INLINE bool operator!=(const Derived& x, const Derived& y)
+    {
+      return !Mark::invalid(gaol_detail::mark_of(x)) && !Mark::invalid(gaol_detail::mark_of(y))
+        && !(gaol_detail::part(x).set_eq(gaol_detail::part(y)) && Mark::same(gaol_detail::mark_of(x), gaol_detail::mark_of(y)));
+    }
+
+    /*
+      min() and max(), also templates of gaol_core: these friends, plain
+      functions, win over std::min() and std::max() in a program that opens
+      std, and the templates take the calls that name gaol::min()
+    */
+    GAOL_NODISCARD friend GAOL_INLINE Derived min(const Derived& x, const Derived& y) { return gaol_detail::marked::minimum(x, y); }
+    GAOL_NODISCARD friend GAOL_INLINE Derived max(const Derived& x, const Derived& y) { return gaol_detail::marked::maximum(x, y); }
+
+  private:
+    I x_;
+    mark_type m_;
+
+    marked_interval(const I& x, mark_type m) : x_(x), m_(m) {}
+
+    friend Derived;
+    friend struct gaol_detail::marked_access;
+  };
+
+} // namespace gaol_core
 
 #endif /* GAOL_MARKED_INTERVAL_H */

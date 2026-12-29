@@ -33,6 +33,10 @@
   which decorate their results trv (11.7.1), and the numeric and boolean
   functions, which discard the decorations and return NaN or false for NaI
   (11.7.2).
+
+  The operators of the decorated intervals are those of marked_interval
+  (gaol/core/gaol_marked_interval.h), and their functions those of the marked
+  intervals (gaol/core/gaol_marked_functions.h).
 */
 
 #ifndef GAOL_DECORATED_H
@@ -45,6 +49,7 @@
 
 #include "gaol/core/gaol_interval_core.h"
 #include "gaol/core/gaol_marked_interval.h"
+#include "gaol/core/gaol_marked_functions.h"
 
 namespace gaol_core {
 
@@ -133,6 +138,10 @@ namespace gaol_detail {
     static GAOL_INLINE type outside_domain(type d) { return dec_min(d, type::trv); }
     static GAOL_INLINE type not_point_function(type d) { return dec_min(d, type::trv); }
     static GAOL_INLINE bool invalid(type d) { return d == type::ill; }
+    // x + d for an infinite d or a NaN is NaI
+    static GAOL_INLINE type no_number() { return type::ill; }
+    // equal() of 10.5.10 compares the interval parts alone
+    static GAOL_INLINE bool same(type, type) { return true; }
   };
 } // namespace gaol_detail
 
@@ -275,76 +284,9 @@ namespace gaol_detail {
   template <class D>
   using if_decorated = typename std::enable_if<std::is_convertible<const D&, const gaol_core::decorated_interval&>::value, int>::type;
 
-  // Whether the double d is a finite number, which a decorated operation takes
-  // as the exact parameter [d]_com (GAOL v5: NaI otherwise)
-  GAOL_INLINE bool dec_parameter(double d)
-  {
-    return (bound_bits(d) & 0x7ff0000000000000ULL) != 0x7ff0000000000000ULL;
-  }
-
-  // The decorated functions of the library, which the templates of gaol_core
-  // below call and describe (GAOL v5)
+  // gaol_core::set_dec(), d as an int, in the library
   namespace dec {
-  using gaol_core::decorated_interval;
-  GAOL_PUBLIC decorated_interval inverse(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval sqr(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval sqrt(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval fma(const decorated_interval& x, const decorated_interval& y, const decorated_interval& z);
-  GAOL_PUBLIC decorated_interval gaol_pown_ll(const decorated_interval& x, long long e);
-  GAOL_PUBLIC decorated_interval pow_standard(const decorated_interval& x, const decorated_interval& y);
-  GAOL_PUBLIC decorated_interval gaol_pow_hybrid(const decorated_interval& x, const decorated_interval& y);
-  GAOL_PUBLIC decorated_interval gaol_pow_real(const decorated_interval& x, double p);
-  GAOL_PUBLIC decorated_interval exp(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval exp2(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval exp10(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval expm1(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval exp2m1(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval exp10m1(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval log(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval log2(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval log10(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval log1p(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval log2p1(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval log10p1(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval compoundm1(const decorated_interval& x, const decorated_interval& y);
-  GAOL_PUBLIC decorated_interval sin(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval cos(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval tan(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval asin(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval acos(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval atan(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval atan2(const decorated_interval& y, const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval sinpi(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval cospi(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval tanpi(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval asinpi(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval acospi(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval atanpi(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval atan2pi(const decorated_interval& y, const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval sinh(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval cosh(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval tanh(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval asinh(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval acosh(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval atanh(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval sign(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval ceil(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval floor(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval trunc(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval round_ties_to_even(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval round_ties_to_away(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval abs(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval min(const decorated_interval& x, const decorated_interval& y);
-  GAOL_PUBLIC decorated_interval max(const decorated_interval& x, const decorated_interval& y);
-  GAOL_PUBLIC decorated_interval hypot(const decorated_interval& x, const decorated_interval& y);
-  GAOL_PUBLIC decorated_interval rsqrt(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval erf(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval erfc(const decorated_interval& x);
-  GAOL_PUBLIC decorated_interval cancel_minus(const decorated_interval& x, const decorated_interval& y);
-  GAOL_PUBLIC decorated_interval cancel_plus(const decorated_interval& x, const decorated_interval& y);
-  GAOL_PUBLIC decorated_interval integer(const decorated_interval& x);
-  // gaol_core::set_dec(), d as an int
-  GAOL_PUBLIC decorated_interval set_dec(const gaol_core::interval& x, int d);
+  GAOL_PUBLIC gaol_core::decorated_interval set_dec(const gaol_core::interval& x, int d);
   } // namespace dec
 
 } // namespace gaol_detail
@@ -378,268 +320,12 @@ namespace gaol_core {
     return *this = gaol_core::new_dec(bare);
   }
 
-  // The sum, the difference, the product and the quotient, and -x: those of
-  // the marked intervals (gaol/core/gaol_marked_interval.h)
-  GAOL_NODISCARD GAOL_INLINE decorated_interval operator+(const decorated_interval& x, const decorated_interval& y)
-  {
-    return gaol_detail::marked::add(x, y);
-  }
-
-  GAOL_NODISCARD GAOL_INLINE decorated_interval operator-(const decorated_interval& x, const decorated_interval& y)
-  {
-    return gaol_detail::marked::sub(x, y);
-  }
-
-  GAOL_NODISCARD GAOL_INLINE decorated_interval operator*(const decorated_interval& x, const decorated_interval& y)
-  {
-    return gaol_detail::marked::mul(x, y);
-  }
-
-  GAOL_NODISCARD GAOL_INLINE decorated_interval operator/(const decorated_interval& x, const decorated_interval& y)
-  {
-    return gaol_detail::marked::div(x, y);
-  }
-
-  //! -x, defined and continuous everywhere
-  GAOL_NODISCARD GAOL_INLINE decorated_interval operator-(const decorated_interval& x)
-  {
-    return gaol_detail::marked::neg(x);
-  }
-
-  //! +x: x
-  GAOL_NODISCARD GAOL_INLINE decorated_interval operator+(const decorated_interval& x)
-  {
-    return x;
-  }
-
-  /*
-    The operators with a double d, the exact parameter [d]_com (GAOL v5): NaI
-    for an infinite d or a NaN; x / 0.0 is Empty_trv, the quotient having no
-    value at all
-  */
-  GAOL_NODISCARD GAOL_PUBLIC decorated_interval operator+(const decorated_interval& x, double d);
-  GAOL_NODISCARD GAOL_PUBLIC decorated_interval operator+(double d, const decorated_interval& x);
-  GAOL_NODISCARD GAOL_PUBLIC decorated_interval operator-(const decorated_interval& x, double d);
-  GAOL_NODISCARD GAOL_PUBLIC decorated_interval operator-(double d, const decorated_interval& x);
-  GAOL_NODISCARD GAOL_PUBLIC decorated_interval operator*(const decorated_interval& x, double d);
-  GAOL_NODISCARD GAOL_PUBLIC decorated_interval operator*(double d, const decorated_interval& x);
-  GAOL_NODISCARD GAOL_PUBLIC decorated_interval operator/(const decorated_interval& x, double d);
-  GAOL_NODISCARD GAOL_PUBLIC decorated_interval operator/(double d, const decorated_interval& x);
-
-  GAOL_INLINE decorated_interval& operator+=(decorated_interval& x, const decorated_interval& y) { return x = x + y; }
-  GAOL_INLINE decorated_interval& operator-=(decorated_interval& x, const decorated_interval& y) { return x = x - y; }
-  GAOL_INLINE decorated_interval& operator*=(decorated_interval& x, const decorated_interval& y) { return x = x * y; }
-  GAOL_INLINE decorated_interval& operator/=(decorated_interval& x, const decorated_interval& y) { return x = x / y; }
-  GAOL_INLINE decorated_interval& operator+=(decorated_interval& x, double d) { return x = x + d; }
-  GAOL_INLINE decorated_interval& operator-=(decorated_interval& x, double d) { return x = x - d; }
-  GAOL_INLINE decorated_interval& operator*=(decorated_interval& x, double d) { return x = x * d; }
-  GAOL_INLINE decorated_interval& operator/=(decorated_interval& x, double d) { return x = x / d; }
-  /*
-    x += {} and the other compound assignments of empty braces do not compile
-    (GAOL v5): {} would be the number 0.0 there, while x = {} assigns
-    Entire_dac. A list is preferred to a double, so that these deleted
-    operators are the ones chosen; braces that hold something make no such
-    list
-  */
-  decorated_interval& operator+=(decorated_interval& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
-  decorated_interval& operator-=(decorated_interval& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
-  decorated_interval& operator*=(decorated_interval& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
-  decorated_interval& operator/=(decorated_interval& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
-
-  /*
-    The operators with an integer n, in either order (GAOL v5): with the
-    double n where it is one for certain (every int), with the decorated
-    interval(n), the tightest interval containing n decorated com,
-    otherwise, as the bare operators do (interval::operator+=(T))
-  */
-  template <class T, gaol_detail::if_integer<T> = 0>
-  GAOL_NODISCARD GAOL_INLINE decorated_interval operator+(const decorated_interval& x, T n)
-  {
-    return gaol_detail::integer_is_double(n) ? x + gaol_detail::double_of_integer(n) : x + decorated_interval(n);
-  }
-  template <class T, gaol_detail::if_integer<T> = 0>
-  GAOL_NODISCARD GAOL_INLINE decorated_interval operator+(T n, const decorated_interval& x)
-  {
-    return x + n;
-  }
-  template <class T, gaol_detail::if_integer<T> = 0>
-  GAOL_NODISCARD GAOL_INLINE decorated_interval operator-(const decorated_interval& x, T n)
-  {
-    return gaol_detail::integer_is_double(n) ? x - gaol_detail::double_of_integer(n) : x - decorated_interval(n);
-  }
-  template <class T, gaol_detail::if_integer<T> = 0>
-  GAOL_NODISCARD GAOL_INLINE decorated_interval operator-(T n, const decorated_interval& x)
-  {
-    return gaol_detail::integer_is_double(n) ? gaol_detail::double_of_integer(n) - x : decorated_interval(n) - x;
-  }
-  template <class T, gaol_detail::if_integer<T> = 0>
-  GAOL_NODISCARD GAOL_INLINE decorated_interval operator*(const decorated_interval& x, T n)
-  {
-    return gaol_detail::integer_is_double(n) ? x * gaol_detail::double_of_integer(n) : x * decorated_interval(n);
-  }
-  template <class T, gaol_detail::if_integer<T> = 0>
-  GAOL_NODISCARD GAOL_INLINE decorated_interval operator*(T n, const decorated_interval& x)
-  {
-    return x * n;
-  }
-  template <class T, gaol_detail::if_integer<T> = 0>
-  GAOL_NODISCARD GAOL_INLINE decorated_interval operator/(const decorated_interval& x, T n)
-  {
-    return gaol_detail::integer_is_double(n) ? x / gaol_detail::double_of_integer(n) : x / decorated_interval(n);
-  }
-  template <class T, gaol_detail::if_integer<T> = 0>
-  GAOL_NODISCARD GAOL_INLINE decorated_interval operator/(T n, const decorated_interval& x)
-  {
-    return gaol_detail::integer_is_double(n) ? gaol_detail::double_of_integer(n) / x : decorated_interval(n) / x;
-  }
-  template <class T, gaol_detail::if_integer<T> = 0>
-  GAOL_INLINE decorated_interval& operator+=(decorated_interval& x, T n) { return x = x + n; }
-  template <class T, gaol_detail::if_integer<T> = 0>
-  GAOL_INLINE decorated_interval& operator-=(decorated_interval& x, T n) { return x = x - n; }
-  template <class T, gaol_detail::if_integer<T> = 0>
-  GAOL_INLINE decorated_interval& operator*=(decorated_interval& x, T n) { return x = x * n; }
-  template <class T, gaol_detail::if_integer<T> = 0>
-  GAOL_INLINE decorated_interval& operator/=(decorated_interval& x, T n) { return x = x / n; }
-
-  /*
-    Braces make bare intervals alone (GAOL v5). {1.0, 2.0} could make a
-    decorated_interval as well as an interval, and sqrt({1.0, 2.0}) was
-    ambiguous. The decorated functions that share the name of a bare one are
-    therefore templates whose parameter does nothing: of two functions that
-    suit a call as well, C++ takes the one that is no template, the bare one. A
-    call with a decorated interval leaves no choice, the bare functions taking
-    none, and max(x, {1.0, 2.0}) finds the deleted constructor. A class of
-    their own for the operands, which braces could not make either, would not
-    do: min(x, y) would convert to it and lose to std::min(), which converts
-    nothing, in a program that opens std. The operators stay plain functions,
-    C++ taking no braces as an operand of + or ==: only a call that names one,
-    as operator+({1.0, 2.0}, {3.0, 4.0}), is ambiguous. These templates call
-    the functions of the library, in gaol_detail::dec.
-  */
-#define GAOL_DECORATED_FUNCTION(name) \
-  template <int = 0> \
-  GAOL_NODISCARD GAOL_INLINE decorated_interval name(const decorated_interval& x) { return gaol_detail::dec::name(x); }
-#define GAOL_DECORATED_FUNCTION_2(name, x, y) \
-  template <int = 0> \
-  GAOL_NODISCARD GAOL_INLINE decorated_interval name(const decorated_interval& x, const decorated_interval& y) \
-  { return gaol_detail::dec::name(x, y); }
-
-  /*
-    The functions of Table 9.1 and of Table 10.5 that GAOL has, under GAOL's
-    names (GAOL v5): the interval part is the result of the bare function,
-    the decoration the min rule of 11.6 with the strongest local decoration
-    (12.12.2)
-  */
-  GAOL_DECORATED_FUNCTION(inverse)
-  GAOL_DECORATED_FUNCTION(sqr)
-  GAOL_DECORATED_FUNCTION(sqrt)
-  template <int = 0>
-  GAOL_NODISCARD GAOL_INLINE decorated_interval fma(const decorated_interval& x, const decorated_interval& y, const decorated_interval& z)
-  { return gaol_detail::dec::fma(x, y, z); }
-  //! x^e, pown of Table 9.1
-  template <int = 0>
-  GAOL_NODISCARD GAOL_INLINE decorated_interval gaol_pown_ll(const decorated_interval& x, long long e) { return gaol_detail::dec::gaol_pown_ll(x, e); }
-  //! pow of Table 9.1, gaol_ieee1788::pow() (pow_standard())
-  GAOL_DECORATED_FUNCTION_2(pow_standard, x, y)
-  /*!
-    GAOL's pow, gaol::pow(x, y): decorated as the function it computes, the
-    integer power for a point integer y, the standard pow otherwise, where
-    x = 0 and y = 0 has the value 1 of the integer power, so that pow over
-    [0, 1] x [0, 1] is defined but not continuous: def (GAOL v5)
-  */
-  GAOL_DECORATED_FUNCTION_2(gaol_pow_hybrid, x, y)
-  //! gaol::pow(x, p) of a double p: the integer power for an integer p, the standard pow otherwise
-  template <int = 0>
-  GAOL_NODISCARD GAOL_INLINE decorated_interval gaol_pow_real(const decorated_interval& x, double p) { return gaol_detail::dec::gaol_pow_real(x, p); }
-  /*!
-    rootn of Table 10.5, for an integer q of any type: defined everywhere for
-    an odd q > 0, on [0, +oo] for an even one, where x does not hold 0 for an
-    odd q < 0, on (0, +oo] for an even one; nth_root(x, 0) is Empty_trv, as
-    GAOL's nth_root(x, 0) is empty
-  */
-  template <class D, class T, gaol_detail::if_decorated<D> = 0, gaol_detail::if_integer<T> = 0>
-  GAOL_NODISCARD GAOL_INLINE decorated_interval nth_root(const D& operand, T q)
-  {
-    const decorated_interval& x = operand;
-    return gaol_detail::marked::nth_root(x, q);
-  }
-
-  GAOL_DECORATED_FUNCTION(exp)
-  GAOL_DECORATED_FUNCTION(exp2)
-  GAOL_DECORATED_FUNCTION(exp10)
-  GAOL_DECORATED_FUNCTION(expm1)
-  GAOL_DECORATED_FUNCTION(exp2m1)
-  GAOL_DECORATED_FUNCTION(exp10m1)
-  GAOL_DECORATED_FUNCTION(log)
-  GAOL_DECORATED_FUNCTION(log2)
-  GAOL_DECORATED_FUNCTION(log10)
-  GAOL_DECORATED_FUNCTION(log1p)
-  GAOL_DECORATED_FUNCTION(log2p1)
-  GAOL_DECORATED_FUNCTION(log10p1)
-  GAOL_DECORATED_FUNCTION_2(compoundm1, x, y)
-
-  GAOL_DECORATED_FUNCTION(sin)
-  GAOL_DECORATED_FUNCTION(cos)
-  GAOL_DECORATED_FUNCTION(tan)
-  GAOL_DECORATED_FUNCTION(asin)
-  GAOL_DECORATED_FUNCTION(acos)
-  GAOL_DECORATED_FUNCTION(atan)
-  GAOL_DECORATED_FUNCTION_2(atan2, y, x)
-  GAOL_DECORATED_FUNCTION(sinpi)
-  GAOL_DECORATED_FUNCTION(cospi)
-  GAOL_DECORATED_FUNCTION(tanpi)
-  GAOL_DECORATED_FUNCTION(asinpi)
-  GAOL_DECORATED_FUNCTION(acospi)
-  GAOL_DECORATED_FUNCTION(atanpi)
-  GAOL_DECORATED_FUNCTION_2(atan2pi, y, x)
-  GAOL_DECORATED_FUNCTION(sinh)
-  GAOL_DECORATED_FUNCTION(cosh)
-  GAOL_DECORATED_FUNCTION(tanh)
-  GAOL_DECORATED_FUNCTION(asinh)
-  GAOL_DECORATED_FUNCTION(acosh)
-  GAOL_DECORATED_FUNCTION(atanh)
-
-  GAOL_DECORATED_FUNCTION(sign)
-  GAOL_DECORATED_FUNCTION(ceil)
-  GAOL_DECORATED_FUNCTION(floor)
-  GAOL_DECORATED_FUNCTION(trunc)
-  GAOL_DECORATED_FUNCTION(round_ties_to_even)
-  GAOL_DECORATED_FUNCTION(round_ties_to_away)
-  GAOL_DECORATED_FUNCTION(abs)
-  GAOL_DECORATED_FUNCTION_2(min, x, y)
-  GAOL_DECORATED_FUNCTION_2(max, x, y)
-  GAOL_DECORATED_FUNCTION_2(hypot, x, y)
-  GAOL_DECORATED_FUNCTION(rsqrt)
-  GAOL_DECORATED_FUNCTION(erf)
-  GAOL_DECORATED_FUNCTION(erfc)
-
-  /*
-    The operations that are not interval extensions of point functions,
-    decorated trv (11.7.1), NaI for a NaI input: the intersection and the
-    union, cancel_minus() and cancel_plus(), integer() and the relational
-    division % of GAOL (GAOL v5)
-  */
-  GAOL_NODISCARD GAOL_PUBLIC decorated_interval operator&(const decorated_interval& x, const decorated_interval& y);
-  GAOL_NODISCARD GAOL_PUBLIC decorated_interval operator|(const decorated_interval& x, const decorated_interval& y);
-  GAOL_DECORATED_FUNCTION_2(cancel_minus, x, y)
-  GAOL_DECORATED_FUNCTION_2(cancel_plus, x, y)
-  GAOL_DECORATED_FUNCTION(integer)
-  GAOL_NODISCARD GAOL_PUBLIC decorated_interval operator%(const decorated_interval& x, const decorated_interval& y);
-
-#undef GAOL_DECORATED_FUNCTION
-#undef GAOL_DECORATED_FUNCTION_2
-
   /*
     The two-output division of 12.12.3, the numeric functions of 12.12.8 and
     the boolean functions of 12.12.9 of the decorated intervals are in
     gaol_ieee1788, under the names of the standard, with their bare versions
     (gaol/gaol_ieee1788.h)
   */
-  //! equal() of 10.5.10: the same interval parts, false for NaI
-  GAOL_NODISCARD GAOL_PUBLIC bool operator==(const decorated_interval& x, const decorated_interval& y);
-  //! The negation of ==, false for NaI as the other comparisons are
-  GAOL_NODISCARD GAOL_PUBLIC bool operator!=(const decorated_interval& x, const decorated_interval& y);
-
 } // namespace gaol_core
 
 #endif /* GAOL_DECORATED_H */

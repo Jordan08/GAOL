@@ -99,6 +99,14 @@ namespace {
     return !p.is_empty() && p.left() == l && p.right() == u;
   }
 
+  // a and b have the same interval part and the same decoration
+  bool same(const decorated_interval& a, const decorated_interval& b)
+  {
+    const interval p = gaol_detail::part(a), q = gaol_detail::part(b);
+    return a.decoration_part() == b.decoration_part()
+      && (p.is_empty() ? q.is_empty() : p.left() == q.left() && p.right() == q.right());
+  }
+
   // x is NaI, with the empty set as its interval part
   bool is_nai(const decorated_interval& x)
   {
@@ -865,6 +873,12 @@ public:
 #endif
   }
 
+  // A function of the decorated intervals as a pointer: a lambda, the address of
+  // the function being no pointer of this type (GAOL v5, see doc/using.md)
+#define GAOL_TEST_UNARY(name) [](const decorated_interval& x) { return gaol::name(x); }
+#define GAOL_TEST_BINARY(name) \
+  [](const decorated_interval& x, const decorated_interval& y) { return gaol::name(x, y); }
+
   // 11.4 over every operation and a set of inputs: no empty set with def,
   // dac or com, no com with an unbounded or empty interval, and NaI for NaI
   void test_permitted_combinations()
@@ -872,13 +886,19 @@ public:
     typedef decorated_interval (*unary)(const decorated_interval&);
     typedef decorated_interval (*binary)(const decorated_interval&, const decorated_interval&);
     const unary unaries[] = {
-      &gaol::sqrt, &gaol::sqr, &gaol::exp, &gaol::exp2, &gaol::exp10, &gaol::expm1, &gaol::exp2m1, &gaol::exp10m1,
-      &gaol::log, &gaol::log2, &gaol::log10, &gaol::log1p, &gaol::log2p1, &gaol::log10p1,
-      &gaol::sin, &gaol::cos, &gaol::tan, &gaol::asin, &gaol::acos, &gaol::atan,
-      &gaol::sinpi, &gaol::cospi, &gaol::tanpi, &gaol::asinpi, &gaol::acospi, &gaol::atanpi,
-      &gaol::sinh, &gaol::cosh, &gaol::tanh, &gaol::asinh, &gaol::acosh, &gaol::atanh,
-      &gaol::sign, &gaol::ceil, &gaol::floor, &gaol::trunc, &gaol::round_ties_to_even, &gaol::round_ties_to_away,
-      &gaol::abs, &gaol::rsqrt, &gaol::erf, &gaol::erfc, &gaol::inverse, &gaol::integer,
+      GAOL_TEST_UNARY(sqrt), GAOL_TEST_UNARY(sqr), GAOL_TEST_UNARY(exp), GAOL_TEST_UNARY(exp2),
+      GAOL_TEST_UNARY(exp10), GAOL_TEST_UNARY(expm1), GAOL_TEST_UNARY(exp2m1),
+      GAOL_TEST_UNARY(exp10m1), GAOL_TEST_UNARY(log), GAOL_TEST_UNARY(log2), GAOL_TEST_UNARY(log10),
+      GAOL_TEST_UNARY(log1p), GAOL_TEST_UNARY(log2p1), GAOL_TEST_UNARY(log10p1),
+      GAOL_TEST_UNARY(sin), GAOL_TEST_UNARY(cos), GAOL_TEST_UNARY(tan), GAOL_TEST_UNARY(asin),
+      GAOL_TEST_UNARY(acos), GAOL_TEST_UNARY(atan), GAOL_TEST_UNARY(sinpi), GAOL_TEST_UNARY(cospi),
+      GAOL_TEST_UNARY(tanpi), GAOL_TEST_UNARY(asinpi), GAOL_TEST_UNARY(acospi),
+      GAOL_TEST_UNARY(atanpi), GAOL_TEST_UNARY(sinh), GAOL_TEST_UNARY(cosh), GAOL_TEST_UNARY(tanh),
+      GAOL_TEST_UNARY(asinh), GAOL_TEST_UNARY(acosh), GAOL_TEST_UNARY(atanh), GAOL_TEST_UNARY(sign),
+      GAOL_TEST_UNARY(ceil), GAOL_TEST_UNARY(floor), GAOL_TEST_UNARY(trunc),
+      GAOL_TEST_UNARY(round_ties_to_even), GAOL_TEST_UNARY(round_ties_to_away),
+      GAOL_TEST_UNARY(abs), GAOL_TEST_UNARY(rsqrt), GAOL_TEST_UNARY(erf), GAOL_TEST_UNARY(erfc),
+      GAOL_TEST_UNARY(inverse), GAOL_TEST_UNARY(integer),
       [](const decorated_interval& x) { return -x; },
       [](const decorated_interval& x) { return gaol::pow(x, -3); },
       [](const decorated_interval& x) { return gaol::pow(x, 0.0); },
@@ -898,8 +918,9 @@ public:
       [](const decorated_interval& x, const decorated_interval& y) { return x | y; },
       [](const decorated_interval& x, const decorated_interval& y) { return x % y; },
       [](const decorated_interval& x, const decorated_interval& y) { return gaol::pow(x, y); },
-      &gaol::atan2, &gaol::atan2pi, &gaol::min, &gaol::max, &gaol::hypot, &gaol::compoundm1,
-      &gaol::cancel_minus, &gaol::cancel_plus, &gaol_core::pow_standard,
+      GAOL_TEST_BINARY(atan2), GAOL_TEST_BINARY(atan2pi), GAOL_TEST_BINARY(min),
+      GAOL_TEST_BINARY(max), GAOL_TEST_BINARY(hypot), GAOL_TEST_BINARY(compoundm1),
+      GAOL_TEST_BINARY(cancel_minus), GAOL_TEST_BINARY(cancel_plus), [](const decorated_interval& x, const decorated_interval& y) { return gaol_core::pow_standard(x, y); },
     };
     const decorated_interval inputs[] = {
       dv(1.0, 2.0, decoration::com), dv(-1.0, 1.0, decoration::com), dv(0.0, 0.0, decoration::com),
@@ -1110,8 +1131,8 @@ public:
   }
 
   // The decorated functions, templates that the braces leave aside, are the
-  // ones called for a decorated interval in a program that opens std too, for
-  // a class derived from it, for a reference_wrapper and through a pointer
+  // ones called for a decorated interval in a program that opens std too and
+  // for a class derived from it
   void test_overloads()
   {
     using namespace std;
@@ -1125,11 +1146,56 @@ public:
     TEST_TRUE(has(sqrt(x), 1.0, 2.0, decoration::com) && has(abs(x), 1.0, 4.0, decoration::com));
     TEST_TRUE(has(sqrt(z), 1.0, 2.0, decoration::com) && has(nth_root(z, 2), 1.0, 2.0, decoration::com));
     TEST_TRUE(has(gaol::pow(z, 2), 1.0, 16.0, decoration::com) && has(gaol::pow(z, 2L), 1.0, 16.0, decoration::com));
-    TEST_TRUE(has(gaol::sqrt(std::cref(x)), 1.0, 2.0, decoration::com) && has(gaol::nth_root(std::cref(x), 2), 1.0, 2.0, decoration::com));
     TEST_TRUE(has(gaol_ieee1788::pownRev(std::cref(x), 2L), -2.0, 2.0, decoration::trv) && gaol_ieee1788::isMember(2, std::cref(x)));
-    decorated_interval (*const f)(const decorated_interval&) = &gaol::sqrt;
+    // The bare functions, no templates, are still taken by their address
     interval (*const g)(const interval&) = &gaol::sqrt;
-    TEST_TRUE(has(f(x), 1.0, 2.0, decoration::com) && g(interval(1.0, 4.0)).set_eq(interval(1.0, 2.0)));
+    TEST_TRUE(g(interval(1.0, 4.0)).set_eq(interval(1.0, 2.0)));
+    TEST_TRUE(no_signal());
+  }
+
+  // Every function called without its namespace in a program that opens std,
+  // for a decorated interval and for a class derived from it: no function of
+  // std takes the call, and gaol::name() gives the same result
+  void test_calls()
+  {
+    using namespace std;
+    using namespace gaol;
+    struct derived : decorated_interval {
+      derived() : decorated_interval(0.25, 0.75) {}
+    };
+    const decorated_interval x = dv(0.25, 0.75, decoration::com), y = dv(2.0, 3.0, decoration::dac);
+    const derived z;
+#define GAOL_TEST_SAME(name, ...) \
+    TEST_TRUE(same(name(__VA_ARGS__), gaol::name(__VA_ARGS__)))
+#define GAOL_TEST_CALL(name) GAOL_TEST_SAME(name, x); GAOL_TEST_SAME(name, z);
+#define GAOL_TEST_CALL_2(name) GAOL_TEST_SAME(name, x, y); GAOL_TEST_SAME(name, z, y);
+    GAOL_TEST_CALL(inverse) GAOL_TEST_CALL(sqr) GAOL_TEST_CALL(sqrt) GAOL_TEST_CALL(rsqrt)
+    GAOL_TEST_CALL(exp) GAOL_TEST_CALL(exp2) GAOL_TEST_CALL(exp10) GAOL_TEST_CALL(expm1)
+    GAOL_TEST_CALL(exp2m1) GAOL_TEST_CALL(exp10m1) GAOL_TEST_CALL(log) GAOL_TEST_CALL(log2)
+    GAOL_TEST_CALL(log10) GAOL_TEST_CALL(log1p) GAOL_TEST_CALL(log2p1) GAOL_TEST_CALL(log10p1)
+    GAOL_TEST_CALL(sin) GAOL_TEST_CALL(cos) GAOL_TEST_CALL(tan) GAOL_TEST_CALL(asin)
+    GAOL_TEST_CALL(acos) GAOL_TEST_CALL(atan) GAOL_TEST_CALL(sinpi) GAOL_TEST_CALL(cospi)
+    GAOL_TEST_CALL(tanpi) GAOL_TEST_CALL(asinpi) GAOL_TEST_CALL(acospi) GAOL_TEST_CALL(atanpi)
+    GAOL_TEST_CALL(sinh) GAOL_TEST_CALL(cosh) GAOL_TEST_CALL(tanh) GAOL_TEST_CALL(asinh)
+    GAOL_TEST_CALL(atanh) GAOL_TEST_CALL(sign) GAOL_TEST_CALL(ceil) GAOL_TEST_CALL(floor)
+    GAOL_TEST_CALL(trunc) GAOL_TEST_CALL(round_ties_to_even) GAOL_TEST_CALL(round_ties_to_away)
+    GAOL_TEST_CALL(abs) GAOL_TEST_CALL(erf) GAOL_TEST_CALL(erfc) GAOL_TEST_CALL(integer)
+    GAOL_TEST_SAME(acosh, y);
+    GAOL_TEST_CALL_2(atan2) GAOL_TEST_CALL_2(atan2pi) GAOL_TEST_CALL_2(hypot) GAOL_TEST_CALL_2(compoundm1)
+    GAOL_TEST_CALL_2(cancel_minus) GAOL_TEST_CALL_2(cancel_plus)
+    GAOL_TEST_SAME(fma, x, y, x); GAOL_TEST_SAME(fma, z, y, x);
+    // The powers that gaol::pow() and gaol_ieee1788 call, which gaol has not
+    TEST_TRUE(same(pow_standard(x, y), gaol_core::pow_standard(x, y)) && same(pow_standard(z, y), gaol_core::pow_standard(z, y)));
+    TEST_TRUE(same(gaol_pow_hybrid(x, y), gaol_core::gaol_pow_hybrid(x, y))
+              && same(gaol_pow_hybrid(z, y), gaol_core::gaol_pow_hybrid(z, y)));
+    TEST_TRUE(same(gaol_pown_ll(x, 3LL), gaol_core::gaol_pown_ll(x, 3LL)) && same(gaol_pown_ll(z, 3LL), gaol_core::gaol_pown_ll(z, 3LL)));
+    TEST_TRUE(same(gaol_pow_real(x, 0.5), gaol_core::gaol_pow_real(x, 0.5))
+              && same(gaol_pow_real(z, 0.5), gaol_core::gaol_pow_real(z, 0.5)));
+    GAOL_TEST_SAME(nth_root, x, 3); GAOL_TEST_SAME(nth_root, z, 3);
+    GAOL_TEST_SAME(min, x, y); GAOL_TEST_SAME(max, x, y);
+#undef GAOL_TEST_CALL_2
+#undef GAOL_TEST_CALL
+#undef GAOL_TEST_SAME
     TEST_TRUE(no_signal());
   }
 };
@@ -1156,4 +1222,5 @@ GAOL_UNIT_MAIN(decorated_test, "decorated",
                GAOL_UNIT_TEST(test_permitted_combinations),
                GAOL_UNIT_TEST(test_ieee1788_names),
                GAOL_UNIT_TEST(test_braces),
-               GAOL_UNIT_TEST(test_overloads))
+               GAOL_UNIT_TEST(test_overloads),
+               GAOL_UNIT_TEST(test_calls))
