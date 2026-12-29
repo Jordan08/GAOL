@@ -75,7 +75,7 @@ namespace {
 
   inline bool is_integer_point(const interval& x)
   {
-    return !x.is_empty() && bound_equal(x.left(), x.right()) && gaol_detail::marked::integral(x.left());
+    return !x.is_empty() && bound_equal(x.left(), x.right()) && gaol_detail::integral(x.left());
   }
 
   // The hulls of the reals of x that are <= b, >= b, < b and > b

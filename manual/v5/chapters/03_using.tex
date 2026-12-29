@@ -158,9 +158,8 @@ use (\pxref{sec:namespaces}), \file{gaol\_init\_cleanup.h},
 \file{gaol/math/gaol\_core\_math.h}, \file{gaol/math/gaol\_u128.h},
 \file{gaol/math/gaol\_compoundm1.h}, \file{gaol/math/gaol\_roundeven.h},
 \file{gaol/math/gaol\_ldexp.h}, \file{gaol/math/gaol\_core\_math\_port.h},
-\file{gaol/math/gaol\_double\_op.h} (the bounds at doubles, \code{exp\_dn()}\ldots,
-which are no longer part of the interface) and
-\file{gaol/core/gaol\_marked\_functions.h}.
+and \file{gaol/math/gaol\_double\_op.h} (the bounds at doubles,
+\code{exp\_dn()}\ldots, which are no longer part of the interface).
 Headers of GAOL~4 are gone: \file{gaol\_parameters.h}, which declared nothing,
 \file{gaol\_double\_op\_apmathlib.h} and \file{gaol\_double\_op\_crlibm.h}, of the
 mathematical libraries GAOL~4 was built with, \file{gaol\_limits.h}, \file{gaol\_flags.h}, \file{gaol\_profile.h},
@@ -1242,10 +1241,10 @@ int main(void)
 %%....................................
 \cindex{pointer to a function}%
 
-A function such as \code{gaol::sqrt} takes the bare and the decorated
-intervals (\pxref{sec:decorated-intervals}), and its name alone does not tell
-which of the two functions a program wants. The type of the pointer does, or a
-function that calls it:\newinvfive
+A name such as \code{gaol::sqrt} is that of the function of the bare intervals
+and of the template of the decorated ones (\pxref{sec:decorated-intervals}),
+and does not tell alone which a program wants. For the bare function the type
+of the pointer does; a function that calls it does for both:\newinvfive
 
 \begin{example}
 interval (*f)(const interval&) = &gaol::sqrt;
@@ -1256,7 +1255,10 @@ cout << f(interval(1,4)) << ' ' << g(interval(1,4));
 
 \noindent
 \code{auto f = \&gaol::sqrt;} and
-\code{std::transform(b, e, b, gaol::sqrt)} do not compile.
+\code{std::transform(b, e, b, gaol::sqrt)} do not compile. No pointer to a
+function of \code{decorated\_interval} or of \code{total\_interval} takes the
+address of the marked function: a lambda that calls it converts to such a
+pointer.
 
 \subsection{Bisection}
 %%....................

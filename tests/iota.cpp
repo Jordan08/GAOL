@@ -493,6 +493,56 @@ public:
     TEST_TRUE(gaol_ieee1788::decorationPart(dec_iota(I(1.0, 2.0))) == decoration::trv);
   }
 
+  // Every function called without its namespace in a program that opens std,
+  // for a total interval and for a class derived from it: no function of std
+  // takes the call, and gaol::name() gives the same result
+  void test_calls()
+  {
+    using namespace std;
+    using namespace gaol;
+    struct derived : total_interval {
+      derived() : total_interval(0.25, 0.75) {}
+    };
+    const total_interval x = with(I(0.25, 0.75)), y(2.0, 3.0);
+    const derived z;
+    const auto alike = [](const total_interval& a, const total_interval& b) {
+      return is(a, b.interval_part(), b.has_iota());
+    };
+#define GAOL_TEST_SAME(name, ...) \
+    TEST_TRUE(alike(name(__VA_ARGS__), gaol::name(__VA_ARGS__)))
+#define GAOL_TEST_CALL(name) GAOL_TEST_SAME(name, x); GAOL_TEST_SAME(name, z);
+#define GAOL_TEST_CALL_2(name) GAOL_TEST_SAME(name, x, y); GAOL_TEST_SAME(name, z, y);
+    GAOL_TEST_CALL(inverse) GAOL_TEST_CALL(sqr) GAOL_TEST_CALL(sqrt) GAOL_TEST_CALL(rsqrt)
+    GAOL_TEST_CALL(exp) GAOL_TEST_CALL(exp2) GAOL_TEST_CALL(exp10) GAOL_TEST_CALL(expm1)
+    GAOL_TEST_CALL(exp2m1) GAOL_TEST_CALL(exp10m1) GAOL_TEST_CALL(log) GAOL_TEST_CALL(log2)
+    GAOL_TEST_CALL(log10) GAOL_TEST_CALL(log1p) GAOL_TEST_CALL(log2p1) GAOL_TEST_CALL(log10p1)
+    GAOL_TEST_CALL(sin) GAOL_TEST_CALL(cos) GAOL_TEST_CALL(tan) GAOL_TEST_CALL(asin)
+    GAOL_TEST_CALL(acos) GAOL_TEST_CALL(atan) GAOL_TEST_CALL(sinpi) GAOL_TEST_CALL(cospi)
+    GAOL_TEST_CALL(tanpi) GAOL_TEST_CALL(asinpi) GAOL_TEST_CALL(acospi) GAOL_TEST_CALL(atanpi)
+    GAOL_TEST_CALL(sinh) GAOL_TEST_CALL(cosh) GAOL_TEST_CALL(tanh) GAOL_TEST_CALL(asinh)
+    GAOL_TEST_CALL(atanh) GAOL_TEST_CALL(sign) GAOL_TEST_CALL(ceil) GAOL_TEST_CALL(floor)
+    GAOL_TEST_CALL(trunc) GAOL_TEST_CALL(round_ties_to_even) GAOL_TEST_CALL(round_ties_to_away)
+    GAOL_TEST_CALL(abs) GAOL_TEST_CALL(erf) GAOL_TEST_CALL(erfc) GAOL_TEST_CALL(integer)
+    GAOL_TEST_SAME(acosh, y);
+    GAOL_TEST_CALL_2(atan2) GAOL_TEST_CALL_2(atan2pi) GAOL_TEST_CALL_2(hypot) GAOL_TEST_CALL_2(compoundm1)
+    GAOL_TEST_CALL_2(cancel_minus) GAOL_TEST_CALL_2(cancel_plus)
+    GAOL_TEST_SAME(fma, x, y, x); GAOL_TEST_SAME(fma, z, y, x);
+    // The powers that gaol::pow() calls, which gaol has not
+    TEST_TRUE(alike(pow_standard(x, y), gaol_core::pow_standard(x, y)) && alike(pow_standard(z, y), gaol_core::pow_standard(z, y)));
+    TEST_TRUE(alike(gaol_pow_hybrid(x, y), gaol_core::gaol_pow_hybrid(x, y))
+              && alike(gaol_pow_hybrid(z, y), gaol_core::gaol_pow_hybrid(z, y)));
+    TEST_TRUE(alike(gaol_pown_ll(x, 3LL), gaol_core::gaol_pown_ll(x, 3LL)) && alike(gaol_pown_ll(z, 3LL), gaol_core::gaol_pown_ll(z, 3LL)));
+    TEST_TRUE(alike(gaol_pow_real(x, 0.5), gaol_core::gaol_pow_real(x, 0.5))
+              && alike(gaol_pow_real(z, 0.5), gaol_core::gaol_pow_real(z, 0.5)));
+    GAOL_TEST_SAME(nth_root, x, 3); GAOL_TEST_SAME(nth_root, z, 3);
+    GAOL_TEST_SAME(min, x, y); GAOL_TEST_SAME(max, x, y);
+#undef GAOL_TEST_CALL_2
+#undef GAOL_TEST_CALL
+#undef GAOL_TEST_SAME
+    TEST_TRUE(exact_string(x) == gaol::exact_string(x));
+    TEST_TRUE(alike(pow(x, 2), gaol::pow(x, 2)) && alike(pow(z, y), gaol::pow(z, y)));
+  }
+
   void test_texts()
   {
     const std::vector<interval> parts = { none, I(1.0, 2.0), I(-inf, 0.1), interval::universe(), I(0.1, 0.1),
@@ -616,5 +666,6 @@ GAOL_UNIT_MAIN(iota_test, "iota",
                GAOL_UNIT_TEST(test_set_operations),
                GAOL_UNIT_TEST(test_double_operators),
                GAOL_UNIT_TEST(test_comparisons),
+               GAOL_UNIT_TEST(test_calls),
                GAOL_UNIT_TEST(test_texts),
                GAOL_UNIT_TEST(test_reading))
