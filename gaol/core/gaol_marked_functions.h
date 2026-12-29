@@ -26,8 +26,9 @@
   over marked_interval<D, I, M>, which takes a marked interval or a class
   derived from one, and D, one of them, is the type of the result. A type that
   only converts to a marked interval is not taken, and nothing is deduced from
-  braces, which leave the call to the bare function. The bare functions, of
-  gaol_core too, are found for the interval parts by their type.
+  braces, which leave the call to the bare function, so that sqrt({x}) of a
+  decorated x does not compile. The bare functions, of gaol_core too, are
+  found for the interval parts by their type.
 
   Being templates over a base, they have no address that a pointer to a
   function of D takes, and a function template of the program of the same
@@ -55,11 +56,14 @@ namespace gaol_detail {
   template <class D>
   GAOL_INLINE D property_result(typename D::mark_type m, local_property p, const typename D::interval_type& r)
   {
-    switch (p) {
-    case local_property::continuous: return continuous_result<D>(m, r);
-    case local_property::jumps_at_bound: return make_marked<D>(r, D::mark_rules::jumps_at_bound(m));
-    case local_property::discontinuous: return make_marked<D>(r, D::mark_rules::discontinuous(m));
-    case local_property::outside_domain: break;
+    if (p == local_property::continuous) {
+      return continuous_result<D>(m, r);
+    }
+    if (p == local_property::jumps_at_bound) {
+      return make_marked<D>(r, D::mark_rules::jumps_at_bound(m));
+    }
+    if (p == local_property::discontinuous) {
+      return make_marked<D>(r, D::mark_rules::discontinuous(m));
     }
     return make_marked<D>(r, D::mark_rules::outside_domain(m));
   }
