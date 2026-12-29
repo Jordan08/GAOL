@@ -320,29 +320,23 @@ indépendante. Reste :
   l'algorithme « optimal » de la page 7 perd des solutions ; leur code publié,
   qui applique l'algorithme 5, est correct. Rien n'est envoyé
   (`TODO_AFTER.md` 2.6).
-- **L'architecture commune des intervalles marqués** (demandée le 29 décembre,
-  la proposition retenue le même jour ; à coder sur sa demande) : la base
-  `marked_interval`, une classe par type avec ce qui lui est propre, les règles
-  de marque, et chaque calcul écrit une fois en gabarit de `gaol_core` dans un
-  en-tête installé, sans liste ni étage `dec::` et `total::` dans la
-  bibliothèque. Le travail :
-  - #508 : `gaol_marked_functions.h` installé, incluant
-    `gaol_interval_core.h` (essayé : sans cela l'inclusion est circulaire) ;
-    les calculs en gabarits publics, le paramètre typé
-    `const marked_interval<D, I, M>&` (avec `const D&`, une classe dérivée de
-    l'intervalle marqué serait refusée) ; `min` et `max` doublés d'une amie de
-    la base (ambigus avec `std::`), les opérateurs en amies ; dans
-    `gaol_ieee1788`, convertir un argument avant de le passer au gabarit ;
-  - #510 : reporter ; #513 : `total_interval` réduit à sa classe et à ses
-    règles ; #516 : les `_rel` restent compilées ;
-  - avant de toucher au code, relever les résultats de toutes les fonctions,
-    qui doivent rester les mêmes ; tester en code utilisateur avec
-    `-ffast-math`, et les appels sans qualification sous `using namespace std` ;
-    mesurer de nouveau les coûts.
-  Restent compilés : `set_dec`, les textes et les réciproques. Un objet d'un
-  type de l'utilisateur qui se convertit en intervalle marqué ne sera plus
-  pris par les fonctions, ni par un opérateur entre deux tels objets (essayé ;
-  aucun type de GAOL ne se convertit de lui-même en un autre).
+- **L'architecture commune des intervalles marqués** : codée le 29 décembre
+  dans #508 (`358ca3f8`, `b9120490`), reportée dans #510 (`3bf16f6f`), #513
+  (`609b917e` : `total_interval` est sa classe et `iota_mark`,
+  `gaol_iota.cpp` supprimé) et #516 (`6c73bd32` : les `_rel` restent
+  compilées, appelées par des gabarits, sans quoi des accolades seraient
+  ambiguës avec les `_rel` nues). Résultats des fonctions identiques avant et
+  après (décorés, totaux, réciproques).
+  L'essai a montré que le gabarit sur la classe de base perd les pointeurs vers
+  les fonctions décorées et passe après un gabarit de même nom d'un programme,
+  sans message ; **choix du mainteneur le 29 décembre : garder cette forme**,
+  plutôt qu'une liste de noms par type, un gabarit sur `const D&` ou un alias.
+  De même, ni accolades ni `std::reference_wrapper`, et les opérateurs, amis de
+  la base, n'ont pas de nom. `-fno-honor-infinities` de Clang, placé après les
+  options de `gaol.pc`, casse maintenant les décorés comme les nus. Sans
+  relecture indépendante : le report dans #513 et #516.
+- **Cygwin** : `<math.h>` déclare `infinity()` ; une variable de ce nom dans
+  `tests/project_options.cpp` arrêtait les trois jobs Cygwin (`7a1fc2b0`).
 - **À décider** : `gaol_ieee1788::intervalToText` écrit `U {iota}`, qui n'est
   pas un littéral d'IEEE 1788-2015 : garder l'aller-retour, ou écrire le
   littéral de la norme sans ι (le conseil de la session) ?
