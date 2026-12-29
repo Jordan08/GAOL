@@ -328,8 +328,10 @@ indépendante. Reste :
   bibliothèque. Le travail :
   - #508 : `gaol_marked_functions.h` installé, incluant
     `gaol_interval_core.h` (essayé : sans cela l'inclusion est circulaire) ;
-    les calculs en gabarits publics ; `min` et `max` doublés d'une amie de la
-    base (ambigus avec `std::`), les opérateurs en amies ; dans
+    les calculs en gabarits publics, le paramètre typé
+    `const marked_interval<D, I, M>&` (avec `const D&`, une classe dérivée de
+    l'intervalle marqué serait refusée) ; `min` et `max` doublés d'une amie de
+    la base (ambigus avec `std::`), les opérateurs en amies ; dans
     `gaol_ieee1788`, convertir un argument avant de le passer au gabarit ;
   - #510 : reporter ; #513 : `total_interval` réduit à sa classe et à ses
     règles ; #516 : les `_rel` restent compilées ;
@@ -337,9 +339,10 @@ indépendante. Reste :
     qui doivent rester les mêmes ; tester en code utilisateur avec
     `-ffast-math`, et les appels sans qualification sous `using namespace std` ;
     mesurer de nouveau les coûts.
-  Restent compilés : `set_dec`, les textes et les réciproques. Un objet
-  seulement convertible en intervalle marqué ne sera plus pris par les
-  fonctions.
+  Restent compilés : `set_dec`, les textes et les réciproques. Un objet d'un
+  type de l'utilisateur qui se convertit en intervalle marqué ne sera plus
+  pris par les fonctions, ni par un opérateur entre deux tels objets (essayé ;
+  aucun type de GAOL ne se convertit de lui-même en un autre).
 - **À décider** : `gaol_ieee1788::intervalToText` écrit `U {iota}`, qui n'est
   pas un littéral d'IEEE 1788-2015 : garder l'aller-retour, ou écrire le
   littéral de la norme sans ι (le conseil de la session) ?
