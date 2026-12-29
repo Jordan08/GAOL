@@ -25,7 +25,7 @@
 namespace {
 
   using gaol_core::interval;
-  using gaol_core::iota_interval;
+  using gaol_core::total_interval;
   using gaol_detail::bound_bits;
   using gaol_detail::dec_without_zero;
   using gaol_detail::inside_or_no_value;
@@ -34,87 +34,87 @@ namespace {
   using gaol_detail::part;
 
   // A function defined everywhere over x, of result r
-  iota_interval continuous(const iota_interval& x, const interval& r)
+  total_interval continuous(const total_interval& x, const interval& r)
   {
-    return make_marked<iota_interval>(r, mark_of(x));
+    return make_marked<total_interval>(r, mark_of(x));
   }
 
 } // namespace
 
 namespace gaol_core {
 
-  iota_interval operator+(const iota_interval& x, double d)
+  total_interval operator+(const total_interval& x, double d)
   {
-    return gaol_detail::dec_parameter(d) ? continuous(x, part(x) + d) : iota_interval::only_iota();
+    return gaol_detail::dec_parameter(d) ? continuous(x, part(x) + d) : total_interval::only_iota();
   }
 
-  iota_interval operator+(double d, const iota_interval& x)
+  total_interval operator+(double d, const total_interval& x)
   {
     return x + d;
   }
 
-  iota_interval operator-(const iota_interval& x, double d)
+  total_interval operator-(const total_interval& x, double d)
   {
-    return gaol_detail::dec_parameter(d) ? continuous(x, part(x) - d) : iota_interval::only_iota();
+    return gaol_detail::dec_parameter(d) ? continuous(x, part(x) - d) : total_interval::only_iota();
   }
 
-  iota_interval operator-(double d, const iota_interval& x)
+  total_interval operator-(double d, const total_interval& x)
   {
-    return gaol_detail::dec_parameter(d) ? continuous(x, d - part(x)) : iota_interval::only_iota();
+    return gaol_detail::dec_parameter(d) ? continuous(x, d - part(x)) : total_interval::only_iota();
   }
 
-  iota_interval operator*(const iota_interval& x, double d)
+  total_interval operator*(const total_interval& x, double d)
   {
-    return gaol_detail::dec_parameter(d) ? continuous(x, part(x) * d) : iota_interval::only_iota();
+    return gaol_detail::dec_parameter(d) ? continuous(x, part(x) * d) : total_interval::only_iota();
   }
 
-  iota_interval operator*(double d, const iota_interval& x)
+  total_interval operator*(double d, const total_interval& x)
   {
     return x * d;
   }
 
-  iota_interval operator/(const iota_interval& x, double d)
+  total_interval operator/(const total_interval& x, double d)
   {
     if (!gaol_detail::dec_parameter(d)) {
-      return iota_interval::only_iota();
+      return total_interval::only_iota();
     }
     if ((bound_bits(d) << 1) == 0) {
       // x / 0: no value; the empty set by the bare quotient, which checks its operand
-      return make_marked<iota_interval>(part(x) / d, mark_of(x) || !part(x).is_empty());
+      return make_marked<total_interval>(part(x) / d, mark_of(x) || !part(x).is_empty());
     }
     return continuous(x, part(x) / d);
   }
 
-  iota_interval operator/(double d, const iota_interval& x)
+  total_interval operator/(double d, const total_interval& x)
   {
     if (!gaol_detail::dec_parameter(d)) {
-      return iota_interval::only_iota();
+      return total_interval::only_iota();
     }
-    return gaol_detail::partial_result<iota_interval>(mark_of(x), inside_or_no_value(dec_without_zero(part(x)), part(x)),
-                                                      d / part(x));
+    return gaol_detail::partial_result<total_interval>(mark_of(x), inside_or_no_value(dec_without_zero(part(x)), part(x)),
+                                                       d / part(x));
   }
 
-  iota_interval operator&(const iota_interval& x, const iota_interval& y)
+  total_interval operator&(const total_interval& x, const total_interval& y)
   {
     return gaol_detail::marked::intersection(x, y);
   }
 
-  iota_interval operator|(const iota_interval& x, const iota_interval& y)
+  total_interval operator|(const total_interval& x, const total_interval& y)
   {
     return gaol_detail::marked::hull(x, y);
   }
 
-  iota_interval operator%(const iota_interval& x, const iota_interval& y)
+  total_interval operator%(const total_interval& x, const total_interval& y)
   {
     return gaol_detail::marked::relational_division(x, y);
   }
 
-  bool operator==(const iota_interval& x, const iota_interval& y)
+  bool operator==(const total_interval& x, const total_interval& y)
   {
     return part(x).set_eq(part(y)) && x.has_iota() == y.has_iota();
   }
 
-  bool operator!=(const iota_interval& x, const iota_interval& y)
+  bool operator!=(const total_interval& x, const total_interval& y)
   {
     return !(x == y);
   }
@@ -126,9 +126,9 @@ namespace gaol_detail {
 namespace total {
 
 #define GAOL_TOTAL(name) \
-  iota_interval name(const iota_interval& x) { return marked::name(x); }
+  total_interval name(const total_interval& x) { return marked::name(x); }
 #define GAOL_TOTAL_2(name) \
-  iota_interval name(const iota_interval& x, const iota_interval& y) { return marked::name(x, y); }
+  total_interval name(const total_interval& x, const total_interval& y) { return marked::name(x, y); }
 
   GAOL_TOTAL(inverse)
   GAOL_TOTAL(sqr)
@@ -189,19 +189,19 @@ namespace total {
 #undef GAOL_TOTAL
 #undef GAOL_TOTAL_2
 
-  iota_interval fma(const iota_interval& x, const iota_interval& y, const iota_interval& z)
+  total_interval fma(const total_interval& x, const total_interval& y, const total_interval& z)
   {
     return marked::fma(x, y, z);
   }
 
-  iota_interval gaol_pown_ll(const iota_interval& x, long long e)
+  total_interval gaol_pown_ll(const total_interval& x, long long e)
   {
     return marked::gaol_pown_ll(x, e);
   }
 
-  iota_interval gaol_pow_real(const iota_interval& x, double p)
+  total_interval gaol_pow_real(const total_interval& x, double p)
   {
-    return dec_parameter(p) ? marked::gaol_pow_real(x, p) : iota_interval::only_iota();
+    return dec_parameter(p) ? marked::gaol_pow_real(x, p) : total_interval::only_iota();
   }
 
 } // namespace total

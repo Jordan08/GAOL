@@ -1258,7 +1258,7 @@ which `numbers` checks there too.
   InvalidOperand mode. The allocations that fail in the decorated readings are
   in `expressions`. `doc/compare/itf1788` runs the 1687 decorated cases of
   ITF1788 besides.
-- **`iota`:** the total intervals (GAOL v5), `iota_interval` and the flag iota
+- **`iota`:** the total intervals (GAOL v5), `total_interval` and the flag iota
   of the decorated intervals. Each function on an input inside its domain, one
   that leaves it, the empty set, {iota} and an input that holds iota: the
   interval part is that of the bare function, iota comes from the inputs and

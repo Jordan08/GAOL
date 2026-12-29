@@ -1546,7 +1546,7 @@ f(iota) = iota, and f(x) = iota for an x outside the domain of f. The image of
 a set X, which may hold iota, is then f(X ∩ dom f), with iota where X holds
 iota or is not inside dom f.
 
-Two types hold it: `iota_interval`, an interval and the flag iota, without
+Two types hold it: `total_interval`, an interval and the flag iota, without
 decoration, and `decorated_interval`, whose decoration keeps the flag too
 (`x.has_iota()`; `x.decoration_part()` is then `trv`). iota is no part of
 IEEE 1788-2015.
@@ -1558,26 +1558,26 @@ IEEE 1788-2015.
 int main()
 {
   using namespace gaol;
-  const iota_interval x(-1.0, 4.0);
-  std::cout << sqrt(x) << '\n'                        // [0, 2] U {iota}
-            << sqrt(x) + 1.0 << '\n'                  // [1, 3] U {iota}
-            << sqrt(iota_interval(1.0, 4.0)) << '\n'  // [1, 2]
-            << log(iota_interval(-2.0, -1.0)) << '\n' // [empty] U {iota}
+  const total_interval x(-1.0, 4.0);
+  std::cout << sqrt(x) << '\n'                         // [0, 2] U {iota}
+            << sqrt(x) + 1.0 << '\n'                   // [1, 3] U {iota}
+            << sqrt(total_interval(1.0, 4.0)) << '\n'  // [1, 2]
+            << log(total_interval(-2.0, -1.0)) << '\n' // [empty] U {iota}
             << sqrt(decorated_interval(-1.0, 4.0)).has_iota() << '\n'; // 1
   gaol::cleanup();
 }
 ```
 
-- **Making one.** `iota_interval` is made from an interval, from numbers as an
-  interval is (`iota_interval(1.0, 2.0)`, `iota_interval(3)`), or from a
+- **Making one.** `total_interval` is made from an interval, from numbers as an
+  interval is (`total_interval(1.0, 2.0)`, `total_interval(3)`), or from a
   decorated interval, whose interval part and iota it takes (for NaI, the
   empty set without iota, after the signal of `IntvlPartOfNaI`). From numbers
   and from a bare interval it does not hold iota:
-  `iota_interval::only_iota()` is {iota} and `iota_interval::with_iota(x)` is
-  x ∪ {iota}. Braces round numbers make no `iota_interval`
-  (`iota_interval x{y}`, for an interval y, is the explicit
-  `iota_interval x(y)`), `x = {}` assigns `iota_interval()`, the entire line
-  without iota, and nothing converts to an `iota_interval` implicitly.
+  `total_interval::only_iota()` is {iota} and `total_interval::with_iota(x)` is
+  x ∪ {iota}. Braces round numbers make no `total_interval`
+  (`total_interval x{y}`, for an interval y, is the explicit
+  `total_interval x(y)`), `x = {}` assigns `total_interval()`, the entire line
+  without iota, and nothing converts to a `total_interval` implicitly.
   `x = 2.0`, `x = 3` and `x = y`, for a bare interval y, assign an interval
   without iota, and `x = d`, for a decorated interval d, takes its iota. `x += {}`, `x *= {}` and the other compound
   assignments of empty braces do not compile.
@@ -1592,7 +1592,7 @@ int main()
   an x whose interval part is not empty. `gaol::pow`, the hybrid power, adds
   none over (0, 0), which is in its domain; `pow_standard` does.
 - **A double that is no real number.** `x + INFINITY`, `x * NAN` and
-  `pow(x, NAN)` give {iota} for an `iota_interval` (a decorated interval gives
+  `pow(x, NAN)` give {iota} for a `total_interval` (a decorated interval gives
   NaI).
 - **Sets.** `x & y` holds iota where both x and y do, `x | y` where one does.
   `cancel_minus()`, `cancel_plus()`, `integer()` and `%` keep the iota of their
@@ -1606,9 +1606,9 @@ int main()
   without it, NaI holds none, and the reverse functions of `gaol_ieee1788`
   give `trv` without it.
 
-**Texts.** `operator<<` writes `" U {iota}"` after the interval part of an
-`iota_interval`, or after a decorated literal: `[0, 2] U {iota}`,
-`[0, 2]_trv U {iota}`; `exact_string()` too. `textToIotaInterval(s)` and
+**Texts.** `operator<<` writes `" U {iota}"` after the interval part of a
+`total_interval`, or after a decorated literal: `[0, 2] U {iota}`,
+`[0, 2]_trv U {iota}`; `exact_string()` too. `textToTotalInterval(s)` and
 `operator>>` read it back, after an interval literal, whatever the case of the
 letters. They read any other text that `textToInterval(s)` reads as an interval
 without iota, an expression being evaluated by the bare functions:
@@ -1621,7 +1621,7 @@ and gives NaI. `textToInterval()` refuses `U {iota}`.
 
 A contractor removes from an argument the values that a constraint rules out.
 With iota, the operators are not enough for it: z = x + y is not equivalent to
-x = z − y, since 1 + iota = iota. Each reverse function of an `iota_interval`
+x = z − y, since 1 + iota = iota. Each reverse function of a `total_interval`
 returns the hull of the values of its **last** argument for which the
 constraint holds, iota among them; the first argument is where the result of
 the reversed function must lie, and the others hold its other arguments, in the
@@ -1647,14 +1647,14 @@ order of `div_rel(c, b, x)`.
 int main()
 {
   using namespace gaol;
-  const iota_interval x = iota_interval::with_iota(interval(0.0, 10.0));
-  const iota_interval y = iota_interval::with_iota(interval(1.0));
+  const total_interval x = total_interval::with_iota(interval(0.0, 10.0));
+  const total_interval y = total_interval::with_iota(interval(1.0));
   // x + y = 5: y = iota would give iota, so y = 1
-  std::cout << add_rel(iota_interval(5.0), y, x) << '\n';  // [4]
+  std::cout << add_rel(total_interval(5.0), y, x) << '\n';  // [4]
   // x + y in {5, iota}: every x goes with y = iota
-  std::cout << add_rel(iota_interval::with_iota(interval(5.0)), y, x) << '\n';  // [0, 10] U {iota}
+  std::cout << add_rel(total_interval::with_iota(interval(5.0)), y, x) << '\n';  // [0, 10] U {iota}
   // sqrt(x) in [-1, 2] or iota, x in [-2, 9]
-  std::cout << sqr_rel(iota_interval::with_iota(interval(-1.0, 2.0)), iota_interval(-2.0, 9.0)) << '\n';  // [-2, 4]
+  std::cout << sqr_rel(total_interval::with_iota(interval(-1.0, 2.0)), total_interval(-2.0, 9.0)) << '\n';  // [-2, 4]
   gaol::cleanup();
 }
 ```
@@ -1682,7 +1682,7 @@ int main()
   `pow_standard_exponent_rel`, which `gaol` does not name, as it does not name
   the bare ones: argument-dependent lookup finds them.
 - **Not provided.** `integer()`, `cancel_minus()`, `cancel_plus()` and
-  `pow(x, p)` for a double p have none (`pow_rel` takes `iota_interval(p)`);
+  `pow(x, p)` for a double p have none (`pow_rel` takes `total_interval(p)`);
   that of −x is `x & -c`, which is exact. The decorated intervals have none:
   the reverse functions of `gaol_ieee1788` give `trv`, without iota.
 

@@ -47,7 +47,7 @@
 namespace {
 
   using gaol_core::interval;
-  using gaol_core::iota_interval;
+  using gaol_core::total_interval;
   using gaol_detail::bound_equal;
   using gaol_detail::bound_greater;
   using gaol_detail::bound_greater_equal;
@@ -57,13 +57,13 @@ namespace {
   // 2^52, from which on no double has a fraction of 1/2
   const double two_52 = 4503599627370496.0;
 
-  inline iota_interval total_of(const interval& x, bool iota)
+  inline total_interval total_of(const interval& x, bool iota)
   {
-    return iota ? iota_interval::with_iota(x) : iota_interval(x);
+    return iota ? total_interval::with_iota(x) : total_interval(x);
   }
 
   // Whether v holds neither a real number nor iota
-  inline bool has_no_value(const iota_interval& v)
+  inline bool has_no_value(const total_interval& v)
   {
     return v.interval_part().is_empty() && !v.has_iota();
   }
@@ -133,7 +133,7 @@ namespace {
   // The reverse of a function of one argument: real, the solutions where it
   // has a value, and outside(x), the hull of the reals of x where it has none
   template <class Outside>
-  inline iota_interval unary_rel(const iota_interval& c, const iota_interval& x, interval real, Outside outside)
+  inline total_interval unary_rel(const total_interval& c, const total_interval& x, interval real, Outside outside)
   {
     if (c.has_iota()) {
       real |= outside(x.interval_part());
@@ -141,7 +141,7 @@ namespace {
     return total_of(real, c.has_iota() && x.has_iota());
   }
 
-  inline iota_interval unary_rel(const iota_interval& c, const iota_interval& x, const interval& real)
+  inline total_interval unary_rel(const total_interval& c, const total_interval& x, const interval& real)
   {
     return unary_rel(c, x, real, nowhere);
   }
@@ -150,11 +150,11 @@ namespace {
   // x), the bare reverse function, and outside(y, x), the hull of the t of x
   // where the function has no value for some s of y
   template <class Real, class Outside>
-  inline iota_interval binary_rel(const iota_interval& c, const iota_interval& y, const iota_interval& x,
-                                  Real real, Outside outside)
+  inline total_interval binary_rel(const total_interval& c, const total_interval& y, const total_interval& x,
+                                   Real real, Outside outside)
   {
     if (has_no_value(y)) {
-      return iota_interval(interval::emptyset());
+      return total_interval(interval::emptyset());
     }
     interval r;
     if (c.has_iota() && y.has_iota()) {
@@ -170,11 +170,11 @@ namespace {
 
   // The same with two other arguments, for a function that is total
   template <class Real>
-  inline iota_interval ternary_rel(const iota_interval& c, const iota_interval& y, const iota_interval& z,
-                                   const iota_interval& x, Real real)
+  inline total_interval ternary_rel(const total_interval& c, const total_interval& y, const total_interval& z,
+                                    const total_interval& x, Real real)
   {
     if (has_no_value(y) || has_no_value(z)) {
-      return iota_interval(interval::emptyset());
+      return total_interval(interval::emptyset());
     }
     const interval r = (c.has_iota() && (y.has_iota() || z.has_iota()))
       ? x.interval_part()
@@ -335,65 +335,65 @@ namespace total {
 
   // The reverses of the functions of one argument that are total
 
-  iota_interval sqrt_rel(const iota_interval& c, const iota_interval& x)
+  total_interval sqrt_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, gaol_core::sqrt_rel(c.interval_part(), x.interval_part()));
   }
 
-  iota_interval invabs_rel(const iota_interval& c, const iota_interval& x)
+  total_interval invabs_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, gaol_core::invabs_rel(c.interval_part(), x.interval_part()));
   }
 
-  iota_interval asin_rel(const iota_interval& c, const iota_interval& x)
+  total_interval asin_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, gaol_core::asin_rel(c.interval_part(), x.interval_part()));
   }
 
-  iota_interval acos_rel(const iota_interval& c, const iota_interval& x)
+  total_interval acos_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, gaol_core::acos_rel(c.interval_part(), x.interval_part()));
   }
 
-  iota_interval atan_rel(const iota_interval& c, const iota_interval& x)
+  total_interval atan_rel(const total_interval& c, const total_interval& x)
   {
     // tan has no value at pi/2 + k pi, the zeros of cos
     return unary_rel(c, x, gaol_core::atan_rel(c.interval_part(), x.interval_part()),
                      [](const interval& t) { return gaol_core::acos_rel(interval::zero(), t); });
   }
 
-  iota_interval acosh_rel(const iota_interval& c, const iota_interval& x)
+  total_interval acosh_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, gaol_core::acosh_rel(c.interval_part(), x.interval_part()));
   }
 
-  iota_interval asinh_rel(const iota_interval& c, const iota_interval& x)
+  total_interval asinh_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, gaol_core::asinh_rel(c.interval_part(), x.interval_part()));
   }
 
-  iota_interval atanh_rel(const iota_interval& c, const iota_interval& x)
+  total_interval atanh_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, gaol_core::atanh_rel(c.interval_part(), x.interval_part()));
   }
 
-  iota_interval floor_rel(const iota_interval& c, const iota_interval& x)
+  total_interval floor_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, gaol_core::floor_rel(c.interval_part(), x.interval_part()));
   }
 
-  iota_interval sign_rel(const iota_interval& c, const iota_interval& x)
+  total_interval sign_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, gaol_core::sign_rel(c.interval_part(), x.interval_part()));
   }
 
-  iota_interval ceil_rel(const iota_interval& c, const iota_interval& x)
+  total_interval ceil_rel(const total_interval& c, const total_interval& x)
   {
     // ceil(t) = -floor(-t), exactly
     return unary_rel(c, x, -gaol_core::floor_rel(-c.interval_part(), -x.interval_part()));
   }
 
-  iota_interval trunc_rel(const iota_interval& c, const iota_interval& x)
+  total_interval trunc_rel(const total_interval& c, const total_interval& x)
   {
     // trunc is floor from 0 up, and ceil from 0 down
     const interval cc = c.interval_part(), xx = x.interval_part();
@@ -402,20 +402,20 @@ namespace total {
     return unary_rel(c, x, up | down);
   }
 
-  iota_interval round_ties_to_even_rel(const iota_interval& c, const iota_interval& x)
+  total_interval round_ties_to_even_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, nearest_rel(c.interval_part(), x.interval_part(),
                                        [](const interval& t) { return gaol_core::round_ties_to_even(t); }));
   }
 
-  iota_interval round_ties_to_away_rel(const iota_interval& c, const iota_interval& x)
+  total_interval round_ties_to_away_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, nearest_rel(c.interval_part(), x.interval_part(),
                                        [](const interval& t) { return gaol_core::round_ties_to_away(t); }));
   }
 
   // GAOL has no reverse of erf: x is kept where it holds a solution or may
-  iota_interval erf_rel(const iota_interval& c, const iota_interval& x)
+  total_interval erf_rel(const total_interval& c, const total_interval& x)
   {
     const interval cc = c.interval_part(), xx = x.interval_part();
     const bool some = !cc.is_empty() && bound_greater(cc.right(), -1.0) && bound_less(cc.left(), 1.0)
@@ -423,7 +423,7 @@ namespace total {
     return unary_rel(c, x, some ? xx : interval::emptyset());
   }
 
-  iota_interval erfc_rel(const iota_interval& c, const iota_interval& x)
+  total_interval erfc_rel(const total_interval& c, const total_interval& x)
   {
     const interval cc = c.interval_part(), xx = x.interval_part();
     const bool some = !cc.is_empty() && bound_greater(cc.right(), 0.0) && bound_less(cc.left(), 2.0)
@@ -433,32 +433,32 @@ namespace total {
 
   // The logarithms, reversed by the exponentials: a total function each
 
-  iota_interval log_rel(const iota_interval& c, const iota_interval& x)
+  total_interval log_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, gaol_core::log(c.interval_part()) & x.interval_part());
   }
 
-  iota_interval log2_rel(const iota_interval& c, const iota_interval& x)
+  total_interval log2_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, gaol_core::log2(c.interval_part()) & x.interval_part());
   }
 
-  iota_interval log10_rel(const iota_interval& c, const iota_interval& x)
+  total_interval log10_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, gaol_core::log10(c.interval_part()) & x.interval_part());
   }
 
-  iota_interval log1p_rel(const iota_interval& c, const iota_interval& x)
+  total_interval log1p_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, gaol_core::log1p(c.interval_part()) & x.interval_part());
   }
 
-  iota_interval log2p1_rel(const iota_interval& c, const iota_interval& x)
+  total_interval log2p1_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, gaol_core::log2p1(c.interval_part()) & x.interval_part());
   }
 
-  iota_interval log10p1_rel(const iota_interval& c, const iota_interval& x)
+  total_interval log10p1_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, gaol_core::log10p1(c.interval_part()) & x.interval_part());
   }
@@ -466,7 +466,7 @@ namespace total {
   // The exponentials, reversing the logarithms, which have no value for
   // t <= 0, or t <= -1 for those of 1 + t
 
-  iota_interval exp_rel(const iota_interval& c, const iota_interval& x)
+  total_interval exp_rel(const total_interval& c, const total_interval& x)
   {
     const interval cc = c.interval_part();
     return unary_rel(c, x, without_false_point(gaol_core::exp(cc) & x.interval_part(), cc,
@@ -474,7 +474,7 @@ namespace total {
                      [](const interval& t) { return at_most(t, 0.0); });
   }
 
-  iota_interval exp2_rel(const iota_interval& c, const iota_interval& x)
+  total_interval exp2_rel(const total_interval& c, const total_interval& x)
   {
     const interval cc = c.interval_part();
     return unary_rel(c, x, without_false_point(gaol_core::exp2(cc) & x.interval_part(), cc,
@@ -482,7 +482,7 @@ namespace total {
                      [](const interval& t) { return at_most(t, 0.0); });
   }
 
-  iota_interval exp10_rel(const iota_interval& c, const iota_interval& x)
+  total_interval exp10_rel(const total_interval& c, const total_interval& x)
   {
     const interval cc = c.interval_part();
     return unary_rel(c, x, without_false_point(gaol_core::exp10(cc) & x.interval_part(), cc,
@@ -490,7 +490,7 @@ namespace total {
                      [](const interval& t) { return at_most(t, 0.0); });
   }
 
-  iota_interval expm1_rel(const iota_interval& c, const iota_interval& x)
+  total_interval expm1_rel(const total_interval& c, const total_interval& x)
   {
     const interval cc = c.interval_part();
     return unary_rel(c, x, without_false_point(gaol_core::expm1(cc) & x.interval_part(), cc,
@@ -498,7 +498,7 @@ namespace total {
                      [](const interval& t) { return at_most(t, -1.0); });
   }
 
-  iota_interval exp2m1_rel(const iota_interval& c, const iota_interval& x)
+  total_interval exp2m1_rel(const total_interval& c, const total_interval& x)
   {
     const interval cc = c.interval_part();
     return unary_rel(c, x, without_false_point(gaol_core::exp2m1(cc) & x.interval_part(), cc,
@@ -506,7 +506,7 @@ namespace total {
                      [](const interval& t) { return at_most(t, -1.0); });
   }
 
-  iota_interval exp10m1_rel(const iota_interval& c, const iota_interval& x)
+  total_interval exp10m1_rel(const total_interval& c, const total_interval& x)
   {
     const interval cc = c.interval_part();
     return unary_rel(c, x, without_false_point(gaol_core::exp10m1(cc) & x.interval_part(), cc,
@@ -516,13 +516,13 @@ namespace total {
 
   // The powers and roots of one argument
 
-  iota_interval sqr_rel(const iota_interval& c, const iota_interval& x)
+  total_interval sqr_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, gaol_core::sqr(c.interval_part() & interval::positive()) & x.interval_part(),
                      [](const interval& t) { return below(t, 0.0); });
   }
 
-  iota_interval rsqrt_rel(const iota_interval& c, const iota_interval& x)
+  total_interval rsqrt_rel(const total_interval& c, const total_interval& x)
   {
     // 1/sqrt(t) = s > 0 where t = s^-2
     const interval cc = c.interval_part();
@@ -531,7 +531,7 @@ namespace total {
                      [](const interval& t) { return at_most(t, 0.0); });
   }
 
-  iota_interval inverse_rel(const iota_interval& c, const iota_interval& x)
+  total_interval inverse_rel(const total_interval& c, const total_interval& x)
   {
     // 1/t = s where 1 = t s
     const interval cc = c.interval_part();
@@ -540,14 +540,14 @@ namespace total {
                      [](const interval& t) { return t & interval::zero(); });
   }
 
-  iota_interval nth_root_rel(const iota_interval& c, long long q, const iota_interval& x)
+  total_interval nth_root_rel(const total_interval& c, long long q, const total_interval& x)
   {
     // t^q has no value at 0 for q < 0
     return unary_rel(c, x, gaol_core::nth_root_rel(c.interval_part(), q, x.interval_part()),
                      [q](const interval& t) { return q < 0 ? t & interval::zero() : interval::emptyset(); });
   }
 
-  iota_interval pown_rel(const iota_interval& c, long long q, const iota_interval& x)
+  total_interval pown_rel(const total_interval& c, long long q, const total_interval& x)
   {
     // The t whose q-th root s is in c: t = s^q, s >= 0 for an even q, s != 0
     // for q < 0; nth_root(t, 0) has no value
@@ -577,7 +577,7 @@ namespace total {
 
   // The trigonometric and hyperbolic functions, reversing their inverses
 
-  iota_interval sin_rel(const iota_interval& c, const iota_interval& x)
+  total_interval sin_rel(const total_interval& c, const total_interval& x)
   {
     // asin(t) is in [-pi/2, pi/2], whose ends are no doubles
     const interval cc = c.interval_part();
@@ -589,7 +589,7 @@ namespace total {
     return unary_rel(c, x, r, outside_unit);
   }
 
-  iota_interval cos_rel(const iota_interval& c, const iota_interval& x)
+  total_interval cos_rel(const total_interval& c, const total_interval& x)
   {
     // acos(t) is in [0, pi]
     const interval cc = c.interval_part();
@@ -600,7 +600,7 @@ namespace total {
     return unary_rel(c, x, r, outside_unit);
   }
 
-  iota_interval tan_rel(const iota_interval& c, const iota_interval& x)
+  total_interval tan_rel(const total_interval& c, const total_interval& x)
   {
     // atan(t) is in (-pi/2, pi/2): a bound of c beyond gives an infinite one
     const interval cc = c.interval_part();
@@ -616,7 +616,7 @@ namespace total {
     return unary_rel(c, x, r);
   }
 
-  iota_interval asinpi_rel(const iota_interval& c, const iota_interval& x)
+  total_interval asinpi_rel(const total_interval& c, const total_interval& x)
   {
     const interval cc = c.interval_part();
     const interval a = gaol_core::asinpi(cc);
@@ -625,7 +625,7 @@ namespace total {
                                          [](const interval& t) { return gaol_core::sinpi(t); }));
   }
 
-  iota_interval acospi_rel(const iota_interval& c, const iota_interval& x)
+  total_interval acospi_rel(const total_interval& c, const total_interval& x)
   {
     const interval cc = c.interval_part();
     const interval a = gaol_core::acospi(cc);
@@ -634,7 +634,7 @@ namespace total {
                                          [](const interval& t) { return gaol_core::cospi(t); }));
   }
 
-  iota_interval atanpi_rel(const iota_interval& c, const iota_interval& x)
+  total_interval atanpi_rel(const total_interval& c, const total_interval& x)
   {
     const interval cc = c.interval_part();
     const interval base[1] = { gaol_core::atanpi(cc) };
@@ -643,19 +643,19 @@ namespace total {
                      half_integers);
   }
 
-  iota_interval sinpi_rel(const iota_interval& c, const iota_interval& x)
+  total_interval sinpi_rel(const total_interval& c, const total_interval& x)
   {
     const interval cc = c.interval_part() & interval(-0.5, 0.5);
     return unary_rel(c, x, gaol_core::sinpi(cc) & x.interval_part(), outside_unit);
   }
 
-  iota_interval cospi_rel(const iota_interval& c, const iota_interval& x)
+  total_interval cospi_rel(const total_interval& c, const total_interval& x)
   {
     const interval cc = c.interval_part() & interval(0.0, 1.0);
     return unary_rel(c, x, gaol_core::cospi(cc) & x.interval_part(), outside_unit);
   }
 
-  iota_interval tanpi_rel(const iota_interval& c, const iota_interval& x)
+  total_interval tanpi_rel(const total_interval& c, const total_interval& x)
   {
     // atanpi(t) is in (-1/2, 1/2)
     const interval cc = c.interval_part();
@@ -668,19 +668,19 @@ namespace total {
     return unary_rel(c, x, r);
   }
 
-  iota_interval sinh_rel(const iota_interval& c, const iota_interval& x)
+  total_interval sinh_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, gaol_core::sinh(c.interval_part()) & x.interval_part());
   }
 
-  iota_interval cosh_rel(const iota_interval& c, const iota_interval& x)
+  total_interval cosh_rel(const total_interval& c, const total_interval& x)
   {
     // acosh(t) >= 0, and has no value for t < 1
     return unary_rel(c, x, gaol_core::cosh(c.interval_part() & interval::positive()) & x.interval_part(),
                      [](const interval& t) { return below(t, 1.0); });
   }
 
-  iota_interval tanh_rel(const iota_interval& c, const iota_interval& x)
+  total_interval tanh_rel(const total_interval& c, const total_interval& x)
   {
     const interval cc = c.interval_part();
     return unary_rel(c, x, without_false_point(gaol_core::tanh(cc) & x.interval_part(), cc,
@@ -690,31 +690,31 @@ namespace total {
 
   // The operations: + - * / and fma
 
-  iota_interval add_rel(const iota_interval& z, const iota_interval& y, const iota_interval& x)
+  total_interval add_rel(const total_interval& z, const total_interval& y, const total_interval& x)
   {
     return binary_rel(z, y, x, [](const interval& c, const interval& s, const interval& t) { return t & (c - s); },
                       nowhere_2);
   }
 
-  iota_interval sub_rel_x(const iota_interval& z, const iota_interval& y, const iota_interval& x)
+  total_interval sub_rel_x(const total_interval& z, const total_interval& y, const total_interval& x)
   {
     return binary_rel(z, y, x, [](const interval& c, const interval& s, const interval& t) { return t & (c + s); },
                       nowhere_2);
   }
 
-  iota_interval sub_rel_y(const iota_interval& z, const iota_interval& x, const iota_interval& y)
+  total_interval sub_rel_y(const total_interval& z, const total_interval& x, const total_interval& y)
   {
     return binary_rel(z, x, y, [](const interval& c, const interval& s, const interval& t) { return t & (s - c); },
                       nowhere_2);
   }
 
-  iota_interval div_rel(const iota_interval& z, const iota_interval& y, const iota_interval& x)
+  total_interval div_rel(const total_interval& z, const total_interval& y, const total_interval& x)
   {
     return binary_rel(z, y, x, [](const interval& c, const interval& s, const interval& t) { return gaol_core::div_rel(c, s, t); },
                       nowhere_2);
   }
 
-  iota_interval div_rel_x(const iota_interval& z, const iota_interval& y, const iota_interval& x)
+  total_interval div_rel_x(const total_interval& z, const total_interval& y, const total_interval& x)
   {
     // t/s = c where t = c s, s != 0
     return binary_rel(z, y, x,
@@ -729,7 +729,7 @@ namespace total {
                       [](const interval& s, const interval& t) { return s.set_contains(0.0) ? t : interval::emptyset(); });
   }
 
-  iota_interval div_rel_y(const iota_interval& z, const iota_interval& x, const iota_interval& y)
+  total_interval div_rel_y(const total_interval& z, const total_interval& x, const total_interval& y)
   {
     // s/t = c where s = t c, t != 0
     return binary_rel(z, x, y,
@@ -740,7 +740,7 @@ namespace total {
                       [](const interval& s, const interval& t) { return s.is_empty() ? s : t & interval::zero(); });
   }
 
-  iota_interval fma_rel(const iota_interval& z, const iota_interval& b, const iota_interval& d, const iota_interval& a)
+  total_interval fma_rel(const total_interval& z, const total_interval& b, const total_interval& d, const total_interval& a)
   {
     // a b + d in z where a b is in z - d
     return ternary_rel(z, b, d, a, [](const interval& c, const interval& s, const interval& u, const interval& t) {
@@ -748,7 +748,7 @@ namespace total {
     });
   }
 
-  iota_interval fma_addend_rel(const iota_interval& z, const iota_interval& a, const iota_interval& b, const iota_interval& d)
+  total_interval fma_addend_rel(const total_interval& z, const total_interval& a, const total_interval& b, const total_interval& d)
   {
     // c - a b, rounded once: c - a*b would lose it where c is next to a b
     return ternary_rel(z, a, b, d, [](const interval& c, const interval& s, const interval& u, const interval& t) {
@@ -758,13 +758,13 @@ namespace total {
 
   // min and max
 
-  iota_interval max_rel(const iota_interval& z, const iota_interval& y, const iota_interval& x)
+  total_interval max_rel(const total_interval& z, const total_interval& y, const total_interval& x)
   {
     return binary_rel(z, y, x, [](const interval& c, const interval& s, const interval& t) { return gaol_core::max_rel(c, s, t); },
                       nowhere_2);
   }
 
-  iota_interval min_rel(const iota_interval& z, const iota_interval& y, const iota_interval& x)
+  total_interval min_rel(const total_interval& z, const total_interval& y, const total_interval& x)
   {
     return binary_rel(z, y, x, [](const interval& c, const interval& s, const interval& t) { return gaol_core::min_rel(c, s, t); },
                       nowhere_2);
@@ -772,14 +772,14 @@ namespace total {
 
   // atan2 has no value at (0, 0)
 
-  iota_interval atan2_rel_y(const iota_interval& z, const iota_interval& x, const iota_interval& y)
+  total_interval atan2_rel_y(const total_interval& z, const total_interval& x, const total_interval& y)
   {
     return binary_rel(z, x, y,
                       [](const interval& c, const interval& s, const interval& t) { return gaol_core::atan2_rel_y(c, s, t); },
                       [](const interval& s, const interval& t) { return s.set_contains(0.0) ? t & interval::zero() : interval::emptyset(); });
   }
 
-  iota_interval atan2_rel_x(const iota_interval& z, const iota_interval& y, const iota_interval& x)
+  total_interval atan2_rel_x(const total_interval& z, const total_interval& y, const total_interval& x)
   {
     return binary_rel(z, y, x,
                       [](const interval& c, const interval& s, const interval& t) { return gaol_core::atan2_rel_x(c, s, t); },
@@ -789,7 +789,7 @@ namespace total {
   // atan2pi(t, s) = c also puts (s, t) on the line t cospi(c) = s sinpi(c).
   // c pi alone is wide where the slope tanpi(c) is steep, pi/2 being no double:
   // at c = 1/2, the line leaves x = 0 only
-  iota_interval atan2pi_rel_y(const iota_interval& z, const iota_interval& x, const iota_interval& y)
+  total_interval atan2pi_rel_y(const total_interval& z, const total_interval& x, const total_interval& y)
   {
     return binary_rel(z, x, y,
                       [](const interval& c, const interval& s, const interval& t) {
@@ -801,7 +801,7 @@ namespace total {
                       [](const interval& s, const interval& t) { return s.set_contains(0.0) ? t & interval::zero() : interval::emptyset(); });
   }
 
-  iota_interval atan2pi_rel_x(const iota_interval& z, const iota_interval& y, const iota_interval& x)
+  total_interval atan2pi_rel_x(const total_interval& z, const total_interval& y, const total_interval& x)
   {
     return binary_rel(z, y, x,
                       [](const interval& c, const interval& s, const interval& t) {
@@ -816,7 +816,7 @@ namespace total {
   // GAOL's pow has no value for t < 0 with a non-integer exponent, nor for
   // t = 0 with a negative one
 
-  iota_interval pow_rel(const iota_interval& z, const iota_interval& y, const iota_interval& x)
+  total_interval pow_rel(const total_interval& z, const total_interval& y, const total_interval& x)
   {
     return binary_rel(z, y, x,
                       [](const interval& c, const interval& s, const interval& t) { return gaol_core::pow_rel(c, s, t); },
@@ -834,7 +834,7 @@ namespace total {
                       });
   }
 
-  iota_interval pow_exponent_rel(const iota_interval& z, const iota_interval& h, const iota_interval& y)
+  total_interval pow_exponent_rel(const total_interval& z, const total_interval& h, const total_interval& y)
   {
     return binary_rel(z, h, y,
                       [](const interval& c, const interval& s, const interval& t) { return gaol_core::pow_exponent_rel(c, s, t); },
@@ -855,7 +855,7 @@ namespace total {
   // The pow of IEEE 1788 has no value for t < 0, nor for t = 0 with an
   // exponent <= 0
 
-  iota_interval pow_standard_rel(const iota_interval& z, const iota_interval& y, const iota_interval& x)
+  total_interval pow_standard_rel(const total_interval& z, const total_interval& y, const total_interval& x)
   {
     return binary_rel(z, y, x,
                       [](const interval& c, const interval& s, const interval& t) { return gaol_core::pow_standard_rel(c, s, t); },
@@ -871,7 +871,7 @@ namespace total {
                       });
   }
 
-  iota_interval pow_standard_exponent_rel(const iota_interval& z, const iota_interval& h, const iota_interval& y)
+  total_interval pow_standard_exponent_rel(const total_interval& z, const total_interval& h, const total_interval& y)
   {
     return binary_rel(z, h, y,
                       [](const interval& c, const interval& s, const interval& t) { return gaol_core::pow_standard_exponent_rel(c, s, t); },
@@ -888,7 +888,7 @@ namespace total {
                       });
   }
 
-  iota_interval hypot_rel(const iota_interval& z, const iota_interval& y, const iota_interval& x)
+  total_interval hypot_rel(const total_interval& z, const total_interval& y, const total_interval& x)
   {
     // t^2 = c^2 - s^2, c >= 0, which grows with c and decreases with |s|
     return binary_rel(z, y, x,
@@ -916,7 +916,7 @@ namespace total {
 
   // (1 + t)^s - 1 has a value for t > -1, and for t = -1 where s > 0
 
-  iota_interval compoundm1_rel(const iota_interval& z, const iota_interval& y, const iota_interval& x)
+  total_interval compoundm1_rel(const total_interval& z, const total_interval& y, const total_interval& x)
   {
     return binary_rel(z, y, x,
                       [](const interval& c, const interval& s, const interval& t) {
@@ -944,7 +944,7 @@ namespace total {
                       });
   }
 
-  iota_interval compoundm1_exponent_rel(const iota_interval& z, const iota_interval& h, const iota_interval& y)
+  total_interval compoundm1_exponent_rel(const total_interval& z, const total_interval& h, const total_interval& y)
   {
     return binary_rel(z, h, y,
                       [](const interval& c, const interval& s, const interval& t) {

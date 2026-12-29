@@ -33,7 +33,7 @@
 #include <gaol/gaol.h>
 
 using gaol::interval;
-using gaol::iota_interval;
+using gaol::total_interval;
 
 namespace {
 
@@ -42,17 +42,17 @@ namespace {
 
   interval I(double l, double u) { return interval(l, u); }
   interval I(double d) { return interval(d); }
-  iota_interval X(double l, double u) { return iota_interval(I(l, u)); }
-  iota_interval X(double d) { return iota_interval(I(d)); }
-  iota_interval with(const interval& x) { return iota_interval::with_iota(x); }
-  iota_interval only() { return iota_interval::only_iota(); }
+  total_interval X(double l, double u) { return total_interval(I(l, u)); }
+  total_interval X(double d) { return total_interval(I(d)); }
+  total_interval with(const interval& x) { return total_interval::with_iota(x); }
+  total_interval only() { return total_interval::only_iota(); }
 
-  bool is(const iota_interval& x, const interval& r, bool iota)
+  bool is(const total_interval& x, const interval& r, bool iota)
   {
     return x.interval_part().set_eq(r) && x.has_iota() == iota;
   }
 
-  std::string text(const iota_interval& x)
+  std::string text(const total_interval& x)
   {
     std::ostringstream s;
     s.precision(17);
@@ -104,16 +104,16 @@ namespace {
     return I(l, u);
   }
 
-  iota_interval any_total()
+  total_interval any_total()
   {
     const interval x = any_interval();
-    return gaol_unit::integer() % 3 == 0 ? with(x) : iota_interval(x);
+    return gaol_unit::integer() % 3 == 0 ? with(x) : total_interval(x);
   }
 
   // Points of x, each as a total interval of one value, iota among them
-  std::vector<iota_interval> points(const iota_interval& x, size_t most)
+  std::vector<total_interval> points(const total_interval& x, size_t most)
   {
-    std::vector<iota_interval> p;
+    std::vector<total_interval> p;
     const interval r = x.interval_part();
     if (!r.is_empty()) {
       for (const double d : pool()) {
@@ -138,7 +138,7 @@ namespace {
   }
 
   // Whether v, the value of the forward function at a point, is in c for sure
-  bool surely_in(const iota_interval& v, const iota_interval& c)
+  bool surely_in(const total_interval& v, const total_interval& c)
   {
     if (v.interval_part().is_empty()) {
       return v.has_iota() && c.has_iota();
@@ -146,28 +146,28 @@ namespace {
     return !v.has_iota() && c.interval_part().set_contains(v.interval_part());
   }
 
-  bool holds(const iota_interval& r, const iota_interval& t)
+  bool holds(const total_interval& r, const total_interval& t)
   {
     return t.has_iota() ? r.has_iota() : r.interval_part().set_contains(t.interval_part());
   }
 
-  bool has_values(const iota_interval& v)
+  bool has_values(const total_interval& v)
   {
     return !v.interval_part().is_empty() || v.has_iota();
   }
 
   // c, drawn or made to hold the value v of the forward function at a point
-  iota_interval constraint(const iota_interval& v)
+  total_interval constraint(const total_interval& v)
   {
-    iota_interval c = any_total();
+    total_interval c = any_total();
     if (gaol_unit::integer() % 2 == 0) {
       const interval hull = c.interval_part() | v.interval_part();
-      c = (c.has_iota() || v.has_iota()) ? with(hull) : iota_interval(hull);
+      c = (c.has_iota() || v.has_iota()) ? with(hull) : total_interval(hull);
     }
     return c;
   }
 
-  typedef iota_interval T;
+  typedef total_interval T;
   typedef std::function<T(const T&, const T&)> reverse_1;
   typedef std::function<T(const T&)> forward_1;
   typedef std::function<T(const T&, const T&, const T&)> reverse_2;
@@ -407,7 +407,7 @@ public:
 
   void test_exact_results()
   {
-    const iota_interval all = X(-5.0, 5.0);
+    const total_interval all = X(-5.0, 5.0);
     TEST_TRUE(is(gaol::exp_rel(X(0.0), all), I(1.0), false));
     TEST_TRUE(is(gaol::exp_rel(with(I(0.0)), all), I(-5.0, 1.0), false));
     TEST_TRUE(is(gaol::exp_rel(X(-inf, -800.0), X(-5.0, 0.0)), none, false));
@@ -518,7 +518,7 @@ public:
     // Through c pi alone, pi/2 being no double, these three were wide:
     // atan2pi(y, x) = 1/2 on x = 0 < y only, and next to 1/2 the slope is
     // tanpi(c), which c pi loses
-    const iota_interval huge = X(-1e300, 1e300);
+    const total_interval huge = X(-1e300, 1e300);
     TEST_TRUE(is(gaol::atan2pi_rel_y(X(0.5), X(1.0), huge), none, false));
     TEST_TRUE(is(gaol::atan2pi_rel_x(X(0.5), X(1e10), huge), I(0.0), false));
     const interval steep = gaol::atan2pi_rel_y(X(0.49999999), X(1.0), X(0.0, 1e9)).interval_part();
@@ -546,8 +546,8 @@ public:
                  I(std::ldexp(1.0, -60)), false));
 
     // An argument with no value leaves nothing
-    TEST_TRUE(is(gaol::add_rel(only(), iota_interval(none), with(I(0.0, 1.0))), none, false));
-    TEST_TRUE(is(gaol::fma_rel(only(), only(), iota_interval(none), with(I(0.0, 1.0))), none, false));
+    TEST_TRUE(is(gaol::add_rel(only(), total_interval(none), with(I(0.0, 1.0))), none, false));
+    TEST_TRUE(is(gaol::fma_rel(only(), only(), total_interval(none), with(I(0.0, 1.0))), none, false));
   }
 
   void test_bare_reverses_unchanged()
