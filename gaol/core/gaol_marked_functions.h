@@ -140,19 +140,11 @@ namespace gaol_detail {
     return (bound_bits(n) << 1) == 0;
   }
 
-  GAOL_INLINE bool jump_at_half(const gaol_core::interval& x, double n)
-  {
-    const std::uint64_t magnitude = bound_bits(n) & 0x7fffffffffffffffULL;
-    if (magnitude < 0x4330000000000000ULL) {
-      return bound_equal(x.left(), n - 0.5) || bound_equal(x.right(), n + 0.5);
-    }
-    // n = +-2^52, reached from +-(2^52 - 1/2), a double, where n +- 1/2 beyond
-    // is none
-    if (magnitude == 0x4330000000000000ULL) {
-      return (bound_bits(n) >> 63) == 0 ? bound_equal(x.left(), n - 0.5) : bound_equal(x.right(), n + 0.5);
-    }
-    return false;
-  }
+  // Whether a bound of x is where the roundings to the nearest integer jump to
+  // or from the integer n, n - 1/2 or n + 1/2. In the library, its sums being
+  // of the doubles: no inline function of the headers computes with the
+  // rounding direction (tests/tools/asm-order/check_inline.py)
+  GAOL_PUBLIC bool jump_at_half(const gaol_core::interval& x, double n);
 
   /*
     A function defined everywhere, monotone and constant between its points
