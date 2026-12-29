@@ -1665,10 +1665,31 @@ int main()
   or where another argument can be iota: then nothing is contracted. An x that
   holds iota keeps it where the constraint does, and nowhere else. An argument
   with no value at all (the empty set without iota) leaves nothing.
-- **Against the article.** For x + y = z, these are the minimal contractors of
-  the article (the backward contractor of its page 7, in which the cases where
-  an argument is iota also keep the real values of the other one). Its
-  algorithm 5, which contracts nothing where z holds iota, is sound and wider.
+- **The contraction of x + y = z.** `add_rel(z, y, x)` contracts x and
+  `add_rel(z, x, y)` contracts y. With R(x) the real part of x:
+
+  ```text
+  real parts
+    if y and z hold iota:  R(x) is kept
+    otherwise:             R(x) = R(x) ∩ (R(z) − R(y))
+    if x and z hold iota:  R(y) is kept
+    otherwise:             R(y) = R(y) ∩ (R(z) − R(x))
+  iota
+    x keeps it if x and z hold it and y is not empty
+    y keeps it if y and z hold it and x is not empty
+  ```
+
+  R(z) − R(y) is empty where y or z holds no real number, and y is not empty
+  where it holds a real number or iota. Since x + iota = iota, every real x
+  goes with y = iota where z holds iota. The other reverses of two arguments
+  follow the same scheme, with their own contraction of the reals, to which
+  they add, where the result holds iota, the reals where the function has no
+  value.
+- **Against the article.** These are the minimal contractors. The "optimal"
+  algorithm of the article (page 7) does not keep R(x) where y and z hold
+  iota, nor R(y) where x and z do, and loses solutions so: (7, iota, iota) for
+  x = [0, 10], y = [1] ∪ {iota} and z = [5] ∪ {iota}. Its algorithm 5, which
+  contracts nothing where z holds iota, is sound and wider.
 - **Tightness.** Those of the bare intervals are theirs. For arguments that are
   normal doubles, the others are a few doubles wider than the tightest
   enclosure at most, but `compoundm1_rel`: its last `expm1` multiplies the

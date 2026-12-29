@@ -1111,11 +1111,34 @@ A real $x$ is kept where the function has a value in the constraint; where the
 constraint holds $\iota$, it is kept too where the function has no value, or
 where another argument can be $\iota$, and then nothing is contracted. An $x$
 that holds $\iota$ keeps it where the constraint does. An argument with no
-value at all, the empty set without $\iota$, leaves nothing. For $x + y = z$
-these are the minimal contractors of the article (page~7, the cases where an
-argument is $\iota$ keeping the real values of the other one too); its
-algorithm~5, which contracts nothing where $z$ holds $\iota$, is sound and
-wider.
+value at all, the empty set without $\iota$, leaves nothing.
+
+For $x + y = z$, \code{add\_rel(z, y, x)} contracts $x$ and
+\code{add\_rel(z, x, y)} contracts $y$. With $x_{\RSet}$ the real part of $x$:
+
+\begin{itemize}
+\item if $y$ and $z$ hold $\iota$, $x_{\RSet}$ is kept, and otherwise becomes
+  $x_{\RSet} \cap (z_{\RSet} - y_{\RSet})$;
+\item if $x$ and $z$ hold $\iota$, $y_{\RSet}$ is kept, and otherwise becomes
+  $y_{\RSet} \cap (z_{\RSet} - x_{\RSet})$;
+\item $x$ keeps $\iota$ if $x$ and $z$ hold it and $y$ is not empty, and $y$ if
+  $y$ and $z$ hold it and $x$ is not empty.
+\end{itemize}
+
+\noindent
+$z_{\RSet} - y_{\RSet}$ is empty where $y$ or $z$ holds no real number, and $y$
+is not empty where it holds a real number or $\iota$. Since $x + \iota = \iota$,
+every real $x$ goes with $y = \iota$ where $z$ holds $\iota$. The other reverses
+of two arguments follow the same scheme, with their own contraction of the
+reals, to which they add, where the result holds $\iota$, the reals where the
+function has no value.
+
+These are the minimal contractors. The ``optimal'' algorithm of the article
+(page~7) does not keep $x_{\RSet}$ where $y$ and $z$ hold $\iota$, nor
+$y_{\RSet}$ where $x$ and $z$ do, and loses solutions so: $(7, \iota, \iota)$
+for $x = \itv{0}{10}$, $y = [1] \cup \{\iota\}$ and
+$z = [5] \cup \{\iota\}$. Its algorithm~5, which contracts nothing where $z$
+holds $\iota$, is sound and wider.
 
 The reverses that the bare intervals have are theirs. For arguments that are
 normal doubles, the others are a few doubles wider than the tightest enclosure
