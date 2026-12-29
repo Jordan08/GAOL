@@ -287,13 +287,19 @@ namespace {
   }
 
   // sqrt((a - b)(a + b)) for a >= b >= 0: the product first where it neither
-  // overflows nor underflows, exact for small integers, the roots first
-  // elsewhere
+  // overflows nor underflows, exact for small integers; the roots apart
+  // elsewhere, that of a + b as 2 sqrt(a/4 + b/4) where a + b overflows
   inline interval root_of_difference_of_squares(double a, double b)
   {
     const interval d = interval(a) - b, s = interval(a) + b, p = d*s;
-    return (p.left() >= std::numeric_limits<double>::min() && p.right() < GAOL_INFINITY)
-      ? gaol_core::sqrt(p) : gaol_core::sqrt(d)*gaol_core::sqrt(s);
+    if (p.left() >= std::numeric_limits<double>::min() && p.right() < GAOL_INFINITY) {
+      return gaol_core::sqrt(p);
+    }
+    if (s.right() < GAOL_INFINITY) {
+      return gaol_core::sqrt(d)*gaol_core::sqrt(s);
+    }
+    const interval quarter = interval(a)*interval(0.25) + interval(b)*interval(0.25);
+    return gaol_core::sqrt(d)*(interval(2.0)*gaol_core::sqrt(quarter));
   }
 
   // The angles of atan2 for the values c of atan2pi, c within [-1, 1]
@@ -303,6 +309,22 @@ namespace {
       return interval::emptyset();
     }
     return c*interval::pi();
+  }
+
+  // The hull of rel(p) for the pieces p of c within [-1, 1] cut at the
+  // multiples of 1/4: within each, sinpi and cospi are monotone and not both
+  // 0, so that s sinpi/cospi loses nothing at its ends
+  template <class Rel>
+  inline interval by_quarters(const interval& c, Rel rel)
+  {
+    interval r = interval::emptyset();
+    for (int k = -4; k < 4; ++k) {
+      const interval piece = c & interval(0.25*k, 0.25*(k + 1));
+      if (!piece.is_empty()) {
+        r |= rel(piece);
+      }
+    }
+    return r;
   }
 
 } // namespace
@@ -771,9 +793,10 @@ namespace total {
   {
     return binary_rel(z, x, y,
                       [](const interval& c, const interval& s, const interval& t) {
-                        const interval cc = c & interval(-1.0, 1.0);
-                        return gaol_core::div_rel(s*gaol_core::sinpi(cc), gaol_core::cospi(cc),
-                                                  gaol_core::atan2_rel_y(angles_of(cc), s, t));
+                        return by_quarters(c, [&s, &t](const interval& p) {
+                          return gaol_core::div_rel(s*gaol_core::sinpi(p), gaol_core::cospi(p),
+                                                    gaol_core::atan2_rel_y(angles_of(p), s, t));
+                        });
                       },
                       [](const interval& s, const interval& t) { return s.set_contains(0.0) ? t & interval::zero() : interval::emptyset(); });
   }
@@ -782,9 +805,10 @@ namespace total {
   {
     return binary_rel(z, y, x,
                       [](const interval& c, const interval& s, const interval& t) {
-                        const interval cc = c & interval(-1.0, 1.0);
-                        return gaol_core::div_rel(s*gaol_core::cospi(cc), gaol_core::sinpi(cc),
-                                                  gaol_core::atan2_rel_x(angles_of(cc), s, t));
+                        return by_quarters(c, [&s, &t](const interval& p) {
+                          return gaol_core::div_rel(s*gaol_core::cospi(p), gaol_core::sinpi(p),
+                                                    gaol_core::atan2_rel_x(angles_of(p), s, t));
+                        });
                       },
                       [](const interval& s, const interval& t) { return s.set_contains(0.0) ? t & interval::zero() : interval::emptyset(); });
   }

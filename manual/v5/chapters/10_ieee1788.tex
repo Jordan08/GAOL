@@ -1069,7 +1069,9 @@ an \code{iota\_interval} returns the hull of the values of its \emph{last}
 argument for which the constraint holds, $\iota$ among them; the first argument
 is where the result of the reversed function must lie, and the others hold its
 other arguments, in the order of \code{div\_rel(c, b, x)}.\newinvfive{} They
-are in \code{gaol\_core} and \code{gaol}.
+are in \code{gaol\_core} and \code{gaol}, but \code{pow\_standard\_rel} and
+\code{pow\_standard\_exponent\_rel}, which \code{gaol} does not name, as it
+does not name the bare ones: argument-dependent lookup finds them.
 
 A reverse takes the name of the inverse function where there is one, as GAOL
 does (\code{sqrt\_rel} reverses \code{sqr}, \code{asin\_rel} reverses
@@ -1115,12 +1117,14 @@ argument is $\iota$ keeping the real values of the other one too); its
 algorithm~5, which contracts nothing where $z$ holds $\iota$, is sound and
 wider.
 
-The reverses that the bare intervals have are theirs, and the others are a few
-doubles wider than the tightest enclosure at most, but \code{compoundm1\_rel},
-whose last \code{expm1} amplifies the error of its argument, as the power of
-\code{pow\_rel} does: some hundreds of doubles for a result next to the
-largest double. \code{erf\_rel} and \code{erfc\_rel} keep $x$ or empty it,
-GAOL having no reverse of \code{erf}.
+The reverses that the bare intervals have are theirs. For arguments that are
+normal doubles, the others are a few doubles wider than the tightest enclosure
+at most, but \code{compoundm1\_rel}: its last \code{expm1} multiplies the error
+of its argument by that argument, at most 710, as the power of \code{pow\_rel}
+does, hence some thousands of doubles for a result next to the largest double.
+A subnormal argument leaves \code{log1p} few bits, and the \code{compoundm1}
+reverses no more than that. \code{erf\_rel} and \code{erfc\_rel} keep $x$ or
+empty it, GAOL having no reverse of \code{erf}.
 \code{integer()}, the cancellations and \code{pow(x, p)} for a double $p$ have
 no reverse (\code{pow\_rel} takes \code{iota\_interval(p)}), that of $-x$ is
 \code{x \& -c}, and the decorated intervals have none.

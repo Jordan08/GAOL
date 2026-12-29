@@ -63,12 +63,17 @@ namespace {
   // The doubles that the bounds and the points of the checks are drawn from
   const std::vector<double>& pool()
   {
+    // With values far from 0, next to 2^52, to the largest double and to the
+    // smallest one
     static const std::vector<double> p = {
-      -1e300, -1e20, -1000.0, -100.0, -10.0, -7.5, -4.0, -3.5, -3.0, -2.5, -2.0, -1.75, -1.5, -1.25,
+      -1.7976931348623157e308, -1e300, -1e20, -4503599627370496.0, -100000.25, -1000.0, -100.0, -10.0,
+      -7.5, -4.0, -3.5, -3.0, -2.5, -2.0, -1.75, -1.5, -1.25,
       -1.0000000000000002, -1.0, -0.9999999999999999, -0.75, -0.5, -0.25, -1e-10, -1e-300, 0.0,
-      1e-300, 1e-10, 0.25, 0.5, 0.75, 0.9999999999999999, 1.0, 1.0000000000000002, 1.25, 1.5,
+      4.9406564584124654e-324, 1e-300, 1e-10, 0.25, 0.4999999999, 0.5, 0.5000000001, 0.75,
+      0.9999999999999999, 1.0, 1.0000000000000002, 1.25, 1.5,
       1.5707963267948966, 1.75, 2.0, 2.5, 3.0, 3.141592653589793, 3.5, 4.0, 5.0, 6.283185307179586,
-      7.5, 10.0, 100.0, 1000.0, 1e20, 1e300 };
+      7.5, 10.0, 100.0, 1000.0, 100000.5, 1234567.3, 4503599627370495.5, 9007199254740994.0, 1e20, 1e300,
+      1e308, 1.7976931348623157e308 };
     return p;
   }
 
@@ -519,6 +524,21 @@ public:
     const interval steep = gaol::atan2pi_rel_y(X(0.49999999), X(1.0), X(0.0, 1e9)).interval_part();
     TEST_TRUE(steep.set_contains(31830988.635133483) && steep.set_contains(31830988.635133486)
               && steep.width() < 1e-7);
+    // The same for an interval c that goes past the steep value
+    const interval above_half = gaol::atan2pi_rel_y(X(0.4999999999, 0.6), X(1.0), X(0.0, inf)).interval_part();
+    TEST_TRUE(above_half.left() <= 3183098598.4671474 && above_half.left() > 3183098598.46);
+    TEST_TRUE(is(gaol::atan2pi_rel_y(X(0.5, 1.0), X(1.0), X(0.0, inf)), none, false));
+    // 1 - 2^-43 is a double: the rounding direction has no say in it
+    const interval before_one = gaol::atan2pi_rel_x(X(0.0, 1.0 - std::ldexp(1.0, -43)), X(1.0), huge).interval_part();
+    TEST_TRUE(before_one.left() <= -2799883368761.064 && before_one.left() > -2799883368761.07);
+    // Next to DBL_MAX, a + b overflows in sqrt((a - b)(a + b))
+    const interval leg = gaol::hypot_rel(X(1e308), X(0.95e308), X(0.0, inf)).interval_part();
+    TEST_TRUE(leg.set_contains(3.1224989991992013e307) && leg.set_contains(3.122498999199202e307)
+              && leg.width() < 1e293);
+    const double largest = std::numeric_limits<double>::max();
+    const interval top = gaol::hypot_rel(X(largest), X(largest/2.0), X(0.0, inf)).interval_part();
+    TEST_TRUE(top.set_contains(1.5568479229996502e308) && top.set_contains(1.5568479229996504e308)
+              && top.width() < 1e294);
     TEST_TRUE(is(gaol::fma_rel(X(7.0), X(2.0), X(1.0), X(-10.0, 10.0)), I(3.0), false));
     TEST_TRUE(is(gaol::fma_addend_rel(X(7.0), X(3.0), X(2.0), X(-10.0, 10.0)), I(1.0), false));
     // 1 - (1 + 2^-30)(1 - 2^-30) = 2^-60, which the rounded product would lose

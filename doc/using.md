@@ -1669,13 +1669,18 @@ int main()
   the article (the backward contractor of its page 7, in which the cases where
   an argument is iota also keep the real values of the other one). Its
   algorithm 5, which contracts nothing where z holds iota, is sound and wider.
-- **Tightness.** Those of the bare intervals are theirs. The others are a few
-  doubles wider than the tightest enclosure at most, but `compoundm1_rel`,
-  whose last `expm1` amplifies the error of its argument, as the power of
-  `pow_rel` does: some hundreds of doubles for a result next to the largest
-  double (605 at 1e300). Going through `log1p` and `expm1`, both `compoundm1`
-  reverses keep the precision next to 0. `erf_rel` and `erfc_rel` keep x or
-  empty it, GAOL having no reverse of `erf()`.
+- **Tightness.** Those of the bare intervals are theirs. For arguments that are
+  normal doubles, the others are a few doubles wider than the tightest
+  enclosure at most, but `compoundm1_rel`: its last `expm1` multiplies the
+  error of its argument by that argument, at most 710, as the power of
+  `pow_rel` does, hence some thousands of doubles for a result next to the
+  largest double. A subnormal argument leaves `log1p` few bits, and the
+  `compoundm1` reverses no more than that. Going through `log1p` and `expm1`,
+  both keep the precision next to 0. `erf_rel` and `erfc_rel` keep x or empty
+  it, GAOL having no reverse of `erf()`.
+- **Names.** They are in `gaol_core` and `gaol`, but `pow_standard_rel` and
+  `pow_standard_exponent_rel`, which `gaol` does not name, as it does not name
+  the bare ones: argument-dependent lookup finds them.
 - **Not provided.** `integer()`, `cancel_minus()`, `cancel_plus()` and
   `pow(x, p)` for a double p have none (`pow_rel` takes `iota_interval(p)`);
   that of −x is `x & -c`, which is exact. The decorated intervals have none:
