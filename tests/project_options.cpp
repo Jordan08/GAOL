@@ -39,7 +39,7 @@ using namespace gaol_tests;
 
 namespace {
   volatile double zero = 0.0, one = 1.0, two = 2.0, five = 5.0;
-  volatile double infinity = std::numeric_limits<double>::infinity();
+  volatile double plus_infinity = std::numeric_limits<double>::infinity();
 }
 
 int main()
@@ -63,11 +63,11 @@ int main()
         [&] { return hex(s); });
   const interval i = interval(one, two) & interval(five, five + one);
   check("[1, 2] & [5, 6] is empty", i.is_empty(), [&] { return hex(i); });
-  const decorated_interval d(one, two), unbounded = new_dec(interval(-infinity, five));
+  const decorated_interval d(one, two), unbounded = new_dec(interval(-plus_infinity, five));
   check("exp([1, 2]) is com", exp(d).decoration_part() == decoration::com);
   check("exp([-oo, 5]) is dac", exp(unbounded).decoration_part() == decoration::dac);
   check("log([0, 1]) is trv", log(decorated_interval(zero, one)).decoration_part() == decoration::trv);
-  check("x + oo is NaI", (d + infinity).is_nai());
+  check("x + oo is NaI", (d + plus_infinity).is_nai());
   check("x + NaI is NaI", (d + nai()).is_nai());
   check("x / 0.0 is Empty_trv",
         (d / zero).decoration_part() == decoration::trv && (d / zero).interval_part().is_empty());
