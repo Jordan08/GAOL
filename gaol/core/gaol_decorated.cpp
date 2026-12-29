@@ -18,7 +18,7 @@
   the marked intervals, inline in gaol/core/gaol_marked_interval.h and
   gaol/core/gaol_marked_functions.h, with the rules of the decorations
   (gaol_detail::decoration_mark). Here are what is of the decorations alone:
-  the constructors from doubles, setDec and the text of a decoration.
+  the constructors from doubles, setDec, the text of a decoration and jump_at_half().
 */
 
 #include <ostream>
@@ -31,6 +31,21 @@ namespace gaol_detail {
   void signal_interval_part_of_nai()
   {
     signal_exception(gaol_core::interval_exception::IntvlPartOfNaI);
+  }
+
+  // Its sums are exact, n being an integer of magnitude 2^52 at most
+  bool jump_at_half(const gaol_core::interval& x, double n)
+  {
+    const std::uint64_t magnitude = bound_bits(n) & 0x7fffffffffffffffULL;
+    if (magnitude < 0x4330000000000000ULL) {
+      return bound_equal(x.left(), n - 0.5) || bound_equal(x.right(), n + 0.5);
+    }
+    // n = +-2^52, reached from +-(2^52 - 1/2), a double, where n +- 1/2 beyond
+    // is none
+    if (magnitude == 0x4330000000000000ULL) {
+      return (bound_bits(n) >> 63) == 0 ? bound_equal(x.left(), n - 0.5) : bound_equal(x.right(), n + 0.5);
+    }
+    return false;
   }
 
 } // namespace gaol_detail
