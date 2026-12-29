@@ -288,24 +288,31 @@ décembre*, `TODO_DONE.md` 3.118).
 ## La PR ι : les intervalles totaux
 
 #513 (`todo-w-iota`, empilée sur #510), ouverte le 27 décembre :
-`iota_interval`, un intervalle et ι, « pas un nombre », et `has_iota()` sur les
+`total_interval`, un intervalle et ι, « pas un nombre », et `has_iota()` sur les
 intervalles décorés, d'après <https://webperso.ensta.fr/jaulin/paper_iota.pdf>.
 Demandée par le mainteneur « dans une futur PR » le 24 décembre, à la suite
 d'une autre session ; ses réponses sont dans `TODO_DONE.md` 3.116, 3.117,
 3.119 et 3.120. Seuls ses changements du 28 décembre ont eu une relecture
 indépendante. Reste :
 
-- **À décider** : `iota_interval x{y}` (y nu) compile, là où
+- **À décider** : `total_interval x{y}` (y nu) compile, là où
   `decorated_interval x{y}` ne compile pas.
 - **Les fonctions inverses** : **#516** (`todo-w-iota-reverse`, empilée sur
-  #513), ouverte le 29 décembre : 66 fonctions `_rel` pour `iota_interval`,
+  #513), ouverte le 29 décembre : 66 fonctions `_rel` pour `total_interval`,
   les contracteurs minimaux de l'article (*décidé le 29 décembre* : « ajoute
   les fonctions _rel pour iota_interval », puis « code la version complete »).
+  *Décidé le 29 décembre* : `iota_interval` s'appelle `total_interval`, et
+  `textToIotaInterval` `textToTotalInterval`, dans #513 (`3d041dd4`) et #516
+  (`a67ba846`).
+- **À décider** : la partie réelle de `add_rel` quand y et z ont ι. Le
+  mainteneur la contracte comme sur les intervalles nus ; #516 la garde
+  entière, sans quoi (x, ι, ι) est perdu (les autres réciproques à deux
+  arguments de même). Question posée le 29 décembre.
   La recette proposée auparavant, `if (!z.has_iota()) x = x & (z - y);`, est
   son algorithme 5 : correct, mais pas minimal. Sa description donne le coût,
   les questions et sa part de la synthèse.
 - **À décider** : des `_rel` pour `decorated_interval` aussi ? La décision du
-  27 décembre disait « pour les décorés et pour `iota_interval` » ; les décorés
+  27 décembre disait « pour les décorés et pour `total_interval` » ; les décorés
   n'ont que les inverses de `gaol_ieee1788`, qui rendent `trv`.
 - **À décider** : signaler aux auteurs de l'article les deux lignes qui
   manquent à son algorithme « optimal » (page 7, lignes 7 et 10 : il perd des
