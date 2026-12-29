@@ -65,8 +65,8 @@ avec ses deux annexes : la relecture complète des 19 et 20 novembre, sur l'arbr
 Ce fichier et l'issue #179 ont le même contenu. Ce qui est fait et décidé est
 dans `TODO_DONE.md` (l'issue #177 n'est plus mise à jour), ce qui est reporté
 dans `TODO_AFTER.md` (issue #178), dont les signalements à d'autres projets,
-dans leurs issues (#125 à #138 sauf #128, et #175 : 2.6). Ces registres sont
-gardés après la version (*décidé le 6 décembre*, `TODO_DONE.md` 3.98).
+dans leurs issues (#125 à #138 sauf #128, #175 et #517 : 2.6). Ces registres
+sont gardés après la version (*décidé le 6 décembre*, `TODO_DONE.md` 3.98).
 
 ## La tâche VN est faite
 
@@ -304,19 +304,30 @@ indépendante. Reste :
   *Décidé le 29 décembre* : `iota_interval` s'appelle `total_interval`, et
   `textToIotaInterval` `textToTotalInterval`, dans #513 (`3d041dd4`) et #516
   (`a67ba846`).
-- **À décider** : la partie réelle de `add_rel` quand y et z ont ι. Le
-  mainteneur la contracte comme sur les intervalles nus ; #516 la garde
-  entière, sans quoi (x, ι, ι) est perdu (les autres réciproques à deux
-  arguments de même). Question posée le 29 décembre.
-  La recette proposée auparavant, `if (!z.has_iota()) x = x & (z - y);`, est
-  son algorithme 5 : correct, mais pas minimal. Sa description donne le coût,
-  les questions et sa part de la synthèse.
+- **La partie réelle de `add_rel`** : *décidé le 29 décembre*, la version
+  complète : les réels de x sont gardés quand y et z ont ι, ceux de y quand x
+  et z l'ont (sans quoi (x, ι, ι) est perdu ; les autres réciproques à deux
+  arguments de même). « oui, écris ta version complète de l'algorithme dans le
+  manuel et le guide de #516 » : fait (`4e076cd3`). La recette proposée
+  auparavant, `if (!z.has_iota()) x = x & (z - y);`, est son algorithme 5 :
+  correct, mais pas minimal. La description de #516 donne le coût, les
+  questions et sa part de la synthèse.
 - **À décider** : des `_rel` pour `decorated_interval` aussi ? La décision du
   27 décembre disait « pour les décorés et pour `total_interval` » ; les décorés
   n'ont que les inverses de `gaol_ieee1788`, qui rendent `trv`.
-- **À décider** : signaler aux auteurs de l'article les deux lignes qui
-  manquent à son algorithme « optimal » (page 7, lignes 7 et 10 : il perd des
-  solutions tel qu'imprimé).
+- **Le signalement aux auteurs de l'article** : #517, écrit le 29 décembre
+  (« Créer une issue sur github pour signaler l'erreur aux auteurs ») :
+  l'algorithme « optimal » de la page 7 perd des solutions ; leur code publié,
+  qui applique l'algorithme 5, est correct. Rien n'est envoyé
+  (`TODO_AFTER.md` 2.6).
+- **À décider** : une architecture commune à tous les intervalles marqués,
+  demandée le 29 décembre (« une architecture simple [...] fait 3
+  propositions »). Présentées dans la conversation, maquettes compilées avec
+  GCC 15 et Clang 21 : (1) les classes gardées, chaque fonction écrite une
+  fois en gabarit contraint, `min` et `max` restant écrits par type (sinon
+  ambigus avec `std::`) ; (2) un seul gabarit `marked<I, Mark>`, les types
+  étant des alias (le conseil de la session) ; (3) une liste des fonctions
+  dans un fichier `.def`, d'où chaque classe est engendrée.
 - **À décider** : `gaol_ieee1788::intervalToText` écrit `U {iota}`, qui n'est
   pas un littéral d'IEEE 1788-2015 : garder l'aller-retour, ou écrire le
   littéral de la norme sans ι (le conseil de la session) ?

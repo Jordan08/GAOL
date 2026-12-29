@@ -370,6 +370,9 @@ autres registres restent justes.
    - #175 newlib et Cygwin : un correctif et une remarque sur `fma()` à
      newlib@sourceware.org, un e-mail à cygwin@cygwin.com (`llistxattr()`, la
      cause du défaut du lien `README` de CPack) ; rien à CMake.
+   - #517 les auteurs de l'article sur ι (Filiol, Bollengier, Jaulin, Le
+     Lann) : un texte à leur envoyer par courriel ou de vive voix, leur page
+     n'ayant pas de suivi d'anomalies. Écrit le 29 décembre.
    - Rien à envoyer, issues fermées le 17 novembre : #132 Apple (un Feedback
      facultatif), #133 LLVM (une demande facultative), #135 musl, #137
      libieeep1788 et #138 glibc (`asin` seul, facultatif, sur le Bugzilla de
