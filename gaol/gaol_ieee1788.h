@@ -765,8 +765,10 @@ namespace gaol_ieee1788 {
   GAOL_NODISCARD inline decorated_interval pown(const decorated_interval& x, int p) { return ::gaol_core::gaol_pown_ll(x, p); }
   //! pown(x, p) for an integer p of another type, as for a bare interval
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_integer<T> = 0>
-  GAOL_NODISCARD inline decorated_interval pown(const D& x, T p)
+  GAOL_NODISCARD inline decorated_interval pown(const D& operand, T p)
   {
+    // Converted here: the functions of the marked intervals take no type that only converts to one
+    const decorated_interval& x = operand;
     return ::gaol_core::gaol_pown_ll(x, ::gaol_detail::integer_as_long_long(p));
   }
   template <int = 0>
@@ -779,14 +781,22 @@ namespace gaol_ieee1788 {
   }
   //! pow(x, p) of an integer p, the tightest interval containing p decorated com, as for a bare interval (GAOL v5)
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_integer<T> = 0>
-  GAOL_NODISCARD inline decorated_interval pow(const D& x, T p) { return ::gaol_core::pow_standard(x, decorated_interval(p)); }
+  GAOL_NODISCARD inline decorated_interval pow(const D& operand, T p)
+  {
+    const decorated_interval& x = operand;
+    return ::gaol_core::pow_standard(x, decorated_interval(p));
+  }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval roundTiesToEven(const decorated_interval& x) { return ::gaol_core::round_ties_to_even(x); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval roundTiesToAway(const decorated_interval& x) { return ::gaol_core::round_ties_to_away(x); }
   //! rootn(x, q) for an integer q of any type (see nth_root())
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_integer<T> = 0>
-  GAOL_NODISCARD inline decorated_interval rootn(const D& x, T q) { return ::gaol_core::nth_root(x, q); }
+  GAOL_NODISCARD inline decorated_interval rootn(const D& operand, T q)
+  {
+    const decorated_interval& x = operand;
+    return ::gaol_core::nth_root(x, q);
+  }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval logp1(const decorated_interval& x) { return ::gaol_core::log1p(x); }
   template <int = 0>

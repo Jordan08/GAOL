@@ -11,7 +11,7 @@
 
 /*!
   \file   gaol_marked_functions.h
-  \brief  The functions of the marked intervals (GAOL v5), not installed
+  \brief  The functions of the marked intervals (GAOL v5)
 
   Each computes the bare function on the interval parts, then the mark of the
   result, with the rules of the mark (gaol/core/gaol_marked_interval.h): from
@@ -22,9 +22,19 @@
   flushes the subnormals to zero changes: the mark is computed outside the
   window of the upward direction, where these modes are in effect.
 
-  The second template parameter of each, D::mark_rules, leaves the bare
-  intervals out: the bare functions, of gaol_core, are found for the interval
-  parts by their type.
+  Each is written once, for all the marked intervals: a template of gaol_core
+  over marked_interval<D, I, M>, which takes a marked interval or a class
+  derived from one, and D, one of them, is the type of the result. A type that
+  only converts to a marked interval is not taken, and nothing is deduced from
+  braces, which leave the call to the bare function, so that sqrt({x}) of a
+  decorated x does not compile. The bare functions, of gaol_core too, are
+  found for the interval parts by their type.
+
+  Being templates over a base, they have no address that a pointer to a
+  function of D takes, and a function template of the program of the same
+  name, which takes D as it is, is preferred to them: the choice made on
+  2026-12-29 over one declaration per function and per class, which keeps both
+  (doc/using.md tells the programs).
 */
 
 #ifndef GAOL_MARKED_FUNCTIONS_H
@@ -32,11 +42,10 @@
 
 #include <cstdint>
 
-#include "gaol/gaol_interval.h"
+#include "gaol/core/gaol_interval_core.h"
 #include "gaol/core/gaol_marked_interval.h"
 
 namespace gaol_detail {
-namespace marked {
 
   // What a function finds of itself over the interval parts of its inputs:
   // continuous over them, but not at a bound of one, defined but not
@@ -44,26 +53,31 @@ namespace marked {
   enum class local_property { continuous, jumps_at_bound, discontinuous, outside_domain, no_value };
 
   // The result r of a function that is p over its inputs, of mark m
-  template <class D, class = typename D::mark_rules>
-  inline D result_of(typename D::mark_type m, local_property p, const typename D::interval_type& r)
+  template <class D>
+  GAOL_INLINE D property_result(typename D::mark_type m, local_property p, const typename D::interval_type& r)
   {
-    switch (p) {
-    case local_property::continuous: return continuous_result<D>(m, r);
-    case local_property::jumps_at_bound: return make_marked<D>(r, D::mark_rules::jumps_at_bound(m));
-    case local_property::discontinuous: return make_marked<D>(r, D::mark_rules::discontinuous(m));
-    case local_property::no_value: return make_marked<D>(r, D::mark_rules::no_value(m));
-    case local_property::outside_domain: break;
+    if (p == local_property::continuous) {
+      return continuous_result<D>(m, r);
+    }
+    if (p == local_property::jumps_at_bound) {
+      return make_marked<D>(r, D::mark_rules::jumps_at_bound(m));
+    }
+    if (p == local_property::discontinuous) {
+      return make_marked<D>(r, D::mark_rules::discontinuous(m));
+    }
+    if (p == local_property::no_value) {
+      return make_marked<D>(r, D::mark_rules::no_value(m));
     }
     return make_marked<D>(r, D::mark_rules::outside_domain(m));
   }
 
   // p, or no_value where an input is empty: nothing is outside the domain
-  inline local_property or_no_value(local_property p, const gaol_core::interval& x)
+  GAOL_INLINE local_property or_no_value(local_property p, const gaol_core::interval& x)
   {
     return (p == local_property::outside_domain && x.is_empty()) ? local_property::no_value : p;
   }
 
-  inline local_property or_no_value(local_property p, const gaol_core::interval& x, const gaol_core::interval& y)
+  GAOL_INLINE local_property or_no_value(local_property p, const gaol_core::interval& x, const gaol_core::interval& y)
   {
     return or_no_value(or_no_value(p, x), y);
   }
@@ -77,26 +91,17 @@ namespace marked {
     bounds as bounds, which these modes do not change, is the one that
     matters, whatever the order a compiler gives the arguments
   */
-  template <class D, class Bare, class = typename D::mark_rules>
-  inline D partial_after_test(typename D::mark_type m, domain_test inside, Bare bare)
+  template <class D, class Bare>
+  GAOL_INLINE D partial_after_test(typename D::mark_type m, domain_test inside, Bare bare)
   {
     const typename D::interval_type r = bare();
     return partial_result<D>(m, inside, r);
   }
 
-  // An operation that is no interval extension of a point function (11.7.1),
-  // of result r, and NaI for a NaI input
-  template <class D, class = typename D::mark_rules>
-  inline D relational_result(typename D::mark_type m, const typename D::interval_type& r)
-  {
-    return D::mark_rules::invalid(m) ? make_marked<D>(D::interval_type::emptyset(), m)
-                                     : make_marked<D>(r, D::mark_rules::not_point_function(m));
-  }
-
   // Whether the double x is an integer, on its bits, which no flush to zero
   // changes (GAOL v5): +-0, any double of 2^52 or more in magnitude, and those
   // between 1 and 2^52 whose fraction bits below the binary point are zero
-  inline bool integral(double x)
+  GAOL_INLINE bool integral(double x)
   {
     const std::uint64_t bits = bound_bits(x) & 0x7fffffffffffffffULL;
     const int e = static_cast<int>(bits >> 52);
@@ -120,22 +125,22 @@ namespace marked {
     of bounds as bounds, which the modes that flush the subnormals to zero
     do not change
   */
-  inline bool jump_at_n(const gaol_core::interval& x, double n)
+  GAOL_INLINE bool jump_at_n(const gaol_core::interval& x, double n)
   {
     return bound_equal(x.left(), n) || bound_equal(x.right(), n);
   }
 
-  inline bool jump_at_nonzero_n(const gaol_core::interval& x, double n)
+  GAOL_INLINE bool jump_at_nonzero_n(const gaol_core::interval& x, double n)
   {
     return (bound_bits(n) << 1) != 0 && jump_at_n(x, n);
   }
 
-  inline bool jump_at_zero(const gaol_core::interval&, double n)
+  GAOL_INLINE bool jump_at_zero(const gaol_core::interval&, double n)
   {
     return (bound_bits(n) << 1) == 0;
   }
 
-  inline bool jump_at_half(const gaol_core::interval& x, double n)
+  GAOL_INLINE bool jump_at_half(const gaol_core::interval& x, double n)
   {
     const std::uint64_t magnitude = bound_bits(n) & 0x7fffffffffffffffULL;
     if (magnitude < 0x4330000000000000ULL) {
@@ -159,8 +164,8 @@ namespace marked {
     unless a bound of x is a point of discontinuity, which jump tells, as for
     ceil([1.1, 2]) = [2]_dac
   */
-  template <class D, bool (*jump)(const gaol_core::interval&, double), class = typename D::mark_rules>
-  inline D stepwise_result(typename D::mark_type m, const typename D::interval_type& x, const typename D::interval_type& r)
+  template <class D, bool (*jump)(const gaol_core::interval&, double)>
+  GAOL_INLINE D stepwise_result(typename D::mark_type m, const typename D::interval_type& x, const typename D::interval_type& r)
   {
     if (!bound_equal(r.left(), r.right())) {
       return make_marked<D>(r, D::mark_rules::discontinuous(m));
@@ -171,16 +176,25 @@ namespace marked {
     return continuous_result<D>(m, r);
   }
 
+  // The domains several functions share, on the bounds compared as bounds: x
+  // holds positive numbers only, numbers above -1 only, or lies in [-1, 1]
+  GAOL_INLINE bool dec_positive(const gaol_core::interval& x) { return bound_greater(x.left(), 0.0); }
+  GAOL_INLINE bool dec_above_minus_one(const gaol_core::interval& x) { return bound_greater(x.left(), -1.0); }
+  GAOL_INLINE bool dec_within_unit(const gaol_core::interval& x)
+  {
+    return bound_greater_equal(x.left(), -1.0) && bound_less_equal(x.right(), 1.0);
+  }
+
   // x^e, pown of Table 9.1: defined everywhere for e >= 0, where x does not
   // hold 0 for e < 0
-  inline local_property pown_property(const gaol_core::interval& x, long long e)
+  GAOL_INLINE local_property pown_property(const gaol_core::interval& x, long long e)
   {
     return (e >= 0 || dec_without_zero(x)) ? local_property::continuous : local_property::outside_domain;
   }
 
   // Whether x and y lie in the domain of the pow of Table 9.1, defined for
   // x > 0, and for x = 0 where y > 0, and continuous there (footnote c)
-  inline bool standard_pow_inside(const gaol_core::interval& x, const gaol_core::interval& y)
+  GAOL_INLINE bool standard_pow_inside(const gaol_core::interval& x, const gaol_core::interval& y)
   {
     return bound_greater(x.left(), 0.0) || (bound_greater_equal(x.left(), 0.0) && bound_greater(y.left(), 0.0));
   }
@@ -191,7 +205,7 @@ namespace marked {
     where h is not continuous at (0, 0), though its restriction to x by n = 0
     is (h(x, 0) = 1): as for ceil([1.1, 2])
   */
-  inline local_property hybrid_integer_property(const gaol_core::interval& x, double n)
+  GAOL_INLINE local_property hybrid_integer_property(const gaol_core::interval& x, double n)
   {
     if ((bound_bits(n) << 1) == 0 && x.set_contains(0.0)) {
       return local_property::jumps_at_bound;
@@ -207,7 +221,7 @@ namespace marked {
     x < 0 for the integers y alone, which a y that is no point holds with the
     numbers between them
   */
-  inline local_property hybrid_property(const gaol_core::interval& a, const gaol_core::interval& b)
+  GAOL_INLINE local_property hybrid_property(const gaol_core::interval& a, const gaol_core::interval& b)
   {
     if (!b.is_empty() && bound_equal(b.left(), b.right())) {
       if (integral(b.left())) {
@@ -235,7 +249,7 @@ namespace marked {
     restriction, but atan2 is not continuous at these points, as com asks
     (11.2)
   */
-  inline local_property atan2_property(const gaol_core::interval& y, const gaol_core::interval& x)
+  GAOL_INLINE local_property atan2_property(const gaol_core::interval& y, const gaol_core::interval& x)
   {
     if (y.set_contains(0.0) && x.set_contains(0.0)) {
       return local_property::outside_domain;
@@ -246,190 +260,249 @@ namespace marked {
     return local_property::continuous;
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D inverse(const D& x)
+} // namespace gaol_detail
+
+namespace gaol_core {
+
+  /*
+    The functions of Table 9.1 and of Table 10.5 that GAOL has, under GAOL's
+    names (GAOL v5): the interval part is the result of the bare function, the
+    mark what the rules of the mark say (for a decoration, the min rule of 11.6
+    with the strongest local decoration, 12.12.2)
+  */
+
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D inverse(const marked_interval<D, I, M>& x)
   {
-    return partial_after_test<D>(mark_of(x), inside_or_no_value(dec_without_zero(part(x)), part(x)),
-                                 [&] { return inverse(part(x)); });
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_without_zero(a), a),
+                                              [&] { return inverse(a); });
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D sqr(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D sqr(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), sqr(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), sqr(gaol_detail::part(x)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D sqrt(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D sqrt(const marked_interval<D, I, M>& x)
   {
-    return partial_after_test<D>(mark_of(x), inside_or_no_value(bound_greater_equal(part(x).left(), 0.0), part(x)),
-                                 [&] { return sqrt(part(x)); });
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::bound_greater_equal(a.left(), 0.0), a),
+                                              [&] { return sqrt(a); });
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D fma(const D& x, const D& y, const D& z)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D fma(const marked_interval<D, I, M>& x, const marked_interval<D, I, M>& y,
+                                        const marked_interval<D, I, M>& z)
   {
-    return continuous_result<D>(D::mark_rules::join(D::mark_rules::join(mark_of(x), mark_of(y)), mark_of(z)),
-                                fma(part(x), part(y), part(z)));
+    const typename M::type m = M::join(M::join(gaol_detail::mark_of(x), gaol_detail::mark_of(y)), gaol_detail::mark_of(z));
+    return gaol_detail::continuous_result<D>(m, fma(gaol_detail::part(x), gaol_detail::part(y), gaol_detail::part(z)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D gaol_pown_ll(const D& x, long long e)
+  //! x^e, pown of Table 9.1
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D gaol_pown_ll(const marked_interval<D, I, M>& x, long long e)
   {
-    const local_property p = or_no_value(pown_property(part(x), e), part(x));
-    return result_of<D>(mark_of(x), p, gaol_pown_ll(part(x), e));
+    const I& a = gaol_detail::part(x);
+    const gaol_detail::local_property p = gaol_detail::or_no_value(gaol_detail::pown_property(a, e), a);
+    return gaol_detail::property_result<D>(gaol_detail::mark_of(x), p, gaol_pown_ll(a, e));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D pow_standard(const D& x, const D& y)
+  //! pow of Table 9.1, gaol_ieee1788::pow() (pow_standard())
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D pow_standard(const marked_interval<D, I, M>& x, const marked_interval<D, I, M>& y)
   {
-    return partial_after_test<D>(D::mark_rules::join(mark_of(x), mark_of(y)), inside_or_no_value(standard_pow_inside(part(x), part(y)), part(x), part(y)),
-                                 [&] { return pow_standard(part(x), part(y)); });
+    const I& a = gaol_detail::part(x);
+    const I& b = gaol_detail::part(y);
+    return gaol_detail::partial_after_test<D>(M::join(gaol_detail::mark_of(x), gaol_detail::mark_of(y)),
+                                              gaol_detail::inside_or_no_value(gaol_detail::standard_pow_inside(a, b), a, b),
+                                              [&] { return pow_standard(a, b); });
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D gaol_pow_hybrid(const D& x, const D& y)
+  /*!
+    GAOL's pow, gaol::pow(x, y): marked as the function it computes, the
+    integer power for a point integer y, the standard pow otherwise, where
+    x = 0 and y = 0 has the value 1 of the integer power, so that pow over
+    [0, 1] x [0, 1] is defined but not continuous: def (GAOL v5)
+  */
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D gaol_pow_hybrid(const marked_interval<D, I, M>& x, const marked_interval<D, I, M>& y)
   {
-    const typename D::interval_type& a = part(x);
-    const typename D::interval_type& b = part(y);
-    const local_property p = or_no_value(hybrid_property(a, b), a, b);
-    return result_of<D>(D::mark_rules::join(mark_of(x), mark_of(y)), p, gaol_pow_hybrid(a, b));
+    const I& a = gaol_detail::part(x);
+    const I& b = gaol_detail::part(y);
+    const gaol_detail::local_property p = gaol_detail::or_no_value(gaol_detail::hybrid_property(a, b), a, b);
+    return gaol_detail::property_result<D>(M::join(gaol_detail::mark_of(x), gaol_detail::mark_of(y)), p,
+                                           gaol_pow_hybrid(a, b));
   }
 
-  // For a finite p
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D gaol_pow_real(const D& x, double p)
+  //! gaol::pow(x, p) of a double p: the integer power for an integer p, the standard pow otherwise
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D gaol_pow_real(const marked_interval<D, I, M>& x, double p)
   {
-    const local_property q = integral(p) ? hybrid_integer_property(part(x), p)
-      : (standard_pow_inside(part(x), typename D::interval_type(p, silent)) ? local_property::continuous : local_property::outside_domain);
-    return result_of<D>(mark_of(x), or_no_value(q, part(x)), gaol_pow_real(part(x), p));
+    if (!gaol_detail::dec_parameter(p)) {
+      return gaol_detail::no_number_result<D>();
+    }
+    const I& a = gaol_detail::part(x);
+    const gaol_detail::local_property q = gaol_detail::integral(p) ? gaol_detail::hybrid_integer_property(a, p)
+      : (gaol_detail::standard_pow_inside(a, I(p, gaol_detail::silent)) ? gaol_detail::local_property::continuous
+                                                                         : gaol_detail::local_property::outside_domain);
+    return gaol_detail::property_result<D>(gaol_detail::mark_of(x), gaol_detail::or_no_value(q, a), gaol_pow_real(a, p));
+  }
+
+  /*
+    rootn of Table 10.5, for an integer q of any type: defined everywhere for
+    an odd q > 0, on [0, +oo] for an even one, where x does not hold 0 for an
+    odd q < 0, on (0, +oo] for an even one; nth_root(x, 0) has no value, as
+    GAOL's nth_root(x, 0) is empty
+  */
+  template <class D, class I, class M, class T, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD GAOL_MARKED_BODY D nth_root(const marked_interval<D, I, M>& x, T q)
+  {
+    const I& a = gaol_detail::part(x);
+    const typename M::type m = gaol_detail::mark_of(x);
+    if (q == 0) {
+      // The empty set, by the bare function, which checks its operand
+      return M::invalid(m) ? gaol_detail::make_marked<D>(I::emptyset(), m)
+                           : gaol_detail::make_marked<D>(nth_root(a, q), a.is_empty() ? M::no_value(m) : M::outside_domain(m));
+    }
+    const bool odd = (q % 2) != 0;
+    const bool inside = !gaol_detail::integer_is_negative(q) ? (odd || gaol_detail::bound_greater_equal(a.left(), 0.0))
+                        : (odd ? gaol_detail::dec_without_zero(a) : gaol_detail::dec_positive(a));
+    const I r = nth_root(a, q);
+    return gaol_detail::partial_result<D>(m, gaol_detail::inside_or_no_value(inside, a), r);
   }
 
   // The exponentials, defined and continuous everywhere
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D exp(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D exp(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), exp(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), exp(gaol_detail::part(x)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D exp2(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D exp2(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), exp2(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), exp2(gaol_detail::part(x)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D exp10(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D exp10(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), exp10(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), exp10(gaol_detail::part(x)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D expm1(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D expm1(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), expm1(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), expm1(gaol_detail::part(x)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D exp2m1(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D exp2m1(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), exp2m1(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), exp2m1(gaol_detail::part(x)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D exp10m1(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D exp10m1(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), exp10m1(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), exp10m1(gaol_detail::part(x)));
   }
 
   // The logarithms, defined for x > 0, and for x > -1 those of 1 + x
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D log(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D log(const marked_interval<D, I, M>& x)
   {
-    return partial_after_test<D>(mark_of(x), inside_or_no_value(bound_greater(part(x).left(), 0.0), part(x)),
-                                 [&] { return log(part(x)); });
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_positive(a), a), [&] { return log(a); });
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D log2(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D log2(const marked_interval<D, I, M>& x)
   {
-    return partial_after_test<D>(mark_of(x), inside_or_no_value(bound_greater(part(x).left(), 0.0), part(x)),
-                                 [&] { return log2(part(x)); });
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_positive(a), a), [&] { return log2(a); });
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D log10(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D log10(const marked_interval<D, I, M>& x)
   {
-    return partial_after_test<D>(mark_of(x), inside_or_no_value(bound_greater(part(x).left(), 0.0), part(x)),
-                                 [&] { return log10(part(x)); });
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_positive(a), a), [&] { return log10(a); });
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D log1p(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D log1p(const marked_interval<D, I, M>& x)
   {
-    return partial_after_test<D>(mark_of(x), inside_or_no_value(bound_greater(part(x).left(), -1.0), part(x)),
-                                 [&] { return log1p(part(x)); });
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_above_minus_one(a), a),
+                                              [&] { return log1p(a); });
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D log2p1(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D log2p1(const marked_interval<D, I, M>& x)
   {
-    return partial_after_test<D>(mark_of(x), inside_or_no_value(bound_greater(part(x).left(), -1.0), part(x)),
-                                 [&] { return log2p1(part(x)); });
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_above_minus_one(a), a),
+                                              [&] { return log2p1(a); });
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D log10p1(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D log10p1(const marked_interval<D, I, M>& x)
   {
-    return partial_after_test<D>(mark_of(x), inside_or_no_value(bound_greater(part(x).left(), -1.0), part(x)),
-                                 [&] { return log10p1(part(x)); });
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_above_minus_one(a), a),
+                                              [&] { return log10p1(a); });
   }
 
   // (1 + x)^y - 1, defined for x > -1, and for x = -1 where y > 0 (Table 10.5)
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D compoundm1(const D& x, const D& y)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D compoundm1(const marked_interval<D, I, M>& x, const marked_interval<D, I, M>& y)
   {
-    const typename D::interval_type& a = part(x);
-    const typename D::interval_type& b = part(y);
-    const bool inside = bound_greater(a.left(), -1.0) || (bound_greater_equal(a.left(), -1.0) && bound_greater(b.left(), 0.0));
-    return partial_after_test<D>(D::mark_rules::join(mark_of(x), mark_of(y)), inside_or_no_value(inside, a, b),
-                                 [&] { return compoundm1(a, b); });
+    const I& a = gaol_detail::part(x);
+    const I& b = gaol_detail::part(y);
+    const bool inside = gaol_detail::dec_above_minus_one(a)
+      || (gaol_detail::bound_greater_equal(a.left(), -1.0) && gaol_detail::bound_greater(b.left(), 0.0));
+    return gaol_detail::partial_after_test<D>(M::join(gaol_detail::mark_of(x), gaol_detail::mark_of(y)),
+                                              gaol_detail::inside_or_no_value(inside, a, b), [&] { return compoundm1(a, b); });
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D sin(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D sin(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), sin(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), sin(gaol_detail::part(x)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D cos(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D cos(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), cos(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), cos(gaol_detail::part(x)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D atan(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D atan(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), atan(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), atan(gaol_detail::part(x)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D sinpi(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D sinpi(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), sinpi(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), sinpi(gaol_detail::part(x)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D cospi(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D cospi(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), cospi(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), cospi(gaol_detail::part(x)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D atanpi(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D atanpi(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), atanpi(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), atanpi(gaol_detail::part(x)));
   }
 
   /*
@@ -440,223 +513,233 @@ namespace marked {
     point half-integer, a pole, is empty; no double is a pole of tan()), so
     that the result tells it
   */
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D tan(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D tan(const marked_interval<D, I, M>& x)
   {
-    const typename D::interval_type r = tan(part(x));
-    return partial_result<D>(mark_of(x), inside_or_no_value(!r.is_empty() && !dec_unbounded(r), part(x)), r);
+    const I& a = gaol_detail::part(x);
+    const I r = tan(a);
+    return gaol_detail::partial_result<D>(gaol_detail::mark_of(x),
+                                          gaol_detail::inside_or_no_value(!r.is_empty() && !gaol_detail::dec_unbounded(r), a), r);
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D tanpi(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D tanpi(const marked_interval<D, I, M>& x)
   {
-    const typename D::interval_type r = tanpi(part(x));
-    return partial_result<D>(mark_of(x), inside_or_no_value(!r.is_empty() && !dec_unbounded(r), part(x)), r);
+    const I& a = gaol_detail::part(x);
+    const I r = tanpi(a);
+    return gaol_detail::partial_result<D>(gaol_detail::mark_of(x),
+                                          gaol_detail::inside_or_no_value(!r.is_empty() && !gaol_detail::dec_unbounded(r), a), r);
   }
 
   // The inverse sines and cosines, defined on [-1, 1]
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D asin(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D asin(const marked_interval<D, I, M>& x)
   {
-    const typename D::interval_type& a = part(x);
-    return partial_after_test<D>(mark_of(x), inside_or_no_value(bound_greater_equal(a.left(), -1.0) && bound_less_equal(a.right(), 1.0), a),
-                                 [&] { return asin(a); });
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_within_unit(a), a),
+                                              [&] { return asin(a); });
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D acos(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D acos(const marked_interval<D, I, M>& x)
   {
-    const typename D::interval_type& a = part(x);
-    return partial_after_test<D>(mark_of(x), inside_or_no_value(bound_greater_equal(a.left(), -1.0) && bound_less_equal(a.right(), 1.0), a),
-                                 [&] { return acos(a); });
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_within_unit(a), a),
+                                              [&] { return acos(a); });
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D asinpi(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D asinpi(const marked_interval<D, I, M>& x)
   {
-    const typename D::interval_type& a = part(x);
-    return partial_after_test<D>(mark_of(x), inside_or_no_value(bound_greater_equal(a.left(), -1.0) && bound_less_equal(a.right(), 1.0), a),
-                                 [&] { return asinpi(a); });
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_within_unit(a), a),
+                                              [&] { return asinpi(a); });
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D acospi(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D acospi(const marked_interval<D, I, M>& x)
   {
-    const typename D::interval_type& a = part(x);
-    return partial_after_test<D>(mark_of(x), inside_or_no_value(bound_greater_equal(a.left(), -1.0) && bound_less_equal(a.right(), 1.0), a),
-                                 [&] { return acospi(a); });
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_within_unit(a), a),
+                                              [&] { return acospi(a); });
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D atan2(const D& y, const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D atan2(const marked_interval<D, I, M>& y, const marked_interval<D, I, M>& x)
   {
-    const typename D::interval_type r = atan2(part(y), part(x));
-    return result_of<D>(D::mark_rules::join(mark_of(y), mark_of(x)), or_no_value(atan2_property(part(y), part(x)), part(y), part(x)), r);
+    const I& b = gaol_detail::part(y);
+    const I& a = gaol_detail::part(x);
+    const I r = atan2(b, a);
+    return gaol_detail::property_result<D>(M::join(gaol_detail::mark_of(y), gaol_detail::mark_of(x)),
+                                           gaol_detail::or_no_value(gaol_detail::atan2_property(b, a), b, a), r);
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D atan2pi(const D& y, const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D atan2pi(const marked_interval<D, I, M>& y, const marked_interval<D, I, M>& x)
   {
-    const typename D::interval_type r = atan2pi(part(y), part(x));
-    return result_of<D>(D::mark_rules::join(mark_of(y), mark_of(x)), or_no_value(atan2_property(part(y), part(x)), part(y), part(x)), r);
+    const I& b = gaol_detail::part(y);
+    const I& a = gaol_detail::part(x);
+    const I r = atan2pi(b, a);
+    return gaol_detail::property_result<D>(M::join(gaol_detail::mark_of(y), gaol_detail::mark_of(x)),
+                                           gaol_detail::or_no_value(gaol_detail::atan2_property(b, a), b, a), r);
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D sinh(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D sinh(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), sinh(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), sinh(gaol_detail::part(x)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D cosh(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D cosh(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), cosh(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), cosh(gaol_detail::part(x)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D tanh(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D tanh(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), tanh(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), tanh(gaol_detail::part(x)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D asinh(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D asinh(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), asinh(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), asinh(gaol_detail::part(x)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D acosh(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D acosh(const marked_interval<D, I, M>& x)
   {
-    return partial_after_test<D>(mark_of(x), inside_or_no_value(bound_greater_equal(part(x).left(), 1.0), part(x)),
-                                 [&] { return acosh(part(x)); });
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::bound_greater_equal(a.left(), 1.0), a),
+                                              [&] { return acosh(a); });
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D atanh(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D atanh(const marked_interval<D, I, M>& x)
   {
-    const typename D::interval_type& a = part(x);
-    return partial_after_test<D>(mark_of(x), inside_or_no_value(bound_greater(a.left(), -1.0) && bound_less(a.right(), 1.0), a),
-                                 [&] { return atanh(a); });
+    const I& a = gaol_detail::part(x);
+    const bool inside = gaol_detail::dec_above_minus_one(a) && gaol_detail::bound_less(a.right(), 1.0);
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(inside, a), [&] { return atanh(a); });
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D sign(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D sign(const marked_interval<D, I, M>& x)
   {
-    return stepwise_result<D, jump_at_zero>(mark_of(x), part(x), sign(part(x)));
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::stepwise_result<D, gaol_detail::jump_at_zero>(gaol_detail::mark_of(x), a, sign(a));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D ceil(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D ceil(const marked_interval<D, I, M>& x)
   {
-    return stepwise_result<D, jump_at_n>(mark_of(x), part(x), ceil(part(x)));
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::stepwise_result<D, gaol_detail::jump_at_n>(gaol_detail::mark_of(x), a, ceil(a));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D floor(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D floor(const marked_interval<D, I, M>& x)
   {
-    return stepwise_result<D, jump_at_n>(mark_of(x), part(x), floor(part(x)));
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::stepwise_result<D, gaol_detail::jump_at_n>(gaol_detail::mark_of(x), a, floor(a));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D trunc(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D trunc(const marked_interval<D, I, M>& x)
   {
-    return stepwise_result<D, jump_at_nonzero_n>(mark_of(x), part(x), trunc(part(x)));
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::stepwise_result<D, gaol_detail::jump_at_nonzero_n>(gaol_detail::mark_of(x), a, trunc(a));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D round_ties_to_even(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D round_ties_to_even(const marked_interval<D, I, M>& x)
   {
-    return stepwise_result<D, jump_at_half>(mark_of(x), part(x), round_ties_to_even(part(x)));
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::stepwise_result<D, gaol_detail::jump_at_half>(gaol_detail::mark_of(x), a, round_ties_to_even(a));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D round_ties_to_away(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D round_ties_to_away(const marked_interval<D, I, M>& x)
   {
-    return stepwise_result<D, jump_at_half>(mark_of(x), part(x), round_ties_to_away(part(x)));
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::stepwise_result<D, gaol_detail::jump_at_half>(gaol_detail::mark_of(x), a, round_ties_to_away(a));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D abs(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D abs(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), abs(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), abs(gaol_detail::part(x)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D min(const D& x, const D& y)
+  /*
+    min() and max(): the calls that name gaol::min() or gaol_core::min(); an
+    unqualified min() takes the friend of marked_interval, of the same result
+  */
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D min(const marked_interval<D, I, M>& x, const marked_interval<D, I, M>& y)
   {
-    return continuous_result<D>(D::mark_rules::join(mark_of(x), mark_of(y)), min(part(x), part(y)));
+    return gaol_detail::marked::minimum(static_cast<const D&>(x), static_cast<const D&>(y));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D max(const D& x, const D& y)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D max(const marked_interval<D, I, M>& x, const marked_interval<D, I, M>& y)
   {
-    return continuous_result<D>(D::mark_rules::join(mark_of(x), mark_of(y)), max(part(x), part(y)));
+    return gaol_detail::marked::maximum(static_cast<const D&>(x), static_cast<const D&>(y));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D hypot(const D& x, const D& y)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D hypot(const marked_interval<D, I, M>& x, const marked_interval<D, I, M>& y)
   {
-    return continuous_result<D>(D::mark_rules::join(mark_of(x), mark_of(y)), hypot(part(x), part(y)));
+    return gaol_detail::continuous_result<D>(M::join(gaol_detail::mark_of(x), gaol_detail::mark_of(y)),
+                                             hypot(gaol_detail::part(x), gaol_detail::part(y)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D rsqrt(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D rsqrt(const marked_interval<D, I, M>& x)
   {
-    return partial_after_test<D>(mark_of(x), inside_or_no_value(bound_greater(part(x).left(), 0.0), part(x)),
-                                 [&] { return rsqrt(part(x)); });
+    const I& a = gaol_detail::part(x);
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_positive(a), a), [&] { return rsqrt(a); });
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D erf(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D erf(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), erf(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), erf(gaol_detail::part(x)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D erfc(const D& x)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D erfc(const marked_interval<D, I, M>& x)
   {
-    return continuous_result<D>(mark_of(x), erfc(part(x)));
+    return gaol_detail::continuous_result<D>(gaol_detail::mark_of(x), erfc(gaol_detail::part(x)));
   }
 
-  // The operations that are no interval extensions of point functions
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D cancel_minus(const D& x, const D& y)
+  /*
+    The operations that are not interval extensions of point functions,
+    decorated trv (11.7.1), NaI for a NaI input: cancel_minus(),
+    cancel_plus() and integer(). The intersection, the union and the
+    relational division % of GAOL are operators, friends of marked_interval
+  */
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D cancel_minus(const marked_interval<D, I, M>& x, const marked_interval<D, I, M>& y)
   {
-    return relational_result<D>(D::mark_rules::join(mark_of(x), mark_of(y)), cancel_minus(part(x), part(y)));
+    return gaol_detail::marked::relational_result<D>(M::join(gaol_detail::mark_of(x), gaol_detail::mark_of(y)),
+                                                     cancel_minus(gaol_detail::part(x), gaol_detail::part(y)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D cancel_plus(const D& x, const D& y)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D cancel_plus(const marked_interval<D, I, M>& x, const marked_interval<D, I, M>& y)
   {
-    return relational_result<D>(D::mark_rules::join(mark_of(x), mark_of(y)), cancel_plus(part(x), part(y)));
+    return gaol_detail::marked::relational_result<D>(M::join(gaol_detail::mark_of(x), gaol_detail::mark_of(y)),
+                                                     cancel_plus(gaol_detail::part(x), gaol_detail::part(y)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D intersection(const D& x, const D& y)
+  template <class D, class I, class M>
+  GAOL_NODISCARD GAOL_MARKED_BODY D integer(const marked_interval<D, I, M>& x)
   {
-    return relational_result<D>(D::mark_rules::meet(mark_of(x), mark_of(y)), part(x) & part(y));
+    return gaol_detail::marked::relational_result<D>(gaol_detail::mark_of(x), integer(gaol_detail::part(x)));
   }
 
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D hull(const D& x, const D& y)
-  {
-    return relational_result<D>(D::mark_rules::join(mark_of(x), mark_of(y)), part(x) | part(y));
-  }
-
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D relational_division(const D& x, const D& y)
-  {
-    return relational_result<D>(D::mark_rules::join(mark_of(x), mark_of(y)), part(x) % part(y));
-  }
-
-  template <class D, class = typename D::mark_rules>
-  GAOL_MARKED_BODY D integer(const D& x)
-  {
-    return relational_result<D>(mark_of(x), integer(part(x)));
-  }
-
-} // namespace marked
-} // namespace gaol_detail
+} // namespace gaol_core
 
 #endif /* GAOL_MARKED_FUNCTIONS_H */
