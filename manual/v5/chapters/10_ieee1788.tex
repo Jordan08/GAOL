@@ -704,9 +704,21 @@ of the last two has (\pxref{sec:decorated-literals}).
 A decorated interval is a marked interval: \code{decorated\_interval} derives
 from \code{marked\_interval<decorated\_interval, interval, \ldots>}
 (\file{gaol/core/gaol\_marked\_interval.h}), an interval and a mark that the
-operations compute beside it, here the decoration, and the decorated functions
-are written once on the rules of the mark. A program uses
+operations compute beside it, here the decoration, and the operators and the
+functions are written once on the rules of the mark, inline in this header and
+in \file{gaol/core/gaol\_marked\_functions.h}. A program uses
 \code{decorated\_interval}, and has nothing to do with its base.
+
+The decorated functions are templates over the base. They take a
+\code{decorated\_interval} or an object of a class derived from it, not one
+that only converts to it, \code{std::reference\_wrapper} included:
+\code{sqrt(std::cref(x))} does not compile, \code{sqrt(x.get())} does. No
+pointer to a function takes their address. A function template of the program
+with the same name, such as \code{template <class T> T sqr(const T\&)}, is
+taken instead of GAOL's for a decorated argument, without a message;
+\code{gaol::sqr(x)} names GAOL's. The operators, and \code{min()} and
+\code{max()} called without a namespace, are plain functions: they convert
+their arguments, and win over such a template.
 
 \begin{deftype}{class}{decorated\_interval}
   An interval and a decoration: 32 bytes with the SSE2 and NEON intervals, 24

@@ -18,8 +18,9 @@
  * false, and with Clang 17, 18 and 21 their intersection is not empty; with
  * -fno-honor-infinities, interval(x) of one double is empty for
  * every x, its test of an infinite x being folded, and so are 1.0 / [0, 1] and
- * [-oo, 5] + [0]. The doubles are read from volatile variables, so that the
- * compiler computes nothing at compile time.
+ * [-oo, 5] + [0]. The decorations of the decorated intervals are computed in
+ * the headers too, hence in this program. The doubles are read from volatile
+ * variables, so that the compiler computes nothing at compile time.
  *--------------------------------------------------------------------------
  * Copyright (c) 2026 ENSTA, France
  *
@@ -38,6 +39,7 @@ using namespace gaol_tests;
 
 namespace {
   volatile double zero = 0.0, one = 1.0, two = 2.0, five = 5.0;
+  volatile double infinity = std::numeric_limits<double>::infinity();
 }
 
 int main()
@@ -61,6 +63,14 @@ int main()
         [&] { return hex(s); });
   const interval i = interval(one, two) & interval(five, five + one);
   check("[1, 2] & [5, 6] is empty", i.is_empty(), [&] { return hex(i); });
+  const decorated_interval d(one, two), unbounded = new_dec(interval(-infinity, five));
+  check("exp([1, 2]) is com", exp(d).decoration_part() == decoration::com);
+  check("exp([-oo, 5]) is dac", exp(unbounded).decoration_part() == decoration::dac);
+  check("log([0, 1]) is trv", log(decorated_interval(zero, one)).decoration_part() == decoration::trv);
+  check("x + oo is NaI", (d + infinity).is_nai());
+  check("x + NaI is NaI", (d + nai()).is_nai());
+  check("x / 0.0 is Empty_trv",
+        (d / zero).decoration_part() == decoration::trv && (d / zero).interval_part().is_empty());
   const int status = summary();
   cleanup();
   return status;

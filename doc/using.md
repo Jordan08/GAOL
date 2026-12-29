@@ -211,8 +211,8 @@ builds, which a program does not use (see [The namespaces](#the-namespaces)),
 `gaol/math/gaol_core_math.h`, `gaol/math/gaol_u128.h`,
 `gaol/math/gaol_compoundm1.h`, `gaol/math/gaol_roundeven.h`,
 `gaol/math/gaol_round.h`, `gaol/math/gaol_fma.h`, `gaol/math/gaol_ldexp.h`,
-`gaol/math/gaol_core_math_port.h`,
-`gaol/math/gaol_double_op.h` and `gaol/core/gaol_marked_functions.h`. Headers of GAOL 4 are gone: `gaol_parameters.h`,
+`gaol/math/gaol_core_math_port.h`
+and `gaol/math/gaol_double_op.h`. Headers of GAOL 4 are gone: `gaol_parameters.h`,
 which declared nothing, `gaol_double_op_apmathlib.h` and
 `gaol_double_op_crlibm.h`, of the mathematical libraries GAOL 4 was built with,
 `gaol_limits.h`, `gaol_flags.h`, `gaol_profile.h`, `gaol_allocator.h`,
@@ -1344,9 +1344,21 @@ values compare in that order (`ill` < `trv` < `def` < `dac` < `com`), are in
 decorated interval is a marked interval (GAOL v5): `decorated_interval` derives
 from `marked_interval<decorated_interval, interval, ...>`
 (`gaol/core/gaol_marked_interval.h`), an interval and a mark that the
-operations compute beside it, here the decoration, and the decorated functions
-are written once on the rules of the mark. A program uses
-`decorated_interval`, and has nothing to do with its base:
+operations compute beside it, here the decoration, and the operators and the
+functions are written once on the rules of the mark, inline in this header and
+in `gaol/core/gaol_marked_functions.h`. A program uses `decorated_interval`,
+and has nothing to do with its base:
+
+- the decorated functions are templates over the base (GAOL v5). They take a
+  `decorated_interval` or an object of a class derived from it, not one that
+  only converts to it, `std::reference_wrapper` included: `sqrt(std::cref(x))`
+  does not compile, `sqrt(x.get())` does. No pointer to a function takes their
+  address (see [The address of a function](#the-address-of-a-function)). And a
+  function template of the program with the same name, such as
+  `template <class T> T sqr(const T&)`, is taken instead of GAOL's for a
+  decorated argument, without a message; `gaol::sqr(x)` names GAOL's. The
+  operators, and `min()` and `max()` called without a namespace, are plain
+  functions: they convert their arguments, and win over such a template;
 
 - `new_dec(x)`, newDec of 11.5.1: x with `com` for a nonempty bounded x,
   `dac` for an unbounded one, `trv` for the empty set, and for an object that
@@ -1572,11 +1584,15 @@ example; they are listed here for the reader who looks in this page first.
   `pow(x, 2)`, with an `int` or an `unsigned int`, compiles and takes the `pow`
   of `gaol`: `pow(interval(-4, -1), 2)` is [1, 16], not the empty set of
   `gaol_ieee1788::pow`.
-- **The address of a function.** `gaol::sqrt` names two functions, of the bare
-  and of the decorated intervals (GAOL v5): `auto f = &gaol::sqrt;` and
-  `std::transform(b, e, b, gaol::sqrt)` do not compile. The type of the pointer
-  tells which, `interval (*f)(const interval&) = &gaol::sqrt;`, and so does a
-  lambda, `[](const interval& x) { return sqrt(x); }`.
+- <a name="the-address-of-a-function"></a>**The address of a function.**
+  `gaol::sqrt` names the function of the bare intervals and the template of the
+  decorated ones (GAOL v5): `auto f = &gaol::sqrt;` and
+  `std::transform(b, e, b, gaol::sqrt)` do not compile. For the bare function
+  the type of the pointer tells which,
+  `interval (*f)(const interval&) = &gaol::sqrt;`. No pointer to a function of
+  `decorated_interval` takes the decorated one: a lambda calls it,
+  `[](const decorated_interval& x) { return sqrt(x); }`, and converts to such a
+  pointer.
 - **Bisection.** `bisect()` and `split()` cut [1, +∞] at `DBL_MAX`, and
   [DBL_MAX, +∞] at `DBL_MAX` again: a loop on `width() > eps` never ends on an
   unbounded interval, and stops on `is_bisectable()` (GAOL v5), which is also
