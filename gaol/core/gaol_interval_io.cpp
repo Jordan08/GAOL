@@ -173,9 +173,9 @@ namespace gaol_core {
     return read_line(is, false, [&](const interval& v, bool) { I = v; });
   }
 
-  std::istream& operator >>(std::istream& is, iota_interval& x)
+  std::istream& operator >>(std::istream& is, total_interval& x)
   {
-    return read_line(is, true, [&](const interval& v, bool iota) { x = gaol_detail::make_marked<iota_interval>(v, iota); });
+    return read_line(is, true, [&](const interval& v, bool iota) { x = gaol_detail::make_marked<total_interval>(v, iota); });
   }
 
   /*
@@ -824,7 +824,7 @@ std::string gaol_detail::dec::exact_string(const decorated_interval& x)
 }
 
 // exact_string() of a total interval (gaol/core/gaol_iota.h)
-std::string gaol_detail::total::exact_string(const iota_interval& x)
+std::string gaol_detail::total::exact_string(const total_interval& x)
 {
   return gaol_core::exact_string(part(x)) + iota_suffix(x.has_iota());
 }
@@ -1068,7 +1068,7 @@ namespace gaol_core {
   }
 
   // The interval part as an interval is written, and " U {iota}" where x holds iota (GAOL v5)
-  std::ostream& operator<<(std::ostream& os, const iota_interval& x)
+  std::ostream& operator<<(std::ostream& os, const total_interval& x)
   {
     const interval part = gaol_detail::invalid_operand(gaol_detail::part(x)) ? interval::emptyset() : gaol_detail::part(x);
     return write_interval(os, part, gaol_detail::iota_suffix(x.has_iota()));

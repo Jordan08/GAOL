@@ -10,7 +10,7 @@
  *--------------------------------------------------------------------------*/
 
 /*
-  The total intervals (gaol/core/gaol_iota.h, GAOL v5): iota_interval and the
+  The total intervals (gaol/core/gaol_iota.h, GAOL v5): total_interval and the
   flag iota of the decorated intervals. For every function, on an input inside
   its domain, one that leaves it, the empty set, {iota} and an input that
   holds iota: the interval part is that of the bare function, iota comes from
@@ -35,7 +35,7 @@
 using gaol::interval;
 using gaol::decoration;
 using gaol::decorated_interval;
-using gaol::iota_interval;
+using gaol::total_interval;
 
 namespace {
 
@@ -82,7 +82,7 @@ namespace {
   template <class D, class... T> std::false_type braces_div(...);
 
   // x has the interval part r and holds iota as told
-  bool is(const iota_interval& x, const interval& r, bool iota)
+  bool is(const total_interval& x, const interval& r, bool iota)
   {
     return same(x.interval_part(), r) && x.has_iota() == iota;
   }
@@ -93,8 +93,8 @@ namespace {
            && (!iota || x.decoration_part() == decoration::trv);
   }
 
-  iota_interval with(const interval& x) { return iota_interval::with_iota(x); }
-  iota_interval only() { return iota_interval::only_iota(); }
+  total_interval with(const interval& x) { return total_interval::with_iota(x); }
+  total_interval only() { return total_interval::only_iota(); }
   decorated_interval dec(const interval& x) { return gaol::new_dec(x); }
   // x_trv with iota
   decorated_interval dec_iota(const interval& x)
@@ -116,17 +116,17 @@ namespace {
   {
     if (has_inside) {
       const interval r = f(inside);
-      gaol_unit::check(is(f(iota_interval(inside)), r, false), __LINE__, std::string(name) + " inside its domain: no iota");
+      gaol_unit::check(is(f(total_interval(inside)), r, false), __LINE__, std::string(name) + " inside its domain: no iota");
       gaol_unit::check(is(f(with(inside)), r, true), __LINE__, std::string(name) + " keeps the iota of its input");
       gaol_unit::check(is(f(dec(inside)), r, false), __LINE__, std::string(name) + " of a decorated interval inside its domain: no iota");
       gaol_unit::check(is(f(dec_iota(inside)), r, true), __LINE__, std::string(name) + " of a decorated interval keeps iota");
     }
     if (has_outside) {
       const interval r = f(outside);
-      gaol_unit::check(is(f(iota_interval(outside)), r, true), __LINE__, std::string(name) + " outside its domain: iota");
+      gaol_unit::check(is(f(total_interval(outside)), r, true), __LINE__, std::string(name) + " outside its domain: iota");
       gaol_unit::check(is(f(dec(outside)), r, true), __LINE__, std::string(name) + " of a decorated interval outside its domain: iota");
     }
-    gaol_unit::check(is(f(iota_interval(none)), none, false), __LINE__, std::string(name) + " of the empty set: no iota");
+    gaol_unit::check(is(f(total_interval(none)), none, false), __LINE__, std::string(name) + " of the empty set: no iota");
     gaol_unit::check(is(f(dec(none)), none, false), __LINE__, std::string(name) + " of a decorated empty set: no iota");
     gaol_unit::check(is(f(only()), none, true), __LINE__, std::string(name) + " of {iota}: {iota}");
   }
@@ -137,23 +137,23 @@ namespace {
               const interval& oy = none)
   {
     const interval r = f(x, y);
-    gaol_unit::check(is(f(iota_interval(x), iota_interval(y)), r, false), __LINE__, std::string(name) + " inside its domain: no iota");
-    gaol_unit::check(is(f(with(x), iota_interval(y)), r, true), __LINE__, std::string(name) + " keeps the iota of its first input");
-    gaol_unit::check(is(f(iota_interval(x), with(y)), r, true), __LINE__, std::string(name) + " keeps the iota of its second input");
+    gaol_unit::check(is(f(total_interval(x), total_interval(y)), r, false), __LINE__, std::string(name) + " inside its domain: no iota");
+    gaol_unit::check(is(f(with(x), total_interval(y)), r, true), __LINE__, std::string(name) + " keeps the iota of its first input");
+    gaol_unit::check(is(f(total_interval(x), with(y)), r, true), __LINE__, std::string(name) + " keeps the iota of its second input");
     gaol_unit::check(is(f(dec(x), dec(y)), r, false), __LINE__, std::string(name) + " of decorated intervals: no iota");
     gaol_unit::check(is(f(dec_iota(x), dec(y)), r, true), __LINE__, std::string(name) + " of decorated intervals keeps the first iota");
     gaol_unit::check(is(f(dec(x), dec_iota(y)), r, true), __LINE__, std::string(name) + " of decorated intervals keeps the second iota");
     if (has_outside) {
       const interval o = f(ox, oy);
-      gaol_unit::check(is(f(iota_interval(ox), iota_interval(oy)), o, true), __LINE__, std::string(name) + " outside its domain: iota");
+      gaol_unit::check(is(f(total_interval(ox), total_interval(oy)), o, true), __LINE__, std::string(name) + " outside its domain: iota");
       gaol_unit::check(is(f(dec(ox), dec(oy)), o, true), __LINE__, std::string(name) + " of decorated intervals outside its domain: iota");
       // An empty input leaves no value, whatever the other
-      gaol_unit::check(is(f(iota_interval(none), iota_interval(oy)), none, false), __LINE__, std::string(name) + ": empty first, no iota");
-      gaol_unit::check(is(f(iota_interval(ox), iota_interval(none)), none, false), __LINE__, std::string(name) + ": empty second, no iota");
+      gaol_unit::check(is(f(total_interval(none), total_interval(oy)), none, false), __LINE__, std::string(name) + ": empty first, no iota");
+      gaol_unit::check(is(f(total_interval(ox), total_interval(none)), none, false), __LINE__, std::string(name) + ": empty second, no iota");
       gaol_unit::check(is(f(dec(none), dec(oy)), none, false), __LINE__, std::string(name) + ": decorated empty first, no iota");
       gaol_unit::check(is(f(dec(ox), dec(none)), none, false), __LINE__, std::string(name) + ": decorated empty second, no iota");
     }
-    gaol_unit::check(is(f(only(), iota_interval(y)), none, true), __LINE__, std::string(name) + " of {iota} and y: {iota}");
+    gaol_unit::check(is(f(only(), total_interval(y)), none, true), __LINE__, std::string(name) + " of {iota} and y: {iota}");
   }
 
 #define GAOL_IOTA_F1(name, expression)                                            \
@@ -247,30 +247,30 @@ public:
 
   void test_type()
   {
-    static_assert(std::is_base_of<gaol_core::marked_interval<iota_interval, interval, gaol_detail::iota_mark>, iota_interval>::value,
-                  "iota_interval is a marked interval");
-    static_assert(sizeof(iota_interval) == sizeof(decorated_interval), "an interval and one octet");
-    static_assert(!decltype(braces_make<iota_interval, double, double>(0))::value
-                  && !decltype(braces_make<iota_interval, double>(0))::value, "iota_interval{1.0, 2.0}");
-    static_assert(!decltype(braces_assign<iota_interval, double, double>(0))::value
-                  && !decltype(braces_assign<iota_interval, double>(0))::value
-                  && !decltype(braces_assign<iota_interval, interval>(0))::value, "x = {1.0, 2.0}");
-    static_assert(decltype(braces_assign<iota_interval>(0))::value, "x = {}");
-    static_assert(!decltype(braces_add<iota_interval>(0))::value && !decltype(braces_sub<iota_interval>(0))::value
-                  && !decltype(braces_mul<iota_interval>(0))::value && !decltype(braces_div<iota_interval>(0))::value,
+    static_assert(std::is_base_of<gaol_core::marked_interval<total_interval, interval, gaol_detail::iota_mark>, total_interval>::value,
+                  "total_interval is a marked interval");
+    static_assert(sizeof(total_interval) == sizeof(decorated_interval), "an interval and one octet");
+    static_assert(!decltype(braces_make<total_interval, double, double>(0))::value
+                  && !decltype(braces_make<total_interval, double>(0))::value, "total_interval{1.0, 2.0}");
+    static_assert(!decltype(braces_assign<total_interval, double, double>(0))::value
+                  && !decltype(braces_assign<total_interval, double>(0))::value
+                  && !decltype(braces_assign<total_interval, interval>(0))::value, "x = {1.0, 2.0}");
+    static_assert(decltype(braces_assign<total_interval>(0))::value, "x = {}");
+    static_assert(!decltype(braces_add<total_interval>(0))::value && !decltype(braces_sub<total_interval>(0))::value
+                  && !decltype(braces_mul<total_interval>(0))::value && !decltype(braces_div<total_interval>(0))::value,
                   "x += {}, x *= {}");
-    static_assert(decltype(braces_add<iota_interval, iota_interval>(0))::value
-                  && decltype(braces_mul<iota_interval, iota_interval>(0))::value, "x += {y}");
-    static_assert(!std::is_convertible<interval, iota_interval>::value, "no implicit conversion from interval");
-    static_assert(!std::is_convertible<decorated_interval, iota_interval>::value, "no implicit conversion from decorated_interval");
-    static_assert(!std::is_convertible<iota_interval, interval>::value, "no implicit conversion to interval");
-    static_assert(std::is_trivially_copyable<iota_interval>::value, "trivially copyable, as interval");
+    static_assert(decltype(braces_add<total_interval, total_interval>(0))::value
+                  && decltype(braces_mul<total_interval, total_interval>(0))::value, "x += {y}");
+    static_assert(!std::is_convertible<interval, total_interval>::value, "no implicit conversion from interval");
+    static_assert(!std::is_convertible<decorated_interval, total_interval>::value, "no implicit conversion from decorated_interval");
+    static_assert(!std::is_convertible<total_interval, interval>::value, "no implicit conversion to interval");
+    static_assert(std::is_trivially_copyable<total_interval>::value, "trivially copyable, as interval");
     // Braces leave the call to the bare function
     TEST_TRUE(same(gaol::sqrt({1.0, 4.0}), I(1.0, 2.0)));
     TEST_TRUE(same(gaol::nth_root({1.0, 4.0}, 2), I(1.0, 2.0)));
     TEST_TRUE(same(gaol::pow({1.0, 2.0}, 2), I(1.0, 4.0)));
     // x = {} is [-oo, +oo] without iota
-    iota_interval z = with(I(1.0, 2.0));
+    total_interval z = with(I(1.0, 2.0));
     z = {};
     TEST_TRUE(is(z, interval::universe(), false));
     // x = d, x = n and x = y of a bare y assign what the constructors make,
@@ -304,24 +304,24 @@ public:
 
   void test_construction()
   {
-    TEST_TRUE(is(iota_interval(), interval::universe(), false));
-    TEST_TRUE(is(iota_interval(I(1.0, 2.0)), I(1.0, 2.0), false));
-    TEST_TRUE(is(iota_interval(1.0, 2.0), I(1.0, 2.0), false));
-    TEST_TRUE(is(iota_interval(1, 2), I(1.0, 2.0), false));
-    TEST_TRUE(is(iota_interval(0.5), I(0.5, 0.5), false));
-    TEST_TRUE(is(iota_interval(3), I(3.0, 3.0), false));
+    TEST_TRUE(is(total_interval(), interval::universe(), false));
+    TEST_TRUE(is(total_interval(I(1.0, 2.0)), I(1.0, 2.0), false));
+    TEST_TRUE(is(total_interval(1.0, 2.0), I(1.0, 2.0), false));
+    TEST_TRUE(is(total_interval(1, 2), I(1.0, 2.0), false));
+    TEST_TRUE(is(total_interval(0.5), I(0.5, 0.5), false));
+    TEST_TRUE(is(total_interval(3), I(3.0, 3.0), false));
     TEST_TRUE(undefined_count == 0);
-    TEST_TRUE(is(iota_interval(2.0, 1.0), none, false));
-    TEST_TRUE(is(iota_interval(inf), none, false));
+    TEST_TRUE(is(total_interval(2.0, 1.0), none, false));
+    TEST_TRUE(is(total_interval(inf), none, false));
     TEST_TRUE(undefined_count == 2);
     TEST_TRUE(is(with(I(1.0, 2.0)), I(1.0, 2.0), true));
     TEST_TRUE(is(with(none), none, true));
     TEST_TRUE(is(only(), none, true));
     reset();
-    TEST_TRUE(is(iota_interval(dec(I(1.0, 2.0))), I(1.0, 2.0), false));
-    TEST_TRUE(is(iota_interval(gaol::sqrt(dec(I(-1.0, 4.0)))), I(0.0, 2.0), true));
+    TEST_TRUE(is(total_interval(dec(I(1.0, 2.0))), I(1.0, 2.0), false));
+    TEST_TRUE(is(total_interval(gaol::sqrt(dec(I(-1.0, 4.0)))), I(0.0, 2.0), true));
     TEST_TRUE(part_of_nai_count == 0);
-    TEST_TRUE(is(iota_interval(gaol::nai()), none, false));
+    TEST_TRUE(is(total_interval(gaol::nai()), none, false));
     TEST_TRUE(part_of_nai_count == 1);
   }
 
@@ -393,8 +393,8 @@ public:
     unary(pow_minus_f(), I(1.0, 2.0), I(-1.0, 1.0), "pow(x, -2.0)");
     // GAOL's h(x, 0) = 1 holds at (0, 0), where it is not continuous, but defined
     unary(pow_zero_f(), I(-1.0, 1.0), none, "pow(x, 0.0)", true, false);
-    TEST_TRUE(is(gaol::pow(iota_interval(1.0, 2.0), inf), none, true));
-    TEST_TRUE(is(gaol::pow(iota_interval(1.0, 2.0), nan_), none, true));
+    TEST_TRUE(is(gaol::pow(total_interval(1.0, 2.0), inf), none, true));
+    TEST_TRUE(is(gaol::pow(total_interval(1.0, 2.0), nan_), none, true));
   }
 
   void test_binary_functions()
@@ -415,9 +415,9 @@ public:
     binary(hypot_f(), I(1.0, 2.0), I(3.0, 4.0), "hypot()", false);
     binary(compoundm1_f(), I(0.0, 1.0), I(1.0, 2.0), "compoundm1()", true, I(-2.0, 0.0), I(1.0, 1.0));
     // (0, 0) is in the domain of GAOL's pow, not of the standard one
-    TEST_TRUE(is(gaol::pow(iota_interval(0.0, 1.0), iota_interval(0.0, 1.0)), gaol::pow(I(0.0, 1.0), I(0.0, 1.0)), false));
-    TEST_TRUE(is(gaol::fma(iota_interval(1.0, 2.0), iota_interval(2.0, 3.0), iota_interval(1.0, 1.0)), I(3.0, 7.0), false));
-    TEST_TRUE(is(gaol::fma(iota_interval(1.0, 2.0), iota_interval(2.0, 3.0), only()), none, true));
+    TEST_TRUE(is(gaol::pow(total_interval(0.0, 1.0), total_interval(0.0, 1.0)), gaol::pow(I(0.0, 1.0), I(0.0, 1.0)), false));
+    TEST_TRUE(is(gaol::fma(total_interval(1.0, 2.0), total_interval(2.0, 3.0), total_interval(1.0, 1.0)), I(3.0, 7.0), false));
+    TEST_TRUE(is(gaol::fma(total_interval(1.0, 2.0), total_interval(2.0, 3.0), only()), none, true));
   }
 
   void test_set_operations()
@@ -425,7 +425,7 @@ public:
     const interval a = I(1.0, 3.0), b = I(2.0, 4.0);
     for (const bool ix : { false, true }) {
       for (const bool iy : { false, true }) {
-        const iota_interval x = ix ? with(a) : iota_interval(a), y = iy ? with(b) : iota_interval(b);
+        const total_interval x = ix ? with(a) : total_interval(a), y = iy ? with(b) : total_interval(b);
         TEST_TRUE(is(x & y, I(2.0, 3.0), ix && iy));
         TEST_TRUE(is(x | y, I(1.0, 4.0), ix || iy));
         TEST_TRUE(is(x % y, a % b, ix || iy));
@@ -446,17 +446,17 @@ public:
 
   void test_double_operators()
   {
-    const iota_interval x(1.0, 2.0);
+    const total_interval x(1.0, 2.0);
     for (const double d : { inf, -inf, nan_ }) {
       TEST_TRUE(is(x + d, none, true) && is(d + x, none, true) && is(x - d, none, true) && is(d - x, none, true));
       TEST_TRUE(is(x * d, none, true) && is(d * x, none, true) && is(x / d, none, true) && is(d / x, none, true));
     }
     TEST_TRUE(is(x + 1.0, I(2.0, 3.0), false) && is(1.0 - x, I(-1.0, 0.0), false) && is(x * 2, I(2.0, 4.0), false));
     TEST_TRUE(is(x / 0.0, none, true));
-    TEST_TRUE(is(iota_interval(none) / 0.0, none, false));
+    TEST_TRUE(is(total_interval(none) / 0.0, none, false));
     TEST_TRUE(is(only() / 0.0, none, true));
-    TEST_TRUE(is(1.0 / iota_interval(-1.0, 1.0), 1.0 / I(-1.0, 1.0), true));
-    TEST_TRUE(is(1.0 / iota_interval(none), none, false));
+    TEST_TRUE(is(1.0 / total_interval(-1.0, 1.0), 1.0 / I(-1.0, 1.0), true));
+    TEST_TRUE(is(1.0 / total_interval(none), none, false));
     // A decorated interval: the same iota, x + inf staying NaI
     TEST_TRUE(is(dec(I(1.0, 2.0)) / 0.0, none, true));
     TEST_TRUE(is(dec(none) / 0.0, none, false));
@@ -464,7 +464,7 @@ public:
     TEST_TRUE(is(dec_iota(I(1.0, 2.0)) + 1.0, I(2.0, 3.0), true));
     TEST_TRUE(is(dec_iota(I(1.0, 2.0)) * 3, I(3.0, 6.0), true));
     TEST_TRUE((dec_iota(I(1.0, 2.0)) + inf).is_nai());
-    iota_interval y = x;
+    total_interval y = x;
     y += 1.0;
     y *= y;
     TEST_TRUE(is(y, I(4.0, 9.0), false));
@@ -474,10 +474,10 @@ public:
 
   void test_comparisons()
   {
-    const iota_interval x(1.0, 2.0), y = with(I(1.0, 2.0));
-    TEST_TRUE(x == iota_interval(1.0, 2.0) && !(x != iota_interval(1.0, 2.0)));
+    const total_interval x(1.0, 2.0), y = with(I(1.0, 2.0));
+    TEST_TRUE(x == total_interval(1.0, 2.0) && !(x != total_interval(1.0, 2.0)));
     TEST_TRUE(x != y && !(x == y) && y == with(I(1.0, 2.0)));
-    TEST_TRUE(only() != iota_interval(none) && only() == with(none));
+    TEST_TRUE(only() != total_interval(none) && only() == with(none));
     // The same for the decorated intervals, the decoration aside
     TEST_TRUE(dec(I(1.0, 2.0)) == gaol::set_dec(I(1.0, 2.0), decoration::def));
     TEST_TRUE(dec(I(1.0, 2.0)) != dec_iota(I(1.0, 2.0)) && !(dec(I(1.0, 2.0)) == dec_iota(I(1.0, 2.0))));
@@ -500,25 +500,25 @@ public:
     const gaol::interval_format::format_t format = interval::format();
     for (const interval& p : parts) {
       for (const bool iota : { false, true }) {
-        const iota_interval x = iota ? with(p) : iota_interval(p);
+        const total_interval x = iota ? with(p) : total_interval(p);
         interval::format(gaol::interval_format::bounds);
         std::ostringstream os;
         os << x;
         const std::string text = os.str();
         TEST_TRUE((text.find(" U {iota}") != std::string::npos) == iota);
         // The bounds are written outward: the reading encloses x
-        const iota_interval back = gaol::textToIotaInterval(text);
+        const total_interval back = gaol::textToTotalInterval(text);
         TEST_TRUE(back.interval_part().set_contains(p) && back.has_iota() == iota);
         std::istringstream is(text);
-        iota_interval read;
+        total_interval read;
         is >> read;
         TEST_TRUE(!is.fail() && read == back);
         // exact_string() and the hexadecimal format read back as x
-        TEST_TRUE(gaol::textToIotaInterval(gaol::exact_string(x)) == x);
+        TEST_TRUE(gaol::textToTotalInterval(gaol::exact_string(x)) == x);
         interval::format(gaol::interval_format::hexa);
         std::ostringstream hex;
         hex << x;
-        TEST_TRUE(gaol::textToIotaInterval(hex.str()) == x);
+        TEST_TRUE(gaol::textToTotalInterval(hex.str()) == x);
         // The decorated intervals write and read it too
         interval::format(gaol::interval_format::bounds);
         const decorated_interval d = iota ? dec_iota(p) : dec(p);
@@ -541,15 +541,15 @@ public:
 
   void test_reading()
   {
-    TEST_TRUE(is(gaol::textToIotaInterval("[1, 2]"), I(1.0, 2.0), false));
-    TEST_TRUE(is(gaol::textToIotaInterval("[1, 2] U {iota}"), I(1.0, 2.0), true));
-    TEST_TRUE(is(gaol::textToIotaInterval("[1, 2]u{IOTA}"), I(1.0, 2.0), true));
-    TEST_TRUE(is(gaol::textToIotaInterval("[empty] U {iota}"), none, true));
-    TEST_TRUE(is(gaol::textToIotaInterval("3.5?5 U {iota}"), gaol::textToInterval("3.5?5"), true));
-    TEST_TRUE(is(gaol::textToIotaInterval("1 + 2"), I(3.0, 3.0), false));
-    TEST_TRUE(is(gaol::textToIotaInterval(std::string("sqrt([4, 9])")), I(2.0, 3.0), false));
+    TEST_TRUE(is(gaol::textToTotalInterval("[1, 2]"), I(1.0, 2.0), false));
+    TEST_TRUE(is(gaol::textToTotalInterval("[1, 2] U {iota}"), I(1.0, 2.0), true));
+    TEST_TRUE(is(gaol::textToTotalInterval("[1, 2]u{IOTA}"), I(1.0, 2.0), true));
+    TEST_TRUE(is(gaol::textToTotalInterval("[empty] U {iota}"), none, true));
+    TEST_TRUE(is(gaol::textToTotalInterval("3.5?5 U {iota}"), gaol::textToInterval("3.5?5"), true));
+    TEST_TRUE(is(gaol::textToTotalInterval("1 + 2"), I(3.0, 3.0), false));
+    TEST_TRUE(is(gaol::textToTotalInterval(std::string("sqrt([4, 9])")), I(2.0, 3.0), false));
     // An expression is evaluated by the bare functions
-    TEST_TRUE(is(gaol::textToIotaInterval("sqrt([-1, 4])"), I(0.0, 2.0), false));
+    TEST_TRUE(is(gaol::textToTotalInterval("sqrt([-1, 4])"), I(0.0, 2.0), false));
     TEST_TRUE(undefined_count == 0);
 #if GAOL_EXCEPTIONS_ENABLED
     // What is no total interval: an error, as of textToInterval()
@@ -558,21 +558,21 @@ public:
       reset();
       bool thrown = false;
       try {
-        const iota_interval refused = gaol::textToIotaInterval(t);
+        const total_interval refused = gaol::textToTotalInterval(t);
         (void)refused;
       } catch (const std::invalid_argument&) {
         thrown = true;
       }
-      gaol_unit::check(thrown && undefined_count == 1, __LINE__, std::string("textToIotaInterval() refuses ") + t);
+      gaol_unit::check(thrown && undefined_count == 1, __LINE__, std::string("textToTotalInterval() refuses ") + t);
       std::istringstream in(t);
-      iota_interval x = with(I(5.0, 6.0));
+      total_interval x = with(I(5.0, 6.0));
       thrown = false;
       try {
         in >> x;
       } catch (const std::invalid_argument&) {
         thrown = true;
       }
-      gaol_unit::check(thrown && in.fail() && is(x, none, false), __LINE__, std::string("operator>> of iota_interval refuses ") + t);
+      gaol_unit::check(thrown && in.fail() && is(x, none, false), __LINE__, std::string("operator>> of total_interval refuses ") + t);
     }
     bool thrown = false;
     try {
@@ -584,7 +584,7 @@ public:
     TEST_TRUE(thrown);
     thrown = false;
     try {
-      const iota_interval refused = gaol::textToIotaInterval(static_cast<const char*>(nullptr));
+      const total_interval refused = gaol::textToTotalInterval(static_cast<const char*>(nullptr));
       (void)refused;
     } catch (const std::invalid_argument&) {
       thrown = true;
@@ -593,7 +593,7 @@ public:
 #endif
     // The end of the input leaves x as it was
     std::istringstream empty("");
-    iota_interval x = with(I(5.0, 6.0));
+    total_interval x = with(I(5.0, 6.0));
     empty >> x;
     TEST_TRUE(empty.fail() && x == with(I(5.0, 6.0)));
     // Decorated literals with iota: trv alone

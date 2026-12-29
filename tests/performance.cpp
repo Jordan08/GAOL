@@ -228,7 +228,7 @@ int main()
 
   // The total intervals of the rows after them: the same intervals, without
   // iota
-  std::vector<gaol::iota_interval> TX, TY, TV[16];
+  std::vector<gaol::total_interval> TX, TY, TV[16];
   for (std::size_t i = 0; i < n; ++i) {
     TX.emplace_back(X[i]);
     TY.emplace_back(Y[i]);
@@ -238,7 +238,7 @@ int main()
       TV[k].emplace_back(V[k][i]);
     }
   }
-  auto use_total = [&](const gaol::iota_interval& z) {
+  auto use_total = [&](const gaol::total_interval& z) {
     const interval& p = gaol_detail::part(z);
     sink = p.left(); sink = p.right(); sink = static_cast<double>(z.has_iota());
   };

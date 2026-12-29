@@ -175,18 +175,18 @@ namespace gaol {
   }
 
   // The reading of a total interval (gaol/gaol_interval.h, GAOL v5)
-  iota_interval textToIotaInterval(const std::string& s)
+  total_interval textToTotalInterval(const std::string& s)
   {
     gaol_core::literal_signals signals = { false, false };
     gaol_core::decorated_text text = {};
     const interval x = read_text(s, "total interval", true, signals, &text);
-    return gaol_detail::make_marked<iota_interval>(x, text.iota);
+    return gaol_detail::make_marked<total_interval>(x, text.iota);
   }
 
-  iota_interval textToIotaInterval(const char* s)
+  total_interval textToTotalInterval(const char* s)
   {
     refuse_null_pointer(s, "total interval");
-    return textToIotaInterval(std::string(s));
+    return textToTotalInterval(std::string(s));
   }
 
   // The decorated reading (gaol/gaol_interval.h, GAOL v5)
