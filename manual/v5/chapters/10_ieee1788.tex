@@ -694,16 +694,23 @@ functions are written once on the rules of the mark, inline in this header and
 in \file{gaol/core/gaol\_marked\_functions.h}. A program uses
 \code{decorated\_interval}, and has nothing to do with its base.
 
-The decorated functions are templates over the base. They take a
-\code{decorated\_interval} or an object of a class derived from it, not one
-that only converts to it, \code{std::reference\_wrapper} included:
-\code{sqrt(std::cref(x))} does not compile, \code{sqrt(x.get())} does. No
-pointer to a function takes their address. A function template of the program
-with the same name, such as \code{template <class T> T sqr(const T\&)}, is
-taken instead of GAOL's for a decorated argument, without a message;
-\code{gaol::sqr(x)} names GAOL's. The operators, and \code{min()} and
-\code{max()} called without a namespace, are plain functions: they convert
-their arguments, and win over such a template.
+The decorated functions that have the name of a bare one are templates over
+the base. They take a \code{decorated\_interval} or an object of a class
+derived from it, not one that only converts to it,
+\code{std::reference\_wrapper} included (\code{sqrt(std::cref(x))} does not
+compile, \code{sqrt(x.get())} does), and not braces round one
+(\code{sqrt(\{x\})}). No pointer to a function takes their address. A function
+template of the program with the same name, such as
+\code{template <class T> T sqr(const T\&)}, is taken instead of GAOL's for a
+decorated argument, without a message; \code{gaol::sqr(x)} names GAOL's.
+\code{gaol::pow()} and the functions that only the standard names
+(\code{recip}, \code{pown}\ldots) convert their arguments.
+
+The operators, and \code{min()} and \code{max()} called without a namespace,
+are functions of the base, found by the type of an argument: they convert the
+other one, and win over such a template. No name calls a decorated operator or
+takes its address, and an operator between two objects that only convert to
+decorated intervals does not compile.
 
 \begin{deftype}{class}{decorated\_interval}
   An interval and a decoration: 32 bytes with the SSE2 and NEON intervals, 24
@@ -723,7 +730,8 @@ their arguments, and win over such a template.
   \code{sqrt()} of \code{interval(1.0, 2.0)}, and so for every function that
   takes the two types. \code{decorated\_interval\{1.0, 2.0\}} and, for a
   decorated \var{x}, \code{x = \{1.0, 2.0\}} and \code{max(x, \{1.0, 2.0\})}
-  do not compile. Braces round a decorated interval copy it,
+  do not compile. Braces round a decorated interval copy it where one is made
+  or assigned,
   \code{decorated\_interval\{\}} is \code{decorated\_interval()}, and
   \code{x = \{\}} assigns it, the entire line with \element{dac}. \code{x += \{\}},
   \code{x *= \{\}} and the other assignments combined with an operation do not

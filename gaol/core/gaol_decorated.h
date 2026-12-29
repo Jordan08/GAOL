@@ -201,9 +201,10 @@ namespace gaol_core {
       sqrt({1.0, 2.0}) is the sqrt() of interval(1.0, 2.0), and
       decorated_interval{1.0, 2.0}, x = {1.0, 2.0} or max(x, {1.0, 2.0}) do not
       compile, where decorated_interval(1.0, 2.0) does (GAOL v5). Braces round
-      a decorated interval copy it, decorated_interval{} is
-      decorated_interval(), and x = {} assigns it, Entire_dac (decided on
-      2026-12-28)
+      a decorated interval copy it where one is made or assigned,
+      decorated_interval{} is decorated_interval(), and x = {} assigns it,
+      Entire_dac (decided on 2026-12-28). The named functions, templates that
+      deduce nothing from braces, take none: sqrt({x}) does not compile
     */
     decorated_interval(std::initializer_list<double>) = delete;
 

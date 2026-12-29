@@ -140,7 +140,9 @@ What is left to the project:
   `1.0 / [0, 1]` are empty, which loses all their solutions; with Clang 20 and
   `-fno-honor-infinities`, programs crashed. The `-fno-fast-math` of
   `gaol::gaol`, `gaol.pc` and `gaol_dep` turns them off when it comes after
-  them, and every result is then right (GAOL v5). Where it does not
+  them, and every result is then right (GAOL v5). The functions of the
+  decorated intervals are inline too, and these options break them as they do
+  the bare ones. Where it does not
   come after them, Clang 18 and later warn about the NaNs and the infinities of
   GAOL's headers (`-Wnan-infinity-disabled`); Clang 17 does not. The other
   options that no macro shows (`-fno-signed-zeros`, `-fno-trapping-math`,
@@ -1343,17 +1345,23 @@ functions are written once on the rules of the mark, inline in this header and
 in `gaol/core/gaol_marked_functions.h`. A program uses `decorated_interval`,
 and has nothing to do with its base:
 
-- the decorated functions are templates over the base (GAOL v5). They take a
-  `decorated_interval` or an object of a class derived from it, not one that
-  only converts to it, `std::reference_wrapper` included: `sqrt(std::cref(x))`
-  does not compile, `sqrt(x.get())` does. No pointer to a function takes their
+- the decorated functions that have the name of a bare one are templates over
+  the base (GAOL v5). They take a `decorated_interval` or an object of a class
+  derived from it, not one that only converts to it, `std::reference_wrapper`
+  included (`sqrt(std::cref(x))` does not compile, `sqrt(x.get())` does), and
+  not braces round one (`sqrt({x})`). No pointer to a function takes their
   address (see [The address of a function](#the-address-of-a-function)). And a
   function template of the program with the same name, such as
   `template <class T> T sqr(const T&)`, is taken instead of GAOL's for a
-  decorated argument, without a message; `gaol::sqr(x)` names GAOL's. The
-  operators, and `min()` and `max()` called without a namespace, are plain
-  functions: they convert their arguments, and win over such a template;
-
+  decorated argument, without a message; `gaol::sqr(x)` names GAOL's.
+  `gaol::pow()` and the functions that only the standard names (`recip`,
+  `pown`...) convert their arguments;
+- the operators, and `min()` and `max()` called without a namespace, are
+  functions of the base, found by the type of an argument: they convert the
+  other one, and win over such a template. No name calls a decorated operator
+  or takes its address (`gaol::operator+(x, y)` does not compile for a
+  decorated `x`), and an operator between two objects that only convert to
+  decorated intervals does not compile;
 - `new_dec(x)`, newDec of 11.5.1: x with `com` for a nonempty bounded x,
   `dac` for an unbounded one, `trv` for the empty set, and for an object that
   holds no interval, whatever the InvalidOperand mode;
