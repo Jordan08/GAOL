@@ -327,8 +327,10 @@ indépendante. Reste :
   fonction écrite une fois en gabarit contraint, `min` et `max` doublés d'une
   fonction amie de la base (sinon ambigus avec `std::`) ; (2) un seul gabarit
   `marked<I, Mark>`, les types étant des alias ; (3) une liste des fonctions
-  dans un fichier `.def`, d'où chaque classe est engendrée. Le conseil de la
-  session est (1), après sa question sur les inconvénients d'un alias.
+  dans un fichier `.def`, d'où chaque classe est engendrée. Conseil de la
+  session : (3), après mesure : hors réciproques, les deux types ont les mêmes
+  fonctions à deux près, les `.cpp` en ont déjà deux listes identiques de
+  macros, et la (3) ne change ni le comportement ni les symboles exportés.
 - **À décider** : `gaol_ieee1788::intervalToText` écrit `U {iota}`, qui n'est
   pas un littéral d'IEEE 1788-2015 : garder l'aller-retour, ou écrire le
   littéral de la norme sans ι (le conseil de la session) ?
