@@ -43,10 +43,11 @@ la version 5.2.0, faite le 10 décembre, ce que laisse #498, et la part de
 #501, #503 et #504 dans la synthèse (ci-dessous) ; #502 ne laisse rien depuis
 #506 ; ce que laissent #505, #507, #509 et #511, et une piste reportée pendant
 #505 (ci-dessous) ; #512 ne laisse rien.
-Quatre pull requests sont ouvertes. Trois sont à fusionner dans cet ordre :
-#508 (la tâche W, 2/3 : le type et les opérations décorés) et #510 (3/3 : les
-littéraux décorés), vers `dev-deco`, puis #513 (les intervalles totaux, ι),
-empilée sur #510. La CI des trois est verte le 28 décembre. La quatrième, #514,
+Cinq pull requests sont ouvertes sur la tâche W. Quatre sont à fusionner dans
+cet ordre : #508 (la tâche W, 2/3 : le type et les opérations décorés) et #510
+(3/3 : les littéraux décorés), vers `dev-deco`, puis #513 (les intervalles
+totaux, ι), empilée sur #510, puis #516 (leurs fonctions inverses), empilée sur
+#513. La CI des trois premières est verte le 28 décembre. La cinquième, #514,
 vers `dev-deco`, fusionne sans conflit avec les trois, avant ou après elles :
 le constructeur à partir d'un registre signale (une question de #505). #505
 (1/3 : les exceptions, `TODO_AFTER.md` 1.4) est fusionnée dans `dev-deco` le 27
@@ -296,17 +297,19 @@ indépendante. Reste :
 
 - **À décider** : `iota_interval x{y}` (y nu) compile, là où
   `decorated_interval x{y}` ne compile pas.
-- **Les fonctions inverses** (*décidé le 27 décembre*) : toutes écrites sur
-  `marked_interval`, donc pour les décorés et pour `iota_interval`, dans une
-  pull request à part empilée sur #513, avec les noms en `_rel` de GAOL. C'est à
-  quoi sert surtout l'article (la propagation arrière, proposition 5).
-- **À décider, avant de les coder** : faut-il des fonctions pour `+`, `-` et
-  `/` (question du mainteneur, `TODO_DONE.md` 3.120) ? Proposé : aucune, et le
-  manuel donne la recette de l'article, `if (!z.has_iota()) x = x & (z - y);`.
-  Sinon les noms `add_rel`, `sub_rel_x`, `sub_rel_y`, `div_rel_x`, `div_rel_y`,
-  `div_rel` restant l'inverse du produit. Les autres suivent GAOL, où `_rel`
-  porte le nom de la fonction réciproque (`sqrt_rel` est l'inverse de `sqr`) :
-  `sqr_rel`, `log_rel`, `sin_rel`..., `pown_rel` pour `nth_root`.
+- **Les fonctions inverses** : **#516** (`todo-w-iota-reverse`, empilée sur
+  #513), ouverte le 29 décembre : 66 fonctions `_rel` pour `iota_interval`,
+  les contracteurs minimaux de l'article (*décidé le 29 décembre* : « ajoute
+  les fonctions _rel pour iota_interval », puis « code la version complete »).
+  La recette proposée auparavant, `if (!z.has_iota()) x = x & (z - y);`, est
+  son algorithme 5 : correct, mais pas minimal. Sa description donne le coût,
+  les questions et sa part de la synthèse.
+- **À décider** : des `_rel` pour `decorated_interval` aussi ? La décision du
+  27 décembre disait « pour les décorés et pour `iota_interval` » ; les décorés
+  n'ont que les inverses de `gaol_ieee1788`, qui rendent `trv`.
+- **À décider** : signaler aux auteurs de l'article les deux lignes qui
+  manquent à son algorithme « optimal » (page 7, lignes 7 et 10 : il perd des
+  solutions tel qu'imprimé).
 - **À décider** : `gaol_ieee1788::intervalToText` écrit `U {iota}`, qui n'est
   pas un littéral d'IEEE 1788-2015 : garder l'aller-retour, ou écrire le
   littéral de la norme sans ι (le conseil de la session) ?
