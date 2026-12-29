@@ -337,6 +337,11 @@ indépendante. Reste :
   relecture indépendante : le report dans #513 et #516.
 - **Cygwin** : `<math.h>` déclare `infinity()` ; une variable de ce nom dans
   `tests/project_options.cpp` arrêtait les trois jobs Cygwin (`7a1fc2b0`).
+- **Fonctions en ligne et arrondi** : les deux sommes de `jump_at_half()`
+  avaient suivi les fonctions dans un en-tête installé, ce que refuse
+  `check_inline.py` ; elle est revenue dans la bibliothèque (`1a91386d`,
+  reporté jusqu'à `e9cb5c6d`). Ce contrôle et `check_order.py` ne sont pas
+  dans `ctest` : les lancer après tout code déplacé dans un en-tête.
 - **À décider** : `gaol_ieee1788::intervalToText` écrit `U {iota}`, qui n'est
   pas un littéral d'IEEE 1788-2015 : garder l'aller-retour, ou écrire le
   littéral de la norme sans ι (le conseil de la session) ?
