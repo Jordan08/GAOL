@@ -1,7 +1,9 @@
 # À faire
 
 Ce qui reste à faire sur GAOL v5 au commit `cc8cfb87` de `dev`, `dev-deco`
-étant à `80da2df8` (la fusion de #515 dans `dev` le 29 décembre 2026 à 21 h 57
+étant à `bba3d6e8` (le report de `dev` le 30 décembre 2026 ; avant, la fusion
+de #514 dans `dev-deco` le 29 à 22 h 05 UTC, hors des points : le constructeur
+à partir d'un registre signale ; avant, la fusion de #515 dans `dev` à 21 h 57
 UTC, hors des points : `x = {}` et les affectations composées ; avant, la
 fusion de #505 dans `dev-deco` le 27 décembre à 22 h 32 UTC, la tâche W, 1/3 :
 les exceptions d'IEEE 1788-2015 ; avant,
@@ -45,17 +47,15 @@ la version 5.2.0, faite le 10 décembre, ce que laisse #498, et la part de
 #501, #503 et #504 dans la synthèse (ci-dessous) ; #502 ne laisse rien depuis
 #506 ; ce que laissent #505, #507, #509, #511 et #515, et une piste reportée
 pendant #505 (ci-dessous) ; #512 ne laisse rien.
-Cinq pull requests sont ouvertes sur la tâche W. Quatre sont à fusionner dans
-cet ordre : #508 (la tâche W, 2/3 : le type et les opérations décorés) et #510
-(3/3 : les littéraux décorés), vers `dev-deco`, puis #513 (les intervalles
-totaux, ι), empilée sur #510, puis #516 (leurs fonctions inverses), empilée sur
-#513. La CI des quatre est verte le 30 décembre. La cinquième, #514,
-vers `dev-deco`, fusionne sans conflit avec les trois, avant ou après elles :
-le constructeur à partir d'un registre signale (une question de #505). #505
-(1/3 : les exceptions, `TODO_AFTER.md` 1.4) est fusionnée dans `dev-deco` le 27
-décembre ; `dev` n'a pas encore ce code. `dev` à `558d93cc`, avec #511 et #512,
-est reporté dans `dev-deco` et dans les trois branches ; #515 ne l'est pas
-(ci-dessous).
+Quatre pull requests sont ouvertes sur la tâche W, à fusionner dans cet ordre :
+#508 (la tâche W, 2/3 : le type et les opérations décorés) et #510 (3/3 : les
+littéraux décorés), vers `dev-deco`, puis #513 (les intervalles totaux, ι),
+empilée sur #510, puis #516 (leurs fonctions inverses), empilée sur #513.
+`dev`, avec #515, est reporté le 30 décembre dans `dev-deco` et dans les quatre
+branches, dont la CI est relancée. #505 (1/3 : les exceptions, `TODO_AFTER.md`
+1.4) est fusionnée dans `dev-deco` le 27 décembre, et #514 (le constructeur à
+partir d'un registre signale, une question de #505) le 29 ; `dev` n'a pas
+encore ce code.
 Les tâches de ce fichier, de PA à VN, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -208,12 +208,12 @@ armhf, ppc64le et RISC-V. Restent :
 - **Sa part de la synthèse** : `doc/differences.md` (l. 2304-2310, « the class
   is still not trivially copyable » n'est plus vrai) et une ligne du
   `ChangeLog` (le texte est dans la description de #507).
-- **À décider** (les questions ouvertes de #507, sans réponse) :
-  - le soname : l'ABI de la bibliothèque partagée change sans rien dire
-    (les mêmes 653 symboles qu'en 5.2.0), et le soname suit la version
-    majeure (`libgaol.so.5`) : une version 6, ou un soname détaché de la
-    version (`SOVERSION` de CMake, `-version-info` de libtool, `soversion`
-    de meson), à la prochaine version ;
+- **Le soname reste `libgaol.so.5`** (*décidé le 30 décembre*, `TODO_DONE.md`
+  3.121), l'ABI changeant sous ce nom (les mêmes 653 symboles qu'en 5.2.0) : à
+  écrire dans la synthèse (`ChangeLog`, `doc/differences.md` et les notes de la
+  version) que les programmes liés à la bibliothèque partagée 5.2.0 ou
+  antérieure sont à recompiler.
+- **À décider** (les autres questions ouvertes de #507, sans réponse) :
   - GCC 9 sur ARM et POWER : un programme compilé en C++17 attend le
     `std::pair<interval, interval>` de `bisect()` en mémoire, la
     bibliothèque, compilée en C++11, le rend dans des registres ; la
@@ -256,9 +256,10 @@ message. `dev` est reporté depuis dans `dev-deco` et dans les branches de #505,
 gestionnaire et un mode `InvalidOperand` par thread. Reste :
 
 - **Sa part de la synthèse** : les puces de la section « Pour
-  `doc/differences.md` et `ChangeLog` » de sa description, et celle de #514.
-- **#514, ouverte** : `interval(const __m128d&)` et `interval(const
-  float64x2_t&)` signalent `UndefinedOperation` pour une voie à −∞.
+  `doc/differences.md` et `ChangeLog` » de sa description, et celles de #514,
+  fusionnée dans `dev-deco` le 29 décembre (`efc124eb` ; `TODO_DONE.md` 2.3) :
+  `interval(const __m128d&)` et `interval(const float64x2_t&)` signalent
+  `UndefinedOperation` pour une voie à −∞.
 - **Rien d'autre à décider** : ses autres questions sont tranchées le 28
   décembre (`TODO_DONE.md` 3.117). `examples/examples.md`, qui dit encore
   qu'une entrée invalide ne se distingue pas de `[empty]`, reste un texte
@@ -282,15 +283,33 @@ décembre*, `TODO_DONE.md` 3.118).
   (`46c1aeeb`) et #513 (`4ba75bc7`), relues le 28 décembre.
 - **Sa part de la synthèse** : sa section « Pour `doc/differences.md` et
   `ChangeLog` ».
-- **Reporter `dev` dans `dev-deco`**, puis dans les quatre branches : deux
-  conflits avec #505 et #508, la liste des `#include` de
-  `gaol_interval_core.h` et `silent_t` dans `gaol_interval_detail.h` ; garder
-  les deux côtés (essayé le 30 décembre sur #516 avec `dev` : 64 tests sur 64,
-  aucun avertissement).
-- **À décider** : faire ce report maintenant, ou après les fusions dans
-  `dev-deco` ? Maintenant, il relance la CI des quatre pull requests, verte le
-  30 ; après la fusion des quatre, le conflit se règle une seule fois (le
-  conseil de la session).
+- **Le report de `dev` est fait le 30 décembre** (*décidé le 30 décembre* :
+  « Maintenant, partout » ; `TODO_DONE.md` 3.121) : `dev-deco` à `bba3d6e8`,
+  puis #508 `60d8ceae`, #510 `9fa3a7c7`, #513 `0260858d` et #516 `437f9788`.
+  Dans `dev-deco`, les deux conflits sont réglés en gardant les deux côtés ;
+  dans #508, la fusion, sans conflit, doublait `gaol_detail::empty_braces`, que
+  la branche avait déjà : un seul exemplaire est gardé.
+
+## #516 : les réciproques des `marked_interval`
+
+- **Les lambdas restent** (*décidé le 30 décembre* : « Revenir aux lambdas » ;
+  `TODO_DONE.md` 3.121). Une réécriture qui passait des valeurs à `unary_rel`,
+  `binary_rel` et `ternary_rel` (`9f39f448`) rendait les mêmes résultats, mais
+  coûtait jusqu'à 3,3 ns par appel sans ι, et 2 à 15 ns quand les deux premiers
+  arguments contiennent ι ; retirée (`f8671857`).
+- **Les adresses** : `auto f = &gaol::sqrt_rel;` ne compile plus avec #516, ni
+  pour 16 autres réciproques ; le guide, le manuel et la description de #516 le
+  disent.
+- **À décider** : les réciproques pour tous les `marked_interval`, dont les
+  `decorated_interval` (question du mainteneur, le 30 décembre : « Est ce que
+  les réciproque _rel ne peuvent pas être écrite pour tous les
+  marked_interval? »). La réponse est oui, essayée hors du dépôt sur trois
+  réciproques : une définition par réciproque et une règle par marque (pour une
+  décoration, NaI si une entrée est NaI, sinon `trv`), les lambdas faisant
+  calculer à chaque marque ce qui lui sert seulement. 74 849 comparaisons sans
+  écart avec les réciproques de #516 et avec les décorations de
+  `gaol_ieee1788`, en C++11 avec GCC 15 et Clang 21. Dans #516, ou dans une
+  pull request à part après sa fusion ?
 
 ## La PR ι : les intervalles totaux
 
