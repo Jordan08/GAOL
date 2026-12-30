@@ -219,6 +219,8 @@ namespace gaol {
   using gaol_core::overlapping_state;
   using gaol_core::pow_exponent_rel;
   using gaol_core::pow_rel;
+  using gaol_core::pow_standard_exponent_rel;
+  using gaol_core::pow_standard_rel;
   using gaol_core::round_ties_to_away;
   using gaol_core::round_ties_to_even;
   using gaol_core::rsqrt;
@@ -228,7 +230,7 @@ namespace gaol {
   using gaol_core::tanpi;
   using gaol_core::trunc;
   using gaol_core::exact_string;
-  // The reverse functions of the total intervals alone (gaol/core/gaol_iota.h)
+  // The other reverse functions, bare, decorated and total as those above (GAOL v5)
   using gaol_core::acospi_rel;
   using gaol_core::add_rel;
   using gaol_core::asinpi_rel;

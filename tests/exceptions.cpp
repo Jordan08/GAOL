@@ -548,6 +548,14 @@ namespace
     { "nth_root_rel(y, 2^40, bad), an order beyond the ints", [](const interval& b) {
         return gaol::nth_root_rel(interval(value(1.0), value(2.0)), 1LL << 40, b).is_empty(); } },
     { "gaol_ieee1788::pownRev(bad, -2^40)", [](const interval& b) { return gaol_ieee1788::pownRev(b, -(1LL << 40)).is_empty(); } },
+    { "sqr_rel(y, bad), a reverse of one argument", [](const interval& b) {
+        const interval y(value(1.0), value(2.0)); return gaol::sqr_rel(y, b).is_empty(); } },
+    { "add_rel(y, bad, y), a reverse of two arguments", [](const interval& b) {
+        const interval y(value(1.0), value(2.0)); return gaol::add_rel(y, b, y).is_empty(); } },
+    { "fma_rel(y, y, y, bad), a reverse of three arguments", [](const interval& b) {
+        const interval y(value(1.0), value(2.0)); return gaol::fma_rel(y, y, y, b).is_empty(); } },
+    { "pown_rel(bad, 2^40, y), a reverse of an integer", [](const interval& b) {
+        const interval y(value(1.0), value(2.0)); return gaol::pown_rel(b, 1LL << 40, y).is_empty(); } },
     { "atan2(y, bad)", [](const interval& b) { return gaol::atan2(interval(value(1.0), value(2.0)), b).is_empty(); } },
     { "div_rel(y, bad, y)", [](const interval& b) {
         const interval y(value(1.0), value(2.0)); return gaol::div_rel(y, b, y).is_empty(); } },

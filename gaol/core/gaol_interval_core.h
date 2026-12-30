@@ -2102,6 +2102,81 @@ GAOL_NODISCARD extern GAOL_PUBLIC   interval nth_root_rel(const interval& J, int
     is promoted to a double.
   */
   interval nth_root_rel(const interval& J, double p, const interval& I) = delete;
+
+  /*
+    The other reverse (relational) functions (GAOL v5). Each one contracts its
+    last argument, x: the hull of the t of x for which the constraint holds. c
+    is where the result of the reversed function must lie, and y, h, a, b and d
+    hold its other arguments, as for div_rel(). A reverse takes the name of the
+    inverse function where there is one, as GAOL does (sqrt_rel() reverses
+    sqr(), asin_rel() reverses sin()): sqr_rel() reverses sqrt(), sin_rel()
+    asin(), exp_rel() log(), log_rel() exp(), pown_rel() nth_root(); and that
+    of the function otherwise (floor_rel(), rsqrt_rel()...). add_rel(),
+    sub_rel_x(), sub_rel_y(), div_rel_x() and div_rel_y() reverse x + y, x - y
+    and x / y, and div_rel() x * y.
+
+    erf_rel() and erfc_rel() keep x or empty it, GAOL having no reverse of
+    erf(). There is no reverse of integer(), of the cancellations nor of
+    pow(x, p) for a double p (pow_rel() with interval(p)); that of -x is
+    x & -c, which is exact.
+
+    Those of decorated intervals are in gaol/core/gaol_decorated.h, and those
+    of total intervals in gaol/core/gaol_iota.h; each is written once for the
+    three (gaol/core/gaol_marked_reverse.cpp)
+  */
+  GAOL_NODISCARD extern GAOL_PUBLIC interval sqr_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval rsqrt_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval inverse_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval exp_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval exp2_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval exp10_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval expm1_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval exp2m1_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval exp10m1_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval log_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval log2_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval log10_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval log1p_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval log2p1_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval log10p1_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval sin_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval cos_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval tan_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval sinpi_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval cospi_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval tanpi_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval asinpi_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval acospi_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval atanpi_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval sinh_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval cosh_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval tanh_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval ceil_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval trunc_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval round_ties_to_even_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval round_ties_to_away_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval erf_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval erfc_rel(const interval& c, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval add_rel(const interval& z, const interval& y, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval sub_rel_x(const interval& z, const interval& y, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval sub_rel_y(const interval& z, const interval& x, const interval& y);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval div_rel_x(const interval& z, const interval& y, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval div_rel_y(const interval& z, const interval& x, const interval& y);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval atan2pi_rel_y(const interval& z, const interval& x, const interval& y);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval atan2pi_rel_x(const interval& z, const interval& y, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval hypot_rel(const interval& z, const interval& y, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval compoundm1_rel(const interval& z, const interval& y, const interval& x);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval compoundm1_exponent_rel(const interval& z, const interval& h, const interval& y);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval fma_rel(const interval& z, const interval& b, const interval& d, const interval& a);
+  GAOL_NODISCARD extern GAOL_PUBLIC interval fma_addend_rel(const interval& z, const interval& a, const interval& b, const interval& d);
+  //! {t in x | nth_root(t, q) is in c}, the reverse of nth_root(x, q)
+  GAOL_NODISCARD extern GAOL_PUBLIC interval pown_rel(const interval& c, long long q, const interval& x);
+  //! pown_rel(c, q, x) for an integer q of another type than long long
+  template <class T, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE interval pown_rel(const interval& c, T q, const interval& x)
+  {
+    return pown_rel(c, gaol_detail::integer_as_long_long(q), x);
+  }
   /*!
     \brief nth root of I for a positive n
 

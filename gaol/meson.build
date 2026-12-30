@@ -108,7 +108,7 @@ gaol_SOURCES += [
   'core/gaol_interval_relational.cpp',
   'core/gaol_interval_io.cpp',
   'core/gaol_decorated.cpp',
-  'core/gaol_iota_reverse.cpp',
+  'core/gaol_marked_reverse.cpp',
   'gaol_ieee1788.cpp',
   'gaol_common.cpp',
   'parser/gaol_parser.cpp',

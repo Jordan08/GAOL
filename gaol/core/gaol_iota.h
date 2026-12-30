@@ -173,7 +173,7 @@ namespace gaol_detail {
   using gaol_core::total_interval;
   GAOL_PUBLIC std::string exact_string(const total_interval& x);
 
-  // The reverse functions (gaol/core/gaol_iota_reverse.cpp)
+  // The reverse functions (gaol/core/gaol_marked_reverse.cpp)
   GAOL_PUBLIC total_interval sqr_rel(const total_interval& c, const total_interval& x);
   GAOL_PUBLIC total_interval sqrt_rel(const total_interval& c, const total_interval& x);
   GAOL_PUBLIC total_interval rsqrt_rel(const total_interval& c, const total_interval& x);
@@ -247,35 +247,21 @@ namespace gaol_detail {
 namespace gaol_core {
 
   /*
-    The reverse (relational) functions, under GAOL's names (GAOL v5). Each
-    one contracts its last argument, x: the hull of the t of x for which the
-    constraint holds, iota among them. c is where the result of the reversed
-    function must lie, and y, h, a, b and d hold its other arguments, as for
-    div_rel(). A reverse takes the name of the inverse function where there is
-    one, as GAOL does (sqrt_rel() reverses sqr(), asin_rel() reverses sin()):
-    sqr_rel() reverses sqrt(), sin_rel() asin(), exp_rel() log(), log_rel()
-    exp(), pown_rel() nth_root(); and that of the function otherwise
-    (floor_rel(), rsqrt_rel()...). add_rel(), sub_rel_x(), sub_rel_y(),
-    div_rel_x() and div_rel_y() reverse x + y, x - y and x / y, and div_rel()
-    x * y.
+    The reverse (relational) functions of the total intervals (GAOL v5), under
+    the names of the bare ones (gaol/core/gaol_interval_core.h). Each one
+    contracts its last argument, x: the hull of the t of x for which the
+    constraint holds, iota among them.
 
     The iota of a result is that of x, where c holds iota; a function is
-    applied to iota, or outside its domain, only there (gaol_iota_reverse.cpp
-    gives the rules). So
+    applied to iota, or outside its domain, only there
+    (gaol_marked_reverse.cpp gives the rules). So
       add_rel([5], [1] U {iota}, [0, 10] U {iota}) is [4],
       add_rel([5] U {iota}, [1] U {iota}, [0, 10] U {iota}) is
       [0, 10] U {iota}, every x giving iota with y = iota,
     and sqr_rel([-1, 2] U {iota}, [-2, 9]) is [-2, 4].
 
     They are compiled in the library, and called by templates here, which
-    braces cannot deduce: a function of the same name takes bare intervals,
-    and braces would choose neither between two functions that are not
-    templates.
-
-    erf_rel() and erfc_rel() keep x or empty it, GAOL having no reverse of
-    erf(). There is no reverse of integer(), of the cancellations nor of
-    pow(x, p) for a double p (pow_rel() with total_interval(p)); that of -x is
-    x & -c, which is exact
+    braces cannot deduce: the bare function takes them
   */
 #define GAOL_TOTAL_REVERSE(name) \
   template <int = 0> \

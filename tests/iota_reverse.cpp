@@ -10,7 +10,7 @@
  *--------------------------------------------------------------------------*/
 
 /*
-  The reverse functions of the total intervals (gaol/core/gaol_iota_reverse.cpp,
+  The reverse functions of the total intervals (gaol/core/gaol_marked_reverse.cpp,
   GAOL v5). Each is checked against its forward function: points of x, iota
   among them, and of the other arguments, iota among them, are taken through
   the forward function, and each point that satisfies the constraint for sure

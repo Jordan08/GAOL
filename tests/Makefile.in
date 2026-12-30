@@ -167,7 +167,7 @@ am__EXEEXT_2 = interval_ieee_basic$(EXEEXT) arithmetic$(EXEEXT) \
 	misc$(EXEEXT) non_arithmetic$(EXEEXT) relations$(EXEEXT) \
 	reverse_mappings$(EXEEXT) trigonometric$(EXEEXT) \
 	exceptions$(EXEEXT) decorated$(EXEEXT) iota$(EXEEXT) \
-	iota_reverse$(EXEEXT) $(am__EXEEXT_1)
+	iota_reverse$(EXEEXT) marked_reverse$(EXEEXT) $(am__EXEEXT_1)
 @GAOL_TAKES_FAST_MATH_OPTIONS_TRUE@am__EXEEXT_3 = project_options_fast_math$(EXEEXT) \
 @GAOL_TAKES_FAST_MATH_OPTIONS_TRUE@	project_options_finite_math_only$(EXEEXT)
 @GAOL_TAKES_NO_HONOR_OPTIONS_TRUE@am__EXEEXT_4 = project_options_no_honor_nans$(EXEEXT) \
@@ -303,6 +303,10 @@ iota_reverse_SOURCES = iota_reverse.cpp
 iota_reverse_OBJECTS = iota_reverse.$(OBJEXT)
 iota_reverse_LDADD = $(LDADD)
 iota_reverse_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
+marked_reverse_SOURCES = marked_reverse.cpp
+marked_reverse_OBJECTS = marked_reverse.$(OBJEXT)
+marked_reverse_LDADD = $(LDADD)
+marked_reverse_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
 misc_SOURCES = misc.cpp
 misc_OBJECTS = misc-misc.$(OBJEXT)
 misc_LDADD = $(LDADD)
@@ -431,9 +435,9 @@ am__depfiles_remade = ./$(DEPDIR)/arithmetic.Po \
 	./$(DEPDIR)/generic_functions.Po ./$(DEPDIR)/ieee1788.Po \
 	./$(DEPDIR)/input_output.Po ./$(DEPDIR)/interval_functions.Po \
 	./$(DEPDIR)/interval_ieee_basic.Po ./$(DEPDIR)/iota.Po \
-	./$(DEPDIR)/iota_reverse.Po ./$(DEPDIR)/misc-misc.Po \
-	./$(DEPDIR)/non_arithmetic.Po ./$(DEPDIR)/numbers.Po \
-	./$(DEPDIR)/other_functions.Po \
+	./$(DEPDIR)/iota_reverse.Po ./$(DEPDIR)/marked_reverse.Po \
+	./$(DEPDIR)/misc-misc.Po ./$(DEPDIR)/non_arithmetic.Po \
+	./$(DEPDIR)/numbers.Po ./$(DEPDIR)/other_functions.Po \
 	./$(DEPDIR)/project_options_fast_math-project_options.Po \
 	./$(DEPDIR)/project_options_finite_math_only-project_options.Po \
 	./$(DEPDIR)/project_options_no_honor_infinities-project_options.Po \
@@ -488,9 +492,9 @@ SOURCES = arithmetic.cpp arithmetic_operators.cpp assignment.cpp \
 	extended_precision.cpp fast_math_link.cpp float_functions.cpp \
 	$(gaol_performance_SOURCES) generic_functions.cpp ieee1788.cpp \
 	input_output.cpp interval_functions.cpp \
-	interval_ieee_basic.cpp iota.cpp iota_reverse.cpp misc.cpp \
-	non_arithmetic.cpp numbers.cpp other_functions.cpp \
-	$(project_options_fast_math_SOURCES) \
+	interval_ieee_basic.cpp iota.cpp iota_reverse.cpp \
+	marked_reverse.cpp misc.cpp non_arithmetic.cpp numbers.cpp \
+	other_functions.cpp $(project_options_fast_math_SOURCES) \
 	$(project_options_finite_math_only_SOURCES) \
 	$(project_options_no_honor_infinities_SOURCES) \
 	$(project_options_no_honor_nans_SOURCES) relations.cpp \
@@ -504,9 +508,9 @@ DIST_SOURCES = arithmetic.cpp arithmetic_operators.cpp assignment.cpp \
 	extended_precision.cpp fast_math_link.cpp float_functions.cpp \
 	$(gaol_performance_SOURCES) generic_functions.cpp ieee1788.cpp \
 	input_output.cpp interval_functions.cpp \
-	interval_ieee_basic.cpp iota.cpp iota_reverse.cpp misc.cpp \
-	non_arithmetic.cpp numbers.cpp other_functions.cpp \
-	$(project_options_fast_math_SOURCES) \
+	interval_ieee_basic.cpp iota.cpp iota_reverse.cpp \
+	marked_reverse.cpp misc.cpp non_arithmetic.cpp numbers.cpp \
+	other_functions.cpp $(project_options_fast_math_SOURCES) \
 	$(project_options_finite_math_only_SOURCES) \
 	$(project_options_no_honor_infinities_SOURCES) \
 	$(project_options_no_honor_nans_SOURCES) relations.cpp \
@@ -923,7 +927,7 @@ GAOL_TESTS = interval_ieee_basic arithmetic elementary \
 	constructor float_functions generic_functions input_output \
 	interval_functions misc non_arithmetic relations \
 	reverse_mappings trigonometric exceptions decorated iota \
-	iota_reverse $(am__append_1)
+	iota_reverse marked_reverse $(am__append_1)
 # u128_select: a program in C, as the sources of CORE-MATH are, which only
 # includes gaol/math/gaol_u128.h and links nothing of GAOL (GAOL v5)
 u128_select_SOURCES = u128_select.c
@@ -1199,6 +1203,10 @@ iota_reverse$(EXEEXT): $(iota_reverse_OBJECTS) $(iota_reverse_DEPENDENCIES) $(EX
 	@rm -f iota_reverse$(EXEEXT)
 	$(AM_V_CXXLD)$(CXXLINK) $(iota_reverse_OBJECTS) $(iota_reverse_LDADD) $(LIBS)
 
+marked_reverse$(EXEEXT): $(marked_reverse_OBJECTS) $(marked_reverse_DEPENDENCIES) $(EXTRA_marked_reverse_DEPENDENCIES) 
+	@rm -f marked_reverse$(EXEEXT)
+	$(AM_V_CXXLD)$(CXXLINK) $(marked_reverse_OBJECTS) $(marked_reverse_LDADD) $(LIBS)
+
 misc$(EXEEXT): $(misc_OBJECTS) $(misc_DEPENDENCIES) $(EXTRA_misc_DEPENDENCIES) 
 	@rm -f misc$(EXEEXT)
 	$(AM_V_CXXLD)$(misc_LINK) $(misc_OBJECTS) $(misc_LDADD) $(LIBS)
@@ -1298,6 +1306,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/interval_ieee_basic.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/iota.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/iota_reverse.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/marked_reverse.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/misc-misc.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/non_arithmetic.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/numbers.Po@am__quote@ # am--include-marker
@@ -1993,6 +2002,13 @@ iota_reverse.log: iota_reverse$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+marked_reverse.log: marked_reverse$(EXEEXT)
+	@p='marked_reverse$(EXEEXT)'; \
+	b='marked_reverse'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 automatic_cleanup.log: automatic_cleanup$(EXEEXT)
 	@p='automatic_cleanup$(EXEEXT)'; \
 	b='automatic_cleanup'; \
@@ -2154,6 +2170,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/interval_ieee_basic.Po
 	-rm -f ./$(DEPDIR)/iota.Po
 	-rm -f ./$(DEPDIR)/iota_reverse.Po
+	-rm -f ./$(DEPDIR)/marked_reverse.Po
 	-rm -f ./$(DEPDIR)/misc-misc.Po
 	-rm -f ./$(DEPDIR)/non_arithmetic.Po
 	-rm -f ./$(DEPDIR)/numbers.Po
@@ -2241,6 +2258,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/interval_ieee_basic.Po
 	-rm -f ./$(DEPDIR)/iota.Po
 	-rm -f ./$(DEPDIR)/iota_reverse.Po
+	-rm -f ./$(DEPDIR)/marked_reverse.Po
 	-rm -f ./$(DEPDIR)/misc-misc.Po
 	-rm -f ./$(DEPDIR)/non_arithmetic.Po
 	-rm -f ./$(DEPDIR)/numbers.Po
