@@ -990,9 +990,9 @@ too: \code{has\_iota()} tells it, and \code{decoration\_part()} is then
   numbers and from a bare interval it does not hold $\iota$:
   \code{total\_interval::only\_iota()} is $\{\iota\}$, and
   \code{total\_interval::with\_iota(x)} is $x \cup \{\iota\}$. Braces round
-  numbers make no \code{total\_interval} (\code{total\_interval x\{y\}}, for an
-  interval \var{y}, is the explicit \code{total\_interval x(y)}),
-  \code{x = \{\}} assigns \code{total\_interval()}, the entire line without
+  numbers or an interval, bare or decorated, make no \code{total\_interval}:
+  \code{total\_interval x\{y\}} does not compile and is written
+  \code{total\_interval x(y)}. \code{x = \{\}} assigns \code{total\_interval()}, the entire line without
   $\iota$, and nothing converts to a \code{total\_interval} implicitly.
   \code{x = 2.0}, \code{x = 3} and \code{x = y}, for a bare interval \var{y},
   assign an interval without $\iota$, and \code{x = d}, for a decorated

@@ -112,12 +112,17 @@ namespace gaol_core {
     */
     explicit total_interval(const decorated_interval& x) : marked_interval(x.interval_part(), x.has_iota()) {}
     /*!
-      Braces round numbers make no total_interval, as for decorated_interval;
-      total_interval x{y}, y an interval, is the explicit total_interval x(y).
-      x = {} assigns total_interval(), [-oo, +oo] without iota (decided on
-      2026-12-28)
+      Braces round numbers make no total_interval, as for decorated_interval
+      (decided on 2026-12-28), nor do braces round an interval: total_interval
+      x{y} does not compile and is written total_interval x(y) (decided on
+      2026-12-30). x = {} assigns total_interval(), [-oo, +oo] without iota
     */
     total_interval(std::initializer_list<double>) = delete;
+    // A template, whose T an empty list does not give: next to a second
+    // constructor of a list, Clang found x = {} ambiguous
+    template <class T, typename std::enable_if<std::is_convertible<const T&, interval>::value
+                                               || std::is_convertible<const T&, decorated_interval>::value, int>::type = 0>
+    total_interval(std::initializer_list<T>) = delete;
 
     /*!
       x = d and x = n assign total_interval(d) and total_interval(n), x = y, y a

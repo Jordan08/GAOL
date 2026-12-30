@@ -252,6 +252,13 @@ public:
     static_assert(sizeof(total_interval) == sizeof(decorated_interval), "an interval and one octet");
     static_assert(!decltype(braces_make<total_interval, double, double>(0))::value
                   && !decltype(braces_make<total_interval, double>(0))::value, "total_interval{1.0, 2.0}");
+    // Nor do braces make one from an interval: it is written x(y)
+    static_assert(!decltype(braces_make<total_interval, interval>(0))::value
+                  && !decltype(braces_make<total_interval, decorated_interval>(0))::value, "total_interval x{y}");
+    static_assert(std::is_constructible<total_interval, interval>::value
+                  && std::is_constructible<total_interval, decorated_interval>::value, "total_interval x(y)");
+    static_assert(decltype(braces_make<total_interval, total_interval>(0))::value
+                  && decltype(braces_make<total_interval>(0))::value, "total_interval x{t} and x{}");
     static_assert(!decltype(braces_assign<total_interval, double, double>(0))::value
                   && !decltype(braces_assign<total_interval, double>(0))::value
                   && !decltype(braces_assign<total_interval, interval>(0))::value, "x = {1.0, 2.0}");
@@ -267,6 +274,7 @@ public:
     static_assert(std::is_trivially_copyable<total_interval>::value, "trivially copyable, as interval");
     // Braces leave the call to the bare function
     TEST_TRUE(same(gaol::sqrt({1.0, 4.0}), I(1.0, 2.0)));
+    TEST_TRUE(same(gaol::sqrt({I(1.0, 4.0)}), I(1.0, 2.0)));
     TEST_TRUE(same(gaol::nth_root({1.0, 4.0}, 2), I(1.0, 2.0)));
     TEST_TRUE(same(gaol::pow({1.0, 2.0}, 2), I(1.0, 4.0)));
     // x = {} is [-oo, +oo] without iota
