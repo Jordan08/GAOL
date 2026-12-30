@@ -1637,9 +1637,9 @@ int main()
   empty set without iota, after the signal of `IntvlPartOfNaI`). From numbers
   and from a bare interval it does not hold iota:
   `total_interval::only_iota()` is {iota} and `total_interval::with_iota(x)` is
-  x ∪ {iota}. Braces round numbers make no `total_interval`
-  (`total_interval x{y}`, for an interval y, is the explicit
-  `total_interval x(y)`), `x = {}` assigns `total_interval()`, the entire line
+  x ∪ {iota}. Braces round numbers or an interval, bare or decorated, make no
+  `total_interval`: `total_interval x{y}` does not compile and is written
+  `total_interval x(y)`. `x = {}` assigns `total_interval()`, the entire line
   without iota, and nothing converts to a `total_interval` implicitly.
   `x = 2.0`, `x = 3` and `x = y`, for a bare interval y, assign an interval
   without iota, and `x = d`, for a decorated interval d, takes its iota. `x += {}`, `x *= {}` and the other compound
