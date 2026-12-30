@@ -529,6 +529,14 @@ public:
     TEST_FALSE(gaol::new_dec(none).has_iota());
     TEST_TRUE(dec_iota(I(1.0, 2.0)).decoration_part() == decoration::trv);
     TEST_TRUE(gaol_ieee1788::decorationPart(dec_iota(I(1.0, 2.0))) == decoration::trv);
+    // The reverse functions give no iota, mulRevToPair() in its two branches,
+    // b without 0 and b with it
+    for (const interval& b : { I(1.0, 2.0), I(-1.0, 1.0) }) {
+      const std::pair<decorated_interval, decorated_interval> p =
+          gaol_ieee1788::mulRevToPair(dec_iota(b), dec_iota(I(4.0, 6.0)));
+      TEST_TRUE(!p.first.has_iota() && !p.second.has_iota());
+      TEST_TRUE(p.first.decoration_part() == decoration::trv && p.second.decoration_part() == decoration::trv);
+    }
   }
 
   // Every function called without its namespace in a program that opens std,
