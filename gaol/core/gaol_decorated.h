@@ -236,8 +236,10 @@ namespace gaol_core {
 
     /*!
       The interval part of x, with iota where x holds it, decorated trv then,
-      and new_dec() of the interval part otherwise (GAOL v5, decided on
-      2026-12-30). Defined in gaol/core/gaol_iota.h
+      and new_dec() of the interval part otherwise (GAOL v5). Without iota the
+      decoration is that of a new input, as for x = y of a bare y: it says
+      nothing of the computation that led to x, and a def turned into a total
+      interval and back may come out com. Defined in gaol/core/gaol_iota.h
     */
     explicit decorated_interval(const total_interval& x);
 

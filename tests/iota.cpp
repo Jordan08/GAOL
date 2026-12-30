@@ -447,6 +447,11 @@ public:
     TEST_TRUE(is(from_entire, interval::universe(), false) && from_entire.decoration_part() == decoration::dac);
     TEST_TRUE(is(from_none, interval::emptyset(), false) && from_none.decoration_part() == decoration::trv);
     TEST_TRUE(is(total_interval(decorated_interval(with(I(3.0, 4.0)))), I(3.0, 4.0), true));
+    // A total interval holds no decoration: without iota, the decoration is
+    // that of a new input, com here where floor(d) was def
+    const decorated_interval d = gaol::floor(dec(I(1.1, 2.5)));
+    TEST_TRUE(d.decoration_part() == decoration::def
+              && decorated_interval(total_interval(d)).decoration_part() == decoration::com);
     // The constructor is explicit, and braces make no decorated interval
     static_assert(std::is_constructible<decorated_interval, total_interval>::value, "decorated_interval x(t)");
     static_assert(!std::is_convertible<total_interval, decorated_interval>::value,
