@@ -1,8 +1,10 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 27 décembre
-2026 (le commit `3d089d32` de `dev`, la fusion de #511 le 27 décembre, hors des
-points : deux défauts des textes ; avant, `d8b9420d`, la fusion de #512, hors
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 30 décembre
+2026 (le commit `cc8cfb87` de `dev`, la fusion de #515 le 29 décembre, hors des
+points : `x = {}` et les affectations composées ; avant, `3d089d32`, la fusion
+de #511 le 27 décembre, hors des points : deux défauts des textes ; avant,
+`d8b9420d`, la fusion de #512, hors
 des points : le processeur dans les jobs en conteneur de `release.yml` ; avant,
 `aadb30b1`, la fusion de #509 le 26 décembre, hors des
 points : les tests sous Intel SDE sans les tailles de caches de la machine ;
@@ -140,12 +142,26 @@ est supprimé. Le reste du travail est dans deux autres registres :
   `todo-notes/2026-09-30/`) ; la procédure suivie pour chaque point est dans
   `process.md`.
 
-Sommaire : 1. L'état au 27 décembre ; 2. Les pull requests ; 3. Les décisions,
+Sommaire : 1. L'état au 30 décembre ; 2. Les pull requests ; 3. Les décisions,
 par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 27 décembre 2026
+## 1. L'état au 30 décembre 2026
+
+- **#515, hors des points, fusionnée dans `dev` le 29 décembre** (2.3, 3.119 et
+  3.120) : `x = {}` affecte l'ensemble entier à un intervalle, comme
+  `interval x = {}`, et les affectations composées à accolades vides ne
+  compilent plus. Cinq pull requests de la tâche W sont ouvertes : #508 et #510
+  (vers `dev-deco`), #513 (sur #510) et #516 (sur #513), leur CI verte le 30,
+  et #514 (vers `dev-deco`). `dev` n'est pas encore reporté dans `dev-deco`
+  (`TODO.md`).
+
+- **#505, la tâche W (1/3), fusionnée dans `dev-deco` le 27 décembre** (2.3 et
+  3.117) : les exceptions d'IEEE 1788-2015, un gestionnaire et un mode
+  `InvalidOperand` par thread. `dev` n'a pas encore ce code. Trois pull requests
+  sont ouvertes, leur CI verte le 28 : #508 et #510 (les décorations et leurs
+  littéraux, vers `dev-deco`) et #513 (les intervalles totaux, ι, sur #510).
 
 - **#511 et #512, hors des points, fusionnées le 27 décembre** (2.3 et 3.115) :
   le texte d'un intervalle ne dépend plus de la locale globale du programme,
@@ -7841,6 +7857,42 @@ tournait au moment des registres.
   ignorés ; fusionnée par le mainteneur le 27 décembre à 9 h 07 UTC
   (`d8b9420d`, tête `6403377a`) ; sa branche n'est plus sur GitHub, la copie
   locale est supprimée.
+- #505 (la tâche W, 1/3 : les exceptions d'IEEE 1788-2015 ; `todo-w-exceptions`,
+  vers `dev-deco`, la base changée de `dev` par le mainteneur le 16 décembre,
+  3.117) : 21 commits, 57 fichiers (+5218, -695). `set_exception_handler()`
+  installe un gestionnaire par thread, appelé pour `UndefinedOperation`,
+  `PossiblyUndefinedOperation` et, mode du thread allumé, `InvalidOperand`, dans
+  `gaol_core`, `gaol` et `gaol_ieee1788` ; la valeur rendue est la même avec ou
+  sans gestionnaire. `x - y` et `x -= y` des intervalles SSE2 et NEON passent
+  par `add_bounds()`, et `gaol_detail::sub_bounds()` quitte la bibliothèque : un
+  programme compilé avec les en-têtes de 5.0.0 à 5.2.x qui soustrait des
+  intervalles ne tourne plus avec la bibliothèque partagée. Coût, mode éteint :
+  une lecture et un saut par opération des intervalles SSE2 et NEON, rien pour
+  les intervalles FPU ; sur l'i7-1185G7, les lignes en arbre de `doc/compare`
+  prennent 5 à 12 % de plus, les chaînes au plus 5 %. `tests/exceptions.cpp`
+  (1090 contrôles, 261 en FPU), 24 mutants, tous pris ; ITF1788 : 9542 cas, 7414
+  réussis, 23 échecs expliqués, aucun bogue. Relecture indépendante : un
+  bloquant (en x86 32 bits à -O0, un objet invalide du test devenait le vide) et
+  d'autres constats, tous traités. Fusionnée par le mainteneur le 27 décembre à
+  22 h 32 UTC (`80da2df8`, tête `0d976229`), des jobs macOS attendant encore un
+  exécuteur ; relancés, ses 85 contrôles sont verts. Sa branche n'est plus sur
+  GitHub, la copie locale est supprimée. Ses questions ouvertes sont dans
+  `TODO.md`.
+- #515 (hors des points : `x = {}` et les affectations composées à accolades
+  vides ; `todo-w-empty-braces`, vers `dev`, 3.119 et 3.120) : trois commits,
+  cinq fichiers (+123, -1). `x = {}` sur un `interval` choisissait
+  `operator=(double)` et donnait [0, 0] ; un opérateur
+  `operator=(std::initializer_list<gaol_detail::empty_braces>)` lui donne
+  l'ensemble entier, la valeur d'`interval x = {}`. `x += {}`, `x -= {}`,
+  `x *= {}`, `x /= {}`, `x %= {}`, `x &= {}` et `x |= {}`, où `{}` valait 0,
+  ne compilent plus. `test_braces_assignment` (`tests/assignment.cpp`) échoue
+  sur `dev` (2 contrôles). Deux relectures indépendantes : un constat,
+  `x = {{}, {}}`, corrigé (`67962ea1`) ; laissé tel quel, un type à conversion
+  gabarit vers toute classe, qui rend `x = p` et `x += p` ambigus. Sa CI est
+  verte le 29 décembre (85 contrôles), après des relances pour des pannes de
+  machine ; fusionnée par le mainteneur à 21 h 57 UTC (`cc8cfb87`, tête
+  `b459c075`) ; sa branche n'est plus sur GitHub, la copie locale est
+  supprimée.
 
 ### 2.4 Fermées sans fusion
 
@@ -13789,6 +13841,114 @@ Aux questions de la tâche W, le mainteneur répond le 26 décembre :
   le ET et `|` le OU ; « == est l'égalité d'ensemble: [1,2] != [1,2] U {iota}
   », partout (*décidé le 27 décembre* ; `TODO.md`, « La PR ι »).
 
+### 3.117 Du 11 au 27 décembre : les exceptions (#505) et la PR ι
+
+Pour les exceptions, après ses réponses du 6 décembre (3.98), le mainteneur
+répond :
+
+- les 11 et 12 décembre : la tâche W en trois pull requests, les exceptions
+  d'abord ; mesurer par des comptes d'instructions puis A/B en alternance ; un
+  gestionnaire par thread et un mode `InvalidOperand` par thread ; le
+  gestionnaire peut lever une exception C++ ; au plus un signal par appel ; tous
+  les constructeurs à partir de nombres ou de texte signalent ; une opération
+  sur un objet qui ne contient pas d'intervalle rend la valeur canonique ; un
+  littéral indécidable garde sa valeur et signale (*décidé les 11 et 12
+  décembre*) ;
+- le 20 décembre : pour `x - y`, 2,75 fois plus lent avec Visual C++ x64 et la
+  direction préservée, des sections de code sur x64 (*décidé le 20 décembre*) ;
+- le 22 décembre : `dev-deco` avancée sur `dev` sans `--force`, et `dev-deco`
+  dans le déclencheur de `performance.yml` (*décidé le 22 décembre*) ;
+- le 23 décembre : `x - y` passe par `add_bounds()` ; « La retirer » pour
+  `sub_bounds()` ; le surcoût de `cos()` avec Clang et des lignes en arbre,
+  « accepter, le dire dans #505 » ; la piste de la direction d'arrondi,
+  « reporter dans TODO.md » ; la PR 2 commence sans attendre (*décidé le 23
+  décembre*) ;
+- le 28 décembre, sur les questions ouvertes de #505, fusionnée : les
+  constructeurs à partir d'un registre signalent `UndefinedOperation` (fait par
+  #514) ; « Laisser » pour les deux bornes écrites à l'identique qui signalent
+  `PossiblyUndefinedOperation`, pour `inflate()` et la conversion en
+  `std::string`, qui lisent le mode, et pour les opérations qui gardent le test
+  en ligne ou l'emploient dans la bibliothèque, sans jumeau de plus (*décidé le
+  28 décembre*). Le coût qui reste n'a pas été reposé : #505 est fusionnée
+  ainsi.
+
+Pour la PR ι, en plus de 3.116, le 27 décembre :
+
+- le type s'appelle `iota_interval` ; NaI y donne l'ensemble vide sans ι ;
+  `only_iota()` et `with_iota(x)` le construisent, ni un intervalle nu ni des
+  accolades ne donnant ι ; `x + inf` et `x + NaN` y valent {ι} ; le texte
+  « U {iota} » est écrit et relu ; la PR commence sans attendre les fusions, sur
+  #510 (*décidé le 27 décembre*). Fait par #513, ouverte ;
+- les fonctions inverses sont écrites sur `marked_interval`, dans « une PR à
+  part, avec les noms en _rel comme GAOL » (*décidé le 27 décembre* ; `TODO.md`,
+  « La PR ι »).
+
+### 3.118 Le 28 décembre : trois questions sur #508
+
+Sur les intervalles décorés (#508, ouverte), le mainteneur répond :
+
+- « Accepter » : `&gaol::sqrt` et le nom seul passé à un algorithme, qui
+  compilent avec GAOL 5.2.0, ne compilent plus, deux fonctions portant ce nom ;
+  la décision du 26 décembre sur les accolades ne réglait pas ce cas ;
+- « Avec le type » : les tests de domaine de `marked_interval`, écrits pour
+  `gaol::interval` seul, seront repris pour son paramètre `I` avec le premier
+  autre type d'intervalle (`TODO.md`) ;
+- « Oui, un agent » : une relecture indépendante du commit des accolades et de
+  `new_dec()` (`cb92c541`) avant la fusion.
+
+(*Décidé le 28 décembre.*)
+
+### 3.119 Le 28 décembre : les accolades et les affectations
+
+Sur `x = 2.0` et `x = {}`, qui ne compilaient pas sur un intervalle décoré, le
+mainteneur répond :
+
+- « Ajouter aussi x = nu » : `x = d`, `x = n` et `x = y` (nu, `new_dec(y)`)
+  affectent un intervalle décoré ;
+- « faire une PR à part sur dev pour que : sur un interval nu, x={} donne
+  Entire. Puis corrige le #508, pou que: Sur un interval décoré, ça donne
+  Entire_dac. Sur un intervalle iata, ça donne Entire (sans le iota). » : #515
+  vers `dev` (un intervalle nu recevait [0, 0]), puis #508 et #513 ;
+- « Maintenant pour tout » : ces retouches et celles de la relecture de #508
+  tout de suite, sans attendre les fusions.
+
+Il demande ensuite comment interdire la création d'un intervalle avec des
+accolades, et les conséquences d'un `interval(std::initializer_list<double>) =
+delete;`. Sur ces conséquences (`interval x{1.0, 2.0};`, accepté par
+GAOL 5.2.0, ne compilerait plus ; #508 et #513 affirment que
+`sqrt({1.0, 4.0})` compile), il répond « non » : les accolades continuent de
+construire un intervalle nu, et la décision du 26 décembre reste.
+
+(*Décidé le 28 décembre.*)
+
+### 3.120 Le 28 décembre : l'exception, les affectations composées, ι
+
+Aux quatre questions posées une fois #515 ouverte, le mainteneur répond :
+
+- la valeur d'`interval_exception` entre GCC et Clang : « Dans #508 » ;
+- les affectations composées qui prenaient `{}` pour 0 : « Refuser
+  (Recommandé) », pour les trois types d'intervalles ;
+- `iota_interval` : « Aussi x = décoré » ;
+- les noms des fonctions inverses : « c'est opération sont-elle nécessaire? que
+  dit la norme? peut-on simplement utilisé les opération "classique" (par
+  exemple le "-" pour l'opération inverse du "+") ? »
+
+Fait le même jour : `interval_exception` est un `int` (#508, `9855dc19`) ;
+`x += {}`, `x *= {}`... ne compilent plus (#515 `b459c075`, #508 `f0d65f4c`,
+#513 `ec35b93e`) ; `iota_interval` prend `x = 2.0`, `x = y` et `x = d`, qui
+reprend le ι du décoré `d`. La relecture a trouvé le même défaut que celui de
+l'exception dans `set_dec()` (bibliothèque Clang, programme GCC : `ill` n'était
+pas reconnu), corrigé en le mettant en ligne (#508, `46c1aeeb`).
+
+Sur les inverses, la réponse donnée : IEEE 1788-2015 (10.5.4, table 10.1) n'en
+définit aucune pour `+`, `-` et `/`, et sur les intervalles nus et décorés les
+opérations classiques suffisent. Avec ι elles ne suffisent pas (article,
+formule 57) : `x & (z - y)` perd des solutions quand `y` et `z` peuvent être ι.
+La recette de l'article (algorithme 5) est de ne contracter que si `z` n'a pas
+ι. La décision est attendue (`TODO.md`).
+
+(*Décidé le 28 décembre.*)
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -14164,7 +14324,10 @@ leur partie faite.
   #224 (PG.2). Le 105 (AH) n'est pas adopté (3.10) et le reste du 112 est
   refusé (3.5, Q15c) ; restent, reportés, les 106 (b), (c) et (d)
   (`TODO_AFTER.md`, 2.2 et 4.10).
-- **AJ, AK, W, X.** Rien n'est fait ; voir `TODO_AFTER.md`.
+- **AJ, AK, X.** Rien n'est fait ; voir `TODO_AFTER.md`.
+- **W.** Les décorations (26) : le type, les opérations et les littéraux sont
+  dans #508 et #510, ouvertes ; les exceptions de la norme (`TODO_AFTER.md`
+  1.4), faites avant elles, sont dans `dev-deco` par #505.
 - **Y.** La synthèse des textes de la version (la tâche PI) est faite par #263
   à #274, avec #275 pour les phrases hors de `doc/differences.md` et du
   `ChangeLog` et #280 pour leurs restes ; dans la tâche PJ, le 32 (#315), le 33
@@ -17638,6 +17801,23 @@ leurs registres n'étaient pas faits :
   deux armhf (« exec format error ») et un macOS arm64 (« not acquired »), sont
   relancés.
 
+### 7.156 Le 28 décembre (#505 fusionnée : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, les pull requests ouvertes,
+  « Après #511 », « Après #505 » et « La PR ι »), ce fichier (l'en-tête, le
+  sommaire, 1, 2.3, 3.117, 4, 7.156 et 8.1), `TODO_AFTER.md` (l'en-tête, 1.4 et
+  5.4) et `process.md` (l'en-tête et §12). Par `gh` : #179, #178, et les
+  descriptions de #508, #510 et #513, ce que la fusion de #505 y rendait faux.
+
+### 7.157 Le 30 décembre (#515 fusionnée : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, les pull requests ouvertes et
+  « #515 »), ce fichier (l'en-tête, le sommaire, 1, 2.3, 7.157 et 8.1) et
+  `process.md` (l'en-tête et §12). Par `gh` : #179. Le même jour, les jobs des
+  CI de #508, #510, #513 et #516 tombés sur des pannes de machine (macOS sans
+  exécuteur, armhf « exec format error ») sont relancés jusqu'à ce que les
+  quatre soient entièrement vertes.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -18145,6 +18325,12 @@ leurs registres n'étaient pas faits :
   (`release-container-processor`), supprimées sur GitHub aux fusions le 27
   décembre, et leurs copies locales dans `GAOL_W`, avec leurs arbres de
   travail, le 27 décembre, leurs pointes étant dans `dev`.
+- [x] Celle de #505 (`todo-w-exceptions`), qui n'est plus sur GitHub, et sa
+  copie locale est supprimée de `GAOL_W` le 28 décembre, sa pointe étant dans
+  `dev-deco`.
+- [x] Celle de #515 (`todo-w-empty-braces`), qui n'est plus sur GitHub, et sa
+  copie locale est supprimée de `GAOL_W` le 30 décembre, sa pointe étant dans
+  `dev`.
 
 ### 8.2 Les branches inachevées
 

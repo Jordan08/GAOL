@@ -122,6 +122,19 @@ namespace gaol_detail {
   const silent_t silent = silent_t();
 
   /*
+    The element type of the list that x = {} assigns (GAOL v5). Its only
+    constructor takes a reference to a private type, which no value and no
+    braces give: a list that holds something, {} included, is assigned as
+    before (x = {{}, {}} is still [0, 0]). The constructor is not defined,
+    nothing calling it
+  */
+  class empty_braces {
+    struct none {};
+  public:
+    explicit empty_braces(none&);
+  };
+
+  /*
     The integers GAOL takes as they are (GAOL v5):
     the integer types but bool. An integer given where GAOL takes a double
     was converted to a double, the nearest one or the one of the rounding
