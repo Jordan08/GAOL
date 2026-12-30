@@ -258,8 +258,8 @@ is optional, and \itv{-\infty}{+\infty} when it is left out (10.5.4).
     \ieee{coshRev}) & \code{asinh\_rel}, \code{atanh\_rel(c, x)}\\
   \code{mulRev(b, c, x)} & \code{div\_rel(c, b, x)}\\
   \code{powRev1(b, c, x)}, \code{powRev2(a, c, x)} &
-    \code{pow\_rel(c, b, x)},
-    \code{pow\_exponent\_rel(c, a, x)}\newinvfive\\
+    \code{pow\_standard\_rel(c, b, x)},
+    \code{pow\_standard\_exponent\_rel(c, a, x)}\newinvfive\\
   \code{atan2Rev1(x, c, y)}, \code{atan2Rev2(y, c, x)} &
     \code{atan2\_rel\_y(c, x, y)},
     \code{atan2\_rel\_x(c, y, x)}\newinvfive\\
@@ -379,7 +379,9 @@ the two results.
 
 \paragraph{The names of the reverse functions.}\label{sec:ieee1788-reverse-names}
 \cindex{reverse functions!names}%
-\code{gaol\_ieee1788} names every reverse function of GAOL.\newinvfive{} Those
+\code{gaol\_ieee1788} names the reverse functions of GAOL,\newinvfive{} all but
+\code{pow\_rel} and \code{pow\_exponent\_rel}, which reverse a \code{pow} it
+does not have. Those
 of Table~10.1 of the standard are in Table~\ref{tab:arithmetic-reverse}; the
 standard has none for the other functions, whose reverses are named in its
 style, \code{fRev} reversing \code{f}. They take the other arguments of
@@ -387,8 +389,9 @@ style, \code{fRev} reversing \code{f}. They take the other arguments of
 contracted, \itv{-\infty}{+\infty} when left out, and take bare or decorated
 intervals (Table~\ref{tab:ieee1788-reverse-names}). The \code{pow} of
 \code{gaol}, which takes negative bases with integer exponents, is not that of
-the standard, whose reverses are \ieee{powRev1} and \ieee{powRev2}: its own are
-\code{gaolPowRev1} and \code{gaolPowRev2}. \code{rootnRev} and
+the standard, whose reverses are \ieee{powRev1} and \ieee{powRev2}: its own,
+\code{pow\_rel} and \code{pow\_exponent\_rel}, are in \code{gaol} alone.
+\code{rootnRev} and
 \code{pown\_rel} refuse a floating-point order.
 
 \begin{table}[htbp]
@@ -425,8 +428,6 @@ the standard, whose reverses are \ieee{powRev1} and \ieee{powRev2}: its own are
       \code{compoundm1(x, b)}, \code{compoundm1(a, x)} in $c$\\
     \code{fmaRev1(b, d, c, x)}, \code{fmaRev2(a, d, c, x)},
     \code{fmaRev3(a, b, c, x)} & $xb+d$, $ax+d$, $ab+x$ in $c$\\
-    \code{gaolPowRev1(b, c, x)}, \code{gaolPowRev2(a, c, x)} &
-      \code{pow(x, b)}, \code{pow(a, x)} of \code{gaol} in $c$\\
     \hline
   \end{tabular}
 \end{table}

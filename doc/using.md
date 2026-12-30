@@ -607,7 +607,7 @@ The rest of GAOL follows the same split:
   read; `textToDecoratedInterval` of each namespace reads the same names;
 - the reverse functions: `powRev1` and `powRev2` reverse the real power of the
   standard, which has no negative base; `pow_rel` and `pow_exponent_rel` of
-  `gaol` (`gaolPowRev1` and `gaolPowRev2` in `gaol_ieee1788`) reverse its `pow`, the hull of the integer power and of the real power
+  `gaol` reverse its `pow`, the hull of the integer power and of the real power
   (GAOL v5, #400: they reversed the real power of the standard, and lost the
   solutions of `gaol::pow` with a negative base); and `nth_root_rel`
   (`pownRev`) reverses the integer power, for every integer exponent (GAOL v5:
@@ -720,8 +720,9 @@ exceptions of IEEE 1788-2015](#the-exceptions-of-ieee-1788-2015).
 
 ### The names of the reverse functions
 
-`gaol_ieee1788` names every reverse function (GAOL v5). Those of Table 10.1 of
-the standard are `sqrRev`, `absRev`, `pownRev`, `sinRev`, `cosRev`, `tanRev`,
+`gaol_ieee1788` names the reverse functions (GAOL v5), all but `pow_rel` and
+`pow_exponent_rel`, which reverse a `pow` it does not have. Those of Table 10.1
+of the standard are `sqrRev`, `absRev`, `pownRev`, `sinRev`, `cosRev`, `tanRev`,
 `coshRev`, `mulRev`, `powRev1`, `powRev2`, `atan2Rev1` and `atan2Rev2`, and
 `sinhRev` and `tanhRev` are named after `coshRev`. The standard has none for the
 other functions: theirs are named in its style, `fRev` reversing f. They take
@@ -743,10 +744,10 @@ contracted, [−∞, +∞] when left out, and take bare or decorated intervals.
 | `atan2PiRev1(x, c, y)`, `atan2PiRev2(y, c, x)` | atan2Pi(y, x) in c | `atan2pi_rel_y(c, x, y)`, `atan2pi_rel_x(c, y, x)` |
 | `compoundm1Rev1(b, c, x)`, `compoundm1Rev2(a, c, x)` | compoundm1(x, b), compoundm1(a, x) in c | `compoundm1_rel(c, b, x)`, `compoundm1_exponent_rel(c, a, x)` |
 | `fmaRev1(b, d, c, x)`, `fmaRev2(a, d, c, x)`, `fmaRev3(a, b, c, x)` | x·b + d, a·x + d, a·b + x in c | `fma_rel(c, b, d, x)`, `fma_rel(c, a, d, x)`, `fma_addend_rel(c, a, b, x)` |
-| `gaolPowRev1(b, c, x)`, `gaolPowRev2(a, c, x)` | pow(x, b), pow(a, x) of `gaol` in c | `pow_rel(c, b, x)`, `pow_exponent_rel(c, a, x)` |
 
 The `pow` of `gaol`, which takes negative bases with integer exponents, is not
-the `pow` of the standard, whose reverses are `powRev1` and `powRev2`.
+the `pow` of the standard, whose reverses are `powRev1` and `powRev2`: its own,
+`pow_rel` and `pow_exponent_rel`, are in `gaol` alone.
 `rootnRev` and `pown_rel` refuse a floating-point order, as `nth_root_rel`
 does.
 

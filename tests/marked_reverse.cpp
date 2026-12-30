@@ -305,10 +305,7 @@ public:
     STD_3(fmaRev1, 2.0, 3.0, interval(17.0), 7.0, 5.0);
     STD_3(fmaRev2, 2.0, 3.0, interval(17.0), 7.0, 5.0);
     STD_3(fmaRev3, 2.0, 3.0, interval(13.0), 7.0, 5.0);
-    // The pow of gaol takes a negative base with an integer exponent, which
-    // that of powRev1() and powRev2() does not
-    STD_2(gaolPowRev1, 2.0, interval(9.0), -3.0, -2.0);
-    STD_2(gaolPowRev2, -2.0, interval(-8.0), 3.0, 2.0);
+    // powRev1() reverses the pow of the standard, which has no negative base
     check("powRev1", gaol_ieee1788::powRev1(interval(2.0), interval(9.0), interval(-3.125, -2.875)).is_empty());
     TEST_TRUE(none_failed());
 

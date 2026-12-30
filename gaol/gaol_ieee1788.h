@@ -952,9 +952,8 @@ namespace gaol_ieee1788 {
     an argument is NaI, as those of the standard. mulRev(), powRev1(),
     powRev2(), atan2Rev1(), atan2Rev2() and the other reverses of the standard
     are above. The pow of gaol, which takes negative bases with integer
-    exponents, is not the pow of the standard: its reverses are named after it,
-    gaolPowRev1(b, c, x): pow(x, b) in c, and gaolPowRev2(a, c, x): pow(a, x)
-    in c
+    exponents, is not the pow of the standard, and the standard has no name for
+    its reverses: they are pow_rel() and pow_exponent_rel(), in gaol alone
   */
 #define GAOL_1788_REVERSE_1(name, rel) \
   GAOL_NODISCARD inline interval name(const interval& c, const interval& x) { return ::gaol_core::rel(c, x); } \
@@ -1039,8 +1038,6 @@ namespace gaol_ieee1788 {
   GAOL_1788_REVERSE_2(hypotRev, hypot_rel)
   GAOL_1788_REVERSE_2(compoundm1Rev1, compoundm1_rel)
   GAOL_1788_REVERSE_2(compoundm1Rev2, compoundm1_exponent_rel)
-  GAOL_1788_REVERSE_2(gaolPowRev1, pow_rel)
-  GAOL_1788_REVERSE_2(gaolPowRev2, pow_exponent_rel)
   GAOL_1788_REVERSE_3(fmaRev1, fma_rel)
   GAOL_1788_REVERSE_3(fmaRev2, fma_rel)
   GAOL_1788_REVERSE_3(fmaRev3, fma_addend_rel)
