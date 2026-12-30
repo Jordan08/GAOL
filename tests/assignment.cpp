@@ -16,7 +16,32 @@
 // rather than CppUnit (GAOL v5)
 #include "unit_tests.h"
 
+#include <type_traits>
+#include <utility>
+
 using namespace gaol;
+
+namespace {
+
+  // Whether x op {} compiles for an x of type T, and x op {1.0, 2.0}
+#define GAOL_TEST_BRACES(name, op) \
+  template <class T> auto name##_empty(int) -> decltype(void(std::declval<T&>() op {}), std::true_type()); \
+  template <class T> std::false_type name##_empty(...); \
+  template <class T> auto name##_values(int) -> decltype(void(std::declval<T&>() op {1.0, 2.0}), std::true_type()); \
+  template <class T> std::false_type name##_values(...); \
+  static_assert(!decltype(name##_empty<interval>(0))::value, "x " #op " {} does not compile"); \
+  static_assert(decltype(name##_values<interval>(0))::value, "x " #op " {1.0, 2.0} does");
+
+  GAOL_TEST_BRACES(add, +=)
+  GAOL_TEST_BRACES(sub, -=)
+  GAOL_TEST_BRACES(mul, *=)
+  GAOL_TEST_BRACES(div, /=)
+  GAOL_TEST_BRACES(rem, %=)
+  GAOL_TEST_BRACES(meet, &=)
+  GAOL_TEST_BRACES(join, |=)
+#undef GAOL_TEST_BRACES
+
+} // namespace
 
 class assignment_test {
 public:
@@ -152,6 +177,46 @@ public:
       TEST_EMPTY(x);
   }
 
+  // x = {} is the entire set, as interval x = {} is, where it was [0]; a list
+  // holding values is assigned as before (GAOL v5)
+  void test_braces_assignment() {
+      interval x(-5,4);
+      x = {};
+      TEST_SEQ(x,interval::universe());
+      const interval built = {};
+      TEST_SEQ(x,built);
+
+      // One value in braces, which Clang reports: what is checked here
+#if defined(__clang__)
+#  pragma clang diagnostic push
+#  pragma clang diagnostic ignored "-Wbraced-scalar-init"
+#endif
+      x = {2.5};
+#if defined(__clang__)
+#  pragma clang diagnostic pop
+#endif
+      TEST_SEQ(x,interval(2.5));
+      x = {1.0, 2.0};
+      TEST_SEQ(x,interval(1.0, 2.0));
+      x = {3, 4};
+      TEST_SEQ(x,interval(3.0, 4.0));
+      x = {built};
+      TEST_SEQ(x,built);
+
+      // Braces that hold braces are assigned as before x = {} changed
+#if defined(__clang__)
+#  pragma clang diagnostic push
+#  pragma clang diagnostic ignored "-Wbraced-scalar-init"
+#endif
+      x = {{}, {}};
+      TEST_SEQ(x,interval(0.0));
+      x = {{1.0}, {2.0}};
+      TEST_SEQ(x,interval(1.0, 2.0));
+#if defined(__clang__)
+#  pragma clang diagnostic pop
+#endif
+  }
+
   // <-- End of tests
 };
 
@@ -160,4 +225,5 @@ GAOL_UNIT_MAIN(assignment_test, "assignment",
                GAOL_UNIT_TEST(test_arithmetic_assignment),
                GAOL_UNIT_TEST(test_logic_assignment),
                GAOL_UNIT_TEST(test_double_assignment),
-               GAOL_UNIT_TEST(test_integer_assignment))
+               GAOL_UNIT_TEST(test_integer_assignment),
+               GAOL_UNIT_TEST(test_braces_assignment))

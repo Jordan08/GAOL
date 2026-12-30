@@ -879,6 +879,11 @@ compiled again, see `doc/building.md`). The copy constructor that GAOL wrote out
 being so until then, with the same copy: `max(x, y)` took 2.05 ns rather than
 2.39 and `pow(x, 2)` 2.28 rather than 2.78 (GCC 15, an Intel i7-1185G7).
 
+`x = {}`, as in a container that resets one of its elements, assigns the entire
+set, the value of `interval x = {}` (GAOL v5); GAOL 5.2.0 assigned [0, 0],
+`{}` being converted to a double. The compound assignments (`x *= {}`,
+`x &= {}`...) do not compile (GAOL v5): `{}` was the number 0 there.
+
 ## Tools of interval algorithms
 
 GAOL v5 provides the operations that interval algorithms otherwise write for
@@ -1280,6 +1285,11 @@ GAOL calls it after restoring the direction and outside its own `catch`, so
 that a `std::invalid_argument` thrown by the handler through
 `gaol_ieee1788::textToInterval()` reaches the program. These exceptions are no
 floating-point exception flags: GAOL raises no `FE_*` flag for them.
+
+The constructors of the SSE2 and NEON intervals from a register,
+`interval(const __m128d&)` and `interval(const float64x2_t&)`, signal
+`UndefinedOperation` too, for a lane at −∞ (l = +∞ or u = −∞), and give the
+empty set.
 
 ```cpp
 #include <iostream>

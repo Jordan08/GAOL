@@ -934,7 +934,8 @@ ARM they are 1.5 to 2.4 times faster (a Neoverse N2, an Apple M2). The
 constructors from a register, \code{interval(const \_\_m128d\&)} and
 \code{interval(const float64x2\_t\&)}, give the empty set when a lane is
 $-\infty$, which is $l = +\infty$ or $u = -\infty$, the lower bound being
-stored negated; both are explicit now.
+stored negated, and signal \ieee{UndefinedOperation} then; both are explicit
+now.
 \code{minimum()} and \code{maximum()} of two zeros give $-0$ and $+0$ with
 every compiler: Visual C++ compiled \code{(b <= a) ? b : a} as \code{minsd},
 which gives its second operand for two zeros.
