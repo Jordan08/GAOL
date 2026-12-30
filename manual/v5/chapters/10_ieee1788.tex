@@ -1024,7 +1024,7 @@ domain:
 \item \code{nth\_root(x, 0)} and \code{x / 0.0} have no value anywhere:
   $\{\iota\}$ for an $x$ whose interval part is not empty;
 \item \code{gaol::pow}, the hybrid power, adds none over $(0, 0)$, which is in
-  its domain, where \code{pow\_standard} does;
+  its domain, where it has the value $1$;
 \item a double that is no real number gives $\{\iota\}$ to a
   \code{total\_interval} (\code{x + INFINITY}, \code{pow(x, NAN)}), where a
   decorated interval gives NaI.

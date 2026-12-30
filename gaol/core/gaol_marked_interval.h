@@ -15,9 +15,10 @@
   (GAOL v5)
 
   A marked interval is an interval and a mark, which the operations compute
-  beside the interval. decorated_interval (gaol/core/gaol_decorated.h), whose
-  mark is a decoration, is the one GAOL has. A class of marked intervals
-  derives from marked_interval<itself, type of the interval, rules of the
+  beside the interval. GAOL has two: decorated_interval
+  (gaol/core/gaol_decorated.h), whose mark is a decoration, and total_interval
+  (gaol/core/gaol_iota.h), whose mark says whether it holds iota. A class of
+  marked intervals derives from marked_interval<itself, type of the interval, rules of the
   mark>, and adds no data: it is the interval and the mark, in this order,
   without any virtual function.
 
@@ -429,7 +430,11 @@ namespace gaol_core {
     GAOL_NODISCARD friend GAOL_INLINE Derived operator|(const Derived& x, const Derived& y) { return gaol_detail::marked::hull(x, y); }
     GAOL_NODISCARD friend GAOL_INLINE Derived operator%(const Derived& x, const Derived& y) { return gaol_detail::marked::relational_division(x, y); }
 
-    //! equal() of 10.5.10: the same interval parts, and marks that are the same, false for NaI
+    /*!
+      Set equality (GAOL v5): the same interval parts, and iota in both or in
+      neither, the decorations aside; false for NaI. equal() of 10.5.10
+      compares the interval parts alone
+    */
     GAOL_NODISCARD friend GAOL_INLINE bool operator==(const Derived& x, const Derived& y)
     {
       return !Mark::invalid(gaol_detail::mark_of(x)) && !Mark::invalid(gaol_detail::mark_of(y))
