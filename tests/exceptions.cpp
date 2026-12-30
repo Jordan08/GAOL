@@ -627,6 +627,122 @@ namespace
     gaol::set_exception_handler(previous);
   }
 
+  /*
+    Each reverse function of each kind of interval, the invalid object in each
+    argument in turn (GAOL v5): one signal and the empty set, without iota for
+    total intervals, and not NaI for decorated ones
+  */
+  template <class T> T of_bare(const interval& x) { return T(x); }
+  template <> gaol::decorated_interval of_bare<gaol::decorated_interval>(const interval& x) { return gaol::new_dec(x); }
+
+  bool nothing(const interval& r) { return r.is_empty(); }
+  bool nothing(const gaol::decorated_interval& r) { return !r.is_nai() && r.interval_part().is_empty(); }
+  bool nothing(const gaol::total_interval& r) { return r.interval_part().is_empty() && !r.has_iota(); }
+
+  // The arguments of a reverse: the invalid object at the place bad_at, [1, 2] elsewhere, made with the mode off
+  template <class T>
+  struct Arguments {
+    T at[4];
+    Arguments(const interval& bad, int bad_at)
+    {
+      for (int i = 0; i < 4; ++i) {
+        at[i] = of_bare<T>(i == bad_at ? bad : interval(value(1.0), value(2.0)));
+      }
+      gaol::set_invalid_operand_mode(true);
+      clear_signals();
+    }
+  };
+
+  template <class T>
+  void one_signal(const char* name, int bad_at, const T& r)
+  {
+    gaol::set_invalid_operand_mode(false);
+    check("InvalidOperand mode on: a reverse function signals once and gives the empty set",
+          nothing(r) && signals_are(invalid_operand),
+          [&] { return std::string(name) + ", argument " + std::to_string(bad_at + 1) + ": " + signals_text(); });
+  }
+
+  template <class T>
+  void bad_1(const char* name, T (*rel)(const T&, const T&), const interval& bad)
+  {
+    for (int i = 0; i < 2; ++i) {
+      const Arguments<T> a(bad, i);
+      one_signal(name, i, rel(a.at[0], a.at[1]));
+    }
+  }
+  template <class T>
+  void bad_2(const char* name, T (*rel)(const T&, const T&, const T&), const interval& bad)
+  {
+    for (int i = 0; i < 3; ++i) {
+      const Arguments<T> a(bad, i);
+      one_signal(name, i, rel(a.at[0], a.at[1], a.at[2]));
+    }
+  }
+  template <class T>
+  void bad_3(const char* name, T (*rel)(const T&, const T&, const T&, const T&), const interval& bad)
+  {
+    for (int i = 0; i < 4; ++i) {
+      const Arguments<T> a(bad, i);
+      one_signal(name, i, rel(a.at[0], a.at[1], a.at[2], a.at[3]));
+    }
+  }
+
+#define GAOL_BAD(n, name) \
+  bad_##n<interval>(#name " of bare intervals", &gaol::name, bad); \
+  bad_##n<gaol::decorated_interval>(#name " of decorated intervals", &gaol::name, bad); \
+  bad_##n<gaol::total_interval>(#name " of total intervals", &gaol::name, bad)
+#define GAOL_BAD_1(name) GAOL_BAD(1, name)
+#define GAOL_BAD_2(name) GAOL_BAD(2, name)
+#define GAOL_BAD_3(name) GAOL_BAD(3, name)
+
+  // nth_root_rel() and pown_rel(), of an order 3
+  template <class T>
+  void bad_integer(const interval& bad)
+  {
+    for (int i = 0; i < 2; ++i) {
+      {
+        const Arguments<T> a(bad, i);
+        one_signal("nth_root_rel", i, gaol::nth_root_rel(a.at[0], 3, a.at[1]));
+      }
+      const Arguments<T> a(bad, i);
+      one_signal("pown_rel", i, gaol::pown_rel(a.at[0], 3, a.at[1]));
+    }
+  }
+
+  void check_one_invalid_reverses(const interval& bad)
+  {
+    GAOL_BAD_1(sqr_rel); GAOL_BAD_1(sqrt_rel); GAOL_BAD_1(rsqrt_rel); GAOL_BAD_1(inverse_rel);
+    GAOL_BAD_1(invabs_rel); GAOL_BAD_1(exp_rel); GAOL_BAD_1(exp2_rel); GAOL_BAD_1(exp10_rel);
+    GAOL_BAD_1(expm1_rel); GAOL_BAD_1(exp2m1_rel); GAOL_BAD_1(exp10m1_rel); GAOL_BAD_1(log_rel);
+    GAOL_BAD_1(log2_rel); GAOL_BAD_1(log10_rel); GAOL_BAD_1(log1p_rel); GAOL_BAD_1(log2p1_rel);
+    GAOL_BAD_1(log10p1_rel); GAOL_BAD_1(sin_rel); GAOL_BAD_1(cos_rel); GAOL_BAD_1(tan_rel);
+    GAOL_BAD_1(asin_rel); GAOL_BAD_1(acos_rel); GAOL_BAD_1(atan_rel); GAOL_BAD_1(sinpi_rel);
+    GAOL_BAD_1(cospi_rel); GAOL_BAD_1(tanpi_rel); GAOL_BAD_1(asinpi_rel); GAOL_BAD_1(acospi_rel);
+    GAOL_BAD_1(atanpi_rel); GAOL_BAD_1(sinh_rel); GAOL_BAD_1(cosh_rel); GAOL_BAD_1(tanh_rel);
+    GAOL_BAD_1(asinh_rel); GAOL_BAD_1(acosh_rel); GAOL_BAD_1(atanh_rel); GAOL_BAD_1(sign_rel);
+    GAOL_BAD_1(ceil_rel); GAOL_BAD_1(floor_rel); GAOL_BAD_1(trunc_rel); GAOL_BAD_1(round_ties_to_even_rel);
+    GAOL_BAD_1(round_ties_to_away_rel); GAOL_BAD_1(erf_rel); GAOL_BAD_1(erfc_rel);
+    GAOL_BAD_2(add_rel); GAOL_BAD_2(sub_rel_x); GAOL_BAD_2(sub_rel_y); GAOL_BAD_2(div_rel);
+    GAOL_BAD_2(div_rel_x); GAOL_BAD_2(div_rel_y); GAOL_BAD_2(max_rel); GAOL_BAD_2(min_rel);
+    GAOL_BAD_2(atan2_rel_y); GAOL_BAD_2(atan2_rel_x); GAOL_BAD_2(atan2pi_rel_y); GAOL_BAD_2(atan2pi_rel_x);
+    GAOL_BAD_2(pow_rel); GAOL_BAD_2(pow_exponent_rel); GAOL_BAD_2(pow_standard_rel);
+    GAOL_BAD_2(pow_standard_exponent_rel); GAOL_BAD_2(hypot_rel); GAOL_BAD_2(compoundm1_rel);
+    GAOL_BAD_2(compoundm1_exponent_rel);
+    GAOL_BAD_3(fma_rel); GAOL_BAD_3(fma_addend_rel);
+    bad_integer<interval>(bad);
+    bad_integer<gaol::decorated_interval>(bad);
+    bad_integer<gaol::total_interval>(bad);
+  }
+
+  void check_invalid_operands_of_reverses()
+  {
+    const gaol::exception_handler previous = gaol::set_exception_handler(counting_handler);
+    for (const Invalid& o : invalid_objects) {
+      check_one_invalid_reverses(o.make());
+    }
+    gaol::set_exception_handler(previous);
+  }
+
 #  if GAOL_TESTS_THREADS
   /*
     The mode of each thread: the first turns it on, the second keeps it off;
@@ -747,6 +863,7 @@ int main()
 
 #if GAOL_USING_SSE2_INSTRUCTIONS || GAOL_USING_NEON_INSTRUCTIONS
   check_invalid_operands();
+  check_invalid_operands_of_reverses();
 #  if GAOL_TESTS_THREADS
   check_mode_threads();
 #  endif

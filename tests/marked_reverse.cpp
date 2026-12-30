@@ -23,6 +23,7 @@
 #include <limits>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 #include "unit_tests.h"
@@ -169,6 +170,16 @@ namespace {
     check(name, is_trivial(drev(dec(u), dec(v), dec(c), dec(x)), rev(u, v, c, x)));
   }
 
+  // Whether pown_rel() and rootnRev() of bare intervals take an order of type Q
+  template <class Q, class = decltype(gaol::pown_rel(interval(), std::declval<Q>(), interval()))>
+  constexpr bool takes_pown_rel(int) { return true; }
+  template <class Q>
+  constexpr bool takes_pown_rel(long) { return false; }
+  template <class Q, class = decltype(gaol_ieee1788::rootnRev(interval(), std::declval<Q>()))>
+  constexpr bool takes_rootn_rev(int) { return true; }
+  template <class Q>
+  constexpr bool takes_rootn_rev(long) { return false; }
+
 #define STD(name) static_cast<B1>(&gaol_ieee1788::name), static_cast<D1>(&gaol_ieee1788::name)
 #define STD_1(name, f, t, far) standard_one(#name, STD(name), gaol::f(interval(t)), t, far)
 #define STD_2(name, u, c, t, far) \
@@ -294,6 +305,11 @@ public:
     STD_3(fmaRev1, 2.0, 3.0, interval(17.0), 7.0, 5.0);
     STD_3(fmaRev2, 2.0, 3.0, interval(17.0), 7.0, 5.0);
     STD_3(fmaRev3, 2.0, 3.0, interval(13.0), 7.0, 5.0);
+    // The pow of gaol takes a negative base with an integer exponent, which
+    // that of powRev1() and powRev2() does not
+    STD_2(gaolPowRev1, 2.0, interval(9.0), -3.0, -2.0);
+    STD_2(gaolPowRev2, -2.0, interval(-8.0), 3.0, 2.0);
+    check("powRev1", gaol_ieee1788::powRev1(interval(2.0), interval(9.0), interval(-3.125, -2.875)).is_empty());
     TEST_TRUE(none_failed());
 
     // c = f(t) is absent: x is [-oo, +oo]
@@ -318,6 +334,24 @@ public:
     TEST_TRUE(gaol::sqr_rel(total_interval(c), total_interval(x)).interval_part().set_eq(interval(-5.0, 4.0)));
   }
 
+  void test_orders()
+  {
+    // An unscoped enumeration is an integer order, as for nth_root_rel()
+    enum Order { three = 3 };
+    TEST_SEQ(gaol::pown_rel(interval(2.0), three, interval(0.0, 10.0)), interval(8.0));
+    TEST_SEQ(gaol_ieee1788::rootnRev(interval(2.0), three), interval(8.0));
+    TEST_SEQ(gaol_ieee1788::rootnRev(interval(2.0), interval(0.0, 10.0), three), interval(8.0));
+    TEST_TRUE(is_trivial(gaol_ieee1788::rootnRev(dec(interval(2.0)), three), interval(8.0)));
+    TEST_SEQ(gaol::pown_rel(interval(2.0), 3u, interval(0.0, 10.0)), interval(8.0));
+    TEST_SEQ(gaol::pown_rel(interval(2.0), static_cast<short>(3), interval(0.0, 10.0)), interval(8.0));
+    // A floating-point order is refused, rather than truncated
+    static_assert(takes_pown_rel<int>(0) && takes_rootn_rev<int>(0), "an int order");
+    static_assert(!takes_pown_rel<double>(0) && !takes_pown_rel<float>(0) && !takes_pown_rel<long double>(0),
+                  "pown_rel of a floating-point order");
+    static_assert(!takes_rootn_rev<double>(0) && !takes_rootn_rev<float>(0) && !takes_rootn_rev<long double>(0),
+                  "rootnRev of a floating-point order");
+  }
+
   void test_braces_make_bare_intervals()
   {
     static_assert(std::is_same<decltype(gaol::add_rel({5.0, 5.0}, {1.0, 1.0}, {0.0, 9.0})), interval>::value, "add_rel");
@@ -337,4 +371,5 @@ GAOL_UNIT_MAIN(marked_reverse_test, "marked_reverse",
                GAOL_UNIT_TEST(test_functions_of_an_integer),
                GAOL_UNIT_TEST(test_names_of_the_standard),
                GAOL_UNIT_TEST(test_the_iota_of_a_decorated_interval_is_not_used),
+               GAOL_UNIT_TEST(test_orders),
                GAOL_UNIT_TEST(test_braces_make_bare_intervals))

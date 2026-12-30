@@ -23,6 +23,8 @@
   - a decorated interval takes real() too, decorated trv, and is NaI where an
     argument is NaI (12.12.4, 11.7.1). Its iota is not used;
   - a total interval takes real(), and outside() and iota by the rules below.
+  For the three kinds, an argument that holds no interval gives the empty set
+  after one InvalidOperand signal, where the mode of the thread asks for it.
   The bare reverses that gaol_interval_relational.cpp defines are not made
   here.
 
@@ -54,6 +56,15 @@
 
 #include "gaol/gaol_interval.h"
 #include "gaol/core/gaol_marked_functions.h"
+
+// A function kept out of line (see periodic_hull())
+#if defined(__GNUC__) || defined(__clang__)
+#  define GAOL_REVERSE_NOINLINE __attribute__((noinline))
+#elif defined(_MSC_VER)
+#  define GAOL_REVERSE_NOINLINE __declspec(noinline)
+#else
+#  define GAOL_REVERSE_NOINLINE
+#endif
 
 namespace {
 
@@ -149,6 +160,17 @@ namespace {
     return gaol_detail::make_decorated(r, decoration::trv);
   }
 
+  /*
+    The helpers check the rounding direction after the NaI and the invalid
+    operands, and before real() and outside() read a bound: upward, the flush
+    modes cleared, as every operation that computes bounds (GAOL v5), and not
+    only in the operations they call: a solution can be empty after comparisons
+    of bounds alone, and periodic_hull() computes on doubles, which would be
+    done as the program has them with GAOL_PRESERVE_ROUNDING, where -0 + 0 is
+    -0 rounding downward and two subnormal bounds compare equal under
+    denormals-are-zero
+  */
+
   // The reverse of a function of one argument: real(c, x) and outside(x)
   template <class Real, class Outside>
   inline interval unary_rel(const interval& c, const interval& x, Real real, Outside)
@@ -156,7 +178,10 @@ namespace {
     if (gaol_detail::invalid_operand(c, x)) {
       return interval::emptyset();
     }
-    return real(c, x);
+    GAOL_RND_ENTER();
+    const interval r = real(c, x);
+    GAOL_RND_LEAVE();
+    return r;
   }
 
   template <class Real, class Outside>
@@ -165,16 +190,27 @@ namespace {
     if (c.is_nai() || x.is_nai()) {
       return gaol_core::nai();
     }
-    return trivial(real(c.interval_part(), x.interval_part()));
+    if (gaol_detail::invalid_operand(c.interval_part(), x.interval_part())) {
+      return trivial(interval::emptyset());
+    }
+    GAOL_RND_ENTER();
+    const interval r = real(c.interval_part(), x.interval_part());
+    GAOL_RND_LEAVE();
+    return trivial(r);
   }
 
   template <class Real, class Outside>
   inline total_interval unary_rel(const total_interval& c, const total_interval& x, Real real, Outside outside)
   {
+    if (gaol_detail::invalid_operand(c.interval_part(), x.interval_part())) {
+      return total_interval(interval::emptyset());
+    }
+    GAOL_RND_ENTER();
     interval r = real(c.interval_part(), x.interval_part());
     if (c.has_iota()) {
       r |= outside(x.interval_part());
     }
+    GAOL_RND_LEAVE();
     return total_of(r, c.has_iota() && x.has_iota());
   }
 
@@ -193,7 +229,10 @@ namespace {
     if (gaol_detail::invalid_operand(c, y, x) || y.is_empty()) {
       return interval::emptyset();
     }
-    return real(c, y, x);
+    GAOL_RND_ENTER();
+    const interval r = real(c, y, x);
+    GAOL_RND_LEAVE();
+    return r;
   }
 
   template <class Real, class Outside>
@@ -204,24 +243,32 @@ namespace {
       return gaol_core::nai();
     }
     const interval s = y.interval_part();
-    return trivial(s.is_empty() ? s : real(c.interval_part(), s, x.interval_part()));
+    if (gaol_detail::invalid_operand(c.interval_part(), s, x.interval_part()) || s.is_empty()) {
+      return trivial(interval::emptyset());
+    }
+    GAOL_RND_ENTER();
+    const interval r = real(c.interval_part(), s, x.interval_part());
+    GAOL_RND_LEAVE();
+    return trivial(r);
   }
 
   template <class Real, class Outside>
   inline total_interval binary_rel(const total_interval& c, const total_interval& y, const total_interval& x,
                                    Real real, Outside outside)
   {
-    if (has_no_value(y)) {
+    if (gaol_detail::invalid_operand(c.interval_part(), y.interval_part(), x.interval_part()) || has_no_value(y)) {
       return total_interval(interval::emptyset());
     }
     interval r;
     if (c.has_iota() && y.has_iota()) {
-      r = x.interval_part();
+      r = x.interval_part(); // a copy, which needs no check
     } else {
+      GAOL_RND_ENTER();
       r = real(c.interval_part(), y.interval_part(), x.interval_part());
       if (c.has_iota()) {
         r |= outside(y.interval_part(), x.interval_part());
       }
+      GAOL_RND_LEAVE();
     }
     return total_of(r, c.has_iota() && x.has_iota());
   }
@@ -234,7 +281,10 @@ namespace {
     if (gaol_detail::invalid_operand(c, y, z) || gaol_detail::invalid_operand(x) || y.is_empty() || z.is_empty()) {
       return interval::emptyset();
     }
-    return real(c, y, z, x);
+    GAOL_RND_ENTER();
+    const interval r = real(c, y, z, x);
+    GAOL_RND_LEAVE();
+    return r;
   }
 
   template <class Real>
@@ -245,20 +295,32 @@ namespace {
       return gaol_core::nai();
     }
     const interval s = y.interval_part(), u = z.interval_part();
-    return trivial(s.is_empty() || u.is_empty() ? interval::emptyset()
-                                                : real(c.interval_part(), s, u, x.interval_part()));
+    if (gaol_detail::invalid_operand(c.interval_part(), s, u) || gaol_detail::invalid_operand(x.interval_part())
+        || s.is_empty() || u.is_empty()) {
+      return trivial(interval::emptyset());
+    }
+    GAOL_RND_ENTER();
+    const interval r = real(c.interval_part(), s, u, x.interval_part());
+    GAOL_RND_LEAVE();
+    return trivial(r);
   }
 
   template <class Real>
   inline total_interval ternary_rel(const total_interval& c, const total_interval& y, const total_interval& z,
                                     const total_interval& x, Real real)
   {
-    if (has_no_value(y) || has_no_value(z)) {
+    if (gaol_detail::invalid_operand(c.interval_part(), y.interval_part(), z.interval_part())
+        || gaol_detail::invalid_operand(x.interval_part()) || has_no_value(y) || has_no_value(z)) {
       return total_interval(interval::emptyset());
     }
-    const interval r = (c.has_iota() && (y.has_iota() || z.has_iota()))
-      ? x.interval_part()
-      : real(c.interval_part(), y.interval_part(), z.interval_part(), x.interval_part());
+    interval r;
+    if (c.has_iota() && (y.has_iota() || z.has_iota())) {
+      r = x.interval_part(); // a copy, which needs no check
+    } else {
+      GAOL_RND_ENTER();
+      r = real(c.interval_part(), y.interval_part(), z.interval_part(), x.interval_part());
+      GAOL_RND_LEAVE();
+    }
     return total_of(r, c.has_iota() && x.has_iota());
   }
 
@@ -268,7 +330,7 @@ namespace {
     rule, which only matters where x meets them in one point
   */
   template <class Round>
-  inline interval nearest_rel(const interval& c, const interval& x, Round round)
+  GAOL_REVERSE_NOINLINE interval nearest_rel(const interval& c, const interval& x, Round round)
   {
     if (c.is_empty() || x.is_empty()) {
       return interval::emptyset();
@@ -289,10 +351,13 @@ namespace {
     integer: the preimage by a periodic function, f, of c. Each end is looked
     for in the pieces next to that of the bound of x, the quotient being off by
     less than one. Beyond 2^52 more than a period lies between two doubles,
-    and the bound of x is kept
+    and the bound of x is kept. A function of its own, as nearest_rel(): in
+    the body of the function that checks the rounding direction, GCC does not
+    keep the arithmetic on doubles between the check and the restoration with
+    GAOL_PRESERVE_ROUNDING (tests/tools/asm-order/check_order.py)
   */
   template <class F>
-  inline interval periodic_hull(const interval& c, const interval* base, int n, double period,
+  GAOL_REVERSE_NOINLINE interval periodic_hull(const interval& c, const interval* base, int n, double period,
                                 const interval& x, F f)
   {
     if (x.is_empty() || base[0].is_empty()) {

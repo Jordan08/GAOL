@@ -951,9 +951,10 @@ namespace gaol_ieee1788 {
     A decorated one is that of the interval parts, decorated trv, and NaI where
     an argument is NaI, as those of the standard. mulRev(), powRev1(),
     powRev2(), atan2Rev1(), atan2Rev2() and the other reverses of the standard
-    are above. The pow of gaol, which takes negative bases, is no function of
-    this namespace: its reverses, pow_rel() and pow_exponent_rel(), have no
-    name here
+    are above. The pow of gaol, which takes negative bases with integer
+    exponents, is not the pow of the standard: its reverses are named after it,
+    gaolPowRev1(b, c, x): pow(x, b) in c, and gaolPowRev2(a, c, x): pow(a, x)
+    in c
   */
 #define GAOL_1788_REVERSE_1(name, rel) \
   GAOL_NODISCARD inline interval name(const interval& c, const interval& x) { return ::gaol_core::rel(c, x); } \
@@ -1038,6 +1039,8 @@ namespace gaol_ieee1788 {
   GAOL_1788_REVERSE_2(hypotRev, hypot_rel)
   GAOL_1788_REVERSE_2(compoundm1Rev1, compoundm1_rel)
   GAOL_1788_REVERSE_2(compoundm1Rev2, compoundm1_exponent_rel)
+  GAOL_1788_REVERSE_2(gaolPowRev1, pow_rel)
+  GAOL_1788_REVERSE_2(gaolPowRev2, pow_exponent_rel)
   GAOL_1788_REVERSE_3(fmaRev1, fma_rel)
   GAOL_1788_REVERSE_3(fmaRev2, fma_rel)
   GAOL_1788_REVERSE_3(fmaRev3, fma_addend_rel)
@@ -1048,6 +1051,12 @@ namespace gaol_ieee1788 {
   }
   template <class T, ::gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline interval rootnRev(const interval& c, T q) { return ::gaol_core::pown_rel(c, q, interval::universe()); }
+  // An int order, or an enumeration promoted to one; a floating-point order is
+  // refused, as by pown_rel()
+  GAOL_NODISCARD inline interval rootnRev(const interval& c, const interval& x, int q) { return ::gaol_core::pown_rel(c, q, x); }
+  GAOL_NODISCARD inline interval rootnRev(const interval& c, int q) { return ::gaol_core::pown_rel(c, q, interval::universe()); }
+  interval rootnRev(const interval& c, const interval& x, double q) = delete;
+  interval rootnRev(const interval& c, double q) = delete;
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline decorated_interval rootnRev(const D& c, const decorated_interval& x, T q)
   {
@@ -1055,6 +1064,16 @@ namespace gaol_ieee1788 {
   }
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline decorated_interval rootnRev(const D& c, T q) { return ::gaol_core::pown_rel(c, q, decorated_interval()); }
+  template <int = 0>
+  GAOL_NODISCARD inline decorated_interval rootnRev(const decorated_interval& c, const decorated_interval& x, int q)
+  { return ::gaol_core::pown_rel(c, static_cast<long long>(q), x); }
+  template <int = 0>
+  GAOL_NODISCARD inline decorated_interval rootnRev(const decorated_interval& c, int q)
+  { return ::gaol_core::pown_rel(c, static_cast<long long>(q), decorated_interval()); }
+  template <int = 0>
+  decorated_interval rootnRev(const decorated_interval& c, const decorated_interval& x, double q) = delete;
+  template <int = 0>
+  decorated_interval rootnRev(const decorated_interval& c, double q) = delete;
 
 #undef GAOL_1788_REVERSE_1
 #undef GAOL_1788_REVERSE_2

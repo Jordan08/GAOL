@@ -1190,7 +1190,9 @@ which `numbers` checks there too.
   too, which does not catch it. With the mode on, 45 operations given each of
   six objects that hold no interval, made from the lanes of a register
   (`[2, 1]`, `[-0, NaN]`, `[+oo, +oo]`, two signaling NaN...), signal
-  `InvalidOperand` once and return the empty set, `false` or NaN;
+  `InvalidOperand` once and return the empty set, `false` or NaN, as each
+  reverse function of the three kinds of interval does with one of them in any
+  of its arguments;
   `is_empty()`, `left()`, `right()` and `set_contains()` signal nothing, and
   nothing is signalled with the mode off.
   Twenty mutants of the library fail it: a handler or a mode of the whole program,
@@ -1280,6 +1282,15 @@ which `numbers` checks there too.
   article of total interval arithmetic among them. It fails where a contractor
   forgets the values outside the domain, the case where another argument is
   iota, or a point at an open end of a domain.
+- **`marked_reverse`:** every reverse function for the three kinds of interval.
+  On boxes of bounds of each sign, unbounded and empty ones among them, the
+  bare one must give the interval part of the total one without iota, the
+  decorated one that of the bare one decorated `trv`, and NaI for a NaI
+  argument; then each name of `gaol_ieee1788`, which must keep a solution and
+  empty a point that is none, the orders that `pown_rel()` and `rootnRev()`
+  take and refuse, and the braces, which make bare intervals. It fails where a
+  name of the standard calls the wrong reverse, where the decorated one does
+  not contract, or where a floating-point order is truncated.
 - **`core_math`:** the bounds of the elementary functions against CORE-MATH
   itself. CORE-MATH is correctly rounded in the rounding direction in effect,
   so the tightest bounds of f at a double x are the values it gives rounding

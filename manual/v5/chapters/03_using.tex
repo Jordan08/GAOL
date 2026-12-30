@@ -746,7 +746,8 @@ The rest of GAOL follows the same split. The text \code{"pow([-4,-1],2)"} is rea
 \code{"pown([-4,-1],2)"} as the integer power, a name \code{gaol} does not
 read. \ieee{powRev1} and \ieee{powRev2} reverse the real power of the
 standard, which has no negative base; \code{pow\_rel} and
-\code{pow\_exponent\_rel} of \code{gaol} reverse its \code{pow}, the hull of
+\code{pow\_exponent\_rel} of \code{gaol} (\code{gaolPowRev1} and
+\code{gaolPowRev2} in \code{gaol\_ieee1788}) reverse its \code{pow}, the hull of
 the integer power and of the real power, and \code{nth\_root\_rel}
 (\ieee{pownRev}) reverses the integer power, for every integer exponent, where
 it took $n\geq 1$ only.\newinvfive

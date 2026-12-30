@@ -607,7 +607,7 @@ The rest of GAOL follows the same split:
   read; `textToDecoratedInterval` of each namespace reads the same names;
 - the reverse functions: `powRev1` and `powRev2` reverse the real power of the
   standard, which has no negative base; `pow_rel` and `pow_exponent_rel` of
-  `gaol` reverse its `pow`, the hull of the integer power and of the real power
+  `gaol` (`gaolPowRev1` and `gaolPowRev2` in `gaol_ieee1788`) reverse its `pow`, the hull of the integer power and of the real power
   (GAOL v5, #400: they reversed the real power of the standard, and lost the
   solutions of `gaol::pow` with a negative base); and `nth_root_rel`
   (`pownRev`) reverses the integer power, for every integer exponent (GAOL v5:
@@ -743,10 +743,12 @@ contracted, [−∞, +∞] when left out, and take bare or decorated intervals.
 | `atan2PiRev1(x, c, y)`, `atan2PiRev2(y, c, x)` | atan2Pi(y, x) in c | `atan2pi_rel_y(c, x, y)`, `atan2pi_rel_x(c, y, x)` |
 | `compoundm1Rev1(b, c, x)`, `compoundm1Rev2(a, c, x)` | compoundm1(x, b), compoundm1(a, x) in c | `compoundm1_rel(c, b, x)`, `compoundm1_exponent_rel(c, a, x)` |
 | `fmaRev1(b, d, c, x)`, `fmaRev2(a, d, c, x)`, `fmaRev3(a, b, c, x)` | x·b + d, a·x + d, a·b + x in c | `fma_rel(c, b, d, x)`, `fma_rel(c, a, d, x)`, `fma_addend_rel(c, a, b, x)` |
+| `gaolPowRev1(b, c, x)`, `gaolPowRev2(a, c, x)` | pow(x, b), pow(a, x) of `gaol` in c | `pow_rel(c, b, x)`, `pow_exponent_rel(c, a, x)` |
 
-The `pow` of `gaol`, which takes negative bases, is no function of
-`gaol_ieee1788`: `pow_rel` and `pow_exponent_rel` have no name there, the
-reverses of its `pow` being `powRev1` and `powRev2`.
+The `pow` of `gaol`, which takes negative bases with integer exponents, is not
+the `pow` of the standard, whose reverses are `powRev1` and `powRev2`.
+`rootnRev` and `pown_rel` refuse a floating-point order, as `nth_root_rel`
+does.
 
 ### The reverse functions of atan2
 
@@ -1695,7 +1697,7 @@ order of `div_rel(c, b, x)`.
 
 | Reversed | Reverse |
 |---|---|
-| `sqr`, `abs`, `sin`, `cos`, `tan`, `cosh`, `sinh`, `tanh`, `floor`, `sign` | `sqrt_rel`, `invabs_rel`, `asin_rel`, `acos_rel`, `atan_rel`, `acosh_rel`, `asinh_rel`, `atanh_rel`, `floor_rel`, `sign_rel` (those of the bare intervals) |
+| `sqr`, `abs`, `sin`, `cos`, `tan`, `cosh`, `sinh`, `tanh`, `floor`, `sign` | `sqrt_rel`, `invabs_rel`, `asin_rel`, `acos_rel`, `atan_rel`, `acosh_rel`, `asinh_rel`, `atanh_rel`, `floor_rel`, `sign_rel` |
 | `sqrt`, `rsqrt`, `inverse`, `pow(x, n)`, `nth_root(x, q)` | `sqr_rel`, `rsqrt_rel`, `inverse_rel`, `nth_root_rel`, `pown_rel` |
 | `log`, `log2`, `log10`, `log1p`, `log2p1`, `log10p1` | `exp_rel`, `exp2_rel`, `exp10_rel`, `expm1_rel`, `exp2m1_rel`, `exp10m1_rel` |
 | `exp`, `exp2`, `exp10`, `expm1`, `exp2m1`, `exp10m1` | `log_rel`, `log2_rel`, `log10_rel`, `log1p_rel`, `log2p1_rel`, `log10p1_rel` |
@@ -1756,9 +1758,10 @@ int main()
   iota, nor R(y) where x and z do, and loses solutions so: (7, iota, iota) for
   x = [0, 10], y = [1] ∪ {iota} and z = [5] ∪ {iota}. Its algorithm 5, which
   contracts nothing where z holds iota, is sound and wider.
-- **Tightness.** Those of the bare intervals are theirs. For arguments that are
-  normal doubles, the others are a few doubles wider than the tightest
-  enclosure at most, but `compoundm1_rel`: its last `expm1` multiplies the
+- **Tightness.** The reals of the reverses of the first line, which GAOL had
+  for bare intervals, are computed as before. For arguments that are normal
+  doubles, the others are a few doubles wider than the tightest enclosure at
+  most, but `compoundm1_rel`: its last `expm1` multiplies the
   error of its argument by that argument, at most 710, as the power of
   `pow_rel` does, hence some thousands of doubles for a result next to the
   largest double. A subnormal argument leaves `log1p` few bits, and the
@@ -1774,8 +1777,8 @@ int main()
 - **Names.** They are in `gaol_core` and `gaol`; `gaol_ieee1788` has them under
   [the names of the standard](#the-names-of-the-reverse-functions).
 - **Not provided.** `integer()`, `cancel_minus()`, `cancel_plus()` and
-  `pow(x, p)` for a double p have none (`pow_rel` takes `interval(p)`); that of
-  −x is `x & -c`, which is exact.
+  `pow(x, p)` for a double p have none (`pow_rel` takes `total_interval(p)`);
+  that of −x is `x & -c`, which is exact.
 
 ## Common errors
 
