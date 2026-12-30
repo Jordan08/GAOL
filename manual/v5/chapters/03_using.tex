@@ -1260,6 +1260,18 @@ function of \code{decorated\_interval} or of \code{total\_interval} takes the
 address of the marked function: a lambda that calls it converts to such a
 pointer.
 
+A reverse function that both the bare and the total intervals have, such as
+\code{sqrt\_rel()} or \code{max\_rel()}, is named twice too:
+\code{auto f = \&gaol::sqrt\_rel;} does not compile. There the type of the
+pointer takes either one:
+
+\begin{example}
+total_interval (*g)(const total_interval&,
+                    const total_interval&) = &gaol::sqrt_rel;
+cout << g(total_interval(1,4), total_interval(0,3));
+@outputs^[1, 2]~
+\end{example}
+
 \subsection{Bisection}
 %%....................
 \cindex{bisection!of an unbounded interval}%

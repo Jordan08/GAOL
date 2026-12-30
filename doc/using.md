@@ -1783,7 +1783,11 @@ example; they are listed here for the reader who looks in this page first.
   `decorated_interval` takes the decorated one, nor one of `total_interval` the
   total one: a lambda calls it,
   `[](const decorated_interval& x) { return sqrt(x); }`, and converts to such a
-  pointer.
+  pointer. A reverse function that both the bare and the total intervals have,
+  such as `sqrt_rel()` or `max_rel()`, is named twice too:
+  `auto f = &gaol::sqrt_rel;` does not compile. There the type of the pointer
+  takes either one, for instance
+  `total_interval (*g)(const total_interval&, const total_interval&) = &gaol::sqrt_rel;`.
 - **Bisection.** `bisect()` and `split()` cut [1, +∞] at `DBL_MAX`, and
   [DBL_MAX, +∞] at `DBL_MAX` again: a loop on `width() > eps` never ends on an
   unbounded interval, and stops on `is_bisectable()` (GAOL v5), which is also

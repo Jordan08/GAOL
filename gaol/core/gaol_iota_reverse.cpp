@@ -78,6 +78,21 @@ namespace {
     return !x.is_empty() && bound_equal(x.left(), x.right()) && gaol_detail::integral(x.left());
   }
 
+  // The reals of x among which the reverse of a function of one argument looks
+  // for those without a value: none where c lacks iota, which costs nothing then
+  inline interval iota_candidates(const total_interval& c, const total_interval& x)
+  {
+    return c.has_iota() ? x.interval_part() : interval::emptyset();
+  }
+
+  // The reals of c that the reverse of a function of two arguments is to
+  // reach: none where c and y both hold iota, binary_rel() then keeping all of
+  // x, so that a function as costly as pow_rel() returns at once
+  inline interval sought(const total_interval& c, const total_interval& y)
+  {
+    return (c.has_iota() && y.has_iota()) ? interval::emptyset() : c.interval_part();
+  }
+
   // The hulls of the reals of x that are <= b, >= b, < b and > b
   inline interval at_most(const interval& x, double b)
   {
@@ -105,14 +120,11 @@ namespace {
     return below(t, -1.0) | above(t, 1.0);
   }
 
-  inline interval nowhere(const interval&)
+  // The hull of the t of x for which atan2 has no value for some s: 0 where s
+  // holds 0
+  inline interval at_origin(const interval& s, const interval& t)
   {
-    return interval::emptyset();
-  }
-
-  inline interval nowhere_2(const interval&, const interval&)
-  {
-    return interval::emptyset();
+    return s.set_contains(0.0) ? t & interval::zero() : interval::emptyset();
   }
 
   /*
@@ -131,55 +143,41 @@ namespace {
   }
 
   // The reverse of a function of one argument: real, the solutions where it
-  // has a value, and outside(x), the hull of the reals of x where it has none
-  template <class Outside>
-  inline total_interval unary_rel(const total_interval& c, const total_interval& x, interval real, Outside outside)
+  // has a value, and outside, the hull of the reals of x where it has none
+  inline total_interval unary_rel(const total_interval& c, const total_interval& x, interval real,
+                                  const interval& outside = interval::emptyset())
   {
     if (c.has_iota()) {
-      real |= outside(x.interval_part());
+      real |= outside;
     }
     return total_of(real, c.has_iota() && x.has_iota());
   }
 
-  inline total_interval unary_rel(const total_interval& c, const total_interval& x, const interval& real)
-  {
-    return unary_rel(c, x, real, nowhere);
-  }
-
-  // The reverse of a function of two arguments, the other one in y: real(c, y,
-  // x), the bare reverse function, and outside(y, x), the hull of the t of x
-  // where the function has no value for some s of y
-  template <class Real, class Outside>
+  // The reverse of a function of two arguments, the other one in y: real, what
+  // the bare reverse function gives, and outside, the hull of the t of x where
+  // the function has no value for some s of y
   inline total_interval binary_rel(const total_interval& c, const total_interval& y, const total_interval& x,
-                                   Real real, Outside outside)
+                                   const interval& real, const interval& outside = interval::emptyset())
   {
     if (has_no_value(y)) {
       return total_interval(interval::emptyset());
     }
-    interval r;
-    if (c.has_iota() && y.has_iota()) {
-      r = x.interval_part();
-    } else {
-      r = real(c.interval_part(), y.interval_part(), x.interval_part());
-      if (c.has_iota()) {
-        r |= outside(y.interval_part(), x.interval_part());
-      }
+    interval r = real;
+    if (c.has_iota()) {
+      r = y.has_iota() ? x.interval_part() : r | outside;
     }
     return total_of(r, c.has_iota() && x.has_iota());
   }
 
   // The same with two other arguments, for a function that is total
-  template <class Real>
   inline total_interval ternary_rel(const total_interval& c, const total_interval& y, const total_interval& z,
-                                    const total_interval& x, Real real)
+                                    const total_interval& x, const interval& real)
   {
     if (has_no_value(y) || has_no_value(z)) {
       return total_interval(interval::emptyset());
     }
-    const interval r = (c.has_iota() && (y.has_iota() || z.has_iota()))
-      ? x.interval_part()
-      : real(c.interval_part(), y.interval_part(), z.interval_part(), x.interval_part());
-    return total_of(r, c.has_iota() && x.has_iota());
+    const bool any = c.has_iota() && (y.has_iota() || z.has_iota());
+    return total_of(any ? x.interval_part() : real, c.has_iota() && x.has_iota());
   }
 
   /*
@@ -359,7 +357,7 @@ namespace total {
   {
     // tan has no value at pi/2 + k pi, the zeros of cos
     return unary_rel(c, x, gaol_core::atan_rel(c.interval_part(), x.interval_part()),
-                     [](const interval& t) { return gaol_core::acos_rel(interval::zero(), t); });
+                     gaol_core::acos_rel(interval::zero(), iota_candidates(c, x)));
   }
 
   total_interval acosh_rel(const total_interval& c, const total_interval& x)
@@ -471,7 +469,7 @@ namespace total {
     const interval cc = c.interval_part();
     return unary_rel(c, x, without_false_point(gaol_core::exp(cc) & x.interval_part(), cc,
                                                [](const interval& t) { return gaol_core::log(t); }),
-                     [](const interval& t) { return at_most(t, 0.0); });
+                     at_most(iota_candidates(c, x), 0.0));
   }
 
   total_interval exp2_rel(const total_interval& c, const total_interval& x)
@@ -479,7 +477,7 @@ namespace total {
     const interval cc = c.interval_part();
     return unary_rel(c, x, without_false_point(gaol_core::exp2(cc) & x.interval_part(), cc,
                                                [](const interval& t) { return gaol_core::log2(t); }),
-                     [](const interval& t) { return at_most(t, 0.0); });
+                     at_most(iota_candidates(c, x), 0.0));
   }
 
   total_interval exp10_rel(const total_interval& c, const total_interval& x)
@@ -487,7 +485,7 @@ namespace total {
     const interval cc = c.interval_part();
     return unary_rel(c, x, without_false_point(gaol_core::exp10(cc) & x.interval_part(), cc,
                                                [](const interval& t) { return gaol_core::log10(t); }),
-                     [](const interval& t) { return at_most(t, 0.0); });
+                     at_most(iota_candidates(c, x), 0.0));
   }
 
   total_interval expm1_rel(const total_interval& c, const total_interval& x)
@@ -495,7 +493,7 @@ namespace total {
     const interval cc = c.interval_part();
     return unary_rel(c, x, without_false_point(gaol_core::expm1(cc) & x.interval_part(), cc,
                                                [](const interval& t) { return gaol_core::log1p(t); }),
-                     [](const interval& t) { return at_most(t, -1.0); });
+                     at_most(iota_candidates(c, x), -1.0));
   }
 
   total_interval exp2m1_rel(const total_interval& c, const total_interval& x)
@@ -503,7 +501,7 @@ namespace total {
     const interval cc = c.interval_part();
     return unary_rel(c, x, without_false_point(gaol_core::exp2m1(cc) & x.interval_part(), cc,
                                                [](const interval& t) { return gaol_core::log2p1(t); }),
-                     [](const interval& t) { return at_most(t, -1.0); });
+                     at_most(iota_candidates(c, x), -1.0));
   }
 
   total_interval exp10m1_rel(const total_interval& c, const total_interval& x)
@@ -511,7 +509,7 @@ namespace total {
     const interval cc = c.interval_part();
     return unary_rel(c, x, without_false_point(gaol_core::exp10m1(cc) & x.interval_part(), cc,
                                                [](const interval& t) { return gaol_core::log10p1(t); }),
-                     [](const interval& t) { return at_most(t, -1.0); });
+                     at_most(iota_candidates(c, x), -1.0));
   }
 
   // The powers and roots of one argument
@@ -519,7 +517,7 @@ namespace total {
   total_interval sqr_rel(const total_interval& c, const total_interval& x)
   {
     return unary_rel(c, x, gaol_core::sqr(c.interval_part() & interval::positive()) & x.interval_part(),
-                     [](const interval& t) { return below(t, 0.0); });
+                     below(iota_candidates(c, x), 0.0));
   }
 
   total_interval rsqrt_rel(const total_interval& c, const total_interval& x)
@@ -528,7 +526,7 @@ namespace total {
     const interval cc = c.interval_part();
     const interval r = gaol_core::gaol_pown_ll(cc & interval::positive(), -2) & x.interval_part();
     return unary_rel(c, x, without_false_point(r, cc, [](const interval& t) { return gaol_core::rsqrt(t); }),
-                     [](const interval& t) { return at_most(t, 0.0); });
+                     at_most(iota_candidates(c, x), 0.0));
   }
 
   total_interval inverse_rel(const total_interval& c, const total_interval& x)
@@ -537,14 +535,14 @@ namespace total {
     const interval cc = c.interval_part();
     const interval r = gaol_core::div_rel(interval(1.0), cc, x.interval_part());
     return unary_rel(c, x, without_false_point(r, cc, [](const interval& t) { return gaol_core::inverse(t); }),
-                     [](const interval& t) { return t & interval::zero(); });
+                     iota_candidates(c, x) & interval::zero());
   }
 
   total_interval nth_root_rel(const total_interval& c, long long q, const total_interval& x)
   {
     // t^q has no value at 0 for q < 0
     return unary_rel(c, x, gaol_core::nth_root_rel(c.interval_part(), q, x.interval_part()),
-                     [q](const interval& t) { return q < 0 ? t & interval::zero() : interval::emptyset(); });
+                     q < 0 ? iota_candidates(c, x) & interval::zero() : interval::emptyset());
   }
 
   total_interval pown_rel(const total_interval& c, long long q, const total_interval& x)
@@ -553,9 +551,12 @@ namespace total {
     // for q < 0; nth_root(t, 0) has no value
     const interval cc = c.interval_part(), xx = x.interval_part();
     const bool odd = (q % 2) != 0;
-    interval r = interval::emptyset();
+    // r, the t = s^q; outside, the t without a q-th root: all of them for q = 0
+    const interval t = iota_candidates(c, x);
+    interval r = interval::emptyset(), outside = t;
     if (q > 0) {
       r = gaol_core::gaol_pown_ll(odd ? cc : cc & interval::positive(), q) & xx;
+      outside = odd ? interval::emptyset() : below(t, 0.0);
     } else if (q < 0) {
       // Each sign apart: the hull of both would join them across 0
       r = gaol_core::gaol_pown_ll(cc & interval::positive(), q) & xx;
@@ -563,16 +564,9 @@ namespace total {
         r |= gaol_core::gaol_pown_ll(cc & interval::negative(), q) & xx;
       }
       r = without_false_point(r, cc, [q](const interval& t) { return gaol_core::nth_root(t, q); });
+      outside = odd ? t & interval::zero() : at_most(t, 0.0);
     }
-    return unary_rel(c, x, r, [q, odd](const interval& t) {
-      if (q == 0) {
-        return t;
-      }
-      if (q > 0) {
-        return odd ? interval::emptyset() : below(t, 0.0);
-      }
-      return odd ? t & interval::zero() : at_most(t, 0.0);
-    });
+    return unary_rel(c, x, r, outside);
   }
 
   // The trigonometric and hyperbolic functions, reversing their inverses
@@ -586,7 +580,7 @@ namespace total {
         && !bound_less(cc.right(), -gaol_core::gaol_half_pi_dn)) {
       r = gaol_core::sin(cc & interval(-gaol_core::gaol_half_pi_up, gaol_core::gaol_half_pi_up)) & x.interval_part();
     }
-    return unary_rel(c, x, r, outside_unit);
+    return unary_rel(c, x, r, outside_unit(iota_candidates(c, x)));
   }
 
   total_interval cos_rel(const total_interval& c, const total_interval& x)
@@ -597,7 +591,7 @@ namespace total {
     if (!cc.is_empty() && !bound_greater(cc.left(), gaol_core::gaol_pi_dn) && !bound_less(cc.right(), 0.0)) {
       r = gaol_core::cos(cc & interval(0.0, gaol_core::gaol_pi_up)) & x.interval_part();
     }
-    return unary_rel(c, x, r, outside_unit);
+    return unary_rel(c, x, r, outside_unit(iota_candidates(c, x)));
   }
 
   total_interval tan_rel(const total_interval& c, const total_interval& x)
@@ -640,19 +634,19 @@ namespace total {
     const interval base[1] = { gaol_core::atanpi(cc) };
     return unary_rel(c, x, periodic_hull(cc, base, 1, 1.0, x.interval_part(),
                                          [](const interval& t) { return gaol_core::tanpi(t); }),
-                     half_integers);
+                     half_integers(iota_candidates(c, x)));
   }
 
   total_interval sinpi_rel(const total_interval& c, const total_interval& x)
   {
     const interval cc = c.interval_part() & interval(-0.5, 0.5);
-    return unary_rel(c, x, gaol_core::sinpi(cc) & x.interval_part(), outside_unit);
+    return unary_rel(c, x, gaol_core::sinpi(cc) & x.interval_part(), outside_unit(iota_candidates(c, x)));
   }
 
   total_interval cospi_rel(const total_interval& c, const total_interval& x)
   {
     const interval cc = c.interval_part() & interval(0.0, 1.0);
-    return unary_rel(c, x, gaol_core::cospi(cc) & x.interval_part(), outside_unit);
+    return unary_rel(c, x, gaol_core::cospi(cc) & x.interval_part(), outside_unit(iota_candidates(c, x)));
   }
 
   total_interval tanpi_rel(const total_interval& c, const total_interval& x)
@@ -677,113 +671,110 @@ namespace total {
   {
     // acosh(t) >= 0, and has no value for t < 1
     return unary_rel(c, x, gaol_core::cosh(c.interval_part() & interval::positive()) & x.interval_part(),
-                     [](const interval& t) { return below(t, 1.0); });
+                     below(iota_candidates(c, x), 1.0));
   }
 
   total_interval tanh_rel(const total_interval& c, const total_interval& x)
   {
-    const interval cc = c.interval_part();
+    const interval cc = c.interval_part(), out = iota_candidates(c, x);
     return unary_rel(c, x, without_false_point(gaol_core::tanh(cc) & x.interval_part(), cc,
                                                [](const interval& t) { return gaol_core::atanh(t); }),
-                     [](const interval& t) { return at_most(t, -1.0) | at_least(t, 1.0); });
+                     out.is_empty() ? out : at_most(out, -1.0) | at_least(out, 1.0));
   }
 
   // The operations: + - * / and fma
 
   total_interval add_rel(const total_interval& z, const total_interval& y, const total_interval& x)
   {
-    return binary_rel(z, y, x, [](const interval& c, const interval& s, const interval& t) { return t & (c - s); },
-                      nowhere_2);
+    const interval c = sought(z, y), s = y.interval_part(), t = x.interval_part();
+    return binary_rel(z, y, x, t & (c - s));
   }
 
   total_interval sub_rel_x(const total_interval& z, const total_interval& y, const total_interval& x)
   {
-    return binary_rel(z, y, x, [](const interval& c, const interval& s, const interval& t) { return t & (c + s); },
-                      nowhere_2);
+    const interval c = sought(z, y), s = y.interval_part(), t = x.interval_part();
+    return binary_rel(z, y, x, t & (c + s));
   }
 
   total_interval sub_rel_y(const total_interval& z, const total_interval& x, const total_interval& y)
   {
-    return binary_rel(z, x, y, [](const interval& c, const interval& s, const interval& t) { return t & (s - c); },
-                      nowhere_2);
+    const interval c = sought(z, x), s = x.interval_part(), t = y.interval_part();
+    return binary_rel(z, x, y, t & (s - c));
   }
 
   total_interval div_rel(const total_interval& z, const total_interval& y, const total_interval& x)
   {
-    return binary_rel(z, y, x, [](const interval& c, const interval& s, const interval& t) { return gaol_core::div_rel(c, s, t); },
-                      nowhere_2);
+    const interval c = sought(z, y), s = y.interval_part(), t = x.interval_part();
+    return binary_rel(z, y, x, gaol_core::div_rel(c, s, t));
   }
 
   total_interval div_rel_x(const total_interval& z, const total_interval& y, const total_interval& x)
   {
     // t/s = c where t = c s, s != 0
-    return binary_rel(z, y, x,
-                      [](const interval& c, const interval& s, const interval& t) {
-                        if (s.is_empty() || is_point_zero(s)) {
-                          return interval::emptyset();
-                        }
-                        const interval r = t & (c*s);
-                        // 0 is in c s by s = 0 alone where 0 is not in c
-                        return (is_point_zero(r) && !c.set_contains(0.0)) ? interval::emptyset() : r;
-                      },
-                      [](const interval& s, const interval& t) { return s.set_contains(0.0) ? t : interval::emptyset(); });
+    const interval c = sought(z, y), s = y.interval_part(), t = x.interval_part();
+    interval r = interval::emptyset();
+    if (!s.is_empty() && !is_point_zero(s)) {
+      r = t & (c*s);
+      // 0 is in c s by s = 0 alone where 0 is not in c
+      if (is_point_zero(r) && !c.set_contains(0.0)) {
+        r = interval::emptyset();
+      }
+    }
+    return binary_rel(z, y, x, r, s.set_contains(0.0) ? t : interval::emptyset());
   }
 
   total_interval div_rel_y(const total_interval& z, const total_interval& x, const total_interval& y)
   {
     // s/t = c where s = t c, t != 0
-    return binary_rel(z, x, y,
-                      [](const interval& c, const interval& s, const interval& t) {
-                        const interval r = gaol_core::div_rel(s, c, t);
-                        return is_point_zero(r) ? interval::emptyset() : r;
-                      },
-                      [](const interval& s, const interval& t) { return s.is_empty() ? s : t & interval::zero(); });
+    const interval c = sought(z, x), s = x.interval_part(), t = y.interval_part();
+    const interval r = gaol_core::div_rel(s, c, t);
+    interval outside = interval::emptyset();
+    if (z.has_iota() && !s.is_empty()) {
+      outside = t & interval::zero();
+    }
+    return binary_rel(z, x, y, is_point_zero(r) ? interval::emptyset() : r, outside);
   }
 
   total_interval fma_rel(const total_interval& z, const total_interval& b, const total_interval& d, const total_interval& a)
   {
     // a b + d in z where a b is in z - d
-    return ternary_rel(z, b, d, a, [](const interval& c, const interval& s, const interval& u, const interval& t) {
-      return gaol_core::div_rel(c - u, s, t);
-    });
+    const interval c = z.interval_part(), s = b.interval_part(), u = d.interval_part(), t = a.interval_part();
+    return ternary_rel(z, b, d, a, gaol_core::div_rel(c - u, s, t));
   }
 
   total_interval fma_addend_rel(const total_interval& z, const total_interval& a, const total_interval& b, const total_interval& d)
   {
     // c - a b, rounded once: c - a*b would lose it where c is next to a b
-    return ternary_rel(z, a, b, d, [](const interval& c, const interval& s, const interval& u, const interval& t) {
-      return t & gaol_core::fma(-s, u, c);
-    });
+    const interval c = z.interval_part(), s = a.interval_part(), u = b.interval_part(), t = d.interval_part();
+    return ternary_rel(z, a, b, d, t & gaol_core::fma(-s, u, c));
   }
 
   // min and max
 
   total_interval max_rel(const total_interval& z, const total_interval& y, const total_interval& x)
   {
-    return binary_rel(z, y, x, [](const interval& c, const interval& s, const interval& t) { return gaol_core::max_rel(c, s, t); },
-                      nowhere_2);
+    const interval c = sought(z, y), s = y.interval_part(), t = x.interval_part();
+    return binary_rel(z, y, x, gaol_core::max_rel(c, s, t));
   }
 
   total_interval min_rel(const total_interval& z, const total_interval& y, const total_interval& x)
   {
-    return binary_rel(z, y, x, [](const interval& c, const interval& s, const interval& t) { return gaol_core::min_rel(c, s, t); },
-                      nowhere_2);
+    const interval c = sought(z, y), s = y.interval_part(), t = x.interval_part();
+    return binary_rel(z, y, x, gaol_core::min_rel(c, s, t));
   }
 
   // atan2 has no value at (0, 0)
 
   total_interval atan2_rel_y(const total_interval& z, const total_interval& x, const total_interval& y)
   {
-    return binary_rel(z, x, y,
-                      [](const interval& c, const interval& s, const interval& t) { return gaol_core::atan2_rel_y(c, s, t); },
-                      [](const interval& s, const interval& t) { return s.set_contains(0.0) ? t & interval::zero() : interval::emptyset(); });
+    const interval c = sought(z, x), s = x.interval_part(), t = y.interval_part();
+    return binary_rel(z, x, y, gaol_core::atan2_rel_y(c, s, t), at_origin(s, t));
   }
 
   total_interval atan2_rel_x(const total_interval& z, const total_interval& y, const total_interval& x)
   {
-    return binary_rel(z, y, x,
-                      [](const interval& c, const interval& s, const interval& t) { return gaol_core::atan2_rel_x(c, s, t); },
-                      [](const interval& s, const interval& t) { return s.set_contains(0.0) ? t & interval::zero() : interval::emptyset(); });
+    const interval c = sought(z, y), s = y.interval_part(), t = x.interval_part();
+    return binary_rel(z, y, x, gaol_core::atan2_rel_x(c, s, t), at_origin(s, t));
   }
 
   // atan2pi(t, s) = c also puts (s, t) on the line t cospi(c) = s sinpi(c).
@@ -791,26 +782,20 @@ namespace total {
   // at c = 1/2, the line leaves x = 0 only
   total_interval atan2pi_rel_y(const total_interval& z, const total_interval& x, const total_interval& y)
   {
-    return binary_rel(z, x, y,
-                      [](const interval& c, const interval& s, const interval& t) {
-                        return by_quarters(c, [&s, &t](const interval& p) {
-                          return gaol_core::div_rel(s*gaol_core::sinpi(p), gaol_core::cospi(p),
-                                                    gaol_core::atan2_rel_y(angles_of(p), s, t));
-                        });
-                      },
-                      [](const interval& s, const interval& t) { return s.set_contains(0.0) ? t & interval::zero() : interval::emptyset(); });
+    const interval c = sought(z, x), s = x.interval_part(), t = y.interval_part();
+    const interval r = by_quarters(c, [&s, &t](const interval& p) {
+      return gaol_core::div_rel(s*gaol_core::sinpi(p), gaol_core::cospi(p), gaol_core::atan2_rel_y(angles_of(p), s, t));
+    });
+    return binary_rel(z, x, y, r, at_origin(s, t));
   }
 
   total_interval atan2pi_rel_x(const total_interval& z, const total_interval& y, const total_interval& x)
   {
-    return binary_rel(z, y, x,
-                      [](const interval& c, const interval& s, const interval& t) {
-                        return by_quarters(c, [&s, &t](const interval& p) {
-                          return gaol_core::div_rel(s*gaol_core::cospi(p), gaol_core::sinpi(p),
-                                                    gaol_core::atan2_rel_x(angles_of(p), s, t));
-                        });
-                      },
-                      [](const interval& s, const interval& t) { return s.set_contains(0.0) ? t & interval::zero() : interval::emptyset(); });
+    const interval c = sought(z, y), s = y.interval_part(), t = x.interval_part();
+    const interval r = by_quarters(c, [&s, &t](const interval& p) {
+      return gaol_core::div_rel(s*gaol_core::cospi(p), gaol_core::sinpi(p), gaol_core::atan2_rel_x(angles_of(p), s, t));
+    });
+    return binary_rel(z, y, x, r, at_origin(s, t));
   }
 
   // GAOL's pow has no value for t < 0 with a non-integer exponent, nor for
@@ -818,38 +803,32 @@ namespace total {
 
   total_interval pow_rel(const total_interval& z, const total_interval& y, const total_interval& x)
   {
-    return binary_rel(z, y, x,
-                      [](const interval& c, const interval& s, const interval& t) { return gaol_core::pow_rel(c, s, t); },
-                      [](const interval& s, const interval& t) {
-                        interval r = interval::emptyset();
-                        if (!s.is_empty()) {
-                          if (!is_integer_point(s)) {
-                            r = below(t, 0.0);
-                          }
-                          if (bound_less(s.left(), 0.0)) {
-                            r |= t & interval::zero();
-                          }
-                        }
-                        return r;
-                      });
+    const interval c = sought(z, y), s = y.interval_part(), t = x.interval_part();
+    interval outside = interval::emptyset();
+    if (z.has_iota() && !s.is_empty()) {
+      if (!is_integer_point(s)) {
+        outside = below(t, 0.0);
+      }
+      if (bound_less(s.left(), 0.0)) {
+        outside |= t & interval::zero();
+      }
+    }
+    return binary_rel(z, y, x, gaol_core::pow_rel(c, s, t), outside);
   }
 
   total_interval pow_exponent_rel(const total_interval& z, const total_interval& h, const total_interval& y)
   {
-    return binary_rel(z, h, y,
-                      [](const interval& c, const interval& s, const interval& t) { return gaol_core::pow_exponent_rel(c, s, t); },
-                      [](const interval& s, const interval& t) {
-                        interval r = interval::emptyset();
-                        if (!s.is_empty()) {
-                          if (bound_less(s.left(), 0.0) && !is_integer_point(t)) {
-                            r = t;
-                          }
-                          if (s.set_contains(0.0)) {
-                            r |= below(t, 0.0);
-                          }
-                        }
-                        return r;
-                      });
+    const interval c = sought(z, h), s = h.interval_part(), t = y.interval_part();
+    interval outside = interval::emptyset();
+    if (z.has_iota() && !s.is_empty()) {
+      if (bound_less(s.left(), 0.0) && !is_integer_point(t)) {
+        outside = t;
+      }
+      if (s.set_contains(0.0)) {
+        outside |= below(t, 0.0);
+      }
+    }
+    return binary_rel(z, h, y, gaol_core::pow_exponent_rel(c, s, t), outside);
   }
 
   // The pow of IEEE 1788 has no value for t < 0, nor for t = 0 with an
@@ -857,117 +836,97 @@ namespace total {
 
   total_interval pow_standard_rel(const total_interval& z, const total_interval& y, const total_interval& x)
   {
-    return binary_rel(z, y, x,
-                      [](const interval& c, const interval& s, const interval& t) { return gaol_core::pow_standard_rel(c, s, t); },
-                      [](const interval& s, const interval& t) {
-                        interval r = interval::emptyset();
-                        if (!s.is_empty()) {
-                          r = below(t, 0.0);
-                          if (bound_less_equal(s.left(), 0.0)) {
-                            r |= t & interval::zero();
-                          }
-                        }
-                        return r;
-                      });
+    const interval c = sought(z, y), s = y.interval_part(), t = x.interval_part();
+    interval outside = interval::emptyset();
+    if (z.has_iota() && !s.is_empty()) {
+      outside = below(t, 0.0);
+      if (bound_less_equal(s.left(), 0.0)) {
+        outside |= t & interval::zero();
+      }
+    }
+    return binary_rel(z, y, x, gaol_core::pow_standard_rel(c, s, t), outside);
   }
 
   total_interval pow_standard_exponent_rel(const total_interval& z, const total_interval& h, const total_interval& y)
   {
-    return binary_rel(z, h, y,
-                      [](const interval& c, const interval& s, const interval& t) { return gaol_core::pow_standard_exponent_rel(c, s, t); },
-                      [](const interval& s, const interval& t) {
-                        interval r = interval::emptyset();
-                        if (!s.is_empty()) {
-                          if (bound_less(s.left(), 0.0)) {
-                            r = t;
-                          } else if (s.set_contains(0.0)) {
-                            r = at_most(t, 0.0);
-                          }
-                        }
-                        return r;
-                      });
+    const interval c = sought(z, h), s = h.interval_part(), t = y.interval_part();
+    interval outside = interval::emptyset();
+    if (z.has_iota() && !s.is_empty()) {
+      if (bound_less(s.left(), 0.0)) {
+        outside = t;
+      } else if (s.set_contains(0.0)) {
+        outside = at_most(t, 0.0);
+      }
+    }
+    return binary_rel(z, h, y, gaol_core::pow_standard_exponent_rel(c, s, t), outside);
   }
 
   total_interval hypot_rel(const total_interval& z, const total_interval& y, const total_interval& x)
   {
     // t^2 = c^2 - s^2, c >= 0, which grows with c and decreases with |s|
-    return binary_rel(z, y, x,
-                      [](const interval& c, const interval& s, const interval& t) {
-                        const interval cc = c & interval::positive();
-                        if (cc.is_empty() || s.is_empty() || t.is_empty()) {
-                          return interval::emptyset();
-                        }
-                        const interval a = gaol_core::abs(s);
-                        const double cl = cc.left(), cu = cc.right(), al = a.left(), au = a.right();
-                        if (bound_less(cu, al)) {
-                          return interval::emptyset();
-                        }
-                        double lo = 0.0, hi = GAOL_INFINITY;
-                        if (bound_greater(cl, au)) {
-                          lo = root_of_difference_of_squares(cl, au).left();
-                        }
-                        if (cu < GAOL_INFINITY) {
-                          hi = root_of_difference_of_squares(cu, al).right();
-                        }
-                        return gaol_core::invabs_rel(interval(lo, hi), t);
-                      },
-                      nowhere_2);
+    const interval c = sought(z, y), s = y.interval_part(), t = x.interval_part();
+    const interval cc = c & interval::positive();
+    interval r = interval::emptyset();
+    if (!cc.is_empty() && !s.is_empty() && !t.is_empty()) {
+      const interval a = gaol_core::abs(s);
+      const double cl = cc.left(), cu = cc.right(), al = a.left(), au = a.right();
+      if (!bound_less(cu, al)) {
+        double lo = 0.0, hi = GAOL_INFINITY;
+        if (bound_greater(cl, au)) {
+          lo = root_of_difference_of_squares(cl, au).left();
+        }
+        if (cu < GAOL_INFINITY) {
+          hi = root_of_difference_of_squares(cu, al).right();
+        }
+        r = gaol_core::invabs_rel(interval(lo, hi), t);
+      }
+    }
+    return binary_rel(z, y, x, r);
   }
 
   // (1 + t)^s - 1 has a value for t > -1, and for t = -1 where s > 0
 
   total_interval compoundm1_rel(const total_interval& z, const total_interval& y, const total_interval& x)
   {
-    return binary_rel(z, y, x,
-                      [](const interval& c, const interval& s, const interval& t) {
-                        if (c.is_empty() || s.is_empty() || t.is_empty()) {
-                          return interval::emptyset();
-                        }
-                        // s log(1 + t) = log(1 + c), which keeps the precision next to 0
-                        const interval l = gaol_core::div_rel(gaol_core::log1p(c), s, gaol_core::log1p(t));
-                        interval r = without_false_point(gaol_core::expm1(l) & t, c,
-                                                         [&s](const interval& u) { return gaol_core::compoundm1(u, s); });
-                        if (t.set_contains(-1.0) && c.set_contains(-1.0) && bound_greater(s.right(), 0.0)) {
-                          r |= interval(-1.0);
-                        }
-                        return r;
-                      },
-                      [](const interval& s, const interval& t) {
-                        interval r = interval::emptyset();
-                        if (!s.is_empty()) {
-                          r = below(t, -1.0);
-                          if (bound_less_equal(s.left(), 0.0)) {
-                            r |= t & interval(-1.0);
-                          }
-                        }
-                        return r;
-                      });
+    const interval c = sought(z, y), s = y.interval_part(), t = x.interval_part();
+    interval r = interval::emptyset(), outside = interval::emptyset();
+    if (!c.is_empty() && !s.is_empty() && !t.is_empty()) {
+      // s log(1 + t) = log(1 + c), which keeps the precision next to 0
+      const interval l = gaol_core::div_rel(gaol_core::log1p(c), s, gaol_core::log1p(t));
+      r = without_false_point(gaol_core::expm1(l) & t, c,
+                              [&s](const interval& u) { return gaol_core::compoundm1(u, s); });
+      if (t.set_contains(-1.0) && c.set_contains(-1.0) && bound_greater(s.right(), 0.0)) {
+        r |= interval(-1.0);
+      }
+    }
+    if (z.has_iota() && !s.is_empty()) {
+      outside = below(t, -1.0);
+      if (bound_less_equal(s.left(), 0.0)) {
+        outside |= t & interval(-1.0);
+      }
+    }
+    return binary_rel(z, y, x, r, outside);
   }
 
   total_interval compoundm1_exponent_rel(const total_interval& z, const total_interval& h, const total_interval& y)
   {
-    return binary_rel(z, h, y,
-                      [](const interval& c, const interval& s, const interval& t) {
-                        if (c.is_empty() || s.is_empty() || t.is_empty()) {
-                          return interval::emptyset();
-                        }
-                        interval r = gaol_core::div_rel(gaol_core::log1p(c), gaol_core::log1p(s), t);
-                        if (s.set_contains(-1.0) && c.set_contains(-1.0)) {
-                          r |= above(t, 0.0);
-                        }
-                        return without_false_point(r, c, [&s](const interval& u) { return gaol_core::compoundm1(s, u); });
-                      },
-                      [](const interval& s, const interval& t) {
-                        interval r = interval::emptyset();
-                        if (!s.is_empty()) {
-                          if (bound_less(s.left(), -1.0)) {
-                            r = t;
-                          } else if (s.set_contains(-1.0)) {
-                            r = at_most(t, 0.0);
-                          }
-                        }
-                        return r;
-                      });
+    const interval c = sought(z, h), s = h.interval_part(), t = y.interval_part();
+    interval r = interval::emptyset(), outside = interval::emptyset();
+    if (!c.is_empty() && !s.is_empty() && !t.is_empty()) {
+      r = gaol_core::div_rel(gaol_core::log1p(c), gaol_core::log1p(s), t);
+      if (s.set_contains(-1.0) && c.set_contains(-1.0)) {
+        r |= above(t, 0.0);
+      }
+      r = without_false_point(r, c, [&s](const interval& u) { return gaol_core::compoundm1(s, u); });
+    }
+    if (z.has_iota() && !s.is_empty()) {
+      if (bound_less(s.left(), -1.0)) {
+        outside = t;
+      } else if (s.set_contains(-1.0)) {
+        outside = at_most(t, 0.0);
+      }
+    }
+    return binary_rel(z, h, y, r, outside);
   }
 
 } // namespace total
