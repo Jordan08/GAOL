@@ -14,8 +14,9 @@ pull request fusionnée. Lis-le en entier avant de toucher au dépôt.
 
 Ce fichier décrit la procédure ; l'état du travail (ce qui est fait, ce qui est
 en cours, ce qui reste) est au §12, et la façon de faire une version au §13.
-Dernière mise à jour : 28 décembre 2026, au commit `558d93cc` de `dev`, après
-la fusion de #505 dans `dev-deco` (`80da2df8`, la tâche W, 1/3 : les
+Dernière mise à jour : 30 décembre 2026, au commit `cc8cfb87` de `dev`, après
+la fusion de #515 (hors des points : `x = {}` et les affectations composées),
+après la fusion de #505 dans `dev-deco` (`80da2df8`, la tâche W, 1/3 : les
 exceptions), après `3d089d32` (la
 fusion de #511, hors des points : deux défauts des textes), après `d8b9420d`
 (la fusion de #512, hors des points : le processeur dans les conteneurs de
@@ -1120,7 +1121,7 @@ plus à jour : leur contenu est repris dans `TODO_DONE.md` et `TODO.md`.
   est passé sur `master` le 17 novembre), fais les registres dans un clone du
   scratchpad, dont tu pousses `origin` vers GitHub par SSH, sans le toucher.
 
-## 12. Où en est le travail (27 décembre 2026)
+## 12. Où en est le travail (30 décembre 2026)
 
 Les tâches de `TODO.md` (l'issue #179) ont été, depuis la version, celles de
 la relecture des 19 et 20 novembre (VA à VF, VH et VI sont faites, VG close),
@@ -1407,8 +1408,11 @@ git ls-remote --heads origin
   1788-2015) est fusionnée le 27 décembre, les registres faits le 28
   (`TODO_DONE.md` 2.3, 3.117 et 7.156). Ouvertes, à fusionner dans cet ordre :
   #508 (2/3 : le type et les opérations), #510 (3/3 : les littéraux décorés),
-  puis #513 (les intervalles totaux, ι) sur #510 ; ensuite les fonctions
-  inverses, dans une pull request à part (`TODO.md`). #514 (le constructeur
+  puis #513 (les intervalles totaux, ι) sur #510 et #516 (leurs fonctions
+  inverses) sur #513, la CI des quatre verte le 30 décembre. #515 (`x = {}` et
+  les affectations composées, hors des points) est fusionnée dans `dev` le 29
+  (`TODO_DONE.md` 2.3 et 7.157) ; `dev` n'est pas encore reporté dans
+  `dev-deco` (`TODO.md`). #514 (le constructeur
   à partir d'un registre signale), vers `dev-deco`, est ouverte aussi. #509
   (hors des points :
   SDE sans les tailles de caches de la machine) est fusionnée le 26 décembre,

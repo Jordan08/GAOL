@@ -1,8 +1,10 @@
 # Fait et décidé sur GAOL v5
 
-Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 27 décembre
-2026 (le commit `3d089d32` de `dev`, la fusion de #511 le 27 décembre, hors des
-points : deux défauts des textes ; avant, `d8b9420d`, la fusion de #512, hors
+Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 30 décembre
+2026 (le commit `cc8cfb87` de `dev`, la fusion de #515 le 29 décembre, hors des
+points : `x = {}` et les affectations composées ; avant, `3d089d32`, la fusion
+de #511 le 27 décembre, hors des points : deux défauts des textes ; avant,
+`d8b9420d`, la fusion de #512, hors
 des points : le processeur dans les jobs en conteneur de `release.yml` ; avant,
 `aadb30b1`, la fusion de #509 le 26 décembre, hors des
 points : les tests sous Intel SDE sans les tailles de caches de la machine ;
@@ -140,12 +142,20 @@ est supprimé. Le reste du travail est dans deux autres registres :
   `todo-notes/2026-09-30/`) ; la procédure suivie pour chaque point est dans
   `process.md`.
 
-Sommaire : 1. L'état au 28 décembre ; 2. Les pull requests ; 3. Les décisions,
+Sommaire : 1. L'état au 30 décembre ; 2. Les pull requests ; 3. Les décisions,
 par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 28 décembre 2026
+## 1. L'état au 30 décembre 2026
+
+- **#515, hors des points, fusionnée dans `dev` le 29 décembre** (2.3, 3.119 et
+  3.120) : `x = {}` affecte l'ensemble entier à un intervalle, comme
+  `interval x = {}`, et les affectations composées à accolades vides ne
+  compilent plus. Cinq pull requests de la tâche W sont ouvertes : #508 et #510
+  (vers `dev-deco`), #513 (sur #510) et #516 (sur #513), leur CI verte le 30,
+  et #514 (vers `dev-deco`). `dev` n'est pas encore reporté dans `dev-deco`
+  (`TODO.md`).
 
 - **#505, la tâche W (1/3), fusionnée dans `dev-deco` le 27 décembre** (2.3 et
   3.117) : les exceptions d'IEEE 1788-2015, un gestionnaire et un mode
@@ -7868,6 +7878,21 @@ tournait au moment des registres.
   exécuteur ; relancés, ses 85 contrôles sont verts. Sa branche n'est plus sur
   GitHub, la copie locale est supprimée. Ses questions ouvertes sont dans
   `TODO.md`.
+- #515 (hors des points : `x = {}` et les affectations composées à accolades
+  vides ; `todo-w-empty-braces`, vers `dev`, 3.119 et 3.120) : trois commits,
+  cinq fichiers (+123, -1). `x = {}` sur un `interval` choisissait
+  `operator=(double)` et donnait [0, 0] ; un opérateur
+  `operator=(std::initializer_list<gaol_detail::empty_braces>)` lui donne
+  l'ensemble entier, la valeur d'`interval x = {}`. `x += {}`, `x -= {}`,
+  `x *= {}`, `x /= {}`, `x %= {}`, `x &= {}` et `x |= {}`, où `{}` valait 0,
+  ne compilent plus. `test_braces_assignment` (`tests/assignment.cpp`) échoue
+  sur `dev` (2 contrôles). Deux relectures indépendantes : un constat,
+  `x = {{}, {}}`, corrigé (`67962ea1`) ; laissé tel quel, un type à conversion
+  gabarit vers toute classe, qui rend `x = p` et `x += p` ambigus. Sa CI est
+  verte le 29 décembre (85 contrôles), après des relances pour des pannes de
+  machine ; fusionnée par le mainteneur à 21 h 57 UTC (`cc8cfb87`, tête
+  `b459c075`) ; sa branche n'est plus sur GitHub, la copie locale est
+  supprimée.
 
 ### 2.4 Fermées sans fusion
 
@@ -17784,6 +17809,15 @@ leurs registres n'étaient pas faits :
   5.4) et `process.md` (l'en-tête et §12). Par `gh` : #179, #178, et les
   descriptions de #508, #510 et #513, ce que la fusion de #505 y rendait faux.
 
+### 7.157 Le 30 décembre (#515 fusionnée : les registres)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, les pull requests ouvertes et
+  « #515 »), ce fichier (l'en-tête, le sommaire, 1, 2.3, 7.157 et 8.1) et
+  `process.md` (l'en-tête et §12). Par `gh` : #179. Le même jour, les jobs des
+  CI de #508, #510, #513 et #516 tombés sur des pannes de machine (macOS sans
+  exécuteur, armhf « exec format error ») sont relancés jusqu'à ce que les
+  quatre soient entièrement vertes.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -18294,6 +18328,9 @@ leurs registres n'étaient pas faits :
 - [x] Celle de #505 (`todo-w-exceptions`), qui n'est plus sur GitHub, et sa
   copie locale est supprimée de `GAOL_W` le 28 décembre, sa pointe étant dans
   `dev-deco`.
+- [x] Celle de #515 (`todo-w-empty-braces`), qui n'est plus sur GitHub, et sa
+  copie locale est supprimée de `GAOL_W` le 30 décembre, sa pointe étant dans
+  `dev`.
 
 ### 8.2 Les branches inachevées
 

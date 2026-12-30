@@ -1,8 +1,10 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `558d93cc` de `dev`, `dev-deco`
-étant à `80da2df8` (la fusion de #505 dans `dev-deco` le 27 décembre 2026 à
-22 h 32 UTC, la tâche W, 1/3 : les exceptions d'IEEE 1788-2015 ; avant,
+Ce qui reste à faire sur GAOL v5 au commit `cc8cfb87` de `dev`, `dev-deco`
+étant à `80da2df8` (la fusion de #515 dans `dev` le 29 décembre 2026 à 21 h 57
+UTC, hors des points : `x = {}` et les affectations composées ; avant, la
+fusion de #505 dans `dev-deco` le 27 décembre à 22 h 32 UTC, la tâche W, 1/3 :
+les exceptions d'IEEE 1788-2015 ; avant,
 `3d089d32`, la fusion de #511 à 9 h 08 UTC, hors des points : deux défauts des
 textes ; avant, `d8b9420d`, la fusion de #512 à 9 h 07 UTC, hors des points :
 le processeur dans les jobs en conteneur de `release.yml` ; avant, `aadb30b1`,
@@ -41,18 +43,19 @@ de la synthèse de la tâche VN, faite le 12 décembre (`TODO_DONE.md` 3.108),
 ce que #485 à #489 laissent à faire, et ce que laisse
 la version 5.2.0, faite le 10 décembre, ce que laisse #498, et la part de
 #501, #503 et #504 dans la synthèse (ci-dessous) ; #502 ne laisse rien depuis
-#506 ; ce que laissent #505, #507, #509 et #511, et une piste reportée pendant
-#505 (ci-dessous) ; #512 ne laisse rien.
+#506 ; ce que laissent #505, #507, #509, #511 et #515, et une piste reportée
+pendant #505 (ci-dessous) ; #512 ne laisse rien.
 Cinq pull requests sont ouvertes sur la tâche W. Quatre sont à fusionner dans
 cet ordre : #508 (la tâche W, 2/3 : le type et les opérations décorés) et #510
 (3/3 : les littéraux décorés), vers `dev-deco`, puis #513 (les intervalles
 totaux, ι), empilée sur #510, puis #516 (leurs fonctions inverses), empilée sur
-#513. La CI des trois premières est verte le 28 décembre. La cinquième, #514,
+#513. La CI des quatre est verte le 30 décembre. La cinquième, #514,
 vers `dev-deco`, fusionne sans conflit avec les trois, avant ou après elles :
 le constructeur à partir d'un registre signale (une question de #505). #505
 (1/3 : les exceptions, `TODO_AFTER.md` 1.4) est fusionnée dans `dev-deco` le 27
 décembre ; `dev` n'a pas encore ce code. `dev` à `558d93cc`, avec #511 et #512,
-est reporté dans `dev-deco` et dans les trois branches.
+est reporté dans `dev-deco` et dans les trois branches ; #515 ne l'est pas
+(ci-dessous).
 Les tâches de ce fichier, de PA à VN, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -274,16 +277,20 @@ décembre*, `TODO_DONE.md` 3.118).
 
 ## #515 : `x = {}` et les affectations composées
 
-- **#515, ouverte** (vers `dev`) : `x = {}` affecte l'ensemble entier à un
-  intervalle, au lieu de [0, 0], et `x += {}`, `x *= {}`... ne compilent plus
-  (`TODO_DONE.md` 3.119 et 3.120). Les retouches correspondantes sont dans #508
+- **#515, fusionnée dans `dev` le 29 décembre** (`cc8cfb87` ; `TODO_DONE.md`
+  2.3, 3.119 et 3.120). Les retouches correspondantes sont dans #508
   (`46c1aeeb`) et #513 (`4ba75bc7`), relues le 28 décembre.
 - **Sa part de la synthèse** : sa section « Pour `doc/differences.md` et
   `ChangeLog` ».
-- **À sa fusion dans `dev-deco`** (ou de `dev-deco` dans `dev`) : deux petits
+- **Reporter `dev` dans `dev-deco`**, puis dans les quatre branches : deux
   conflits avec #505 et #508, la liste des `#include` de
-  `gaol_interval_core.h` et un commentaire de `gaol_interval_detail.h` ; garder
-  les deux côtés (compilé ainsi le 28 décembre).
+  `gaol_interval_core.h` et `silent_t` dans `gaol_interval_detail.h` ; garder
+  les deux côtés (essayé le 30 décembre sur #516 avec `dev` : 64 tests sur 64,
+  aucun avertissement).
+- **À décider** : faire ce report maintenant, ou après les fusions dans
+  `dev-deco` ? Maintenant, il relance la CI des quatre pull requests, verte le
+  30 ; après la fusion des quatre, le conflit se règle une seule fois (le
+  conseil de la session).
 
 ## La PR ι : les intervalles totaux
 
