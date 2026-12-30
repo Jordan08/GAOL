@@ -1626,7 +1626,7 @@ int main()
   none where it jumps (`floor`, `sign`...): iota is about the domain, not about
   continuity. `nth_root(x, 0)` and `x / 0.0` have no value anywhere: {iota} for
   an x whose interval part is not empty. `gaol::pow`, the hybrid power, adds
-  none over (0, 0), which is in its domain; `pow_standard` does.
+  none over (0, 0), which is in its domain, where it has the value 1.
 - **A double that is no real number.** `x + INFINITY`, `x * NAN` and
   `pow(x, NAN)` give {iota} for a `total_interval` (a decorated interval gives
   NaI).

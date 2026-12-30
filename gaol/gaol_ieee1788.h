@@ -940,7 +940,8 @@ namespace gaol_ieee1788 {
   /*!
     mulRevToPair(b, c) of decorated intervals (12.12.3): (NaI, NaI) for a NaI
     input; (c / b, Empty_trv), c / b decorated as the division, where b and c
-    are nonempty and b does not hold 0; each output trv otherwise
+    are nonempty and b does not hold 0; each output trv otherwise. No output
+    holds iota, as those of the other reverse functions (GAOL v5)
   */
   template <int = 0>
   GAOL_NODISCARD inline std::pair<decorated_interval, decorated_interval> mulRevToPair(const decorated_interval& b, const decorated_interval& c)
@@ -952,7 +953,9 @@ namespace gaol_ieee1788 {
     const interval& cc = GAOL_DECORATED_PART(c);
     const decorated_interval empty_trv = newDec(interval::emptyset());
     if (!bb.is_empty() && !cc.is_empty() && ::gaol_detail::dec_without_zero(bb)) {
-      return std::make_pair(c / b, empty_trv);
+      // c / b keeps the iota of b and c, which a reverse function does not
+      const decorated_interval q = c / b;
+      return std::make_pair(q.has_iota() ? ::gaol_detail::make_decorated(GAOL_DECORATED_PART(q), decoration::trv) : q, empty_trv);
     }
     const std::pair<interval, interval> p = mulRevToPair(bb, cc);
     return std::make_pair(::gaol_detail::make_decorated(p.first, decoration::trv), ::gaol_detail::make_decorated(p.second, decoration::trv));
