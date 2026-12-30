@@ -28,6 +28,7 @@
 #include <atomic>
 #include <cmath>
 #include <cstdint>
+#include <initializer_list>
 #include <iosfwd>
 #include <ios>
 #include <string>
@@ -185,8 +186,10 @@ namespace gaol_core {
     the thread (set_exception_handler()); without a handler, nothing is
     called and the value is all the program gets. The value is the same with
     or without a handler: Empty for a constructor that fails, as before.
-    - UndefinedOperation: a constructor from numbers or from text fails, the
-      value being the empty set (12.12.7, 13.4): interval(l, u) and
+    - UndefinedOperation: a constructor from numbers, a register or text fails,
+      the value being the empty set (12.12.7, 13.4): interval(xmm) and
+      interval(v), from a register, for a lane at -oo (l = +oo or r = -oo);
+      interval(l, u) and
       numsToInterval(l, u) for l > u, a NaN, l = +oo or u = -oo; interval(d)
       and x = d for an infinite d or a NaN; centered_form(m, r) for an
       infinite m, a NaN, or r < 0; textToInterval() of a text that is no
@@ -380,28 +383,41 @@ namespace gaol_core {
     //! Assigns interval(n), the tightest interval containing the integer n (GAOL v5)
     template <class T, gaol_detail::if_integer<T> = 0>
     interval& operator=(T n) { return *this = interval(n); }
+    /*
+      x = {} assigns interval(), the entire set, the value of interval x = {}
+      (GAOL v5, decided on 2026-12-28): it was x = 0.0, {} converting to a
+      double without a constructor, and a list is preferred to that. Nothing
+      makes an element of the list, so that x = {2.0}, x = {1.0, 2.0} or
+      x = {{}, {}} are assigned as before. Not a template: Clang 21 takes
+      operator=(double) rather than a template for x = {}
+    */
+    interval& operator=(std::initializer_list<gaol_detail::empty_braces>) { return *this = interval(); }
 #if GAOL_USING_SSE2_INSTRUCTIONS
     /*
       The interval whose stored bounds are the two lanes of xmm, the left
-      bound negated in the first one (GAOL v5). The lanes of [+oo] and [-oo],
-      which hold no real number (IEEE 1788-2015, 10.5.8) and which no other
-      constructor makes, give the empty set (decided on 2026-10-24): the
-      operations took them for intervals, and sqr([+oo]) was [+oo]. Bounds in
-      the wrong order are not checked. explicit, as GAOL v5 adds no implicit
-      conversion
+      bound negated in the first one (GAOL v5). A lane at -oo, that is
+      l = +oo or r = -oo as in [+oo] and [-oo], which hold no real number
+      (IEEE 1788-2015, 10.5.8) and which no other constructor makes, gives the
+      empty set (decided on 2026-10-24): the operations took such objects for
+      intervals, and sqr([+oo]) was [+oo]. It signals UndefinedOperation, as
+      the constructors from numbers that fail do (decided on 2026-12-28).
+      Bounds in the wrong order are not checked. explicit, as GAOL v5 adds no
+      implicit conversion
     */
     explicit interval(const __m128d& xmm);
     //! The same without the check of [+oo] and [-oo], for the code of GAOL (see gaol_detail::unchecked_bounds)
     interval(const __m128d& xmm, gaol_detail::unchecked_bounds_t);
 #elif GAOL_USING_NEON_INSTRUCTIONS
     /*
-      The interval whose stored bounds are the two lanes of v, the left bound
-      negated in the first one (GAOL v5). The lanes of [+oo] and [-oo], which
-      hold no real number (IEEE 1788-2015, 10.5.8) and which no other
-      constructor makes, give the empty set (decided on 2026-10-24): the
-      operations took them for intervals, and sqr([+oo]) was [+oo]. Bounds in
-      the wrong order are not checked. explicit, as GAOL v5 adds no implicit
-      conversion
+      The interval whose stored bounds are the two lanes of v, the left
+      bound negated in the first one (GAOL v5). A lane at -oo, that is
+      l = +oo or r = -oo as in [+oo] and [-oo], which hold no real number
+      (IEEE 1788-2015, 10.5.8) and which no other constructor makes, gives the
+      empty set (decided on 2026-10-24): the operations took such objects for
+      intervals, and sqr([+oo]) was [+oo]. It signals UndefinedOperation, as
+      the constructors from numbers that fail do (decided on 2026-12-28).
+      Bounds in the wrong order are not checked. explicit, as GAOL v5 adds no
+      implicit conversion
     */
     explicit interval(const float64x2_t& v);
     //! The same without the check of [+oo] and [-oo], for the code of GAOL (see gaol_detail::unchecked_bounds)
@@ -475,6 +491,21 @@ namespace gaol_core {
     //! Union of *this and interval(n), for an integer n (GAOL v5)
     template <class T, gaol_detail::if_integer<T> = 0>
     interval& operator|=(T n) { return *this |= interval(n); }
+    /*
+      x += {}, x *= {} and the other compound assignments of empty braces do
+      not compile (GAOL v5): {} was the number 0.0 there, so that x *= {} was
+      [0, 0] and x &= {} empty, while x = {} assigns Entire (operator= above).
+      The list of x = {} being preferred to a double, these deleted operators
+      are the ones chosen; braces that hold something make no such list, and
+      are taken as before
+    */
+    interval& operator+=(std::initializer_list<gaol_detail::empty_braces>) = delete;
+    interval& operator-=(std::initializer_list<gaol_detail::empty_braces>) = delete;
+    interval& operator*=(std::initializer_list<gaol_detail::empty_braces>) = delete;
+    interval& operator/=(std::initializer_list<gaol_detail::empty_braces>) = delete;
+    interval& operator%=(std::initializer_list<gaol_detail::empty_braces>) = delete;
+    interval& operator&=(std::initializer_list<gaol_detail::empty_braces>) = delete;
+    interval& operator|=(std::initializer_list<gaol_detail::empty_braces>) = delete;
 
     GAOL_NODISCARD double left(void) const;
     GAOL_NODISCARD double right(void) const;

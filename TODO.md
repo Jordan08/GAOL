@@ -1,7 +1,11 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `3d089d32` de `dev` (la fusion de
-#511 le 27 décembre 2026 à 9 h 08 UTC, hors des points : deux défauts des
+Ce qui reste à faire sur GAOL v5 au commit `cc8cfb87` de `dev`, `dev-deco`
+étant à `80da2df8` (la fusion de #515 dans `dev` le 29 décembre 2026 à 21 h 57
+UTC, hors des points : `x = {}` et les affectations composées ; avant, la
+fusion de #505 dans `dev-deco` le 27 décembre à 22 h 32 UTC, la tâche W, 1/3 :
+les exceptions d'IEEE 1788-2015 ; avant,
+`3d089d32`, la fusion de #511 à 9 h 08 UTC, hors des points : deux défauts des
 textes ; avant, `d8b9420d`, la fusion de #512 à 9 h 07 UTC, hors des points :
 le processeur dans les jobs en conteneur de `release.yml` ; avant, `aadb30b1`,
 la fusion de #509 le 26 décembre à 12 h 43 UTC, hors des points : les tests
@@ -39,18 +43,19 @@ de la synthèse de la tâche VN, faite le 12 décembre (`TODO_DONE.md` 3.108),
 ce que #485 à #489 laissent à faire, et ce que laisse
 la version 5.2.0, faite le 10 décembre, ce que laisse #498, et la part de
 #501, #503 et #504 dans la synthèse (ci-dessous) ; #502 ne laisse rien depuis
-#506 ; ce que laissent #507, #509 et #511, une piste reportée pendant #505 et
-la future PR ι (ci-dessous) ; #512 ne laisse rien.
-Trois pull requests sont ouvertes, celles de la tâche W (les décorations
-d'IEEE 1788-2015, `TODO_AFTER.md` 1.4 et 2.1), à fusionner dans cet ordre vers
-`dev-deco` : #505 (1/3 : les exceptions), ouverte le 12 décembre, qui vise
-`dev-deco` depuis le 16 décembre (la base changée par le mainteneur) ; #508
-(2/3 : le type et les opérations), ouverte le 24 ; #510 (3/3 : les littéraux
-décorés), ouverte le 26. `dev-deco`, avancée sur `dev` le 22 décembre puis le
-26 (avec #509, reporté aussi dans les trois branches) sur ses décisions, est à
-`8fc9e107`, sans #511 ni #512 ; sur sa réponse du 27
-décembre, `dev` y est reporté, puis dans les trois branches, quand la CI qui
-tourne sur elles est finie (ci-dessous).
+#506 ; ce que laissent #505, #507, #509, #511 et #515, et une piste reportée
+pendant #505 (ci-dessous) ; #512 ne laisse rien.
+Cinq pull requests sont ouvertes sur la tâche W. Quatre sont à fusionner dans
+cet ordre : #508 (la tâche W, 2/3 : le type et les opérations décorés) et #510
+(3/3 : les littéraux décorés), vers `dev-deco`, puis #513 (les intervalles
+totaux, ι), empilée sur #510, puis #516 (leurs fonctions inverses), empilée sur
+#513. La CI des quatre est verte le 30 décembre. La cinquième, #514,
+vers `dev-deco`, fusionne sans conflit avec les trois, avant ou après elles :
+le constructeur à partir d'un registre signale (une question de #505). #505
+(1/3 : les exceptions, `TODO_AFTER.md` 1.4) est fusionnée dans `dev-deco` le 27
+décembre ; `dev` n'a pas encore ce code. `dev` à `558d93cc`, avec #511 et #512,
+est reporté dans `dev-deco` et dans les trois branches ; #515 ne l'est pas
+(ci-dessous).
 Les tâches de ce fichier, de PA à VN, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -63,8 +68,8 @@ avec ses deux annexes : la relecture complète des 19 et 20 novembre, sur l'arbr
 Ce fichier et l'issue #179 ont le même contenu. Ce qui est fait et décidé est
 dans `TODO_DONE.md` (l'issue #177 n'est plus mise à jour), ce qui est reporté
 dans `TODO_AFTER.md` (issue #178), dont les signalements à d'autres projets,
-dans leurs issues (#125 à #138 sauf #128, et #175 : 2.6). Ces registres sont
-gardés après la version (*décidé le 6 décembre*, `TODO_DONE.md` 3.98).
+dans leurs issues (#125 à #138 sauf #128, #175 et #517 : 2.6). Ces registres
+sont gardés après la version (*décidé le 6 décembre*, `TODO_DONE.md` 3.98).
 
 ## La tâche VN est faite
 
@@ -232,61 +237,130 @@ plantait dans le job « manylinux_2_28 x86_64 GCC 14, AVX-512 » de
 ouverte (le processeur dans les jobs en conteneur de `release.yml`) est
 répondue par #512 (`TODO_DONE.md` 2.3 et 3.115).
 
-## Après #511 : les textes, et `dev` à reporter
+## Après #511 : les textes
 
 #511 (hors des points : deux défauts des textes trouvés pendant la tâche W),
 fusionnée le 27 décembre à 9 h 08 UTC (`3d089d32` ; `TODO_DONE.md` 2.3 et
 3.115) : le texte d'un intervalle ne dépend plus de la locale globale du
 programme, et `operator>>` met `failbit` même quand la mémoire manque pour son
-message. Restent :
+message. `dev` est reporté depuis dans `dev-deco` et dans les branches de #505,
+#508 et #510. Reste :
 
-- **`dev` dans `dev-deco`**, puis dans les branches de #505, #508 et #510
-  (*décidé le 27 décembre*), quand la CI qui tourne sur elles est finie. Un
-  petit conflit est attendu dans `operator>>` de
-  `gaol/core/gaol_interval_io.cpp` : vider la variable et mettre `failbit`,
-  puis le message, puis `signal_reading(true, signals)`, puis `GAOL_ERROR`.
 - **Sa part de la synthèse** : deux lignes, au `ChangeLog` et à
   `doc/differences.md`, dont les textes sont dans sa description.
 
+## Après #505 : les exceptions d'IEEE 1788-2015
+
+#505 (la tâche W, 1/3), fusionnée dans `dev-deco` le 27 décembre à 22 h 32 UTC
+(`80da2df8` ; `TODO_DONE.md` 2.3 et 3.117) : `set_exception_handler()`, un
+gestionnaire et un mode `InvalidOperand` par thread. Reste :
+
+- **Sa part de la synthèse** : les puces de la section « Pour
+  `doc/differences.md` et `ChangeLog` » de sa description, et celle de #514.
+- **#514, ouverte** : `interval(const __m128d&)` et `interval(const
+  float64x2_t&)` signalent `UndefinedOperation` pour une voie à −∞.
+- **Rien d'autre à décider** : ses autres questions sont tranchées le 28
+  décembre (`TODO_DONE.md` 3.117). `examples/examples.md`, qui dit encore
+  qu'une entrée invalide ne se distingue pas de `[empty]`, reste un texte
+  historique, sauf avis contraire du mainteneur.
+- Limite connue, documentée : un thread qui se termine mode allumé laisse le
+  compteur partagé non nul, et les opérations des autres threads appellent
+  alors la bibliothèque pour lire leur propre mode.
+
+## #508 : reporté au premier autre type d'intervalle
+
+`marked_interval<Derived, I, Mark>` reçoit le type d'intervalle `I`, mais les
+tests de domaine et de continuité de ses fonctions sont écrits pour
+`gaol::interval` seul : à reprendre pour `I` avec le premier autre type (float,
+`interval2f`, types de RISC-V), aucun n'existant pour l'essayer (*décidé le 28
+décembre*, `TODO_DONE.md` 3.118).
+
+## #515 : `x = {}` et les affectations composées
+
+- **#515, fusionnée dans `dev` le 29 décembre** (`cc8cfb87` ; `TODO_DONE.md`
+  2.3, 3.119 et 3.120). Les retouches correspondantes sont dans #508
+  (`46c1aeeb`) et #513 (`4ba75bc7`), relues le 28 décembre.
+- **Sa part de la synthèse** : sa section « Pour `doc/differences.md` et
+  `ChangeLog` ».
+- **Reporter `dev` dans `dev-deco`**, puis dans les quatre branches : deux
+  conflits avec #505 et #508, la liste des `#include` de
+  `gaol_interval_core.h` et `silent_t` dans `gaol_interval_detail.h` ; garder
+  les deux côtés (essayé le 30 décembre sur #516 avec `dev` : 64 tests sur 64,
+  aucun avertissement).
+- **À décider** : faire ce report maintenant, ou après les fusions dans
+  `dev-deco` ? Maintenant, il relance la CI des quatre pull requests, verte le
+  30 ; après la fusion des quatre, le conflit se règle une seule fois (le
+  conseil de la session).
+
 ## La PR ι : les intervalles totaux
 
+#513 (`todo-w-iota`, empilée sur #510), ouverte le 27 décembre :
+`total_interval`, un intervalle et ι, « pas un nombre », et `has_iota()` sur les
+intervalles décorés, d'après <https://webperso.ensta.fr/jaulin/paper_iota.pdf>.
 Demandée par le mainteneur « dans une futur PR » le 24 décembre, à la suite
-d'une autre session : ι, « pas un nombre », d'après
-<https://webperso.ensta.fr/jaulin/paper_iota.pdf>. Rien n'est codé.
-L'architecture qu'elle utilisera, `marked_interval<Derived, I, Mark>`, est dans
-#508 (*décidé le 27 décembre*).
+d'une autre session ; ses réponses sont dans `TODO_DONE.md` 3.116, 3.117,
+3.119 et 3.120. Seuls ses changements du 28 décembre ont eu une relecture
+indépendante. Reste :
 
-Décidé le 27 décembre :
-
-- un type à part, « Ninterval » (un intervalle et ι, sans décoration), et les
-  décorés portent aussi ι, par la valeur 3 de leur octet de décoration, entre
-  `ill` et `trv`, que `decoration_part()` rend `trv` ;
-- `x & y` porte ι si `x` et `y` le portent, `x | y` si `x` ou `y` le porte (la
-  règle de l'article) ;
-- `==` est l'égalité d'ensembles partout, décorés compris : [1, 2] diffère de
-  [1, 2] ∪ {ι}. Pour les décorés, c'est un écart à IEEE 1788-2015, qui compare
-  les parties intervalles : à écrire dans la documentation de la PR.
-
-À décider, avant de coder :
-
-- le nom du type : « Ninterval », ou `total_interval` à la manière de
-  `decorated_interval` ;
-- les constructeurs de {ι} et de [a, b] ∪ {ι}, et la forme texte ;
-- ce que valent `x + inf` (NaI aujourd'hui pour les décorés) et NaI vu comme un
-  « Ninterval » ;
-- quand commencer : après les fusions de #505, #508 et #510, ou empilée sur
-  #510 ;
-- quels types RISC-V viser plus tard, dont il a parlé à propos de
-  l'architecture.
+- **À décider** : `total_interval x{y}` (y nu) compile, là où
+  `decorated_interval x{y}` ne compile pas.
+- **Les fonctions inverses** : **#516** (`todo-w-iota-reverse`, empilée sur
+  #513), ouverte le 29 décembre : 66 fonctions `_rel` pour `total_interval`,
+  les contracteurs minimaux de l'article (*décidé le 29 décembre* : « ajoute
+  les fonctions _rel pour iota_interval », puis « code la version complete »).
+  *Décidé le 29 décembre* : `iota_interval` s'appelle `total_interval`, et
+  `textToIotaInterval` `textToTotalInterval`, dans #513 (`3d041dd4`) et #516
+  (`a67ba846`).
+- **La partie réelle de `add_rel`** : *décidé le 29 décembre*, la version
+  complète : les réels de x sont gardés quand y et z ont ι, ceux de y quand x
+  et z l'ont (sans quoi (x, ι, ι) est perdu ; les autres réciproques à deux
+  arguments de même). « oui, écris ta version complète de l'algorithme dans le
+  manuel et le guide de #516 » : fait (`4e076cd3`). La recette proposée
+  auparavant, `if (!z.has_iota()) x = x & (z - y);`, est son algorithme 5 :
+  correct, mais pas minimal. La description de #516 donne le coût, les
+  questions et sa part de la synthèse.
+- **À décider** : des `_rel` pour `decorated_interval` aussi ? La décision du
+  27 décembre disait « pour les décorés et pour `total_interval` » ; les décorés
+  n'ont que les inverses de `gaol_ieee1788`, qui rendent `trv`.
+- **Le signalement aux auteurs de l'article** : #517, écrit le 29 décembre
+  (« Créer une issue sur github pour signaler l'erreur aux auteurs ») :
+  l'algorithme « optimal » de la page 7 perd des solutions ; leur code publié,
+  qui applique l'algorithme 5, est correct. Rien n'est envoyé
+  (`TODO_AFTER.md` 2.6).
+- **L'architecture commune des intervalles marqués** : codée le 29 décembre
+  dans #508 (`358ca3f8`, `b9120490`), reportée dans #510 (`3bf16f6f`), #513
+  (`609b917e` : `total_interval` est sa classe et `iota_mark`,
+  `gaol_iota.cpp` supprimé) et #516 (`6c73bd32` : les `_rel` restent
+  compilées, appelées par des gabarits, sans quoi des accolades seraient
+  ambiguës avec les `_rel` nues). Résultats des fonctions identiques avant et
+  après (décorés, totaux, réciproques).
+  L'essai a montré que le gabarit sur la classe de base perd les pointeurs vers
+  les fonctions décorées et passe après un gabarit de même nom d'un programme,
+  sans message ; **choix du mainteneur le 29 décembre : garder cette forme**,
+  plutôt qu'une liste de noms par type, un gabarit sur `const D&` ou un alias.
+  De même, ni accolades ni `std::reference_wrapper`, et les opérateurs, amis de
+  la base, n'ont pas de nom. `-fno-honor-infinities` de Clang, placé après les
+  options de `gaol.pc`, casse maintenant les décorés comme les nus. Sans
+  relecture indépendante : le report dans #513 et #516.
+- **Cygwin** : `<math.h>` déclare `infinity()` ; une variable de ce nom dans
+  `tests/project_options.cpp` arrêtait les trois jobs Cygwin (`7a1fc2b0`).
+- **Fonctions en ligne et arrondi** : les deux sommes de `jump_at_half()`
+  avaient suivi les fonctions dans un en-tête installé, ce que refuse
+  `check_inline.py` ; elle est revenue dans la bibliothèque (`1a91386d`,
+  reporté jusqu'à `e9cb5c6d`). Ce contrôle et `check_order.py` ne sont pas
+  dans `ctest` : les lancer après tout code déplacé dans un en-tête.
+- **À décider** : `gaol_ieee1788::intervalToText` écrit `U {iota}`, qui n'est
+  pas un littéral d'IEEE 1788-2015 : garder l'aller-retour, ou écrire le
+  littéral de la norme sans ι (le conseil de la session) ?
+- Plus tard : les types RISC-V dont il a parlé à propos de l'architecture.
 
 ## Reporté pendant #505 : le test du mode par la direction d'arrondi
 
 Sur la réponse du mainteneur du 23 décembre à une question de la session de
-#505 (« reporter dans TODO.md » ; la décision va dans `TODO_DONE.md` avec les
-registres de #505) :
+#505 (« reporter dans TODO.md » ; `TODO_DONE.md` 3.117) :
 
-- **Le test du mode InvalidOperand porté par la direction d'arrondi** (M à L,
-  à reprendre après #505). Avec le mode éteint partout, le test coûte 4
+- **Le test du mode InvalidOperand porté par la direction d'arrondi** (M à L, à
+  reprendre, #505 étant fusionnée). Avec le mode éteint partout, le test coûte 4
   instructions par opération des intervalles SSE2 et NEON : lire le compteur
   partagé des threads au mode allumé, le tester, sauter. Ces instructions
   coûtent 5 à 12 % aux lignes de `doc/compare` dont les opérations ne
