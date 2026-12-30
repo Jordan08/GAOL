@@ -186,6 +186,15 @@ namespace gaol_ieee1788 {
   */
   template <class T, ::gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline interval pown(const interval& x, T p) { return ::gaol_detail::integer_power(x, p); }
+  /*!
+  pown(x, p) with a floating-point p does not compile (GAOL v5): p was cut to
+  an int, and pown([3], 2.5) was [9]. pow(x, p) is the power with a real
+  exponent. The same holds for rootn() and pownRev() below. They are deleted
+  templates and not overloads of a double, next to which an enumeration of
+  underlying type long or unsigned would be an ambiguous order
+  */
+  template <class T, ::gaol_detail::if_floating<T> = 0>
+  interval pown(const interval& x, T p) = delete;
   
   /*!
   pow(x, y): the pow of IEEE 1788-2015 (Table 9.1), on the part of x in
@@ -264,6 +273,9 @@ namespace gaol_ieee1788 {
   //! rootn(x, q) for an integer q of another type: nth_root(x, q) (GAOL v5)
   template <class T, ::gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline interval rootn(const interval& x, T q) { return ::gaol_core::nth_root(x, q); }
+  //! rootn(x, q) with a floating-point q does not compile (GAOL v5), as pown()
+  template <class T, ::gaol_detail::if_floating<T> = 0>
+  interval rootn(const interval& x, T q) = delete;
   //! expm1, exp2m1, exp10m1, log2p1, log10p1, hypot and compoundm1: the functions of GAOL
   using ::gaol_core::compoundm1;
   using ::gaol_core::expm1;
@@ -325,6 +337,11 @@ namespace gaol_ieee1788 {
   }
   template <class T, ::gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline interval pownRev(const interval& c, T p) { return pownRev(c, interval::universe(), p); }
+  //! pownRev(c, x, p) with a floating-point p does not compile (GAOL v5), as pown()
+  template <class T, ::gaol_detail::if_floating<T> = 0>
+  interval pownRev(const interval& c, const interval& x, T p) = delete;
+  template <class T, ::gaol_detail::if_floating<T> = 0>
+  interval pownRev(const interval& c, T p) = delete;
   
   //! sinRev(c, x), cosRev(c, x), tanRev(c, x): asin_rel(c, x), acos_rel(c, x), atan_rel(c, x)
   GAOL_NODISCARD inline interval sinRev(const interval& c, const interval& x) { return ::gaol_core::asin_rel(c, x); }
