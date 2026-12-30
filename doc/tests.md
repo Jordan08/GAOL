@@ -198,7 +198,8 @@ which `numbers` checks there too.
   to be empty for them, as for the ones built from an SSE2 register (GAOL v5).
   The constructor of the interface from a register, `interval(const
   __m128d&)` or `interval(const float64x2_t&)`, gives the empty set for these
-  lanes (GAOL v5, decided on 2026-10-24): the operations took them
+  lanes and signals `UndefinedOperation` (`exceptions`) (GAOL v5, decided on
+  2026-10-24, the signal on 2026-12-28): the operations took them
   for intervals, and `gaol_ieee1788::pow(J, [2])`, `gaol::pow(J, [2])` and
   `sqr(J)` were `[+oo]`, `exp(J)` `[DBL_MAX, +oo]`, `div_rel([2], J, universe)`
   `[0, 0]` and `sqrt_rel(universe, J)` `[+oo]`. `J` has to be empty, and each
@@ -1168,7 +1169,9 @@ which `numbers` checks there too.
   value and signal the exception it names once, or none:
   `UndefinedOperation` for the constructors from numbers that fail
   (`interval(2, 1)`, `interval(NAN)`, `x = +oo`, `centered_form(1, -1)`,
-  `numsToInterval(+oo, -oo)`...), in both namespaces, for the readings that
+  `numsToInterval(+oo, -oo)`...), in both namespaces, for the constructor from
+  a register of the SSE2 and NEON intervals given a lane at −∞ (not the order
+  of its bounds, and not its form without the check), for the readings that
   fail (a text that is no expression, an error of the reader, a null pointer,
   with the `std::invalid_argument` or `std::domain_error` of `gaol`) and for a
   literal that holds no interval anywhere in a text (`[2, 1]`, `[+inf]`,

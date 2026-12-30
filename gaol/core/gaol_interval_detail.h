@@ -110,6 +110,18 @@ namespace gaol_detail {
   const unchecked_bounds_t unchecked_bounds = unchecked_bounds_t();
 
   /*
+    The tag of the constructors from doubles that signal nothing (GAOL v5):
+    interval(l, u, silent) is interval(l, u), the empty set where [l, u] is
+    no interval, without the UndefinedOperation of IEEE 1788-2015 that the
+    constructor of the interface signals then (gaol_core::interval_exception).
+    The code of GAOL builds its intervals with it, and gives it on purpose
+    the NaN bounds of an empty operand or the double of the program, which
+    are no failure of a constructor of the program
+  */
+  struct silent_t {};
+  const silent_t silent = silent_t();
+
+  /*
     The element type of the list that x = {} assigns (GAOL v5). Its only
     constructor takes a reference to a private type, which no value and no
     braces give: a list that holds something, {} included, is assigned as
@@ -121,18 +133,6 @@ namespace gaol_detail {
   public:
     explicit empty_braces(none&);
   };
-
-  /*
-    The tag of the constructors from doubles that signal nothing (GAOL v5):
-    interval(l, u, silent) is interval(l, u), the empty set where [l, u] is
-    no interval, without the UndefinedOperation of IEEE 1788-2015 that the
-    constructor of the interface signals then (gaol_core::interval_exception).
-    The code of GAOL builds its intervals with it, and gives it on purpose
-    the NaN bounds of an empty operand or the double of the program, which
-    are no failure of a constructor of the program
-  */
-  struct silent_t {};
-  const silent_t silent = silent_t();
 
   /*
     The integers GAOL takes as they are (GAOL v5):
