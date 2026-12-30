@@ -1054,6 +1054,15 @@ too: \code{has\_iota()} tells it, and \code{decoration\_part()} is then
   interval \var{d}, takes its $\iota$.
   \code{x += \{\}}, \code{x *= \{\}} and the other assignments combined with
   an operation do not compile with empty braces.
+  A decorated interval holds $\iota$ too:
+  \code{decorated\_interval::with\_iota(x)} and
+  \code{decorated\_interval::only\_iota()} are $x \cup \{\iota\}$ and
+  $\{\iota\}$, decorated \element{trv}, and \code{decorated\_interval d(t)},
+  for a total interval \var{t}, takes its interval part and its $\iota$,
+  decorated \element{trv} with $\iota$ and as \code{new\_dec()} decorates the
+  interval part without it. That constructor is explicit, and braces make no
+  decorated interval from \var{t}: \code{decorated\_interval d\{t\}} does not
+  compile.
   \code{interval\_part()} and \code{has\_iota()} take it apart. It is in
   \code{gaol\_core} and \code{gaol} (\file{gaol/core/gaol\_iota.h}, which
   \file{gaol/gaol.h} includes), \code{gaol\_ieee1788} having none.

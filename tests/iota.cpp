@@ -428,6 +428,36 @@ public:
     TEST_TRUE(is(gaol::fma(total_interval(1.0, 2.0), total_interval(2.0, 3.0), only()), none, true));
   }
 
+  // with_iota(), only_iota() and the constructor from a total_interval of the
+  // decorated intervals
+  void test_decorated_iota()
+  {
+    TEST_TRUE(is(decorated_interval::with_iota(I(1.0, 2.0)), I(1.0, 2.0), true));
+    TEST_TRUE(is(decorated_interval::with_iota(interval::universe()), interval::universe(), true));
+    TEST_TRUE(is(decorated_interval::with_iota(interval::emptyset()), interval::emptyset(), true));
+    TEST_TRUE(is(decorated_interval::only_iota(), interval::emptyset(), true));
+    TEST_TRUE(decorated_interval::only_iota() == gaol::log(decorated_interval(-2.0, -1.0)));
+    // From a total interval: trv where it holds iota, new_dec() of its
+    // interval part otherwise, and back
+    TEST_TRUE(is(decorated_interval(with(I(1.0, 2.0))), I(1.0, 2.0), true));
+    TEST_TRUE(is(decorated_interval(only()), interval::emptyset(), true));
+    const total_interval bounded(1.0, 2.0), entire, none(interval::emptyset());
+    const decorated_interval from_bounded(bounded), from_entire(entire), from_none(none);
+    TEST_TRUE(is(from_bounded, I(1.0, 2.0), false) && from_bounded.decoration_part() == decoration::com);
+    TEST_TRUE(is(from_entire, interval::universe(), false) && from_entire.decoration_part() == decoration::dac);
+    TEST_TRUE(is(from_none, interval::emptyset(), false) && from_none.decoration_part() == decoration::trv);
+    TEST_TRUE(is(total_interval(decorated_interval(with(I(3.0, 4.0)))), I(3.0, 4.0), true));
+    // The constructor is explicit, and braces make no decorated interval
+    static_assert(std::is_constructible<decorated_interval, total_interval>::value, "decorated_interval x(t)");
+    static_assert(!std::is_convertible<total_interval, decorated_interval>::value,
+                  "no implicit conversion from total_interval");
+    static_assert(!decltype(braces_make<decorated_interval, total_interval>(0))::value, "decorated_interval x{t}");
+    static_assert(!decltype(braces_assign<decorated_interval, total_interval>(0))::value, "x = {t}");
+    static_assert(decltype(braces_make<decorated_interval, decorated_interval>(0))::value
+                  && decltype(braces_make<decorated_interval>(0))::value
+                  && decltype(braces_assign<decorated_interval>(0))::value, "x{d}, x{} and x = {}");
+  }
+
   void test_set_operations()
   {
     const interval a = I(1.0, 3.0), b = I(2.0, 4.0);
@@ -671,6 +701,7 @@ GAOL_UNIT_MAIN(iota_test, "iota",
                GAOL_UNIT_TEST(test_unary_functions),
                GAOL_UNIT_TEST(test_powers),
                GAOL_UNIT_TEST(test_binary_functions),
+               GAOL_UNIT_TEST(test_decorated_iota),
                GAOL_UNIT_TEST(test_set_operations),
                GAOL_UNIT_TEST(test_double_operators),
                GAOL_UNIT_TEST(test_comparisons),

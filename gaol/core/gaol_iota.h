@@ -165,6 +165,9 @@ namespace gaol_core {
     friend struct gaol_detail::marked_access;
   };
 
+  GAOL_INLINE decorated_interval::decorated_interval(const total_interval& x)
+    : decorated_interval(x.has_iota() ? with_iota(x.interval_part()) : new_dec(x.interval_part())) {}
+
 } // namespace gaol_core
 
 namespace gaol_detail {
