@@ -476,6 +476,25 @@ namespace
   }
 #  endif
 
+  /*
+    The register constructor fails for the lanes <-inf, r> and <-l, -inf>, of
+    l = +oo or r = -oo, and signals then. It does not check the order of the
+    bounds, and the constructor of GAOL, with the tag unchecked_bounds, checks
+    nothing
+  */
+  const Case register_constructor[] = {
+    { "the lanes of [1, 2]", none, [] { return same(lanes(value(-1.0), value(2.0)), 1.0, 2.0); } },
+    { "the lanes of [-oo, +oo]", none, [] { return same(lanes(value(inf), value(inf)), -inf, inf); } },
+    { "the lanes of the empty set", none, [] { return lanes(nan_value(), nan_value()).is_empty(); } },
+    { "the lanes of [2, 1], the order not checked", none, [] {
+        const interval x = lanes(value(-2.0), value(1.0)); return x.left() == 2.0 && x.right() == 1.0; } },
+    { "the lanes of [+oo, +oo]", undefined, [] { return lanes(value(-inf), value(inf)).is_empty(); } },
+    { "the lanes of [-oo, -oo]", undefined, [] { return lanes(value(inf), value(-inf)).is_empty(); } },
+    { "the lanes of [+oo, 1]", undefined, [] { return lanes(value(-inf), value(1.0)).is_empty(); } },
+    { "the lanes of [1, -oo]", undefined, [] { return lanes(value(-1.0), value(-inf)).is_empty(); } },
+    { "the lanes of [+oo, +oo], unchecked", none, [] { return raw_lanes(value(-inf), value(inf)).right() == inf; } },
+  };
+
   struct Invalid
   {
     const char *name;
@@ -700,6 +719,9 @@ int main()
   check_cases("gaol::textToInterval()", gaol_readings);
   check_cases("the other readers", ieee1788_readings);
   check_cases("the library, which builds its intervals silently", silent_calls);
+#if GAOL_USING_SSE2_INSTRUCTIONS || GAOL_USING_NEON_INSTRUCTIONS
+  check_cases("the register constructor", register_constructor);
+#endif
 #if GAOL_EXCEPTIONS_ENABLED
   check_cases("the readings that throw", gaol_failed_readings);
 #endif
