@@ -366,6 +366,9 @@ namespace gaol_core {
     return gaol_detail::partial_result<D>(m, gaol_detail::inside_or_no_value(inside, a), r);
   }
 
+  template <class D, class I, class M, class T, gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD GAOL_MARKED_BODY D nth_root(const marked_interval<D, I, M>& x, T q) { return nth_root(x, +q); }
+
   // The exponentials, defined and continuous everywhere
   template <class D, class I, class M>
   GAOL_NODISCARD GAOL_MARKED_BODY D exp(const marked_interval<D, I, M>& x)
