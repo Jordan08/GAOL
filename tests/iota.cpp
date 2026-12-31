@@ -441,11 +441,11 @@ public:
     // interval part otherwise, and back
     TEST_TRUE(is(decorated_interval(with(I(1.0, 2.0))), I(1.0, 2.0), true));
     TEST_TRUE(is(decorated_interval(only()), interval::emptyset(), true));
-    const total_interval bounded(1.0, 2.0), entire, none(interval::emptyset());
-    const decorated_interval from_bounded(bounded), from_entire(entire), from_none(none);
+    const total_interval bounded(1.0, 2.0), entire, nothing(interval::emptyset());
+    const decorated_interval from_bounded(bounded), from_entire(entire), from_nothing(nothing);
     TEST_TRUE(is(from_bounded, I(1.0, 2.0), false) && from_bounded.decoration_part() == decoration::com);
     TEST_TRUE(is(from_entire, interval::universe(), false) && from_entire.decoration_part() == decoration::dac);
-    TEST_TRUE(is(from_none, interval::emptyset(), false) && from_none.decoration_part() == decoration::trv);
+    TEST_TRUE(is(from_nothing, interval::emptyset(), false) && from_nothing.decoration_part() == decoration::trv);
     TEST_TRUE(is(total_interval(decorated_interval(with(I(3.0, 4.0)))), I(3.0, 4.0), true));
     // A total interval holds no decoration: without iota, the decoration is
     // that of a new input, com here where floor(d) was def
