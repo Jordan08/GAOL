@@ -566,8 +566,8 @@ public:
     // its operations, the solution -1e-310 of acospi_rel() was lost
     {
       const unsigned int csr = _mm_getcsr();
-      volatile double tiny = -1e-310;
-      const total_interval c = with(I(0.0, 1.0)), t = with(interval(tiny, 2.5));
+      volatile double subnormal_bound = -1e-310;
+      const total_interval c = with(I(0.0, 1.0)), t = with(interval(subnormal_bound, 2.5));
       _mm_setcsr(csr | 0x0040);
       const total_interval r = gaol::acospi_rel(c, t);
       _mm_setcsr(csr);
