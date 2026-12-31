@@ -153,6 +153,12 @@ namespace gaol_detail {
   template <class T>
   using if_integer = typename std::enable_if<is_integer<T>::value, int>::type;
 
+  // An unscoped enumeration, which the bare functions take as the integer it
+  // promotes to, +n; the templates of the marked intervals, which deduce the
+  // type, need an overload for it (GAOL v5)
+  template <class T>
+  using if_unscoped_enum = typename std::enable_if<std::is_enum<T>::value && std::is_convertible<T, int>::value, int>::type;
+
   // Whether every value of the integer type T is a double: the types of 53
   // bits or less (int, short, char...)
   template <class T>

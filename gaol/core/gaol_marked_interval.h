@@ -429,6 +429,13 @@ namespace gaol_core {
     GAOL_NODISCARD friend GAOL_INLINE Derived operator&(const Derived& x, const Derived& y) { return gaol_detail::marked::intersection(x, y); }
     GAOL_NODISCARD friend GAOL_INLINE Derived operator|(const Derived& x, const Derived& y) { return gaol_detail::marked::hull(x, y); }
     GAOL_NODISCARD friend GAOL_INLINE Derived operator%(const Derived& x, const Derived& y) { return gaol_detail::marked::relational_division(x, y); }
+    friend GAOL_INLINE Derived& operator&=(Derived& x, const Derived& y) { return x = x & y; }
+    friend GAOL_INLINE Derived& operator|=(Derived& x, const Derived& y) { return x = x | y; }
+    friend GAOL_INLINE Derived& operator%=(Derived& x, const Derived& y) { return x = x % y; }
+    // Empty braces refused, as for the arithmetic ones
+    friend Derived& operator&=(Derived& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
+    friend Derived& operator|=(Derived& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
+    friend Derived& operator%=(Derived& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
 
     /*!
       Set equality (GAOL v5): the same interval parts, and iota in both or in
@@ -438,12 +445,16 @@ namespace gaol_core {
     GAOL_NODISCARD friend GAOL_INLINE bool operator==(const Derived& x, const Derived& y)
     {
       return !Mark::invalid(gaol_detail::mark_of(x)) && !Mark::invalid(gaol_detail::mark_of(y))
+        && !gaol_detail::invalid_operand(gaol_detail::part(x), gaol_detail::part(y))
         && gaol_detail::part(x).set_eq(gaol_detail::part(y)) && Mark::same(gaol_detail::mark_of(x), gaol_detail::mark_of(y));
     }
-    //! The negation of ==, false for NaI as the other comparisons are
+    //! The negation of ==, false for NaI as the other comparisons are; both are
+    //! false, after a signal, for an object that holds no interval where the
+    //! mode of the thread asks for InvalidOperand, as for the bare intervals
     GAOL_NODISCARD friend GAOL_INLINE bool operator!=(const Derived& x, const Derived& y)
     {
       return !Mark::invalid(gaol_detail::mark_of(x)) && !Mark::invalid(gaol_detail::mark_of(y))
+        && !gaol_detail::invalid_operand(gaol_detail::part(x), gaol_detail::part(y))
         && !(gaol_detail::part(x).set_eq(gaol_detail::part(y)) && Mark::same(gaol_detail::mark_of(x), gaol_detail::mark_of(y)));
     }
 
