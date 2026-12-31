@@ -371,6 +371,13 @@ namespace gaol_core {
   template <class D, class T, gaol_detail::if_iota<D> = 0, gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD GAOL_INLINE total_interval pown_rel(const D& c, T q, const total_interval& x)
   { return gaol_detail::total::pown_rel(c, gaol_detail::integer_as_long_long(q), x); }
+  // q an unscoped enumeration: the integer it promotes to
+  template <class D, class T, gaol_detail::if_iota<D> = 0, gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE total_interval nth_root_rel(const D& c, T q, const total_interval& x)
+  { return nth_root_rel(c, +q, x); }
+  template <class D, class T, gaol_detail::if_iota<D> = 0, gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE total_interval pown_rel(const D& c, T q, const total_interval& x)
+  { return pown_rel(c, +q, x); }
 
 #undef GAOL_TOTAL_REVERSE
 #undef GAOL_TOTAL_REVERSE_2

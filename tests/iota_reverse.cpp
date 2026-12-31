@@ -32,6 +32,10 @@
 #include "unit_tests.h"
 #include <gaol/gaol.h>
 
+#if GAOL_USING_SSE2_INSTRUCTIONS
+#  include <xmmintrin.h>
+#endif
+
 using gaol::interval;
 using gaol::total_interval;
 
@@ -544,6 +548,32 @@ public:
     // 1 - (1 + 2^-30)(1 - 2^-30) = 2^-60, which the rounded product would lose
     TEST_TRUE(is(gaol::fma_addend_rel(X(1.0), X(1.0 + std::ldexp(1.0, -30)), X(1.0 - std::ldexp(1.0, -30)), X(-1.0, 1.0)),
                  I(std::ldexp(1.0, -60)), false));
+
+    // c - a's sum overflows: the t of a b + d = c is 2
+    TEST_TRUE(is(gaol::fma_rel(X(1e308), X(1e308), X(-1e308), X(-inf, inf)), I(2.0), false));
+    // The periodic reverses far from 0, where a bound of x must not be kept
+    const double far_away = 1073741824.0; // 2^30
+    TEST_TRUE(is(gaol::asinpi_rel(X(1.0), X(far_away, far_away + 10.0)), I(far_away + 0.5, far_away + 8.5), false));
+    TEST_TRUE(is(gaol::acospi_rel(X(1.0), X(far_away + 1.0, far_away + 10.0)), I(far_away + 2.0, far_away + 10.0), false));
+    TEST_TRUE(is(gaol::atanpi_rel(X(0.0), X(far_away + 0.5, far_away + 10.5)), I(far_away + 1.0, far_away + 10.0), false));
+    // An unscoped enumeration is an integer order, as for the bare intervals
+    enum order { second = 2 };
+    TEST_TRUE(gaol::pown_rel(X(4.0), second, X(-3.0, 3.0)) == gaol::pown_rel(X(4.0), 2, X(-3.0, 3.0)));
+    TEST_TRUE(gaol::nth_root_rel(X(2.0), second, X(-9.0, 9.0)) == gaol::nth_root_rel(X(2.0), 2, X(-9.0, 9.0)));
+#if GAOL_USING_SSE2_INSTRUCTIONS && !defined(_M_IX86) && !defined(__i386__)
+    // The periodic reverses compute on doubles: under the denormals-are-zero
+    // of the caller, which a build with GAOL_PRESERVE_ROUNDING keeps between
+    // its operations, the solution -1e-310 of acospi_rel() was lost
+    {
+      const unsigned int csr = _mm_getcsr();
+      volatile double tiny = -1e-310;
+      const total_interval c = with(I(0.0, 1.0)), t = with(interval(tiny, 2.5));
+      _mm_setcsr(csr | 0x0040);
+      const total_interval r = gaol::acospi_rel(c, t);
+      _mm_setcsr(csr);
+      TEST_TRUE(r.has_iota() && r.interval_part().left() == -1e-310 && r.interval_part().right() == 2.5);
+    }
+#endif
 
     // An argument with no value leaves nothing
     TEST_TRUE(is(gaol::add_rel(only(), total_interval(none), with(I(0.0, 1.0))), none, false));

@@ -136,7 +136,10 @@ namespace {
   inline total_interval unary_rel(const total_interval& c, const total_interval& x, interval real, Outside outside)
   {
     if (c.has_iota()) {
+      // outside() computes on the bounds: upward, the flush modes cleared
+      GAOL_RND_ENTER();
       real |= outside(x.interval_part());
+      GAOL_RND_LEAVE();
     }
     return total_of(real, c.has_iota() && x.has_iota());
   }
@@ -160,10 +163,12 @@ namespace {
     if (c.has_iota() && y.has_iota()) {
       r = x.interval_part();
     } else {
+      GAOL_RND_ENTER();
       r = real(c.interval_part(), y.interval_part(), x.interval_part());
       if (c.has_iota()) {
         r |= outside(y.interval_part(), x.interval_part());
       }
+      GAOL_RND_LEAVE();
     }
     return total_of(r, c.has_iota() && x.has_iota());
   }
@@ -176,10 +181,35 @@ namespace {
     if (has_no_value(y) || has_no_value(z)) {
       return total_interval(interval::emptyset());
     }
-    const interval r = (c.has_iota() && (y.has_iota() || z.has_iota()))
-      ? x.interval_part()
-      : real(c.interval_part(), y.interval_part(), z.interval_part(), x.interval_part());
+    interval r = x.interval_part();
+    if (!(c.has_iota() && (y.has_iota() || z.has_iota()))) {
+      GAOL_RND_ENTER();
+      r = real(c.interval_part(), y.interval_part(), z.interval_part(), x.interval_part());
+      GAOL_RND_LEAVE();
+    }
     return total_of(r, c.has_iota() && x.has_iota());
+  }
+
+  inline bool is_bounded(const interval& x)
+  {
+    return x.left() > -GAOL_INFINITY && x.right() < GAOL_INFINITY;
+  }
+
+  /*
+    The t of x with s t + u in c, s t being in c - u. Where c - u overflows,
+    c and u bounded, the halves of c and u, exact but for the subnormals and
+    rounded outwards, give its half, whose quotient by the half of s is the
+    same: with c = u = 1e308 in magnitude, c - u was [DBL_MAX, +oo] and t was
+    [1.79, +oo] where it is [2]
+  */
+  inline interval factor_rel(const interval& c, const interval& s, const interval& u, const interval& t)
+  {
+    const interval d = c - u;
+    const interval r = gaol_core::div_rel(d, s, t);
+    if (!d.is_empty() && !is_bounded(d) && is_bounded(c) && is_bounded(u)) {
+      return r & gaol_core::div_rel(0.5*c - 0.5*u, 0.5*s, t);
+    }
+    return r;
   }
 
   /*
@@ -404,14 +434,22 @@ namespace total {
 
   total_interval round_ties_to_even_rel(const total_interval& c, const total_interval& x)
   {
-    return unary_rel(c, x, nearest_rel(c.interval_part(), x.interval_part(),
-                                       [](const interval& t) { return gaol_core::round_ties_to_even(t); }));
+    // Its helpers compute on doubles: upward, the flush modes cleared
+    GAOL_RND_ENTER();
+    const total_interval r = unary_rel(c, x, nearest_rel(c.interval_part(), x.interval_part(),
+                                                         [](const interval& t) { return gaol_core::round_ties_to_even(t); }));
+    GAOL_RND_LEAVE();
+    return r;
   }
 
   total_interval round_ties_to_away_rel(const total_interval& c, const total_interval& x)
   {
-    return unary_rel(c, x, nearest_rel(c.interval_part(), x.interval_part(),
-                                       [](const interval& t) { return gaol_core::round_ties_to_away(t); }));
+    // Its helpers compute on doubles: upward, the flush modes cleared
+    GAOL_RND_ENTER();
+    const total_interval r = unary_rel(c, x, nearest_rel(c.interval_part(), x.interval_part(),
+                                                         [](const interval& t) { return gaol_core::round_ties_to_away(t); }));
+    GAOL_RND_LEAVE();
+    return r;
   }
 
   // GAOL has no reverse of erf: x is kept where it holds a solution or may
@@ -621,8 +659,12 @@ namespace total {
     const interval cc = c.interval_part();
     const interval a = gaol_core::asinpi(cc);
     const interval base[2] = { a, interval(1.0) - a };
-    return unary_rel(c, x, periodic_hull(cc, base, 2, 2.0, x.interval_part(),
-                                         [](const interval& t) { return gaol_core::sinpi(t); }));
+    // Its helpers compute on doubles: upward, the flush modes cleared
+    GAOL_RND_ENTER();
+    const total_interval r = unary_rel(c, x, periodic_hull(cc, base, 2, 2.0, x.interval_part(),
+                                                           [](const interval& t) { return gaol_core::sinpi(t); }));
+    GAOL_RND_LEAVE();
+    return r;
   }
 
   total_interval acospi_rel(const total_interval& c, const total_interval& x)
@@ -630,17 +672,25 @@ namespace total {
     const interval cc = c.interval_part();
     const interval a = gaol_core::acospi(cc);
     const interval base[2] = { a, -a };
-    return unary_rel(c, x, periodic_hull(cc, base, 2, 2.0, x.interval_part(),
-                                         [](const interval& t) { return gaol_core::cospi(t); }));
+    // Its helpers compute on doubles: upward, the flush modes cleared
+    GAOL_RND_ENTER();
+    const total_interval r = unary_rel(c, x, periodic_hull(cc, base, 2, 2.0, x.interval_part(),
+                                                           [](const interval& t) { return gaol_core::cospi(t); }));
+    GAOL_RND_LEAVE();
+    return r;
   }
 
   total_interval atanpi_rel(const total_interval& c, const total_interval& x)
   {
     const interval cc = c.interval_part();
     const interval base[1] = { gaol_core::atanpi(cc) };
-    return unary_rel(c, x, periodic_hull(cc, base, 1, 1.0, x.interval_part(),
-                                         [](const interval& t) { return gaol_core::tanpi(t); }),
-                     half_integers);
+    // Its helpers compute on doubles: upward, the flush modes cleared
+    GAOL_RND_ENTER();
+    const total_interval r = unary_rel(c, x, periodic_hull(cc, base, 1, 1.0, x.interval_part(),
+                                                           [](const interval& t) { return gaol_core::tanpi(t); }),
+                                       half_integers);
+    GAOL_RND_LEAVE();
+    return r;
   }
 
   total_interval sinpi_rel(const total_interval& c, const total_interval& x)
@@ -743,9 +793,7 @@ namespace total {
   total_interval fma_rel(const total_interval& z, const total_interval& b, const total_interval& d, const total_interval& a)
   {
     // a b + d in z where a b is in z - d
-    return ternary_rel(z, b, d, a, [](const interval& c, const interval& s, const interval& u, const interval& t) {
-      return gaol_core::div_rel(c - u, s, t);
-    });
+    return ternary_rel(z, b, d, a, factor_rel);
   }
 
   total_interval fma_addend_rel(const total_interval& z, const total_interval& a, const total_interval& b, const total_interval& d)
