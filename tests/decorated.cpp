@@ -51,6 +51,11 @@ using gaol::interval;
 using gaol::decoration;
 using gaol::decorated_interval;
 
+// set_dec(), operator<< and the functions of a program take a decoration by
+// value, from code that another compiler may have built: GCC and Clang agree
+// on an int, not on a type of one byte
+static_assert(std::is_same<std::underlying_type<decoration>::type, int>::value, "decoration is an int");
+
 namespace {
 
   const double inf = std::numeric_limits<double>::infinity();
