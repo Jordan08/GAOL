@@ -61,9 +61,12 @@ namespace gaol_core {
   /*!
     The decorations of 11.2, in their propagation order (ill < trv < def < dac
     < com), with the values of their octets in 14.4, so that the comparisons
-    of the enumeration compare them in that order (GAOL v5)
+    of the enumeration compare them in that order (GAOL v5). An int and not a
+    type of one octet, as interval_exception: GCC may leave other bytes beside
+    the byte of a narrower one in its register, which code built by Clang
+    reads whole
   */
-  enum class decoration : unsigned char {
+  enum class decoration : int {
     ill = 0,
     trv = 4,
     def = 8,
@@ -314,11 +317,9 @@ namespace gaol_core {
     Empty_trv for the empty set and def, dac or com, x_dac for an unbounded
     x and com; NaI for ill, after a signal of UndefinedOperation (GAOL v5).
     Empty_trv too for an object that holds no interval, which new_dec() keeps
-    as its interval part. Inline, d reaching the library as an int: GCC leaves
-    other bytes beside the byte of a decoration in its register, which a
-    library built by Clang reads
+    as its interval part
   */
-  GAOL_NODISCARD GAOL_INLINE decorated_interval set_dec(const interval& x, decoration d);
+  GAOL_NODISCARD GAOL_PUBLIC decorated_interval set_dec(const interval& x, decoration d);
   //! NaI, the ill-formed decorated interval (11.3)
   GAOL_NODISCARD GAOL_INLINE decorated_interval nai();
 
@@ -340,13 +341,11 @@ namespace gaol_detail {
   template <class D>
   using if_decorated = typename std::enable_if<std::is_convertible<const D&, const gaol_core::decorated_interval&>::value, int>::type;
 
-  // The decorated functions that stay in the library: the texts, and set_dec()
+  // The decorated functions that stay in the library: the texts
   namespace dec {
   using gaol_core::decorated_interval;
   GAOL_PUBLIC std::string exact_string(const decorated_interval& x);
   GAOL_PUBLIC std::string interval_to_text(const decorated_interval& x);
-  // gaol_core::set_dec(), d as an int
-  GAOL_PUBLIC decorated_interval set_dec(const gaol_core::interval& x, int d);
 
   // The reverse functions (gaol/core/gaol_marked_reverse.cpp)
   GAOL_PUBLIC decorated_interval sqr_rel(const decorated_interval& c, const decorated_interval& x);
@@ -443,11 +442,6 @@ namespace gaol_core {
   GAOL_INLINE decorated_interval decorated_interval::only_iota()
   {
     return decorated_interval(interval::emptyset(), gaol_detail::decoration_trv_iota);
-  }
-
-  GAOL_INLINE decorated_interval set_dec(const interval& x, decoration d)
-  {
-    return gaol_detail::dec::set_dec(x, static_cast<int>(d));
   }
 
   template <class T, typename std::enable_if<std::is_convertible<const T&, interval>::value
