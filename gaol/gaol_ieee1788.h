@@ -767,6 +767,9 @@ namespace gaol_ieee1788 {
     const decorated_interval& x = operand;
     return ::gaol_core::nth_root(x, q);
   }
+  //! rootn(x, q) for an unscoped enumeration, the integer it promotes to
+  template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD inline decorated_interval rootn(const D& operand, T q) { return rootn(operand, +q); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval logp1(const decorated_interval& x) { return ::gaol_core::log1p(x); }
   template <int = 0>

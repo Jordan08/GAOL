@@ -28,11 +28,12 @@
   standard): the arithmetic operators, with a double as an exact parameter
   (x + 2.0 as x + [2]_com, a double that is no finite number giving NaI)
   and an integer as the tightest interval containing it, decorated com,
-  the functions of Table 9.1 and of Table 10.5 that GAOL has, the reverse
-  functions, the cancellative operations, the intersection and the union,
-  which decorate their results trv (11.7.1), and the numeric and boolean
-  functions, which discard the decorations and return NaN or false for NaI
-  (11.7.2).
+  the functions of Table 9.1 and of Table 10.5 that GAOL has, the
+  cancellative operations, the intersection and the union, which decorate
+  their results trv (11.7.1). The reverse functions, the numeric and the
+  boolean functions take decorated intervals in gaol_ieee1788 alone: the
+  first decorate their results trv, the others discard the decorations and
+  return NaN or false for NaI (11.7.2).
 
   The operators of the decorated intervals are those of marked_interval
   (gaol/core/gaol_marked_interval.h), and their functions those of the marked
@@ -216,6 +217,9 @@ namespace gaol_core {
     */
     template <class T, typename std::enable_if<std::is_arithmetic<T>::value, int>::type = 0>
     decorated_interval& operator=(T n) { return *this = decorated_interval(n); }
+    //! x = n for an unscoped enumeration, the integer it promotes to
+    template <class T, gaol_detail::if_unscoped_enum<T> = 0>
+    decorated_interval& operator=(T n) { return *this = decorated_interval(+n); }
     /*!
       x = y, y a bare interval, assigns new_dec(y) (GAOL v5, decided on
       2026-12-28), where the standard has newDec written out. A type that
