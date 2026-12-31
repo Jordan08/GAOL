@@ -134,6 +134,9 @@ namespace gaol_core {
     */
     template <class T, typename std::enable_if<std::is_arithmetic<T>::value, int>::type = 0>
     total_interval& operator=(T n) { return *this = total_interval(n); }
+    //! x = n for an unscoped enumeration, the integer it promotes to
+    template <class T, gaol_detail::if_unscoped_enum<T> = 0>
+    total_interval& operator=(T n) { return *this = total_interval(+n); }
     template <class T, typename std::enable_if<std::is_convertible<const T&, decorated_interval>::value
                                                && !std::is_convertible<const T&, total_interval>::value, int>::type = 0>
     total_interval& operator=(const T& y)

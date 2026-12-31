@@ -290,6 +290,12 @@ public:
     TEST_TRUE(is(z, I(7.0, 7.0), false));
     z = (std::int64_t(1) << 53) + 1;
     TEST_TRUE(is(z, I(9007199254740992.0, 9007199254740994.0), false));
+    // an unscoped enumeration is the integer it promotes to
+    enum number { three = 3 };
+    z = with(I(1.0, 2.0));
+    z = three;
+    TEST_TRUE(is(z, I(3.0, 3.0), false));
+    TEST_TRUE(gaol::nth_root(with(I(1.0, 8.0)), three) == gaol::nth_root(with(I(1.0, 8.0)), 3));
     z = with(I(1.0, 2.0));
     z = I(3.0, 4.0);
     TEST_TRUE(is(z, I(3.0, 4.0), false));
@@ -440,6 +446,15 @@ public:
         TEST_TRUE(is(gaol::cancel_minus(x, y), gaol::cancel_minus(a, b), ix || iy));
         TEST_TRUE(is(gaol::cancel_plus(x, y), gaol::cancel_plus(a, b), ix || iy));
         TEST_TRUE(is(gaol::integer(x), gaol::integer(a), ix));
+        total_interval w = x;
+        w &= y;
+        TEST_TRUE(w == (x & y));
+        w = x;
+        w |= y;
+        TEST_TRUE(w == (x | y));
+        w = x;
+        w %= y;
+        TEST_TRUE(w == x % y);
         const decorated_interval dx = ix ? dec_iota(a) : dec(a), dy = iy ? dec_iota(b) : dec(b);
         TEST_TRUE(is(dx & dy, I(2.0, 3.0), ix && iy));
         TEST_TRUE(is(dx | dy, I(1.0, 4.0), ix || iy));
