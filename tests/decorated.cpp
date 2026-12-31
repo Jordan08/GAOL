@@ -12,9 +12,12 @@
 /*
   The decorated intervals of IEEE 1788-2015 (Clause 11, 12.12; GAOL v5):
   new_dec(), set_dec(), nai() and the parts, the decorated constructors and
-  their signals, the min rule of 11.6 and the decorations of the operators,
-  com becoming dac on overflow (11.9), NaI through them; and the braces, which
-  make bare intervals alone.
+  their signals, the min rule of 11.6 and the strongest local decoration of
+  each operation (12.12.2) at the edges of its domain and of its continuity,
+  com becoming dac on overflow (11.9), NaI through every operation, the
+  trivial decorations of 11.7.1, and the decorations under the modes that
+  flush the subnormals to zero, which the domain tests on the bounds compared
+  as bounds do not see; and the braces, which make bare intervals alone.
 */
 
 #include <algorithm>
@@ -448,24 +451,488 @@ public:
 
   }
 
-  // The intersection, the union and the relational division, which are no
-  // interval extensions (11.7.1): trv, NaI for a NaI input
+  // The functions with a domain (Table 9.1, Table 10.5): trv where the input
+  // leaves it, com inside and bounded, and at its edges
+  void test_partial_functions()
+  {
+    using gaol::decorated_interval;
+    TEST_TRUE(has(sqrt(dv(0.0, 4.0, decoration::com)), 0.0, 2.0, decoration::com));
+    TEST_TRUE(has(sqrt(dv(-0.0, 4.0, decoration::com)), 0.0, 2.0, decoration::com));
+    TEST_TRUE(has(sqrt(dv(-1.0, 4.0, decoration::com)), 0.0, 2.0, decoration::trv));
+    TEST_TRUE(has(sqrt(dv(-4.0, -1.0, decoration::com)), 1.0, 0.0, decoration::trv));
+    TEST_TRUE(has(sqrt(dv(4.0, inf, decoration::dac)), 2.0, inf, decoration::dac));
+    TEST_TRUE(dec(log(dv(0.0, 1.0, decoration::com))) == decoration::trv);
+    TEST_TRUE(has(log(dv(1.0, 1.0, decoration::com)), 0.0, 0.0, decoration::com));
+    TEST_TRUE(dec(log2(dv(-0.0, 1.0, decoration::com))) == decoration::trv);
+    TEST_TRUE(dec(log10(dv(1.0, 10.0, decoration::def))) == decoration::def);
+    TEST_TRUE(dec(log1p(dv(-1.0, 1.0, decoration::com))) == decoration::trv);
+    TEST_TRUE(dec(log1p(dv(-0.5, 1.0, decoration::com))) == decoration::com);
+    TEST_TRUE(dec(log2p1(dv(-1.0, 0.0, decoration::com))) == decoration::trv);
+    TEST_TRUE(dec(log10p1(dv(0.0, 9.0, decoration::com))) == decoration::com);
+    TEST_TRUE(dec(asin(dv(-1.0, 1.0, decoration::com))) == decoration::com);
+    TEST_TRUE(dec(asin(dv(-1.0, 1.5, decoration::com))) == decoration::trv);
+    TEST_TRUE(dec(acos(dv(-2.0, 1.0, decoration::com))) == decoration::trv);
+    TEST_TRUE(dec(asinpi(dv(0.0, 1.0, decoration::dac))) == decoration::dac);
+    TEST_TRUE(dec(acospi(dv(1.0, 2.0, decoration::com))) == decoration::trv);
+    TEST_TRUE(dec(acosh(dv(1.0, 2.0, decoration::com))) == decoration::com);
+    TEST_TRUE(dec(acosh(dv(0.5, 2.0, decoration::com))) == decoration::trv);
+    TEST_TRUE(dec(atanh(dv(-0.5, 0.5, decoration::com))) == decoration::com);
+    TEST_TRUE(dec(atanh(dv(-1.0, 0.5, decoration::com))) == decoration::trv);
+    TEST_TRUE(dec(atanh(dv(-0.5, 1.0, decoration::com))) == decoration::trv);
+    TEST_TRUE(dec(rsqrt(dv(0.0, 4.0, decoration::com))) == decoration::trv);
+    TEST_TRUE(dec(rsqrt(dv(1.0, 4.0, decoration::com))) == decoration::com);
+    TEST_TRUE(dec(inverse(dv(-1.0, 1.0, decoration::com))) == decoration::trv);
+    TEST_TRUE(has(inverse(dv(2.0, 4.0, decoration::com)), 0.25, 0.5, decoration::com));
+    // 1/[2^-1074, 1] overflows: dac
+    TEST_TRUE(has(inverse(dv(tiny, 1.0, decoration::com)), 1.0, inf, decoration::dac));
+    TEST_TRUE(no_signal());
+  }
+
+  // The integer powers and the roots (Table 9.1, Table 10.5)
+  void test_powers()
+  {
+    const decorated_interval z = dv(-1.0, 2.0, decoration::com);
+    TEST_TRUE(has(gaol_core::gaol_pown_ll(z, 2), 0.0, 4.0, decoration::com));
+    TEST_TRUE(has(gaol_core::gaol_pown_ll(z, 0), 1.0, 1.0, decoration::com));
+    TEST_TRUE(dec(gaol_core::gaol_pown_ll(z, -2)) == decoration::trv);
+    TEST_TRUE(has(gaol_core::gaol_pown_ll(dv(1.0, 2.0, decoration::com), -1), 0.5, 1.0, decoration::com));
+    TEST_TRUE(dec(gaol::nth_root(z, 3)) == decoration::com);
+    TEST_TRUE(dec(gaol::nth_root(z, 2)) == decoration::trv);
+    TEST_TRUE(dec(gaol::nth_root(dv(0.0, 4.0, decoration::com), 2)) == decoration::com);
+    TEST_TRUE(dec(gaol::nth_root(dv(0.0, 4.0, decoration::com), -2)) == decoration::trv);
+    TEST_TRUE(dec(gaol::nth_root(dv(1.0, 4.0, decoration::com), -2)) == decoration::com);
+    TEST_TRUE(dec(gaol::nth_root(z, -3)) == decoration::trv);
+    // an unscoped enumeration is the integer it promotes to, as with the bare
+    // functions
+    enum order { third = 3 };
+    TEST_TRUE(same(gaol::nth_root(z, third), gaol::nth_root(z, 3)));
+    // nth_root(x, 0) is empty in GAOL: Empty_trv; NaI stays NaI
+    TEST_TRUE(has(gaol::nth_root(z, 0), 1.0, 0.0, decoration::trv));
+    TEST_TRUE(is_nai(gaol::nth_root(gaol::nai(), 0)));
+    // NaI where the bare power of the empty set would be a constant
+    TEST_TRUE(is_nai(gaol_core::gaol_pown_ll(gaol::nai(), 0)) && is_nai(gaol::pow(gaol::nai(), 0.0)));
+    TEST_TRUE(is_nai(gaol::pow(gaol::nai(), dv(0.0, 0.0, decoration::com))));
+    // the integers of other types, as for the bare intervals
+    TEST_TRUE(has(gaol::pow(z, 2L), 0.0, 4.0, decoration::com) && has(gaol::pow(z, 2u), 0.0, 4.0, decoration::com));
+    TEST_TRUE(dec(gaol::pow(z, -1LL)) == decoration::trv);
+    TEST_TRUE(dec(gaol::nth_root(z, -2LL)) == decoration::trv && has(gaol::nth_root(z, 0ULL), 1.0, 0.0, decoration::trv));
+    TEST_TRUE(no_signal());
+  }
+
+  // pow: the standard one, defined for x > 0 and for x = 0 where y > 0, and
+  // GAOL's, decorated as the function it computes (GAOL v5)
+  void test_pow()
+  {
+    const decorated_interval x01 = dv(0.0, 1.0, decoration::com);
+    const decorated_interval y12 = dv(1.0, 2.0, decoration::com);
+    // gaol::pow: the integer power for a point integer exponent, dac where
+    // the exponent is 0 and the base holds 0, h not being continuous at (0, 0)
+    TEST_TRUE(has(gaol::pow(x01, dv(0.0, 0.0, decoration::com)), 1.0, 1.0, decoration::dac));
+    TEST_TRUE(has(gaol::pow(dv(1.0, 2.0, decoration::com), dv(0.0, 0.0, decoration::com)), 1.0, 1.0, decoration::com));
+    TEST_TRUE(has(gaol::pow(dv(-2.0, -1.0, decoration::com), dv(3.0, 3.0, decoration::com)), -8.0, -1.0, decoration::com));
+    TEST_TRUE(dec(gaol::pow(dv(-2.0, 1.0, decoration::com), dv(-1.0, -1.0, decoration::com))) == decoration::trv);
+    // a y that is no point: defined but not continuous at (0, 0): def
+    TEST_TRUE(dec(gaol::pow(x01, dv(0.0, 1.0, decoration::com))) == decoration::def);
+    TEST_TRUE(dec(gaol::pow(x01, y12)) == decoration::com);
+    TEST_TRUE(dec(gaol::pow(x01, dv(-1.0, 1.0, decoration::com))) == decoration::trv);
+    TEST_TRUE(dec(gaol::pow(dv(-1.0, 1.0, decoration::com), y12)) == decoration::trv);
+    // a point y that is no integer: the standard pow
+    TEST_TRUE(dec(gaol::pow(x01, dv(0.5, 0.5, decoration::com))) == decoration::com);
+    TEST_TRUE(dec(gaol::pow(x01, dv(-0.5, -0.5, decoration::com))) == decoration::trv);
+    // gaol::pow(x, p) and gaol::pow(x, e)
+    TEST_TRUE(has(gaol::pow(x01, 0.0), 1.0, 1.0, decoration::dac));
+    TEST_TRUE(dec(gaol::pow(dv(-2.0, -1.0, decoration::com), 2.0)) == decoration::com);
+    TEST_TRUE(dec(gaol::pow(dv(-2.0, -1.0, decoration::com), 2.5)) == decoration::trv);
+    TEST_TRUE(is_nai(gaol::pow(x01, std::nan(""))));
+    TEST_TRUE(has(gaol::pow(x01, 0), 1.0, 1.0, decoration::com));
+    TEST_TRUE(dec(gaol::pow(x01, -1)) == decoration::trv);
+    // compoundm1, defined for x > -1, and for x = -1 where y > 0
+    TEST_TRUE(dec(compoundm1(dv(-1.0, 1.0, decoration::com), y12)) == decoration::com);
+    TEST_TRUE(dec(compoundm1(dv(-1.0, 1.0, decoration::com), dv(0.0, 1.0, decoration::com))) == decoration::trv);
+    TEST_TRUE(dec(compoundm1(dv(-2.0, 1.0, decoration::com), y12)) == decoration::trv);
+    TEST_TRUE(dec(compoundm1(dv(-0.5, 1.0, decoration::dac), dv(-1.0, 1.0, decoration::com))) == decoration::dac);
+    TEST_TRUE(no_signal());
+  }
+
+  // The functions defined and continuous everywhere: the min rule, and com
+  // becoming dac on overflow
+  void test_continuous_functions()
+  {
+    const decorated_interval a = dv(-1.0, 1.0, decoration::com);
+    TEST_TRUE(dec(exp(a)) == decoration::com && dec(exp2(a)) == decoration::com && dec(exp10(a)) == decoration::com);
+    TEST_TRUE(dec(expm1(a)) == decoration::com && dec(exp2m1(a)) == decoration::com && dec(exp10m1(a)) == decoration::com);
+    TEST_TRUE(dec(sin(a)) == decoration::com && dec(cos(a)) == decoration::com && dec(atan(a)) == decoration::com);
+    TEST_TRUE(dec(sinpi(a)) == decoration::com && dec(cospi(a)) == decoration::com && dec(atanpi(a)) == decoration::com);
+    TEST_TRUE(dec(sinh(a)) == decoration::com && dec(cosh(a)) == decoration::com && dec(tanh(a)) == decoration::com);
+    TEST_TRUE(dec(asinh(a)) == decoration::com && dec(abs(a)) == decoration::com && dec(sqr(a)) == decoration::com);
+    TEST_TRUE(dec(erf(a)) == decoration::com && dec(erfc(a)) == decoration::com);
+    TEST_TRUE(dec(min(a, dv(0.0, inf, decoration::dac))) == decoration::dac);
+    TEST_TRUE(dec(max(a, dv(0.0, 2.0, decoration::def))) == decoration::def);
+    TEST_TRUE(dec(hypot(a, a)) == decoration::com);
+    TEST_TRUE(dec(fma(a, a, dv(0.0, 1.0, decoration::trv))) == decoration::trv);
+    // overflow
+    TEST_TRUE(has(exp(dv(1000.0, 1000.0, decoration::com)), dmax, inf, decoration::dac));
+    TEST_TRUE(dec(cosh(dv(1000.0, 1000.0, decoration::com))) == decoration::dac);
+    TEST_TRUE(dec(sqr(dv(dmax, dmax, decoration::com))) == decoration::dac);
+    TEST_TRUE(dec(exp(dv(-inf, 0.0, decoration::dac))) == decoration::dac);
+    // NaI
+    TEST_TRUE(is_nai(exp(gaol::nai())) && is_nai(min(a, gaol::nai())) && is_nai(fma(a, gaol::nai(), a)));
+    TEST_TRUE(no_signal());
+  }
+
+  // The tangents, from their results: trv where the input holds a pole
+  void test_tangents()
+  {
+    TEST_TRUE(dec(tan(dv(-1.0, 1.0, decoration::com))) == decoration::com);
+    TEST_TRUE(dec(tan(dv(1.0, 2.0, decoration::com))) == decoration::trv);
+    TEST_TRUE(dec(tan(dv(0.0, inf, decoration::dac))) == decoration::trv);
+    TEST_TRUE(dec(tanpi(dv(-0.25, 0.25, decoration::com))) == decoration::com);
+    TEST_TRUE(dec(tanpi(dv(0.25, 0.5, decoration::com))) == decoration::trv);
+    TEST_TRUE(dec(tanpi(dv(0.5, 1.0, decoration::dac))) == decoration::trv);
+    // a point half-integer is a pole of tanpi(): the empty set, with trv (11.4)
+    TEST_TRUE(has(tanpi(dv(0.5, 0.5, decoration::com)), 1.0, 0.0, decoration::trv));
+    TEST_TRUE(has(tanpi(dv(-1.5, -1.5, decoration::dac)), 1.0, 0.0, decoration::trv));
+    TEST_TRUE(has(tanpi(dv(1e15 + 0.5, 1e15 + 0.5, decoration::com)), 1.0, 0.0, decoration::trv));
+    TEST_TRUE(no_signal());
+  }
+
+  // atan2(y, x): trv for a box that holds (0, 0), def across the half-line y =
+  // 0, x < 0, dac for a box that reaches it from above, com elsewhere
+  void test_atan2()
+  {
+    TEST_TRUE(dec(atan2(dv(-1.0, 1.0, decoration::com), dv(-1.0, 1.0, decoration::com))) == decoration::trv);
+    TEST_TRUE(dec(atan2(dv(-1.0, 1.0, decoration::com), dv(-2.0, -1.0, decoration::com))) == decoration::def);
+    TEST_TRUE(dec(atan2(dv(-1.0, 0.0, decoration::com), dv(-2.0, -1.0, decoration::com))) == decoration::def);
+    TEST_TRUE(dec(atan2(dv(0.0, 1.0, decoration::com), dv(-2.0, -1.0, decoration::com))) == decoration::dac);
+    TEST_TRUE(dec(atan2(dv(-0.0, 1.0, decoration::com), dv(-2.0, -1.0, decoration::com))) == decoration::dac);
+    TEST_TRUE(dec(atan2(dv(-1.0, 1.0, decoration::com), dv(1.0, 2.0, decoration::com))) == decoration::com);
+    TEST_TRUE(dec(atan2(dv(1.0, 2.0, decoration::com), dv(-2.0, 2.0, decoration::com))) == decoration::com);
+    TEST_TRUE(dec(atan2pi(dv(-1.0, 1.0, decoration::dac), dv(-2.0, -1.0, decoration::com))) == decoration::def);
+    TEST_TRUE(dec(atan2pi(dv(1.0, 2.0, decoration::dac), dv(1.0, 2.0, decoration::com))) == decoration::dac);
+    TEST_TRUE(no_signal());
+  }
+
+  // sign, the roundings to an integer: def where they jump inside the
+  // input, dac where they only jump at a bound of it, com otherwise
+  void test_steps()
+  {
+    TEST_TRUE(has(floor(dv(1.1, 1.9, decoration::com)), 1.0, 1.0, decoration::com));
+    TEST_TRUE(has(floor(dv(1.0, 1.9, decoration::com)), 1.0, 1.0, decoration::dac));
+    TEST_TRUE(has(floor(dv(1.5, 2.0, decoration::com)), 1.0, 2.0, decoration::def));
+    TEST_TRUE(has(floor(dv(1.5, inf, decoration::dac)), 1.0, inf, decoration::def));
+    TEST_TRUE(has(ceil(dv(1.1, 2.0, decoration::com)), 2.0, 2.0, decoration::dac));
+    TEST_TRUE(has(ceil(dv(1.1, 1.9, decoration::com)), 2.0, 2.0, decoration::com));
+    TEST_TRUE(has(ceil(dv(1.0, 1.9, decoration::com)), 1.0, 2.0, decoration::def));
+    TEST_TRUE(has(trunc(dv(-0.5, 0.5, decoration::com)), 0.0, 0.0, decoration::com));
+    TEST_TRUE(has(trunc(dv(0.0, 0.5, decoration::com)), 0.0, 0.0, decoration::com));
+    TEST_TRUE(has(trunc(dv(1.0, 1.5, decoration::com)), 1.0, 1.0, decoration::dac));
+    TEST_TRUE(has(trunc(dv(-1.5, -1.0, decoration::com)), -1.0, -1.0, decoration::dac));
+    TEST_TRUE(dec(trunc(dv(-1.0, 0.5, decoration::com))) == decoration::def);
+    TEST_TRUE(has(round_ties_to_even(dv(1.6, 2.4, decoration::com)), 2.0, 2.0, decoration::com));
+    TEST_TRUE(has(round_ties_to_even(dv(1.5, 2.5, decoration::com)), 2.0, 2.0, decoration::dac));
+    TEST_TRUE(has(round_ties_to_even(dv(1.6, 2.5, decoration::com)), 2.0, 2.0, decoration::dac));
+    TEST_TRUE(has(round_ties_to_away(dv(-3.4, -2.5, decoration::com)), -3.0, -3.0, decoration::dac));
+    TEST_TRUE(dec(round_ties_to_even(dv(0.4, 0.6, decoration::com))) == decoration::def);
+    TEST_TRUE(has(round_ties_to_away(dv(2.5, 2.6, decoration::com)), 3.0, 3.0, decoration::dac));
+    TEST_TRUE(has(round_ties_to_away(dv(2.6, 3.4, decoration::com)), 3.0, 3.0, decoration::com));
+    TEST_TRUE(has(sign(dv(1.0, 2.0, decoration::com)), 1.0, 1.0, decoration::com));
+    TEST_TRUE(has(sign(dv(0.0, 0.0, decoration::com)), 0.0, 0.0, decoration::dac));
+    TEST_TRUE(has(sign(dv(-0.0, 2.0, decoration::com)), 0.0, 1.0, decoration::def));
+    TEST_TRUE(has(sign(dv(1.0, inf, decoration::dac)), 1.0, 1.0, decoration::dac));
+    // a huge double is an integer: a jump
+    TEST_TRUE(has(floor(dv(dmax, dmax, decoration::com)), dmax, dmax, decoration::dac));
+    TEST_TRUE(has(round_ties_to_even(dv(4503599627370496.0, 4503599627370496.0, decoration::com)),
+                  4503599627370496.0, 4503599627370496.0, decoration::com));
+    // 2^52 - 1/2 is a double and a point of discontinuity, rounded to 2^52
+    TEST_TRUE(has(round_ties_to_even(dv(4503599627370495.5, 4503599627370495.5, decoration::com)),
+                  4503599627370496.0, 4503599627370496.0, decoration::dac));
+    TEST_TRUE(has(round_ties_to_away(dv(4503599627370495.5, 4503599627370496.0, decoration::com)),
+                  4503599627370496.0, 4503599627370496.0, decoration::dac));
+    TEST_TRUE(has(round_ties_to_even(dv(-4503599627370496.0, -4503599627370495.5, decoration::com)),
+                  -4503599627370496.0, -4503599627370496.0, decoration::dac));
+    TEST_TRUE(no_signal());
+  }
+
+  // The operations that are no interval extensions (11.7.1): trv, NaI for a
+  // NaI input whatever the bare operation gives for the empty set
   void test_trivial()
   {
     const decorated_interval a = dv(1.0, 3.0, decoration::com);
     const decorated_interval b = dv(2.0, 4.0, decoration::dac);
     TEST_TRUE(has(a & b, 2.0, 3.0, decoration::trv));
     TEST_TRUE(has(a | b, 1.0, 4.0, decoration::trv));
+    TEST_TRUE(has(cancel_minus(b, dv(1.0, 2.0, decoration::com)), 1.0, 2.0, decoration::trv));
+    TEST_TRUE(has(cancel_plus(b, dv(-2.0, -1.0, decoration::com)), 1.0, 2.0, decoration::trv));
+    TEST_TRUE(dec(integer(dv(0.5, 2.5, decoration::com))) == decoration::trv);
     TEST_TRUE(dec(a % b) == decoration::trv);
+    // the hull of the empty set and [1, 3] is [1, 3], that of NaI and it NaI;
+    // cancel_minus(x, Empty) is Entire, cancel_minus(x, NaI) NaI
     TEST_TRUE(has(empty_trv() | a, 1.0, 3.0, decoration::trv));
     TEST_TRUE(is_nai(gaol::nai() | a) && is_nai(a | gaol::nai()));
+    TEST_TRUE(has(cancel_minus(a, empty_trv()), -inf, inf, decoration::trv));
+    TEST_TRUE(is_nai(cancel_minus(a, gaol::nai())));
     TEST_TRUE(no_signal());
   }
 
-  // Braces make bare intervals alone: no braces make a decorated interval of
-  // numbers
+  /*
+    The InvalidOperand mode (14.3) on an object that holds no interval, [2, 1]
+    made from the lanes of a register (the FPU intervals have none): one
+    signal for each call, new_dec(), set_dec() and the results that no bare
+    operation computes, x / 0 and nth_root(x, 0), included, UndefinedOperation
+    alone where a call has it too (GAOL v5)
+  */
+  void test_invalid_operand()
+  {
+#if GAOL_USING_SSE2_INSTRUCTIONS || GAOL_USING_NEON_INSTRUCTIONS
+#  if GAOL_USING_SSE2_INSTRUCTIONS
+    const interval bad(_mm_set_pd(1.0, -2.0));
+#  else
+    const interval bad(vsetq_lane_f64(1.0, vdupq_n_f64(-2.0), 1));
+#  endif
+    const decorated_interval x = gaol::new_dec(bad);
+    const decorated_interval a = dv(1.0, 2.0, decoration::com);
+    TEST_TRUE(has(x, 1.0, 0.0, decoration::trv) && no_signal());
+    gaol::set_invalid_operand_mode(true);
+    TEST_TRUE(has(gaol::new_dec(bad), 1.0, 0.0, decoration::trv) && signals(0, 0, 1));
+    reset();
+    TEST_TRUE(has(gaol::set_dec(bad, decoration::dac), 1.0, 0.0, decoration::trv) && signals(0, 0, 1));
+    reset();
+    TEST_TRUE(is_nai(gaol::set_dec(bad, decoration::ill)) && signals(1, 0, 0));
+    reset();
+    TEST_TRUE(has(x + a, 1.0, 0.0, decoration::trv) && signals(0, 0, 1));
+    reset();
+    TEST_TRUE(has(x / 0.0, 1.0, 0.0, decoration::trv) && signals(0, 0, 1));
+    reset();
+    TEST_TRUE(has(x / 0, 1.0, 0.0, decoration::trv) && signals(0, 0, 1));
+    reset();
+    TEST_TRUE(has(nth_root(x, 0), 1.0, 0.0, decoration::trv) && signals(0, 0, 1));
+    reset();
+    // Nothing where the operands hold intervals
+    TEST_TRUE(has(gaol::new_dec(interval(1.0, 2.0)), 1.0, 2.0, decoration::com) && has(a / 0.0, 1.0, 0.0, decoration::trv));
+    TEST_TRUE(has(nth_root(a, 0), 1.0, 0.0, decoration::trv) && is_nai(nth_root(gaol::nai(), 0)));
+    TEST_TRUE(no_signal());
+    // The lanes of [+oo, +oo] and of [-oo, -oo], decorated while the mode is
+    // off: is_empty() is false for them, and an operation given one gave
+    // Empty_dac, or Empty_def, once the mode was on (11.4)
+    for (const double side : { inf, -inf }) {
+#  if GAOL_USING_SSE2_INSTRUCTIONS
+      const interval at_infinity(_mm_set_pd(side, -side), gaol_detail::unchecked_bounds);
+#  else
+      const interval at_infinity(vsetq_lane_f64(side, vdupq_n_f64(-side), 1), gaol_detail::unchecked_bounds);
+#  endif
+      gaol::set_invalid_operand_mode(false);
+      const decorated_interval made[] = { gaol::new_dec(at_infinity), gaol::set_dec(at_infinity, decoration::com),
+                                          gaol::set_dec(at_infinity, decoration::dac), gaol::set_dec(at_infinity, decoration::def) };
+      gaol::set_invalid_operand_mode(true);
+      for (const decorated_interval& z : made) {
+        TEST_TRUE(dec(z) == decoration::trv && no_signal());
+        TEST_TRUE(has(z + a, 1.0, 0.0, decoration::trv) && has(-z, 1.0, 0.0, decoration::trv));
+        TEST_TRUE(has(exp(z), 1.0, 0.0, decoration::trv) && has(floor(z), 1.0, 0.0, decoration::trv));
+        TEST_TRUE(has(max(a, z), 1.0, 0.0, decoration::trv) && has(z * 2.0, 1.0, 0.0, decoration::trv));
+        reset();
+      }
+    }
+    gaol::set_invalid_operand_mode(false);
+#endif
+  }
+
+  // The decorations under the modes that flush the subnormals to zero, which
+  // compare the bounds 2^-1074 and 0 equal: the domains are tested on the
+  // bounds as bounds (GAOL v5)
+  void test_flush_to_zero()
+  {
+#if GAOL_USING_SSE2_INSTRUCTIONS && !defined(_M_IX86) && !defined(__i386__)
+    // The modes set again before each operation, which clears them and
+    // leaves them so without GAOL_PRESERVE_ROUNDING (gaol/gaol_fpu.h); the
+    // decorated operations test the domain first, in the modes of the program
+    const unsigned int csr = _mm_getcsr();
+    const unsigned int flush = csr | 0x8040; // denormals-are-zero and flush-to-zero
+    const decorated_interval t = dv(tiny, 1.0, decoration::com);
+    const decorated_interval s = dv(-tiny, 1.0, decoration::com);
+    const decorated_interval u = dv(1.0, 2.0, decoration::com);
+    const decorated_interval dt = dv(tiny, tiny, decoration::com);
+    const decorated_interval dw = dv(-tiny, tiny + tiny, decoration::com);
+    // [2^-1073, 2^-1074], no interval, whose bounds are both read as 0:
+    // is_empty() is false for it, and it was decorated com. Made before the
+    // modes are set: Visual C++, and Clang without optimization, compute the
+    // sum where it stands, and it is 0 under flush-to-zero
+    const interval reversed(_mm_set_pd(tiny, -(tiny + tiny)));
+    _mm_setcsr(flush);
+    const decoration d_log = dec(log(t));
+    _mm_setcsr(flush);
+    const decoration d_inverse = dec(inverse(t));
+    _mm_setcsr(flush);
+    const decoration d_sqrt = dec(sqrt(s));
+    _mm_setcsr(flush);
+    const decoration d_div = dec(u / t);
+    _mm_setcsr(flush);
+    const decoration d_rsqrt = dec(rsqrt(t));
+    _mm_setcsr(flush);
+    const decoration d_pown = dec(gaol_core::gaol_pown_ll(t, -1));
+    _mm_setcsr(flush);
+    const decoration d_rootn = dec(gaol::nth_root(t, -2));
+    _mm_setcsr(flush);
+    const decoration d_hybrid = dec(gaol::pow(t, dv(-1.0, 1.0, decoration::com)));
+    _mm_setcsr(flush);
+    const decoration d_atan2 = dec(atan2(dv(tiny, 1.0, decoration::com), dv(-2.0, -1.0, decoration::com)));
+    _mm_setcsr(flush);
+    const decoration d_sign = dec(sign(t));
+    _mm_setcsr(flush);
+    const decoration d_ceil = dec(ceil(dv(-0.5, -tiny, decoration::com)));
+    _mm_setcsr(flush);
+    const decorated_interval d_reversed = gaol::new_dec(reversed);
+    _mm_setcsr(flush);
+    const decorated_interval d_set = gaol::set_dec(reversed, decoration::com);
+    // The intervals whose bounds are read as 0 keep their decorations
+    _mm_setcsr(flush);
+    const decoration d_point = dec(gaol::new_dec(gaol_detail::part(dt)));
+    _mm_setcsr(flush);
+    const decoration d_wide = dec(gaol::set_dec(gaol_detail::part(dw), decoration::com));
+    _mm_setcsr(csr);
+    TEST_TRUE(dec(d_reversed) == decoration::trv && dec(d_set) == decoration::trv);
+    TEST_TRUE(d_point == decoration::com && d_wide == decoration::com);
+    TEST_TRUE(d_log == decoration::com);
+    TEST_TRUE(d_inverse == decoration::dac);
+    TEST_TRUE(d_sqrt == decoration::trv);
+    TEST_TRUE(d_div == decoration::dac);
+    TEST_TRUE(d_rsqrt == decoration::com); // 1/sqrt(2^-1074) = 2^537
+    TEST_TRUE(d_pown == decoration::dac); // 1/2^-1074 overflows
+    TEST_TRUE(d_rootn == decoration::com);
+    TEST_TRUE(d_hybrid == decoration::dac);
+    TEST_TRUE(d_atan2 == decoration::com); // y > 0: away from the half-line
+    TEST_TRUE(d_sign == decoration::com); // [1]: 0 is not in [2^-1074, 1]
+    TEST_TRUE(d_ceil == decoration::com); // [0]: -2^-1074 is no jump of ceil
+#endif
+  }
+
+  // A function of the decorated intervals as a pointer: a lambda, the address of
+  // the function being no pointer of this type (GAOL v5, see doc/using.md)
+#define GAOL_TEST_UNARY(name) [](const decorated_interval& x) { return gaol::name(x); }
+#define GAOL_TEST_BINARY(name) \
+  [](const decorated_interval& x, const decorated_interval& y) { return gaol::name(x, y); }
+
+  // 11.4 over every operation and a set of inputs: no empty set with def,
+  // dac or com, no com with an unbounded or empty interval, and NaI for NaI
+  void test_permitted_combinations()
+  {
+    typedef decorated_interval (*unary)(const decorated_interval&);
+    typedef decorated_interval (*binary)(const decorated_interval&, const decorated_interval&);
+    const unary unaries[] = {
+      GAOL_TEST_UNARY(sqrt), GAOL_TEST_UNARY(sqr), GAOL_TEST_UNARY(exp), GAOL_TEST_UNARY(exp2),
+      GAOL_TEST_UNARY(exp10), GAOL_TEST_UNARY(expm1), GAOL_TEST_UNARY(exp2m1),
+      GAOL_TEST_UNARY(exp10m1), GAOL_TEST_UNARY(log), GAOL_TEST_UNARY(log2), GAOL_TEST_UNARY(log10),
+      GAOL_TEST_UNARY(log1p), GAOL_TEST_UNARY(log2p1), GAOL_TEST_UNARY(log10p1),
+      GAOL_TEST_UNARY(sin), GAOL_TEST_UNARY(cos), GAOL_TEST_UNARY(tan), GAOL_TEST_UNARY(asin),
+      GAOL_TEST_UNARY(acos), GAOL_TEST_UNARY(atan), GAOL_TEST_UNARY(sinpi), GAOL_TEST_UNARY(cospi),
+      GAOL_TEST_UNARY(tanpi), GAOL_TEST_UNARY(asinpi), GAOL_TEST_UNARY(acospi),
+      GAOL_TEST_UNARY(atanpi), GAOL_TEST_UNARY(sinh), GAOL_TEST_UNARY(cosh), GAOL_TEST_UNARY(tanh),
+      GAOL_TEST_UNARY(asinh), GAOL_TEST_UNARY(acosh), GAOL_TEST_UNARY(atanh), GAOL_TEST_UNARY(sign),
+      GAOL_TEST_UNARY(ceil), GAOL_TEST_UNARY(floor), GAOL_TEST_UNARY(trunc),
+      GAOL_TEST_UNARY(round_ties_to_even), GAOL_TEST_UNARY(round_ties_to_away),
+      GAOL_TEST_UNARY(abs), GAOL_TEST_UNARY(rsqrt), GAOL_TEST_UNARY(erf), GAOL_TEST_UNARY(erfc),
+      GAOL_TEST_UNARY(inverse), GAOL_TEST_UNARY(integer),
+      [](const decorated_interval& x) { return -x; },
+      [](const decorated_interval& x) { return gaol::pow(x, -3); },
+      [](const decorated_interval& x) { return gaol::pow(x, 0.0); },
+      [](const decorated_interval& x) { return gaol::pow(x, 0.5); },
+      [](const decorated_interval& x) { return gaol::nth_root(x, -2); },
+      [](const decorated_interval& x) { return gaol::nth_root(x, 3); },
+      [](const decorated_interval& x) { return x / 0.0; },
+      [](const decorated_interval& x) { return 1.0 / x; },
+    };
+    const binary binaries[] = {
+      [](const decorated_interval& x, const decorated_interval& y) { return x + y; },
+      [](const decorated_interval& x, const decorated_interval& y) { return x - y; },
+      [](const decorated_interval& x, const decorated_interval& y) { return x * y; },
+      [](const decorated_interval& x, const decorated_interval& y) { return x / y; },
+      [](const decorated_interval& x, const decorated_interval& y) { return x & y; },
+      [](const decorated_interval& x, const decorated_interval& y) { return x | y; },
+      [](const decorated_interval& x, const decorated_interval& y) { return x % y; },
+      [](const decorated_interval& x, const decorated_interval& y) { return gaol::pow(x, y); },
+      GAOL_TEST_BINARY(atan2), GAOL_TEST_BINARY(atan2pi), GAOL_TEST_BINARY(min),
+      GAOL_TEST_BINARY(max), GAOL_TEST_BINARY(hypot), GAOL_TEST_BINARY(compoundm1),
+      GAOL_TEST_BINARY(cancel_minus), GAOL_TEST_BINARY(cancel_plus), [](const decorated_interval& x, const decorated_interval& y) { return gaol_core::pow_standard(x, y); },
+    };
+    const decorated_interval inputs[] = {
+      dv(1.0, 2.0, decoration::com), dv(-1.0, 1.0, decoration::com), dv(0.0, 0.0, decoration::com),
+      dv(-0.0, 0.0, decoration::dac), dv(0.5, 0.5, decoration::com), dv(1.5, 1.5, decoration::def),
+      dv(-2.0, -1.0, decoration::def), dv(0.0, inf, decoration::dac), dv(-inf, -1.0, decoration::dac),
+      decorated_interval(), empty_trv(), dv(tiny, 1.0, decoration::com), dv(dmax, dmax, decoration::com),
+      dv(-dmax, dmax, decoration::com), dv(1000.0, 1000.0, decoration::com), dv(2.0, 2.0, decoration::trv),
+    };
+    // 11.4, and NaI for NaI
+    const auto permitted = [](const decorated_interval& r) {
+      if (r.is_nai()) {
+        return gaol_detail::part(r).is_empty();
+      }
+      const interval p = gaol_detail::part(r);
+      if (p.is_empty()) {
+        return r.decoration_part() == decoration::trv;
+      }
+      return r.decoration_part() != decoration::com
+        || !(p.left() == -inf || p.right() == inf);
+    };
+    int wrong = 0;
+    for (const unary f : unaries) {
+      for (const decorated_interval& x : inputs) {
+        wrong += permitted(f(x)) ? 0 : 1;
+      }
+      wrong += f(gaol::nai()).is_nai() ? 0 : 1;
+    }
+    for (const binary f : binaries) {
+      for (const decorated_interval& x : inputs) {
+        for (const decorated_interval& y : inputs) {
+          wrong += permitted(f(x, y)) ? 0 : 1;
+        }
+        wrong += (f(x, gaol::nai()).is_nai() && f(gaol::nai(), x).is_nai()) ? 0 : 1;
+      }
+    }
+    TEST_TRUE(wrong == 0);
+    TEST_TRUE(no_signal());
+  }
+
+  /*
+    Braces make bare intervals alone. A function given numbers between braces
+    is the bare one, for each name that takes intervals of the two types: the
+    calls below do not compile where one is ambiguous, or takes the decorated
+    function, whose operand would be made by a deleted constructor. And no
+    braces make a decorated interval of numbers.
+  */
   void test_braces()
   {
+#define BARE_1(f) static_assert(std::is_same<decltype(f({1.0, 2.0})), decltype(f(interval()))>::value, #f)
+#define BARE_2(f) \
+    static_assert(std::is_same<decltype(f({1.0, 2.0}, {3.0, 4.0})), decltype(f(interval(), interval()))>::value, #f); \
+    static_assert(std::is_same<decltype(f(interval(), {3.0, 4.0})), decltype(f(interval(), interval()))>::value, #f); \
+    static_assert(std::is_same<decltype(f({1.0, 2.0}, interval())), decltype(f(interval(), interval()))>::value, #f)
+#define BARE_3(f) \
+    static_assert(std::is_same<decltype(f({1.0, 2.0}, {3.0, 4.0}, {5.0, 6.0})), interval>::value, #f)
+#define BARE_N(f, n) static_assert(std::is_same<decltype(f({1.0, 2.0}, n)), interval>::value, #f)
+    BARE_1(gaol::inverse); BARE_1(gaol::sqr); BARE_1(gaol::sqrt); BARE_1(gaol::exp); BARE_1(gaol::exp2); BARE_1(gaol::exp10);
+    BARE_1(gaol::expm1); BARE_1(gaol::exp2m1); BARE_1(gaol::exp10m1); BARE_1(gaol::log); BARE_1(gaol::log2);
+    BARE_1(gaol::log10); BARE_1(gaol::log1p); BARE_1(gaol::log2p1); BARE_1(gaol::log10p1); BARE_1(gaol::sin);
+    BARE_1(gaol::cos); BARE_1(gaol::tan); BARE_1(gaol::asin); BARE_1(gaol::acos); BARE_1(gaol::atan); BARE_1(gaol::sinpi);
+    BARE_1(gaol::cospi); BARE_1(gaol::tanpi); BARE_1(gaol::asinpi); BARE_1(gaol::acospi); BARE_1(gaol::atanpi);
+    BARE_1(gaol::sinh); BARE_1(gaol::cosh); BARE_1(gaol::tanh); BARE_1(gaol::asinh); BARE_1(gaol::acosh); BARE_1(gaol::atanh);
+    BARE_1(gaol::sign); BARE_1(gaol::ceil); BARE_1(gaol::floor); BARE_1(gaol::trunc); BARE_1(gaol::round_ties_to_even);
+    BARE_1(gaol::round_ties_to_away); BARE_1(gaol::abs); BARE_1(gaol::rsqrt); BARE_1(gaol::erf); BARE_1(gaol::erfc);
+    BARE_1(gaol::integer);
+    BARE_2(gaol::atan2); BARE_2(gaol::atan2pi); BARE_2(gaol::min); BARE_2(gaol::max); BARE_2(gaol::hypot);
+    BARE_2(gaol::compoundm1); BARE_2(gaol::cancel_minus); BARE_2(gaol::cancel_plus); BARE_2(gaol::pow);
+    BARE_2(gaol_core::pow_standard);
+    BARE_2(gaol_core::gaol_pow_hybrid);
+    BARE_N(gaol_core::gaol_pow_real, 0.5);
+    BARE_N(gaol_core::gaol_pown_ll, 3LL);
+    BARE_3(gaol_core::fma);
+    BARE_N(gaol::pow, 3); BARE_N(gaol::pow, 3L); BARE_N(gaol::pow, 3u); BARE_N(gaol::pow, 0.5);
+    BARE_N(gaol::nth_root, 3); BARE_N(gaol::nth_root, 3L);
+#undef BARE_1
+#undef BARE_2
+#undef BARE_3
+#undef BARE_N
+    // The values are those of the bare intervals, and {} is interval()
+    TEST_TRUE(gaol::sqrt({1.0, 4.0}).set_eq(interval(1.0, 2.0)) && gaol::sqrt({4, 9}).set_eq(interval(2.0, 3.0)));
+    TEST_TRUE(gaol::exp({}).set_eq(interval(0.0, inf)) && gaol::max({1.0, 2.0}, {0.0, 3.0}).set_eq(interval(1.0, 3.0)));
     // No braces round numbers make a decorated interval, where the test does
     // find the braces that make a bare one; the constructor does
     typedef decorated_interval D;
@@ -548,6 +1015,74 @@ public:
     TEST_TRUE(is_nai(z) && signals(1, 0, 0));
     reset();
   }
+
+  // The decorated functions, templates that the braces leave aside, are the
+  // ones called for a decorated interval in a program that opens std too and
+  // for a class derived from it
+  void test_overloads()
+  {
+    using namespace std;
+    using namespace gaol;
+    struct derived : decorated_interval {
+      derived() : decorated_interval(1.0, 4.0) {}
+    };
+    const decorated_interval x = dv(1.0, 4.0, decoration::com), y = dv(2.0, 3.0, decoration::dac);
+    const derived z;
+    TEST_TRUE(has(min(x, y), 1.0, 3.0, decoration::dac) && has(max(x, y), 2.0, 4.0, decoration::dac));
+    TEST_TRUE(has(sqrt(x), 1.0, 2.0, decoration::com) && has(abs(x), 1.0, 4.0, decoration::com));
+    TEST_TRUE(has(sqrt(z), 1.0, 2.0, decoration::com) && has(nth_root(z, 2), 1.0, 2.0, decoration::com));
+    TEST_TRUE(has(gaol::pow(z, 2), 1.0, 16.0, decoration::com) && has(gaol::pow(z, 2L), 1.0, 16.0, decoration::com));
+    // The bare functions, no templates, are still taken by their address
+    interval (*const g)(const interval&) = &gaol::sqrt;
+    TEST_TRUE(g(interval(1.0, 4.0)).set_eq(interval(1.0, 2.0)));
+    TEST_TRUE(no_signal());
+  }
+
+  // Every function called without its namespace in a program that opens std,
+  // for a decorated interval and for a class derived from it: no function of
+  // std takes the call, and gaol::name() gives the same result
+  void test_calls()
+  {
+    using namespace std;
+    using namespace gaol;
+    struct derived : decorated_interval {
+      derived() : decorated_interval(0.25, 0.75) {}
+    };
+    const decorated_interval x = dv(0.25, 0.75, decoration::com), y = dv(2.0, 3.0, decoration::dac);
+    const derived z;
+#define GAOL_TEST_SAME(name, ...) \
+    TEST_TRUE(same(name(__VA_ARGS__), gaol::name(__VA_ARGS__)))
+#define GAOL_TEST_CALL(name) GAOL_TEST_SAME(name, x); GAOL_TEST_SAME(name, z);
+#define GAOL_TEST_CALL_2(name) GAOL_TEST_SAME(name, x, y); GAOL_TEST_SAME(name, z, y);
+    GAOL_TEST_CALL(inverse) GAOL_TEST_CALL(sqr) GAOL_TEST_CALL(sqrt) GAOL_TEST_CALL(rsqrt)
+    GAOL_TEST_CALL(exp) GAOL_TEST_CALL(exp2) GAOL_TEST_CALL(exp10) GAOL_TEST_CALL(expm1)
+    GAOL_TEST_CALL(exp2m1) GAOL_TEST_CALL(exp10m1) GAOL_TEST_CALL(log) GAOL_TEST_CALL(log2)
+    GAOL_TEST_CALL(log10) GAOL_TEST_CALL(log1p) GAOL_TEST_CALL(log2p1) GAOL_TEST_CALL(log10p1)
+    GAOL_TEST_CALL(sin) GAOL_TEST_CALL(cos) GAOL_TEST_CALL(tan) GAOL_TEST_CALL(asin)
+    GAOL_TEST_CALL(acos) GAOL_TEST_CALL(atan) GAOL_TEST_CALL(sinpi) GAOL_TEST_CALL(cospi)
+    GAOL_TEST_CALL(tanpi) GAOL_TEST_CALL(asinpi) GAOL_TEST_CALL(acospi) GAOL_TEST_CALL(atanpi)
+    GAOL_TEST_CALL(sinh) GAOL_TEST_CALL(cosh) GAOL_TEST_CALL(tanh) GAOL_TEST_CALL(asinh)
+    GAOL_TEST_CALL(atanh) GAOL_TEST_CALL(sign) GAOL_TEST_CALL(ceil) GAOL_TEST_CALL(floor)
+    GAOL_TEST_CALL(trunc) GAOL_TEST_CALL(round_ties_to_even) GAOL_TEST_CALL(round_ties_to_away)
+    GAOL_TEST_CALL(abs) GAOL_TEST_CALL(erf) GAOL_TEST_CALL(erfc) GAOL_TEST_CALL(integer)
+    GAOL_TEST_SAME(acosh, y);
+    GAOL_TEST_CALL_2(atan2) GAOL_TEST_CALL_2(atan2pi) GAOL_TEST_CALL_2(hypot) GAOL_TEST_CALL_2(compoundm1)
+    GAOL_TEST_CALL_2(cancel_minus) GAOL_TEST_CALL_2(cancel_plus)
+    GAOL_TEST_SAME(fma, x, y, x); GAOL_TEST_SAME(fma, z, y, x);
+    // The powers that gaol::pow() and gaol_ieee1788 call, which gaol has not
+    TEST_TRUE(same(pow_standard(x, y), gaol_core::pow_standard(x, y)) && same(pow_standard(z, y), gaol_core::pow_standard(z, y)));
+    TEST_TRUE(same(gaol_pow_hybrid(x, y), gaol_core::gaol_pow_hybrid(x, y))
+              && same(gaol_pow_hybrid(z, y), gaol_core::gaol_pow_hybrid(z, y)));
+    TEST_TRUE(same(gaol_pown_ll(x, 3LL), gaol_core::gaol_pown_ll(x, 3LL)) && same(gaol_pown_ll(z, 3LL), gaol_core::gaol_pown_ll(z, 3LL)));
+    TEST_TRUE(same(gaol_pow_real(x, 0.5), gaol_core::gaol_pow_real(x, 0.5))
+              && same(gaol_pow_real(z, 0.5), gaol_core::gaol_pow_real(z, 0.5)));
+    GAOL_TEST_SAME(nth_root, x, 3); GAOL_TEST_SAME(nth_root, z, 3);
+    GAOL_TEST_SAME(min, x, y); GAOL_TEST_SAME(max, x, y);
+#undef GAOL_TEST_CALL_2
+#undef GAOL_TEST_CALL
+#undef GAOL_TEST_SAME
+    TEST_TRUE(no_signal());
+  }
 };
 
 GAOL_UNIT_MAIN(decorated_test, "decorated",
@@ -558,5 +1093,17 @@ GAOL_UNIT_MAIN(decorated_test, "decorated",
                GAOL_UNIT_TEST(test_sets_and_equality),
                GAOL_UNIT_TEST(test_double_parameters),
                GAOL_UNIT_TEST(test_integer_parameters),
+               GAOL_UNIT_TEST(test_partial_functions),
+               GAOL_UNIT_TEST(test_powers),
+               GAOL_UNIT_TEST(test_pow),
+               GAOL_UNIT_TEST(test_continuous_functions),
+               GAOL_UNIT_TEST(test_tangents),
+               GAOL_UNIT_TEST(test_atan2),
+               GAOL_UNIT_TEST(test_steps),
                GAOL_UNIT_TEST(test_trivial),
-               GAOL_UNIT_TEST(test_braces))
+               GAOL_UNIT_TEST(test_invalid_operand),
+               GAOL_UNIT_TEST(test_flush_to_zero),
+               GAOL_UNIT_TEST(test_permitted_combinations),
+               GAOL_UNIT_TEST(test_braces),
+               GAOL_UNIT_TEST(test_overloads),
+               GAOL_UNIT_TEST(test_calls))
