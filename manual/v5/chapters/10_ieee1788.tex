@@ -1115,9 +1115,12 @@ alone, as the standard has them.
 \begin{deffun}{total\_interval}{textToTotalInterval}{(const char* \var{s})}
   The total interval that \var{s} writes: an interval literal followed by
   \code{U \{iota\}}, whatever the case of the letters, gives the interval with
-  $\iota$; any other text that \code{textToInterval(\var{s})} reads gives it
-  without $\iota$, an expression being evaluated by the bare functions
-  (\code{"sqrt([-1, 4])"} is \itv{0}{2}). The errors are those of
+  $\iota$; any other text that \code{textToInterval(\var{s})} reads gives the
+  same bounds, with $\iota$ where the same operations on total intervals give
+  it (\code{"sqrt([-1, 4])"} is $\itv{0}{2} \cup \{\iota\}$,
+  \code{"sqrt([4, 9])"} is \itv{2}{3}), a literal holding the $\iota$ of its
+  bounds. A decorated reading of an expression decorates its value, without
+  $\iota$. The errors are those of
   \code{textToInterval()}. \code{operator>{}>} reads a line so, and
   \code{operator<{}<} and \code{exact\_string()} write \code{" U \{iota\}"}
   after the interval part of a total interval that holds $\iota$.

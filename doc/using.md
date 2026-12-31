@@ -1689,11 +1689,14 @@ int main()
 `total_interval`, or after a decorated literal: `[0, 2] U {iota}`,
 `[0, 2]_trv U {iota}`; `exact_string()` too. `textToTotalInterval(s)` and
 `operator>>` read it back, after an interval literal, whatever the case of the
-letters. They read any other text that `textToInterval(s)` reads as an interval
-without iota, an expression being evaluated by the bare functions:
-`"sqrt([-1, 4])"` is `[0, 2]`. A decorated reading takes `U {iota}` after a
-literal with `_trv` or without decoration (`"[1, 2] U {iota}"` is `[1, 2]_trv`
-with iota); with `_com`, `_dac`, `_def` or after `[nai]` the text is no literal,
+letters. They read any other text that `textToInterval(s)` reads, with the same
+bounds, and iota where the same operations on total intervals give it:
+`"sqrt([-1, 4])"` is `[0, 2] U {iota}`, `"sqrt([4, 9])"` is `[2, 3]`, and a
+literal holds the iota of its bounds. A decorated reading of an expression
+[decorates its value](#the-decorated-intervals-of-ieee-1788-2015), without
+iota. A decorated reading takes `U {iota}` after a literal with `_trv` or
+without decoration (`"[1, 2] U {iota}"` is `[1, 2]_trv` with iota); with
+`_com`, `_dac`, `_def` or after `[nai]` the text is no literal,
 and gives NaI. `textToInterval()` refuses `U {iota}`.
 
 ### The reverse functions of the total intervals (GAOL v5)

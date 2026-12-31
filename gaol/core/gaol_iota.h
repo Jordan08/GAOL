@@ -369,8 +369,8 @@ namespace gaol_core {
   GAOL_PUBLIC std::ostream& operator<<(std::ostream& os, const total_interval& x);
   /*!
     Reads a total interval, written on a line, from is, as operator>> does an
-    interval: an interval as operator>> reads one, or an interval literal
-    followed by "U {iota}". The errors are those of a bare reading
+    interval: what textToTotalInterval() reads, iota of an expression
+    included. The errors are those of a bare reading
   */
   GAOL_PUBLIC std::istream& operator>>(std::istream& is, total_interval& x);
   //! exact_string() of the interval part, followed by " U {iota}" where x holds iota

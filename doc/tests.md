@@ -1271,7 +1271,9 @@ which `numbers` checks there too.
   from leaving the domain, and an empty input adds none; the constructors, `&`
   and `|`, the operators with a double (an infinite one and a NaN, `x / 0.0`),
   `==` and `!=`, and the texts, written and read back in the decimal, the exact
-  and the hexadecimal forms, with those that are refused. It fails where an
+  and the hexadecimal forms, with those that are refused; every function and
+  operator of a text read as a total interval, against the same one on total
+  intervals. It fails where an
   empty input adds iota, where `&` keeps the iota of either input, where an
   operation outside its domain gives a decorated interval without iota, and
   where `==` does not compare iota.

@@ -119,6 +119,7 @@ namespace gaol_core {
     literal_signals signals = { false, false };
     interval value;
     decorated_text text = {};
+    text.total = total;
     decorated_text* const marks = total ? &text : nullptr;
 #if GAOL_EXCEPTIONS_ENABLED
     // An error the reader raised as it read the line is thrown again after the

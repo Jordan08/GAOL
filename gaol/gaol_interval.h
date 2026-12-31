@@ -394,9 +394,12 @@ namespace gaol {
   GAOL_NODISCARD extern GAOL_PUBLIC decorated_interval textToDecoratedInterval(const char* s);
   /*!
     textToTotalInterval(s): the total interval s writes (GAOL v5): an interval
-    as textToInterval() reads one, without iota, or an interval literal
-    followed by "U {iota}", "[0, 2] U {iota}", "[empty] U {iota}". The errors
-    and the signals are those of textToInterval()
+    as textToInterval() reads one, or an interval literal followed by
+    "U {iota}", "[0, 2] U {iota}", "[empty] U {iota}". An expression has the
+    bounds textToInterval() gives it, and iota where the same operations on
+    total intervals give it: "sqrt([-1, 4])" is [0, 2] U {iota}, and so is
+    "[sqrt([-1, 4])]". The errors and the signals are those of
+    textToInterval()
   */
   GAOL_NODISCARD extern GAOL_PUBLIC total_interval textToTotalInterval(const std::string& s);
   //! \overload textToTotalInterval(s) for a C string: a null pointer throws std::invalid_argument
