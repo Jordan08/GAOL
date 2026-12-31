@@ -148,6 +148,7 @@ gaol_CORE_HEADERS = [
   'core/gaol_interval_neon.h',
   'core/gaol_interval_sse.h',
   'core/gaol_marked_interval.h',
+  'core/gaol_marked_functions.h',
   'core/gaol_decorated.h',
 ]
 
