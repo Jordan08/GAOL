@@ -478,6 +478,14 @@ Sur la réponse du mainteneur du 23 décembre à une question de la session de
     `gtimeout`, alors qu'il installe `timeout` sans préfixe, que `configure`
     trouve en premier ; rien n'en dépend. #506 dit que Homebrew installe les
     deux noms (`configure` engendré de nouveau).
+- **La prochaine version est la 5.3.0** ; les versions 5.0 et 5.2 ne seront
+  plus considérées (*décidé le 31 décembre*).
+- **Les quatre constantes `pi_dn`, `pi_up`, `half_pi_dn` et `half_pi_up`** [S]
+  (demandé le 31 décembre) : les définir dans GAOL. Ce sont les seuls noms qui
+  manquent au wrapper GAOL d'IBEX (`interval_lib_wrapper/gaol/`, tag
+  `ibex-2.8.9.20260819` de `lebarsfa/ibex-lib`) pour compiler contre GAOL v5 :
+  essayé le 31 décembre, il compile une fois les quatre définis ; ni l'édition
+  de liens ni les tests d'IBEX ne sont essayés.
 
 ## Comment tenir ce fichier
 
