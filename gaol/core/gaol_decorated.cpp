@@ -95,26 +95,18 @@ namespace gaol_core {
     }
   }
 
-} // namespace gaol_core
-
-// gaol_core::set_dec(), d as an int (gaol/core/gaol_decorated.h)
-namespace gaol_detail {
-namespace dec {
-
-  gaol_core::decorated_interval set_dec(const gaol_core::interval& x, int e)
+  decorated_interval set_dec(const interval& x, decoration d)
   {
-    const gaol_core::decoration d = static_cast<gaol_core::decoration>(e);
-    if (d == gaol_core::decoration::ill) {
-      signal_exception(gaol_core::interval_exception::UndefinedOperation);
-      return gaol_core::nai();
+    if (d == decoration::ill) {
+      gaol_detail::signal_exception(interval_exception::UndefinedOperation);
+      return nai();
     }
     // trv for an object that holds no interval, dac at most for an unbounded one
-    const gaol_core::decoration most = invalid_operand(x) ? gaol_core::decoration::trv : new_decoration(x);
-    if (most == gaol_core::decoration::trv) {
-      return make_decorated(gaol_core::interval::emptyset(), gaol_core::decoration::trv);
+    const decoration most = gaol_detail::invalid_operand(x) ? decoration::trv : gaol_detail::new_decoration(x);
+    if (most == decoration::trv) {
+      return gaol_detail::make_decorated(interval::emptyset(), decoration::trv);
     }
-    return make_decorated(x, dec_min(d, most));
+    return gaol_detail::make_decorated(x, gaol_detail::dec_min(d, most));
   }
 
-} // namespace dec
-} // namespace gaol_detail
+} // namespace gaol_core
