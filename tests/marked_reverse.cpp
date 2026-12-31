@@ -210,6 +210,10 @@ public:
 
   void test_functions_of_several_arguments()
   {
+    // c - u overflows: the t of t 1e308 - 1e308 = 1e308 is 2
+    TEST_SEQ(gaol::fma_rel(interval(1e308), interval(1e308), interval(-1e308), interval::universe()), interval(2.0));
+    TEST_TRUE(is_trivial(gaol::fma_rel(dec(interval(1e308)), dec(interval(1e308)), dec(interval(-1e308)),
+                                       dec(interval::universe())), interval(2.0)));
     failures.clear();
     TWO(add_rel); TWO(sub_rel_x); TWO(sub_rel_y); TWO(div_rel); TWO(div_rel_x); TWO(div_rel_y);
     TWO(max_rel); TWO(min_rel); TWO(atan2_rel_y); TWO(atan2_rel_x); TWO(atan2pi_rel_y); TWO(atan2pi_rel_x);
@@ -339,6 +343,10 @@ public:
     TEST_SEQ(gaol_ieee1788::rootnRev(interval(2.0), three), interval(8.0));
     TEST_SEQ(gaol_ieee1788::rootnRev(interval(2.0), interval(0.0, 10.0), three), interval(8.0));
     TEST_TRUE(is_trivial(gaol_ieee1788::rootnRev(dec(interval(2.0)), three), interval(8.0)));
+    TEST_TRUE(is_trivial(gaol::pown_rel(dec(interval(2.0)), three, dec(interval(0.0, 10.0))), interval(8.0)));
+    TEST_TRUE(is_trivial(gaol::nth_root_rel(dec(interval(8.0)), three, dec(interval(0.0, 10.0))), interval(2.0)));
+    TEST_TRUE(gaol::pown_rel(gaol::total_interval(interval(2.0)), three, gaol::total_interval(interval(0.0, 10.0)))
+              == gaol::total_interval(interval(8.0)));
     TEST_SEQ(gaol::pown_rel(interval(2.0), 3u, interval(0.0, 10.0)), interval(8.0));
     TEST_SEQ(gaol::pown_rel(interval(2.0), static_cast<short>(3), interval(0.0, 10.0)), interval(8.0));
     // A floating-point order is refused, rather than truncated
