@@ -167,6 +167,15 @@ namespace {
   auto braces_div(int) -> decltype(void(std::declval<D&>() /= {std::declval<T>()...}), std::true_type());
   template <class D, class... T> std::false_type braces_div(...);
   template <class D, class... T>
+  auto braces_and(int) -> decltype(void(std::declval<D&>() &= {std::declval<T>()...}), std::true_type());
+  template <class D, class... T> std::false_type braces_and(...);
+  template <class D, class... T>
+  auto braces_or(int) -> decltype(void(std::declval<D&>() |= {std::declval<T>()...}), std::true_type());
+  template <class D, class... T> std::false_type braces_or(...);
+  template <class D, class... T>
+  auto braces_rem(int) -> decltype(void(std::declval<D&>() %= {std::declval<T>()...}), std::true_type());
+  template <class D, class... T> std::false_type braces_rem(...);
+  template <class D, class... T>
   auto braces_max(int) -> decltype(void(max(std::declval<D&>(), {std::declval<T>()...})), std::true_type());
   template <class D, class... T> std::false_type braces_max(...);
 
@@ -356,6 +365,48 @@ public:
     TEST_TRUE(no_signal());
   }
 
+  // x &= y, x |= y and x %= y, and == and != of an object that holds no
+  // interval, which signal InvalidOperand where the mode of the thread asks
+  // for it, as the bare ones do (GAOL v5)
+  void test_sets_and_equality()
+  {
+    const decorated_interval a = dv(1.0, 3.0, decoration::com);
+    const decorated_interval b = dv(2.0, 4.0, decoration::dac);
+    decorated_interval x = a;
+    x &= b;
+    TEST_TRUE(has(x, 2.0, 3.0, decoration::trv));
+    x = a;
+    x |= b;
+    TEST_TRUE(has(x, 1.0, 4.0, decoration::trv));
+    x = a;
+    x %= b;
+    TEST_TRUE(same(x, a % b));
+    TEST_TRUE(a == a && !(a != a) && a != b && !(a == b));
+    TEST_TRUE(no_signal());
+#if GAOL_USING_SSE2_INSTRUCTIONS || GAOL_USING_NEON_INSTRUCTIONS
+#  if GAOL_USING_SSE2_INSTRUCTIONS
+    const interval bad(_mm_set_pd(1.0, -2.0));
+#  else
+    const interval bad(vsetq_lane_f64(1.0, vdupq_n_f64(-2.0), 1));
+#  endif
+    const decorated_interval z = gaol::new_dec(bad);
+    gaol::set_invalid_operand_mode(true);
+    const decorated_interval made = gaol_detail::make_decorated(bad, decoration::trv);
+    TEST_TRUE(!(made == made) && signals(0, 0, 1));
+    reset();
+    TEST_TRUE(!(made != made) && signals(0, 0, 1));
+    reset();
+    TEST_TRUE(!(made == a) && signals(0, 0, 1));
+    reset();
+    TEST_TRUE(!(a != made) && signals(0, 0, 1));
+    reset();
+    // NaI has no operand to check
+    TEST_TRUE(!(gaol::nai() == a) && !(gaol::nai() != a) && no_signal());
+    gaol::set_invalid_operand_mode(false);
+    TEST_TRUE(z.decoration_part() == decoration::trv);
+#endif
+  }
+
   // A double as the exact parameter [d]_com (GAOL v5), NaI for an infinite
   // one or a NaN, x / 0.0 Empty_trv
   void test_double_parameters()
@@ -509,6 +560,11 @@ public:
     TEST_TRUE(dec(gaol::nth_root(dv(1.0, 4.0, decoration::com), -2)) == decoration::com);
     TEST_TRUE(dec(gaol::nth_root(z, -3)) == decoration::trv);
     TEST_TRUE(dec(gaol_ieee1788::rootn(dv(-8.0, -1.0, decoration::com), -3)) == decoration::com);
+    // an unscoped enumeration is the integer it promotes to, as with the bare
+    // functions
+    enum order { third = 3 };
+    TEST_TRUE(same(gaol::nth_root(z, third), gaol::nth_root(z, 3)));
+    TEST_TRUE(same(gaol_ieee1788::rootn(z, third), gaol::nth_root(z, 3)));
     // nth_root(x, 0) is empty in GAOL: Empty_trv; NaI stays NaI
     TEST_TRUE(has(gaol::nth_root(z, 0), 1.0, 0.0, decoration::trv));
     TEST_TRUE(is_nai(gaol::nth_root(gaol::nai(), 0)));
@@ -691,6 +747,16 @@ public:
     TEST_TRUE(has(gaol_ieee1788::sqrRev(dv(1.0, 4.0, decoration::com), dv(0.0, 5.0, decoration::com)), 1.0, 2.0, decoration::trv));
     TEST_TRUE(is_nai(gaol_ieee1788::sqrRev(gaol::nai())));
     TEST_TRUE(is_nai(gaol_ieee1788::absRev(dv(1.0, 2.0, decoration::com), gaol::nai())));
+    // NaI for a NaI box, in each reverse function that takes one
+    {
+      const decorated_interval k = dv(0.5, 1.0, decoration::com), x = dv(1.0, 2.0, decoration::com), n = gaol::nai();
+      using namespace gaol_ieee1788;
+      TEST_TRUE(is_nai(sqrRev(k, n)) && is_nai(absRev(k, n)) && is_nai(sinRev(k, n)) && is_nai(cosRev(k, n)));
+      TEST_TRUE(is_nai(tanRev(k, n)) && is_nai(coshRev(k, n)) && is_nai(sinhRev(k, n)) && is_nai(tanhRev(k, n)));
+      TEST_TRUE(is_nai(pownRev(k, n, 3)) && is_nai(pownRev(k, n, 3LL)));
+      TEST_TRUE(is_nai(mulRev(k, x, n)) && is_nai(powRev1(k, x, n)) && is_nai(powRev2(k, x, n)));
+      TEST_TRUE(is_nai(atan2Rev1(k, x, n)) && is_nai(atan2Rev2(k, x, n)));
+    }
     TEST_TRUE(dec(gaol_ieee1788::mulRev(dv(1.0, 2.0, decoration::com), dv(2.0, 4.0, decoration::com))) == decoration::trv);
     TEST_TRUE(dec(gaol_ieee1788::pownRev(dv(1.0, 8.0, decoration::com), 3)) == decoration::trv);
     // An exponent beyond the ints, of any integer type, as with the bare
@@ -1510,6 +1576,10 @@ public:
                   && !decltype(braces_mul<D>(0))::value && !decltype(braces_div<D>(0))::value, "x += {}, x *= {}");
     static_assert(decltype(braces_add<D, D>(0))::value && decltype(braces_sub<D, D>(0))::value
                   && decltype(braces_mul<D, D>(0))::value && decltype(braces_div<D, D>(0))::value, "x += {y}");
+    static_assert(!decltype(braces_and<D>(0))::value && !decltype(braces_or<D>(0))::value
+                  && !decltype(braces_rem<D>(0))::value, "x &= {}, x |= {}, x %= {}");
+    static_assert(decltype(braces_and<D, D>(0))::value && decltype(braces_or<D, D>(0))::value
+                  && decltype(braces_rem<D, D>(0))::value, "x &= {y}");
     // A number or a bare interval is assigned, but makes no decorated
     // interval where one is expected
     static_assert(std::is_assignable<D&, double>::value && std::is_assignable<D&, int>::value
@@ -1547,6 +1617,9 @@ public:
     TEST_TRUE(has(z, 2.5, 2.5, decoration::com));
     z = 7;
     TEST_TRUE(has(z, 7.0, 7.0, decoration::com));
+    enum number { three = 3 };
+    z = three;
+    TEST_TRUE(has(z, 3.0, 3.0, decoration::com));
     z = 9007199254740993LL; // 2^53 + 1
     TEST_TRUE(has(z, 9007199254740992.0, 9007199254740994.0, decoration::com));
     z = interval(1.0, 2.0);
@@ -1641,6 +1714,7 @@ GAOL_UNIT_MAIN(decorated_test, "decorated",
                GAOL_UNIT_TEST(test_management),
                GAOL_UNIT_TEST(test_constructors),
                GAOL_UNIT_TEST(test_arithmetic),
+               GAOL_UNIT_TEST(test_sets_and_equality),
                GAOL_UNIT_TEST(test_double_parameters),
                GAOL_UNIT_TEST(test_integer_parameters),
                GAOL_UNIT_TEST(test_partial_functions),

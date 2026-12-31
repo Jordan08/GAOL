@@ -965,13 +965,29 @@ namespace reverse_of {
                       [](const interval& s, const interval& t) { return s.is_empty() ? s : t & interval::zero(); });
   }
 
+  /*
+    The t of x with s t + u in c, s t being in c - u. Where c - u overflows,
+    c and u bounded, the halves of c and u, exact but for the subnormals and
+    rounded outwards, give its half, whose quotient by the half of s is the
+    same: with c = u = 1e308 in magnitude, c - u was [DBL_MAX, +oo] and t was
+    [1.79, +oo] where it is [2]
+  */
+  inline interval factor_rel(const interval& c, const interval& s, const interval& u, const interval& t)
+  {
+    const auto bounded = [](const interval& x) { return x.left() > -GAOL_INFINITY && x.right() < GAOL_INFINITY; };
+    const interval d = c - u;
+    const interval r = gaol_core::div_rel(d, s, t);
+    if (!d.is_empty() && !bounded(d) && bounded(c) && bounded(u)) {
+      return r & gaol_core::div_rel(0.5*c - 0.5*u, 0.5*s, t);
+    }
+    return r;
+  }
+
   template <class D>
   inline D fma_rel(const D& z, const D& b, const D& d, const D& a)
   {
     // a b + d in z where a b is in z - d
-    return ternary_rel(z, b, d, a, [](const interval& c, const interval& s, const interval& u, const interval& t) {
-      return gaol_core::div_rel(c - u, s, t);
-    });
+    return ternary_rel(z, b, d, a, factor_rel);
   }
 
   template <class D>
