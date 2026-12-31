@@ -42,7 +42,7 @@ namespace gaol_core {
 
   class interval;
   class decorated_interval;
-  enum class decoration : unsigned char;
+  enum class decoration : int;
 
   /*!
     \brief The names of the functions a string calls (GAOL v5)
