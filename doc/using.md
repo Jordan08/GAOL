@@ -1455,17 +1455,18 @@ x^0, `[1]_com`), and `def` for a box that holds (0, 0) otherwise
 standard one (`trv` there). The operations that are no interval extensions of
 point functions, the intersection `&`, the union `|`, `cancel_minus()`,
 `cancel_plus()`, `integer()`, the relational division `%` and the reverse
-functions, decorate their results `trv` (11.7.1), and give NaI for a NaI input
-whatever the bare operation gives for the empty set (the union of the empty set
-and `[1, 2]` is `[1, 2]`, that of NaI and `[1, 2]` NaI). `mulRevToPair` follows
-12.12.3: the quotient decorated as the division where it is one, `trv`
-otherwise. The numeric functions of `gaol_ieee1788` return NaN for NaI, its
-boolean functions `false` (`equal(NaI, NaI)` included), and `==` and `!=` of
-`gaol_core` are false where an operand is NaI (11.7.2), and compare the iota of
-the [total intervals](#total-intervals-iota-gaol-v5) besides the interval
-parts; `overlap()`, to which
-the standard gives no value for NaI, takes it as the empty set after a signal
-of `UndefinedOperation`. `operator<<` writes the name of a decoration.
+functions of `gaol_ieee1788`, decorate their results `trv` (11.7.1), and give
+NaI for a NaI input whatever the bare operation gives for the empty set (the
+union of the empty set and `[1, 2]` is `[1, 2]`, that of NaI and `[1, 2]`
+NaI). `mulRevToPair` follows 12.12.3: the quotient decorated as the division
+where it is one, `trv` otherwise. The numeric functions of `gaol_ieee1788`
+return NaN for NaI, its boolean functions `false` (`equal(NaI, NaI)`
+included), and `==` and `!=` of `gaol_core` are false where an operand is NaI
+(11.7.2), and compare the iota of the [total
+intervals](#total-intervals-iota-gaol-v5) besides the interval parts;
+`overlap()`, to which the standard gives no value for NaI, takes it as the
+empty set after a signal of `UndefinedOperation`. `operator<<` writes the name
+of a decoration.
 
 ```cpp
 #include <iostream>
