@@ -57,9 +57,12 @@ namespace gaol_core {
   /*!
     The decorations of 11.2, in their propagation order (ill < trv < def < dac
     < com), with the values of their octets in 14.4, so that the comparisons
-    of the enumeration compare them in that order (GAOL v5)
+    of the enumeration compare them in that order (GAOL v5). An int and not a
+    type of one octet, as interval_exception: GCC may leave other bytes beside
+    the byte of a narrower one in its register, which code built by Clang
+    reads whole
   */
-  enum class decoration : unsigned char {
+  enum class decoration : int {
     ill = 0,
     trv = 4,
     def = 8,
@@ -263,11 +266,9 @@ namespace gaol_core {
     Empty_trv for the empty set and def, dac or com, x_dac for an unbounded
     x and com; NaI for ill, after a signal of UndefinedOperation (GAOL v5).
     Empty_trv too for an object that holds no interval, which new_dec() keeps
-    as its interval part. Inline, d reaching the library as an int: GCC leaves
-    other bytes beside the byte of a decoration in its register, which a
-    library built by Clang reads
+    as its interval part
   */
-  GAOL_NODISCARD GAOL_INLINE decorated_interval set_dec(const interval& x, decoration d);
+  GAOL_NODISCARD GAOL_PUBLIC decorated_interval set_dec(const interval& x, decoration d);
   //! NaI, the ill-formed decorated interval (11.3)
   GAOL_NODISCARD GAOL_INLINE decorated_interval nai();
 
@@ -289,11 +290,6 @@ namespace gaol_detail {
   template <class D>
   using if_decorated = typename std::enable_if<std::is_convertible<const D&, const gaol_core::decorated_interval&>::value, int>::type;
 
-  // gaol_core::set_dec(), d as an int, in the library
-  namespace dec {
-  GAOL_PUBLIC gaol_core::decorated_interval set_dec(const gaol_core::interval& x, int d);
-  } // namespace dec
-
 } // namespace gaol_detail
 
 namespace gaol_core {
@@ -309,11 +305,6 @@ namespace gaol_core {
       return gaol_detail::make_decorated(interval::emptyset(), decoration::trv);
     }
     return gaol_detail::make_decorated(x, gaol_detail::new_decoration(x));
-  }
-
-  GAOL_INLINE decorated_interval set_dec(const interval& x, decoration d)
-  {
-    return gaol_detail::dec::set_dec(x, static_cast<int>(d));
   }
 
   template <class T, typename std::enable_if<std::is_convertible<const T&, interval>::value
