@@ -30,10 +30,10 @@
   and an integer as the tightest interval containing it, decorated com,
   the functions of Table 9.1 and of Table 10.5 that GAOL has, the
   cancellative operations, the intersection and the union, which decorate
-  their results trv (11.7.1). The reverse functions, the numeric and the
-  boolean functions take decorated intervals in gaol_ieee1788 alone: the
-  first decorate their results trv, the others discard the decorations and
-  return NaN or false for NaI (11.7.2).
+  their results trv (11.7.1), as the reverse functions do, under their names
+  of GAOL and those of the standard in gaol_ieee1788. The numeric and the
+  boolean functions take decorated intervals in gaol_ieee1788 alone: they
+  discard the decorations and return NaN or false for NaI (11.7.2).
   They are written and read as the decorated literals of 12.11.4,
   "[1, 2]_com", by operator<<, exact_string(), operator>> and
   textToDecoratedInterval() of gaol and of gaol_ieee1788.
@@ -558,6 +558,13 @@ namespace gaol_core {
   template <class D, class T, gaol_detail::if_decorated<D> = 0, gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD GAOL_INLINE decorated_interval pown_rel(const D& c, T q, const decorated_interval& x)
   { return gaol_detail::dec::pown_rel(c, gaol_detail::integer_as_long_long(q), x); }
+  // q an unscoped enumeration: the integer it promotes to
+  template <class D, class T, gaol_detail::if_decorated<D> = 0, gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE decorated_interval nth_root_rel(const D& c, T q, const decorated_interval& x)
+  { return nth_root_rel(c, +q, x); }
+  template <class D, class T, gaol_detail::if_decorated<D> = 0, gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE decorated_interval pown_rel(const D& c, T q, const decorated_interval& x)
+  { return pown_rel(c, +q, x); }
 
 #undef GAOL_DECORATED_REVERSE
 #undef GAOL_DECORATED_REVERSE_2
