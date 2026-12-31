@@ -195,13 +195,15 @@ namespace gaol_core {
       infinite m, a NaN, or r < 0; textToInterval() of a text that is no
       literal, of a literal such as "[2, 1]" or "[+inf]" that holds no
       interval, or of a null pointer; textToInterval(sl, sr) whose bounds give
-      no interval; operator>> and parse_interval() likewise.
+      no interval; operator>> and parse_interval() likewise. The decorated
+      constructors signal it where the bare ones fail, and give NaI, as
+      set_dec(x, ill) does; overlap() of decorated intervals where one is NaI.
     - PossiblyUndefinedOperation: the reader cannot decide whether the lower
       bound of a literal [l, u] is at most its upper one, both lying in the
       same interval of doubles (12.12.7, case (b)): its value is that of
       GAOL, the interval from the lower bound of l to the upper bound of u.
-    - IntvlPartOfNaI: intervalPart() of NaI, which the decorated intervals
-      will give (12.12.11); no operation signals it yet.
+    - IntvlPartOfNaI: decorated_interval::interval_part() and intervalPart()
+      of NaI, the value being the empty set (12.12.11).
     - InvalidOperand: an operation is given an object that holds no interval,
       such as [2, 1] or [-0, NaN] made from the lanes of a register, while
       the mode of the thread asks for it (set_invalid_operand_mode(), 14.3).
@@ -215,7 +217,14 @@ namespace gaol_core {
     a syntax error throws). The functions of GAOL calling one of the
     operations that signal are not noexcept.
   */
-  enum class interval_exception : unsigned char {
+  /*
+    An int, though the four values fit in a char: a handler takes the
+    exception by value, and Clang reads the whole register, which it expects
+    the caller to have filled, where GCC sets the first byte of it alone: the
+    handler of a program built by Clang got a wrong value from GAOL built by
+    GCC
+  */
+  enum class interval_exception : int {
     UndefinedOperation,
     PossiblyUndefinedOperation,
     IntvlPartOfNaI,

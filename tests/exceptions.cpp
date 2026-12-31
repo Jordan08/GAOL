@@ -49,6 +49,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <utility>
 
 // std::thread, which libstdc++ has only when built with a thread model (the
@@ -66,6 +67,11 @@
 using gaol::interval;
 using gaol::interval_exception;
 using namespace gaol_tests;
+
+// A handler takes the exception by value, from a library that another compiler
+// may have built: GCC and Clang agree on an int, not on a type of one byte
+static_assert(std::is_same<std::underlying_type<interval_exception>::type, int>::value,
+              "interval_exception is an int");
 
 namespace
 {

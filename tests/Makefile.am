@@ -51,7 +51,7 @@ GAOL_TESTS = interval_ieee_basic arithmetic elementary rounding_direction number
 	static_initialization debugging fast_math_link test_ibex_codac u128_select \
 	arithmetic_operators assignment constants constructor float_functions \
 	generic_functions input_output interval_functions misc non_arithmetic \
-	relations reverse_mappings trigonometric exceptions
+	relations reverse_mappings trigonometric exceptions decorated
 # u128_select: a program in C, as the sources of CORE-MATH are, which only
 # includes gaol/math/gaol_u128.h and links nothing of GAOL (GAOL v5)
 u128_select_SOURCES = u128_select.c
