@@ -45,7 +45,6 @@ namespace {
 
   const double inf = std::numeric_limits<double>::infinity();
   const double dmax = std::numeric_limits<double>::max();
-  const double tiny = std::numeric_limits<double>::denorm_min();
 
   // The exceptions signalled since the last reset()
   int undefined_count = 0;
