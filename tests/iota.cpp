@@ -676,6 +676,10 @@ public:
       { "[empty]", total_interval(none) },        { "[entire]", total_interval() },
       { "sqrt([-1, 4])", with(I(0.0, 2.0)) },     { "sqrt(-1)", only() }
     };
+    // The third argument of fma() alone holds iota
+    check("fma([1, 2], [2, 3], sqrt(-1))", gaol::fma(total_interval(1.0, 2.0), total_interval(2.0, 3.0), only()), __LINE__);
+    check("fma([1, 2], [2, 3], sqrt([-1, 4]))",
+          gaol::fma(total_interval(1.0, 2.0), total_interval(2.0, 3.0), with(I(0.0, 2.0))), __LINE__);
     for (const auto& a : args) {
       const std::string& s = a.first;
       const total_interval& x = a.second;
