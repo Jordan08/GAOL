@@ -123,6 +123,9 @@ namespace
   enum unsigned_order : unsigned { unsigned_three = 3 };
   static_assert(takes_order_count<plain_order>::value == 4 && takes_order_count<long_order>::value == 4
                 && takes_order_count<unsigned_order>::value == 4, "an order of an enumeration");
+  // An enumeration with a unary + of its own, which the order does not go through
+  enum signed_order { signed_three = 3 };
+  inline signed_order operator+(signed_order n) { return n; }
 
   /*
     Integers (GAOL v5): numsToInterval() and isMember() take an
@@ -164,9 +167,23 @@ namespace
     const interval cube = pown(x, 3);
     check("pown(x, n), rootn(x, n) and pownRev(c, n) for an enumeration n as for an int",
           pown(x, plain_three).set_eq(cube) && pown(x, long_three).set_eq(cube) && pown(x, unsigned_three).set_eq(cube)
+          && +signed_three == signed_three && pown(x, signed_three).set_eq(cube) && rootn(x, signed_three).set_eq(rootn(x, 3))
+          && pownRev(x, signed_three).set_eq(pownRev(x, 3))
           && rootn(x, long_three).set_eq(rootn(x, 3)) && rootn(x, unsigned_three).set_eq(rootn(x, 3))
           && pownRev(x, long_three).set_eq(pownRev(x, 3)) && pownRev(x, x, unsigned_three).set_eq(pownRev(x, x, 3)),
           [&] { return hex(pown(x, long_three)); });
+    // An enumeration beyond the ints stays the integer it promotes to: the
+    // overload of an int cut 2^32 + 2 to 2 and 3000000000u to a negative int
+    enum wide_order : long long { wide = (1LL << 32) + 2 };
+    enum big_order : unsigned { big = 3000000000u };
+    const long long as_integer = (1LL << 32) + 2;
+    const interval sixteen(16.0), low_half = numsToInterval(0.0, 1.5);
+    check("pown(x, n), rootn(x, n) and pownRev(c, n) for an enumeration n beyond the ints as for the integer",
+          pown(x, wide).set_eq(pown(x, as_integer)) && rootn(sixteen, wide).set_eq(rootn(sixteen, as_integer))
+          && pownRev(two, wide).set_eq(pownRev(two, as_integer))
+          && pownRev(two, low_half, wide).set_eq(pownRev(two, low_half, as_integer))
+          && pown(two, big).set_eq(pown(two, 3000000000u)),
+          [&] { return hex(pown(x, wide)) + " " + hex(rootn(sixteen, wide)) + " " + hex(pownRev(two, wide)); });
     // Beyond the unsigned ints, pown from CORE-MATH's pow at the corners
     // (GAOL v5: [-oo, +oo]); beyond the long longs, as
     // for +-(2^63 - 1) or +-(2^63 - 2), of the parity of n, all the powers of

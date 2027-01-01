@@ -1110,6 +1110,10 @@ negative `int`, the first giving a wrong interval ([0.99999999839,
 second the reverse of a negative power; and `rootn(x, 5000000001LL)` cut a
 `long` to an `int`.
 
+`pown()`, `rootn()` and `pownRev()` of `gaol_ieee1788` take an unscoped
+enumeration as the integer it promotes to, beyond the ints too, where they cut
+it to an `int`.
+
 ## A result thrown away
 
 GAOL's functions do not change the interval they are given: they return
