@@ -50,6 +50,7 @@
 
 #include "gaol/core/gaol_interval_core.h"
 #include "gaol/core/gaol_marked_interval.h"
+#include "gaol/core/gaol_marked_functions.h"
 
 namespace gaol_core {
 
