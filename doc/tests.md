@@ -1275,7 +1275,10 @@ which `numbers` checks there too.
   and the hexadecimal forms, with those that are refused. It fails where an
   empty input adds iota, where `&` keeps the iota of either input, where an
   operation outside its domain gives a decorated interval without iota, and
-  where `==` does not compare iota.
+  where `==` does not compare iota. Then every name `gaol_ieee1788` gives to
+  total intervals against that of `gaol`, its relations of sets with iota among
+  the elements, the orders of `pown` and `rootn` given as enumerations, and its
+  reading and writing.
 - **`iota_reverse`:** the reverse functions of the total intervals. Points of
   x and of the other arguments, iota among them, are taken through the forward
   function, and each point that satisfies the constraint for sure must be in

@@ -180,6 +180,8 @@ namespace gaol_detail {
   namespace total {
   using gaol_core::total_interval;
   GAOL_PUBLIC std::string exact_string(const total_interval& x);
+  // gaol_ieee1788::intervalToText() of a total interval
+  GAOL_PUBLIC std::string interval_to_text(const total_interval& x);
 
   // The reverse functions (gaol/core/gaol_iota_reverse.cpp)
   GAOL_PUBLIC total_interval sqr_rel(const total_interval& c, const total_interval& x);
