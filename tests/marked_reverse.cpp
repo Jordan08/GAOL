@@ -179,6 +179,12 @@ namespace {
   constexpr bool takes_rootn_rev(int) { return true; }
   template <class Q>
   constexpr bool takes_rootn_rev(long) { return false; }
+  // The same for decorated intervals
+  template <class Q, class = decltype(gaol_ieee1788::rootnRev(std::declval<const decorated_interval&>(),
+                                                               std::declval<Q>()))>
+  constexpr bool takes_dec_rootn_rev(int) { return true; }
+  template <class Q>
+  constexpr bool takes_dec_rootn_rev(long) { return false; }
 
 #define STD(name) static_cast<B1>(&gaol_ieee1788::name), static_cast<D1>(&gaol_ieee1788::name)
 #define STD_1(name, f, t, far) standard_one(#name, STD(name), gaol::f(interval(t)), t, far)
@@ -355,6 +361,18 @@ public:
                   "pown_rel of a floating-point order");
     static_assert(!takes_rootn_rev<double>(0) && !takes_rootn_rev<float>(0) && !takes_rootn_rev<long double>(0),
                   "rootnRev of a floating-point order");
+    static_assert(takes_dec_rootn_rev<int>(0) && !takes_dec_rootn_rev<double>(0) && !takes_dec_rootn_rev<float>(0),
+                  "rootnRev of a floating-point order, decorated");
+    struct converts_to_double { operator double() const { return 2.5; } };
+    static_assert(!takes_rootn_rev<converts_to_double>(0) && !takes_dec_rootn_rev<converts_to_double>(0),
+                  "rootnRev of an order that converts to a double");
+    // An enumeration stays an order, whatever its underlying type
+    enum long_order : long { long_three = 3 };
+    enum unsigned_order : unsigned { unsigned_three = 3 };
+    TEST_SEQ(gaol_ieee1788::rootnRev(interval(2.0), long_three), interval(8.0));
+    TEST_SEQ(gaol_ieee1788::rootnRev(interval(2.0), interval(0.0, 10.0), unsigned_three), interval(8.0));
+    TEST_TRUE(is_trivial(gaol_ieee1788::rootnRev(dec(interval(2.0)), long_three), interval(8.0)));
+    TEST_TRUE(is_trivial(gaol_ieee1788::rootnRev(dec(interval(2.0)), dec(interval(0.0, 10.0)), unsigned_three), interval(8.0)));
   }
 
   void test_braces_make_bare_intervals()

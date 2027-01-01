@@ -1077,11 +1077,15 @@ namespace gaol_ieee1788 {
   template <class T, ::gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline interval rootnRev(const interval& c, T q) { return ::gaol_core::pown_rel(c, q, interval::universe()); }
   // An int order, or an enumeration promoted to one; a floating-point order is
-  // refused, as by pown_rel()
+  // refused, as by pown_rel(), by deleted templates and not overloads of a
+  // double, next to which an enumeration of underlying type long or unsigned
+  // would be an ambiguous order, as for pown()
   GAOL_NODISCARD inline interval rootnRev(const interval& c, const interval& x, int q) { return ::gaol_core::pown_rel(c, q, x); }
   GAOL_NODISCARD inline interval rootnRev(const interval& c, int q) { return ::gaol_core::pown_rel(c, q, interval::universe()); }
-  interval rootnRev(const interval& c, const interval& x, double q) = delete;
-  interval rootnRev(const interval& c, double q) = delete;
+  template <class T, ::gaol_detail::if_floating<T> = 0>
+  interval rootnRev(const interval& c, const interval& x, T q) = delete;
+  template <class T, ::gaol_detail::if_floating<T> = 0>
+  interval rootnRev(const interval& c, T q) = delete;
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline decorated_interval rootnRev(const D& c, const decorated_interval& x, T q)
   {
@@ -1095,10 +1099,10 @@ namespace gaol_ieee1788 {
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval rootnRev(const decorated_interval& c, int q)
   { return ::gaol_core::pown_rel(c, static_cast<long long>(q), decorated_interval()); }
-  template <int = 0>
-  decorated_interval rootnRev(const decorated_interval& c, const decorated_interval& x, double q) = delete;
-  template <int = 0>
-  decorated_interval rootnRev(const decorated_interval& c, double q) = delete;
+  template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_floating<T> = 0>
+  decorated_interval rootnRev(const D& c, const decorated_interval& x, T q) = delete;
+  template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_floating<T> = 0>
+  decorated_interval rootnRev(const D& c, T q) = delete;
 
 #undef GAOL_1788_REVERSE_1
 #undef GAOL_1788_REVERSE_2
