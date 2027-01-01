@@ -1286,7 +1286,9 @@ which `numbers` checks there too.
   without iota anywhere be the bare function; then exact results, those of the
   article of total interval arithmetic among them. It fails where a contractor
   forgets the values outside the domain, the case where another argument is
-  iota, or a point at an open end of a domain.
+  iota, or a point at an open end of a domain. Then each reverse of
+  `gaol_ieee1788` on total intervals against that of `gaol`, and the hull of
+  `mulRevToPair` against `mulRev`.
 - **`core_math`:** the bounds of the elementary functions against CORE-MATH
   itself. CORE-MATH is correctly rounded in the rounding direction in effect,
   so the tightest bounds of f at a double x are the values it gives rounding

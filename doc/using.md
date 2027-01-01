@@ -1644,15 +1644,20 @@ int main()
   relations of `gaol_ieee1788`, and its numeric functions, read the interval
   part of a decorated interval alone, as the standard has them.
 - **The names of the standard.** `gaol_ieee1788` takes total intervals under
-  the names of its operations, functions, numeric functions and relations,
-  which compute what those of `gaol` do, `pow` being the power of the standard:
+  the names of its operations, functions, reverse functions, numeric functions
+  and relations, which compute what those of `gaol` do, `pow` being the power
+  of the standard:
   `pow(total_interval(-4.0, -1.0), 2)` is [empty] ∪ {iota}. The numeric
   functions and the order relations (`less`, `strictLess`, `precedes`,
   `strictPrecedes`, `overlap`) read the interval part alone. `isEmpty`,
   `isEntire`, `isCommonInterval`, `isSingleton`, `equal`, `subset`, `interior`
   and `disjoint` are those of the sets, iota among their elements: `isEmpty` of
   {iota} is false, and [1, 2] is a subset of [1, 2] ∪ {iota}, not the other way
-  round. `isMember(m, x)` asks about a number, which iota is not.
+  round. `isMember(m, x)` asks about a number, which iota is not. A reverse
+  function without x takes [-∞, +∞] without iota, as for a bare interval, and
+  its result holds none: `mulRev(b, c, x)` with an x that holds iota keeps it
+  by the rules of `div_rel()`. `mulRevToPair(b, c)` is ([-∞, +∞], [empty])
+  where b and c both hold iota.
   `intervalToText()` writes `" U {iota}"` after the literal, and
   `gaol_ieee1788::textToTotalInterval()` reads it with the names of the
   standard, giving the empty set for a string that is no total interval, where
@@ -1661,7 +1666,7 @@ int main()
   `exactToInterval`) take none.
 - **What gives no iota.** `new_dec()` and `set_dec()` make decorated intervals
   without it, NaI holds none, and the reverse functions of `gaol_ieee1788`
-  give `trv` without it.
+  give a decorated interval `trv` without it.
 
 **Texts.** `operator<<` writes `" U {iota}"` after the interval part of a
 `total_interval`, or after a decorated literal: `[0, 2] U {iota}`,

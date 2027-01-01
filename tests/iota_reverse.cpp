@@ -31,6 +31,7 @@
 
 #include "unit_tests.h"
 #include <gaol/gaol.h>
+#include <gaol/gaol_ieee1788.h>
 
 #if GAOL_USING_SSE2_INSTRUCTIONS
 #  include <xmmintrin.h>
@@ -40,6 +41,12 @@ using gaol::interval;
 using gaol::total_interval;
 
 namespace {
+
+  // Enumerations as orders of pownRev(): one beyond the ints, and one with a
+  // unary + of its own, which +p would call, and for ever
+  enum long_order : long long { long_order_3 = (1LL << 40) + 3 };
+  enum plus_order : int { plus_order_2 = 2 };
+  plus_order operator+(plus_order p) { return p; }
 
   const double inf = std::numeric_limits<double>::infinity();
   const interval none = interval::emptyset();
@@ -587,6 +594,83 @@ public:
     TEST_TRUE(is(gaol::fma_rel(only(), only(), total_interval(none), with(I(0.0, 1.0))), none, false));
   }
 
+  // The reverse functions of gaol_ieee1788 on total intervals: those of gaol,
+  // with the names and the order of the arguments of the standard
+  void test_standard_names()
+  {
+    namespace ieee = gaol_ieee1788;
+    const std::vector<total_interval> samples = {
+      X(-1.0, 4.0), with(I(0.25, 0.75)), X(2.0, 3.0), with(I(-2.0, 3.0)), X(-8.0, -1.0), X(0.0),
+      total_interval(), with(interval::universe()), total_interval(none), only()
+    };
+
+#define GAOL_TEST_REVERSE(name, reverse) \
+    gaol_unit::check(is(ieee::name(c, x), gaol_core::reverse(c, x).interval_part(), gaol_core::reverse(c, x).has_iota()), \
+                     __LINE__, #name " of total intervals"); \
+    gaol_unit::check(is(ieee::name(c), gaol_core::reverse(c, total_interval()).interval_part(), false), \
+                     __LINE__, #name " without x holds no iota");
+#define GAOL_TEST_REVERSE_2(name, reverse) \
+    gaol_unit::check(is(ieee::name(b, c, x), gaol_core::reverse(c, b, x).interval_part(), gaol_core::reverse(c, b, x).has_iota()), \
+                     __LINE__, #name " of total intervals"); \
+    gaol_unit::check(is(ieee::name(b, c), gaol_core::reverse(c, b, total_interval()).interval_part(), false), \
+                     __LINE__, #name " without x holds no iota");
+
+    for (const total_interval& c : samples) {
+      for (const total_interval& x : samples) {
+        GAOL_TEST_REVERSE(sqrRev, sqrt_rel)
+        GAOL_TEST_REVERSE(absRev, invabs_rel)
+        GAOL_TEST_REVERSE(sinRev, asin_rel)
+        GAOL_TEST_REVERSE(cosRev, acos_rel)
+        GAOL_TEST_REVERSE(tanRev, atan_rel)
+        GAOL_TEST_REVERSE(coshRev, acosh_rel)
+        GAOL_TEST_REVERSE(sinhRev, asinh_rel)
+        GAOL_TEST_REVERSE(tanhRev, atanh_rel)
+        for (const int p : { -3, -2, 0, 2, 3 }) {
+          const total_interval r = gaol::nth_root_rel(c, p, x), free = gaol::nth_root_rel(c, p, total_interval());
+          TEST_TRUE(is(ieee::pownRev(c, x, p), r.interval_part(), r.has_iota()));
+          TEST_TRUE(is(ieee::pownRev(c, x, static_cast<long long>(p)), r.interval_part(), r.has_iota()));
+          TEST_TRUE(is(ieee::pownRev(c, p), free.interval_part(), false));
+          TEST_TRUE(is(ieee::pownRev(c, static_cast<long long>(p)), free.interval_part(), false));
+        }
+        for (const total_interval& b : samples) {
+          GAOL_TEST_REVERSE_2(mulRev, div_rel)
+          GAOL_TEST_REVERSE_2(powRev1, pow_standard_rel)
+          GAOL_TEST_REVERSE_2(powRev2, pow_standard_exponent_rel)
+          GAOL_TEST_REVERSE_2(atan2Rev1, atan2_rel_y)
+          GAOL_TEST_REVERSE_2(atan2Rev2, atan2_rel_x)
+        }
+      }
+      // The pair of the quotient: its hull is mulRev(), and no part holds iota
+      for (const total_interval& b : samples) {
+        const std::pair<total_interval, total_interval> pair = ieee::mulRevToPair(b, c);
+        const total_interval hull = ieee::convexHull(pair.first, pair.second);
+        gaol_unit::check(is(hull, ieee::mulRev(b, c).interval_part(), false), __LINE__,
+                         "mulRevToPair(" + text(b) + ", " + text(c) + ") = " + text(pair.first) + ", " + text(pair.second));
+      }
+    }
+#undef GAOL_TEST_REVERSE_2
+#undef GAOL_TEST_REVERSE
+
+    // iota = b x iota for every x
+    const auto all = ieee::mulRevToPair(with(I(1.0, 2.0)), with(I(3.0, 4.0)));
+    TEST_TRUE(is(all.first, interval::universe(), false) && is(all.second, none, false));
+    // Two parts, as for bare intervals
+    const auto two = ieee::mulRevToPair(X(-1.0, 1.0), X(1.0, 2.0));
+    TEST_TRUE(is(two.first, I(-inf, -1.0), false) && is(two.second, I(1.0, inf), false));
+
+    // The order of an enumeration, whole, and with no operator of its own
+    const total_interval c = X(1.0, 8.0), x = X(0.0, 10.0);
+    const total_interval far = gaol::nth_root_rel(c, (1LL << 40) + 3, x);
+    TEST_TRUE(is(ieee::pownRev(c, x, long_order_3), far.interval_part(), far.has_iota()));
+    TEST_TRUE(is(ieee::pownRev(c, x, plus_order_2), gaol::nth_root_rel(c, 2, x).interval_part(), false));
+    TEST_TRUE(+plus_order_2 == plus_order_2);
+
+    // Braces choose the bare functions
+    static_assert(std::is_same<decltype(ieee::sqrRev({1.0, 4.0})), interval>::value, "sqrRev of braces is bare");
+    static_assert(std::is_same<decltype(ieee::mulRev({1.0, 2.0}, {3.0, 4.0})), interval>::value, "mulRev of braces is bare");
+    static_assert(std::is_same<decltype(ieee::pownRev({1.0, 4.0}, 2)), interval>::value, "pownRev of braces is bare");
+  }
+
   void test_bare_reverses_unchanged()
   {
     // Braces make bare intervals alone
@@ -603,4 +687,5 @@ GAOL_UNIT_MAIN(iota_reverse_test, "iota_reverse",
                GAOL_UNIT_TEST(test_functions_of_two_variables),
                GAOL_UNIT_TEST(test_article),
                GAOL_UNIT_TEST(test_exact_results),
-               GAOL_UNIT_TEST(test_bare_reverses_unchanged))
+               GAOL_UNIT_TEST(test_bare_reverses_unchanged),
+               GAOL_UNIT_TEST(test_standard_names))
