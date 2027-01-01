@@ -41,6 +41,8 @@
 namespace gaol_core {
 
   class interval;
+  class decorated_interval;
+  enum class decoration : int;
 
   /*!
     \brief The names of the functions a string calls (GAOL v5)
@@ -177,6 +179,21 @@ namespace gaol_core {
   };
 
   /*
+    What a decorated literal (12.11.4) says beside its interval (GAOL v5), for
+    gaol_parse_decorated() below: nai for "[nai]"; suffixed and suffix for its
+    decoration, "[1, 2]_dac"; unbounded where this literal writes an infinite
+    bound (inf, a bound left out, [entire], the radius ? of "3.5??"), which
+    tells "[1, inf]_com", no literal, from "[1, 1e400]_com", which overflows:
+    the interval of doubles is the same.
+  */
+  struct decorated_text {
+    bool nai;
+    bool suffixed;
+    bool unbounded;
+    decoration suffix;
+  };
+
+  /*
     The functions below are the reader's own, which the files of the library
     call across one another; they are no part of its interface, and the
     library does not export them (GAOL_PUBLIC).
@@ -193,9 +210,35 @@ namespace gaol_core {
     token, and a string holding one is no expression (GAOL v5). It sets
     signals to the exceptions its literals call for, which the reader
     signals after it (signal_reading(), GAOL v5): it signals nothing itself.
+    A decorated literal is an expression with decorated only, which is then
+    set to what the literal says beside out (GAOL v5); out is left as it was
+    for "[nai]".
   */
   bool gaol_parse_string(const char* const s, std::size_t n, interval& out, parsing_names names,
-                         literal_signals& signals);
+                         literal_signals& signals, decorated_text* decorated = nullptr);
+
+  /*
+    The decorated reading of the n characters at s, d-textToInterval(s) of
+    12.12.7 (GAOL v5): true, with out set to y_d for a decorated literal
+    sx_sd, to NaI for "[nai]", and to newDec(y) for any other text that the
+    bare reader reads, y being the interval it gives; false, with out set to
+    NaI, where the reading fails: a text that is no expression, an error of
+    the reader such as "<0.1, 0.1>", a literal that holds no interval,
+    "[2, 1]", and the decorations that 11.4 forbids, "[empty]_def" or
+    "[1, inf]_com". com becomes dac where a bounded literal overflows,
+    "[1, 1e400]_com". It throws std::bad_alloc only, and signals nothing:
+    signals is set for signal_reading(), which its callers call after it.
+  */
+  bool gaol_parse_decorated(const char* s, std::size_t n, decorated_interval& out, parsing_names names,
+                            literal_signals& signals);
+
+  /*
+    textToDecoratedInterval(s) of gaol and of gaol_ieee1788, s being the n
+    characters at s: gaol_parse_decorated(), then the signal of the reading,
+    UndefinedOperation where it gives NaI but for "[nai]", and for a null
+    pointer, which is no string (GAOL v5)
+  */
+  decorated_interval read_decorated(const char* s, std::size_t n, parsing_names names);
 
   /*
     Signals the exception of a reading (GAOL v5): UndefinedOperation where the
@@ -265,6 +308,15 @@ namespace gaol_detail {
     gaol/parser/gaol_interval_lexer.lpp.
   */
   int compare_numbers(const char* a, const char* b);
+
+  /*
+    The name of d, "com", which operator<< writes, and the text of d after an
+    interval, "_com", a decorated literal (12.11.4) after an interval literal
+    (GAOL v5). Defined in gaol/core/gaol_decorated.cpp; not in gaol_core, where
+    argument-dependent lookup would find them for any gaol::decoration
+  */
+  const char* decoration_name(gaol_core::decoration d);
+  std::string decoration_suffix(gaol_core::decoration d);
 
 } // namespace gaol_detail
 

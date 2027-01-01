@@ -574,13 +574,15 @@ program that relied on it adds \code{using namespace gaol;}, or names
 The two namespaces hold \code{interval}, and the functions that have the same
 name and the same meaning in both (\code{sin}, \code{exp}, \code{sqrt},
 \code{min}\ldots) are the same functions, those of \code{gaol\_core}.
-\code{pow} and \code{textToInterval} are the ones whose meaning differs: each
+\code{pow}, \code{textToInterval} and \code{textToDecoratedInterval} are the
+ones whose meaning differs: each
 namespace has its own, and none is in \code{gaol\_core}, the namespace where
 argument-dependent lookup looks for a call \code{pow(x,~y)} on an interval, so
 that each namespace finds its own only. A program opens one of the two
 namespaces, not both: with both open, \code{pow(x,~y)} is ambiguous, and so is
 \code{textToInterval(s)}, which reads the names of GAOL in \code{gaol} and
-those of the standard in \code{gaol\_ieee1788} (\pxref{sec:constructors}).
+those of the standard in \code{gaol\_ieee1788} (\pxref{sec:constructors}), as
+\code{textToDecoratedInterval(s)} does (\pxref{sec:decorated-literals}).
 
 \medskip
 \code{gaol} names the type and the functions of \code{gaol\_core} one by
@@ -1010,7 +1012,8 @@ and 07 contracts with \code{div\_rel()}, \code{sqrt\_rel()} and
 GAOL reports an error by throwing an exception of the standard library
 (\file{<stdexcept>}), where GAOL~4 had classes of its own:\newinvfive{}
 \code{std::invalid\_argument} for a string that is no interval, given to
-\code{gaol::textToInterval()} or read by \code{operator>{}>}, and
+\code{gaol::textToInterval()} or read by the \code{operator>{}>} of an
+interval, and
 \code{std::domain\_error} for a function called with an argument it does not
 take, \code{nb\_fp\_numbers()} with a NaN, an infinity or $a>b$, \code{bisect()} with a ratio
 outside $(0,1)$, or \code{nth\_root(8, 1.5)} in a string. Both derive from

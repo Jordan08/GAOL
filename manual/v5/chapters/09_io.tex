@@ -48,7 +48,10 @@ read and write with the names of the standard, \ieee{textToInterval},
 An interval is read from a stream with the operator \code{>{}>}, as a number
 is, and built from a string with \code{textToInterval()}
 (Chapter~\ref{chap:creation}). Both read the language of
-Section~\ref{sec:input-format}.
+Section~\ref{sec:input-format}. The decorated intervals, whose literals have a
+decoration besides, as \code{[1, 2]\_com}, have an \code{operator>{}>} and an
+\code{operator<{}<} too, and are built from a string with
+\code{textToDecoratedInterval()} (\pxref{sec:decorated-literals}).\newinvfive{}
 \cindex{interval!reading}%
 
 \begin{deffun}{istream\&}{operator>{}>}{(istream\& \var{in}, interval\& \var{I})}
@@ -379,8 +382,8 @@ as it computes (a wrong call, an uncertain number as a bound, two different
 bounds in \code{<a, b>}, or a bound of it that is no double) makes the
 reading fail, as a syntax error does: \code{gaol\_core::parse\_interval()}, of
 \file{gaol/parser/gaol\_parser.h}, returns
-\code{false}, and \code{gaol::textToInterval()} and \code{operator>{}>}
-report the error and abort, as for any string that is not an
+\code{false}, and \code{gaol::textToInterval()} and the \code{operator>{}>}
+of an interval report the error and abort, as for any string that is not an
 expression.\newinvfive{} GAOL~4 reported the error, and aborted, inside the
 reader.
 

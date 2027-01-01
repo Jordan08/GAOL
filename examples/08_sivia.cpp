@@ -21,8 +21,8 @@
  * contractors built with asin_rel and div_rel (07_contractors.cpp), which
  * remove the parts of a box outside S, then those inside S, before any cut:
  * fewer boxes, a narrower bracket. Part 3 shows a trap of set inversion:
- * {sqrt(x) + sqrt(y) in [0, 1]} in [-1, 1]^2. GAOL follows IEEE 1788-2015
- * without decorations: f is evaluated on the part of a box where it is
+ * {sqrt(x) + sqrt(y) in [0, 1]} in [-1, 1]^2. As IEEE 1788-2015 has it, a
+ * function of bare intervals is evaluated on the part of a box where it is
  * defined, and sqrt([-1, -0.5]) is the empty set, which is contained in
  * [0, 1] as it is in every set. The naive test then puts boxes where f is not
  * defined inside S; testing the domain explicitly gives back the true area,
@@ -419,8 +419,9 @@ int main(int argc, char* argv[])
 
   // The fix: an empty image means that no point of the box is in the domain
   // of f, so none is in S; and f(b) proves b inside S only when the whole box
-  // is in the domain. The decoration def of IEEE 1788 would tell it; GAOL has
-  // no decorations, so the domain is tested on the box itself
+  // is in the domain. The decorated intervals of IEEE 1788 tell it, with a
+  // decoration of def or better (decorated_interval); with bare ones, the
+  // domain is tested on the box itself
   const auto domain_test = [&zero_one, &positive](const Box& b) {
     const interval y = f_domain(b);
     if (y.is_empty() || y.set_disjoint(zero_one)) {

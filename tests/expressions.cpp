@@ -2268,12 +2268,27 @@ namespace
       // [l, u] of numbers between the same two doubles, compared by their texts, kept by the reading
       "[0.3, 0.30000000000000001]", "[0.30000000000000001, 0.3]",
       "[0." + std::string(300, '3') + ", 0." + std::string(300, '3') + "1]",
+      // The decorated literals, which only the decorated reading reads
+      "[0.3, 0.30000000000000001]_com", "3.56?1_def", "[" + digits + ", inf]_dac", "[,]_def",
+      // [entire], alone in its class of leaves, built apart
+      "1+[entire]", "[1, [entire]]",
     };
+    // The bare readings of the two namespaces, and the decorated one
     for (const std::string& t : texts) {
-      for (int standard = 0; standard < 2; ++standard) {
-        const auto read = [&] { return standard ? gaol_ieee1788::textToInterval(t) : textToInterval(t); };
+      for (int reader = (t.find('_') != std::string::npos && t.find('(') == std::string::npos) ? 2 : 0; reader < 6; ++reader) {
+        const auto read = [&] {
+          return reader == 5 ? ::gaol_detail::part(gaol_ieee1788::textToDecoratedInterval(t.c_str()))
+                             : reader == 4 ? ::gaol_detail::part(gaol_ieee1788::textToDecoratedInterval(t))
+                             : reader == 3 ? ::gaol_detail::part(gaol::textToDecoratedInterval(t.c_str()))
+                             : reader == 2 ? ::gaol_detail::part(gaol::textToDecoratedInterval(t))
+                             : reader == 1 ? gaol_ieee1788::textToInterval(t) : textToInterval(t);
+        };
         const interval expected = read();
-        const std::string what = std::string(standard ? "gaol_ieee1788::" : "gaol::") + "textToInterval(\""
+        const std::string what = std::string(reader == 5 ? "gaol_ieee1788::textToDecoratedInterval(C string \""
+                                             : reader == 4 ? "gaol_ieee1788::textToDecoratedInterval(\""
+                                             : reader == 3 ? "gaol::textToDecoratedInterval(C string \""
+                                             : reader == 2 ? "gaol::textToDecoratedInterval(\""
+                                             : reader == 1 ? "gaol_ieee1788::textToInterval(\"" : "gaol::textToInterval(\"")
                                  + t.substr(0, 40) + (t.size() > 40 ? "...\")" : "\")");
         bool right = true, freed = true;
         std::size_t failing = 1, wrong = 0;
@@ -2308,6 +2323,85 @@ namespace
         check("allocation failure: a reading frees all it allocated", freed,
               [&] { return what + ": allocation " + std::to_string(wrong); });
       }
+    }
+
+    /* operator>> of a decorated interval, each allocation failing in turn, from
+       a stream that throws no exception, then from one that does:
+       std::bad_alloc leaves it, not the exception of the stream, x being NaI
+       and failbit set, but where std::getline() runs out of memory, which it
+       tells with badbit, and with failbit too in libstdc++, for which the
+       stream throws, x being left as it was. What it frees is checked
+       where the library of C++ keeps to the count of this program:
+       - with the stream that throws nothing: a std::ios_base::failure thrown
+         and caught, without GAOL, leaves one allocation live in the count with
+         libc++ 18;
+       - where std::getline() allocates the line with the operator new of this
+         program: a library of C++ in a DLL (libstdc++-6.dll of MinGW-w64) has
+         its own, and the line, which the code of GAOL deletes with that of this
+         program, leaves the count of the allocations live one below what it was */
+    bool lines_counted = false;
+    {
+      std::istringstream in(std::string(100, 'x'));
+      std::string line;
+      const std::size_t made = allocations_made;
+      std::getline(in, line);
+      lines_counted = (allocations_made != made);
+    }
+    if (!lines_counted) {
+      std::printf("allocation failure: std::getline() does not allocate with the operator new of this program "
+                  "(a library of C++ in a DLL on Windows): what operator>> frees is not checked\n");
+    }
+    for (const char* const t : { "[0.3, 0.30000000000000001]_com", "3.56?1_def                  ", "[1/3, sqrt(2)]                 " }) {
+      const decorated_interval expected = gaol::textToDecoratedInterval(t);
+      bool right = true, freed = true;
+      std::size_t wrong = 0;
+      for (const bool throwing : { false, true }) {
+        std::size_t failing = 1;
+        for (bool failed = true; failed && right && freed && failing <= 5000; ++failing) {
+          std::istringstream in(t);
+          if (throwing) {
+            in.exceptions(std::ios_base::failbit);
+          }
+          decorated_interval x(5.0, 6.0);
+          const std::size_t live = allocations_live;
+          failing_allocation = allocations_made + failing;
+          bool ran_out = false, stream_threw = false;
+          try {
+            in >> x;
+          } catch (const std::bad_alloc&) {
+            ran_out = true;
+          } catch (const std::ios_base::failure&) {
+            stream_threw = true;
+          }
+          failed = allocations_made >= failing_allocation;
+          failing_allocation = 0;
+          freed = throwing || !lines_counted || allocations_live == live;
+          right = ran_out ? failed && x.is_nai() && in.fail() && !in.bad()
+                          : failed ? in.bad() && x == decorated_interval(5.0, 6.0) && (throwing || !stream_threw)
+                                   : !in.fail() && !stream_threw && x == expected && x.decoration_part() == expected.decoration_part();
+          wrong = failing;
+        }
+        // The readings without a failure are the last ones, after more than one with
+        right = right && failing > 3 && failing <= 5000;
+        if (!right || !freed) {
+          break;
+        }
+      }
+      check("allocation failure: operator>> of a decorated interval throws std::bad_alloc, x being NaI and failbit set", right,
+            [&] { return std::string(t) + ": allocation " + std::to_string(wrong); });
+      if (lines_counted) {
+        check("allocation failure: operator>> of a decorated interval frees all it allocated", freed,
+              [&] { return std::string(t) + ": allocation " + std::to_string(wrong); });
+      }
+    }
+
+    /* A bare reading refuses a decorated literal once it has read its
+       interval, which it frees */
+    for (const char* const t : { "[1, 2]_com", "3.56?1_def", "[1/3, 2]_trv", "[nai]" }) {
+      const std::size_t live = allocations_live;
+      const bool empty = gaol_ieee1788::textToInterval(t).is_empty();
+      const bool freed = (allocations_live == live);
+      check("decorated literal: a bare reading refuses it and frees all it allocated", empty && freed, [&] { return std::string(t); });
     }
 
     /* operator>> of a line that is no interval: failbit and the empty set,

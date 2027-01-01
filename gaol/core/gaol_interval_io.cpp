@@ -22,6 +22,7 @@
 */
 
 #include "gaol/core/gaol_interval_internal.h"
+#include "gaol/core/gaol_decorated.h"
 #include "gaol/parser/gaol_parser.h"
 
 #include <algorithm>
@@ -31,7 +32,7 @@
   operator>> and operator<< of the intervals, their formats and precision,
   the text of an interval (operator std::string(), literal_text(),
   exact_string()) (GAOL v5: a part of gaol_interval_core.cpp, see
-  gaol_interval_internal.h).
+  gaol_interval_internal.h), and those of the decorated intervals.
 */
 
 namespace gaol_core {
@@ -148,6 +149,40 @@ namespace gaol_core {
       GAOL_ERROR(std::invalid_argument,err_msg.c_str());
     }
     signal_reading(false, signals);
+    return is;
+  }
+
+  /*
+    Reads a decorated interval from a line, as an interval is above: the
+    blanks before the line are skipped, and x is left as it was at the end of
+    the input. A line that gives NaI, but for "[nai]", sets failbit and
+    signals UndefinedOperation, and throws no error of GAOL (GAOL v5). The
+    failbit is set without its exception, then again after the signal, where
+    setstate() throws std::ios_base::failure if the exceptions of is hold
+    failbit: a handler that throws finds x and is set, as above.
+  */
+  std::istream& operator>>(std::istream& is, decorated_interval& x)
+  {
+    std::string buffer;
+    if (!std::istream::sentry(is,true) || !std::getline(is >> std::ws,buffer)) {
+      return is;
+    }
+    literal_signals signals = { false, false };
+    bool read;
+    try {
+      read = gaol_parse_decorated(buffer.data(), buffer.size(), x, parsing_names::gaol, signals);
+    } catch (...) {
+      // std::bad_alloc: x is NaI
+      set_failbit(is);
+      throw;
+    }
+    if (!read) {
+      set_failbit(is);
+    }
+    signal_reading(!read, signals);
+    if (!read) {
+      is.setstate(std::ios_base::failbit);
+    }
     return is;
   }
 
@@ -746,6 +781,23 @@ namespace gaol_core {
     return std::string("[") + lo + ", " + hi + "]";
   }
 
+} // namespace gaol_core
+
+// exact_string() of a decorated interval (gaol/core/gaol_decorated.h). NaI has
+// no other text than "[nai]" (12.11.4)
+std::string gaol_detail::dec::exact_string(const decorated_interval& x)
+{
+  if (x.is_nai()) {
+    return "[nai]";
+  }
+  // An object that holds no interval, or the empty set computed from one, has
+  // the decoration of the empty set (11.4), whatever its own is
+  const std::string text = gaol_core::exact_string(part(x));
+  return text + decoration_suffix(text == "[empty]" ? gaol_core::decoration::trv : x.decoration_part());
+}
+
+namespace gaol_core {
+
   /*
     text into os as one item, padded to the width of os with its fill, to the
     left, to the right, or inside (std::internal). os pads a string to the left
@@ -776,6 +828,9 @@ namespace gaol_core {
   }
 
   /*
+    The text of I, followed by suffix, the decoration of a decorated interval
+    or nothing, written into os.
+
     The text is made in a character string, from the flags and the locale of
     os and the precision of interval::precision(), then written into os at once
     (GAOL v5): os keeps its precision, and its width (std::setw) and
@@ -790,13 +845,8 @@ namespace gaol_core {
     never given another precision or width for the time of the writing: the
     threads of a program writing to std::cout at once would race on them.
   */
-  std::ostream& operator<<(std::ostream& os, const interval& I)
+  static std::ostream& write_interval(std::ostream& os, const interval& I, const std::string& suffix)
   {
-    // An object that holds no interval, the InvalidOperand mode of the thread
-    // being on: the text of the empty set (GAOL v5)
-    if (gaol_detail::invalid_operand(I)) {
-      return os << interval::emptyset();
-    }
     std::string text;
 
     // The guard, rather than GAOL_RND_PRESERVE() and GAOL_RND_RESTORE(): the
@@ -953,8 +1003,34 @@ namespace gaol_core {
     }
     // No double is computed from here on: the text is written before the
     // guard sets the direction back
+    text += suffix;
     write_text(os, text);
     return os;
+  }
+
+  std::ostream& operator<<(std::ostream& os, const interval& I)
+  {
+    // An object that holds no interval, the InvalidOperand mode of the thread
+    // being on: the text of the empty set (GAOL v5)
+    if (gaol_detail::invalid_operand(I)) {
+      return os << interval::emptyset();
+    }
+    return write_interval(os, I, "");
+  }
+
+  // The interval part as an interval is written, in the format of the
+  // intervals, and the decoration after it, "[1, 2]_com", as one item: the
+  // width of os applies to the whole (GAOL v5)
+  std::ostream& operator<<(std::ostream& os, const decorated_interval& x)
+  {
+    if (x.is_nai()) {
+      std::string text = "[nai]";
+      write_text(os, text);
+      return os;
+    }
+    // An object that holds no interval, as above
+    const interval part = gaol_detail::invalid_operand(gaol_detail::part(x)) ? interval::emptyset() : gaol_detail::part(x);
+    return write_interval(os, part, gaol_detail::decoration_suffix(part.is_empty() ? decoration::trv : x.decoration_part()));
   }
 
   /*
