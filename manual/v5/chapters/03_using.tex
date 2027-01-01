@@ -836,6 +836,10 @@ converted the order to a negative \code{int}, the first giving a wrong
 interval (\itv{0.99999999839}{0.99999999946} for \itv{2}{8}, rather than
 \itv{1.00000000023}{1.00000000069}) and the second the reverse of a negative
 power; and \code{rootn(x, 5000000001LL)} cut a \code{long} to an \code{int}.
+An order of a floating-point type does not compile: \code{pown(x, 2.5)},
+\code{rootn(x, 2.5)} and \code{pownRev(c, x, 2.5)} took $2.5$ for $2$ in the
+earlier versions of GAOL v5. The power with a real exponent is
+\code{pow(x, p)}.
 
 \section{A result thrown away}\label{sec:nodiscard}
 %%---------------------------

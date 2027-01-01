@@ -2,7 +2,8 @@
 
 Tout ce qui est fait sur GAOL v5 et tout ce qui a été décidé, au 30 décembre
 2026 (le commit `cc8cfb87` de `dev`, la fusion de #515 le 29 décembre, hors des
-points : `x = {}` et les affectations composées ; avant, `3d089d32`, la fusion
+points : `x = {}` et les affectations composées, et #514, vers `dev-deco`,
+fusionnée le même jour ; avant, `3d089d32`, la fusion
 de #511 le 27 décembre, hors des points : deux défauts des textes ; avant,
 `d8b9420d`, la fusion de #512, hors
 des points : le processeur dans les jobs en conteneur de `release.yml` ; avant,
@@ -149,13 +150,13 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 30 décembre 2026
 
-- **#515, hors des points, fusionnée dans `dev` le 29 décembre** (2.3, 3.119 et
-  3.120) : `x = {}` affecte l'ensemble entier à un intervalle, comme
-  `interval x = {}`, et les affectations composées à accolades vides ne
-  compilent plus. Cinq pull requests de la tâche W sont ouvertes : #508 et #510
-  (vers `dev-deco`), #513 (sur #510) et #516 (sur #513), leur CI verte le 30,
-  et #514 (vers `dev-deco`). `dev` n'est pas encore reporté dans `dev-deco`
-  (`TODO.md`).
+- **#514 et #515, hors des points, fusionnées le 29 décembre** (2.3 et 3.119 à
+  3.121) : `interval(const __m128d&)` et `interval(const float64x2_t&)`
+  signalent `UndefinedOperation` pour une voie à −∞ (vers `dev-deco`), et
+  `x = {}` affecte l'ensemble entier à un intervalle, les affectations
+  composées à accolades vides ne compilant plus (vers `dev`). `dev` est reporté
+  le 30 dans `dev-deco` et dans les quatre branches ouvertes : #508 et #510
+  (vers `dev-deco`), #513 (sur #510) et #516 (sur #513).
 
 - **#505, la tâche W (1/3), fusionnée dans `dev-deco` le 27 décembre** (2.3 et
   3.117) : les exceptions d'IEEE 1788-2015, un gestionnaire et un mode
@@ -7893,6 +7894,14 @@ tournait au moment des registres.
   machine ; fusionnée par le mainteneur à 21 h 57 UTC (`cc8cfb87`, tête
   `b459c075`) ; sa branche n'est plus sur GitHub, la copie locale est
   supprimée.
+- #514 (hors des points : le constructeur à partir d'un registre signale, une
+  question de #505 ; `todo-w-register-signal`, vers `dev-deco`, 3.117) : deux
+  commits, neuf fichiers (+74, −28). `interval(const __m128d&)` et
+  `interval(const float64x2_t&)` signalent `UndefinedOperation` pour une voie à
+  −∞, en plus de rendre l'ensemble vide. Sa CI est verte le 28 décembre (85
+  contrôles), après des relances pour des pannes de machine ; fusionnée par le
+  mainteneur le 29 à 22 h 05 UTC (`efc124eb`, tête `c53132b5`) ; sa branche
+  n'est plus sur GitHub, la copie locale est supprimée.
 
 ### 2.4 Fermées sans fusion
 
@@ -13949,6 +13958,24 @@ La recette de l'article (algorithme 5) est de ne contracter que si `z` n'a pas
 
 (*Décidé le 28 décembre.*)
 
+### 3.121 Le 30 décembre : les lambdas, le report, le soname
+
+Le mainteneur demande « pourquoi quand on utilise binary_rel il faut créer des
+lambda fonction ? il n'y avait plus simple? », puis « oui, réécris sans les
+lambdas et signale-le dans #516 » : fait (`9f39f448`), les résultats
+identiques. La réécriture faisant calculer ce qui ne sert pas, la session pose
+ses questions une fois le coût mesuré ; il répond :
+
+- le coût de la réécriture : « Revenir aux lambdas » (`f8671857`) ;
+- le report de `dev` : « Maintenant, partout » ;
+- les réciproques des décorés : « Est ce que les réciproque _rel ne peuvent pas
+  être écrite pour tous les marked_interval? » (la réponse et la décision
+  attendue sont dans `TODO.md`) ;
+- le soname, question de #507 : « Garder libgaol.so.5 », en documentant qu'il
+  faut recompiler les programmes.
+
+(*Décidé le 30 décembre.*)
+
 ## 4. Les points faits, par lettre
 
 Les points qui ne sont pas (ou pas entièrement) faits ont leur reste dans
@@ -17818,6 +17845,13 @@ leurs registres n'étaient pas faits :
   exécuteur, armhf « exec format error ») sont relancés jusqu'à ce que les
   quatre soient entièrement vertes.
 
+### 7.158 Le 30 décembre (`dev` reporté dans les branches de la tâche W)
+
+- Directement sur `dev` : `TODO.md` (l'en-tête, les pull requests ouvertes,
+  « Après #505 », « Après #507 », « #515 » et « #516 »), ce fichier (l'en-tête,
+  1, 2.3, 3.121, 7.158 et 8.1) et `process.md` (l'en-tête et §12). Par `gh` :
+  #179 et les descriptions de #508, #510, #513 et #516.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -18331,6 +18365,9 @@ leurs registres n'étaient pas faits :
 - [x] Celle de #515 (`todo-w-empty-braces`), qui n'est plus sur GitHub, et sa
   copie locale est supprimée de `GAOL_W` le 30 décembre, sa pointe étant dans
   `dev`.
+- [x] Celle de #514 (`todo-w-register-signal`), qui n'est plus sur GitHub, et
+  sa copie locale est supprimée de `GAOL_W` le 30 décembre, sa pointe étant
+  dans `dev-deco`.
 
 ### 8.2 Les branches inachevées
 
