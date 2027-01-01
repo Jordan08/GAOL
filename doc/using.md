@@ -1081,10 +1081,21 @@ relations and `set_strictly_contains(n)` compare n as the integer it is:
 true, though no double lies between them. Every integer type is taken so,
 `bool` aside, whatever the rounding direction (an unscoped enumeration, and
 `__int128` outside the GNU modes of GCC and Clang with libstdc++, still convert to a
-double, and a `long double` bound next to an integer takes
-`interval(double, double)`). An integer that is a double gives the result the
+double). An integer that is a double gives the result the
 double gives, and for the types of 53 bits or less (`int`, `short`, `char`...)
 the same code. `interval(n)` is explicit, as its constructor from a double.
+
+A `long double` is taken as the number it is too (GAOL v5), by all of the above
+and by `pow(x, l)` of `gaol_ieee1788`: `interval(l)` is [l, l] where l is a
+double, and the two doubles around it otherwise, [`DBL_MAX`, +∞] or
+[−∞, −`DBL_MAX`] for a finite l beyond the doubles. It was converted to a double first, according to the
+rounding direction: `interval(1 + 0x1p-60L)` did not contain 1 + 2^−60, nor did
+`[0] + (1 + 0x1p-60L)`. An infinite or NaN `long double` is taken as the double
+of the same value, and where `long double` is a double (Visual C++, 32-bit ARM,
+macOS on ARM) nothing changes. A `long double` next to an unscoped enumeration,
+or in a `std::reference_wrapper`, is still converted to a double. `inflate()` and `centered_form()` still convert their
+arguments to doubles. `pow(x, l)` of `gaol` does not compile for a
+`long double`: write `pow(x, interval(l))`.
 
 `pow(x, n)` of `gaol` and `pown(x, n)` of `gaol_ieee1788` take an exponent of
 any integer type: `pow(x, 5L)` did not compile, a `long` being as far from an

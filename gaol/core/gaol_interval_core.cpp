@@ -1700,3 +1700,30 @@ namespace gaol_core {
   }
 
 } // namespace gaol_core
+
+namespace gaol_detail {
+
+  // The long double as the number it is (GAOL v5). d is stored: an x87
+  // register would keep more bits than a double
+  bool integer_is_double(long double l)
+  {
+    const volatile double d = static_cast<double>(l);
+    return l != l || static_cast<long double>(d) == l;
+  }
+
+  // The double the conversion gives and, where that one is beyond l, its
+  // neighbour on the other side. Compared quietly, a NaN raising nothing
+  double double_below(long double l)
+  {
+    const volatile double d = static_cast<double>(l);
+    const double v = d;
+    return std::isgreater(static_cast<long double>(v), l) ? std::nextafter(v, -std::numeric_limits<double>::infinity()) : v;
+  }
+  double double_above(long double l)
+  {
+    const volatile double d = static_cast<double>(l);
+    const double v = d;
+    return std::isless(static_cast<long double>(v), l) ? std::nextafter(v, std::numeric_limits<double>::infinity()) : v;
+  }
+
+} // namespace gaol_detail

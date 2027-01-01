@@ -208,15 +208,18 @@ namespace gaol_core {
     */
     explicit interval(double a);
     /*!
-      \brief Creates the tightest interval containing the integer n (GAOL v5)
+      \brief Creates the tightest interval containing the integer or long
+      double n (GAOL v5)
 
       [n, n] where n is a double, as every int is; for an integer beyond 2^53
       that is no double, the two doubles around it: interval(2^53 + 1) is
       [2^53, 2^53 + 2], where the conversion to a double gave [2^53, 2^53],
       which does not contain it. Explicit, as interval(double). Any integer
-      type but bool.
+      type but bool. So for a long double: the two doubles around one that is
+      no double, [DBL_MAX, +oo] or [-oo, -DBL_MAX] for a finite one beyond the
+      doubles.
     */
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     explicit interval(T n) : interval(integer_interval(n, gaol_detail::integer_type_is_double<T>())) {}
     /*!
       \brief Creates [a, b] where a bound is an integer (GAOL v5): the lower
@@ -224,12 +227,13 @@ namespace gaol_core {
       least b, so that the interval contains the integers given, and the
       empty set for a > b, compared as the numbers they are
 
-      The other bound is an integer, a double or a float (a long double
-      takes interval(double, double)). interval(1, 2) and interval(0, 0.5)
+      A long double bound is taken so too. The other bound is an integer, a
+      long double, a double or a float; an __int128 and a long double are
+      compared as long double. interval(1, 2) and interval(0, 0.5)
       take it; interval(2^53 + 1, 2^53) is empty, though both lie between
       the doubles 2^53 and 2^53 + 2.
     */
-    template <class A, class B, gaol_detail::if_integer_bounds<A, B> = 0>
+    template <class A, class B, gaol_detail::if_exact_bounds<A, B> = 0>
     interval(A a, B b)
       : interval(gaol_detail::bounds_in_order(a, b) ? gaol_detail::double_below(a) : GAOL_INFINITY,
                  gaol_detail::double_above(b)) {}
@@ -261,7 +265,7 @@ namespace gaol_core {
     //! Assigns interval(d): [d, d], and the empty set for an infinite d or a NaN
     interval& operator=(double d);
     //! Assigns interval(n), the tightest interval containing the integer n (GAOL v5)
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     interval& operator=(T n) { return *this = interval(n); }
     /*
       x = {} assigns interval(), the entire set, the value of interval x = {}
@@ -321,15 +325,15 @@ namespace gaol_core {
       one for certain (|n| <= 2^53, every int), with interval(n) otherwise,
       which contains it
     */
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     interval& operator+=(T n) { return gaol_detail::integer_is_double(n) ? (*this += gaol_detail::double_of_integer(n)) : (*this += interval(n)); }
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     interval& operator-=(T n) { return gaol_detail::integer_is_double(n) ? (*this -= gaol_detail::double_of_integer(n)) : (*this -= interval(n)); }
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     interval& operator*=(T n) { return gaol_detail::integer_is_double(n) ? (*this *= gaol_detail::double_of_integer(n)) : (*this *= interval(n)); }
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     interval& operator/=(T n) { return gaol_detail::integer_is_double(n) ? (*this /= gaol_detail::double_of_integer(n)) : (*this /= interval(n)); }
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     interval& operator%=(T n) { return gaol_detail::integer_is_double(n) ? (*this %= gaol_detail::double_of_integer(n)) : (*this %= interval(n)); }
     interval& operator+=(const interval& I);
     interval& operator-=(const interval& I);
@@ -358,14 +362,14 @@ namespace gaol_core {
       would contain a double next to n that *this does: [0, 2^53] &= 2^53 + 1
       is empty, not [2^53, 2^53]
     */
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     interval& operator&=(T n) { return *this = set_contains(n) ? interval(n) : interval::emptyset(); }
     //! Union of *this and I
     interval& operator|=(const interval& I);
     //! Union of *this and interval(d)
     interval& operator|=(double d);
     //! Union of *this and interval(n), for an integer n (GAOL v5)
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     interval& operator|=(T n) { return *this |= interval(n); }
     /*
       x += {}, x *= {} and the other compound assignments of empty braces do
@@ -462,7 +466,7 @@ namespace gaol_core {
       the integer it is, where it is no double: *this contains
       interval(n), the two doubles around it
     */
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     GAOL_NODISCARD bool set_contains(T n) const
     {
       return gaol_detail::integer_is_double(n) ? set_contains(gaol_detail::double_of_integer(n)) : set_contains(interval(n));
@@ -473,7 +477,7 @@ namespace gaol_core {
       contains interval(n), the two doubles around it, no double lying between
       n and either
     */
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     GAOL_NODISCARD bool set_strictly_contains(T n) const
     {
       if (gaol_detail::integer_is_double(n)) {
@@ -2163,62 +2167,62 @@ GAOL_NODISCARD GAOL_INLINE interval operator%(double d, const interval& I)
     n where it is one for certain, with interval(n), the tightest interval
     containing it, otherwise (see interval::operator+=(T))
   */
-template <class T, gaol_detail::if_integer<T> = 0>
+template <class T, gaol_detail::if_exact_number<T> = 0>
 GAOL_NODISCARD GAOL_INLINE interval operator+(const interval& I, T n)
   {
     return interval(I)+=n;
   }
 
-template <class T, gaol_detail::if_integer<T> = 0>
+template <class T, gaol_detail::if_exact_number<T> = 0>
 GAOL_NODISCARD GAOL_INLINE interval operator-(const interval& I, T n)
   {
     return interval(I)-=n;
   }
 
-template <class T, gaol_detail::if_integer<T> = 0>
+template <class T, gaol_detail::if_exact_number<T> = 0>
 GAOL_NODISCARD GAOL_INLINE interval operator*(const interval& I, T n)
   {
     return interval(I)*=n;
   }
 
-template <class T, gaol_detail::if_integer<T> = 0>
+template <class T, gaol_detail::if_exact_number<T> = 0>
 GAOL_NODISCARD GAOL_INLINE interval operator/(const interval& I, T n)
   {
     return interval(I)/=n;
   }
 
-template <class T, gaol_detail::if_integer<T> = 0>
+template <class T, gaol_detail::if_exact_number<T> = 0>
 GAOL_NODISCARD GAOL_INLINE interval operator%(const interval& I, T n)
   {
     return interval(I)%=n;
   }
 
-template <class T, gaol_detail::if_integer<T> = 0>
+template <class T, gaol_detail::if_exact_number<T> = 0>
 GAOL_NODISCARD GAOL_INLINE interval operator+(T n, const interval& I)
   {
     return interval(n)+=I;
   }
 
-template <class T, gaol_detail::if_integer<T> = 0>
+template <class T, gaol_detail::if_exact_number<T> = 0>
 GAOL_NODISCARD GAOL_INLINE interval operator-(T n, const interval& I)
   {
     return interval(n)-=I;
   }
 
 // n * I as I * n, the same bits, as d * I is I * d (GAOL v5, 2026-11-05)
-template <class T, gaol_detail::if_integer<T> = 0>
+template <class T, gaol_detail::if_exact_number<T> = 0>
 GAOL_NODISCARD GAOL_INLINE interval operator*(T n, const interval& I)
   {
     return interval(I)*=n;
   }
 
-template <class T, gaol_detail::if_integer<T> = 0>
+template <class T, gaol_detail::if_exact_number<T> = 0>
 GAOL_NODISCARD GAOL_INLINE interval operator/(T n, const interval& I)
   {
     return interval(n)/=I;
   }
 
-template <class T, gaol_detail::if_integer<T> = 0>
+template <class T, gaol_detail::if_exact_number<T> = 0>
 GAOL_NODISCARD GAOL_INLINE interval operator%(T n, const interval& I)
   {
     return interval(n)%=I;
@@ -2573,31 +2577,31 @@ GAOL_NODISCARD GAOL_INLINE bool operator>(double d, const interval &I)
     one for certain (|n| <= 2^53, every int): Clang 18 does not see that
     interval(n) is then a point, and compiled both choices for an int.
   */
-template <class T, gaol_detail::if_integer<T> = 0>
+template <class T, gaol_detail::if_exact_number<T> = 0>
 GAOL_NODISCARD GAOL_INLINE bool operator<=(const interval &I, T n)
   {
     return I <= interval(n);
   }
 
-template <class T, gaol_detail::if_integer<T> = 0>
+template <class T, gaol_detail::if_exact_number<T> = 0>
 GAOL_NODISCARD GAOL_INLINE bool operator<=(T n, const interval &I)
   {
     return interval(n) <= I;
   }
 
-template <class T, gaol_detail::if_integer<T> = 0>
+template <class T, gaol_detail::if_exact_number<T> = 0>
 GAOL_NODISCARD GAOL_INLINE bool operator>=(const interval &I, T n)
   {
     return I >= interval(n);
   }
 
-template <class T, gaol_detail::if_integer<T> = 0>
+template <class T, gaol_detail::if_exact_number<T> = 0>
 GAOL_NODISCARD GAOL_INLINE bool operator>=(T n, const interval &I)
   {
     return interval(n) >= I;
   }
 
-template <class T, gaol_detail::if_integer<T> = 0>
+template <class T, gaol_detail::if_exact_number<T> = 0>
 GAOL_NODISCARD GAOL_INLINE bool operator<(const interval &I, T n)
   {
     if (gaol_detail::integer_is_double(n)) {
@@ -2607,7 +2611,7 @@ GAOL_NODISCARD GAOL_INLINE bool operator<(const interval &I, T n)
     return N.left() == N.right() ? I < N : I <= N;
   }
 
-template <class T, gaol_detail::if_integer<T> = 0>
+template <class T, gaol_detail::if_exact_number<T> = 0>
 GAOL_NODISCARD GAOL_INLINE bool operator<(T n, const interval &I)
   {
     if (gaol_detail::integer_is_double(n)) {
@@ -2617,7 +2621,7 @@ GAOL_NODISCARD GAOL_INLINE bool operator<(T n, const interval &I)
     return N.left() == N.right() ? N < I : N <= I;
   }
 
-template <class T, gaol_detail::if_integer<T> = 0>
+template <class T, gaol_detail::if_exact_number<T> = 0>
 GAOL_NODISCARD GAOL_INLINE bool operator>(const interval &I, T n)
   {
     if (gaol_detail::integer_is_double(n)) {
@@ -2627,7 +2631,7 @@ GAOL_NODISCARD GAOL_INLINE bool operator>(const interval &I, T n)
     return N.left() == N.right() ? I > N : I >= N;
   }
 
-template <class T, gaol_detail::if_integer<T> = 0>
+template <class T, gaol_detail::if_exact_number<T> = 0>
 GAOL_NODISCARD GAOL_INLINE bool operator>(T n, const interval &I)
   {
     if (gaol_detail::integer_is_double(n)) {

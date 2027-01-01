@@ -105,7 +105,7 @@ namespace gaol_ieee1788 {
   //! numsToInterval(l, u): interval(l, u), the empty set for l > u, l = +oo, u = -oo or a NaN
   GAOL_NODISCARD inline interval numsToInterval(double l, double u) { return interval(l, u); }
   //! numsToInterval(l, u) with an integer bound: interval(l, u), which contains the integers given (GAOL v5)
-  template <class A, class B, ::gaol_detail::if_integer_bounds<A, B> = 0>
+  template <class A, class B, ::gaol_detail::if_exact_bounds<A, B> = 0>
   GAOL_NODISCARD inline interval numsToInterval(A l, B u) { return interval(l, u); }
   //! centeredForm(m, r): interval::centered_form(m, r), the interval of midpoint m and radius r, each bound rounded outward; not in the standard (GAOL v5)
   GAOL_NODISCARD inline interval centeredForm(double m, double r) { return interval::centered_form(m, r); }
@@ -223,7 +223,7 @@ namespace gaol_ieee1788 {
   here, and [1, 16] in gaol.
   */
   GAOL_NODISCARD inline interval pow(const interval& x, double p) { return pow(x, interval(p)); }
-  template <class T, ::gaol_detail::if_integer<T> = 0>
+  template <class T, ::gaol_detail::if_exact_number<T> = 0>
   GAOL_NODISCARD inline interval pow(const interval& x, T p) { return pow(x, interval(p)); }
   
   //! exp(x), exp2(x), exp10(x), log(x), log2(x), log10(x): the functions of GAOL
@@ -493,11 +493,11 @@ namespace gaol_ieee1788 {
   {
     return std::isfinite(m) && x.set_contains(m);
   }
-  //! isMember(n, x) for an integer n: set_contains(n), n compared as the integer it is (GAOL v5)
-  template <class T, ::gaol_detail::if_integer<T> = 0>
+  //! isMember(n, x) for an integer or long double n: set_contains(n), n compared as the number it is, false for an infinite or NaN one (GAOL v5)
+  template <class T, ::gaol_detail::if_exact_number<T> = 0>
   GAOL_NODISCARD inline bool isMember(T n, const interval& x)
   {
-    return x.set_contains(n);
+    return std::isfinite(static_cast<long double>(n)) && x.set_contains(n);
   }
   
   // ----------------------------------------------------------------------

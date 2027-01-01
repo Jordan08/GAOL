@@ -2214,7 +2214,11 @@ which `numbers` checks there too.
   operator in both orders, and the relations, `set_contains()` and
   `set_strictly_contains()` at 2^53 + 1 and 2^64 − 1, which the conversion to a
   double made wrong; and that an integer that is a double gives what the double
-  gives.
+  gives. `constructor`, `arithmetic_operators` and `ieee1788` check `long
+  double` numbers between two doubles (GAOL v5), and `constructor` does so in
+  the four rounding directions and with numbers beyond the doubles. Where a
+  `long double` has no more bits than a double, or no wider a range, the checks
+  that need them are skipped.
   `relations` also checks `overlap()` (GAOL v5): each of the 16 states of
   Table 10.7 with a pair of intervals and the state of the pair the other way
   round, among them intervals with an infinite bound, point intervals on a

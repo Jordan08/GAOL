@@ -22,6 +22,7 @@
 #ifndef GAOL_INTERVAL_DETAIL_H
 #define GAOL_INTERVAL_DETAIL_H
 
+#include <cmath>
 #include <limits>
 #include <string>
 #include <type_traits>
@@ -150,6 +151,22 @@ namespace gaol_detail {
   using if_floating = typename std::enable_if<std::is_floating_point<
       typename std::decay<decltype(+std::declval<T&>())>::type>::value, int>::type;
 
+  /*
+    The numbers GAOL takes as they are, their nearest double maybe not being
+    them (GAOL v5): the integers above, and long double, which was converted
+    to a double by the interval(double) it chose, so that interval(l) of l =
+    1 + 2^-60 did not contain l, nor [0] + l the sum. The constructors and
+    the operators of the integers take both; where a long double is a double
+    (Visual C++, 32-bit ARM, macOS on ARM), its results are those of the double
+  */
+  template <class T>
+  struct is_exact_number
+    : std::integral_constant<bool, is_integer<T>::value
+                                   || std::is_same<typename std::remove_cv<T>::type, long double>::value> {};
+
+  template <class T>
+  using if_exact_number = typename std::enable_if<is_exact_number<T>::value, int>::type;
+
   // Whether every value of the integer type T is a double: the types of 53
   // bits or less (int, short, char...)
   template <class T>
@@ -185,6 +202,14 @@ namespace gaol_detail {
   }
   template <class T>
   GAOL_INLINE bool integer_is_double(T n) { return integer_is_double(n, integer_type_is_double<T>()); }
+  /*
+    Whether the long double l is a double, or a NaN, which the overloads of a
+    double take as it is, and the doubles around l, whatever the rounding
+    direction (GAOL v5). In the library: a conversion of l to a double rounds
+  */
+  GAOL_PUBLIC bool integer_is_double(long double l);
+  GAOL_PUBLIC double double_below(long double l);
+  GAOL_PUBLIC double double_above(long double l);
 
   /*
     The double n, an integer that is one, +0 for 0 (GAOL v5). From an unsigned
@@ -223,6 +248,8 @@ namespace gaol_detail {
   {
     return double_of_integer(n, std::integral_constant<bool, std::is_signed<T>::value && integer_type_is_double<T>::value>());
   }
+  // The double a long double is, for one integer_is_double() takes
+  GAOL_INLINE double double_of_integer(long double l) { return double_below(l); }
 
   /*
     The doubles around the integer n of a type of more than 53 bits,
@@ -293,16 +320,16 @@ namespace gaol_detail {
   GAOL_INLINE double double_below(double d) { return d; }
   GAOL_INLINE double double_above(double d) { return d; }
 
-  // The bounds of interval(a, b) with an integer bound: integers, and
-  // doubles or floats
+  // The bounds of interval(a, b) with an integer or a long double bound: those,
+  // and doubles or floats
   template <class T>
   struct is_bound
-    : std::integral_constant<bool, is_integer<T>::value || std::is_same<T, double>::value
+    : std::integral_constant<bool, is_exact_number<T>::value || std::is_same<T, double>::value
                                    || std::is_same<T, float>::value> {};
 
   template <class A, class B>
-  using if_integer_bounds = typename std::enable_if<(is_integer<A>::value || is_integer<B>::value)
-                                                     && is_bound<A>::value && is_bound<B>::value, int>::type;
+  using if_exact_bounds = typename std::enable_if<(is_exact_number<A>::value || is_exact_number<B>::value)
+                                                   && is_bound<A>::value && is_bound<B>::value, int>::type;
 
   /*
     Whether a <= b, the bounds of interval(a, b) with an integer among them,
@@ -340,11 +367,31 @@ namespace gaol_detail {
   // compares them as they are
   template <class T>
   struct bound_is_double
-    : std::integral_constant<bool, !is_integer<T>::value || integer_type_is_double<T>::value> {};
+    : std::integral_constant<bool, !is_exact_number<T>::value || integer_type_is_double<T>::value> {};
+  // A long double of more bits than a double among the bounds: both compared
+  // as long double, which holds every double, float and integer of 64 bits,
+  // quietly for a NaN
+  template <class T>
+  struct is_wide_long_double
+    : std::integral_constant<bool, !is_integer<T>::value && !bound_is_double<T>::value> {};
+  template <class A, class B>
+  GAOL_INLINE bool exact_bounds_in_order(A a, B b, std::true_type)
+  {
+    return std::islessequal(static_cast<long double>(a), static_cast<long double>(b));
+  }
+  template <class A, class B>
+  GAOL_INLINE bool exact_bounds_in_order(A a, B b, std::false_type)
+  {
+    return bounds_in_order(a, b, is_integer<A>(), is_integer<B>());
+  }
   template <class A, class B>
   GAOL_INLINE bool bounds_in_order(A, B, std::false_type) { return true; }
   template <class A, class B>
-  GAOL_INLINE bool bounds_in_order(A a, B b, std::true_type) { return bounds_in_order(a, b, is_integer<A>(), is_integer<B>()); }
+  GAOL_INLINE bool bounds_in_order(A a, B b, std::true_type)
+  {
+    return exact_bounds_in_order(a, b, std::integral_constant<bool, is_wide_long_double<A>::value
+                                                                       || is_wide_long_double<B>::value>());
+  }
   template <class A, class B>
   GAOL_INLINE bool bounds_in_order(A a, B b)
   {

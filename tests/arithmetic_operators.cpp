@@ -343,6 +343,47 @@ public:
     TEST_SEQ(z + 9007199254740992LL, z + two53);
   }
 
+  /* An interval and a long double, in either order (GAOL v5): converted to a
+     double, l was rounded in the direction GAOL computes in, and [0] + l did
+     not contain l. Each result contains the exact one. */
+  void test_long_double_operands() {
+    const volatile long double l = 1.0L + std::ldexp(1.0L, -60);
+    const interval zero(0.0), one(1.0);
+    const auto holds = [](const interval& z, long double v) {
+      return static_cast<long double>(z.left()) <= v && v <= static_cast<long double>(z.right());
+    };
+    // Where a long double is a double, l is one, which 1 / l is not near
+    if (std::numeric_limits<long double>::digits > std::numeric_limits<double>::digits) {
+      TEST_TRUE(holds(zero + l, l) && holds(l + zero, l) && holds(zero - l, -l) && holds(l - zero, l));
+      TEST_TRUE(holds(one * l, l) && holds(l * one, l) && holds(l / one, l));
+      // % is the relational division: 1 / l, l / 2 and 2 / l
+      TEST_TRUE(holds(one / l, 1.0L - std::ldexp(1.0L, -60)) && holds(l % (2.0 * one), l / 2.0L)
+                && holds((2.0 * one) % l, 2.0L - std::ldexp(1.0L, -59)));
+      interval y(zero);
+      y += l;
+      TEST_TRUE(holds(y, l));
+      y = zero;
+      y -= l;
+      TEST_TRUE(holds(y, -l));
+      y = one;
+      y *= l;
+      TEST_TRUE(holds(y, l));
+      y = one;
+      y /= l;
+      TEST_TRUE(holds(y, 1.0L - std::ldexp(1.0L, -60)));
+      y = one;
+      y %= l;
+      TEST_SEQ(y, one % l);
+    }
+
+    // A long double that is a double: the operation with that double
+    const interval z(-3.5, 7.25);
+    TEST_SEQ(z + 3.0L, z + 3.0);
+    TEST_SEQ(3.0L - z, 3.0 - z);
+    TEST_SEQ(z * 0.25L, z * 0.25);
+    TEST_SEQ(z / -4.0L, z / -4.0);
+  }
+
   // <-- End of tests
 };
 
@@ -353,4 +394,5 @@ GAOL_UNIT_MAIN(arithmetic_test, "arithmetic_operators",
                GAOL_UNIT_TEST(test_division),
                GAOL_UNIT_TEST(test_reldivision),
                GAOL_UNIT_TEST(test_inverse),
-               GAOL_UNIT_TEST(test_integer_operands))
+               GAOL_UNIT_TEST(test_integer_operands),
+               GAOL_UNIT_TEST(test_long_double_operands))
