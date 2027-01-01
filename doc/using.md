@@ -1140,6 +1140,10 @@ or in a `std::reference_wrapper`, is still converted to a double. `inflate()` an
 arguments to doubles. `pow(x, l)` of `gaol` does not compile for a
 `long double`: write `pow(x, interval(l))`.
 
+The decorated and total intervals take a `long double` so too:
+`decorated_interval(l)` is `new_dec(interval(l))`, decorated `dac` beyond the
+doubles, and NaI for an infinite or NaN l, as from a double.
+
 `pow(x, n)` of `gaol` and `pown(x, n)` of `gaol_ieee1788` take an exponent of
 any integer type: `pow(x, 5L)` did not compile, a `long` being as far from an
 `int` as from an `unsigned` and a `double`, and `pown(x, 3000000000u)`

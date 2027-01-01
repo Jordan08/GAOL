@@ -257,7 +257,12 @@ namespace gaol_ieee1788 {
   */
   GAOL_NODISCARD inline interval pow(const interval& x, double p) { return pow(x, interval(p, ::gaol_detail::silent)); }
   template <class T, ::gaol_detail::if_exact_number<T> = 0>
-  GAOL_NODISCARD inline interval pow(const interval& x, T p) { return pow(x, interval(p)); }
+  GAOL_NODISCARD inline interval pow(const interval& x, T p)
+  {
+    // One that is a double, an infinity or a NaN gives what the double gives
+    return ::gaol_detail::integer_is_double(p) ? gaol_ieee1788::pow(x, ::gaol_detail::double_of_integer(p))
+                                               : gaol_ieee1788::pow(x, interval(p));
+  }
   
   //! exp(x), exp2(x), exp10(x), log(x), log2(x), log10(x): the functions of GAOL
   using ::gaol_core::exp;
@@ -824,12 +829,14 @@ namespace gaol_ieee1788 {
   {
     return ::gaol_detail::dec_parameter(p) ? ::gaol_core::pow_standard(x, newDec(interval(p, ::gaol_detail::silent))) : ::gaol_core::nai();
   }
-  //! pow(x, p) of an integer p, the tightest interval containing p decorated com, as for a bare interval (GAOL v5)
-  template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_integer<T> = 0>
+  //! pow(x, p) of an integer or long double p, the tightest interval containing p decorated as new_dec() does, as for a bare interval (GAOL v5)
+  template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_exact_number<T> = 0>
   GAOL_NODISCARD inline decorated_interval pow(const D& operand, T p)
   {
     const decorated_interval& x = operand;
-    return ::gaol_core::pow_standard(x, decorated_interval(p));
+    // One that is a double, an infinity or a NaN gives what the double gives
+    return ::gaol_detail::integer_is_double(p) ? gaol_ieee1788::pow(x, ::gaol_detail::double_of_integer(p))
+                                               : ::gaol_core::pow_standard(x, decorated_interval(p));
   }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval roundTiesToEven(const decorated_interval& x) { return ::gaol_core::round_ties_to_even(x); }
@@ -1271,8 +1278,8 @@ namespace gaol_ieee1788 {
   GAOL_NODISCARD inline bool isSingleton(const decorated_interval& x) { return !x.is_nai() && isSingleton(GAOL_DECORATED_PART(x)); }
   template <int = 0>
   GAOL_NODISCARD inline bool isMember(double m, const decorated_interval& x) { return !x.is_nai() && isMember(m, GAOL_DECORATED_PART(x)); }
-  //! isMember(n, x) for an integer n, compared as the integer it is, as for a bare interval (GAOL v5)
-  template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_integer<T> = 0>
+  //! isMember(n, x) for an integer or long double n, compared as the number it is, as for a bare interval (GAOL v5)
+  template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_exact_number<T> = 0>
   GAOL_NODISCARD inline bool isMember(T n, const D& operand)
   {
     const decorated_interval& x = operand;
@@ -1396,12 +1403,14 @@ namespace gaol_ieee1788 {
     return ::gaol_detail::dec_parameter(p) ? ::gaol_core::pow_standard(x, total_interval(interval(p, ::gaol_detail::silent)))
                                            : total_interval::only_iota();
   }
-  //! pow(x, p) of an integer p, the tightest interval containing p, as for a bare interval (GAOL v5)
-  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_integer<T> = 0>
+  //! pow(x, p) of an integer or long double p, the tightest interval containing p, as for a bare interval (GAOL v5)
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_exact_number<T> = 0>
   GAOL_NODISCARD inline total_interval pow(const D& operand, T p)
   {
     const total_interval& x = operand;
-    return ::gaol_core::pow_standard(x, total_interval(p));
+    // One that is a double, an infinity or a NaN gives what the double gives
+    return ::gaol_detail::integer_is_double(p) ? gaol_ieee1788::pow(x, ::gaol_detail::double_of_integer(p))
+                                               : ::gaol_core::pow_standard(x, total_interval(p));
   }
   template <int = 0>
   GAOL_NODISCARD inline total_interval roundTiesToEven(const total_interval& x) { return ::gaol_core::round_ties_to_even(x); }
@@ -1479,7 +1488,7 @@ namespace gaol_ieee1788 {
   //! isMember(m, x) of a number m, iota being none
   template <int = 0>
   GAOL_NODISCARD inline bool isMember(double m, const total_interval& x) { return isMember(m, ::gaol_detail::part(x)); }
-  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_integer<T> = 0>
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_exact_number<T> = 0>
   GAOL_NODISCARD inline bool isMember(T n, const D& operand)
   {
     const total_interval& x = operand;

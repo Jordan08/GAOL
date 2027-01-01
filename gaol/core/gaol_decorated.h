@@ -212,11 +212,10 @@ namespace gaol_core {
       d-numsToInterval(l, u) where a bound is an integer: newDec of the bare
       interval(l, u), which contains the integers given, NaI where it fails
       (l > u compared as the numbers they are, a NaN), after a signal of
-      UndefinedOperation. The other bound is an integer, a double or a float:
-      with a long double, both are converted to doubles, as for the bare
-      constructor. The conversion of an integer beyond 2^53 to a
-      double lost it: decorated_interval(2^53 + 1, 2^53 + 1) was
-      [2^53 + 2]_com (GAOL v5)
+      UndefinedOperation. A long double bound is taken as the number it is too.
+      The other bound is an integer, a long double, a double or a float. The
+      conversion of an integer beyond 2^53 to a double lost it:
+      decorated_interval(2^53 + 1, 2^53 + 1) was [2^53 + 2]_com (GAOL v5)
     */
     template <class A, class B, gaol_detail::if_exact_bounds<A, B> = 0>
     decorated_interval(A l, B u)
@@ -225,6 +224,17 @@ namespace gaol_core {
     //! [n]_com where n is a double, the tightest interval containing the integer n otherwise, decorated com, as interval(n) (GAOL v5)
     template <class T, gaol_detail::if_integer<T> = 0>
     explicit decorated_interval(T n) : marked_interval(interval(n), decoration::com) {}
+    /*!
+      A long double l, taken as the number it is (GAOL v5): new_dec() of
+      interval(l), which contains it, [DBL_MAX, +oo]_dac or [-oo, -DBL_MAX]_dac
+      for a finite l beyond the doubles; what decorated_interval(double) gives
+      for an l that is a double, an infinity or a NaN. That constructor took l,
+      converted to a double, so that decorated_interval(1 + 0x1p-60L) did not
+      contain 1 + 2^-60. A template, which takes no other type: bool and the
+      enumerations would be ambiguous between a double and a long double
+    */
+    template <class T, typename std::enable_if<std::is_same<T, long double>::value, int>::type = 0>
+    explicit decorated_interval(T l);
     /*!
       Braces make bare intervals alone, never a decorated one:
       sqrt({1.0, 2.0}) is the sqrt() of interval(1.0, 2.0), and
@@ -435,6 +445,11 @@ namespace gaol_core {
     }
     return gaol_detail::make_decorated(x, gaol_detail::new_decoration(x));
   }
+
+  template <class T, typename std::enable_if<std::is_same<T, long double>::value, int>::type>
+  GAOL_INLINE decorated_interval::decorated_interval(T l)
+    : decorated_interval(gaol_detail::integer_is_double(l) ? decorated_interval(gaol_detail::double_of_integer(l))
+                                                            : new_dec(interval(l))) {}
 
   GAOL_INLINE decorated_interval decorated_interval::with_iota(const interval& x)
   {

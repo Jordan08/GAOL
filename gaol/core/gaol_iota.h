@@ -101,11 +101,11 @@ namespace gaol_core {
     total_interval(double l, double u) : marked_interval(interval(l, u), false) {}
     //! interval(d), without iota
     explicit total_interval(double d) : marked_interval(interval(d), false) {}
-    //! interval(l, u) where a bound is an integer, without iota
+    //! interval(l, u) where a bound is an integer or a long double, without iota
     template <class A, class B, gaol_detail::if_exact_bounds<A, B> = 0>
     total_interval(A l, B u) : marked_interval(interval(l, u), false) {}
-    //! interval(n) of an integer n, without iota
-    template <class T, gaol_detail::if_integer<T> = 0>
+    //! interval(n) of an integer or long double n, without iota
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     explicit total_interval(T n) : marked_interval(interval(n), false) {}
     /*!
       The interval part of x, with iota where x holds it. For NaI, the empty

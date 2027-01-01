@@ -824,7 +824,11 @@ C++, 32-bit ARM, macOS on ARM) nothing changes. A \code{long double} next to an
 unscoped enumeration, or in a \code{std::reference\_wrapper}, is still converted
 to a double. \code{inflate()} and \code{centered\_form()}
 still convert their arguments to doubles. \code{pow(x, l)} of \code{gaol} does
-not compile for a \code{long double}: write \code{pow(x, interval(l))}.
+not compile for a \code{long double}: write \code{pow(x, interval(l))}. The
+decorated and total intervals take a \code{long double} so too:
+\code{decorated\_interval(l)} is \code{new\_dec(interval(l))}, decorated
+\element{dac} beyond the doubles, and NaI for an infinite or NaN $l$, as from a
+double.
 
 \medskip
 \code{pow(x, n)} of \code{gaol} and \code{pown(x, n)} of \code{gaol\_ieee1788}

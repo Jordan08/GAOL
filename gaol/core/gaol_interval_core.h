@@ -373,6 +373,15 @@ namespace gaol_core {
     static interval integer_interval(T n, std::true_type) { return interval(gaol_detail::double_of_integer(n), gaol_detail::silent); }
     template <class T>
     static interval integer_interval(T n, std::false_type) { return interval(gaol_detail::double_below(n), gaol_detail::double_above(n), gaol_detail::silent); }
+    // A long double that is a double, an infinity or a NaN: what
+    // interval(double) gives, with its signal where it is no number; the
+    // integers above are numbers, and signal nothing
+    static interval integer_interval(long double n, std::true_type) { return interval(gaol_detail::double_of_integer(n)); }
+    static interval integer_interval(long double n, std::false_type)
+    {
+      return gaol_detail::integer_is_double(n) ? interval(gaol_detail::double_of_integer(n))
+        : interval(gaol_detail::double_below(n), gaol_detail::double_above(n), gaol_detail::silent);
+    }
   public:
     /*!
       Creates a copy of I, and copies I: both defaulted, defined by the
