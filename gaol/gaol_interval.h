@@ -27,6 +27,7 @@
 #include <string>
 
 #include "gaol/core/gaol_interval_core.h"
+#include "gaol/core/gaol_decorated.h"
 #include "gaol/gaol_version.h"
 
 /*
@@ -111,6 +112,14 @@ namespace gaol {
   using gaol_core::get_exception_handler;
   using gaol_core::set_invalid_operand_mode;
   using gaol_core::get_invalid_operand_mode;
+
+  // The decorated intervals of IEEE 1788-2015 and their decorations, which
+  // the operators and functions below take too (GAOL v5)
+  using gaol_core::decoration;
+  using gaol_core::decorated_interval;
+  using gaol_core::new_dec;
+  using gaol_core::set_dec;
+  using gaol_core::nai;
 
   // The type, its output format, and the functions and operators on intervals
   // of GAOL 4

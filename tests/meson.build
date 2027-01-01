@@ -38,6 +38,8 @@ gaol_tests = [
   # The exceptions of IEEE 1788-2015 and the InvalidOperand mode: the only test
   # that starts threads, linked with them (GAOL v5, see below)
   'exceptions',
+  # The decorated intervals of IEEE 1788-2015 (GAOL v5)
+  'decorated',
 ]
 # The rounding direction after the automatic cleanup of GAOL, read by a
 # function registered in a constructor of priority 101, which ELF runs before
