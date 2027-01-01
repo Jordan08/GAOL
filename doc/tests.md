@@ -1275,7 +1275,10 @@ which `numbers` checks there too.
   and the hexadecimal forms, with those that are refused. It fails where an
   empty input adds iota, where `&` keeps the iota of either input, where an
   operation outside its domain gives a decorated interval without iota, and
-  where `==` does not compare iota.
+  where `==` does not compare iota. Then every name `gaol_ieee1788` gives to
+  total intervals against that of `gaol`, its relations of sets with iota among
+  the elements, the orders of `pown` and `rootn` given as enumerations, and its
+  reading and writing.
 - **`core_math`:** the bounds of the elementary functions against CORE-MATH
   itself. CORE-MATH is correctly rounded in the rounding direction in effect,
   so the tightest bounds of f at a double x are the values it gives rounding

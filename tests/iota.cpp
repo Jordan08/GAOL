@@ -239,6 +239,38 @@ namespace {
   GAOL_IOTA_F2(compoundm1, compoundm1(x, y));
 }
 
+namespace {
+
+  // Enumerations as orders of pown() and rootn(): one beyond the ints, and one
+  // with a unary + of its own, which +p would call, and for ever
+  enum long_order : long long { long_order_3 = (1LL << 40) + 3 };
+  enum plus_order : int { plus_order_2 = 2 };
+  plus_order operator+(plus_order p) { return p; }
+
+  // Whether pown(), rootn() and add() of gaol_ieee1788 take arguments of the types T...
+#define GAOL_IOTA_CAN(name) \
+  template <class... T> \
+  auto can_##name(int) -> decltype(void(gaol_ieee1788::name(std::declval<T>()...)), std::true_type()); \
+  template <class... T> std::false_type can_##name(...);
+  GAOL_IOTA_CAN(pown)
+  GAOL_IOTA_CAN(rootn)
+  GAOL_IOTA_CAN(add)
+#undef GAOL_IOTA_CAN
+  static_assert(decltype(can_pown<total_interval, int>(0))::value, "pown of a total interval");
+  static_assert(!decltype(can_pown<total_interval, double>(0))::value, "no pown of a floating-point order");
+  static_assert(!decltype(can_pown<total_interval, float>(0))::value, "no pown of a floating-point order");
+  static_assert(!decltype(can_rootn<total_interval, double>(0))::value, "no rootn of a floating-point order");
+  static_assert(decltype(can_add<total_interval, total_interval>(0))::value, "add of total intervals");
+  static_assert(!decltype(can_add<interval, total_interval>(0))::value, "no add of a bare and a total interval");
+  static_assert(!decltype(can_add<total_interval, decorated_interval>(0))::value, "no add of a total and a decorated interval");
+
+  bool alike(const total_interval& a, const total_interval& b) { return is(a, b.interval_part(), b.has_iota()); }
+
+  // The same double, a NaN included
+  bool same_number(double a, double b) { return a == b || (a != a && b != b); }
+
+} // namespace
+
 class iota_test {
 public:
 
@@ -620,6 +652,177 @@ public:
     TEST_TRUE(wide.str() == "    [empty] U {iota}");
   }
 
+  // The names of gaol_ieee1788 on total intervals, against those of gaol
+  void test_standard_names()
+  {
+    namespace ieee = gaol_ieee1788;
+    const std::vector<total_interval> samples = {
+      with(I(0.25, 0.75)), total_interval(2.0, 3.0), total_interval(-2.0, 3.0), with(I(-4.0, -1.0)),
+      total_interval(none), only(), total_interval(), with(interval::universe()), total_interval(1.0), with(I(1.0, 1.0))
+    };
+
+#define GAOL_TEST_1(name, expected) \
+    gaol_unit::check(alike(ieee::name(x), (expected)), __LINE__, #name " of a total interval");
+#define GAOL_TEST_2(name, expected) \
+    gaol_unit::check(alike(ieee::name(x, y), (expected)), __LINE__, #name " of total intervals");
+
+    for (const total_interval& x : samples) {
+      GAOL_TEST_1(neg, -x)
+      GAOL_TEST_1(recip, gaol::inverse(x))
+      GAOL_TEST_1(sqr, gaol::sqr(x))
+      GAOL_TEST_1(sqrt, gaol::sqrt(x))
+      GAOL_TEST_1(exp, gaol::exp(x))
+      GAOL_TEST_1(roundTiesToEven, gaol::round_ties_to_even(x))
+      GAOL_TEST_1(roundTiesToAway, gaol::round_ties_to_away(x))
+      GAOL_TEST_1(logp1, gaol::log1p(x))
+      GAOL_TEST_1(rSqrt, gaol::rsqrt(x))
+      GAOL_TEST_1(sinPi, gaol::sinpi(x))
+      GAOL_TEST_1(cosPi, gaol::cospi(x))
+      GAOL_TEST_1(tanPi, gaol::tanpi(x))
+      GAOL_TEST_1(asinPi, gaol::asinpi(x))
+      GAOL_TEST_1(acosPi, gaol::acospi(x))
+      GAOL_TEST_1(atanPi, gaol::atanpi(x))
+      for (const int p : { -2, -1, 0, 2, 3 }) {
+        gaol_unit::check(alike(ieee::pown(x, p), gaol::pow(x, p)), __LINE__, "pown of a total interval");
+        gaol_unit::check(alike(ieee::pown(x, static_cast<long long>(p)), gaol::pow(x, p)), __LINE__, "pown of a long long order");
+        gaol_unit::check(alike(ieee::rootn(x, p), gaol::nth_root(x, p)), __LINE__, "rootn of a total interval");
+        gaol_unit::check(alike(ieee::rootn(x, static_cast<long long>(p)), gaol::nth_root(x, p)), __LINE__, "rootn of a long long order");
+        // The pow of Table 9.1 for a number, integer or not
+        gaol_unit::check(alike(ieee::pow(x, p), gaol_core::pow_standard(x, total_interval(p))), __LINE__, "pow of an integer");
+        gaol_unit::check(alike(ieee::pow(x, p + 0.5), gaol_core::pow_standard(x, total_interval(p + 0.5))), __LINE__, "pow of a double");
+      }
+      // The order of an enumeration, whole, and with no operator of its own
+      TEST_TRUE(alike(ieee::pown(x, long_order_3), gaol::pow(x, (1LL << 40) + 3)));
+      TEST_TRUE(alike(ieee::rootn(x, long_order_3), gaol::nth_root(x, (1LL << 40) + 3)));
+      TEST_TRUE(alike(ieee::pown(x, plus_order_2), gaol::sqr(x)));
+      TEST_TRUE(alike(ieee::rootn(x, plus_order_2), gaol::nth_root(x, 2)));
+      // No number as an exponent: {iota}
+      TEST_TRUE(alike(ieee::pow(x, nan_), only()));
+      TEST_TRUE(alike(ieee::pow(x, inf), only()));
+
+      TEST_TRUE(same_number(ieee::inf(x), ieee::inf(x.interval_part())));
+      TEST_TRUE(same_number(ieee::sup(x), ieee::sup(x.interval_part())));
+      TEST_TRUE(same_number(ieee::mid(x), ieee::mid(x.interval_part())));
+      TEST_TRUE(same_number(ieee::wid(x), ieee::wid(x.interval_part())));
+      TEST_TRUE(same_number(ieee::rad(x), ieee::rad(x.interval_part())));
+      TEST_TRUE(same_number(ieee::mag(x), ieee::mag(x.interval_part())));
+      TEST_TRUE(same_number(ieee::mig(x), ieee::mig(x.interval_part())));
+      double m = 0.0, r = 0.0;
+      ieee::midRad(x, m, r);
+      double bm = 0.0, br = 0.0;
+      ieee::midRad(x.interval_part(), bm, br);
+      TEST_TRUE(same_number(m, bm) && same_number(r, br));
+      TEST_TRUE(same(ieee::intervalPart(x), x.interval_part()));
+
+      // The texts, which textToTotalInterval() reads back
+      const std::string text = ieee::intervalToText(x);
+      TEST_TRUE(text == ieee::intervalToText(x.interval_part()) + (x.has_iota() ? " U {iota}" : ""));
+      const total_interval back = ieee::textToTotalInterval(text);
+      TEST_TRUE(back.has_iota() == x.has_iota() && back.interval_part().set_contains(x.interval_part()));
+      TEST_TRUE(ieee::intervalToExact(x) == gaol::exact_string(x));
+      TEST_TRUE(alike(ieee::textToTotalInterval(ieee::intervalToExact(x)), x));
+
+      for (const total_interval& y : samples) {
+        GAOL_TEST_2(add, x + y)
+        GAOL_TEST_2(sub, x - y)
+        GAOL_TEST_2(mul, x * y)
+        GAOL_TEST_2(div, x / y)
+        GAOL_TEST_2(pow, gaol_core::pow_standard(x, y))
+        GAOL_TEST_2(atan2Pi, gaol::atan2pi(x, y))
+        GAOL_TEST_2(cancelMinus, gaol::cancel_minus(x, y))
+        GAOL_TEST_2(cancelPlus, gaol::cancel_plus(x, y))
+        GAOL_TEST_2(intersection, x & y)
+        GAOL_TEST_2(convexHull, x | y)
+        // The relations of sets agree with == and with the intersection
+        TEST_TRUE(ieee::equal(x, y) == (x == y));
+        TEST_TRUE(ieee::equal(x, y) == (ieee::subset(x, y) && ieee::subset(y, x)));
+        TEST_TRUE(ieee::disjoint(x, y) == ieee::isEmpty(ieee::intersection(x, y)));
+        // The order relations: the interval parts
+        const interval a = x.interval_part(), b = y.interval_part();
+        TEST_TRUE(ieee::less(x, y) == ieee::less(a, b));
+        TEST_TRUE(ieee::strictLess(x, y) == ieee::strictLess(a, b));
+        TEST_TRUE(ieee::precedes(x, y) == ieee::precedes(a, b));
+        TEST_TRUE(ieee::strictPrecedes(x, y) == ieee::strictPrecedes(a, b));
+        TEST_TRUE(ieee::overlap(x, y) == ieee::overlap(a, b));
+      }
+    }
+#undef GAOL_TEST_2
+#undef GAOL_TEST_1
+
+    // The pow of the standard has no negative base, where gaol::pow() takes
+    // the integer power
+    TEST_TRUE(is(ieee::pow(total_interval(-4.0, -1.0), 2), none, true));
+    TEST_TRUE(is(gaol::pow(total_interval(-4.0, -1.0), 2), I(1.0, 16.0), false));
+
+    // The sets, iota among their elements
+    const total_interval x12(1.0, 2.0), x03(0.0, 3.0);
+    TEST_FALSE(ieee::isEmpty(only()));
+    TEST_TRUE(ieee::isEmpty(total_interval(none)));
+    TEST_FALSE(ieee::equal(x12, with(I(1.0, 2.0))));
+    TEST_TRUE(ieee::subset(x12, with(I(1.0, 2.0))) && !ieee::subset(with(I(1.0, 2.0)), x12));
+    TEST_TRUE(ieee::subset(only(), with(I(1.0, 2.0))) && !ieee::subset(only(), x03));
+    TEST_TRUE(ieee::interior(x12, x03) && ieee::interior(with(I(1.0, 2.0)), with(I(0.0, 3.0))));
+    TEST_FALSE(ieee::interior(with(I(1.0, 2.0)), x03));
+    TEST_TRUE(ieee::interior(only(), only()));
+    TEST_TRUE(ieee::disjoint(with(I(1.0, 2.0)), total_interval(3.0, 4.0)));
+    TEST_FALSE(ieee::disjoint(with(I(1.0, 2.0)), with(I(3.0, 4.0))));
+    TEST_TRUE(ieee::isEntire(total_interval()) && !ieee::isEntire(with(interval::universe())));
+    TEST_TRUE(ieee::isCommonInterval(x12) && !ieee::isCommonInterval(with(I(1.0, 2.0))));
+    TEST_TRUE(ieee::isSingleton(total_interval(1.0)) && !ieee::isSingleton(with(I(1.0, 1.0))) && !ieee::isSingleton(only()));
+    TEST_TRUE(ieee::isMember(1.5, with(I(1.0, 2.0))) && ieee::isMember(2, with(I(1.0, 2.0))) && !ieee::isMember(3.0, only()));
+    TEST_FALSE(ieee::isMember(9007199254740993LL, total_interval(9007199254740992.0)));
+
+    TEST_TRUE(+plus_order_2 == plus_order_2);
+
+    // A class derived from total_interval
+    struct derived : total_interval {
+      derived() : total_interval(0.25, 0.75) {}
+    };
+    const derived z;
+    TEST_TRUE(alike(ieee::add(z, x12), z + x12) && alike(ieee::pown(z, 2LL), gaol::sqr(z)));
+    TEST_TRUE(alike(ieee::pown(z, plus_order_2), gaol::sqr(z)) && !ieee::isEmpty(z) && ieee::isMember(0.5, z));
+
+    // Braces choose the bare functions; with a total interval, the other
+    // argument is one too
+    static_assert(std::is_same<decltype(ieee::add({1.0, 2.0}, {3.0, 4.0})), interval>::value, "add of braces is bare");
+    static_assert(std::is_same<decltype(ieee::neg({1.0, 2.0})), interval>::value, "neg of braces is bare");
+    static_assert(std::is_same<decltype(ieee::pown({1.0, 2.0}, 2)), interval>::value, "pown of braces is bare");
+    static_assert(std::is_same<decltype(ieee::pow({1.0, 2.0}, 2)), interval>::value, "pow of braces is bare");
+    static_assert(std::is_same<decltype(ieee::intersection({1.0, 2.0}, {3.0, 4.0})), interval>::value, "intersection of braces is bare");
+    TEST_TRUE(ieee::inf({1.0, 2.0}) == 1.0 && ieee::equal({1.0, 2.0}, {1.0, 2.0}) && ieee::isMember(1.5, {1.0, 2.0}));
+    TEST_TRUE(ieee::intervalToText({1.0, 2.0}) == "[1, 2]");
+    TEST_TRUE(alike(ieee::add(only(), {}), only()));
+
+    // The reading, with the names of the standard: the empty set, without
+    // iota, and UndefinedOperation for what is no total interval
+    TEST_TRUE(undefined_count == 0);
+    TEST_TRUE(is(ieee::textToTotalInterval("[1, 2] U {iota}"), I(1.0, 2.0), true));
+    TEST_TRUE(is(ieee::textToTotalInterval("[empty] U {iota}"), none, true));
+    TEST_TRUE(is(ieee::textToTotalInterval("pown([2], 3)"), I(8.0, 8.0), false));
+    TEST_TRUE(is(ieee::textToTotalInterval(std::string("sinPi([0.5])")), I(1.0, 1.0), false));
+    TEST_TRUE(undefined_count == 0);
+    for (const char* const t : { "[1, 2]_com", "[1, 2]_trv U {iota}", "[nai]", "[1, 2] U {nan}", "U {iota}",
+                                 "sqrt([1, 4]) U {iota}", "[2, 1] U {iota}", "foo" }) {
+      reset();
+      const total_interval refused = ieee::textToTotalInterval(t);
+      // "[2, 1]" is a literal of no interval, read as the empty set
+      const bool empty_literal = std::string(t) == "[2, 1] U {iota}";
+      gaol_unit::check(is(refused, none, empty_literal) && undefined_count == 1, __LINE__,
+                       std::string("gaol_ieee1788::textToTotalInterval() of ") + t);
+    }
+#if GAOL_EXCEPTIONS_ENABLED
+    reset();
+    bool thrown = false;
+    try {
+      const total_interval refused = ieee::textToTotalInterval(static_cast<const char*>(nullptr));
+      (void)refused;
+    } catch (const std::invalid_argument&) {
+      thrown = true;
+    }
+    TEST_TRUE(thrown && undefined_count == 1);
+#endif
+  }
+
   void test_reading()
   {
     TEST_TRUE(is(gaol::textToTotalInterval("[1, 2]"), I(1.0, 2.0), false));
@@ -699,4 +902,5 @@ GAOL_UNIT_MAIN(iota_test, "iota",
                GAOL_UNIT_TEST(test_comparisons),
                GAOL_UNIT_TEST(test_calls),
                GAOL_UNIT_TEST(test_texts),
+               GAOL_UNIT_TEST(test_standard_names),
                GAOL_UNIT_TEST(test_reading))
