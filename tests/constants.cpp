@@ -44,8 +44,10 @@ public:
 
   void test_floating_point_const() {
       // The bounds of the constant intervals, which GAOL 4 declared as doubles
-      // too, for the code using it (pi_dn, pi_up, two_pi, ln2_dn...), and
-      // GAOL v5 no longer does
+      // too, for the code using it (two_pi, ln2_dn...), and GAOL v5 no longer
+      // does, pi_dn, pi_up, half_pi_dn and half_pi_up apart
+      CPPUNIT_ASSERT(pi_dn == interval::pi().left() && pi_up == interval::pi().right());
+      CPPUNIT_ASSERT(half_pi_dn == interval::half_pi().left() && half_pi_up == interval::half_pi().right());
       TEST_SEQ(interval::pi(),interval(0x1.921fb54442d18p+1,0x1.921fb54442d19p+1));
       TEST_SEQ(interval::half_pi(),interval(0x1.921fb54442d18p+0,0x1.921fb54442d19p+0));
       TEST_SEQ(interval::two_pi(),interval(0x1.921fb54442d18p+2,0x1.921fb54442d19p+2));

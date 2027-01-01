@@ -94,13 +94,33 @@ namespace gaol_names
 
   // The doubles around pi and pi/2 of gaol_core, in gaol and in gaol_ieee1788 (GAOL v5): a using-declaration
   // names the same object, so that the names compile and are doubles
-  static_assert(same<decltype(gaol::gaol_pi_dn), const double>() && same<decltype(gaol::gaol_pi_up), const double>()
-                && same<decltype(gaol::gaol_half_pi_dn), const double>() && same<decltype(gaol::gaol_half_pi_up), const double>(),
+  static_assert(same<decltype(gaol::pi_dn), const double>() && same<decltype(gaol::pi_up), const double>()
+                && same<decltype(gaol::half_pi_dn), const double>() && same<decltype(gaol::half_pi_up), const double>(),
                 "gaol::gaol_pi_dn, gaol::gaol_pi_up, gaol::gaol_half_pi_dn, gaol::gaol_half_pi_up");
-  static_assert(same<decltype(gaol_ieee1788::gaol_pi_dn), const double>() && same<decltype(gaol_ieee1788::gaol_pi_up), const double>()
-                && same<decltype(gaol_ieee1788::gaol_half_pi_dn), const double>()
-                && same<decltype(gaol_ieee1788::gaol_half_pi_up), const double>(),
+  static_assert(same<decltype(gaol_ieee1788::pi_dn), const double>() && same<decltype(gaol_ieee1788::pi_up), const double>()
+                && same<decltype(gaol_ieee1788::half_pi_dn), const double>()
+                && same<decltype(gaol_ieee1788::half_pi_up), const double>(),
                 "gaol_ieee1788::gaol_pi_dn, gaol_ieee1788::gaol_pi_up...");
+
+  // The same doubles under the names of GAOL 4 (GAOL v5): one object for both
+  // namespaces, so that a program opening both is not ambiguous, and constant
+  // expressions
+  namespace both_namespaces_open
+  {
+    using namespace gaol;
+    using namespace gaol_ieee1788;
+    static_assert(same<decltype(gaol::pi_dn), const double>() && same<decltype(gaol::pi_up), const double>()
+                  && same<decltype(gaol::half_pi_dn), const double>() && same<decltype(gaol::half_pi_up), const double>(),
+                  "pi_dn, pi_up, half_pi_dn and half_pi_up are doubles");
+    static_assert(same<decltype(gaol_ieee1788::pi_dn), const double>() && same<decltype(gaol_ieee1788::pi_up), const double>()
+                  && same<decltype(gaol_ieee1788::half_pi_dn), const double>() && same<decltype(gaol_ieee1788::half_pi_up), const double>(),
+                  "pi_dn, pi_up, half_pi_dn and half_pi_up are doubles");
+  }
+  // Named in gaol_ieee1788 as well: with gaol open too, the names above are
+  // found whether gaol_ieee1788 declares them or not
+  static_assert(gaol_ieee1788::pi_dn == gaol::pi_dn && gaol_ieee1788::pi_up == gaol::pi_up
+                && gaol_ieee1788::half_pi_dn == gaol::half_pi_dn && gaol_ieee1788::half_pi_up == gaol::half_pi_up,
+                "gaol_ieee1788 names pi_dn, pi_up, half_pi_dn and half_pi_up");
 
   // The functions of one interval, of GAOL 4 and of GAOL v5
 #define GAOL_NAMES_UNARY(f) static_assert(same<decltype(gaol::f(x())), interval>(), "gaol::" #f "(x)")
