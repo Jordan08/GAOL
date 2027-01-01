@@ -127,6 +127,43 @@ namespace {
     return x.is_nai() && x.decoration_part() == decoration::ill && gaol_detail::part(x).is_empty();
   }
 
+  // The number d, NaN whatever its bits
+  void put(std::ostream& os, double d)
+  {
+    if (std::isnan(d)) {
+      os << "nan ";
+    } else {
+      os << std::hexfloat << d << ' ';
+    }
+  }
+
+  // What the members that read a value tell of x and y, by code written once
+  // for interval, decorated_interval and total_interval (I)
+  template <class I>
+  std::string observe(const I& x, const I& y)
+  {
+    std::ostringstream os;
+    double m = 0.0, r = 0.0;
+    x.mid_rad(m, r);
+    const I middle = x.mid(), width = x.width_enclosure();
+    for (const double d : { x.left(), x.right(), x.midpoint(), x.rad(), x.width(), x.mig(), x.mag(), x.smig(), m, r,
+                            middle.left(), middle.right(), width.left(), width.right() }) {
+      put(os, d);
+    }
+    for (const bool b : { x.is_empty(), x.is_entire(), x.is_common_interval(), x.is_canonical(), x.is_zero(),
+                          x.is_a_double(), x.is_an_int(), x.is_finite(), x.is_symmetric(), x.is_bisectable(),
+                          x.straddles_zero(), x.strictly_straddles_zero(), x.certainly_positive(), x.certainly_negative(),
+                          x.certainly_strictly_positive(), x.certainly_strictly_negative(), x.set_contains(y),
+                          x.set_strictly_contains(y), x.set_contains(2.0), x.set_strictly_contains(2.0), x.set_contains(1),
+                          x.set_strictly_contains(1), x.set_disjoint(y), x.set_eq(y), x.set_neq(y), x.set_leq(y),
+                          x.set_geq(y), x.set_le(y), x.set_ge(y), x.less(y), x.strictly_less(y), x.certainly_leq(y),
+                          x.certainly_geq(y), x.certainly_le(y), x.certainly_ge(y) }) {
+      os << b;
+    }
+    os << ' ' << x.overlap(y);
+    return os.str();
+  }
+
   // A user's type that is a bare interval, and a new_dec() of its namespace
   namespace user {
     struct wrapper {
@@ -1833,10 +1870,83 @@ public:
 #undef GAOL_TEST_SAME
     TEST_TRUE(no_signal());
   }
+
+  void test_members()
+  {
+    using gaol::total_interval;
+    reset();
+    // Code written once gives on decorated and total intervals what it gives on
+    // the bare intervals of their parts
+    const std::vector<interval> parts = {
+      interval::emptyset(), interval::universe(), interval(0.0), interval(1.0), interval(2.0), interval(-0.0, 0.0),
+      interval(1.0, 2.0), interval(0.0, 3.0), interval(-3.0, -1.0), interval(-1.0, 1.0), interval(-2.0, 0.0),
+      interval(2.0, 5.0), interval(0.5, 0.75), interval(1.0, std::nextafter(1.0, 2.0)), interval(1.0, inf),
+      interval(-inf, 2.0), interval(-dmax, dmax), interval(1.5), interval(-tiny, tiny)
+    };
+    int differences = 0;
+    for (const interval& a : parts) {
+      for (const interval& b : parts) {
+        const std::string bare = observe(a, b);
+        differences += observe(gaol::new_dec(a), gaol::new_dec(b)) != bare;
+        differences += observe(gaol::set_dec(a, decoration::trv), gaol::new_dec(b)) != bare;
+        differences += observe(total_interval(a), total_interval(b)) != bare;
+      }
+    }
+    TEST_TRUE(differences == 0);
+    TEST_TRUE(no_signal());
+
+    // mid() and width_enclosure() give new values, decorated as new_dec() does,
+    // and x - x.mid() is written for the three types
+    const decorated_interval x = dv(1.0, 3.0, decoration::def);
+    TEST_TRUE(has(x.mid(), 2.0, 2.0, decoration::com) && has(x.width_enclosure(), 2.0, 2.0, decoration::com));
+    TEST_TRUE(has(empty_trv().mid(), 1.0, 0.0, decoration::trv));
+    TEST_TRUE(has(x - x.mid(), -1.0, 1.0, decoration::def));
+
+    // NaI: NaN, NaI, false, and set_neq() true; overlap() as gaol_ieee1788
+    const decorated_interval n = gaol::nai(), a = dv(1.0, 2.0, decoration::com);
+    TEST_TRUE(std::isnan(n.left()) && std::isnan(n.right()) && std::isnan(n.midpoint()) && std::isnan(n.rad())
+              && std::isnan(n.width()) && std::isnan(n.mig()) && std::isnan(n.mag()) && std::isnan(n.smig()));
+    TEST_TRUE(is_nai(n.mid()) && is_nai(n.width_enclosure()));
+    TEST_TRUE(!n.is_empty() && !n.is_entire() && !n.is_common_interval() && !n.is_canonical() && !n.is_zero()
+              && !n.is_a_double() && !n.is_an_int() && !n.is_finite() && !n.is_symmetric() && !n.is_bisectable()
+              && !n.straddles_zero() && !n.strictly_straddles_zero() && !n.certainly_positive() && !n.certainly_negative()
+              && !n.certainly_strictly_positive() && !n.certainly_strictly_negative());
+    TEST_TRUE(!n.set_contains(a) && !a.set_contains(n) && !n.set_contains(n) && !a.set_strictly_contains(n)
+              && !n.set_contains(1.5) && !n.set_strictly_contains(1.5) && !n.set_contains(1) && !n.set_disjoint(a)
+              && !a.set_disjoint(n) && !n.set_eq(n) && n.set_neq(n) && a.set_neq(n) && !n.set_leq(a) && !a.set_leq(n)
+              && !a.set_geq(n) && !n.set_le(a) && !a.set_ge(n));
+    TEST_TRUE(!n.less(n) && !a.less(n) && !n.strictly_less(a) && !n.certainly_leq(a) && !a.certainly_leq(n)
+              && !n.certainly_geq(a) && !n.certainly_le(a) && !n.certainly_ge(a));
+    TEST_TRUE(no_signal());
+    TEST_TRUE(n.overlap(a) == gaol::overlapping_state::firstEmpty && signals(1, 0, 0));
+    reset();
+    TEST_TRUE(a.overlap(n) == gaol::overlapping_state::secondEmpty && signals(1, 0, 0));
+    reset();
+
+    // iota counts in the sets, as for ==, and in no number nor order
+    const decorated_interval only = decorated_interval::only_iota(), with = decorated_interval::with_iota(interval(1.0, 2.0));
+    TEST_TRUE(!only.is_empty() && std::isnan(only.left()));
+    TEST_TRUE(!decorated_interval::with_iota(interval(0.0)).is_zero() && !with.is_common_interval()
+              && !decorated_interval::with_iota(interval::universe()).is_entire()
+              && !decorated_interval::with_iota(interval(2.0)).is_a_double()
+              && !decorated_interval::with_iota(interval(2.0)).is_an_int()
+              && !decorated_interval::with_iota(interval(2.0)).is_canonical());
+    TEST_TRUE(with.is_finite() && with.left() == 1.0 && with.certainly_positive() && with.set_contains(1.5));
+    TEST_TRUE(with.set_contains(a) && !a.set_contains(with) && a.set_leq(with) && !with.set_leq(a) && with.set_contains(only)
+              && !a.set_contains(only));
+    TEST_TRUE(!only.set_disjoint(with) && only.set_disjoint(a) && !a.set_eq(with) && a.set_neq(with) && with.set_eq(with));
+    TEST_TRUE(with.mid().left() == 1.5 && !with.mid().has_iota());
+    // The same for the total intervals
+    const total_interval t = total_interval::with_iota(interval(1.0, 2.0)), u(1.0, 2.0);
+    TEST_TRUE(!total_interval::only_iota().is_empty() && t.set_contains(u) && !u.set_contains(t) && !u.set_eq(t)
+              && u.set_neq(t) && !t.set_disjoint(total_interval::only_iota()) && !t.mid().has_iota());
+    TEST_TRUE(no_signal());
+  }
 };
 
 GAOL_UNIT_MAIN(decorated_test, "decorated",
                GAOL_UNIT_TEST(test_type),
+               GAOL_UNIT_TEST(test_members),
                GAOL_UNIT_TEST(test_management),
                GAOL_UNIT_TEST(test_constructors),
                GAOL_UNIT_TEST(test_arithmetic),

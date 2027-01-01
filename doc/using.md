@@ -1446,6 +1446,23 @@ and has nothing to do with its base:
   `decorated_interval(n)`, and `x = y`, for a bare interval y, assigns
   `new_dec(y)` (GAOL v5). Initialisation is unchanged:
   `decorated_interval x = 2.0;` does not compile;
+- the members of `interval` that read a value (GAOL v5): `left()`, `right()`,
+  `midpoint()`, `mid()`, `width()`, `rad()`, `mig()`, `mag()`..., the
+  predicates `is_empty()`, `is_entire()`, `certainly_positive()`..., the
+  relations `set_contains()`, `set_eq()`, `less()`, `certainly_leq()`...,
+  and `overlap()`, so that code written once with them takes `interval`,
+  `decorated_interval` and `total_interval`. Each computes on the interval
+  part what the member of `interval` does. Those that tell what set x is count
+  iota among its elements, as `==` does: {iota} is not empty, and a set that
+  holds iota is not entire, common, canonical, `{0}`, one double or one
+  integer. The others read the interval part alone, as `gaol_ieee1788` does
+  for the numbers and the orders. For NaI the numbers are NaN, `mid()` and
+  `width_enclosure()` are NaI, and the relations and predicates false, but
+  `set_neq()`, the negation of `set_eq()`. `mid()` and `width_enclosure()`
+  give a value of the type of x, without iota, decorated as `new_dec()` does,
+  so that `x - x.mid()` is written for the three types. `inverse()`,
+  `inflate()`, `split()`, `bisect()`, `split_left()`, `split_right()` and the
+  constants such as `interval::emptyset()` are those of `interval` alone;
 - `x.interval_part()`, which signals `IntvlPartOfNaI` for NaI and returns the
   empty set, `x.decoration_part()` and `x.is_nai()`; `gaol_ieee1788` names
   them `newDec`, `setDec`, `intervalPart`, `decorationPart` and `isNaI`;

@@ -163,6 +163,9 @@ namespace gaol_detail {
     static GAOL_INLINE type not_point_function(type d) { return dec_min(d, type::trv); }
     static GAOL_INLINE type no_value(type d) { return dec_min(d, type::trv); }
     static GAOL_INLINE bool invalid(type d) { return d == type::ill; }
+    static GAOL_INLINE bool holds_iota(type d) { return d == decoration_trv_iota; }
+    // A new value is decorated as new_dec() does
+    static GAOL_INLINE type constant(const gaol_core::interval& r) { return new_decoration(r); }
     // x + d for an infinite d or a NaN is NaI
     static GAOL_INLINE type no_number() { return type::ill; }
     // == compares the sets: iota in both or in neither (equal() of

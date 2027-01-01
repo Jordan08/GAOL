@@ -818,6 +818,27 @@ decorated intervals does not compile.
   \code{decorated\_interval x = 2.0;} does not compile.
 \end{deftype}
 
+A decorated and a total interval have the members of \code{interval} that
+read a value: \code{left()}, \code{right()}, \code{midpoint()}, \code{mid()},
+\code{width()}, \code{rad()}, \code{mig()}, \code{mag()}, the predicates
+(\code{is\_empty()}, \code{certainly\_positive()}\ldots), the relations
+(\code{set\_contains()}, \code{set\_eq()}, \code{less()},
+\code{certainly\_leq()}\ldots) and \code{overlap()}, so that code written
+once with them takes the three types. Each computes on the interval part what
+the member of \code{interval} does. Those that tell what set $x$ is count
+$\iota$ among its elements, as \code{==} does: $\{\iota\}$ is not empty, and
+a set that holds $\iota$ is not entire, common, canonical, $\{0\}$, one double
+or one integer. The others read the interval part alone, as
+\code{gaol\_ieee1788} does for the numbers and the orders. For NaI the numbers
+are NaN, \code{mid()} and \code{width\_enclosure()} are NaI, and the
+relations and predicates false, but \code{set\_neq()}, the negation of
+\code{set\_eq()}. \code{mid()} and \code{width\_enclosure()} give a value of
+the type of $x$, without $\iota$, decorated as \code{new\_dec()} does, so that
+\code{x - x.mid()} is written for the three types. \code{inverse()},
+\code{inflate()}, \code{split()}, \code{bisect()}, \code{split\_left()},
+\code{split\_right()} and the constants such as \code{interval::emptyset()}
+are those of \code{interval} alone.
+
 \deffunx{decorated\_interval}{new\_dec}{(const interval\& \var{x})}
 \begin{deffun}{decorated\_interval}{set\_dec}{(const interval\& \var{x}, decoration \var{d})}
   \ieee{newDec} and \ieee{setDec} of 11.5. The first gives \var{x} with

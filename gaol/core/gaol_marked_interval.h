@@ -26,7 +26,9 @@
   their mark. The operators, min() and max() are friends of the base, here:
   found by argument-dependent lookup, plain functions that convert their
   arguments, and, for min() and max(), ones that win over std::min() and
-  std::max() in a program that opens std. The named functions are templates of
+  std::max() in a program that opens std. The members of interval that read a
+  value are members of the base too, so that code written once with them takes
+  interval and the marked intervals. The named functions are templates of
   gaol_core over marked_interval, in gaol/core/gaol_marked_functions.h: they
   take a marked interval or a class derived from one, but no type that only
   converts to one, and nothing is deduced from braces, which leave a call such
@@ -52,6 +54,10 @@
   - not_point_function(m), of one that is no interval extension of a point
     function (the intersection);
   - invalid(m), whether m says that there is no interval (NaI);
+  - holds_iota(m), whether m says that the set holds iota beside its interval
+    part;
+  - constant(r), the mark of a new value of interval part r, which mid() and
+    width_enclosure() give;
   - no_number(), the mark of the empty set that an operand that is no real
     number gives (x + d for an infinite d or a NaN);
   - same(a, b), whether marks a and b leave two equal interval parts equal.
@@ -466,9 +472,105 @@ namespace gaol_core {
     GAOL_NODISCARD friend GAOL_INLINE Derived min(const Derived& x, const Derived& y) { return gaol_detail::marked::minimum(x, y); }
     GAOL_NODISCARD friend GAOL_INLINE Derived max(const Derived& x, const Derived& y) { return gaol_detail::marked::maximum(x, y); }
 
+    /*
+      The members of interval that read a value (GAOL v5, decided on
+      2027-01-01). Each computes what the member of the same name of interval
+      does on the interval part. Those that tell what set *this is count iota
+      among its elements, as == does: {iota} is not empty, and a set that holds
+      iota is no interval of a kind (entire, common, canonical, {0}, one double
+      or one integer). The others read the interval part alone, iota being no
+      number. For NaI the numbers are NaN, mid() and width_enclosure() are
+      NaI, and the relations and predicates false but set_neq(), the negation
+      of set_eq(). As those of interval, they read no InvalidOperand mode
+    */
+
+    // The numbers
+    GAOL_NODISCARD GAOL_INLINE double left() const { return x_.left(); }
+    GAOL_NODISCARD GAOL_INLINE double right() const { return x_.right(); }
+    GAOL_NODISCARD GAOL_INLINE double midpoint() const { return x_.midpoint(); }
+    GAOL_NODISCARD GAOL_INLINE double rad() const { return x_.rad(); }
+    GAOL_INLINE void mid_rad(double& m, double& r) const { x_.mid_rad(m, r); }
+    GAOL_NODISCARD GAOL_INLINE double width() const { return x_.width(); }
+    GAOL_NODISCARD GAOL_INLINE double mig() const { return x_.mig(); }
+    GAOL_NODISCARD GAOL_INLINE double mag() const { return x_.mag(); }
+    GAOL_NODISCARD GAOL_INLINE double smig() const { return x_.smig(); }
+    // mid() and width_enclosure() as new values of Derived, so that x - x.mid()
+    // is written for both
+    GAOL_NODISCARD GAOL_INLINE Derived mid() const { return new_value(x_.mid()); }
+    GAOL_NODISCARD GAOL_INLINE Derived width_enclosure() const { return new_value(x_.width_enclosure()); }
+
+    // What set *this is
+    GAOL_NODISCARD GAOL_INLINE bool is_empty() const { return without_iota() && x_.is_empty(); }
+    GAOL_NODISCARD GAOL_INLINE bool is_entire() const { return without_iota() && x_.is_entire(); }
+    GAOL_NODISCARD GAOL_INLINE bool is_common_interval() const { return without_iota() && x_.is_common_interval(); }
+    GAOL_NODISCARD GAOL_INLINE bool is_canonical() const { return without_iota() && x_.is_canonical(); }
+    GAOL_NODISCARD GAOL_INLINE bool is_zero() const { return without_iota() && x_.is_zero(); }
+    GAOL_NODISCARD GAOL_INLINE bool is_a_double() const { return without_iota() && x_.is_a_double(); }
+    GAOL_NODISCARD GAOL_INLINE bool is_an_int() const { return without_iota() && x_.is_an_int(); }
+
+    // What the bounds tell
+    GAOL_NODISCARD GAOL_INLINE bool is_finite() const { return not_nai() && x_.is_finite(); }
+    GAOL_NODISCARD GAOL_INLINE bool is_symmetric() const { return not_nai() && x_.is_symmetric(); }
+    GAOL_NODISCARD GAOL_INLINE bool is_bisectable() const { return not_nai() && x_.is_bisectable(); }
+    GAOL_NODISCARD GAOL_INLINE bool straddles_zero() const { return not_nai() && x_.straddles_zero(); }
+    GAOL_NODISCARD GAOL_INLINE bool strictly_straddles_zero() const { return not_nai() && x_.strictly_straddles_zero(); }
+    GAOL_NODISCARD GAOL_INLINE bool certainly_positive() const { return not_nai() && x_.certainly_positive(); }
+    GAOL_NODISCARD GAOL_INLINE bool certainly_negative() const { return not_nai() && x_.certainly_negative(); }
+    GAOL_NODISCARD GAOL_INLINE bool certainly_strictly_positive() const { return not_nai() && x_.certainly_strictly_positive(); }
+    GAOL_NODISCARD GAOL_INLINE bool certainly_strictly_negative() const { return not_nai() && x_.certainly_strictly_negative(); }
+
+    // The relations of sets, iota an element beside the numbers
+    GAOL_NODISCARD GAOL_INLINE bool set_contains(const Derived& y) const
+    { return not_nai() && y.not_nai() && (!Mark::holds_iota(y.m_) || Mark::holds_iota(m_)) && x_.set_contains(y.x_); }
+    GAOL_NODISCARD GAOL_INLINE bool set_strictly_contains(const Derived& y) const
+    { return not_nai() && y.not_nai() && (!Mark::holds_iota(y.m_) || Mark::holds_iota(m_)) && x_.set_strictly_contains(y.x_); }
+    GAOL_NODISCARD GAOL_INLINE bool set_contains(double d) const { return not_nai() && x_.set_contains(d); }
+    GAOL_NODISCARD GAOL_INLINE bool set_strictly_contains(double d) const { return not_nai() && x_.set_strictly_contains(d); }
+    template <class T, gaol_detail::if_integer<T> = 0>
+    GAOL_NODISCARD GAOL_INLINE bool set_contains(T n) const { return not_nai() && x_.set_contains(n); }
+    template <class T, gaol_detail::if_integer<T> = 0>
+    GAOL_NODISCARD GAOL_INLINE bool set_strictly_contains(T n) const { return not_nai() && x_.set_strictly_contains(n); }
+    GAOL_NODISCARD GAOL_INLINE bool set_disjoint(const Derived& y) const
+    { return not_nai() && y.not_nai() && !(Mark::holds_iota(m_) && Mark::holds_iota(y.m_)) && x_.set_disjoint(y.x_); }
+    GAOL_NODISCARD GAOL_INLINE bool set_eq(const Derived& y) const
+    { return not_nai() && y.not_nai() && Mark::holds_iota(m_) == Mark::holds_iota(y.m_) && x_.set_eq(y.x_); }
+    GAOL_NODISCARD GAOL_INLINE bool set_neq(const Derived& y) const { return !set_eq(y); }
+    GAOL_NODISCARD GAOL_INLINE bool set_leq(const Derived& y) const { return y.set_contains(self()); }
+    GAOL_NODISCARD GAOL_INLINE bool set_geq(const Derived& y) const { return set_contains(y); }
+    GAOL_NODISCARD GAOL_INLINE bool set_le(const Derived& y) const { return y.set_strictly_contains(self()); }
+    GAOL_NODISCARD GAOL_INLINE bool set_ge(const Derived& y) const { return set_strictly_contains(y); }
+
+    // The order relations, and overlap(), which order numbers
+    GAOL_NODISCARD GAOL_INLINE bool less(const Derived& y) const { return not_nai() && y.not_nai() && x_.less(y.x_); }
+    GAOL_NODISCARD GAOL_INLINE bool strictly_less(const Derived& y) const { return not_nai() && y.not_nai() && x_.strictly_less(y.x_); }
+    GAOL_NODISCARD GAOL_INLINE bool certainly_leq(const Derived& y) const { return not_nai() && y.not_nai() && x_.certainly_leq(y.x_); }
+    GAOL_NODISCARD GAOL_INLINE bool certainly_geq(const Derived& y) const { return not_nai() && y.not_nai() && x_.certainly_geq(y.x_); }
+    GAOL_NODISCARD GAOL_INLINE bool certainly_le(const Derived& y) const { return not_nai() && y.not_nai() && x_.certainly_le(y.x_); }
+    GAOL_NODISCARD GAOL_INLINE bool certainly_ge(const Derived& y) const { return not_nai() && y.not_nai() && x_.certainly_ge(y.x_); }
+    //! As gaol_ieee1788::overlap(): NaI counts as the empty set, after a signal of UndefinedOperation
+    GAOL_NODISCARD GAOL_INLINE overlapping_state overlap(const Derived& y) const
+    {
+      if (GAOL_UNLIKELY(!not_nai() || !y.not_nai())) {
+        gaol_detail::signal_exception(interval_exception::UndefinedOperation);
+        return !x_.is_empty() ? overlapping_state::secondEmpty
+               : !y.x_.is_empty() ? overlapping_state::firstEmpty : overlapping_state::bothEmpty;
+      }
+      return x_.overlap(y.x_);
+    }
+
   private:
     I x_;
     mark_type m_;
+
+    GAOL_INLINE bool not_nai() const { return !Mark::invalid(m_); }
+    // Neither NaI nor a set that holds iota
+    GAOL_INLINE bool without_iota() const { return not_nai() && !Mark::holds_iota(m_); }
+    GAOL_INLINE const Derived& self() const { return static_cast<const Derived&>(*this); }
+    // The value of interval part r that a numeric member gives: NaI for NaI
+    GAOL_INLINE Derived new_value(const I& r) const
+    {
+      return not_nai() ? gaol_detail::make_marked<Derived>(r, Mark::constant(r)) : gaol_detail::no_number_result<Derived>();
+    }
 
     marked_interval(const I& x, mark_type m) : x_(x), m_(m) {}
 
