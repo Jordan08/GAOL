@@ -83,16 +83,11 @@ namespace gaol_ieee1788 {
   using ::gaol_core::version_micro;
   using ::gaol_core::version;
   
-  //! The doubles around pi and pi/2 (gaol/gaol_port.h)
-  using ::gaol_core::gaol_pi_dn;
-  using ::gaol_core::gaol_pi_up;
-  using ::gaol_core::gaol_half_pi_dn;
-  using ::gaol_core::gaol_half_pi_up;
   //! pi_dn, pi_up, half_pi_dn and half_pi_up: those of gaol, the same objects (GAOL v5)
-  using ::gaol::pi_dn;
-  using ::gaol::pi_up;
-  using ::gaol::half_pi_dn;
-  using ::gaol::half_pi_up;
+  constexpr double pi_dn = gaol_core::gaol_pi_dn;
+  constexpr double pi_up = gaol_core::gaol_pi_up;
+  constexpr double half_pi_dn = gaol_core::gaol_half_pi_dn;
+  constexpr double half_pi_up = gaol_core::gaol_half_pi_up;
   
   /* Each function below calls the operation of GAOL by its full name,
   ::gaol_core::f: inside this namespace an unqualified f would be the

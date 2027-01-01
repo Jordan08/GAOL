@@ -89,11 +89,6 @@ namespace gaol {
   using gaol_core::version_micro;
   using gaol_core::version;
 
-  // The doubles around pi and pi/2 (gaol/gaol_port.h)
-  using gaol_core::gaol_pi_dn;
-  using gaol_core::gaol_pi_up;
-  using gaol_core::gaol_half_pi_dn;
-  using gaol_core::gaol_half_pi_up;
   /*
     The same doubles under the names GAOL 4 gave them, which code written for
     GAOL takes (GAOL v5): the double below pi, above pi, below pi/2 and above
