@@ -1054,11 +1054,13 @@ functions, numeric functions and relations, which compute what those of
 \itv{-4}{-1} by $2$ is $\{\iota\}$.\newinvfive{} The numeric functions and the
 order relations (\ieee{less}, \ieee{strictLess}, \ieee{precedes},
 \ieee{strictPrecedes}, \ieee{overlap}) read the interval part alone.
-\ieee{isEmpty}, \ieee{isEntire}, \ieee{isCommonInterval}, \ieee{isSingleton},
-\ieee{equal}, \ieee{subset}, \ieee{interior} and \ieee{disjoint} are those of
-the sets, $\iota$ among their elements: \ieee{isEmpty} of $\{\iota\}$ is false,
-and \itv{1}{2} is a subset of $\itv{1}{2} \cup \{\iota\}$, not the other way
-round. \code{isMember(m, x)} asks about a number, which $\iota$ is not.
+\ieee{isEmpty}, \ieee{equal}, \ieee{subset}, \ieee{interior} and
+\ieee{disjoint} are those of the sets, $\iota$ among their elements:
+\ieee{isEmpty} of $\{\iota\}$ is false, and \itv{1}{2} is a subset of
+$\itv{1}{2} \cup \{\iota\}$, not the other way round. \ieee{isEntire},
+\ieee{isCommonInterval} and \ieee{isSingleton} are false where $x$ holds
+$\iota$, which is no number: \ieee{isSingleton} of $\{\iota\}$ is false.
+\code{isMember(m, x)} asks about a number, which $\iota$ is not.
 \code{intervalToText()} writes \code{" U \{iota\}"} after the literal, and
 \code{gaol\_ieee1788::textToTotalInterval()} reads it with the names of the
 standard, giving the empty set for a string that is no total interval, where
