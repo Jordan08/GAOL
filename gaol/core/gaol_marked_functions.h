@@ -50,7 +50,7 @@ namespace gaol_detail {
   // What a function finds of itself over the interval parts of its inputs:
   // continuous over them, but not at a bound of one, defined but not
   // continuous, or inputs that leave its domain
-  enum class local_property { continuous, jumps_at_bound, discontinuous, outside_domain };
+  enum class local_property { continuous, jumps_at_bound, discontinuous, outside_domain, no_value };
 
   // The result r of a function that is p over its inputs, of mark m
   template <class D>
@@ -65,7 +65,21 @@ namespace gaol_detail {
     if (p == local_property::discontinuous) {
       return make_marked<D>(r, D::mark_rules::discontinuous(m));
     }
+    if (p == local_property::no_value) {
+      return make_marked<D>(r, D::mark_rules::no_value(m));
+    }
     return make_marked<D>(r, D::mark_rules::outside_domain(m));
+  }
+
+  // p, or no_value where an input is empty: nothing is outside the domain
+  GAOL_INLINE local_property or_no_value(local_property p, const gaol_core::interval& x)
+  {
+    return (p == local_property::outside_domain && x.is_empty()) ? local_property::no_value : p;
+  }
+
+  GAOL_INLINE local_property or_no_value(local_property p, const gaol_core::interval& x, const gaol_core::interval& y)
+  {
+    return or_no_value(or_no_value(p, x), y);
   }
 
   /*
@@ -78,7 +92,7 @@ namespace gaol_detail {
     matters, whatever the order a compiler gives the arguments
   */
   template <class D, class Bare>
-  GAOL_INLINE D partial_after_test(typename D::mark_type m, bool inside, Bare bare)
+  GAOL_INLINE D partial_after_test(typename D::mark_type m, domain_test inside, Bare bare)
   {
     const typename D::interval_type r = bare();
     return partial_result<D>(m, inside, r);
@@ -253,7 +267,7 @@ namespace gaol_core {
   GAOL_NODISCARD GAOL_MARKED_BODY D inverse(const marked_interval<D, I, M>& x)
   {
     const I& a = gaol_detail::part(x);
-    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::dec_without_zero(a),
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_without_zero(a), a),
                                               [&] { return inverse(a); });
   }
 
@@ -267,7 +281,7 @@ namespace gaol_core {
   GAOL_NODISCARD GAOL_MARKED_BODY D sqrt(const marked_interval<D, I, M>& x)
   {
     const I& a = gaol_detail::part(x);
-    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::bound_greater_equal(a.left(), 0.0),
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::bound_greater_equal(a.left(), 0.0), a),
                                               [&] { return sqrt(a); });
   }
 
@@ -284,7 +298,7 @@ namespace gaol_core {
   GAOL_NODISCARD GAOL_MARKED_BODY D gaol_pown_ll(const marked_interval<D, I, M>& x, long long e)
   {
     const I& a = gaol_detail::part(x);
-    const gaol_detail::local_property p = gaol_detail::pown_property(a, e);
+    const gaol_detail::local_property p = gaol_detail::or_no_value(gaol_detail::pown_property(a, e), a);
     return gaol_detail::property_result<D>(gaol_detail::mark_of(x), p, gaol_pown_ll(a, e));
   }
 
@@ -295,7 +309,8 @@ namespace gaol_core {
     const I& a = gaol_detail::part(x);
     const I& b = gaol_detail::part(y);
     return gaol_detail::partial_after_test<D>(M::join(gaol_detail::mark_of(x), gaol_detail::mark_of(y)),
-                                              gaol_detail::standard_pow_inside(a, b), [&] { return pow_standard(a, b); });
+                                              gaol_detail::inside_or_no_value(gaol_detail::standard_pow_inside(a, b), a, b),
+                                              [&] { return pow_standard(a, b); });
   }
 
   /*!
@@ -309,7 +324,7 @@ namespace gaol_core {
   {
     const I& a = gaol_detail::part(x);
     const I& b = gaol_detail::part(y);
-    const gaol_detail::local_property p = gaol_detail::hybrid_property(a, b);
+    const gaol_detail::local_property p = gaol_detail::or_no_value(gaol_detail::hybrid_property(a, b), a, b);
     return gaol_detail::property_result<D>(M::join(gaol_detail::mark_of(x), gaol_detail::mark_of(y)), p,
                                            gaol_pow_hybrid(a, b));
   }
@@ -325,7 +340,7 @@ namespace gaol_core {
     const gaol_detail::local_property q = gaol_detail::integral(p) ? gaol_detail::hybrid_integer_property(a, p)
       : (gaol_detail::standard_pow_inside(a, I(p, gaol_detail::silent)) ? gaol_detail::local_property::continuous
                                                                          : gaol_detail::local_property::outside_domain);
-    return gaol_detail::property_result<D>(gaol_detail::mark_of(x), q, gaol_pow_real(a, p));
+    return gaol_detail::property_result<D>(gaol_detail::mark_of(x), gaol_detail::or_no_value(q, a), gaol_pow_real(a, p));
   }
 
   /*
@@ -342,13 +357,13 @@ namespace gaol_core {
     if (q == 0) {
       // The empty set, by the bare function, which checks its operand
       return M::invalid(m) ? gaol_detail::make_marked<D>(I::emptyset(), m)
-                           : gaol_detail::make_marked<D>(nth_root(a, q), M::outside_domain(m));
+                           : gaol_detail::make_marked<D>(nth_root(a, q), a.is_empty() ? M::no_value(m) : M::outside_domain(m));
     }
     const bool odd = (q % 2) != 0;
     const bool inside = !gaol_detail::integer_is_negative(q) ? (odd || gaol_detail::bound_greater_equal(a.left(), 0.0))
                         : (odd ? gaol_detail::dec_without_zero(a) : gaol_detail::dec_positive(a));
     const I r = nth_root(a, q);
-    return gaol_detail::partial_result<D>(m, inside, r);
+    return gaol_detail::partial_result<D>(m, gaol_detail::inside_or_no_value(inside, a), r);
   }
 
   template <class D, class I, class M, class T, gaol_detail::if_unscoped_enum<T> = 0>
@@ -396,28 +411,28 @@ namespace gaol_core {
   GAOL_NODISCARD GAOL_MARKED_BODY D log(const marked_interval<D, I, M>& x)
   {
     const I& a = gaol_detail::part(x);
-    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::dec_positive(a), [&] { return log(a); });
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_positive(a), a), [&] { return log(a); });
   }
 
   template <class D, class I, class M>
   GAOL_NODISCARD GAOL_MARKED_BODY D log2(const marked_interval<D, I, M>& x)
   {
     const I& a = gaol_detail::part(x);
-    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::dec_positive(a), [&] { return log2(a); });
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_positive(a), a), [&] { return log2(a); });
   }
 
   template <class D, class I, class M>
   GAOL_NODISCARD GAOL_MARKED_BODY D log10(const marked_interval<D, I, M>& x)
   {
     const I& a = gaol_detail::part(x);
-    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::dec_positive(a), [&] { return log10(a); });
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_positive(a), a), [&] { return log10(a); });
   }
 
   template <class D, class I, class M>
   GAOL_NODISCARD GAOL_MARKED_BODY D log1p(const marked_interval<D, I, M>& x)
   {
     const I& a = gaol_detail::part(x);
-    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::dec_above_minus_one(a),
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_above_minus_one(a), a),
                                               [&] { return log1p(a); });
   }
 
@@ -425,7 +440,7 @@ namespace gaol_core {
   GAOL_NODISCARD GAOL_MARKED_BODY D log2p1(const marked_interval<D, I, M>& x)
   {
     const I& a = gaol_detail::part(x);
-    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::dec_above_minus_one(a),
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_above_minus_one(a), a),
                                               [&] { return log2p1(a); });
   }
 
@@ -433,7 +448,7 @@ namespace gaol_core {
   GAOL_NODISCARD GAOL_MARKED_BODY D log10p1(const marked_interval<D, I, M>& x)
   {
     const I& a = gaol_detail::part(x);
-    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::dec_above_minus_one(a),
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_above_minus_one(a), a),
                                               [&] { return log10p1(a); });
   }
 
@@ -445,8 +460,8 @@ namespace gaol_core {
     const I& b = gaol_detail::part(y);
     const bool inside = gaol_detail::dec_above_minus_one(a)
       || (gaol_detail::bound_greater_equal(a.left(), -1.0) && gaol_detail::bound_greater(b.left(), 0.0));
-    return gaol_detail::partial_after_test<D>(M::join(gaol_detail::mark_of(x), gaol_detail::mark_of(y)), inside,
-                                              [&] { return compoundm1(a, b); });
+    return gaol_detail::partial_after_test<D>(M::join(gaol_detail::mark_of(x), gaol_detail::mark_of(y)),
+                                              gaol_detail::inside_or_no_value(inside, a, b), [&] { return compoundm1(a, b); });
   }
 
   template <class D, class I, class M>
@@ -496,15 +511,19 @@ namespace gaol_core {
   template <class D, class I, class M>
   GAOL_NODISCARD GAOL_MARKED_BODY D tan(const marked_interval<D, I, M>& x)
   {
-    const I r = tan(gaol_detail::part(x));
-    return gaol_detail::partial_result<D>(gaol_detail::mark_of(x), !r.is_empty() && !gaol_detail::dec_unbounded(r), r);
+    const I& a = gaol_detail::part(x);
+    const I r = tan(a);
+    return gaol_detail::partial_result<D>(gaol_detail::mark_of(x),
+                                          gaol_detail::inside_or_no_value(!r.is_empty() && !gaol_detail::dec_unbounded(r), a), r);
   }
 
   template <class D, class I, class M>
   GAOL_NODISCARD GAOL_MARKED_BODY D tanpi(const marked_interval<D, I, M>& x)
   {
-    const I r = tanpi(gaol_detail::part(x));
-    return gaol_detail::partial_result<D>(gaol_detail::mark_of(x), !r.is_empty() && !gaol_detail::dec_unbounded(r), r);
+    const I& a = gaol_detail::part(x);
+    const I r = tanpi(a);
+    return gaol_detail::partial_result<D>(gaol_detail::mark_of(x),
+                                          gaol_detail::inside_or_no_value(!r.is_empty() && !gaol_detail::dec_unbounded(r), a), r);
   }
 
   // The inverse sines and cosines, defined on [-1, 1]
@@ -512,7 +531,7 @@ namespace gaol_core {
   GAOL_NODISCARD GAOL_MARKED_BODY D asin(const marked_interval<D, I, M>& x)
   {
     const I& a = gaol_detail::part(x);
-    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::dec_within_unit(a),
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_within_unit(a), a),
                                               [&] { return asin(a); });
   }
 
@@ -520,7 +539,7 @@ namespace gaol_core {
   GAOL_NODISCARD GAOL_MARKED_BODY D acos(const marked_interval<D, I, M>& x)
   {
     const I& a = gaol_detail::part(x);
-    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::dec_within_unit(a),
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_within_unit(a), a),
                                               [&] { return acos(a); });
   }
 
@@ -528,7 +547,7 @@ namespace gaol_core {
   GAOL_NODISCARD GAOL_MARKED_BODY D asinpi(const marked_interval<D, I, M>& x)
   {
     const I& a = gaol_detail::part(x);
-    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::dec_within_unit(a),
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_within_unit(a), a),
                                               [&] { return asinpi(a); });
   }
 
@@ -536,7 +555,7 @@ namespace gaol_core {
   GAOL_NODISCARD GAOL_MARKED_BODY D acospi(const marked_interval<D, I, M>& x)
   {
     const I& a = gaol_detail::part(x);
-    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::dec_within_unit(a),
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_within_unit(a), a),
                                               [&] { return acospi(a); });
   }
 
@@ -547,7 +566,7 @@ namespace gaol_core {
     const I& a = gaol_detail::part(x);
     const I r = atan2(b, a);
     return gaol_detail::property_result<D>(M::join(gaol_detail::mark_of(y), gaol_detail::mark_of(x)),
-                                           gaol_detail::atan2_property(b, a), r);
+                                           gaol_detail::or_no_value(gaol_detail::atan2_property(b, a), b, a), r);
   }
 
   template <class D, class I, class M>
@@ -557,7 +576,7 @@ namespace gaol_core {
     const I& a = gaol_detail::part(x);
     const I r = atan2pi(b, a);
     return gaol_detail::property_result<D>(M::join(gaol_detail::mark_of(y), gaol_detail::mark_of(x)),
-                                           gaol_detail::atan2_property(b, a), r);
+                                           gaol_detail::or_no_value(gaol_detail::atan2_property(b, a), b, a), r);
   }
 
   template <class D, class I, class M>
@@ -588,7 +607,7 @@ namespace gaol_core {
   GAOL_NODISCARD GAOL_MARKED_BODY D acosh(const marked_interval<D, I, M>& x)
   {
     const I& a = gaol_detail::part(x);
-    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::bound_greater_equal(a.left(), 1.0),
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::bound_greater_equal(a.left(), 1.0), a),
                                               [&] { return acosh(a); });
   }
 
@@ -597,7 +616,7 @@ namespace gaol_core {
   {
     const I& a = gaol_detail::part(x);
     const bool inside = gaol_detail::dec_above_minus_one(a) && gaol_detail::bound_less(a.right(), 1.0);
-    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), inside, [&] { return atanh(a); });
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(inside, a), [&] { return atanh(a); });
   }
 
   template <class D, class I, class M>
@@ -675,7 +694,7 @@ namespace gaol_core {
   GAOL_NODISCARD GAOL_MARKED_BODY D rsqrt(const marked_interval<D, I, M>& x)
   {
     const I& a = gaol_detail::part(x);
-    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::dec_positive(a), [&] { return rsqrt(a); });
+    return gaol_detail::partial_after_test<D>(gaol_detail::mark_of(x), gaol_detail::inside_or_no_value(gaol_detail::dec_positive(a), a), [&] { return rsqrt(a); });
   }
 
   template <class D, class I, class M>

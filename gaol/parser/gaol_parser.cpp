@@ -113,6 +113,10 @@ namespace gaol_core {
     }
     if (!text.suffixed) {
       out = new_dec(x);
+      if (text.iota) {
+        // A literal with iota and no decoration: trv
+        out = gaol_detail::make_decorated(gaol_detail::part(out), gaol_detail::decoration_trv_iota);
+      }
       return true;
     }
     // The combinations that 11.4 forbids are no literal, Empty_def and an
@@ -121,7 +125,14 @@ namespace gaol_core {
     if (x.is_empty() ? text.suffix != decoration::trv : (text.suffix == decoration::com && text.unbounded)) {
       return false;
     }
+    // iota is decorated trv alone
+    if (text.iota && text.suffix != decoration::trv) {
+      return false;
+    }
     out = set_dec(x, text.suffix);
+    if (text.iota) {
+      out = gaol_detail::make_decorated(gaol_detail::part(out), gaol_detail::decoration_trv_iota);
+    }
     return true;
   }
 

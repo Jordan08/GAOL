@@ -61,14 +61,15 @@ extern int gaol_debug;
     DMAX_STR = 262,                /* DMAX_STR  */
     PI_STR = 263,                  /* PI_STR  */
     NAI_STR = 264,                 /* NAI_STR  */
-    FUNCTION_NAME = 265,           /* FUNCTION_NAME  */
-    UNEXPECTED_CHAR = 266,         /* UNEXPECTED_CHAR  */
-    NUMBER = 267,                  /* NUMBER  */
-    INTERVAL_CST = 268,            /* INTERVAL_CST  */
-    UNCERTAIN_CST = 269,           /* UNCERTAIN_CST  */
-    DECORATION = 270,              /* DECORATION  */
-    UMINUS = 271,                  /* UMINUS  */
-    UPLUS = 272                    /* UPLUS  */
+    IOTA_MARK = 265,               /* IOTA_MARK  */
+    FUNCTION_NAME = 266,           /* FUNCTION_NAME  */
+    UNEXPECTED_CHAR = 267,         /* UNEXPECTED_CHAR  */
+    NUMBER = 268,                  /* NUMBER  */
+    INTERVAL_CST = 269,            /* INTERVAL_CST  */
+    UNCERTAIN_CST = 270,           /* UNCERTAIN_CST  */
+    DECORATION = 271,              /* DECORATION  */
+    UMINUS = 272,                  /* UMINUS  */
+    UPLUS = 273                    /* UPLUS  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -84,20 +85,21 @@ extern int gaol_debug;
 #define DMAX_STR 262
 #define PI_STR 263
 #define NAI_STR 264
-#define FUNCTION_NAME 265
-#define UNEXPECTED_CHAR 266
-#define NUMBER 267
-#define INTERVAL_CST 268
-#define UNCERTAIN_CST 269
-#define DECORATION 270
-#define UMINUS 271
-#define UPLUS 272
+#define IOTA_MARK 265
+#define FUNCTION_NAME 266
+#define UNEXPECTED_CHAR 267
+#define NUMBER 268
+#define INTERVAL_CST 269
+#define UNCERTAIN_CST 270
+#define DECORATION 271
+#define UMINUS 272
+#define UPLUS 273
 
 /* Value type.  */
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 1080 "gaol_interval_parser.ypp"
+#line 1089 "gaol_interval_parser.ypp"
 
   double d;
   Interval_struct itv;
@@ -106,7 +108,7 @@ union YYSTYPE
   const void* fn;
   ::gaol_core::decoration dec;
 
-#line 110 "y.tab.h"
+#line 112 "y.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

@@ -15,9 +15,10 @@
   (GAOL v5)
 
   A marked interval is an interval and a mark, which the operations compute
-  beside the interval. decorated_interval (gaol/core/gaol_decorated.h), whose
-  mark is a decoration, is the one GAOL has. A class of marked intervals
-  derives from marked_interval<itself, type of the interval, rules of the
+  beside the interval. GAOL has two: decorated_interval
+  (gaol/core/gaol_decorated.h), whose mark is a decoration, and total_interval
+  (gaol/core/gaol_iota.h), whose mark says whether it holds iota. A class of
+  marked intervals derives from marked_interval<itself, type of the interval, rules of the
   mark>, and adds no data: it is the interval and the mark, in this order,
   without any virtual function.
 
@@ -38,6 +39,10 @@
   - Mark::type, the type of the mark;
   - join(a, b), the mark of the inputs of an operation, from those of two of
     them;
+  - meet(a, b), that of the inputs of an intersection, which holds what both
+    hold;
+  - no_value(m), that of an operation an input of which is empty, where it is
+    not inside the domain: nothing is outside it, and nothing is added;
   - continuous(m, r), the mark of the result r of an operation defined and
     continuous over its inputs, of mark m;
   - jumps_at_bound(m), of one that is continuous over them, but not at a
@@ -106,12 +111,17 @@ namespace gaol_detail {
     return make_marked<D>(r, D::mark_rules::continuous(m, r));
   }
 
-  // The result r of a function whose inputs, of mark m, lie inside its domain
-  // where inside, and which is continuous there
+  // What the test of the domain of a function tells of its inputs: inside it,
+  // outside, or that one of them is empty, which leaves nothing to test
+  enum class domain_test { inside, outside, no_value };
+
+  // The result r of a function of inputs of mark m, continuous where they lie
+  // inside its domain, which test tells
   template <class D>
-  GAOL_INLINE D partial_result(typename D::mark_type m, bool inside, const typename D::interval_type& r)
+  GAOL_INLINE D partial_result(typename D::mark_type m, domain_test test, const typename D::interval_type& r)
   {
-    return make_marked<D>(r, inside ? D::mark_rules::continuous(m, r) : D::mark_rules::outside_domain(m));
+    return make_marked<D>(r, test == domain_test::inside ? D::mark_rules::continuous(m, r)
+                             : test == domain_test::outside ? D::mark_rules::outside_domain(m) : D::mark_rules::no_value(m));
   }
 
   // What an operand that is no real number gives
@@ -126,6 +136,22 @@ namespace gaol_detail {
   GAOL_INLINE bool dec_without_zero(const gaol_core::interval& x)
   {
     return bound_greater(x.left(), 0.0) || bound_less(x.right(), 0.0);
+  }
+
+  /*
+    The test of a domain, inside being what the comparisons of the bounds tell:
+    f of an empty set is empty, and its inputs do not leave the domain of f,
+    which the empty set, whose bounds no comparison holds of, would tell them
+    to (GAOL v5). Told apart for the mark iota, which outside_domain() adds
+  */
+  GAOL_INLINE domain_test inside_or_no_value(bool inside, const gaol_core::interval& x)
+  {
+    return inside ? domain_test::inside : x.is_empty() ? domain_test::no_value : domain_test::outside;
+  }
+
+  GAOL_INLINE domain_test inside_or_no_value(bool inside, const gaol_core::interval& x, const gaol_core::interval& y)
+  {
+    return inside ? domain_test::inside : (x.is_empty() || y.is_empty()) ? domain_test::no_value : domain_test::outside;
   }
 
   /*
@@ -190,7 +216,7 @@ namespace gaol_detail {
     {
       // The domain tested before the quotient, in the modes of the program (see
       // gaol_marked_functions.h)
-      const bool inside = dec_without_zero(part(y));
+      const domain_test inside = inside_or_no_value(dec_without_zero(part(y)), part(x), part(y));
       const typename D::interval_type r = part(x) / part(y);
       return partial_result<D>(D::mark_rules::join(mark_of(x), mark_of(y)), inside, r);
     }
@@ -214,7 +240,7 @@ namespace gaol_detail {
     template <class D, class = typename D::mark_rules>
     GAOL_INLINE D intersection(const D& x, const D& y)
     {
-      return relational_result<D>(D::mark_rules::join(mark_of(x), mark_of(y)), part(x) & part(y));
+      return relational_result<D>(D::mark_rules::meet(mark_of(x), mark_of(y)), part(x) & part(y));
     }
 
     template <class D, class = typename D::mark_rules>
@@ -311,8 +337,9 @@ namespace gaol_core {
       }
       if ((gaol_detail::bound_bits(d) << 1) == 0) {
         // x / 0: no value at all (GAOL v5), the empty set by the bare quotient,
-        // which checks its operand
-        return gaol_detail::make_marked<Derived>(gaol_detail::part(x) / d, Mark::outside_domain(m));
+        // which checks its operand; outside the domain but for an empty x
+        return gaol_detail::make_marked<Derived>(gaol_detail::part(x) / d,
+                                                 gaol_detail::part(x).is_empty() ? Mark::no_value(m) : Mark::outside_domain(m));
       }
       return gaol_detail::continuous_result<Derived>(m, gaol_detail::part(x) / d);
     }
@@ -322,7 +349,8 @@ namespace gaol_core {
         return gaol_detail::no_number_result<Derived>();
       }
       // The domain tested before the quotient, in the modes of the program
-      const bool inside = gaol_detail::dec_without_zero(gaol_detail::part(x));
+      const gaol_detail::domain_test inside =
+        gaol_detail::inside_or_no_value(gaol_detail::dec_without_zero(gaol_detail::part(x)), gaol_detail::part(x));
       const I r = d / gaol_detail::part(x);
       return gaol_detail::partial_result<Derived>(gaol_detail::mark_of(x), inside, r);
     }
@@ -409,7 +437,11 @@ namespace gaol_core {
     friend Derived& operator|=(Derived& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
     friend Derived& operator%=(Derived& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
 
-    //! equal() of 10.5.10: the same interval parts, and marks that are the same, false for NaI
+    /*!
+      Set equality (GAOL v5): the same interval parts, and iota in both or in
+      neither, the decorations aside; false for NaI. equal() of 10.5.10
+      compares the interval parts alone
+    */
     GAOL_NODISCARD friend GAOL_INLINE bool operator==(const Derived& x, const Derived& y)
     {
       return !Mark::invalid(gaol_detail::mark_of(x)) && !Mark::invalid(gaol_detail::mark_of(y))

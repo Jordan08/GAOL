@@ -166,7 +166,8 @@ am__EXEEXT_2 = interval_ieee_basic$(EXEEXT) arithmetic$(EXEEXT) \
 	input_output$(EXEEXT) interval_functions$(EXEEXT) \
 	misc$(EXEEXT) non_arithmetic$(EXEEXT) relations$(EXEEXT) \
 	reverse_mappings$(EXEEXT) trigonometric$(EXEEXT) \
-	exceptions$(EXEEXT) decorated$(EXEEXT) $(am__EXEEXT_1)
+	exceptions$(EXEEXT) decorated$(EXEEXT) iota$(EXEEXT) \
+	$(am__EXEEXT_1)
 @GAOL_TAKES_FAST_MATH_OPTIONS_TRUE@am__EXEEXT_3 = project_options_fast_math$(EXEEXT) \
 @GAOL_TAKES_FAST_MATH_OPTIONS_TRUE@	project_options_finite_math_only$(EXEEXT)
 @GAOL_TAKES_NO_HONOR_OPTIONS_TRUE@am__EXEEXT_4 = project_options_no_honor_nans$(EXEEXT) \
@@ -294,6 +295,10 @@ interval_ieee_basic_SOURCES = interval_ieee_basic.cpp
 interval_ieee_basic_OBJECTS = interval_ieee_basic.$(OBJEXT)
 interval_ieee_basic_LDADD = $(LDADD)
 interval_ieee_basic_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
+iota_SOURCES = iota.cpp
+iota_OBJECTS = iota.$(OBJEXT)
+iota_LDADD = $(LDADD)
+iota_DEPENDENCIES = $(top_builddir)/gaol/libgaol.la
 misc_SOURCES = misc.cpp
 misc_OBJECTS = misc-misc.$(OBJEXT)
 misc_LDADD = $(LDADD)
@@ -421,9 +426,9 @@ am__depfiles_remade = ./$(DEPDIR)/arithmetic.Po \
 	./$(DEPDIR)/gaol_performance-performance.Po \
 	./$(DEPDIR)/generic_functions.Po ./$(DEPDIR)/ieee1788.Po \
 	./$(DEPDIR)/input_output.Po ./$(DEPDIR)/interval_functions.Po \
-	./$(DEPDIR)/interval_ieee_basic.Po ./$(DEPDIR)/misc-misc.Po \
-	./$(DEPDIR)/non_arithmetic.Po ./$(DEPDIR)/numbers.Po \
-	./$(DEPDIR)/other_functions.Po \
+	./$(DEPDIR)/interval_ieee_basic.Po ./$(DEPDIR)/iota.Po \
+	./$(DEPDIR)/misc-misc.Po ./$(DEPDIR)/non_arithmetic.Po \
+	./$(DEPDIR)/numbers.Po ./$(DEPDIR)/other_functions.Po \
 	./$(DEPDIR)/project_options_fast_math-project_options.Po \
 	./$(DEPDIR)/project_options_finite_math_only-project_options.Po \
 	./$(DEPDIR)/project_options_no_honor_infinities-project_options.Po \
@@ -478,7 +483,7 @@ SOURCES = arithmetic.cpp arithmetic_operators.cpp assignment.cpp \
 	extended_precision.cpp fast_math_link.cpp float_functions.cpp \
 	$(gaol_performance_SOURCES) generic_functions.cpp ieee1788.cpp \
 	input_output.cpp interval_functions.cpp \
-	interval_ieee_basic.cpp misc.cpp non_arithmetic.cpp \
+	interval_ieee_basic.cpp iota.cpp misc.cpp non_arithmetic.cpp \
 	numbers.cpp other_functions.cpp \
 	$(project_options_fast_math_SOURCES) \
 	$(project_options_finite_math_only_SOURCES) \
@@ -494,7 +499,7 @@ DIST_SOURCES = arithmetic.cpp arithmetic_operators.cpp assignment.cpp \
 	extended_precision.cpp fast_math_link.cpp float_functions.cpp \
 	$(gaol_performance_SOURCES) generic_functions.cpp ieee1788.cpp \
 	input_output.cpp interval_functions.cpp \
-	interval_ieee_basic.cpp misc.cpp non_arithmetic.cpp \
+	interval_ieee_basic.cpp iota.cpp misc.cpp non_arithmetic.cpp \
 	numbers.cpp other_functions.cpp \
 	$(project_options_fast_math_SOURCES) \
 	$(project_options_finite_math_only_SOURCES) \
@@ -912,7 +917,7 @@ GAOL_TESTS = interval_ieee_basic arithmetic elementary \
 	u128_select arithmetic_operators assignment constants \
 	constructor float_functions generic_functions input_output \
 	interval_functions misc non_arithmetic relations \
-	reverse_mappings trigonometric exceptions decorated \
+	reverse_mappings trigonometric exceptions decorated iota \
 	$(am__append_1)
 # u128_select: a program in C, as the sources of CORE-MATH are, which only
 # includes gaol/math/gaol_u128.h and links nothing of GAOL (GAOL v5)
@@ -1181,6 +1186,10 @@ interval_ieee_basic$(EXEEXT): $(interval_ieee_basic_OBJECTS) $(interval_ieee_bas
 	@rm -f interval_ieee_basic$(EXEEXT)
 	$(AM_V_CXXLD)$(CXXLINK) $(interval_ieee_basic_OBJECTS) $(interval_ieee_basic_LDADD) $(LIBS)
 
+iota$(EXEEXT): $(iota_OBJECTS) $(iota_DEPENDENCIES) $(EXTRA_iota_DEPENDENCIES) 
+	@rm -f iota$(EXEEXT)
+	$(AM_V_CXXLD)$(CXXLINK) $(iota_OBJECTS) $(iota_LDADD) $(LIBS)
+
 misc$(EXEEXT): $(misc_OBJECTS) $(misc_DEPENDENCIES) $(EXTRA_misc_DEPENDENCIES) 
 	@rm -f misc$(EXEEXT)
 	$(AM_V_CXXLD)$(misc_LINK) $(misc_OBJECTS) $(misc_LDADD) $(LIBS)
@@ -1278,6 +1287,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/input_output.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/interval_functions.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/interval_ieee_basic.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/iota.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/misc-misc.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/non_arithmetic.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/numbers.Po@am__quote@ # am--include-marker
@@ -1959,6 +1969,13 @@ decorated.log: decorated$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+iota.log: iota$(EXEEXT)
+	@p='iota$(EXEEXT)'; \
+	b='iota'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 automatic_cleanup.log: automatic_cleanup$(EXEEXT)
 	@p='automatic_cleanup$(EXEEXT)'; \
 	b='automatic_cleanup'; \
@@ -2118,6 +2135,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/input_output.Po
 	-rm -f ./$(DEPDIR)/interval_functions.Po
 	-rm -f ./$(DEPDIR)/interval_ieee_basic.Po
+	-rm -f ./$(DEPDIR)/iota.Po
 	-rm -f ./$(DEPDIR)/misc-misc.Po
 	-rm -f ./$(DEPDIR)/non_arithmetic.Po
 	-rm -f ./$(DEPDIR)/numbers.Po
@@ -2203,6 +2221,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/input_output.Po
 	-rm -f ./$(DEPDIR)/interval_functions.Po
 	-rm -f ./$(DEPDIR)/interval_ieee_basic.Po
+	-rm -f ./$(DEPDIR)/iota.Po
 	-rm -f ./$(DEPDIR)/misc-misc.Po
 	-rm -f ./$(DEPDIR)/non_arithmetic.Po
 	-rm -f ./$(DEPDIR)/numbers.Po

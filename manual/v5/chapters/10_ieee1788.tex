@@ -91,8 +91,8 @@ int main(void)
 A program opens \code{gaol} or \code{gaol\_ieee1788}, not both
 (\pxref{sec:namespaces}). The functions that have the same name and the same
 meaning in both are the same functions; the ones whose meaning differs,
-\code{pow}, \code{textToInterval} and \code{textToDecoratedInterval}, exist in
-each namespace, and a program
+\code{pow}, \code{textToInterval}, \code{textToDecoratedInterval} and
+\code{textToTotalInterval}, exist in each namespace, and a program
 that opened both would find each call ambiguous.
 
 \begin{Rem}\label{rem:ieee1788-shadow}
@@ -909,9 +909,9 @@ expressions, as in a bare literal. The functions below read and write them.
     expression is decorated as its value, not as its evaluation:
     \code{"sqrt([-1, 4])"} is \itv{0}{2} with \element{com}, as
     \code{new\_dec(sqrt(interval(-1, 4)))} is, where \code{sqrt} of the
-    decorated \itv{-1}{4} is \itv{0}{2} with \element{trv}. No decoration
-    follows an expression: \code{"1+[1, 2]\_com"} and \code{"0.5\_com"} are
-    refused.
+    decorated \itv{-1}{4} is \itv{0}{2} with \element{trv}, and~$\iota$
+    (\pxref{sec:total-intervals}). No decoration follows an expression:
+    \code{"1+[1, 2]\_com"} and \code{"0.5\_com"} are refused.
   \item Any other text, a null pointer and a text that holds a literal of no
     interval, as \code{"[2, 1]"} or \code{"hull([2, 1], 3)"}, included, gives
     NaI after a signal of \ieee{UndefinedOperation}. Only
@@ -958,9 +958,156 @@ cout << textToDecoratedInterval("[1, 2]_def") << ' '
 cout << textToDecoratedInterval("sqrt([-1, 4])") << ' '
      << sqrt(textToDecoratedInterval("[-1, 4]")) << ' '
      << textToDecoratedInterval("[empty]_com") << endl;
-@outputs^[0, 2]_com [0, 2]_trv [nai]~
+@outputs^[0, 2]_com [0, 2]_trv U {iota} [nai]~
 cout << exact_string(textToDecoratedInterval("[1, 2]_com")) << endl;
 @outputs^[0x1p+0, 0x1p+1]_com~
+\end{example}
+\end{Ex}
+
+\section{Total intervals: iota}\label{sec:total-intervals}
+%%--------------------------------
+\cindex{total intervals}\cindex{iota}\cindex{decorations!iota}%
+\findex{total\_interval}\findex{has\_iota}%
+
+A function applied outside its domain has no value there: $-1$ has no square
+root, and \code{sqrt} of \itv{-1}{4} is \itv{0}{2}, which says nothing of it.
+Total interval arithmetic~\cite{Filiol:2023} adds one element to the real
+numbers, $\iota$, \emph{not a number}, with $f(\iota) = \iota$, and
+$f(x) = \iota$ for an $x$ outside the domain of $f$.\newinvfive{} The image of
+a set $X$, which may hold $\iota$, is then $f(X \cap \mathrm{dom}\,f)$, with
+$\iota$ where $X$ holds $\iota$ or is not inside $\mathrm{dom}\,f$. It is no
+part of IEEE 1788-2015.
+
+Two types hold it: \code{total\_interval}, an interval and a flag, without
+decoration, and \code{decorated\_interval}, whose decoration keeps the flag
+too: \code{has\_iota()} tells it, and \code{decoration\_part()} is then
+\element{trv}.
+
+\begin{deftype}{class}{total\_interval}
+  An interval, with $\iota$ or not: 32 bytes with the SSE2 and NEON intervals.
+  It is made from an interval, from numbers as an interval is
+  (\code{total\_interval(1.0, 2.0)}, \code{total\_interval(3)}), or from a
+  decorated interval, whose interval part and $\iota$ it takes (for NaI, the
+  empty set without $\iota$, after the signal of \ieee{IntvlPartOfNaI}). From
+  numbers and from a bare interval it does not hold $\iota$:
+  \code{total\_interval::only\_iota()} is $\{\iota\}$, and
+  \code{total\_interval::with\_iota(x)} is $x \cup \{\iota\}$. Braces round
+  numbers or an interval, bare or decorated, make no \code{total\_interval}:
+  \code{total\_interval x\{y\}} does not compile and is written
+  \code{total\_interval x(y)}. \code{x = \{\}} assigns \code{total\_interval()}, the entire line without
+  $\iota$, and nothing converts to a \code{total\_interval} implicitly.
+  \code{x = 2.0}, \code{x = 3} and \code{x = y}, for a bare interval \var{y},
+  assign an interval without $\iota$, and \code{x = d}, for a decorated
+  interval \var{d}, takes its $\iota$.
+  \code{x += \{\}}, \code{x *= \{\}} and the other assignments combined with
+  an operation do not compile with empty braces.
+  \code{interval\_part()} and \code{has\_iota()} take it apart. It is in
+  \code{gaol\_core}, \code{gaol} and \code{gaol\_ieee1788}
+  (\file{gaol/core/gaol\_iota.h}, which \file{gaol/gaol.h} includes).
+\end{deftype}
+
+\noindent
+\code{total\_interval} is a marked interval, as \code{decorated\_interval} is:
+what Section~\ref{sec:decorated-intervals} says of the functions that take no
+type which only converts to theirs, of pointers to functions, of a function
+template of the program and of the operators holds for it.
+
+\noindent
+The operators and the functions are those of the decorated intervals, under
+GAOL's names, and the interval part of a result is that of the bare operation.
+The result holds $\iota$ where an input holds it, or where an input leaves the
+domain:
+
+\begin{itemize}
+\item an empty input adds none: \code{sqrt} of the empty set and the empty set
+  divided by $[0]$ are empty, without $\iota$;
+\item a function defined everywhere adds none where it jumps (\code{floor},
+  \code{sign}\ldots): $\iota$ is about the domain, not about continuity;
+\item \code{nth\_root(x, 0)} and \code{x / 0.0} have no value anywhere:
+  $\{\iota\}$ for an $x$ whose interval part is not empty;
+\item \code{gaol::pow}, the hybrid power, adds none over $(0, 0)$, which is in
+  its domain, where it has the value $1$;
+\item a double that is no real number gives $\{\iota\}$ to a
+  \code{total\_interval} (\code{x + INFINITY}, \code{pow(x, NAN)}), where a
+  decorated interval gives NaI.
+\end{itemize}
+
+\noindent
+\code{x \& y} holds $\iota$ where both $x$ and $y$ do, \code{x | y} where one
+does; \ieee{cancelMinus}, \ieee{cancelPlus}, \code{integer()} and the
+relational division \code{\%} keep the $\iota$ of their inputs.
+\code{new\_dec()} and \code{set\_dec()} make decorated intervals without it,
+NaI holds none, and the reverse functions of \code{gaol\_ieee1788} give
+\element{trv} without it.
+
+\code{==} and \code{!=} compare sets, for both types: \itv{1}{2} and
+$\itv{1}{2} \cup \{\iota\}$ are not equal. The decoration is not compared, and
+both stay false where an operand is NaI. \ieee{equal} and the other relations
+of \code{gaol\_ieee1788}, and its numeric functions, read the interval part of
+a decorated interval alone, as the standard has them.
+
+\medskip
+\noindent
+\code{gaol\_ieee1788} takes total intervals under the names of its operations,
+functions, numeric functions and relations, which compute what those of
+\code{gaol} do, \ieee{pow} being the power of the standard: that of
+\itv{-4}{-1} by $2$ is $\{\iota\}$.\newinvfive{} The numeric functions and the
+order relations (\ieee{less}, \ieee{strictLess}, \ieee{precedes},
+\ieee{strictPrecedes}, \ieee{overlap}) read the interval part alone.
+\ieee{isEmpty}, \ieee{equal}, \ieee{subset}, \ieee{interior} and
+\ieee{disjoint} are those of the sets, $\iota$ among their elements:
+\ieee{isEmpty} of $\{\iota\}$ is false, and \itv{1}{2} is a subset of
+$\itv{1}{2} \cup \{\iota\}$, not the other way round. \ieee{isEntire},
+\ieee{isCommonInterval} and \ieee{isSingleton} are false where $x$ holds
+$\iota$, which is no number: \ieee{isSingleton} of $\{\iota\}$ is false.
+\code{isMember(m, x)} asks about a number, which $\iota$ is not.
+\code{intervalToText()} writes \code{" U \{iota\}"} after the literal, and
+\code{gaol\_ieee1788::textToTotalInterval()} reads it with the names of the
+standard, giving the empty set for a string that is no total interval, where
+that of \code{gaol} throws. The functions of the decorations (\ieee{newDec},
+\ieee{setDec}, \ieee{decorationPart}, \ieee{isNaI}) and the constructors
+(\ieee{numsToInterval}, \ieee{exactToInterval}) take none.
+
+\deffunx{total\_interval}{textToTotalInterval}{(const std::string\& \var{s})}
+\begin{deffun}{total\_interval}{textToTotalInterval}{(const char* \var{s})}
+  The total interval that \var{s} writes: an interval literal followed by
+  \code{U \{iota\}}, whatever the case of the letters, gives the interval with
+  $\iota$; any other text that \code{textToInterval(\var{s})} reads gives it
+  without $\iota$, an expression being evaluated by the bare functions
+  (\code{"sqrt([-1, 4])"} is \itv{0}{2}). The errors are those of
+  \code{textToInterval()}. \code{operator>{}>} reads a line so, and
+  \code{operator<{}<} and \code{exact\_string()} write \code{" U \{iota\}"}
+  after the interval part of a total interval that holds $\iota$.
+\end{deffun}
+
+\noindent
+The decorated intervals write and read it too, after their literal
+(\code{[0, 2]\_trv U \{iota\}}). A decorated reading takes \code{U \{iota\}}
+after a literal with \element{trv} or without decoration
+(\code{"[1, 2] U \{iota\}"} is \itv{1}{2} with \element{trv} and $\iota$);
+with another decoration, or after \code{[nai]}, the text is no literal, and
+gives NaI. \code{textToInterval()} refuses \code{U \{iota\}}.
+
+\begin{Ex}\label{ex:total}
+The square root and the logarithm of intervals that leave their domains, and a
+union.
+\begin{example}
+#include <iostream>
+#include <gaol/gaol.h>
+using namespace gaol;
+
+int main(void)
+{
+  const total_interval x(-1.0, 4.0);
+  std::cout << sqrt(x) << ' ' << sqrt(x) + 1.0 << ' '
+            << log(total_interval(-2.0, -1.0)) << std::endl;
+  std::cout << (total_interval(1.0, 2.0) | total_interval::only_iota()) << ' '
+            << sqrt(decorated_interval(-1.0, 4.0)) << std::endl;
+  gaol::cleanup();
+  return 0;
+}
+@outputs^[0, 2] U {iota} [1, 3] U {iota} [empty] U {iota}~
+@outputs^[1, 2] U {iota} [0, 2]_trv U {iota}~
 \end{example}
 \end{Ex}
 
@@ -993,7 +1140,9 @@ is not in \code{gaol\_ieee1788} either, but for \code{sinhRev} and
 \code{tanhRev}, which are named after \ieee{coshRev}
 (Table~\ref{tab:ieee1788-operations}), for \code{centeredForm(m, r)}, the
 constructor \code{interval::centered\_form(m, r)} of a midpoint and a radius
-(\pxref{sec:constructors}), for \code{textToDecoratedInterval(s)}, the
+(\pxref{sec:constructors}), for \code{total\_interval} and
+\code{textToTotalInterval(s)} (\pxref{sec:total-intervals}), for
+\code{textToDecoratedInterval(s)}, the
 decorated \ieee{textToInterval}, \code{exactToDecoratedInterval(s)} and the
 \code{intervalToExact(x)} of a decorated interval
 (\pxref{sec:decorated-literals}), for the four functions of the handler and

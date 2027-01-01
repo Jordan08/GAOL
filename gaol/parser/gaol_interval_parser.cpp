@@ -1119,14 +1119,15 @@ static bool gaol_result(void *context, expr_node *e)
 }
 
 /*
-  The decorated literal sx_sd that the whole string is, e being the leaf of
-  sx, which it releases, and d its decoration (12.11.4, GAOL v5), and [nai];
+  The literal sx that the whole string is, with a decoration d after it,
+  sx_sd (12.11.4, GAOL v5), and " U {iota}" or not (gaol/core/gaol_iota.h), e
+  being the leaf of sx, which it releases, and [nai];
   the lexer has noted whether an uncertain number is unbounded:
   false, which the parsing aborts with as for a syntax error, in a bare
   reading, which reads neither. The combinations that 11.4 forbids are left to
   the caller of the parser (gaol_core::gaol_parse_decorated()).
 */
-static bool gaol_decorated_result(void *context, expr_node *e, ::gaol_core::decoration d)
+static bool gaol_suffixed_result(void *context, expr_node *e, bool suffixed, ::gaol_core::decoration d, bool iota)
 {
   ::gaol_core::decorated_text *const text = gaol_context(context)->decorated;
   if (text == 0) {
@@ -1136,9 +1137,17 @@ static bool gaol_decorated_result(void *context, expr_node *e, ::gaol_core::deco
   if (dynamic_cast<uncertain_node*>(e) == 0) {
     text->unbounded = dynamic_cast<unbounded_node*>(e) != 0;
   }
-  text->suffixed = true;
+  text->suffixed = suffixed;
   text->suffix = d;
+  text->iota = iota;
   return gaol_result(context, e);
+}
+
+// The same for an uncertain number, 3.56?1_def, whose leaf is made here
+static bool gaol_suffixed_uncertain(void *context, const interval& I, bool suffixed, ::gaol_core::decoration d, bool iota)
+{
+  expr_node *const e = gaol_uncertain_number(context, I);
+  return e != 0 && gaol_suffixed_result(context, e, suffixed, d, iota);
 }
 
 static bool gaol_nai_result(void *context)
@@ -1151,7 +1160,7 @@ static bool gaol_nai_result(void *context)
   return true;
 }
 
-#line 1155 "y.tab.c"
+#line 1164 "y.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -1202,14 +1211,15 @@ extern int gaol_debug;
     DMAX_STR = 262,                /* DMAX_STR  */
     PI_STR = 263,                  /* PI_STR  */
     NAI_STR = 264,                 /* NAI_STR  */
-    FUNCTION_NAME = 265,           /* FUNCTION_NAME  */
-    UNEXPECTED_CHAR = 266,         /* UNEXPECTED_CHAR  */
-    NUMBER = 267,                  /* NUMBER  */
-    INTERVAL_CST = 268,            /* INTERVAL_CST  */
-    UNCERTAIN_CST = 269,           /* UNCERTAIN_CST  */
-    DECORATION = 270,              /* DECORATION  */
-    UMINUS = 271,                  /* UMINUS  */
-    UPLUS = 272                    /* UPLUS  */
+    IOTA_MARK = 265,               /* IOTA_MARK  */
+    FUNCTION_NAME = 266,           /* FUNCTION_NAME  */
+    UNEXPECTED_CHAR = 267,         /* UNEXPECTED_CHAR  */
+    NUMBER = 268,                  /* NUMBER  */
+    INTERVAL_CST = 269,            /* INTERVAL_CST  */
+    UNCERTAIN_CST = 270,           /* UNCERTAIN_CST  */
+    DECORATION = 271,              /* DECORATION  */
+    UMINUS = 272,                  /* UMINUS  */
+    UPLUS = 273                    /* UPLUS  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -1225,20 +1235,21 @@ extern int gaol_debug;
 #define DMAX_STR 262
 #define PI_STR 263
 #define NAI_STR 264
-#define FUNCTION_NAME 265
-#define UNEXPECTED_CHAR 266
-#define NUMBER 267
-#define INTERVAL_CST 268
-#define UNCERTAIN_CST 269
-#define DECORATION 270
-#define UMINUS 271
-#define UPLUS 272
+#define IOTA_MARK 265
+#define FUNCTION_NAME 266
+#define UNEXPECTED_CHAR 267
+#define NUMBER 268
+#define INTERVAL_CST 269
+#define UNCERTAIN_CST 270
+#define DECORATION 271
+#define UMINUS 272
+#define UPLUS 273
 
 /* Value type.  */
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 1080 "gaol_interval_parser.ypp"
+#line 1089 "gaol_interval_parser.ypp"
 
   double d;
   Interval_struct itv;
@@ -1247,7 +1258,7 @@ union YYSTYPE
   const void* fn;
   ::gaol_core::decoration dec;
 
-#line 1251 "y.tab.c"
+#line 1262 "y.tab.c"
 
 };
 typedef union YYSTYPE YYSTYPE;
@@ -1276,36 +1287,37 @@ enum yysymbol_kind_t
   YYSYMBOL_DMAX_STR = 7,                   /* DMAX_STR  */
   YYSYMBOL_PI_STR = 8,                     /* PI_STR  */
   YYSYMBOL_NAI_STR = 9,                    /* NAI_STR  */
-  YYSYMBOL_FUNCTION_NAME = 10,             /* FUNCTION_NAME  */
-  YYSYMBOL_UNEXPECTED_CHAR = 11,           /* UNEXPECTED_CHAR  */
-  YYSYMBOL_NUMBER = 12,                    /* NUMBER  */
-  YYSYMBOL_INTERVAL_CST = 13,              /* INTERVAL_CST  */
-  YYSYMBOL_UNCERTAIN_CST = 14,             /* UNCERTAIN_CST  */
-  YYSYMBOL_DECORATION = 15,                /* DECORATION  */
-  YYSYMBOL_16_ = 16,                       /* '+'  */
-  YYSYMBOL_17_ = 17,                       /* '-'  */
-  YYSYMBOL_18_ = 18,                       /* '*'  */
-  YYSYMBOL_19_ = 19,                       /* '/'  */
-  YYSYMBOL_UMINUS = 20,                    /* UMINUS  */
-  YYSYMBOL_UPLUS = 21,                     /* UPLUS  */
-  YYSYMBOL_22_ = 22,                       /* '['  */
-  YYSYMBOL_23_ = 23,                       /* ']'  */
-  YYSYMBOL_24_ = 24,                       /* '('  */
-  YYSYMBOL_25_ = 25,                       /* ')'  */
-  YYSYMBOL_26_ = 26,                       /* ','  */
-  YYSYMBOL_27_ = 27,                       /* '<'  */
-  YYSYMBOL_28_ = 28,                       /* '>'  */
-  YYSYMBOL_YYACCEPT = 29,                  /* $accept  */
-  YYSYMBOL_itv_expr = 30,                  /* itv_expr  */
-  YYSYMBOL_expression = 31,                /* expression  */
-  YYSYMBOL_literal = 32,                   /* literal  */
-  YYSYMBOL_function_call = 33              /* function_call  */
+  YYSYMBOL_IOTA_MARK = 10,                 /* IOTA_MARK  */
+  YYSYMBOL_FUNCTION_NAME = 11,             /* FUNCTION_NAME  */
+  YYSYMBOL_UNEXPECTED_CHAR = 12,           /* UNEXPECTED_CHAR  */
+  YYSYMBOL_NUMBER = 13,                    /* NUMBER  */
+  YYSYMBOL_INTERVAL_CST = 14,              /* INTERVAL_CST  */
+  YYSYMBOL_UNCERTAIN_CST = 15,             /* UNCERTAIN_CST  */
+  YYSYMBOL_DECORATION = 16,                /* DECORATION  */
+  YYSYMBOL_17_ = 17,                       /* '+'  */
+  YYSYMBOL_18_ = 18,                       /* '-'  */
+  YYSYMBOL_19_ = 19,                       /* '*'  */
+  YYSYMBOL_20_ = 20,                       /* '/'  */
+  YYSYMBOL_UMINUS = 21,                    /* UMINUS  */
+  YYSYMBOL_UPLUS = 22,                     /* UPLUS  */
+  YYSYMBOL_23_ = 23,                       /* '['  */
+  YYSYMBOL_24_ = 24,                       /* ']'  */
+  YYSYMBOL_25_ = 25,                       /* '('  */
+  YYSYMBOL_26_ = 26,                       /* ')'  */
+  YYSYMBOL_27_ = 27,                       /* ','  */
+  YYSYMBOL_28_ = 28,                       /* '<'  */
+  YYSYMBOL_29_ = 29,                       /* '>'  */
+  YYSYMBOL_YYACCEPT = 30,                  /* $accept  */
+  YYSYMBOL_itv_expr = 31,                  /* itv_expr  */
+  YYSYMBOL_expression = 32,                /* expression  */
+  YYSYMBOL_literal = 33,                   /* literal  */
+  YYSYMBOL_function_call = 34              /* function_call  */
 };
 typedef enum yysymbol_kind_t yysymbol_kind_t;
 
 
 /* Second part of user prologue.  */
-#line 1098 "gaol_interval_parser.ypp"
+#line 1107 "gaol_interval_parser.ypp"
 
 // The lexer of flex, a reentrant one given the value of the token to set
 // (%option bison-bridge in gaol/parser/gaol_interval_lexer.lpp)
@@ -1322,7 +1334,7 @@ int gaol_lex(YYSTYPE *lval, void *scanner);
 #  pragma GCC diagnostic ignored "-Wunused-but-set-variable"
 #endif
 
-#line 1326 "y.tab.c"
+#line 1338 "y.tab.c"
 
 
 #ifdef short
@@ -1644,21 +1656,21 @@ union yyalloc
 #endif /* !YYCOPY_NEEDED */
 
 /* YYFINAL -- State number of the termination state.  */
-#define YYFINAL  33
+#define YYFINAL  34
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   226
+#define YYLAST   237
 
 /* YYNTOKENS -- Number of terminals.  */
-#define YYNTOKENS  29
+#define YYNTOKENS  30
 /* YYNNTS -- Number of nonterminals.  */
 #define YYNNTS  5
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  33
+#define YYNRULES  37
 /* YYNSTATES -- Number of states.  */
-#define YYNSTATES  65
+#define YYNSTATES  69
 
 /* YYMAXUTOK -- Last valid token kind.  */
-#define YYMAXUTOK   272
+#define YYMAXUTOK   273
 
 
 /* YYTRANSLATE(TOKEN-NUM) -- Symbol number corresponding to TOKEN-NUM
@@ -1676,12 +1688,12 @@ static const yytype_int8 yytranslate[] =
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-      24,    25,    18,    16,    26,    17,     2,    19,     2,     2,
+      25,    26,    19,    17,    27,    18,     2,    20,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-      27,     2,    28,     2,     2,     2,     2,     2,     2,     2,
+      28,     2,    29,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-       2,    22,     2,    23,     2,     2,     2,     2,     2,     2,
+       2,    23,     2,    24,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
@@ -1699,17 +1711,17 @@ static const yytype_int8 yytranslate[] =
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     1,     2,     3,     4,
        5,     6,     7,     8,     9,    10,    11,    12,    13,    14,
-      15,    20,    21
+      15,    16,    21,    22
 };
 
 #if YYDEBUG
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,  1144,  1144,  1145,  1146,  1148,  1156,  1157,  1158,  1159,
-    1160,  1161,  1162,  1163,  1164,  1165,  1166,  1167,  1168,  1169,
-    1170,  1171,  1172,  1181,  1182,  1183,  1184,  1185,  1186,  1187,
-    1188,  1192,  1193,  1195
+       0,  1154,  1154,  1155,  1156,  1157,  1158,  1159,  1160,  1161,
+    1169,  1170,  1171,  1172,  1173,  1174,  1175,  1176,  1177,  1178,
+    1179,  1180,  1181,  1182,  1183,  1184,  1185,  1194,  1195,  1196,
+    1197,  1198,  1199,  1200,  1201,  1205,  1206,  1208
 };
 #endif
 
@@ -1727,10 +1739,10 @@ static const char *const yytname[] =
 {
   "\"end of file\"", "error", "\"invalid token\"", "EMPTY_STR",
   "ENTIRE_STR", "INFINITY_STR", "DMIN_STR", "DMAX_STR", "PI_STR",
-  "NAI_STR", "FUNCTION_NAME", "UNEXPECTED_CHAR", "NUMBER", "INTERVAL_CST",
-  "UNCERTAIN_CST", "DECORATION", "'+'", "'-'", "'*'", "'/'", "UMINUS",
-  "UPLUS", "'['", "']'", "'('", "')'", "','", "'<'", "'>'", "$accept",
-  "itv_expr", "expression", "literal", "function_call", YY_NULLPTR
+  "NAI_STR", "IOTA_MARK", "FUNCTION_NAME", "UNEXPECTED_CHAR", "NUMBER",
+  "INTERVAL_CST", "UNCERTAIN_CST", "DECORATION", "'+'", "'-'", "'*'",
+  "'/'", "UMINUS", "UPLUS", "'['", "']'", "'('", "')'", "','", "'<'",
+  "'>'", "$accept", "itv_expr", "expression", "literal", "function_call", YY_NULLPTR
 };
 
 static const char *
@@ -1740,7 +1752,7 @@ yysymbol_name (yysymbol_kind_t yysymbol)
 }
 #endif
 
-#define YYPACT_NINF (-18)
+#define YYPACT_NINF (-17)
 
 #define yypact_value_is_default(Yyn) \
   ((Yyn) == YYPACT_NINF)
@@ -1754,13 +1766,13 @@ yysymbol_name (yysymbol_kind_t yysymbol)
    STATE-NUM.  */
 static const yytype_int16 yypact[] =
 {
-     147,   -18,   -18,   -18,   -18,   -18,   -16,   -18,   -18,    -8,
-     170,   170,    51,   170,   170,     9,   103,    -3,   -18,   170,
-     -18,   -18,    76,   -18,   -18,   -18,    -7,    -6,   -18,   101,
-       4,   197,   186,   -18,   170,   170,   170,   170,   -18,    23,
-     -18,   -18,   -18,    53,   -18,   124,   -18,   170,   -17,   -17,
-     -18,   -18,   -18,   170,   -18,   -18,    78,   -13,   182,   -18,
-     -18,   -18,   170,   201,   -18
+     156,   -17,   -17,   -17,   -17,   -17,   -16,   -17,   -17,    -9,
+     180,   180,    56,   180,   180,    12,    36,    -8,   -17,   180,
+     -17,     8,   -17,    82,   -17,   -17,   -17,    -4,     1,   -17,
+     108,     4,   207,   196,   -17,   180,   180,   180,   180,   -17,
+      16,    25,   -17,   -17,   -17,   -17,    58,   -17,   132,   -17,
+     180,    -3,    -3,   -17,   -17,   -17,   -17,   180,   -17,   -17,
+      84,   -14,   192,   -17,   -17,   -17,   180,   211,   -17
 };
 
 /* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
@@ -1768,25 +1780,25 @@ static const yytype_int16 yypact[] =
    means the default is an error.  */
 static const yytype_int8 yydefact[] =
 {
-       0,    13,     9,     7,     8,    10,     0,     6,    11,    12,
-       0,     0,     0,     0,     0,     0,     2,    14,    21,     0,
-       4,    12,     0,    20,    14,    19,     0,     0,    25,     0,
-       0,     0,     0,     1,     0,     0,     0,     0,     3,     0,
-      26,     5,    27,     0,    23,     0,    22,     0,    15,    16,
-      17,    18,    31,     0,    29,    28,     0,     0,     0,    24,
-      30,    32,     0,     0,    33
+       0,    17,    13,    11,    12,    14,     0,    10,    15,    16,
+       0,     0,     0,     0,     0,     0,     2,    18,    25,     0,
+       8,     6,    16,     0,    24,    18,    23,     0,     0,    29,
+       0,     0,     0,     0,     1,     0,     0,     0,     0,     5,
+       3,     0,     7,    30,     9,    31,     0,    27,     0,    26,
+       0,    19,    20,    21,    22,     4,    35,     0,    33,    32,
+       0,     0,     0,    28,    34,    36,     0,     0,    37
 };
 
 /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int8 yypgoto[] =
 {
-     -18,   -18,     0,    18,   -18
+     -17,   -17,     0,    27,   -17
 };
 
 /* YYDEFGOTO[NTERM-NUM].  */
 static const yytype_int8 yydefgoto[] =
 {
-       0,    15,    30,    24,    18
+       0,    15,    31,    25,    18
 };
 
 /* YYTABLE[YYPACT[STATE-NUM]] -- What to do in state STATE-NUM.  If
@@ -1794,87 +1806,89 @@ static const yytype_int8 yydefgoto[] =
    number is the opposite.  If YYTABLE_NINF, syntax error.  */
 static const yytype_int8 yytable[] =
 {
-      16,    36,    37,    34,    35,    36,    37,    20,    19,    33,
-      23,    25,    38,    31,    32,    60,    40,    41,    17,    39,
-      34,    35,    36,    37,     0,     0,     0,    44,     0,    43,
-      45,     0,     0,     0,    48,    49,    50,    51,     0,    34,
-      35,    36,    37,     0,     0,    56,     0,    57,    52,    53,
-       0,     0,     0,    58,     1,    26,     2,     3,     4,     5,
-      27,     6,    63,     7,     8,    21,     0,    10,    11,    34,
-      35,    36,    37,    22,    28,    13,    54,    29,    14,     1,
-      26,     2,     3,     4,     5,     0,     6,     0,     7,     8,
-      21,     0,    10,    11,    34,    35,    36,    37,    22,    28,
-      13,    59,    29,    14,     1,     0,     2,     3,     4,     5,
-       0,     6,     0,     7,     8,    21,     0,    10,    11,    34,
-      35,    36,    37,    22,    42,    13,     0,     1,    14,     2,
-       3,     4,     5,     0,     6,     0,     7,     8,    21,     0,
-      10,    11,     0,     0,     0,     0,    22,    55,    13,     0,
-       1,    14,     2,     3,     4,     5,     0,     6,     0,     7,
+      16,    20,    39,    35,    36,    37,    38,    21,    40,    19,
+      24,    26,    34,    32,    33,    64,    37,    38,    42,    41,
+      43,    35,    36,    37,    38,    44,    55,    17,    47,     0,
+      46,    48,     0,     0,     0,    51,    52,    53,    54,     0,
+       0,     0,    35,    36,    37,    38,     0,     0,    60,     0,
+      61,    56,    57,    35,    36,    37,    38,    62,     0,     1,
+      27,     2,     3,     4,     5,    28,    67,     6,     0,     7,
+       8,    22,     0,    10,    11,    35,    36,    37,    38,    23,
+      29,    13,    58,    30,    14,     1,    27,     2,     3,     4,
+       5,     0,     0,     6,     0,     7,     8,    22,     0,    10,
+      11,    35,    36,    37,    38,    23,    29,    13,    63,    30,
+      14,     1,     0,     2,     3,     4,     5,     0,     0,     6,
+       0,     7,     8,    22,     0,    10,    11,     0,     0,     0,
+       0,    23,    45,    13,     0,     1,    14,     2,     3,     4,
+       5,     0,     0,     6,     0,     7,     8,    22,     0,    10,
+      11,     0,     0,     0,     0,    23,    59,    13,     0,     1,
+      14,     2,     3,     4,     5,     0,     0,     6,     0,     7,
        8,     9,     0,    10,    11,     0,     0,     0,     0,    12,
        0,    13,     0,     1,    14,     2,     3,     4,     5,     0,
-       6,     0,     7,     8,    21,     0,    10,    11,     0,     0,
-       0,     0,    22,     0,    13,     0,     0,    14,    34,    35,
-      36,    37,    34,    35,    36,    37,     0,    61,    62,     0,
-       0,     0,    47,    34,    35,    36,    37,    34,    35,    36,
-      37,     0,    46,     0,     0,     0,    64
+       0,     6,     0,     7,     8,    22,     0,    10,    11,     0,
+       0,     0,     0,    23,     0,    13,     0,     0,    14,    35,
+      36,    37,    38,    35,    36,    37,    38,     0,    65,    66,
+       0,     0,     0,    50,    35,    36,    37,    38,    35,    36,
+      37,    38,     0,    49,     0,     0,     0,    68
 };
 
 static const yytype_int8 yycheck[] =
 {
-       0,    18,    19,    16,    17,    18,    19,    15,    24,     0,
-      10,    11,    15,    13,    14,    28,    23,    23,     0,    19,
-      16,    17,    18,    19,    -1,    -1,    -1,    23,    -1,    29,
-      26,    -1,    -1,    -1,    34,    35,    36,    37,    -1,    16,
-      17,    18,    19,    -1,    -1,    45,    -1,    47,    25,    26,
-      -1,    -1,    -1,    53,     3,     4,     5,     6,     7,     8,
-       9,    10,    62,    12,    13,    14,    -1,    16,    17,    16,
-      17,    18,    19,    22,    23,    24,    23,    26,    27,     3,
-       4,     5,     6,     7,     8,    -1,    10,    -1,    12,    13,
-      14,    -1,    16,    17,    16,    17,    18,    19,    22,    23,
-      24,    23,    26,    27,     3,    -1,     5,     6,     7,     8,
-      -1,    10,    -1,    12,    13,    14,    -1,    16,    17,    16,
-      17,    18,    19,    22,    23,    24,    -1,     3,    27,     5,
-       6,     7,     8,    -1,    10,    -1,    12,    13,    14,    -1,
-      16,    17,    -1,    -1,    -1,    -1,    22,    23,    24,    -1,
-       3,    27,     5,     6,     7,     8,    -1,    10,    -1,    12,
-      13,    14,    -1,    16,    17,    -1,    -1,    -1,    -1,    22,
-      -1,    24,    -1,     3,    27,     5,     6,     7,     8,    -1,
-      10,    -1,    12,    13,    14,    -1,    16,    17,    -1,    -1,
-      -1,    -1,    22,    -1,    24,    -1,    -1,    27,    16,    17,
-      18,    19,    16,    17,    18,    19,    -1,    25,    26,    -1,
-      -1,    -1,    26,    16,    17,    18,    19,    16,    17,    18,
-      19,    -1,    25,    -1,    -1,    -1,    25
+       0,    10,    10,    17,    18,    19,    20,    16,    16,    25,
+      10,    11,     0,    13,    14,    29,    19,    20,    10,    19,
+      24,    17,    18,    19,    20,    24,    10,     0,    24,    -1,
+      30,    27,    -1,    -1,    -1,    35,    36,    37,    38,    -1,
+      -1,    -1,    17,    18,    19,    20,    -1,    -1,    48,    -1,
+      50,    26,    27,    17,    18,    19,    20,    57,    -1,     3,
+       4,     5,     6,     7,     8,     9,    66,    11,    -1,    13,
+      14,    15,    -1,    17,    18,    17,    18,    19,    20,    23,
+      24,    25,    24,    27,    28,     3,     4,     5,     6,     7,
+       8,    -1,    -1,    11,    -1,    13,    14,    15,    -1,    17,
+      18,    17,    18,    19,    20,    23,    24,    25,    24,    27,
+      28,     3,    -1,     5,     6,     7,     8,    -1,    -1,    11,
+      -1,    13,    14,    15,    -1,    17,    18,    -1,    -1,    -1,
+      -1,    23,    24,    25,    -1,     3,    28,     5,     6,     7,
+       8,    -1,    -1,    11,    -1,    13,    14,    15,    -1,    17,
+      18,    -1,    -1,    -1,    -1,    23,    24,    25,    -1,     3,
+      28,     5,     6,     7,     8,    -1,    -1,    11,    -1,    13,
+      14,    15,    -1,    17,    18,    -1,    -1,    -1,    -1,    23,
+      -1,    25,    -1,     3,    28,     5,     6,     7,     8,    -1,
+      -1,    11,    -1,    13,    14,    15,    -1,    17,    18,    -1,
+      -1,    -1,    -1,    23,    -1,    25,    -1,    -1,    28,    17,
+      18,    19,    20,    17,    18,    19,    20,    -1,    26,    27,
+      -1,    -1,    -1,    27,    17,    18,    19,    20,    17,    18,
+      19,    20,    -1,    26,    -1,    -1,    -1,    26
 };
 
 /* YYSTOS[STATE-NUM] -- The symbol kind of the accessing symbol of
    state STATE-NUM.  */
 static const yytype_int8 yystos[] =
 {
-       0,     3,     5,     6,     7,     8,    10,    12,    13,    14,
-      16,    17,    22,    24,    27,    30,    31,    32,    33,    24,
-      15,    14,    22,    31,    32,    31,     4,     9,    23,    26,
-      31,    31,    31,     0,    16,    17,    18,    19,    15,    31,
-      23,    23,    23,    31,    23,    26,    25,    26,    31,    31,
-      31,    31,    25,    26,    23,    23,    31,    31,    31,    23,
-      28,    25,    26,    31,    25
+       0,     3,     5,     6,     7,     8,    11,    13,    14,    15,
+      17,    18,    23,    25,    28,    31,    32,    33,    34,    25,
+      10,    16,    15,    23,    32,    33,    32,     4,     9,    24,
+      27,    32,    32,    32,     0,    17,    18,    19,    20,    10,
+      16,    32,    10,    24,    24,    24,    32,    24,    27,    26,
+      27,    32,    32,    32,    32,    10,    26,    27,    24,    24,
+      32,    32,    32,    24,    29,    26,    27,    32,    26
 };
 
 /* YYR1[RULE-NUM] -- Symbol kind of the left-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr1[] =
 {
-       0,    29,    30,    30,    30,    30,    31,    31,    31,    31,
-      31,    31,    31,    31,    31,    31,    31,    31,    31,    31,
-      31,    31,    31,    32,    32,    32,    32,    32,    32,    32,
-      32,    33,    33,    33
+       0,    30,    31,    31,    31,    31,    31,    31,    31,    31,
+      32,    32,    32,    32,    32,    32,    32,    32,    32,    32,
+      32,    32,    32,    32,    32,    32,    32,    33,    33,    33,
+      33,    33,    33,    33,    33,    34,    34,    34
 };
 
 /* YYR2[RULE-NUM] -- Number of symbols on the right-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr2[] =
 {
-       0,     2,     1,     2,     2,     3,     1,     1,     1,     1,
-       1,     1,     1,     1,     1,     3,     3,     3,     3,     2,
-       2,     1,     3,     3,     5,     2,     3,     3,     4,     4,
-       5,     4,     6,     8
+       0,     2,     1,     2,     3,     2,     2,     3,     2,     3,
+       1,     1,     1,     1,     1,     1,     1,     1,     1,     3,
+       3,     3,     3,     2,     2,     1,     3,     3,     5,     2,
+       3,     3,     4,     4,     5,     4,     6,     8
 };
 
 
@@ -2082,21 +2096,21 @@ yydestruct (const char *yymsg,
   switch (yykind)
     {
     case YYSYMBOL_expression: /* expression  */
-#line 1130 "gaol_interval_parser.ypp"
+#line 1139 "gaol_interval_parser.ypp"
             { gaol_release(((*yyvaluep).expr)); }
-#line 2088 "y.tab.c"
+#line 2102 "y.tab.c"
         break;
 
     case YYSYMBOL_literal: /* literal  */
-#line 1130 "gaol_interval_parser.ypp"
+#line 1139 "gaol_interval_parser.ypp"
             { gaol_release(((*yyvaluep).expr)); }
-#line 2094 "y.tab.c"
+#line 2108 "y.tab.c"
         break;
 
     case YYSYMBOL_function_call: /* function_call  */
-#line 1130 "gaol_interval_parser.ypp"
+#line 1139 "gaol_interval_parser.ypp"
             { gaol_release(((*yyvaluep).expr)); }
-#line 2100 "y.tab.c"
+#line 2114 "y.tab.c"
         break;
 
       default:
@@ -2370,200 +2384,223 @@ yyreduce:
   switch (yyn)
     {
   case 2: /* itv_expr: expression  */
-#line 1144 "gaol_interval_parser.ypp"
+#line 1154 "gaol_interval_parser.ypp"
                                                         { if (!gaol_result(context,(yyvsp[0].expr))) YYABORT; }
-#line 2376 "y.tab.c"
+#line 2390 "y.tab.c"
     break;
 
   case 3: /* itv_expr: literal DECORATION  */
-#line 1145 "gaol_interval_parser.ypp"
-                                                        { if (!gaol_decorated_result(context,(yyvsp[-1].expr),(yyvsp[0].dec))) YYABORT; }
-#line 2382 "y.tab.c"
+#line 1155 "gaol_interval_parser.ypp"
+                                                        { if (!gaol_suffixed_result(context,(yyvsp[-1].expr),true,(yyvsp[0].dec),false)) YYABORT; }
+#line 2396 "y.tab.c"
     break;
 
-  case 4: /* itv_expr: UNCERTAIN_CST DECORATION  */
-#line 1146 "gaol_interval_parser.ypp"
-                                                        { expr_node *e = gaol_uncertain_number(context,interval((yyvsp[-1].itv).l,(yyvsp[-1].itv).r,::gaol_detail::silent));
-							  if (e == 0 || !gaol_decorated_result(context,e,(yyvsp[0].dec))) YYABORT; }
-#line 2389 "y.tab.c"
-    break;
-
-  case 5: /* itv_expr: '[' NAI_STR ']'  */
-#line 1148 "gaol_interval_parser.ypp"
-                                                        { if (!gaol_nai_result(context)) YYABORT; }
-#line 2395 "y.tab.c"
-    break;
-
-  case 6: /* expression: NUMBER  */
+  case 4: /* itv_expr: literal DECORATION IOTA_MARK  */
 #line 1156 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_number(context,(yyvsp[0].d))) == 0) YYABORT; }
-#line 2401 "y.tab.c"
+                                                        { if (!gaol_suffixed_result(context,(yyvsp[-2].expr),true,(yyvsp[-1].dec),true)) YYABORT; }
+#line 2402 "y.tab.c"
     break;
 
-  case 7: /* expression: DMIN_STR  */
+  case 5: /* itv_expr: literal IOTA_MARK  */
 #line 1157 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_number(context,std::numeric_limits<double>::min())) == 0) YYABORT; }
-#line 2407 "y.tab.c"
+                                                        { if (!gaol_suffixed_result(context,(yyvsp[-1].expr),false,::gaol_core::decoration::ill,true)) YYABORT; }
+#line 2408 "y.tab.c"
     break;
 
-  case 8: /* expression: DMAX_STR  */
+  case 6: /* itv_expr: UNCERTAIN_CST DECORATION  */
 #line 1158 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_number(context,std::numeric_limits<double>::max())) == 0) YYABORT; }
-#line 2413 "y.tab.c"
+                                                        { if (!gaol_suffixed_uncertain(context,interval((yyvsp[-1].itv).l,(yyvsp[-1].itv).r,::gaol_detail::silent),true,(yyvsp[0].dec),false)) YYABORT; }
+#line 2414 "y.tab.c"
     break;
 
-  case 9: /* expression: INFINITY_STR  */
+  case 7: /* itv_expr: UNCERTAIN_CST DECORATION IOTA_MARK  */
 #line 1159 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_number(context,GAOL_INFINITY)) == 0) YYABORT; }
-#line 2419 "y.tab.c"
+                                                        { if (!gaol_suffixed_uncertain(context,interval((yyvsp[-2].itv).l,(yyvsp[-2].itv).r,::gaol_detail::silent),true,(yyvsp[-1].dec),true)) YYABORT; }
+#line 2420 "y.tab.c"
     break;
 
-  case 10: /* expression: PI_STR  */
+  case 8: /* itv_expr: UNCERTAIN_CST IOTA_MARK  */
 #line 1160 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_inside_number(context,interval::pi(),0)) == 0) YYABORT; }
-#line 2425 "y.tab.c"
+                                                        { if (!gaol_suffixed_uncertain(context,interval((yyvsp[-1].itv).l,(yyvsp[-1].itv).r,::gaol_detail::silent),false,::gaol_core::decoration::ill,true)) YYABORT; }
+#line 2426 "y.tab.c"
     break;
 
-  case 11: /* expression: INTERVAL_CST  */
+  case 9: /* itv_expr: '[' NAI_STR ']'  */
 #line 1161 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_inside_number(context,interval((yyvsp[0].num).l,(yyvsp[0].num).r,::gaol_detail::silent),(yyvsp[0].num).id)) == 0) YYABORT; }
-#line 2431 "y.tab.c"
+                                                        { if (!gaol_nai_result(context)) YYABORT; }
+#line 2432 "y.tab.c"
     break;
 
-  case 12: /* expression: UNCERTAIN_CST  */
-#line 1162 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_uncertain_number(context,interval((yyvsp[0].itv).l,(yyvsp[0].itv).r,::gaol_detail::silent))) == 0) YYABORT; }
-#line 2437 "y.tab.c"
-    break;
-
-  case 13: /* expression: EMPTY_STR  */
-#line 1163 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_constant(context,interval::emptyset())) == 0) YYABORT; }
-#line 2443 "y.tab.c"
-    break;
-
-  case 14: /* expression: literal  */
-#line 1164 "gaol_interval_parser.ypp"
-                                                        { (yyval.expr) = (yyvsp[0].expr); }
-#line 2449 "y.tab.c"
-    break;
-
-  case 15: /* expression: expression '+' expression  */
-#line 1165 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_operation(context,'+',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
-#line 2455 "y.tab.c"
-    break;
-
-  case 16: /* expression: expression '-' expression  */
-#line 1166 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_operation(context,'-',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
-#line 2461 "y.tab.c"
-    break;
-
-  case 17: /* expression: expression '*' expression  */
-#line 1167 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_operation(context,'*',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
-#line 2467 "y.tab.c"
-    break;
-
-  case 18: /* expression: expression '/' expression  */
-#line 1168 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_operation(context,'/',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
-#line 2473 "y.tab.c"
-    break;
-
-  case 19: /* expression: '-' expression  */
+  case 10: /* expression: NUMBER  */
 #line 1169 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_negation(context,(yyvsp[0].expr))) == 0) YYABORT; }
-#line 2479 "y.tab.c"
+                                                        { if (((yyval.expr) = gaol_number(context,(yyvsp[0].d))) == 0) YYABORT; }
+#line 2438 "y.tab.c"
     break;
 
-  case 20: /* expression: '+' expression  */
+  case 11: /* expression: DMIN_STR  */
 #line 1170 "gaol_interval_parser.ypp"
-                                                        { (yyval.expr) = (yyvsp[0].expr); }
-#line 2485 "y.tab.c"
+                                                        { if (((yyval.expr) = gaol_number(context,std::numeric_limits<double>::min())) == 0) YYABORT; }
+#line 2444 "y.tab.c"
     break;
 
-  case 21: /* expression: function_call  */
+  case 12: /* expression: DMAX_STR  */
 #line 1171 "gaol_interval_parser.ypp"
-                                                        { (yyval.expr) = (yyvsp[0].expr); }
-#line 2491 "y.tab.c"
+                                                        { if (((yyval.expr) = gaol_number(context,std::numeric_limits<double>::max())) == 0) YYABORT; }
+#line 2450 "y.tab.c"
     break;
 
-  case 22: /* expression: '(' expression ')'  */
+  case 13: /* expression: INFINITY_STR  */
 #line 1172 "gaol_interval_parser.ypp"
-                                                        { (yyval.expr) = (yyvsp[-1].expr); }
-#line 2497 "y.tab.c"
+                                                        { if (((yyval.expr) = gaol_number(context,GAOL_INFINITY)) == 0) YYABORT; }
+#line 2456 "y.tab.c"
     break;
 
-  case 23: /* literal: '[' expression ']'  */
-#line 1181 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_literal(context,gaol_point,(yyvsp[-1].expr),0)) == 0) YYABORT; }
-#line 2503 "y.tab.c"
+  case 14: /* expression: PI_STR  */
+#line 1173 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_inside_number(context,interval::pi(),0)) == 0) YYABORT; }
+#line 2462 "y.tab.c"
     break;
 
-  case 24: /* literal: '[' expression ',' expression ']'  */
-#line 1182 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_literal(context,gaol_bounded,(yyvsp[-3].expr),(yyvsp[-1].expr))) == 0) YYABORT; }
-#line 2509 "y.tab.c"
+  case 15: /* expression: INTERVAL_CST  */
+#line 1174 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_inside_number(context,interval((yyvsp[0].num).l,(yyvsp[0].num).r,::gaol_detail::silent),(yyvsp[0].num).id)) == 0) YYABORT; }
+#line 2468 "y.tab.c"
     break;
 
-  case 25: /* literal: '[' ']'  */
-#line 1183 "gaol_interval_parser.ypp"
+  case 16: /* expression: UNCERTAIN_CST  */
+#line 1175 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_uncertain_number(context,interval((yyvsp[0].itv).l,(yyvsp[0].itv).r,::gaol_detail::silent))) == 0) YYABORT; }
+#line 2474 "y.tab.c"
+    break;
+
+  case 17: /* expression: EMPTY_STR  */
+#line 1176 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_constant(context,interval::emptyset())) == 0) YYABORT; }
-#line 2515 "y.tab.c"
+#line 2480 "y.tab.c"
     break;
 
-  case 26: /* literal: '[' ENTIRE_STR ']'  */
+  case 18: /* expression: literal  */
+#line 1177 "gaol_interval_parser.ypp"
+                                                        { (yyval.expr) = (yyvsp[0].expr); }
+#line 2486 "y.tab.c"
+    break;
+
+  case 19: /* expression: expression '+' expression  */
+#line 1178 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_operation(context,'+',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
+#line 2492 "y.tab.c"
+    break;
+
+  case 20: /* expression: expression '-' expression  */
+#line 1179 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_operation(context,'-',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
+#line 2498 "y.tab.c"
+    break;
+
+  case 21: /* expression: expression '*' expression  */
+#line 1180 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_operation(context,'*',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
+#line 2504 "y.tab.c"
+    break;
+
+  case 22: /* expression: expression '/' expression  */
+#line 1181 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_operation(context,'/',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
+#line 2510 "y.tab.c"
+    break;
+
+  case 23: /* expression: '-' expression  */
+#line 1182 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_negation(context,(yyvsp[0].expr))) == 0) YYABORT; }
+#line 2516 "y.tab.c"
+    break;
+
+  case 24: /* expression: '+' expression  */
+#line 1183 "gaol_interval_parser.ypp"
+                                                        { (yyval.expr) = (yyvsp[0].expr); }
+#line 2522 "y.tab.c"
+    break;
+
+  case 25: /* expression: function_call  */
 #line 1184 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_entire(context)) == 0) YYABORT; }
-#line 2521 "y.tab.c"
+                                                        { (yyval.expr) = (yyvsp[0].expr); }
+#line 2528 "y.tab.c"
     break;
 
-  case 27: /* literal: '[' ',' ']'  */
+  case 26: /* expression: '(' expression ')'  */
 #line 1185 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_entire(context)) == 0) YYABORT; }
-#line 2527 "y.tab.c"
+                                                        { (yyval.expr) = (yyvsp[-1].expr); }
+#line 2534 "y.tab.c"
     break;
 
-  case 28: /* literal: '[' expression ',' ']'  */
-#line 1186 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_literal(context,gaol_left_only,(yyvsp[-2].expr),0)) == 0) YYABORT; }
-#line 2533 "y.tab.c"
-    break;
-
-  case 29: /* literal: '[' ',' expression ']'  */
-#line 1187 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_literal(context,gaol_right_only,0,(yyvsp[-1].expr))) == 0) YYABORT; }
-#line 2539 "y.tab.c"
-    break;
-
-  case 30: /* literal: '<' expression ',' expression '>'  */
-#line 1188 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_literal(context,gaol_degenerate,(yyvsp[-3].expr),(yyvsp[-1].expr))) == 0) YYABORT; }
-#line 2545 "y.tab.c"
-    break;
-
-  case 31: /* function_call: FUNCTION_NAME '(' expression ')'  */
-#line 1192 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_call(context,(yyvsp[-3].fn),1,(yyvsp[-1].expr),0,0)) == 0) YYABORT; }
-#line 2551 "y.tab.c"
-    break;
-
-  case 32: /* function_call: FUNCTION_NAME '(' expression ',' expression ')'  */
+  case 27: /* literal: '[' expression ']'  */
 #line 1194 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_call(context,(yyvsp[-5].fn),2,(yyvsp[-3].expr),(yyvsp[-1].expr),0)) == 0) YYABORT; }
-#line 2557 "y.tab.c"
+                                                        { if (((yyval.expr) = gaol_literal(context,gaol_point,(yyvsp[-1].expr),0)) == 0) YYABORT; }
+#line 2540 "y.tab.c"
     break;
 
-  case 33: /* function_call: FUNCTION_NAME '(' expression ',' expression ',' expression ')'  */
+  case 28: /* literal: '[' expression ',' expression ']'  */
+#line 1195 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_literal(context,gaol_bounded,(yyvsp[-3].expr),(yyvsp[-1].expr))) == 0) YYABORT; }
+#line 2546 "y.tab.c"
+    break;
+
+  case 29: /* literal: '[' ']'  */
 #line 1196 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_constant(context,interval::emptyset())) == 0) YYABORT; }
+#line 2552 "y.tab.c"
+    break;
+
+  case 30: /* literal: '[' ENTIRE_STR ']'  */
+#line 1197 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_entire(context)) == 0) YYABORT; }
+#line 2558 "y.tab.c"
+    break;
+
+  case 31: /* literal: '[' ',' ']'  */
+#line 1198 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_entire(context)) == 0) YYABORT; }
+#line 2564 "y.tab.c"
+    break;
+
+  case 32: /* literal: '[' expression ',' ']'  */
+#line 1199 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_literal(context,gaol_left_only,(yyvsp[-2].expr),0)) == 0) YYABORT; }
+#line 2570 "y.tab.c"
+    break;
+
+  case 33: /* literal: '[' ',' expression ']'  */
+#line 1200 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_literal(context,gaol_right_only,0,(yyvsp[-1].expr))) == 0) YYABORT; }
+#line 2576 "y.tab.c"
+    break;
+
+  case 34: /* literal: '<' expression ',' expression '>'  */
+#line 1201 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_literal(context,gaol_degenerate,(yyvsp[-3].expr),(yyvsp[-1].expr))) == 0) YYABORT; }
+#line 2582 "y.tab.c"
+    break;
+
+  case 35: /* function_call: FUNCTION_NAME '(' expression ')'  */
+#line 1205 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_call(context,(yyvsp[-3].fn),1,(yyvsp[-1].expr),0,0)) == 0) YYABORT; }
+#line 2588 "y.tab.c"
+    break;
+
+  case 36: /* function_call: FUNCTION_NAME '(' expression ',' expression ')'  */
+#line 1207 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_call(context,(yyvsp[-5].fn),2,(yyvsp[-3].expr),(yyvsp[-1].expr),0)) == 0) YYABORT; }
+#line 2594 "y.tab.c"
+    break;
+
+  case 37: /* function_call: FUNCTION_NAME '(' expression ',' expression ',' expression ')'  */
+#line 1209 "gaol_interval_parser.ypp"
                                                         { if (((yyval.expr) = gaol_call(context,(yyvsp[-7].fn),3,(yyvsp[-5].expr),(yyvsp[-3].expr),(yyvsp[-1].expr))) == 0) YYABORT; }
-#line 2563 "y.tab.c"
+#line 2600 "y.tab.c"
     break;
 
 
-#line 2567 "y.tab.c"
+#line 2604 "y.tab.c"
 
       default: break;
     }
@@ -2756,7 +2793,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 1199 "gaol_interval_parser.ypp"
+#line 1212 "gaol_interval_parser.ypp"
 
 
 void gaol_error_bison(void *, void *context, const char *)
@@ -2783,6 +2820,7 @@ bool gaol_core::gaol_parse_string(const char *const s, std::size_t n, interval& 
   context.ok = false;
   context.decorated = decorated;
   if (decorated != 0) {
+    decorated->iota = false;
     decorated->nai = false;
     decorated->suffixed = false;
     decorated->unbounded = false;

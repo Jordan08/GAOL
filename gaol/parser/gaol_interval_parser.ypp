@@ -1044,14 +1044,15 @@ static bool gaol_result(void *context, expr_node *e)
 }
 
 /*
-  The decorated literal sx_sd that the whole string is, e being the leaf of
-  sx, which it releases, and d its decoration (12.11.4, GAOL v5), and [nai];
+  The literal sx that the whole string is, with a decoration d after it,
+  sx_sd (12.11.4, GAOL v5), and " U {iota}" or not (gaol/core/gaol_iota.h), e
+  being the leaf of sx, which it releases, and [nai];
   the lexer has noted whether an uncertain number is unbounded:
   false, which the parsing aborts with as for a syntax error, in a bare
   reading, which reads neither. The combinations that 11.4 forbids are left to
   the caller of the parser (gaol_core::gaol_parse_decorated()).
 */
-static bool gaol_decorated_result(void *context, expr_node *e, ::gaol_core::decoration d)
+static bool gaol_suffixed_result(void *context, expr_node *e, bool suffixed, ::gaol_core::decoration d, bool iota)
 {
   ::gaol_core::decorated_text *const text = gaol_context(context)->decorated;
   if (text == 0) {
@@ -1061,9 +1062,17 @@ static bool gaol_decorated_result(void *context, expr_node *e, ::gaol_core::deco
   if (dynamic_cast<uncertain_node*>(e) == 0) {
     text->unbounded = dynamic_cast<unbounded_node*>(e) != 0;
   }
-  text->suffixed = true;
+  text->suffixed = suffixed;
   text->suffix = d;
+  text->iota = iota;
   return gaol_result(context, e);
+}
+
+// The same for an uncertain number, 3.56?1_def, whose leaf is made here
+static bool gaol_suffixed_uncertain(void *context, const interval& I, bool suffixed, ::gaol_core::decoration d, bool iota)
+{
+  expr_node *const e = gaol_uncertain_number(context, I);
+  return e != 0 && gaol_suffixed_result(context, e, suffixed, d, iota);
 }
 
 static bool gaol_nai_result(void *context)
@@ -1113,7 +1122,7 @@ int gaol_lex(YYSTYPE *lval, void *scanner);
 %}
 
 
-%token EMPTY_STR ENTIRE_STR INFINITY_STR DMIN_STR DMAX_STR PI_STR NAI_STR
+%token EMPTY_STR ENTIRE_STR INFINITY_STR DMIN_STR DMAX_STR PI_STR NAI_STR IOTA_MARK
 /* A name of function, whose value is its entry in the table of the names
    the string is read with (GAOL v5): GAOL had a token for each function */
 %token<fn> FUNCTION_NAME
@@ -1139,12 +1148,16 @@ int gaol_lex(YYSTYPE *lval, void *scanner);
 
 /* The decorated literals of IEEE 1788-2015 (12.11.4, GAOL v5) are the whole
    string: a decoration follows a literal, not an expression, for which
-   "sqrt([-1, 4])+[1, 2]_com" would say of the sum what it says of [1, 2] */
+   "sqrt([-1, 4])+[1, 2]_com" would say of the sum what it says of [1, 2].
+   " U {iota}" follows one as a decoration does */
 itv_expr
 	: expression					{ if (!gaol_result(context,$1)) YYABORT; }
-	| literal DECORATION				{ if (!gaol_decorated_result(context,$1,$2)) YYABORT; }
-	| UNCERTAIN_CST DECORATION			{ expr_node *e = gaol_uncertain_number(context,interval($1.l,$1.r,::gaol_detail::silent));
-							  if (e == 0 || !gaol_decorated_result(context,e,$2)) YYABORT; }
+	| literal DECORATION				{ if (!gaol_suffixed_result(context,$1,true,$2,false)) YYABORT; }
+	| literal DECORATION IOTA_MARK			{ if (!gaol_suffixed_result(context,$1,true,$2,true)) YYABORT; }
+	| literal IOTA_MARK				{ if (!gaol_suffixed_result(context,$1,false,::gaol_core::decoration::ill,true)) YYABORT; }
+	| UNCERTAIN_CST DECORATION			{ if (!gaol_suffixed_uncertain(context,interval($1.l,$1.r,::gaol_detail::silent),true,$2,false)) YYABORT; }
+	| UNCERTAIN_CST DECORATION IOTA_MARK		{ if (!gaol_suffixed_uncertain(context,interval($1.l,$1.r,::gaol_detail::silent),true,$2,true)) YYABORT; }
+	| UNCERTAIN_CST IOTA_MARK			{ if (!gaol_suffixed_uncertain(context,interval($1.l,$1.r,::gaol_detail::silent),false,::gaol_core::decoration::ill,true)) YYABORT; }
 	| '[' NAI_STR ']'				{ if (!gaol_nai_result(context)) YYABORT; }
 	;
 
@@ -1222,6 +1235,7 @@ bool gaol_core::gaol_parse_string(const char *const s, std::size_t n, interval& 
   context.ok = false;
   context.decorated = decorated;
   if (decorated != 0) {
+    decorated->iota = false;
     decorated->nai = false;
     decorated->suffixed = false;
     decorated->unbounded = false;

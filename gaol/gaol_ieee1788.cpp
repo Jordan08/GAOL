@@ -29,6 +29,42 @@
 
 namespace gaol_ieee1788 {
 
+  namespace {
+    /*
+      The reading of s with the names of the standard: whether it succeeds, x
+      being the interval then. text is given for a total interval, which takes
+      " U {iota}" after a literal, and neither a decoration nor "[nai]"
+    */
+    bool read_standard(const std::string& s, interval& x, ::gaol_core::literal_signals& signals,
+                       ::gaol_core::decorated_text* text = nullptr)
+    {
+      bool read;
+#if GAOL_EXCEPTIONS_ENABLED
+      try {
+        read = ::gaol_core::gaol_parse_string(s.data(), s.size(), x, ::gaol_core::parsing_names::ieee1788, signals, text);
+      } catch (const std::invalid_argument&) {
+        read = false;
+      } catch (const std::domain_error&) {
+        read = false;
+      }
+#else
+      // An error of the reader fails the reading, as a syntax error does
+      read = ::gaol_core::gaol_parse_string(s.data(), s.size(), x, ::gaol_core::parsing_names::ieee1788, signals, text);
+#endif
+      return read && !(text != nullptr && (text->suffixed || text->nai));
+    }
+
+    // A null pointer is no string: UndefinedOperation, then the error of GAOL
+    void refuse_null(const char* s)
+    {
+      if (s == nullptr) {
+        ::gaol_detail::signal_exception(interval_exception::UndefinedOperation);
+        GAOL_ERRNO = -1;
+        GAOL_ERROR(std::invalid_argument, "Null pointer in interval initialization: a null pointer is no string");
+      }
+    }
+  } // namespace
+
   /*
     textToInterval(s) of IEEE 1788-2015 (gaol/gaol_ieee1788.h, 12.12.7), in
     the library rather than inline in its header, for the reading of the
@@ -49,22 +85,10 @@ namespace gaol_ieee1788 {
   {
     ::gaol_core::literal_signals signals = { false, false };
     interval x;
-    bool read;
-#if GAOL_EXCEPTIONS_ENABLED
-    try {
-      read = ::gaol_core::gaol_parse_string(s.data(), s.size(), x, ::gaol_core::parsing_names::ieee1788, signals);
-    } catch (const std::invalid_argument&) {
-      read = false;
-    } catch (const std::domain_error&) {
-      read = false;
-    }
-#else
-    // An error of the reader fails the reading, as a syntax error does
-    read = ::gaol_core::gaol_parse_string(s.data(), s.size(), x, ::gaol_core::parsing_names::ieee1788, signals);
-#endif
-    // The exception of IEEE 1788-2015, one at most, outside the catch above, so
-    // that what the handler throws, std::invalid_argument included, reaches the
-    // program (GAOL v5)
+    const bool read = read_standard(s, x, signals);
+    // The exception of IEEE 1788-2015, one at most, outside the catch of the
+    // reading, so that what the handler throws, std::invalid_argument included,
+    // reaches the program (GAOL v5)
     ::gaol_core::signal_reading(!read, signals);
     return read ? x : interval::emptyset();
   }
@@ -80,14 +104,27 @@ namespace gaol_ieee1788 {
   */
   interval textToInterval(const char* s)
   {
-    if (s == nullptr) {
-      // A reading that fails, which signals UndefinedOperation before the
-      // error of GAOL (GAOL v5)
-      ::gaol_detail::signal_exception(interval_exception::UndefinedOperation);
-      GAOL_ERRNO = -1;
-      GAOL_ERROR(std::invalid_argument, "Null pointer in interval initialization: a null pointer is no string");
-    }
+    // A reading that fails, which signals UndefinedOperation before the error
+    // of GAOL (GAOL v5)
+    refuse_null(s);
     return textToInterval(std::string(s));
+  }
+
+  // The reading of a total interval (gaol/gaol_ieee1788.h, GAOL v5)
+  total_interval textToTotalInterval(const std::string& s)
+  {
+    ::gaol_core::literal_signals signals = { false, false };
+    ::gaol_core::decorated_text text = {};
+    interval x;
+    const bool read = read_standard(s, x, signals, &text);
+    ::gaol_core::signal_reading(!read, signals);
+    return read ? ::gaol_detail::make_marked<total_interval>(x, text.iota) : total_interval(interval::emptyset());
+  }
+
+  total_interval textToTotalInterval(const char* s)
+  {
+    refuse_null(s);
+    return textToTotalInterval(std::string(s));
   }
 
   /*
@@ -129,6 +166,12 @@ namespace gaol_ieee1788 {
 
 } // namespace gaol_ieee1788
 
+// gaol_ieee1788::intervalToText() of a total interval (gaol/gaol_ieee1788.h)
+std::string gaol_detail::total::interval_to_text(const total_interval& x)
+{
+  return ::gaol_ieee1788::intervalToText(part(x)) + iota_suffix(x.has_iota());
+}
+
 // gaol_ieee1788::intervalToText() of a decorated interval (gaol/gaol_ieee1788.h)
 std::string gaol_detail::dec::interval_to_text(const decorated_interval& x)
 {
@@ -136,5 +179,6 @@ std::string gaol_detail::dec::interval_to_text(const decorated_interval& x)
     return "[nai]";
   }
   const std::string text = ::gaol_ieee1788::intervalToText(part(x));
-  return text + decoration_suffix(text == "[empty]" ? gaol_core::decoration::trv : x.decoration_part());
+  return text + decoration_suffix(text == "[empty]" ? gaol_core::decoration::trv : x.decoration_part())
+         + iota_suffix(x.has_iota());
 }
