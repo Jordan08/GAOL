@@ -1297,7 +1297,8 @@ which `numbers` checks there too.
   decorated one that of the bare one decorated `trv`, and NaI for a NaI
   argument; then each name of `gaol_ieee1788`, which must keep a solution and
   empty a point that is none, the orders that `pown_rel()` and `rootnRev()`
-  take and refuse, and the braces, which make bare intervals. It fails where a
+  take and refuse, and the braces, which make bare intervals (those of total
+  intervals are in `iota_reverse`). It fails where a
   name of the standard calls the wrong reverse, where the decorated one does
   not contract, or where a floating-point order is truncated.
 - **`core_math`:** the bounds of the elementary functions against CORE-MATH

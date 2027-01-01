@@ -730,7 +730,8 @@ of the standard are `sqrRev`, `absRev`, `pownRev`, `sinRev`, `cosRev`, `tanRev`,
 `sinhRev` and `tanhRev` are named after `coshRev`. The standard has none for the
 other functions: theirs are named in its style, `fRev` reversing f. They take
 the other arguments of f, then c, where f must lie, then the argument that is
-contracted, [−∞, +∞] when left out, and take bare or decorated intervals.
+contracted, [−∞, +∞] when left out, and take bare, decorated or [total
+intervals](#total-intervals-iota-gaol-v5).
 
 | `gaol_ieee1788` | The x (or y) kept | `gaol` |
 |---|---|---|

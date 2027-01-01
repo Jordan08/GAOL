@@ -727,6 +727,8 @@ namespace gaol_ieee1788 {
   */
   using ::gaol_core::decoration;
   using ::gaol_core::decorated_interval;
+  //! The total intervals, an interval and iota, of the section below (GAOL v5)
+  using ::gaol_core::total_interval;
 
   //! newDec(x) of 11.5.1
   GAOL_NODISCARD inline decorated_interval newDec(const interval& x) { return ::gaol_core::new_dec(x); }
@@ -989,7 +991,8 @@ namespace gaol_ieee1788 {
       fmaRev3(a, b, c, x): a b + x in c;
       rootnRev(c, x, q): rootn(x, q) in c, with q last as for pownRev().
     A decorated one is that of the interval parts, decorated trv, and NaI where
-    an argument is NaI, as those of the standard. mulRev(), powRev1(),
+    an argument is NaI, as those of the standard; a total one that of gaol on
+    total intervals, x being total_interval() when absent. mulRev(), powRev1(),
     powRev2(), atan2Rev1(), atan2Rev2() and the other reverses of the standard
     are above. The pow of gaol, which takes negative bases with integer
     exponents, is not the pow of the standard, and the standard has no name for
@@ -1003,7 +1006,11 @@ namespace gaol_ieee1788 {
   { return ::gaol_core::rel(c, x); } \
   template <int = 0> \
   GAOL_NODISCARD inline decorated_interval name(const decorated_interval& c) \
-  { return ::gaol_core::rel(c, decorated_interval()); }
+  { return ::gaol_core::rel(c, decorated_interval()); } \
+  template <int = 0> \
+  GAOL_NODISCARD inline total_interval name(const total_interval& c, const total_interval& x) { return ::gaol_core::rel(c, x); } \
+  template <int = 0> \
+  GAOL_NODISCARD inline total_interval name(const total_interval& c) { return ::gaol_core::rel(c, total_interval()); }
 // The other arguments of f, u and v, then c, and t, which is contracted
 #define GAOL_1788_REVERSE_2(name, rel) \
   GAOL_NODISCARD inline interval name(const interval& u, const interval& c, const interval& t) \
@@ -1016,7 +1023,13 @@ namespace gaol_ieee1788 {
   { return ::gaol_core::rel(c, u, t); } \
   template <int = 0> \
   GAOL_NODISCARD inline decorated_interval name(const decorated_interval& u, const decorated_interval& c) \
-  { return ::gaol_core::rel(c, u, decorated_interval()); }
+  { return ::gaol_core::rel(c, u, decorated_interval()); } \
+  template <int = 0> \
+  GAOL_NODISCARD inline total_interval name(const total_interval& u, const total_interval& c, const total_interval& t) \
+  { return ::gaol_core::rel(c, u, t); } \
+  template <int = 0> \
+  GAOL_NODISCARD inline total_interval name(const total_interval& u, const total_interval& c) \
+  { return ::gaol_core::rel(c, u, total_interval()); }
 #define GAOL_1788_REVERSE_3(name, rel) \
   GAOL_NODISCARD inline interval name(const interval& u, const interval& v, const interval& c, const interval& t) \
   { return ::gaol_core::rel(c, u, v, t); } \
@@ -1029,7 +1042,14 @@ namespace gaol_ieee1788 {
   template <int = 0> \
   GAOL_NODISCARD inline decorated_interval name(const decorated_interval& u, const decorated_interval& v, \
                                                 const decorated_interval& c) \
-  { return ::gaol_core::rel(c, u, v, decorated_interval()); }
+  { return ::gaol_core::rel(c, u, v, decorated_interval()); } \
+  template <int = 0> \
+  GAOL_NODISCARD inline total_interval name(const total_interval& u, const total_interval& v, const total_interval& c, \
+                                            const total_interval& t) \
+  { return ::gaol_core::rel(c, u, v, t); } \
+  template <int = 0> \
+  GAOL_NODISCARD inline total_interval name(const total_interval& u, const total_interval& v, const total_interval& c) \
+  { return ::gaol_core::rel(c, u, v, total_interval()); }
 
   GAOL_1788_REVERSE_1(sqrtRev, sqr_rel)
   GAOL_1788_REVERSE_1(rSqrtRev, rsqrt_rel)
@@ -1125,6 +1145,35 @@ namespace gaol_ieee1788 {
   decorated_interval rootnRev(const D& c, const decorated_interval& x, T q) = delete;
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_floating<T> = 0>
   decorated_interval rootnRev(const D& c, T q) = delete;
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline total_interval rootnRev(const D& operand, const total_interval& x, T q)
+  {
+    const total_interval& c = operand;
+    return ::gaol_core::pown_rel(c, q, x);
+  }
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline total_interval rootnRev(const D& operand, T q)
+  {
+    const total_interval& c = operand;
+    return ::gaol_core::pown_rel(c, q, total_interval());
+  }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval rootnRev(const total_interval& c, const total_interval& x, int q)
+  { return ::gaol_core::pown_rel(c, static_cast<long long>(q), x); }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval rootnRev(const total_interval& c, int q)
+  { return ::gaol_core::pown_rel(c, static_cast<long long>(q), total_interval()); }
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD inline total_interval rootnRev(const D& c, const total_interval& x, T q)
+  {
+    return rootnRev(c, x, +static_cast<typename std::underlying_type<T>::type>(q));
+  }
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD inline total_interval rootnRev(const D& c, T q) { return rootnRev(c, +static_cast<typename std::underlying_type<T>::type>(q)); }
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_floating<T> = 0>
+  total_interval rootnRev(const D& c, const total_interval& x, T q) = delete;
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_floating<T> = 0>
+  total_interval rootnRev(const D& c, T q) = delete;
 
 #undef GAOL_1788_REVERSE_1
 #undef GAOL_1788_REVERSE_2
@@ -1265,8 +1314,6 @@ namespace gaol_ieee1788 {
 
     Templates, as for the decorated intervals: braces choose the bare function.
   */
-  using ::gaol_core::total_interval;
-
   /*!
     textToTotalInterval(s): gaol::textToTotalInterval() with the names of the
     standard (GAOL v5): an interval as textToInterval() reads one, without

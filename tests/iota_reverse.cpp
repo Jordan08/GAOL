@@ -604,6 +604,11 @@ public:
       total_interval(), with(interval::universe()), total_interval(none), only()
     };
 
+#define GAOL_TEST_REVERSE_3(name, reverse) \
+    gaol_unit::check(is(ieee::name(b, d, c, x), gaol_core::reverse(c, b, d, x).interval_part(), gaol_core::reverse(c, b, d, x).has_iota()), \
+                     __LINE__, #name " of total intervals"); \
+    gaol_unit::check(is(ieee::name(b, d, c), gaol_core::reverse(c, b, d, total_interval()).interval_part(), false), \
+                     __LINE__, #name " without x holds no iota");
 #define GAOL_TEST_REVERSE(name, reverse) \
     gaol_unit::check(is(ieee::name(c, x), gaol_core::reverse(c, x).interval_part(), gaol_core::reverse(c, x).has_iota()), \
                      __LINE__, #name " of total intervals"); \
@@ -625,6 +630,41 @@ public:
         GAOL_TEST_REVERSE(coshRev, acosh_rel)
         GAOL_TEST_REVERSE(sinhRev, asinh_rel)
         GAOL_TEST_REVERSE(tanhRev, atanh_rel)
+        GAOL_TEST_REVERSE(sqrtRev, sqr_rel)
+        GAOL_TEST_REVERSE(rSqrtRev, rsqrt_rel)
+        GAOL_TEST_REVERSE(recipRev, inverse_rel)
+        GAOL_TEST_REVERSE(expRev, log_rel)
+        GAOL_TEST_REVERSE(exp2Rev, log2_rel)
+        GAOL_TEST_REVERSE(exp10Rev, log10_rel)
+        GAOL_TEST_REVERSE(expm1Rev, log1p_rel)
+        GAOL_TEST_REVERSE(exp2m1Rev, log2p1_rel)
+        GAOL_TEST_REVERSE(exp10m1Rev, log10p1_rel)
+        GAOL_TEST_REVERSE(logRev, exp_rel)
+        GAOL_TEST_REVERSE(log2Rev, exp2_rel)
+        GAOL_TEST_REVERSE(log10Rev, exp10_rel)
+        GAOL_TEST_REVERSE(logp1Rev, expm1_rel)
+        GAOL_TEST_REVERSE(log2p1Rev, exp2m1_rel)
+        GAOL_TEST_REVERSE(log10p1Rev, exp10m1_rel)
+        GAOL_TEST_REVERSE(asinRev, sin_rel)
+        GAOL_TEST_REVERSE(acosRev, cos_rel)
+        GAOL_TEST_REVERSE(atanRev, tan_rel)
+        GAOL_TEST_REVERSE(sinPiRev, asinpi_rel)
+        GAOL_TEST_REVERSE(cosPiRev, acospi_rel)
+        GAOL_TEST_REVERSE(tanPiRev, atanpi_rel)
+        GAOL_TEST_REVERSE(asinPiRev, sinpi_rel)
+        GAOL_TEST_REVERSE(acosPiRev, cospi_rel)
+        GAOL_TEST_REVERSE(atanPiRev, tanpi_rel)
+        GAOL_TEST_REVERSE(asinhRev, sinh_rel)
+        GAOL_TEST_REVERSE(acoshRev, cosh_rel)
+        GAOL_TEST_REVERSE(atanhRev, tanh_rel)
+        GAOL_TEST_REVERSE(signRev, sign_rel)
+        GAOL_TEST_REVERSE(ceilRev, ceil_rel)
+        GAOL_TEST_REVERSE(floorRev, floor_rel)
+        GAOL_TEST_REVERSE(truncRev, trunc_rel)
+        GAOL_TEST_REVERSE(roundTiesToEvenRev, round_ties_to_even_rel)
+        GAOL_TEST_REVERSE(roundTiesToAwayRev, round_ties_to_away_rel)
+        GAOL_TEST_REVERSE(erfRev, erf_rel)
+        GAOL_TEST_REVERSE(erfcRev, erfc_rel)
         for (const int p : { -3, -2, 0, 2, 3 }) {
           const total_interval r = gaol::nth_root_rel(c, p, x), free = gaol::nth_root_rel(c, p, total_interval());
           TEST_TRUE(is(ieee::pownRev(c, x, p), r.interval_part(), r.has_iota()));
@@ -638,6 +678,34 @@ public:
           GAOL_TEST_REVERSE_2(powRev2, pow_standard_exponent_rel)
           GAOL_TEST_REVERSE_2(atan2Rev1, atan2_rel_y)
           GAOL_TEST_REVERSE_2(atan2Rev2, atan2_rel_x)
+          GAOL_TEST_REVERSE_2(addRev, add_rel)
+          GAOL_TEST_REVERSE_2(subRev1, sub_rel_x)
+          GAOL_TEST_REVERSE_2(subRev2, sub_rel_y)
+          GAOL_TEST_REVERSE_2(divRev1, div_rel_x)
+          GAOL_TEST_REVERSE_2(divRev2, div_rel_y)
+          GAOL_TEST_REVERSE_2(maxRev, max_rel)
+          GAOL_TEST_REVERSE_2(minRev, min_rel)
+          GAOL_TEST_REVERSE_2(atan2PiRev1, atan2pi_rel_y)
+          GAOL_TEST_REVERSE_2(atan2PiRev2, atan2pi_rel_x)
+          GAOL_TEST_REVERSE_2(hypotRev, hypot_rel)
+          GAOL_TEST_REVERSE_2(compoundm1Rev1, compoundm1_rel)
+          GAOL_TEST_REVERSE_2(compoundm1Rev2, compoundm1_exponent_rel)
+        }
+      }
+      // fma, with its two other arguments, and rootn with its order
+      for (const total_interval& b : samples) {
+        const total_interval d = with(I(0.5, 1.0)), x = X(-4.0, 9.0);
+        GAOL_TEST_REVERSE_3(fmaRev1, fma_rel)
+        GAOL_TEST_REVERSE_3(fmaRev2, fma_rel)
+        GAOL_TEST_REVERSE_3(fmaRev3, fma_addend_rel)
+      }
+      for (const total_interval& x : samples) {
+        for (const int q : { -3, -2, 0, 2, 3 }) {
+          const total_interval r = gaol::pown_rel(c, q, x), free = gaol::pown_rel(c, q, total_interval());
+          TEST_TRUE(is(ieee::rootnRev(c, x, q), r.interval_part(), r.has_iota()));
+          TEST_TRUE(is(ieee::rootnRev(c, x, static_cast<long long>(q)), r.interval_part(), r.has_iota()));
+          TEST_TRUE(is(ieee::rootnRev(c, q), free.interval_part(), false));
+          TEST_TRUE(is(ieee::rootnRev(c, static_cast<long long>(q)), free.interval_part(), false));
         }
       }
       // The pair of the quotient: its hull is mulRev(), and no part holds iota
@@ -648,6 +716,7 @@ public:
                          "mulRevToPair(" + text(b) + ", " + text(c) + ") = " + text(pair.first) + ", " + text(pair.second));
       }
     }
+#undef GAOL_TEST_REVERSE_3
 #undef GAOL_TEST_REVERSE_2
 #undef GAOL_TEST_REVERSE
 
@@ -663,12 +732,18 @@ public:
     const total_interval far = gaol::nth_root_rel(c, (1LL << 40) + 3, x);
     TEST_TRUE(is(ieee::pownRev(c, x, long_order_3), far.interval_part(), far.has_iota()));
     TEST_TRUE(is(ieee::pownRev(c, x, plus_order_2), gaol::nth_root_rel(c, 2, x).interval_part(), false));
+    const total_interval root = gaol::pown_rel(c, (1LL << 40) + 3, x);
+    TEST_TRUE(is(ieee::rootnRev(c, x, long_order_3), root.interval_part(), root.has_iota()));
+    TEST_TRUE(is(ieee::rootnRev(c, x, plus_order_2), gaol::pown_rel(c, 2, x).interval_part(), false));
     TEST_TRUE(+plus_order_2 == plus_order_2);
 
     // Braces choose the bare functions
     static_assert(std::is_same<decltype(ieee::sqrRev({1.0, 4.0})), interval>::value, "sqrRev of braces is bare");
     static_assert(std::is_same<decltype(ieee::mulRev({1.0, 2.0}, {3.0, 4.0})), interval>::value, "mulRev of braces is bare");
     static_assert(std::is_same<decltype(ieee::pownRev({1.0, 4.0}, 2)), interval>::value, "pownRev of braces is bare");
+    static_assert(std::is_same<decltype(ieee::rootnRev({1.0, 4.0}, 2)), interval>::value, "rootnRev of braces is bare");
+    static_assert(std::is_same<decltype(ieee::addRev({1.0, 2.0}, {3.0, 4.0})), interval>::value, "addRev of braces is bare");
+    static_assert(std::is_same<decltype(ieee::sqrtRev({1.0, 4.0})), interval>::value, "sqrtRev of braces is bare");
   }
 
   void test_bare_reverses_unchanged()
