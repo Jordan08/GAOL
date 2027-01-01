@@ -197,11 +197,8 @@ namespace gaol}, its own \code{pi} being then ambiguous.\newinvfive{} The
 bounds of $\pi$ are those of \code{interval::pi()}. The doubles around $\pi$
 and $\pi/2$ are declared under the names of GAOL~4, \code{pi\_dn},
 \code{pi\_up}, \code{half\_pi\_dn} and \code{half\_pi\_up}, in \code{gaol} and
-\code{gaol\_ieee1788}, which hold them too under the names \code{gaol\_core}
-gives them, \code{gaol\_pi\_dn}, \code{gaol\_pi\_up},
-\code{gaol\_half\_pi\_dn} and \code{gaol\_half\_pi\_up}. They are constant
-expressions. A
-program opening \code{gaol} with a \code{pi\_dn} of its own has to name the one
+\code{gaol\_ieee1788}. They are constant expressions, and the two namespaces
+name the same ones. A program opening \code{gaol} with a \code{pi\_dn} of its own has to name the one
 it means.
 
 \section{Compiling a program using GAOL}\label{sec:compiling}

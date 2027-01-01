@@ -237,9 +237,8 @@ doubles `pi`, `half_pi`, `two_pi`, `ln2_dn`, `ln2_up`, `two_power_51` and
 them with `using namespace gaol`, its own `pi` being ambiguous (GAOL v5): the
 bounds of π are those of `interval::pi()`. The doubles around π and π/2 are
 declared under the names of GAOL 4, `pi_dn`, `pi_up`, `half_pi_dn` and
-`half_pi_up`, in `gaol` and `gaol_ieee1788` (GAOL v5), which hold them too
-under the names `gaol_core` gives them, `gaol_pi_dn`, `gaol_pi_up`,
-`gaol_half_pi_dn` and `gaol_half_pi_up`. They are constant expressions. A program opening
+`half_pi_up`, in `gaol` and `gaol_ieee1788` (GAOL v5). They are constant
+expressions, and the two namespaces name the same ones. A program opening
 `gaol` with a `pi_dn` of its own has to name the one it means.
 
 ## From CMake
@@ -478,9 +477,8 @@ the names GAOL 4 had in `gaol` that GAOL v5 still names there (the class
 direction, `round_downward()`, `round_upward()`, `round_nearest()`,
 `previous_float()`, `next_float()` and `is_finite()`, the version of the
 library, `version_major`, `version_minor`, `version_micro` and `version`, and
-the doubles around π and π/2, `pi_dn`, `pi_up`, `half_pi_dn` and `half_pi_up`,
-which are `gaol_pi_dn`, `gaol_pi_up`, `gaol_half_pi_dn` and
-`gaol_half_pi_up`...), the functions on intervals GAOL v5 adds
+the doubles around π and π/2, `pi_dn`, `pi_up`, `half_pi_dn` and
+`half_pi_up`...), the functions on intervals GAOL v5 adds
 (`exp2`, `log2`, `hypot`, `compoundm1`, `trunc`, `sinpi`, `erf`, `fma`, `cancel_minus`,
 `round_ties_to_even`...), `restore_rounding()` and `exact_string()`. `rnd_keep()` (GAOL v5 adds it, and
 had it in `gaol` in its 4.3 releases; GAOL 4 has none), `NaN_val`,
