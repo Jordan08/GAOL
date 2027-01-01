@@ -527,7 +527,9 @@ and for x = 0 when y > 0. GAOL 4 had a single `pow`, which took the power of
 a negative base, and `gaol` keeps it: its `pow` is a hybrid of the two.
 
 - In `gaol_ieee1788`, `pown(x, n)` is the integer power, for an n of any
-  integer type, and `pow(x, y)` the real power: only the part of x in
+  integer type (an n of a floating-point type does not compile, here as for
+  `rootn(x, n)` and `pownRev(c, x, n)`, GAOL v5: `pown(x, 2.5)` was
+  `pown(x, 2)`), and `pow(x, y)` the real power: only the part of x in
   [0, +∞] counts, whatever y, and `pow(x, p)` with a number p is
   `pow(x, [p])`, an integer p included, as the standard gives no other
   meaning to it.
