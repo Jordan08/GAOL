@@ -66,6 +66,34 @@ namespace itf {
     return "[" + hex(x.left() == 0.0 ? 0.0 : x.left()) + ", " + hex(x.right() == 0.0 ? 0.0 : x.right()) + "]";
   }
 
+  //! [lo, hi]_d, the decorated interval of a decorated literal: setDec() of its interval (GAOL v5)
+  inline gaol_ieee1788::decorated_interval dv(const gaol_ieee1788::interval& x, gaol_ieee1788::decoration d)
+  {
+    return gaol_ieee1788::setDec(x, d);
+  }
+
+  inline std::string text(gaol_ieee1788::decoration d)
+  {
+    switch (d) {
+    case gaol_ieee1788::decoration::com: return "com";
+    case gaol_ieee1788::decoration::dac: return "dac";
+    case gaol_ieee1788::decoration::def: return "def";
+    case gaol_ieee1788::decoration::trv: return "trv";
+    case gaol_ieee1788::decoration::ill: return "ill";
+    }
+    return "an unknown decoration";
+  }
+
+  // A decorated interval as ITF1788 writes it, [nai] for NaI; its interval
+  // part read without intervalPart(), which would signal IntvlPartOfNaI
+  inline std::string text(const gaol_ieee1788::decorated_interval& x)
+  {
+    if (x.is_nai()) {
+      return "[nai]";
+    }
+    return text(::gaol_detail::part(x)) + "_" + text(x.decoration_part());
+  }
+
   inline std::string text(double d) { return hex(d); }
   inline std::string text(bool b) { return b ? "true" : "false"; }
 
@@ -96,6 +124,16 @@ namespace itf {
   }
 
   inline bool same(bool a, bool b) { return a == b; }
+
+  inline bool same(gaol_ieee1788::decoration a, gaol_ieee1788::decoration b) { return a == b; }
+
+  inline bool same(const gaol_ieee1788::decorated_interval& a, const gaol_ieee1788::decorated_interval& b)
+  {
+    if (a.is_nai() || b.is_nai()) {
+      return a.is_nai() && b.is_nai();
+    }
+    return a.decoration_part() == b.decoration_part() && same(::gaol_detail::part(a), ::gaol_detail::part(b));
+  }
 
   inline bool same(gaol_ieee1788::overlapping_state a, gaol_ieee1788::overlapping_state b) { return a == b; }
 
