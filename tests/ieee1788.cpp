@@ -89,6 +89,41 @@ namespace
   static_assert(!has_atan2<interval, double>::value && !has_atan2<double, interval>::value, "atan2(y, 1.0) does not compile");
   static_assert(has_min<interval, interval>::value && has_atan2<interval, interval>::value, "the detection works");
 
+  /* A floating-point order does not compile (GAOL v5): pown(x, 2.5),
+     rootn(x, 2.5) and pownRev(c, x, 2.5) cut 2.5 to 2 */
+  template <typename N, typename = void> struct takes_pown : std::false_type {};
+  template <typename N>
+  struct takes_pown<N, decltype(void(pown(std::declval<const interval&>(), std::declval<N>())))> : std::true_type {};
+  template <typename N, typename = void> struct takes_rootn : std::false_type {};
+  template <typename N>
+  struct takes_rootn<N, decltype(void(rootn(std::declval<const interval&>(), std::declval<N>())))> : std::true_type {};
+  template <typename N, typename = void> struct takes_pown_rev : std::false_type {};
+  template <typename N>
+  struct takes_pown_rev<N, decltype(void(pownRev(std::declval<const interval&>(), std::declval<N>())))> : std::true_type {};
+  template <typename N, typename = void> struct takes_pown_rev_x : std::false_type {};
+  template <typename N>
+  struct takes_pown_rev_x<N, decltype(void(pownRev(std::declval<const interval&>(), std::declval<const interval&>(),
+                                                   std::declval<N>())))> : std::true_type {};
+  template <typename N>
+  struct takes_order_count
+    : std::integral_constant<int, takes_pown<N>::value + takes_rootn<N>::value + takes_pown_rev<N>::value
+                                  + takes_pown_rev_x<N>::value> {};
+  static_assert(takes_order_count<float>::value == 0, "no float order");
+  static_assert(takes_order_count<double>::value == 0, "no double order");
+  static_assert(takes_order_count<long double>::value == 0, "no long double order");
+  // Nor what converts to a double, as std::reference_wrapper<double> does
+  struct converts_to_double { operator double() const { return 2.5; } };
+  static_assert(takes_order_count<converts_to_double>::value == 0, "no order that converts to a double");
+  static_assert(takes_order_count<int>::value == 4 && takes_order_count<unsigned long long>::value == 4
+                && takes_order_count<char>::value == 4 && takes_order_count<bool>::value == 4,
+                "an order of an integer type");
+  // An enumeration stays an order, whatever its underlying type
+  enum plain_order { plain_three = 3 };
+  enum long_order : long { long_three = 3 };
+  enum unsigned_order : unsigned { unsigned_three = 3 };
+  static_assert(takes_order_count<plain_order>::value == 4 && takes_order_count<long_order>::value == 4
+                && takes_order_count<unsigned_order>::value == 4, "an order of an enumeration");
+
   /*
     Integers (GAOL v5): numsToInterval() and isMember() take an
     integer as the integer it is, 2^53 + 1 being in no double; pown() and
@@ -126,6 +161,12 @@ namespace
           [&] { return hex(pown(x, -2L)); });
     check("gaol::pow([2], 3000000000ul) = gaol::pow([2], 3000000000u)",
           gaol::pow(two, 3000000000ul).set_eq(gaol::pow(two, 3000000000u)), [&] { return hex(gaol::pow(two, 3000000000ul)); });
+    const interval cube = pown(x, 3);
+    check("pown(x, n), rootn(x, n) and pownRev(c, n) for an enumeration n as for an int",
+          pown(x, plain_three).set_eq(cube) && pown(x, long_three).set_eq(cube) && pown(x, unsigned_three).set_eq(cube)
+          && rootn(x, long_three).set_eq(rootn(x, 3)) && rootn(x, unsigned_three).set_eq(rootn(x, 3))
+          && pownRev(x, long_three).set_eq(pownRev(x, 3)) && pownRev(x, x, unsigned_three).set_eq(pownRev(x, x, 3)),
+          [&] { return hex(pown(x, long_three)); });
     // Beyond the unsigned ints, pown from CORE-MATH's pow at the corners
     // (GAOL v5: [-oo, +oo]); beyond the long longs, as
     // for +-(2^63 - 1) or +-(2^63 - 2), of the parity of n, all the powers of
