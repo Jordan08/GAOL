@@ -732,8 +732,10 @@ public:
     const total_interval far = gaol::nth_root_rel(c, (1LL << 40) + 3, x);
     TEST_TRUE(is(ieee::pownRev(c, x, long_order_3), far.interval_part(), far.has_iota()));
     TEST_TRUE(is(ieee::pownRev(c, x, plus_order_2), gaol::nth_root_rel(c, 2, x).interval_part(), false));
-    const total_interval root = gaol::pown_rel(c, (1LL << 40) + 3, x);
-    TEST_TRUE(is(ieee::rootnRev(c, x, long_order_3), root.interval_part(), root.has_iota()));
+    // [1, 1.5]^3 lies inside x: the order cut to 3 would give [1, 3.375]
+    const total_interval d = X(1.0, 1.5);
+    const total_interval root = gaol::pown_rel(d, (1LL << 40) + 3, x);
+    TEST_TRUE(is(ieee::rootnRev(d, x, long_order_3), root.interval_part(), root.has_iota()));
     TEST_TRUE(is(ieee::rootnRev(c, x, plus_order_2), gaol::pown_rel(c, 2, x).interval_part(), false));
     TEST_TRUE(+plus_order_2 == plus_order_2);
 
