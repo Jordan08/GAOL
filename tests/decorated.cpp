@@ -184,6 +184,18 @@ namespace {
   auto braces_max(int) -> decltype(void(max(std::declval<D&>(), {std::declval<T>()...})), std::true_type());
   template <class D, class... T> std::false_type braces_max(...);
 
+  // The inputs of the sweeps of every operation
+  std::vector<decorated_interval> sweep_inputs()
+  {
+    return {
+      dv(1.0, 2.0, decoration::com), dv(-1.0, 1.0, decoration::com), dv(0.0, 0.0, decoration::com),
+      dv(-0.0, 0.0, decoration::dac), dv(0.5, 0.5, decoration::com), dv(1.5, 1.5, decoration::def),
+      dv(-2.0, -1.0, decoration::def), dv(0.0, inf, decoration::dac), dv(-inf, -1.0, decoration::dac),
+      decorated_interval(), empty_trv(), dv(tiny, 1.0, decoration::com), dv(dmax, dmax, decoration::com),
+      dv(-dmax, dmax, decoration::com), dv(1000.0, 1000.0, decoration::com), dv(2.0, 2.0, decoration::trv),
+    };
+  }
+
   // What operator<< writes of a decoration or of a decorated interval
   template <class T> std::string text(const T& x)
   {
@@ -548,6 +560,42 @@ public:
     TEST_TRUE(has(inverse(dv(tiny, 1.0, decoration::com)), 1.0, inf, decoration::dac));
     TEST_TRUE(no_signal());
   }
+
+  /* A floating-point order does not compile for a decorated interval either
+     (GAOL v5): pown(x, 2.5) and pownRev(c, x, 2.5) of gaol_ieee1788 cut 2.5
+     to 2, as those of a bare interval did */
+  template <typename N, typename = void> struct takes_pown : std::false_type {};
+  template <typename N>
+  struct takes_pown<N, decltype(void(gaol_ieee1788::pown(std::declval<const decorated_interval&>(),
+                                                         std::declval<N>())))> : std::true_type {};
+  template <typename N, typename = void> struct takes_rootn : std::false_type {};
+  template <typename N>
+  struct takes_rootn<N, decltype(void(gaol_ieee1788::rootn(std::declval<const decorated_interval&>(),
+                                                           std::declval<N>())))> : std::true_type {};
+  template <typename N, typename = void> struct takes_pown_rev : std::false_type {};
+  template <typename N>
+  struct takes_pown_rev<N, decltype(void(gaol_ieee1788::pownRev(std::declval<const decorated_interval&>(),
+                                                               std::declval<N>())))> : std::true_type {};
+  template <typename N, typename = void> struct takes_pown_rev_x : std::false_type {};
+  template <typename N>
+  struct takes_pown_rev_x<N, decltype(void(gaol_ieee1788::pownRev(std::declval<const decorated_interval&>(),
+                                                                 std::declval<const decorated_interval&>(),
+                                                                 std::declval<N>())))> : std::true_type {};
+  template <typename N>
+  struct takes_order_count
+    : std::integral_constant<int, takes_pown<N>::value + takes_rootn<N>::value + takes_pown_rev<N>::value
+                                  + takes_pown_rev_x<N>::value> {};
+  static_assert(takes_order_count<float>::value == 0, "no float order");
+  static_assert(takes_order_count<double>::value == 0, "no double order");
+  static_assert(takes_order_count<long double>::value == 0, "no long double order");
+  struct converts_to_double { operator double() const { return 2.5; } };
+  static_assert(takes_order_count<converts_to_double>::value == 0, "no order that converts to a double");
+  static_assert(takes_order_count<int>::value == 4 && takes_order_count<unsigned long long>::value == 4
+                && takes_order_count<char>::value == 4, "an order of an integer type");
+  enum plain_order { plain_three = 3 };
+  enum long_order : long { long_three = 3 };
+  static_assert(takes_order_count<plain_order>::value == 4 && takes_order_count<long_order>::value == 4,
+                "an order of an enumeration");
 
   // The integer powers and the roots (Table 9.1, Table 10.5)
   void test_powers()
@@ -1062,13 +1110,7 @@ public:
       GAOL_TEST_BINARY(max), GAOL_TEST_BINARY(hypot), GAOL_TEST_BINARY(compoundm1),
       GAOL_TEST_BINARY(cancel_minus), GAOL_TEST_BINARY(cancel_plus), [](const decorated_interval& x, const decorated_interval& y) { return gaol_core::pow_standard(x, y); },
     };
-    const decorated_interval inputs[] = {
-      dv(1.0, 2.0, decoration::com), dv(-1.0, 1.0, decoration::com), dv(0.0, 0.0, decoration::com),
-      dv(-0.0, 0.0, decoration::dac), dv(0.5, 0.5, decoration::com), dv(1.5, 1.5, decoration::def),
-      dv(-2.0, -1.0, decoration::def), dv(0.0, inf, decoration::dac), dv(-inf, -1.0, decoration::dac),
-      decorated_interval(), empty_trv(), dv(tiny, 1.0, decoration::com), dv(dmax, dmax, decoration::com),
-      dv(-dmax, dmax, decoration::com), dv(1000.0, 1000.0, decoration::com), dv(2.0, 2.0, decoration::trv),
-    };
+    const std::vector<decorated_interval> inputs = sweep_inputs();
     // 11.4, and NaI for NaI
     const auto permitted = [](const decorated_interval& r) {
       if (r.is_nai()) {
@@ -1484,6 +1526,78 @@ public:
     TEST_TRUE(thrown && dec(x) == decoration::def && undecided.good());
   }
 
+  // The interval part of every operation is that of the bare one (11.6)
+  void test_interval_parts()
+  {
+    struct unary { const char* name; decorated_interval (*f)(const decorated_interval&); interval (*bare)(const interval&); };
+    struct binary {
+      const char* name;
+      decorated_interval (*f)(const decorated_interval&, const decorated_interval&);
+      interval (*bare)(const interval&, const interval&);
+    };
+#define GAOL_PART_1(e) { #e, [](const decorated_interval& x) { return e; }, [](const interval& x) { return e; } }
+#define GAOL_PART_2(e) \
+  { #e, [](const decorated_interval& x, const decorated_interval& y) { return e; }, \
+    [](const interval& x, const interval& y) { return e; } }
+    const unary unaries[] = {
+      GAOL_PART_1(gaol::sqrt(x)), GAOL_PART_1(gaol::sqr(x)), GAOL_PART_1(gaol::exp(x)), GAOL_PART_1(gaol::exp2(x)),
+      GAOL_PART_1(gaol::exp10(x)), GAOL_PART_1(gaol::expm1(x)), GAOL_PART_1(gaol::exp2m1(x)),
+      GAOL_PART_1(gaol::exp10m1(x)), GAOL_PART_1(gaol::log(x)), GAOL_PART_1(gaol::log2(x)), GAOL_PART_1(gaol::log10(x)),
+      GAOL_PART_1(gaol::log1p(x)), GAOL_PART_1(gaol::log2p1(x)), GAOL_PART_1(gaol::log10p1(x)),
+      GAOL_PART_1(gaol::sin(x)), GAOL_PART_1(gaol::cos(x)), GAOL_PART_1(gaol::tan(x)), GAOL_PART_1(gaol::asin(x)),
+      GAOL_PART_1(gaol::acos(x)), GAOL_PART_1(gaol::atan(x)), GAOL_PART_1(gaol::sinpi(x)), GAOL_PART_1(gaol::cospi(x)),
+      GAOL_PART_1(gaol::tanpi(x)), GAOL_PART_1(gaol::asinpi(x)), GAOL_PART_1(gaol::acospi(x)),
+      GAOL_PART_1(gaol::atanpi(x)), GAOL_PART_1(gaol::sinh(x)), GAOL_PART_1(gaol::cosh(x)), GAOL_PART_1(gaol::tanh(x)),
+      GAOL_PART_1(gaol::asinh(x)), GAOL_PART_1(gaol::acosh(x)), GAOL_PART_1(gaol::atanh(x)), GAOL_PART_1(gaol::sign(x)),
+      GAOL_PART_1(gaol::ceil(x)), GAOL_PART_1(gaol::floor(x)), GAOL_PART_1(gaol::trunc(x)),
+      GAOL_PART_1(gaol::round_ties_to_even(x)), GAOL_PART_1(gaol::round_ties_to_away(x)),
+      GAOL_PART_1(gaol::abs(x)), GAOL_PART_1(gaol::rsqrt(x)), GAOL_PART_1(gaol::erf(x)), GAOL_PART_1(gaol::erfc(x)),
+      GAOL_PART_1(gaol::inverse(x)), GAOL_PART_1(gaol::integer(x)), GAOL_PART_1(-x), GAOL_PART_1(gaol::pow(x, -3)),
+      GAOL_PART_1(gaol::pow(x, 0.0)), GAOL_PART_1(gaol::pow(x, 0.5)), GAOL_PART_1(gaol::nth_root(x, -2)),
+      GAOL_PART_1(gaol::nth_root(x, 3)), GAOL_PART_1(x / 0.0), GAOL_PART_1(1.0 / x),
+    };
+    const binary binaries[] = {
+      GAOL_PART_2(x + y), GAOL_PART_2(x - y), GAOL_PART_2(x * y), GAOL_PART_2(x / y), GAOL_PART_2(x & y),
+      GAOL_PART_2(x | y), GAOL_PART_2(x % y), GAOL_PART_2(gaol::pow(x, y)), GAOL_PART_2(gaol::atan2(x, y)),
+      GAOL_PART_2(gaol::atan2pi(x, y)), GAOL_PART_2(gaol::min(x, y)), GAOL_PART_2(gaol::max(x, y)),
+      GAOL_PART_2(gaol::hypot(x, y)), GAOL_PART_2(gaol::compoundm1(x, y)), GAOL_PART_2(gaol::cancel_minus(x, y)),
+      GAOL_PART_2(gaol::cancel_plus(x, y)), GAOL_PART_2(gaol_core::pow_standard(x, y)),
+    };
+#undef GAOL_PART_1
+#undef GAOL_PART_2
+    const std::vector<decorated_interval> inputs = sweep_inputs();
+    const auto part_is = [](const decorated_interval& r, const interval& bare) {
+      return gaol_detail::part(r).set_eq(bare);
+    };
+    for (const unary& f : unaries) {
+      int wrong = 0;
+      for (const decorated_interval& x : inputs) {
+        wrong += part_is(f.f(x), f.bare(gaol_detail::part(x))) ? 0 : 1;
+      }
+      gaol_unit::check(wrong == 0, __LINE__, std::string("interval part of ") + f.name);
+    }
+    for (const binary& f : binaries) {
+      int wrong = 0;
+      for (const decorated_interval& x : inputs) {
+        for (const decorated_interval& y : inputs) {
+          wrong += part_is(f.f(x, y), f.bare(gaol_detail::part(x), gaol_detail::part(y))) ? 0 : 1;
+        }
+      }
+      gaol_unit::check(wrong == 0, __LINE__, std::string("interval part of ") + f.name);
+    }
+    int wrong = 0;
+    for (const decorated_interval& x : inputs) {
+      for (const decorated_interval& y : inputs) {
+        for (const decorated_interval& z : inputs) {
+          wrong += part_is(gaol::fma(x, y, z),
+                           gaol::fma(gaol_detail::part(x), gaol_detail::part(y), gaol_detail::part(z))) ? 0 : 1;
+        }
+      }
+    }
+    gaol_unit::check(wrong == 0, __LINE__, "interval part of gaol::fma(x, y, z)");
+    TEST_TRUE(no_signal());
+  }
+
   /*
     Braces make bare intervals alone. A function given numbers between braces
     is the bare one, for each name that takes intervals of the two types: the
@@ -1736,6 +1850,7 @@ GAOL_UNIT_MAIN(decorated_test, "decorated",
                GAOL_UNIT_TEST(test_flush_to_zero),
                GAOL_UNIT_TEST(test_permitted_combinations),
                GAOL_UNIT_TEST(test_ieee1788_names),
+               GAOL_UNIT_TEST(test_interval_parts),
                GAOL_UNIT_TEST(test_braces),
                GAOL_UNIT_TEST(test_overloads),
                GAOL_UNIT_TEST(test_reading),

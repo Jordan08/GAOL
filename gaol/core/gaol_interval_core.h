@@ -2171,9 +2171,13 @@ GAOL_NODISCARD extern GAOL_PUBLIC   interval nth_root_rel(const interval& J, int
   GAOL_NODISCARD extern GAOL_PUBLIC interval fma_addend_rel(const interval& z, const interval& a, const interval& b, const interval& d);
   //! {t in x | nth_root(t, q) is in c}, the reverse of nth_root(x, q)
   GAOL_NODISCARD extern GAOL_PUBLIC interval pown_rel(const interval& c, long long q, const interval& x);
-  //! pown_rel() of an int order, or of an enumeration promoted to one (GAOL v5)
+  //! pown_rel() of an int order (GAOL v5)
   GAOL_NODISCARD GAOL_INLINE interval pown_rel(const interval& c, int q, const interval& x)
   { return pown_rel(c, static_cast<long long>(q), x); }
+  //! pown_rel(c, q, x) for an unscoped enumeration, the integer it promotes to (GAOL v5)
+  template <class T, gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE interval pown_rel(const interval& c, T q, const interval& x)
+  { return pown_rel(c, +q, x); }
   //! A floating-point order is refused, as by nth_root_rel(), rather than truncated (GAOL v5)
   interval pown_rel(const interval& c, double q, const interval& x) = delete;
   //! pown_rel(c, q, x) for an integer q of another type than long long
