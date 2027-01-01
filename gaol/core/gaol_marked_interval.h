@@ -382,52 +382,53 @@ namespace gaol_core {
     friend Derived& operator/=(Derived& x, std::initializer_list<gaol_detail::empty_braces>) = delete;
 
     /*
-      The operators with an integer n, in either order (GAOL v5): with the
-      double n where it is one for certain (every int), with Derived(n), made
+      The operators with an integer or a long double n, in either order (GAOL
+      v5): with the double n where it is one (every int), with Derived(n), made
       from the tightest interval containing n, otherwise, as the bare operators
-      do (interval::operator+=(T))
+      do (interval::operator+=(T)). A long double was converted to a double,
+      which the operators of a double took
     */
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     GAOL_NODISCARD friend GAOL_INLINE Derived operator+(const Derived& x, T n)
     {
       return gaol_detail::integer_is_double(n) ? x + gaol_detail::double_of_integer(n) : x + Derived(n);
     }
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     GAOL_NODISCARD friend GAOL_INLINE Derived operator+(T n, const Derived& x) { return x + n; }
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     GAOL_NODISCARD friend GAOL_INLINE Derived operator-(const Derived& x, T n)
     {
       return gaol_detail::integer_is_double(n) ? x - gaol_detail::double_of_integer(n) : x - Derived(n);
     }
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     GAOL_NODISCARD friend GAOL_INLINE Derived operator-(T n, const Derived& x)
     {
       return gaol_detail::integer_is_double(n) ? gaol_detail::double_of_integer(n) - x : Derived(n) - x;
     }
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     GAOL_NODISCARD friend GAOL_INLINE Derived operator*(const Derived& x, T n)
     {
       return gaol_detail::integer_is_double(n) ? x * gaol_detail::double_of_integer(n) : x * Derived(n);
     }
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     GAOL_NODISCARD friend GAOL_INLINE Derived operator*(T n, const Derived& x) { return x * n; }
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     GAOL_NODISCARD friend GAOL_INLINE Derived operator/(const Derived& x, T n)
     {
       return gaol_detail::integer_is_double(n) ? x / gaol_detail::double_of_integer(n) : x / Derived(n);
     }
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     GAOL_NODISCARD friend GAOL_INLINE Derived operator/(T n, const Derived& x)
     {
       return gaol_detail::integer_is_double(n) ? gaol_detail::double_of_integer(n) / x : Derived(n) / x;
     }
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     friend GAOL_INLINE Derived& operator+=(Derived& x, T n) { return x = x + n; }
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     friend GAOL_INLINE Derived& operator-=(Derived& x, T n) { return x = x - n; }
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     friend GAOL_INLINE Derived& operator*=(Derived& x, T n) { return x = x * n; }
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     friend GAOL_INLINE Derived& operator/=(Derived& x, T n) { return x = x / n; }
 
     // The intersection, the union and the relational division, which are no
@@ -526,9 +527,9 @@ namespace gaol_core {
     { return not_nai() && y.not_nai() && (!Mark::holds_iota(y.m_) || Mark::holds_iota(m_)) && x_.set_strictly_contains(y.x_); }
     GAOL_NODISCARD GAOL_INLINE bool set_contains(double d) const { return not_nai() && x_.set_contains(d); }
     GAOL_NODISCARD GAOL_INLINE bool set_strictly_contains(double d) const { return not_nai() && x_.set_strictly_contains(d); }
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     GAOL_NODISCARD GAOL_INLINE bool set_contains(T n) const { return not_nai() && x_.set_contains(n); }
-    template <class T, gaol_detail::if_integer<T> = 0>
+    template <class T, gaol_detail::if_exact_number<T> = 0>
     GAOL_NODISCARD GAOL_INLINE bool set_strictly_contains(T n) const { return not_nai() && x_.set_strictly_contains(n); }
     GAOL_NODISCARD GAOL_INLINE bool set_disjoint(const Derived& y) const
     { return not_nai() && y.not_nai() && !(Mark::holds_iota(m_) && Mark::holds_iota(y.m_)) && x_.set_disjoint(y.x_); }

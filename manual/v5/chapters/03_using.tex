@@ -190,15 +190,16 @@ returns an \code{unsigned long long}, which GAOL~4 named with the macro
 \code{ULONGLONGINT}.
 
 \medskip
-The doubles \code{pi}, \code{half\_pi}, \code{two\_pi}, \code{pi\_dn},
-\code{pi\_up}, \code{half\_pi\_dn}, \code{half\_pi\_up}, \code{ln2\_dn},
+The doubles \code{pi}, \code{half\_pi}, \code{two\_pi}, \code{ln2\_dn},
 \code{ln2\_up}, \code{two\_power\_51} and \code{two\_power\_52} of GAOL~4 are
 no longer declared for the program, which found them with \code{using
 namespace gaol}, its own \code{pi} being then ambiguous.\newinvfive{} The
-bounds of $\pi$ are those of \code{interval::pi()}, and the doubles around
-$\pi$ and $\pi/2$ are \code{gaol\_pi\_dn}, \code{gaol\_pi\_up},
-\code{gaol\_half\_pi\_dn} and \code{gaol\_half\_pi\_up}, in \code{gaol},
-\code{gaol\_ieee1788} and \code{gaol\_core}.
+bounds of $\pi$ are those of \code{interval::pi()}. The doubles around $\pi$
+and $\pi/2$ are declared under the names of GAOL~4, \code{pi\_dn},
+\code{pi\_up}, \code{half\_pi\_dn} and \code{half\_pi\_up}, in \code{gaol} and
+\code{gaol\_ieee1788}. They are constant expressions, and the two namespaces
+name the same ones. A program opening \code{gaol} with a \code{pi\_dn} of its own has to name the one
+it means.
 
 \section{Compiling a program using GAOL}\label{sec:compiling}
 %%--------------------------------------
@@ -805,11 +806,29 @@ relations in \exref{sec:relational-symbols}.
 \medskip
 Every integer type is taken so, \code{bool} aside, whatever the rounding
 direction; an unscoped enumeration, and \code{\_\_int128} outside the GNU
-modes of GCC and Clang with libstdc++, still convert to a double, and a \code{long double}
-bound next to an integer takes \code{interval(double, double)}. An integer
+modes of GCC and Clang with libstdc++, still convert to a double. An integer
 that is a double gives the result the double gives, and for the types of 53
 bits or less (\code{int}, \code{short}, \code{char}\ldots) the same code.
 \code{interval(n)} is explicit, as its constructor from a double.
+
+\medskip
+A \code{long double} is taken as the number it is too,\newinvfive{} by all of
+the above and by \code{pow(x, l)} of \code{gaol\_ieee1788}:
+\code{interval(l)} is \itv{l}{l} where $l$ is a double, and the two doubles
+around it otherwise, \itv{\code{DBL\_MAX}}{+\infty} or
+\itv{-\infty}{-\code{DBL\_MAX}} for a finite $l$ beyond the doubles. It was converted to a double first, according to the rounding
+direction: \code{interval(1 + 0x1p-60L)} did not contain $1+2^{-60}$, nor did
+\code{[0] + (1 + 0x1p-60L)}. An infinite or NaN \code{long double} is taken as
+the double of the same value, and where \code{long double} is a double (Visual
+C++, 32-bit ARM, macOS on ARM) nothing changes. A \code{long double} next to an
+unscoped enumeration, or in a \code{std::reference\_wrapper}, is still converted
+to a double. \code{inflate()} and \code{centered\_form()}
+still convert their arguments to doubles. \code{pow(x, l)} of \code{gaol} does
+not compile for a \code{long double}: write \code{pow(x, interval(l))}. The
+decorated and total intervals take a \code{long double} so too:
+\code{decorated\_interval(l)} is \code{new\_dec(interval(l))}, decorated
+\element{dac} beyond the doubles, and NaI for an infinite or NaN $l$, as from a
+double.
 
 \medskip
 \code{pow(x, n)} of \code{gaol} and \code{pown(x, n)} of \code{gaol\_ieee1788}
@@ -842,7 +861,8 @@ power; and \code{rootn(x, 5000000001LL)} cut a \code{long} to an \code{int}.
 An order of a floating-point type does not compile: \code{pown(x, 2.5)},
 \code{rootn(x, 2.5)} and \code{pownRev(c, x, 2.5)} took $2.5$ for $2$ in the
 earlier versions of GAOL v5. The power with a real exponent is
-\code{pow(x, p)}.
+\code{pow(x, p)}. These three functions take an unscoped enumeration as the
+integer it promotes to, beyond the ints too, where they cut it to an \code{int}.
 
 \section{A result thrown away}\label{sec:nodiscard}
 %%---------------------------

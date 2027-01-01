@@ -711,7 +711,7 @@ namespace
     // -frounding-math, store that value wrongly in a table of structures, over the next member (doc/using.md)
     const double dmax = 0x1.fffffffffffffp+1023, oo = GAOL_INFINITY;
     const double tiny = 0x1p-1074;
-    const double pi_dn = 0x1.921fb54442d18p+1, pi_up = 0x1.921fb54442d19p+1;       // the doubles around pi
+    const double below_pi = 0x1.921fb54442d18p+1, above_pi = 0x1.921fb54442d19p+1;       // the doubles around pi
     const double tenth_dn = 0x1.9999999999999p-4, tenth_up = 0x1.999999999999ap-4;  // those around 0.1
     const double third_dn = 0x1.3333333333333p-2, third_up = 0x1.3333333333334p-2;  // those around 0.3
     struct Case { const char *text; bool empty; double lo, hi; };
@@ -740,8 +740,8 @@ namespace
       { "[--0.1, --0x1.999999999999ap-4]", false, tenth_dn, tenth_up },
       { "[1, 1.00000000000000001]", false, 1.0, 0x1.0000000000001p0 },
       { "[-0x1.999999999999ap-4, -0.1]", false, -tenth_up, -tenth_dn },
-      { "[0x1.921fb54442d18p+1, pi]", false, pi_dn, pi_up },
-      { "[pi, 0x1.921fb54442d19p+1]", false, pi_dn, pi_up },
+      { "[0x1.921fb54442d18p+1, pi]", false, below_pi, above_pi },
+      { "[pi, 0x1.921fb54442d19p+1]", false, below_pi, above_pi },
       { "[0x1.fffffffffffffp+1023, 1e400]", false, dmax, oo },
       { "[0, 1e-400]", false, 0.0, tiny },
       { "[0.1, 0.2]", false, tenth_dn, 0x1.999999999999ap-3 },
@@ -777,9 +777,9 @@ namespace
       { "[1e-324, 1e-325]", true, 0.0, 0.0 },
       { "[1e-325, 1e-324]", false, 0.0, tiny },
       // not told apart: the pair, whichever is above (pi and the numbers set aside, 10^311 or more, and below 10^-331)
-      { "[pi, pi]", false, pi_dn, pi_up },
-      { "[pi, 3.14159265358979323846]", false, pi_dn, pi_up },
-      { "[3.14159265358979323847, pi]", false, pi_dn, pi_up },
+      { "[pi, pi]", false, below_pi, above_pi },
+      { "[pi, 3.14159265358979323846]", false, below_pi, above_pi },
+      { "[3.14159265358979323847, pi]", false, below_pi, above_pi },
       { "[1e400, 1e399]", false, dmax, oo },
       { "[1e-400, 1e-401]", false, 0.0, tiny },
       { "[1.8e308, 1e400]", false, dmax, oo },                  // one number only is far beyond the doubles

@@ -1060,7 +1060,8 @@ which `numbers` checks there too.
   with libc++, as on macOS and in the configuration of `linux.yml` with libc++;
   elsewhere the program says these are not checked);
   an enumeration as the order of `pown()`, `rootn()` and `pownRev()`, as an
-  `int`, and no floating-point order for them, nor one that converts to a
+  `int`, one with a unary `+` of its own among them, and beyond the ints as the
+  integer it promotes to, and no floating-point order for them, nor one that converts to a
   `double` (a `static_assert`, GAOL v5), which they cut to an integer;
   `rootn()`, `gaol::nth_root()` and `pownRev()` with a `long`, `long long`,
   `unsigned long` or `unsigned long long` order (an `unsigned long long` within
@@ -1097,7 +1098,8 @@ which `numbers` checks there too.
   10.6.4, and the masks of `equal` and `subset`, 0x8040 and 0xC3C0, which the
   table gives; `operator<<` has to write the name of each state, as Table 10.7
   spells it, padded to the width of the stream as a whole, and
-  `overlapping_state(200)` for a value that is no state;
+  `overlapping_state(200)` for a value that is no state, and, the type being of
+  `int`, `overlapping_state(-1)` and `overlapping_state(256)`;
   the bounds of `gaol_ieee1788::pow` and of `gaol::pow` on 117 boxes, each
   reaching a branch of the pow of Table 9.1, which the two share, or of what
   `gaol::pow` adds to it (the integer power, beyond the ints too), the
@@ -2366,7 +2368,11 @@ which `numbers` checks there too.
   operator in both orders, and the relations, `set_contains()` and
   `set_strictly_contains()` at 2^53 + 1 and 2^64 − 1, which the conversion to a
   double made wrong; and that an integer that is a double gives what the double
-  gives.
+  gives. `constructor`, `arithmetic_operators` and `ieee1788` check `long
+  double` numbers between two doubles (GAOL v5), and `constructor` does so in
+  the four rounding directions and with numbers beyond the doubles. Where a
+  `long double` has no more bits than a double, or no wider a range, the checks
+  that need them are skipped.
   `relations` also checks `overlap()` (GAOL v5): each of the 16 states of
   Table 10.7 with a pair of intervals and the state of the pair the other way
   round, among them intervals with an infinite bound, point intervals on a
@@ -2407,8 +2413,9 @@ which `numbers` checks there too.
   would be ambiguous. `misc` checks as well that `gaol_ieee1788::operator<<`
   names the output of the intervals, and that `gaol`
   and `gaol_ieee1788` both name `version_major`, `version_minor`,
-  `version_micro` and `version`, and `gaol_pi_dn`, `gaol_pi_up`,
-  `gaol_half_pi_dn` and `gaol_half_pi_up`. The test did not compile
+  `version_micro` and `version`, and `pi_dn`, `pi_up`, `half_pi_dn` and
+  `half_pi_up`, constant expressions, one object each for both namespaces, so
+  that a program opening both is not ambiguous. The test did not compile
   while `gaol` took `gaol_core` whole. A call `sin(x)` on an interval still
   finds the function of `gaol_core` by argument-dependent lookup.
   `test_kernels_are_not_in_gaol_core` checks, with the SSE2 and NEON intervals,

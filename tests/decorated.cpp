@@ -137,6 +137,37 @@ namespace {
     }
   }
 
+  // Whether the interval part of x is z
+  template <class I>
+  bool part_is(const I& x, const interval& z) { return gaol_detail::part(x).set_eq(z); }
+
+  // How many of the operations of x, of interval part a, with the long double n
+  // do not give on the part what those of a give
+  template <class I>
+  int long_double_differences(const I& x, const interval& a, long double n)
+  {
+    int d = !part_is(x + n, a + n) + !part_is(n + x, n + a) + !part_is(x - n, a - n) + !part_is(n - x, n - a)
+            + !part_is(x * n, a * n) + !part_is(n * x, n * a) + !part_is(x / n, a / n) + !part_is(n / x, n / a)
+            + !part_is(gaol_ieee1788::pow(x, n), gaol_ieee1788::pow(a, n));
+    d += (x.set_contains(n) != a.set_contains(n)) + (x.set_strictly_contains(n) != a.set_strictly_contains(n))
+         + (gaol_ieee1788::isMember(n, x) != gaol_ieee1788::isMember(n, a));
+    I y = x;
+    y += n;
+    d += !part_is(y, a + n);
+    y = x;
+    y -= n;
+    d += !part_is(y, a - n);
+    y = x;
+    y *= n;
+    d += !part_is(y, a * n);
+    y = x;
+    y /= n;
+    d += !part_is(y, a / n);
+    y = n;
+    d += !part_is(y, interval(n));
+    return d;
+  }
+
   // What the members that read a value tell of x and y, by code written once
   // for interval, decorated_interval and total_interval (I)
   template <class I>
@@ -559,6 +590,76 @@ public:
     TEST_TRUE(gaol_ieee1788::isMember(n, dv(below, above, decoration::com)));
     TEST_TRUE(!gaol_ieee1788::isMember(n, gaol::nai()));
     TEST_TRUE(no_signal());
+  }
+
+  void test_long_double_parameters()
+  {
+    using gaol::total_interval;
+    reset();
+    // A long double is taken as the number it is (GAOL v5), as by the bare
+    // intervals. Where a long double is a double, l is one, maybe 1 + 2^-52,
+    // GAOL rounding upward
+    const volatile long double v = 1.0L + std::ldexp(1.0L, -60);
+    const long double l = v;
+    const auto holds = [](const interval& z, long double w) {
+      return static_cast<long double>(z.left()) <= w && w <= static_cast<long double>(z.right());
+    };
+    const interval zero(0.0), above(1.0 + std::ldexp(1.0, -52));
+    TEST_TRUE(holds(gaol_detail::part(decorated_interval(l)), l) && holds(gaol_detail::part(total_interval(l)), l));
+    TEST_TRUE(holds(gaol_detail::part(decorated_interval(l, l)), l) && holds(gaol_detail::part(total_interval(l, l)), l));
+    TEST_TRUE(holds(gaol_detail::part(decorated_interval(0.0, l)), l) && holds(gaol_detail::part(decorated_interval(l, 2)), l));
+    TEST_TRUE(holds(gaol_detail::part(gaol::new_dec(zero) + l), l) && holds(gaol_detail::part(total_interval(zero) - l), -l));
+    // [1 + 2^-52] does not hold an l that is no double
+    if (std::numeric_limits<long double>::digits > std::numeric_limits<double>::digits) {
+      TEST_TRUE(!gaol::new_dec(above).set_contains(l) && !total_interval(above).set_contains(l)
+                && !gaol::new_dec(above).set_strictly_contains(l));
+      TEST_TRUE(!gaol_ieee1788::isMember(l, gaol::new_dec(above)) && !gaol_ieee1788::isMember(l, total_interval(above)));
+    }
+
+    // The parts of what the decorated and total intervals give are what the
+    // bare intervals give
+    const std::vector<long double> numbers = { l, -l, 0.1L, 3.0L, 0.0L };
+    const std::vector<interval> parts = { interval(-3.5, 7.25), interval(0.5), interval(1.0 + std::ldexp(1.0, -52)),
+                                          interval(0x1p1000), interval::emptyset() };
+    int differences = 0;
+    for (const long double n : numbers) {
+      differences += !part_is(decorated_interval(n), interval(n)) + !part_is(total_interval(n), interval(n));
+      for (const interval& b : parts) {
+        differences += long_double_differences(gaol::new_dec(b), b, n) + long_double_differences(total_interval(b), b, n);
+      }
+    }
+    TEST_TRUE(differences == 0);
+    TEST_TRUE(no_signal());
+
+    // Decorated as new_dec() does, dac beyond the doubles
+    TEST_TRUE(decorated_interval(l).decoration_part() == decoration::com);
+    TEST_TRUE(has(decorated_interval(3.0L), 3.0, 3.0, decoration::com));
+    if (std::numeric_limits<long double>::max_exponent > std::numeric_limits<double>::max_exponent) {
+      const long double big = std::ldexp(1.0L, 1100);
+      TEST_TRUE(has(decorated_interval(big), dmax, inf, decoration::dac) && has(decorated_interval(-big), -inf, -dmax, decoration::dac));
+    }
+    TEST_TRUE(no_signal());
+
+    // An infinity or a NaN: what the double gives, signals included
+    const long double infinite = std::numeric_limits<long double>::infinity(),
+                      nan = std::numeric_limits<long double>::quiet_NaN();
+    const decorated_interval a = dv(1.0, 2.0, decoration::com);
+    TEST_TRUE(gaol_ieee1788::pow(a, infinite).is_nai() && gaol_ieee1788::pow(a, nan).is_nai());
+    TEST_TRUE(gaol_ieee1788::pow(total_interval(1.0, 2.0), infinite).has_iota());
+    TEST_TRUE(gaol_ieee1788::pow(interval(1.0, 2.0), infinite).is_empty() && (a + infinite).is_nai());
+    TEST_TRUE(no_signal());
+    TEST_TRUE(is_nai(decorated_interval(infinite)) && signals(1, 0, 0));
+    reset();
+    TEST_TRUE(is_nai(decorated_interval(nan)) && signals(1, 0, 0));
+    reset();
+    TEST_TRUE(gaol_detail::part(total_interval(infinite)).is_empty() && signals(1, 0, 0));
+    reset();
+    TEST_TRUE(interval(nan).is_empty() && signals(1, 0, 0));
+    reset();
+
+    // A bool is still taken as a double
+    static_assert(std::is_constructible<decorated_interval, bool>::value && std::is_constructible<total_interval, bool>::value,
+                  "x(true)");
   }
 
   // The functions with a domain (Table 9.1, Table 10.5): trv where the input
@@ -1953,6 +2054,7 @@ GAOL_UNIT_MAIN(decorated_test, "decorated",
                GAOL_UNIT_TEST(test_sets_and_equality),
                GAOL_UNIT_TEST(test_double_parameters),
                GAOL_UNIT_TEST(test_integer_parameters),
+               GAOL_UNIT_TEST(test_long_double_parameters),
                GAOL_UNIT_TEST(test_partial_functions),
                GAOL_UNIT_TEST(test_powers),
                GAOL_UNIT_TEST(test_pow),

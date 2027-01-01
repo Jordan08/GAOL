@@ -579,10 +579,12 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   `tests/static_initialization.cpp` was written, 25 of its 45 checks failed
   with the SSE2 intervals and 24 with the others; it has 44 now).
   - `gaol_pi_dn`, `gaol_pi_up`, `gaol_half_pi_dn` and `gaol_half_pi_up`
-    (`gaol/gaol_port.h`) are written in decimal, exactly, rather than read from
-    the unions that give their bits, which is not a constant expression. They
-    are in `gaol_core`, under these names (GAOL 4 had them in `gaol` as
-    `pi_dn`...), and `gaol` and `gaol_ieee1788` name them too.
+    (`gaol/gaol_port.h`) are `constexpr`, written in decimal, exactly, rather
+    than read from the unions that give their bits, which is not a constant
+    expression. They are in `gaol_core`, under these names; `gaol` and
+    `gaol_ieee1788` declare the same doubles as `pi_dn`, `pi_up`, `half_pi_dn`
+    and `half_pi_up`, the names GAOL 4 had in `gaol` (after 5.2.0; 5.0.0 to
+    5.2.x named them there with the prefix `gaol_`).
   - `interval::one()`, `pi()`, `universe()` and the other constants of
     intervals build their interval from these doubles, which the compiler
     folds, rather than copy the static intervals `interval::cst_one`,
@@ -817,11 +819,6 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   and 45150 of the 180901 intervals whose bounds are multiples of 2^-1074 from
   -300·2^-1074 to 300·2^-1074 did not enclose their midpoints;
   `mid([2^-1074, 2^-1074])` was `[2^-1074, 2^-1073]`, beyond the interval.
-- **`intervalf::midpoint()`** is rounded to nearest, ties to even, as
-  `interval::midpoint()` is and IEEE 1788-2015 has it. It computed
-  `a + (b/2 - a/2)` rounded upward: the midpoint of `[1, 1 + 2^-23]` was
-  `1 + 2^-23` rather than 1. The comments of both `midpoint()` gave a formula
-  that neither computed.
 - **The operators of an SSE2 interval with a double** (`+=`, `-=`, `*=`, `/=`,
   `%=`, and `+`, `-`, `*`, `/`, `%` of an interval and a double, which call
   them) compute as the FPU intervals do, by the sign of the double, rather than
@@ -1080,6 +1077,10 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   program, and the format `bounds` that of the C locale (see below).
   `tests/numbers.cpp` reads and writes under such a locale where one is
   installed.
+  The exponent of a bound that rounding the text outward changes is written
+  without a stream, which grouped its digits as the global C++ locale does:
+  under `unm_US`, the lower bound of `interval(1e-299, 1)` was written
+  0.009999999999999999 (after 5.2.0).
 - **Reading a number raises no overflow or underflow exception** (see [The
   floating-point exceptions](using.md#the-floating-point-exceptions)). The
   reader gave every number to `strtod()` to start from a double near it, and
@@ -1209,7 +1210,9 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   `std::invalid_argument` is thrown (`input_format_error` before), a stream
   whose `exceptions()` include `failbit` included (`std::domain_error` for a
   function called with an argument it does not take); an interval written on
-  several lines is still no interval. A program that reads on after it calls
+  several lines is still no interval. The variable is emptied and `failbit` set
+  before the message of the exception is built, so that they are where its
+  memory is missing too (after 5.2.0). A program that reads on after it calls
   `in.clear()` first: GAOL read the next line.
 - **GAOL throws `std::invalid_argument` and `std::domain_error`, and `what()`
   says what went wrong.** GAOL 4 had a class of exceptions of its own,
@@ -1808,10 +1811,13 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   floating-point exception is raised, whatever the flush-to-zero modes. A point
   interval on a bound of the other one is never `meets` nor `metBy`, as the
   sentence of 10.6.4 has it, although the set specifications of the table hold
-  for it too. `operator<<` writes the name of a state. The tests check 31 449
-  pairs against the quantifiers of the table, evaluated on a finite model of
-  the real line, and the 48 cases of ITF1788 pass (see
-  [Using GAOL](using.md#the-names-of-ieee-1788-2015)).
+  for it too. `operator<<` writes the name of a state. The type is an `enum
+  class` of `int` (after 5.2.0; of `unsigned char` before, so that a program
+  compiled with those headers that writes a state with `operator<<` is to be
+  compiled again, see [Building GAOL](building.md#the-version-of-gaol)). The
+  tests check 31 449 pairs against the quantifiers of the table, evaluated on a
+  finite model of the real line, and the 48 cases of ITF1788 pass (see [Using
+  GAOL](using.md#the-names-of-ieee-1788-2015)).
 - **Numbers in base 16, 8 and 2** are read, `0x10` (16), `0xff.8` (255.5),
   `0o17` (15), `0b101` (5) and `0b1.1p3` (12), the exponent after the `p` being
   optional: the hexadecimal number of the standard needs it (9.7.2), which
@@ -2069,8 +2075,8 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   `gaol_core::get_rounding()`. `f_negate()`, `f_negate_simple()`, the macro
   `opposite()`, `get_fpu_cw()` and `reset_fpu_cw()`, which GAOL v5 no longer
   calls, are gone. `gaol` and `gaol_ieee1788` both name `version_major`,
-  `version_minor`, `version_micro` and `version`, and `gaol_pi_dn`,
-  `gaol_pi_up`, `gaol_half_pi_dn` and `gaol_half_pi_up`.
+  `version_minor`, `version_micro` and `version`, and both declare `pi_dn`,
+  `pi_up`, `half_pi_dn` and `half_pi_up`.
   - **`gaol/gaol.h`** no longer opens `gaol`: a program adds
     `using namespace gaol;` or `using namespace gaol_ieee1788;`, one of the
     two, `pow(x, y)` being ambiguous with both.
@@ -2149,19 +2155,23 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   `gaol_core::upward`, which the operations of intervals call, stays.
   `ipow_up()`, `ipow_dn()`, `pow_up()` and `pow_dn()`, which no operation of
   GAOL called, are removed from the header.
-- **The `double` constants of `gaol/gaol_port.h` are no longer declared for the
-  code using GAOL.** GAOL 4 declared `two_pi`, `pi`, `half_pi`, `pi_dn`,
+- **Of the `double` constants of `gaol/gaol_port.h`, four only are declared for
+  the code using GAOL.** GAOL 4 declared `two_pi`, `pi`, `half_pi`, `pi_dn`,
   `pi_up`, `half_pi_dn`, `half_pi_up`, `ln2_dn`, `ln2_up`, `two_power_51` and
   `two_power_52` in the namespace `gaol`: a program that opened it with `using
   namespace gaol;` found them among its own names, and a `pi` of its own was
-  ambiguous. The bounds of π, π/2 and 2π are those of `interval::pi()`,
+  ambiguous. GAOL v5 declares `pi_dn`, `pi_up`, `half_pi_dn` and `half_pi_up`,
+  in `gaol` and `gaol_ieee1788` (after 5.2.0), and none of the others: a
+  program with a `pi_dn` of its own names the one it means, and Visual C++
+  warns (C4459, `/W4`) of a local variable of that name after `using namespace
+  gaol;`. The bounds of π, π/2 and 2π are also those of `interval::pi()`,
   `interval::half_pi()` and `interval::two_pi()` (`interval::pi().left()` is π
   rounded downward), and those of ln 2 are those of `log(interval(2.0))`. The
   library of GAOL v5 uses none of `two_pi`, `pi`, `half_pi`, `ln2_dn`, `ln2_up`
   and `two_power_51`, which are removed; `two_power_52` is a constant of
   `gaol/core/gaol_interval_relational.cpp`; the four doubles around π and π/2
   that the library does use are `gaol_pi_dn`, `gaol_pi_up`, `gaol_half_pi_dn`
-  and `gaol_half_pi_up` (see the namespaces above).
+  and `gaol_half_pi_up` of `gaol_core` (see the namespaces above).
 - **The headers GAOL installs are the ones a program includes.** The three
   builds install the same list: `gaol/gaol`, `gaol/gaol.h` and the headers they
   include, 18 headers, and not those of the expressions (see below). They
@@ -2305,9 +2315,14 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   `-Wold-style-cast -Wundef`, in the code that includes them. With `-Wextra`,
   every assignment `x = y` of intervals warned that the implicit assignment was
   deprecated, the class having a copy constructor of its own: `interval&
-  operator=(const interval&) = default;` is declared (the class is still not
-  trivially copyable). The continuous integration compiles GAOL, its tests and
-  its examples with `-Wall -Wextra -Werror`, with GCC and Clang.
+  operator=(const interval&) = default;` is declared, and, after 5.2.0, the
+  copy constructor is that of the compiler too, so that the class is trivially
+  copyable: an interval is passed and returned in registers with the System V
+  ABI of x86-64 and on 64-bit ARM, which changes the ABI of the shared library
+  under the same soname, and a program linked with that of 5.2.x or before is
+  to be compiled again ([Building GAOL](building.md#the-version-of-gaol)). The
+  continuous integration compiles GAOL, its tests and its examples with `-Wall
+  -Wextra -Werror`, with GCC and Clang.
 - **The constructor from one string, `interval(const char*)`, is gone.**
   `gaol::textToInterval()` reads the string instead, with the same names of
   functions, and throws `std::invalid_argument` for a string that is no
@@ -2414,6 +2429,12 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     pointer, as that of `textToInterval`: `auto f = &gaol_ieee1788::rootn;`
     does not compile, and `interval (*f)(const interval&, int) =
     &gaol_ieee1788::rootn;` does.
+    `gaol_ieee1788::pown`, `rootn` and `pownRev` take an unscoped enumeration
+    as the integer it is, and refuse a floating order or exponent (`float`,
+    `double`, `long double`, and what converts to one of them alone) when
+    compiling: `pown(x, 2.0)` is written `pown(x, 2)` (after 5.2.0, which
+    truncated such an order to an `int`, and cut to one an enumeration beyond
+    the ints).
   - **`pownRev(c, x, p)` for p ≤ 0**, the last reverse operation of the standard
     GAOL lacked (Table 10.1), is `nth_root_rel(J, p, I)` of `gaol_core`, which
     takes any integer p now. For p = 0 it is `x` where 1 is in `c` and the empty
@@ -2428,6 +2449,20 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     and for p = −1 and a J below 1/`DBL_MAX` (about 2<sup>−1024</sup>) a bound saturates at ±`DBL_MAX`, which
     is valid but farther, the result being not empty where the hull is
     ([Accuracy of the operations](accuracy.md)).
+- **A `long double` is taken as the number it is** (after 5.2.0), as an integer
+  is, by the constructors, the assignments, the arithmetic operators, the
+  relations, `set_contains()`, `set_strictly_contains()`, and
+  `numsToInterval()`, `isMember()` and `pow(x, l)` of `gaol_ieee1788`:
+  `interval(l)` goes from the double just below l to the one just above, and to
+  ±∞ beyond the doubles. It was converted to a `double` first, in the rounding
+  direction in effect: `interval(1 + 0x1p-60L)` was the point [1 + 2^-52],
+  which does not hold it. `inflate()` and `centered_form()` still convert their
+  arguments to a `double`. Nothing changes where `long double` is a `double`.
+  See [Using GAOL](using.md#integers).
+- **`x = {}` gives an interval the whole set** (after 5.2.0), the value of
+  `interval x = {}`, where it assigned [0, 0], `operator=(double)` being
+  chosen; `x += {}`, `x -= {}`, `x *= {}`, `x /= {}`, `x %= {}`, `x &= {}` and
+  `x |= {}`, where `{}` was 0, no longer compile.
 - **`width()`** of the empty set is NaN, as `wid` of IEEE 1788-2015 (12.12.8),
   rather than -1, which the manual and `check/interval_functions.cpp` of GAOL 4 gave.
 - **`chi()` of the empty set** is the positive NaN that `width()` returns,
@@ -2499,9 +2534,9 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   matching the one that allocated it (`GAOL_MEMFREE()` in `gaol/gaol_port.h`):
   `_aligned_malloc()` and `_aligned_free()` on Windows, where `malloc()` aligns
   on 8 bytes only on 32-bit systems, so that the SSE2 intervals can be used with
-  MinGW-w64 and MSYS2 on x64. The placement `delete` of `interval` and
-  `interval2f`, called when a constructor throws (`interval("1", "x")` in
-  GAOL 4), freed the caller's memory; it now leaves it alone.
+  MinGW-w64 and MSYS2 on x64. The placement `delete` of `interval`, called when
+  a constructor throws (`interval("1", "x")` in GAOL 4), freed the caller's
+  memory; it now leaves it alone.
 - **The SSE2 intervals are computed on 32-bit Windows with GCC, Clang, Visual
   C++ and clang-cl.** An SSE2 interval holds a `__m128d` and has to be aligned
   on 16 bytes, and the C runtime of 32-bit Windows aligns the memory of
@@ -2863,30 +2898,19 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     alike, failed to add `README`, a symbolic link to `README.md`, to the
     archive ("Couldn't list extended attributes"). The cause was not found, and
     `tests/cpack_stale_configure.cmake` says it is skipped.
-- **The intervals of floats are compiled by a developer of GAOL only**:
-  `gaol::intervalf`, intervals of floats computed by scalar operations, and
-  `gaol::interval2f`, two of them in an SSE3 register, were compiled and
-  installed by every build, and `gaol/gaol` included their headers. Neither
-  IBEX nor Codac uses them, the manual leaves them undocumented, and they are
-  unfinished: `sqrt(intervalf)` returns its argument, `interval2f::inverse()`
-  aborts, and `pow(interval2f, int)` does not handle the empty set. Their
-  code is within `#ifdef GAOL_FLOAT_INTERVALS`, a macro that no build
-  defines and that no build has an option for: the options
-  `GAOL_FLOAT_INTERVALS` of CMake, `--enable-float-intervals` of configure
-  and `enable-float-intervals` of meson, which compiled them for a while,
-  are gone. A developer working on them defines the macro in
-  `gaol/gaol_config.h`: `gaol/core/gaol_interval_core.cpp` then includes their
-  sources, `gaol/float/gaol_intervalf_impl.h` and
-  `gaol/float/gaol_interval2f_impl.h`, as it includes those of the SSE2, NEON
-  and FPU intervals. Their headers, in
-  `gaol/float/` too with `gaol_generator_mul_i2f.py`, the script that writes the
-  cases of the product of `interval2f`, are not installed, `gaol/gaol` does not
-  include them, and their tests, `tests/intervalf.cpp` and
-  `tests/interval2f.cpp`, are built and run only where the macro is defined
-  (`interval2f` where the SSE3 instructions are used): the three builds read
-  that line of `gaol/gaol_config.h`, and configure again when the file
-  changes. Elsewhere they are neither built nor run, nor reported as skipped
-  (after 5.1.0; up to 5.1.0 they were built and skipped).
+- **The intervals of floats are gone** (after 5.2.0): `gaol::intervalf`,
+  intervals of floats computed by scalar operations, and `gaol::interval2f`,
+  two of them in an SSE3 register, were compiled and installed by every build
+  of GAOL 4, and `gaol/gaol` included their headers. Neither IBEX nor Codac
+  used them, the manual left them undocumented, and they were unfinished:
+  `sqrt(intervalf)` returned its argument, `interval2f::inverse()` aborted, and
+  `pow(interval2f, int)` did not handle the empty set. GAOL 5.0.0 to 5.2.x
+  compiled them for a developer of GAOL only; `gaol/float/`, their tests and
+  the macro `GAOL_FLOAT_INTERVALS` are removed. So is
+  `GAOL_USING_SSE3_INSTRUCTIONS`, which they alone read: the installed header
+  of the configuration no longer has it, so that a program testing it with
+  `#if` warns under `-Wundef` (an error with `-Werror`), and GAOL and CORE-MATH
+  are no longer compiled with `-msse3`.
 - **The three builds make the same archive of the sources, and CMake makes the
   packages** (CPack, see [Building
   GAOL](building.md#the-archive-of-the-sources-and-the-packages)):
@@ -2952,6 +2976,10 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
   checks it once each package is installed); the installers of macOS and Windows
   show both texts. No build installed them, although the MIT licence asks for
   its notice in every copy.
+- **The Release of a version** holds the library built on 48 configurations
+  (after 5.2.0), the 39 of the Release of Codac and 9 variants with the AVX-512
+  path, each on its own system ([Building
+  GAOL](building.md#the-archive-of-the-sources-and-the-packages)).
 - **The flags of the user cannot take the flags of interval arithmetic away**:
   CMake and meson stop, and say why, where a flag the user gives the compiler
   (`CMAKE_CXX_FLAGS`, `CMAKE_C_FLAGS`, `cpp_args`, `c_args`, `CXXFLAGS`,
@@ -3071,7 +3099,7 @@ below says what GAOL 4 threw, it gives the class of GAOL 4.
     instructions were taken on the word of the compiler there.
   - **The C sources of CORE-MATH** are compiled with `-std=gnu99` (the C99
     that the inline assembly of `atan2` needs, with the extensions of GNU),
-    `-msse2 -msse3` where the SSE2 intervals are used and
+    `-msse2` (`-msse3` too up to 5.2.x) with SSE2 intervals and
     `-fvisibility=hidden` by the three builds, and with `-ffloat-store` where
     the x87 unit computes the doubles. Before, CMake alone gave the second and
     the third flags, configure left the standard to the compiler (C23 with

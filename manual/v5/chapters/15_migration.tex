@@ -809,9 +809,10 @@ static initialization was written, 25 of its 45 checks failed with the SSE2
 intervals and 24 with the others; it has 44 now). The doubles around $\pi$ and $\pi/2$, \code{gaol\_pi\_dn},
 \code{gaol\_pi\_up}, \code{gaol\_half\_pi\_dn} and \code{gaol\_half\_pi\_up},
 are written in decimal, exactly, rather than read from the unions that give
-their bits, which is not a constant expression; they are in \code{gaol\_core}
-(GAOL~4 had them in \code{gaol} as \code{pi\_dn}\ldots), and \code{gaol} and
-\code{gaol\_ieee1788} name them too. \code{interval::one()}, \code{pi()},
+their bits, which is not a constant expression; they are in \code{gaol\_core},
+which declares them too as \code{pi\_dn}, \code{pi\_up}, \code{half\_pi\_dn}
+and \code{half\_pi\_up}, the names of GAOL~4, which \code{gaol} and
+\code{gaol\_ieee1788} name. \code{interval::one()}, \code{pi()},
 \code{universe()} and the other constants build their interval from these
 doubles, which the compiler folds, rather than copy the static intervals
 \code{interval::cst\_one}, \code{cst\_pi}\ldots, which are gone
@@ -1582,11 +1583,13 @@ the macro \code{opposite()}, \code{get\_fpu\_cw()} and
 namespace gaol;} or \code{using namespace gaol\_ieee1788;}, one of the two,
 \code{pow(x, y)} being ambiguous with both (\pxref{sec:namespaces}). The
 \code{double} constants of \file{gaol/gaol\_port.h}, \code{two\_pi},
-\code{pi}, \code{half\_pi}, \code{pi\_dn}, \code{ln2\_dn}\ldots, are no longer
+\code{pi}, \code{half\_pi}, \code{ln2\_dn}\ldots, are no longer
 declared for the code using GAOL: a program that opened \code{gaol} found
 them among its own names, and a \code{pi} of its own was ambiguous; the
 bounds of $\pi$ are those of \code{interval::pi()}, and those of $\ln 2$
-those of \code{log(interval(2.0))}.
+those of \code{log(interval(2.0))}. The doubles around $\pi$ and $\pi/2$ keep
+their names, \code{pi\_dn}, \code{pi\_up}, \code{half\_pi\_dn} and
+\code{half\_pi\_up} (\pxref{sec:namespaces}).
 
 \medskip
 The headers GAOL installs are the ones a program includes.\newinvfive{} The
