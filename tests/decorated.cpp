@@ -618,6 +618,13 @@ public:
     enum order { third = 3 };
     TEST_TRUE(same(gaol::nth_root(z, third), gaol::nth_root(z, 3)));
     TEST_TRUE(same(gaol_ieee1788::rootn(z, third), gaol::nth_root(z, 3)));
+    // an order beyond the ints, which pown() and pownRev() cut to 2
+    enum huge_order : long long { huge = (1LL << 32) + 2 };
+    const long long as_integer = (1LL << 32) + 2;
+    const decorated_interval four = dv(4.0, 4.0, decoration::com);
+    TEST_TRUE(same(gaol_ieee1788::pown(z, huge), gaol_ieee1788::pown(z, as_integer)));
+    TEST_TRUE(same(gaol_ieee1788::pownRev(four, z, huge), gaol_ieee1788::pownRev(four, z, as_integer)));
+    TEST_TRUE(same(gaol_ieee1788::pownRev(four, huge), gaol_ieee1788::pownRev(four, as_integer)));
     // nth_root(x, 0) is empty in GAOL: Empty_trv; NaI stays NaI
     TEST_TRUE(has(gaol::nth_root(z, 0), 1.0, 0.0, decoration::trv));
     TEST_TRUE(is_nai(gaol::nth_root(gaol::nai(), 0)));
