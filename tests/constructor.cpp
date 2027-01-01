@@ -77,6 +77,61 @@ public:
      written out kept it from being so. */
   static_assert(std::is_trivially_copyable<interval>::value, "interval is trivially copyable");
 
+  /* A long double, which its nearest double may not be (GAOL v5): converted
+     to it, 1 + 2^-60 gave [1 + 2^-52] or [1] alone, which does not contain it.
+     Where a long double is a double, there is no such number; where it has
+     only the range of one (IBM double-double), none beyond the doubles. */
+  void test_constructor_long_double() {
+    TEST_SEQ(interval(2.5L), interval(2.5));
+    TEST_SEQ(interval(-0.5L, 3), interval(-0.5, 3.0));
+    TEST_EMPTY(interval(std::numeric_limits<long double>::quiet_NaN()));
+    TEST_EMPTY(interval(std::numeric_limits<long double>::quiet_NaN(), 1.0));
+    TEST_EMPTY(interval(std::numeric_limits<long double>::infinity()));
+    if (std::numeric_limits<long double>::digits <= std::numeric_limits<double>::digits) {
+      return;
+    }
+    const bool wide_range = std::numeric_limits<long double>::max_exponent > std::numeric_limits<double>::max_exponent;
+    const double above_one = 1.0 + std::ldexp(1.0, -52), dmax = std::numeric_limits<double>::max(),
+                 denorm = std::numeric_limits<double>::denorm_min(), oo = std::numeric_limits<double>::infinity();
+    const volatile long double l = 1.0L + std::ldexp(1.0L, -60), tiny = std::ldexp(1.0L, -1100),
+                               huge = std::ldexp(1.0L, 1100);
+    const int directions[] = { FE_TONEAREST, FE_UPWARD, FE_DOWNWARD, FE_TOWARDZERO };
+    const int saved = std::fegetround();
+    for (int direction : directions) {
+      CPPUNIT_ASSERT(std::fesetround(direction) == 0);
+      const interval a(l), b(-l), c(tiny), d(huge), e(-huge), f(-l, l), g(1, l), h(l, 2.0), i(l, 1), j(l, 1.0);
+      std::fesetround(saved);
+      TEST_TRUE(a.left() == 1.0 && a.right() == above_one);
+      TEST_TRUE(b.left() == -above_one && b.right() == -1.0);
+      TEST_TRUE(!wide_range || (c.left() == 0.0 && c.right() == denorm));
+      TEST_TRUE(!wide_range || (d.left() == dmax && d.right() == oo));
+      TEST_TRUE(!wide_range || (e.left() == -oo && e.right() == -dmax));
+      TEST_TRUE(f.left() == -above_one && f.right() == above_one);
+      TEST_TRUE(g.left() == 1.0 && g.right() == above_one);
+      TEST_TRUE(h.left() == 1.0 && h.right() == 2.0);
+      // l > 1, though both lie between the same two doubles
+      TEST_EMPTY(i);
+      TEST_EMPTY(j);
+    }
+    interval x(0.0, 4.0);
+    x = l;
+    TEST_SEQ(x, interval(l));
+    x = interval(0.0, 4.0);
+    x &= l;
+    TEST_SEQ(x, interval(l));
+    x = interval(1.0);
+    x &= l;
+    TEST_EMPTY(x);
+    x = interval(1.0);
+    x |= l;
+    TEST_TRUE(x.left() == 1.0 && x.right() == above_one);
+    TEST_TRUE(!interval(1.0).set_contains(l) && !interval(above_one).set_contains(l));
+    TEST_TRUE(interval(1.0, above_one).set_strictly_contains(l) && !interval(above_one, 2.0).set_strictly_contains(l));
+    // 1 < l < above_one, compared as the number l is
+    TEST_TRUE(interval(above_one) > l && interval(above_one) >= l && l < interval(above_one) && interval(1.0) < l);
+    TEST_TRUE(!(interval(above_one) <= l) && !(l >= interval(above_one)) && l > interval(1.0) && !(interval(1.0) >= l));
+  }
+
   void test_constructor_integers() {
     const double two53 = std::ldexp(1.0, 53), two63 = std::ldexp(1.0, 63), two64 = std::ldexp(1.0, 64);
     const volatile long long n = 9007199254740993LL, n2 = 9007199254740994LL; // 2^53 + 1, 2^53 + 2
@@ -161,4 +216,5 @@ public:
 GAOL_UNIT_MAIN(constructor_test, "constructor",
                GAOL_UNIT_TEST(test_constructor_string),
                GAOL_UNIT_TEST(test_constructor_numbers),
-               GAOL_UNIT_TEST(test_constructor_integers))
+               GAOL_UNIT_TEST(test_constructor_integers),
+               GAOL_UNIT_TEST(test_constructor_long_double))

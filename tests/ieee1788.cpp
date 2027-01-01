@@ -148,6 +148,23 @@ namespace
     check("numsToInterval(-(2^53 + 1), 1.0) = [-(2^53 + 2), 1]",
           negative.left() == -(two53 + 2) && negative.right() == 1.0, [&] { return hex(negative); });
     check("isMember(2^53 + 1, x)", isMember(n, around) && !isMember(n, at) && isMember(3, numsToInterval(1.0, 4.0)));
+    // A long double stays the number it is too (GAOL v5)
+    const volatile long double l = 1.0L + std::ldexp(1.0L, -60);
+    const interval nl = numsToInterval(l, l), pl = numsToInterval(1, l);
+    check("numsToInterval() and isMember() take a long double as the number it is",
+          static_cast<long double>(nl.left()) <= l && l <= static_cast<long double>(nl.right())
+          && pl.left() == 1.0 && static_cast<long double>(pl.right()) >= l
+          && (std::numeric_limits<long double>::digits <= std::numeric_limits<double>::digits
+              || (!isMember(l, interval(1.0)) && !isMember(l, interval(1.0 + std::ldexp(1.0, -52)))))
+          && isMember(l, numsToInterval(1.0, 2.0)) && !isMember(std::numeric_limits<long double>::infinity(), entire()),
+          [&] { return hex(nl) + " " + hex(pl); });
+    // x^l of x = 2^1000 and l = 1 + 2^-60 is barely above 2^1000, which the
+    // power of the double above l is not
+    const double two1000 = std::ldexp(1.0, 1000);
+    const interval powl = pow(interval(two1000), l);
+    check("pow(x, l) takes the long double l as the number it is",
+          std::numeric_limits<long double>::digits <= std::numeric_limits<double>::digits
+          || (powl.left() <= two1000 && powl.right() > two1000), [&] { return hex(powl); });
     const interval two(2.0), x = numsToInterval(-4.0, -1.0), y = numsToInterval(0.25, 0.5);
     const auto bounds_are = [](const interval& z, double l, double r) {
       return !z.is_empty() && z.left() == l && z.right() == r;
