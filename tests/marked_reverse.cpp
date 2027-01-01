@@ -39,6 +39,7 @@ namespace {
 
   const double inf = std::numeric_limits<double>::infinity();
 
+  typedef interval (*B0)(const interval&);
   typedef interval (*B1)(const interval&, const interval&);
   typedef interval (*B2)(const interval&, const interval&, const interval&);
   typedef interval (*B3)(const interval&, const interval&, const interval&, const interval&);
@@ -145,9 +146,11 @@ namespace {
     c = f(t), it keeps t in an interval around t, and empties the point far,
     where f has another value. The decorated rev is checked against the bare one
   */
-  void standard_one(const char* name, B1 rev, D1 drev, interval c, double t, double far)
+  void standard_one(const char* name, B1 rev, D1 drev, B0 rev0, interval c, double t, double far)
   {
     const interval x(t - 0.125, t + 0.125);
+    // Without the argument contracted, it is every real
+    check(name, rev0(c).set_eq(rev(c, interval::universe())));
     check(name, rev(c, x).set_contains(t));
     check(name, rev(c, interval(far)).is_empty());
     check(name, is_trivial(drev(dec(c), dec(x)), rev(c, x)));
@@ -187,7 +190,8 @@ namespace {
   constexpr bool takes_dec_rootn_rev(long) { return false; }
 
 #define STD(name) static_cast<B1>(&gaol_ieee1788::name), static_cast<D1>(&gaol_ieee1788::name)
-#define STD_1(name, f, t, far) standard_one(#name, STD(name), gaol::f(interval(t)), t, far)
+#define STD_1(name, f, t, far) \
+  standard_one(#name, STD(name), static_cast<B0>(&gaol_ieee1788::name), gaol::f(interval(t)), t, far)
 #define STD_2(name, u, c, t, far) \
   standard_two(#name, static_cast<B2>(&gaol_ieee1788::name), static_cast<D2>(&gaol_ieee1788::name), interval(u), c, t, far)
 #define STD_3(name, u, v, c, t, far) \
@@ -373,6 +377,14 @@ public:
     TEST_SEQ(gaol_ieee1788::rootnRev(interval(2.0), interval(0.0, 10.0), unsigned_three), interval(8.0));
     TEST_TRUE(is_trivial(gaol_ieee1788::rootnRev(dec(interval(2.0)), long_three), interval(8.0)));
     TEST_TRUE(is_trivial(gaol_ieee1788::rootnRev(dec(interval(2.0)), dec(interval(0.0, 10.0)), unsigned_three), interval(8.0)));
+    TEST_SEQ(gaol::pown_rel(interval(2.0), unsigned_three, interval(0.0, 10.0)), interval(8.0));
+    // An order beyond the ints, which rootnRev() cut to 3
+    enum huge_order : long long { huge = (1LL << 32) + 3 };
+    const interval root = gaol::pown_rel(interval(2.0), (1LL << 32) + 3, interval(0.0, 10.0));
+    TEST_SEQ(gaol::pown_rel(interval(2.0), huge, interval(0.0, 10.0)), root);
+    TEST_SEQ(gaol_ieee1788::rootnRev(interval(2.0), huge), gaol::pown_rel(interval(2.0), (1LL << 32) + 3, interval::universe()));
+    TEST_SEQ(gaol_ieee1788::rootnRev(interval(2.0), interval(0.0, 10.0), huge), root);
+    TEST_TRUE(is_trivial(gaol_ieee1788::rootnRev(dec(interval(2.0)), dec(interval(0.0, 10.0)), huge), root));
   }
 
   void test_braces_make_bare_intervals()
