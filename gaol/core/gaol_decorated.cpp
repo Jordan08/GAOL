@@ -1,0 +1,85 @@
+/*-*-C++-*------------------------------------------------------------------
+ * GAOL -- not Just Another Interval Library
+ *--------------------------------------------------------------------------
+ * Copyright (c) 2026 ENSTA, France
+ *
+ * By: Jordan NININ (created 2026-12-23)
+ *--------------------------------------------------------------------------
+ * GAOL is a software distributed WITHOUT ANY WARRANTY. Read the associated
+ * COPYING.LIB file for information.
+ *--------------------------------------------------------------------------*/
+
+/*!
+  \file   gaol_decorated.cpp
+  \brief  The decorated operations of IEEE 1788-2015 that are not in the
+  header (GAOL v5)
+
+  The operators and the functions of the decorated intervals are those of
+  the marked intervals, inline in gaol/core/gaol_marked_interval.h, with
+  the rules of the decorations (gaol_detail::decoration_mark). Here are what is of the decorations alone:
+  the constructors from doubles, setDec and the text of a decoration.
+*/
+
+#include <ostream>
+
+#include "gaol/gaol_interval.h"
+#include "gaol/core/gaol_decorated.h"
+
+namespace gaol_detail {
+
+  void signal_interval_part_of_nai()
+  {
+    signal_exception(gaol_core::interval_exception::IntvlPartOfNaI);
+  }
+
+} // namespace gaol_detail
+
+namespace gaol_core {
+
+  std::ostream& operator<<(std::ostream& os, decoration d)
+  {
+    switch (d) {
+    case decoration::com: return os << "com";
+    case decoration::dac: return os << "dac";
+    case decoration::def: return os << "def";
+    case decoration::trv: return os << "trv";
+    case decoration::ill: return os << "ill";
+    }
+    return os << "ill";
+  }
+
+  decorated_interval::decorated_interval(double l, double u)
+    : marked_interval(interval::emptyset(), decoration::ill)
+  {
+    if (gaol_detail::valid_bounds(l, u)) {
+      *this = new_dec(interval(l, u, gaol_detail::silent));
+    } else {
+      gaol_detail::signal_exception(interval_exception::UndefinedOperation);
+    }
+  }
+
+  decorated_interval::decorated_interval(double d)
+    : marked_interval(interval::emptyset(), decoration::ill)
+  {
+    if (gaol_detail::dec_parameter(d)) {
+      *this = gaol_detail::make_decorated(interval(d, gaol_detail::silent), decoration::com);
+    } else {
+      gaol_detail::signal_exception(interval_exception::UndefinedOperation);
+    }
+  }
+
+  decorated_interval set_dec(const interval& x, decoration d)
+  {
+    if (d == decoration::ill) {
+      gaol_detail::signal_exception(interval_exception::UndefinedOperation);
+      return nai();
+    }
+    // trv for an object that holds no interval, dac at most for an unbounded one
+    const decoration most = gaol_detail::invalid_operand(x) ? decoration::trv : gaol_detail::new_decoration(x);
+    if (most == decoration::trv) {
+      return gaol_detail::make_decorated(interval::emptyset(), decoration::trv);
+    }
+    return gaol_detail::make_decorated(x, gaol_detail::dec_min(d, most));
+  }
+
+} // namespace gaol_core
