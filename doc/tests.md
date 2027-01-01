@@ -1210,8 +1210,9 @@ which `numbers` checks there too.
   `-x`, the relations, the boolean functions and the numbers of
   `gaol_ieee1788`, or that are never called.
 - **`decorated`:** the decorated intervals of IEEE 1788-2015 (Clause 11,
-  12.12), GAOL v5. `new_dec()`, `set_dec()`, whose forbidden pairs are
-  corrected and whose `ill` gives NaI with `UndefinedOperation`, `nai()` and
+  12.12), GAOL v5. The interval part of every decorated function, `fma`
+  included, is that of the bare one. `new_dec()`, `set_dec()`, whose
+  forbidden pairs are corrected and whose `ill` gives NaI with `UndefinedOperation`, `nai()` and
   the parts, `interval_part()` of NaI signalling `IntvlPartOfNaI`; the
   decorated constructors, NaI with one `UndefinedOperation` where the bare one
   fails; for each operation, the decoration at the edges of its domain (`sqrt`
