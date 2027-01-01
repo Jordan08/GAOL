@@ -71,6 +71,8 @@ namespace gaol_detail {
     static GAOL_INLINE type not_point_function(type m) { return m; }
     static GAOL_INLINE type no_value(type m) { return m; }
     static GAOL_INLINE bool invalid(type) { return false; }
+    static GAOL_INLINE bool holds_iota(type m) { return m; }
+    static GAOL_INLINE type constant(const gaol_core::interval&) { return false; }
     // x + d for an infinite d or a NaN, which is no real number, is {iota}
     static GAOL_INLINE type no_number() { return true; }
     // == compares the sets: iota in both or in neither
