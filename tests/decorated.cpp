@@ -418,7 +418,7 @@ public:
     TEST_TRUE(!(a != made) && signals(0, 0, 1));
     reset();
     // NaI has no operand to check
-    TEST_TRUE(!(gaol::nai() == a) && !(gaol::nai() != a) && no_signal());
+    TEST_TRUE(!(gaol::nai() == a) && gaol::nai() != a && a != gaol::nai() && no_signal());
     gaol::set_invalid_operand_mode(false);
     TEST_TRUE(z.decoration_part() == decoration::trv);
 #endif
@@ -884,9 +884,9 @@ public:
     TEST_TRUE(interior(dv(1.5, 2.0, decoration::com), a) && disjoint(a, dv(4.0, 5.0, decoration::com)));
     TEST_TRUE(overlap(a, dv(2.0, 4.0, decoration::com)) == overlapping_state::overlaps);
     TEST_TRUE(overlap(empty_trv(), a) == overlapping_state::firstEmpty);
-    // == and != of gaol_core, false for NaI both
+    // == of gaol_core is false for NaI, and != its negation
     TEST_TRUE(a == dv(1.0, 3.0, decoration::com) && !(a != dv(1.0, 3.0, decoration::com)));
-    TEST_TRUE(!(n == n) && !(n != n) && !(a == n) && !(a != n));
+    TEST_TRUE(!(n == n) && n != n && !(a == n) && a != n && n != a);
     TEST_TRUE(no_signal());
     // overlap() with NaI, to which the standard gives no value: NaI taken as
     // the empty set, after one signal of UndefinedOperation (GAOL v5)

@@ -1497,8 +1497,9 @@ whatever the bare operation gives for the empty set (the union of the empty
 set and `[1, 2]` is `[1, 2]`, that of NaI and `[1, 2]` NaI). `mulRevToPair`
 follows 12.12.3: the quotient decorated as the division where it is one, `trv`
 otherwise. The numeric functions of `gaol_ieee1788` return NaN for NaI, its
-boolean functions `false` (`equal(NaI, NaI)` included), and `==` and `!=` of
-`gaol_core` are false where an operand is NaI (11.7.2), and compare the iota
+boolean functions `false` (`equal(NaI, NaI)` included), and `==` of
+`gaol_core` is false where an operand is NaI (11.7.2), `!=`, its negation,
+true, as `x != x` for a NaN. Both compare the iota
 of the [total intervals](#total-intervals-iota-gaol-v5) besides the interval
 parts; `overlap()`, to which the standard gives no value for NaI, takes it as
 the empty set after a signal of `UndefinedOperation`. `operator<<` writes the
@@ -1682,8 +1683,8 @@ int main()
   `cancel_minus()`, `cancel_plus()`, `integer()` and `%` keep the iota of their
   inputs.
 - **Equality.** `==` and `!=` compare sets, for both types: `[1, 2]` and
-  `[1, 2]` ∪ {iota} are not equal. The decoration is not compared, and `==` and
-  `!=` of decorated intervals stay false for NaI. `equal()` and the other
+  `[1, 2]` ∪ {iota} are not equal. The decoration is not compared; for a NaI
+  operand `==` is false and `!=` true. `equal()` and the other
   relations of `gaol_ieee1788`, and its numeric functions, read the interval
   part of a decorated interval alone, as the standard has them.
 - **The names of the standard.** `gaol_ieee1788` takes total intervals under

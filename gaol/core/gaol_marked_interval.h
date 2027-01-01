@@ -439,8 +439,8 @@ namespace gaol_core {
 
     /*!
       Set equality (GAOL v5): the same interval parts, and iota in both or in
-      neither, the decorations aside; false for NaI. equal() of 10.5.10
-      compares the interval parts alone
+      neither, the decorations aside; false for NaI, which equals nothing,
+      itself included. equal() of 10.5.10 compares the interval parts alone
     */
     GAOL_NODISCARD friend GAOL_INLINE bool operator==(const Derived& x, const Derived& y)
     {
@@ -448,14 +448,17 @@ namespace gaol_core {
         && !gaol_detail::invalid_operand(gaol_detail::part(x), gaol_detail::part(y))
         && gaol_detail::part(x).set_eq(gaol_detail::part(y)) && Mark::same(gaol_detail::mark_of(x), gaol_detail::mark_of(y));
     }
-    //! The negation of ==, false for NaI as the other comparisons are; both are
-    //! false, after a signal, for an object that holds no interval where the
-    //! mode of the thread asks for InvalidOperand, as for the bare intervals
+    /*!
+      The negation of ==, true therefore for a NaI operand, as x != x is for a
+      NaN (GAOL v5, decided on 2027-01-01). Both are false, after a signal, for
+      an object that holds no interval where the mode of the thread asks for
+      InvalidOperand, as for the bare intervals
+    */
     GAOL_NODISCARD friend GAOL_INLINE bool operator!=(const Derived& x, const Derived& y)
     {
-      return !Mark::invalid(gaol_detail::mark_of(x)) && !Mark::invalid(gaol_detail::mark_of(y))
-        && !gaol_detail::invalid_operand(gaol_detail::part(x), gaol_detail::part(y))
-        && !(gaol_detail::part(x).set_eq(gaol_detail::part(y)) && Mark::same(gaol_detail::mark_of(x), gaol_detail::mark_of(y)));
+      return !gaol_detail::invalid_operand(gaol_detail::part(x), gaol_detail::part(y))
+        && (Mark::invalid(gaol_detail::mark_of(x)) || Mark::invalid(gaol_detail::mark_of(y))
+            || !(gaol_detail::part(x).set_eq(gaol_detail::part(y)) && Mark::same(gaol_detail::mark_of(x), gaol_detail::mark_of(y))));
     }
 
     /*
