@@ -741,8 +741,9 @@ namespace gaol_ieee1788 {
     d-textToInterval(s) of 12.12.7 (GAOL v5), C++ having no two functions of
     the same name that differ by their result only: y_d for a decorated
     literal (12.11.4), "[1, 2]_com", NaI for "[nai]", and newDec(y) for a text
-    that textToInterval(s) reads as y. NaI for any other, after a signal of
-    UndefinedOperation, one that holds a literal of no interval ("[2, 1]") or a
+    that textToInterval(s) reads as y. A literal with _trv or without
+    decoration, followed by " U {iota}", is its value with iota, decorated trv.
+    NaI for any other, after a signal of UndefinedOperation, one that holds a literal of no interval ("[2, 1]") or a
     decoration that 11.4 forbids ("[empty]_def", "[1, inf]_com") included; com
     is dac where a bounded literal overflows, "[1, 1e400]_com". Blanks may
     stand before the decoration, which 12.11.4 has not. See
