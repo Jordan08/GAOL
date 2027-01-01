@@ -37,6 +37,11 @@ using gaol::decoration;
 
 namespace {
 
+  // An enumeration as an order, with a unary + of its own, which is not to be
+  // called: +q would give it again, and the same function again, for ever
+  enum plus_order : int { plus_three = 3 };
+  plus_order operator+(plus_order p) { return p; }
+
   const double inf = std::numeric_limits<double>::infinity();
 
   typedef interval (*B0)(const interval&);
@@ -385,6 +390,15 @@ public:
     TEST_SEQ(gaol_ieee1788::rootnRev(interval(2.0), huge), gaol::pown_rel(interval(2.0), (1LL << 32) + 3, interval::universe()));
     TEST_SEQ(gaol_ieee1788::rootnRev(interval(2.0), interval(0.0, 10.0), huge), root);
     TEST_TRUE(is_trivial(gaol_ieee1788::rootnRev(dec(interval(2.0)), dec(interval(0.0, 10.0)), huge), root));
+    const interval two(2.0), wide(0.0, 10.0), eight(8.0);
+    TEST_SEQ(gaol::pown_rel(two, plus_three, wide), eight);
+    TEST_SEQ(gaol_ieee1788::rootnRev(two, plus_three), eight);
+    TEST_SEQ(gaol_ieee1788::rootnRev(two, wide, plus_three), eight);
+    TEST_TRUE(is_trivial(gaol::pown_rel(dec(two), plus_three, dec(wide)), eight));
+    TEST_TRUE(is_trivial(gaol::nth_root_rel(dec(eight), plus_three, dec(wide)), gaol::nth_root_rel(eight, 3, wide)));
+    TEST_TRUE(is_trivial(gaol_ieee1788::rootnRev(dec(two), plus_three), eight));
+    TEST_TRUE(is_trivial(gaol_ieee1788::rootnRev(dec(two), dec(wide), plus_three), eight));
+    TEST_TRUE(+plus_three == plus_three);
   }
 
   void test_braces_make_bare_intervals()
