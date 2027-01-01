@@ -4770,6 +4770,18 @@ int main()
       int arity; // 1: x, 2: x and y, a double being y.left(), 3: x, y and z
       interval (*run)(const interval& x, const interval& y, const interval& z);
     };
+#define GAOL_FLUSH_REVERSE_1(name) \
+      { #name "(x, y)", 2, [](const interval& x, const interval& y, const interval&) { return name(x, y); } }, \
+      { #name "(x U iota, y)", 2, [](const interval& x, const interval& y, const interval&) { \
+          return name(total_interval::with_iota(x), total_interval(y)).interval_part(); } }
+#define GAOL_FLUSH_REVERSE_2(name) \
+      { #name "(x, y, z)", 3, [](const interval& x, const interval& y, const interval& z) { return name(x, y, z); } }, \
+      { #name "(x U iota, y, z)", 3, [](const interval& x, const interval& y, const interval& z) { \
+          return name(total_interval::with_iota(x), total_interval(y), total_interval(z)).interval_part(); } }
+#define GAOL_FLUSH_REVERSE_3(name) \
+      { #name "(x, y, z, z)", 3, [](const interval& x, const interval& y, const interval& z) { return name(x, y, z, z); } }
+#define GAOL_FLUSH_REVERSE_N(name, q) \
+      { #name "(x, " #q ", y)", 2, [](const interval& x, const interval& y, const interval&) { return name(x, q, y); } }
     const FlushOperation flush_operations[] = {
       { "sqr(x)", 1, [](const interval& x, const interval&, const interval&) { return sqr(x); } },
       { "sqrt(x)", 1, [](const interval& x, const interval&, const interval&) { return sqrt(x); } },
@@ -4854,6 +4866,69 @@ int main()
       { "atanh_rel(x, y)", 2, [](const interval& x, const interval& y, const interval&) { return atanh_rel(x, y); } },
       { "sign_rel(x, y)", 2, [](const interval& x, const interval& y, const interval&) { return sign_rel(x, y); } },
       { "floor_rel(x, y)", 2, [](const interval& x, const interval& y, const interval&) { return floor_rel(x, y); } },
+      // Bounds of the pieces of acospi_rel() that are subnormal and differ, which the hull of the pieces compares
+      // (GAOL v5); the literals are no computation, which the modes would flush
+      { "acospi_rel(c, x), x around 0 from below", 1, [](const interval&, const interval&, const interval&) {
+          return acospi_rel(interval(-0x1p-1074, 0x1p60), interval(-0x3p-1074, 0x1p-1022)); } },
+      { "acospi_rel(c, x), x around 0 from above", 1, [](const interval&, const interval&, const interval&) {
+          return acospi_rel(interval(-0x1p-1074, 0x1p60), interval(-0x1p-1022, 0x3p-1074)); } },
+      // The other reverses, of bare intervals, and of total ones with iota in the result, which keeps the values
+      // outside the domain (GAOL v5); fma_rel() and fma_addend_rel() take z twice
+      GAOL_FLUSH_REVERSE_1(sqr_rel),
+      GAOL_FLUSH_REVERSE_1(rsqrt_rel),
+      GAOL_FLUSH_REVERSE_1(inverse_rel),
+      GAOL_FLUSH_REVERSE_1(exp_rel),
+      GAOL_FLUSH_REVERSE_1(exp2_rel),
+      GAOL_FLUSH_REVERSE_1(exp10_rel),
+      GAOL_FLUSH_REVERSE_1(expm1_rel),
+      GAOL_FLUSH_REVERSE_1(exp2m1_rel),
+      GAOL_FLUSH_REVERSE_1(exp10m1_rel),
+      GAOL_FLUSH_REVERSE_1(log_rel),
+      GAOL_FLUSH_REVERSE_1(log2_rel),
+      GAOL_FLUSH_REVERSE_1(log10_rel),
+      GAOL_FLUSH_REVERSE_1(log1p_rel),
+      GAOL_FLUSH_REVERSE_1(log2p1_rel),
+      GAOL_FLUSH_REVERSE_1(log10p1_rel),
+      GAOL_FLUSH_REVERSE_1(sin_rel),
+      GAOL_FLUSH_REVERSE_1(cos_rel),
+      GAOL_FLUSH_REVERSE_1(tan_rel),
+      GAOL_FLUSH_REVERSE_1(sinpi_rel),
+      GAOL_FLUSH_REVERSE_1(cospi_rel),
+      GAOL_FLUSH_REVERSE_1(tanpi_rel),
+      GAOL_FLUSH_REVERSE_1(asinpi_rel),
+      GAOL_FLUSH_REVERSE_1(acospi_rel),
+      GAOL_FLUSH_REVERSE_1(atanpi_rel),
+      GAOL_FLUSH_REVERSE_1(sinh_rel),
+      GAOL_FLUSH_REVERSE_1(cosh_rel),
+      GAOL_FLUSH_REVERSE_1(tanh_rel),
+      GAOL_FLUSH_REVERSE_1(ceil_rel),
+      GAOL_FLUSH_REVERSE_1(trunc_rel),
+      GAOL_FLUSH_REVERSE_1(round_ties_to_even_rel),
+      GAOL_FLUSH_REVERSE_1(round_ties_to_away_rel),
+      GAOL_FLUSH_REVERSE_1(erf_rel),
+      GAOL_FLUSH_REVERSE_1(erfc_rel),
+      GAOL_FLUSH_REVERSE_2(add_rel),
+      GAOL_FLUSH_REVERSE_2(sub_rel_x),
+      GAOL_FLUSH_REVERSE_2(sub_rel_y),
+      GAOL_FLUSH_REVERSE_2(div_rel),
+      GAOL_FLUSH_REVERSE_2(div_rel_x),
+      GAOL_FLUSH_REVERSE_2(div_rel_y),
+      GAOL_FLUSH_REVERSE_2(max_rel),
+      GAOL_FLUSH_REVERSE_2(min_rel),
+      GAOL_FLUSH_REVERSE_2(atan2_rel_y),
+      GAOL_FLUSH_REVERSE_2(atan2_rel_x),
+      GAOL_FLUSH_REVERSE_2(atan2pi_rel_y),
+      GAOL_FLUSH_REVERSE_2(atan2pi_rel_x),
+      GAOL_FLUSH_REVERSE_2(pow_rel),
+      GAOL_FLUSH_REVERSE_2(pow_exponent_rel),
+      GAOL_FLUSH_REVERSE_2(pow_standard_rel),
+      GAOL_FLUSH_REVERSE_2(pow_standard_exponent_rel),
+      GAOL_FLUSH_REVERSE_2(hypot_rel),
+      GAOL_FLUSH_REVERSE_2(compoundm1_rel),
+      GAOL_FLUSH_REVERSE_2(compoundm1_exponent_rel),
+      GAOL_FLUSH_REVERSE_3(fma_rel),
+      GAOL_FLUSH_REVERSE_3(fma_addend_rel),
+      GAOL_FLUSH_REVERSE_N(pown_rel, 3), GAOL_FLUSH_REVERSE_N(pown_rel, -2),
       { "cancel_minus(x, y)", 2, [](const interval& x, const interval& y, const interval&) { return cancel_minus(x, y); } },
       { "cancel_plus(x, y)", 2, [](const interval& x, const interval& y, const interval&) { return cancel_plus(x, y); } },
       { "hausdorff(x, y)", 2, [](const interval& x, const interval& y, const interval&) { return interval(hausdorff(x, y)); } },

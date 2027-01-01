@@ -30,10 +30,10 @@
   and an integer as the tightest interval containing it, decorated com,
   the functions of Table 9.1 and of Table 10.5 that GAOL has, the
   cancellative operations, the intersection and the union, which decorate
-  their results trv (11.7.1). The reverse functions, the numeric and the
-  boolean functions take decorated intervals in gaol_ieee1788 alone: the
-  first decorate their results trv, the others discard the decorations and
-  return NaN or false for NaI (11.7.2).
+  their results trv (11.7.1), as the reverse functions do, under their names
+  of GAOL and those of the standard in gaol_ieee1788. The numeric and the
+  boolean functions take decorated intervals in gaol_ieee1788 alone: they
+  discard the decorations and return NaN or false for NaI (11.7.2).
   They are written and read as the decorated literals of 12.11.4,
   "[1, 2]_com", by operator<<, exact_string(), operator>> and
   textToDecoratedInterval() of gaol and of gaol_ieee1788.
@@ -326,6 +326,74 @@ namespace gaol_detail {
   using gaol_core::decorated_interval;
   GAOL_PUBLIC std::string exact_string(const decorated_interval& x);
   GAOL_PUBLIC std::string interval_to_text(const decorated_interval& x);
+
+  // The reverse functions (gaol/core/gaol_marked_reverse.cpp)
+  GAOL_PUBLIC decorated_interval sqr_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval sqrt_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval rsqrt_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval inverse_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval invabs_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval exp_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval exp2_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval exp10_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval expm1_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval exp2m1_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval exp10m1_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval log_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval log2_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval log10_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval log1p_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval log2p1_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval log10p1_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval sin_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval cos_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval tan_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval asin_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval acos_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval atan_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval sinpi_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval cospi_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval tanpi_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval asinpi_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval acospi_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval atanpi_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval sinh_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval cosh_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval tanh_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval asinh_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval acosh_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval atanh_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval sign_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval ceil_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval floor_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval trunc_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval round_ties_to_even_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval round_ties_to_away_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval erf_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval erfc_rel(const decorated_interval& c, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval add_rel(const decorated_interval& z, const decorated_interval& y, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval sub_rel_x(const decorated_interval& z, const decorated_interval& y, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval sub_rel_y(const decorated_interval& z, const decorated_interval& x, const decorated_interval& y);
+  GAOL_PUBLIC decorated_interval div_rel(const decorated_interval& z, const decorated_interval& y, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval div_rel_x(const decorated_interval& z, const decorated_interval& y, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval div_rel_y(const decorated_interval& z, const decorated_interval& x, const decorated_interval& y);
+  GAOL_PUBLIC decorated_interval max_rel(const decorated_interval& z, const decorated_interval& y, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval min_rel(const decorated_interval& z, const decorated_interval& y, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval atan2_rel_y(const decorated_interval& z, const decorated_interval& x, const decorated_interval& y);
+  GAOL_PUBLIC decorated_interval atan2_rel_x(const decorated_interval& z, const decorated_interval& y, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval atan2pi_rel_y(const decorated_interval& z, const decorated_interval& x, const decorated_interval& y);
+  GAOL_PUBLIC decorated_interval atan2pi_rel_x(const decorated_interval& z, const decorated_interval& y, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval pow_rel(const decorated_interval& z, const decorated_interval& y, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval pow_exponent_rel(const decorated_interval& z, const decorated_interval& h, const decorated_interval& y);
+  GAOL_PUBLIC decorated_interval pow_standard_rel(const decorated_interval& z, const decorated_interval& y, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval pow_standard_exponent_rel(const decorated_interval& z, const decorated_interval& h, const decorated_interval& y);
+  GAOL_PUBLIC decorated_interval hypot_rel(const decorated_interval& z, const decorated_interval& y, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval compoundm1_rel(const decorated_interval& z, const decorated_interval& y, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval compoundm1_exponent_rel(const decorated_interval& z, const decorated_interval& h, const decorated_interval& y);
+  GAOL_PUBLIC decorated_interval fma_rel(const decorated_interval& z, const decorated_interval& b, const decorated_interval& d, const decorated_interval& a);
+  GAOL_PUBLIC decorated_interval fma_addend_rel(const decorated_interval& z, const decorated_interval& a, const decorated_interval& b, const decorated_interval& d);
+  GAOL_PUBLIC decorated_interval nth_root_rel(const decorated_interval& c, long long q, const decorated_interval& x);
+  GAOL_PUBLIC decorated_interval pown_rel(const decorated_interval& c, long long q, const decorated_interval& x);
   } // namespace dec
 
 } // namespace gaol_detail
@@ -388,6 +456,113 @@ namespace gaol_core {
   */
   template <int = 0>
   GAOL_NODISCARD GAOL_INLINE std::string exact_string(const decorated_interval& x) { return gaol_detail::dec::exact_string(x); }
+
+  /*
+    The reverse (relational) functions of the decorated intervals (GAOL v5):
+    that of the interval parts, decorated trv, and NaI where an argument is NaI
+    (12.12.4, 11.7.1); the iota of the arguments is not used. The names are
+    those of the bare reverses (gaol/core/gaol_interval_core.h). They are
+    compiled in the library, and called by templates here, which braces cannot
+    deduce: the bare function takes them
+  */
+#define GAOL_DECORATED_REVERSE(name) \
+  template <int = 0> \
+  GAOL_NODISCARD GAOL_INLINE decorated_interval name(const decorated_interval& c, const decorated_interval& x) \
+  { return gaol_detail::dec::name(c, x); }
+#define GAOL_DECORATED_REVERSE_2(name, y, x) \
+  template <int = 0> \
+  GAOL_NODISCARD GAOL_INLINE decorated_interval name(const decorated_interval& c, const decorated_interval& y, \
+                                                     const decorated_interval& x) \
+  { return gaol_detail::dec::name(c, y, x); }
+#define GAOL_DECORATED_REVERSE_3(name, a, b, x) \
+  template <int = 0> \
+  GAOL_NODISCARD GAOL_INLINE decorated_interval name(const decorated_interval& c, const decorated_interval& a, \
+                                                     const decorated_interval& b, const decorated_interval& x) \
+  { return gaol_detail::dec::name(c, a, b, x); }
+
+  GAOL_DECORATED_REVERSE(sqr_rel)
+  GAOL_DECORATED_REVERSE(sqrt_rel)
+  GAOL_DECORATED_REVERSE(rsqrt_rel)
+  GAOL_DECORATED_REVERSE(inverse_rel)
+  GAOL_DECORATED_REVERSE(invabs_rel)
+  GAOL_DECORATED_REVERSE(exp_rel)
+  GAOL_DECORATED_REVERSE(exp2_rel)
+  GAOL_DECORATED_REVERSE(exp10_rel)
+  GAOL_DECORATED_REVERSE(expm1_rel)
+  GAOL_DECORATED_REVERSE(exp2m1_rel)
+  GAOL_DECORATED_REVERSE(exp10m1_rel)
+  GAOL_DECORATED_REVERSE(log_rel)
+  GAOL_DECORATED_REVERSE(log2_rel)
+  GAOL_DECORATED_REVERSE(log10_rel)
+  GAOL_DECORATED_REVERSE(log1p_rel)
+  GAOL_DECORATED_REVERSE(log2p1_rel)
+  GAOL_DECORATED_REVERSE(log10p1_rel)
+  GAOL_DECORATED_REVERSE(sin_rel)
+  GAOL_DECORATED_REVERSE(cos_rel)
+  GAOL_DECORATED_REVERSE(tan_rel)
+  GAOL_DECORATED_REVERSE(asin_rel)
+  GAOL_DECORATED_REVERSE(acos_rel)
+  GAOL_DECORATED_REVERSE(atan_rel)
+  GAOL_DECORATED_REVERSE(sinpi_rel)
+  GAOL_DECORATED_REVERSE(cospi_rel)
+  GAOL_DECORATED_REVERSE(tanpi_rel)
+  GAOL_DECORATED_REVERSE(asinpi_rel)
+  GAOL_DECORATED_REVERSE(acospi_rel)
+  GAOL_DECORATED_REVERSE(atanpi_rel)
+  GAOL_DECORATED_REVERSE(sinh_rel)
+  GAOL_DECORATED_REVERSE(cosh_rel)
+  GAOL_DECORATED_REVERSE(tanh_rel)
+  GAOL_DECORATED_REVERSE(asinh_rel)
+  GAOL_DECORATED_REVERSE(acosh_rel)
+  GAOL_DECORATED_REVERSE(atanh_rel)
+  GAOL_DECORATED_REVERSE(sign_rel)
+  GAOL_DECORATED_REVERSE(ceil_rel)
+  GAOL_DECORATED_REVERSE(floor_rel)
+  GAOL_DECORATED_REVERSE(trunc_rel)
+  GAOL_DECORATED_REVERSE(round_ties_to_even_rel)
+  GAOL_DECORATED_REVERSE(round_ties_to_away_rel)
+  GAOL_DECORATED_REVERSE(erf_rel)
+  GAOL_DECORATED_REVERSE(erfc_rel)
+  GAOL_DECORATED_REVERSE_2(add_rel, y, x)
+  GAOL_DECORATED_REVERSE_2(sub_rel_x, y, x)
+  GAOL_DECORATED_REVERSE_2(sub_rel_y, x, y)
+  GAOL_DECORATED_REVERSE_2(div_rel, y, x)
+  GAOL_DECORATED_REVERSE_2(div_rel_x, y, x)
+  GAOL_DECORATED_REVERSE_2(div_rel_y, x, y)
+  GAOL_DECORATED_REVERSE_2(max_rel, y, x)
+  GAOL_DECORATED_REVERSE_2(min_rel, y, x)
+  GAOL_DECORATED_REVERSE_2(atan2_rel_y, x, y)
+  GAOL_DECORATED_REVERSE_2(atan2_rel_x, y, x)
+  GAOL_DECORATED_REVERSE_2(atan2pi_rel_y, x, y)
+  GAOL_DECORATED_REVERSE_2(atan2pi_rel_x, y, x)
+  GAOL_DECORATED_REVERSE_2(pow_rel, y, x)
+  GAOL_DECORATED_REVERSE_2(pow_exponent_rel, h, y)
+  GAOL_DECORATED_REVERSE_2(pow_standard_rel, y, x)
+  GAOL_DECORATED_REVERSE_2(pow_standard_exponent_rel, h, y)
+  GAOL_DECORATED_REVERSE_2(hypot_rel, y, x)
+  GAOL_DECORATED_REVERSE_2(compoundm1_rel, y, x)
+  GAOL_DECORATED_REVERSE_2(compoundm1_exponent_rel, h, y)
+  GAOL_DECORATED_REVERSE_3(fma_rel, b, d, a)
+  GAOL_DECORATED_REVERSE_3(fma_addend_rel, a, b, d)
+  //! {t in x | t^q is in c}, the reverse of pown(x, q), as that of a bare interval
+  template <class D, class T, gaol_detail::if_decorated<D> = 0, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE decorated_interval nth_root_rel(const D& c, T q, const decorated_interval& x)
+  { return gaol_detail::dec::nth_root_rel(c, gaol_detail::integer_as_long_long(q), x); }
+  //! {t in x | nth_root(t, q) is in c}, the reverse of nth_root(x, q)
+  template <class D, class T, gaol_detail::if_decorated<D> = 0, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE decorated_interval pown_rel(const D& c, T q, const decorated_interval& x)
+  { return gaol_detail::dec::pown_rel(c, gaol_detail::integer_as_long_long(q), x); }
+  // q an unscoped enumeration: the integer it promotes to
+  template <class D, class T, gaol_detail::if_decorated<D> = 0, gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE decorated_interval nth_root_rel(const D& c, T q, const decorated_interval& x)
+  { return nth_root_rel(c, +static_cast<typename std::underlying_type<T>::type>(q), x); }
+  template <class D, class T, gaol_detail::if_decorated<D> = 0, gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD GAOL_INLINE decorated_interval pown_rel(const D& c, T q, const decorated_interval& x)
+  { return pown_rel(c, +static_cast<typename std::underlying_type<T>::type>(q), x); }
+
+#undef GAOL_DECORATED_REVERSE
+#undef GAOL_DECORATED_REVERSE_2
+#undef GAOL_DECORATED_REVERSE_3
 
 } // namespace gaol_core
 

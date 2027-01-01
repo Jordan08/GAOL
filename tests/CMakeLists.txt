@@ -102,6 +102,8 @@ set(GAOL_TESTS
   iota
   # Their reverse functions, checked against the forward ones (GAOL v5)
   iota_reverse
+  # The reverse functions written once for every kind of interval (GAOL v5)
+  marked_reverse
 )
 # The rounding direction after the automatic cleanup of GAOL, read after the
 # end of main() by a function registered in a constructor of priority 101,

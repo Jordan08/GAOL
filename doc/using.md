@@ -721,6 +721,40 @@ next to `using namespace std;`, where it is ambiguous with the class template
 provide. The exceptions of the standard are signalled to a handler: see [The
 exceptions of IEEE 1788-2015](#the-exceptions-of-ieee-1788-2015).
 
+### The names of the reverse functions
+
+`gaol_ieee1788` names the reverse functions (GAOL v5), all but `pow_rel` and
+`pow_exponent_rel`, which reverse a `pow` it does not have. Those of Table 10.1
+of the standard are `sqrRev`, `absRev`, `pownRev`, `sinRev`, `cosRev`, `tanRev`,
+`coshRev`, `mulRev`, `powRev1`, `powRev2`, `atan2Rev1` and `atan2Rev2`, and
+`sinhRev` and `tanhRev` are named after `coshRev`. The standard has none for the
+other functions: theirs are named in its style, `fRev` reversing f. They take
+the other arguments of f, then c, where f must lie, then the argument that is
+contracted, [−∞, +∞] when left out, and take bare, decorated or [total
+intervals](#total-intervals-iota-gaol-v5).
+
+| `gaol_ieee1788` | The x (or y) kept | `gaol` |
+|---|---|---|
+| `sqrtRev(c, x)`, `rSqrtRev`, `recipRev` | sqrt(x), rSqrt(x), 1/x in c | `sqr_rel`, `rsqrt_rel`, `inverse_rel` |
+| `expRev(c, x)`, `exp2Rev`, `exp10Rev`, `expm1Rev`, `exp2m1Rev`, `exp10m1Rev` | exp(x)... in c | `log_rel`, `log2_rel`, `log10_rel`, `log1p_rel`, `log2p1_rel`, `log10p1_rel` |
+| `logRev(c, x)`, `log2Rev`, `log10Rev`, `logp1Rev`, `log2p1Rev`, `log10p1Rev` | log(x)... in c | `exp_rel`, `exp2_rel`, `exp10_rel`, `expm1_rel`, `exp2m1_rel`, `exp10m1_rel` |
+| `asinRev(c, x)`, `acosRev`, `atanRev`, `asinhRev`, `acoshRev`, `atanhRev` | asin(x)... in c | `sin_rel`, `cos_rel`, `tan_rel`, `sinh_rel`, `cosh_rel`, `tanh_rel` |
+| `sinPiRev(c, x)`, `cosPiRev`, `tanPiRev`, `asinPiRev`, `acosPiRev`, `atanPiRev` | sinPi(x)... in c | `asinpi_rel`, `acospi_rel`, `atanpi_rel`, `sinpi_rel`, `cospi_rel`, `tanpi_rel` |
+| `signRev(c, x)`, `ceilRev`, `floorRev`, `truncRev`, `roundTiesToEvenRev`, `roundTiesToAwayRev`, `erfRev`, `erfcRev` | sign(x)... in c | `sign_rel`, `ceil_rel`, `floor_rel`, `trunc_rel`, `round_ties_to_even_rel`, `round_ties_to_away_rel`, `erf_rel`, `erfc_rel` |
+| `rootnRev(c, x, q)` | rootn(x, q) in c | `pown_rel(c, q, x)` |
+| `addRev(b, c, x)`, `subRev1(b, c, x)`, `divRev1(b, c, x)` | x + b, x − b, x / b in c | `add_rel(c, b, x)`, `sub_rel_x(c, b, x)`, `div_rel_x(c, b, x)` |
+| `subRev2(a, c, x)`, `divRev2(a, c, x)` | a − x, a / x in c | `sub_rel_y(c, a, x)`, `div_rel_y(c, a, x)` |
+| `maxRev(b, c, x)`, `minRev(b, c, x)`, `hypotRev(b, c, x)` | max, min, hypot of x and b in c | `max_rel(c, b, x)`, `min_rel`, `hypot_rel` |
+| `atan2PiRev1(x, c, y)`, `atan2PiRev2(y, c, x)` | atan2Pi(y, x) in c | `atan2pi_rel_y(c, x, y)`, `atan2pi_rel_x(c, y, x)` |
+| `compoundm1Rev1(b, c, x)`, `compoundm1Rev2(a, c, x)` | compoundm1(x, b), compoundm1(a, x) in c | `compoundm1_rel(c, b, x)`, `compoundm1_exponent_rel(c, a, x)` |
+| `fmaRev1(b, d, c, x)`, `fmaRev2(a, d, c, x)`, `fmaRev3(a, b, c, x)` | x·b + d, a·x + d, a·b + x in c | `fma_rel(c, b, d, x)`, `fma_rel(c, a, d, x)`, `fma_addend_rel(c, a, b, x)` |
+
+The `pow` of `gaol`, which takes negative bases with integer exponents, is not
+the `pow` of the standard, whose reverses are `powRev1` and `powRev2`: its own,
+`pow_rel` and `pow_exponent_rel`, are in `gaol` alone.
+`rootnRev` and `pown_rel` refuse a floating-point order, as `nth_root_rel`
+does.
+
 ### The reverse functions of atan2
 
 `atan2_rel_y(c, x, y)` and `atan2_rel_x(c, y, x)` (GAOL v5), `atan2Rev1(x, c,
@@ -1065,9 +1099,9 @@ to it, and `floor_rel([DBL_MAX], x)` at +oo. A z that holds no value of the
 function gives the empty set: `sign_rel([0.5, 0.7], x)` and
 `floor_rel([0.5, 0.7], x)`. IEEE 1788-2015 names and requires only the reverse
 functions of its Table 10.1, which these four are not in: `gaol_ieee1788`
-has no name for them, and a program that opens it calls them as
-`max_rel(z, y, x)` all the same, argument-dependent lookup finding them in
-`gaol_core` (see [The namespaces](#the-namespaces)).
+names them `maxRev`, `minRev`, `signRev` and `floorRev`, with the arguments of
+`mulRev` (see [The names of the reverse
+functions](#the-names-of-the-reverse-functions)).
 
 ## Integers
 
@@ -1458,18 +1492,17 @@ x^0, `[1]_com`), and `def` for a box that holds (0, 0) otherwise
 standard one (`trv` there). The operations that are no interval extensions of
 point functions, the intersection `&`, the union `|`, `cancel_minus()`,
 `cancel_plus()`, `integer()`, the relational division `%` and the reverse
-functions of `gaol_ieee1788`, decorate their results `trv` (11.7.1), and give
-NaI for a NaI input whatever the bare operation gives for the empty set (the
-union of the empty set and `[1, 2]` is `[1, 2]`, that of NaI and `[1, 2]`
-NaI). `mulRevToPair` follows 12.12.3: the quotient decorated as the division
-where it is one, `trv` otherwise. The numeric functions of `gaol_ieee1788`
-return NaN for NaI, its boolean functions `false` (`equal(NaI, NaI)`
-included), and `==` and `!=` of `gaol_core` are false where an operand is NaI
-(11.7.2), and compare the iota of the [total
-intervals](#total-intervals-iota-gaol-v5) besides the interval parts;
-`overlap()`, to which the standard gives no value for NaI, takes it as the
-empty set after a signal of `UndefinedOperation`. `operator<<` writes the name
-of a decoration.
+functions, decorate their results `trv` (11.7.1), and give NaI for a NaI input
+whatever the bare operation gives for the empty set (the union of the empty
+set and `[1, 2]` is `[1, 2]`, that of NaI and `[1, 2]` NaI). `mulRevToPair`
+follows 12.12.3: the quotient decorated as the division where it is one, `trv`
+otherwise. The numeric functions of `gaol_ieee1788` return NaN for NaI, its
+boolean functions `false` (`equal(NaI, NaI)` included), and `==` and `!=` of
+`gaol_core` are false where an operand is NaI (11.7.2), and compare the iota
+of the [total intervals](#total-intervals-iota-gaol-v5) besides the interval
+parts; `overlap()`, to which the standard gives no value for NaI, takes it as
+the empty set after a signal of `UndefinedOperation`. `operator<<` writes the
+name of a decoration.
 
 ```cpp
 #include <iostream>
@@ -1666,8 +1699,8 @@ int main()
   `decorationPart`, `isNaI`) and the constructors (`numsToInterval`,
   `exactToInterval`) take none.
 - **What gives no iota.** `new_dec()` and `set_dec()` make decorated intervals
-  without it, NaI holds none, and the reverse functions of `gaol_ieee1788`
-  give a decorated interval `trv` without it.
+  without it, NaI holds none, and the reverse functions of the decorated
+  intervals give `trv` without it.
 
 **Texts.** `operator<<` writes `" U {iota}"` after the interval part of a
 `total_interval`, or after a decorated literal: `[0, 2] U {iota}`,
@@ -1692,7 +1725,7 @@ order of `div_rel(c, b, x)`.
 
 | Reversed | Reverse |
 |---|---|
-| `sqr`, `abs`, `sin`, `cos`, `tan`, `cosh`, `sinh`, `tanh`, `floor`, `sign` | `sqrt_rel`, `invabs_rel`, `asin_rel`, `acos_rel`, `atan_rel`, `acosh_rel`, `asinh_rel`, `atanh_rel`, `floor_rel`, `sign_rel` (those of the bare intervals) |
+| `sqr`, `abs`, `sin`, `cos`, `tan`, `cosh`, `sinh`, `tanh`, `floor`, `sign` | `sqrt_rel`, `invabs_rel`, `asin_rel`, `acos_rel`, `atan_rel`, `acosh_rel`, `asinh_rel`, `atanh_rel`, `floor_rel`, `sign_rel` |
 | `sqrt`, `rsqrt`, `inverse`, `pow(x, n)`, `nth_root(x, q)` | `sqr_rel`, `rsqrt_rel`, `inverse_rel`, `nth_root_rel`, `pown_rel` |
 | `log`, `log2`, `log10`, `log1p`, `log2p1`, `log10p1` | `exp_rel`, `exp2_rel`, `exp10_rel`, `expm1_rel`, `exp2m1_rel`, `exp10m1_rel` |
 | `exp`, `exp2`, `exp10`, `expm1`, `exp2m1`, `exp10m1` | `log_rel`, `log2_rel`, `log10_rel`, `log1p_rel`, `log2p1_rel`, `log10p1_rel` |
@@ -1753,22 +1786,27 @@ int main()
   iota, nor R(y) where x and z do, and loses solutions so: (7, iota, iota) for
   x = [0, 10], y = [1] ∪ {iota} and z = [5] ∪ {iota}. Its algorithm 5, which
   contracts nothing where z holds iota, is sound and wider.
-- **Tightness.** Those of the bare intervals are theirs. For arguments that are
-  normal doubles, the others are a few doubles wider than the tightest
-  enclosure at most, but `compoundm1_rel`: its last `expm1` multiplies the
+- **Tightness.** The reals of the reverses of the first line, which GAOL had
+  for bare intervals, are computed as before. For arguments that are normal
+  doubles, the others are a few doubles wider than the tightest enclosure at
+  most, but `compoundm1_rel`: its last `expm1` multiplies the
   error of its argument by that argument, at most 710, as the power of
   `pow_rel` does, hence some thousands of doubles for a result next to the
   largest double. A subnormal argument leaves `log1p` few bits, and the
   `compoundm1` reverses no more than that. Going through `log1p` and `expm1`,
   both keep the precision next to 0. `erf_rel` and `erfc_rel` keep x or empty
   it, GAOL having no reverse of `erf()`.
-- **Names.** They are in `gaol_core` and `gaol`, but `pow_standard_rel` and
-  `pow_standard_exponent_rel`, which `gaol` does not name, as it does not name
-  the bare ones: argument-dependent lookup finds them.
+- **Bare and decorated intervals.** Every reverse function takes them too
+  (GAOL v5). The bare one gives the interval part that the total one gives
+  where nothing holds iota. The decorated one gives that of the interval parts
+  decorated `trv`, and NaI for a NaI argument (11.7.1); it does not use the iota
+  of its arguments. A contractor that needs the values outside the domain takes
+  total intervals.
+- **Names.** They are in `gaol_core` and `gaol`; `gaol_ieee1788` has them under
+  [the names of the standard](#the-names-of-the-reverse-functions).
 - **Not provided.** `integer()`, `cancel_minus()`, `cancel_plus()` and
   `pow(x, p)` for a double p have none (`pow_rel` takes `total_interval(p)`);
-  that of −x is `x & -c`, which is exact. The decorated intervals have none:
-  the reverse functions of `gaol_ieee1788` give `trv`, without iota.
+  that of −x is `x & -c`, which is exact.
 
 ## Common errors
 
@@ -1820,10 +1858,9 @@ example; they are listed here for the reader who looks in this page first.
   `decorated_interval` takes the decorated one, nor one of `total_interval` the
   total one: a lambda calls it,
   `[](const decorated_interval& x) { return sqrt(x); }`, and converts to such a
-  pointer. A reverse function that both the bare and the total intervals have,
-  such as `sqrt_rel()` or `max_rel()`, is named twice too:
+  pointer. A reverse function takes the three types (GAOL v5), so that
   `auto f = &gaol::sqrt_rel;` does not compile. There the type of the pointer
-  takes either one, for instance
+  takes any of the three, for instance
   `total_interval (*g)(const total_interval&, const total_interval&) = &gaol::sqrt_rel;`.
 - **Bisection.** `bisect()` and `split()` cut [1, +∞] at `DBL_MAX`, and
   [DBL_MAX, +∞] at `DBL_MAX` again: a loop on `width() > eps` never ends on an

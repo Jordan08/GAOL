@@ -258,8 +258,8 @@ is optional, and \itv{-\infty}{+\infty} when it is left out (10.5.4).
     \ieee{coshRev}) & \code{asinh\_rel}, \code{atanh\_rel(c, x)}\\
   \code{mulRev(b, c, x)} & \code{div\_rel(c, b, x)}\\
   \code{powRev1(b, c, x)}, \code{powRev2(a, c, x)} &
-    \code{pow\_rel(c, b, x)},
-    \code{pow\_exponent\_rel(c, a, x)}\newinvfive\\
+    \code{pow\_standard\_rel(c, b, x)},
+    \code{pow\_standard\_exponent\_rel(c, a, x)}\newinvfive\\
   \code{atan2Rev1(x, c, y)}, \code{atan2Rev2(y, c, x)} &
     \code{atan2\_rel\_y(c, x, y)},
     \code{atan2\_rel\_x(c, y, x)}\newinvfive\\
@@ -376,6 +376,62 @@ is empty. The angles of $c$ beyond $\pi$ are no angle of any point:
 angles go around past $\pi$ gives the two sides of the jump apart,
 \itv{3}{\pi} and \itv{-\pi}{4-2\pi} for \itv{3}{4}, and takes the hull of
 the two results.
+
+\paragraph{The names of the reverse functions.}\label{sec:ieee1788-reverse-names}
+\cindex{reverse functions!names}%
+\code{gaol\_ieee1788} names the reverse functions of GAOL,\newinvfive{} all but
+\code{pow\_rel} and \code{pow\_exponent\_rel}, which reverse a \code{pow} it
+does not have. Those
+of Table~10.1 of the standard are in Table~\ref{tab:arithmetic-reverse}; the
+standard has none for the other functions, whose reverses are named in its
+style, \code{fRev} reversing \code{f}. They take the other arguments of
+\code{f}, then $c$, where \code{f} must lie, then the argument that is
+contracted, \itv{-\infty}{+\infty} when left out, and take bare, decorated or
+total intervals (Table~\ref{tab:ieee1788-reverse-names},
+Section~\ref{sec:total-intervals}). The \code{pow} of
+\code{gaol}, which takes negative bases with integer exponents, is not that of
+the standard, whose reverses are \ieee{powRev1} and \ieee{powRev2}: its own,
+\code{pow\_rel} and \code{pow\_exponent\_rel}, are in \code{gaol} alone.
+\code{rootnRev} and
+\code{pown\_rel} refuse a floating-point order.
+
+\begin{table}[htbp]
+  \centering\renewcommand{\arraystretch}{1.15}
+  \caption{The reverse functions of \code{gaol\_ieee1788} that the standard does not name}
+  \label{tab:ieee1788-reverse-names}
+  \begin{tabular}{p{0.56\textwidth}p{0.36\textwidth}}
+    \hline
+    \multicolumn{1}{c}{\code{gaol\_ieee1788}} & \multicolumn{1}{c}{The argument kept}\\
+    \hline\hline
+    \code{sqrtRev(c, x)}, \code{rSqrtRev}, \code{recipRev} &
+      $\sqrt{x}$, $1/\sqrt{x}$, $1/x$ in $c$\\
+    \code{expRev(c, x)}, \code{exp2Rev}, \code{exp10Rev}, \code{expm1Rev},
+    \code{exp2m1Rev}, \code{exp10m1Rev} & \code{exp(x)}\dots{} in $c$\\
+    \code{logRev(c, x)}, \code{log2Rev}, \code{log10Rev}, \code{logp1Rev},
+    \code{log2p1Rev}, \code{log10p1Rev} & \code{log(x)}\dots{} in $c$\\
+    \code{asinRev(c, x)}, \code{acosRev}, \code{atanRev}, \code{asinhRev},
+    \code{acoshRev}, \code{atanhRev} & \code{asin(x)}\dots{} in $c$\\
+    \code{sinPiRev(c, x)}, \code{cosPiRev}, \code{tanPiRev},
+    \code{asinPiRev}, \code{acosPiRev}, \code{atanPiRev} &
+      \code{sinPi(x)}\dots{} in $c$\\
+    \code{signRev(c, x)}, \code{ceilRev}, \code{floorRev}, \code{truncRev},
+    \code{roundTiesToEvenRev}, \code{roundTiesToAwayRev}, \code{erfRev},
+    \code{erfcRev} & \code{sign(x)}\dots{} in $c$\\
+    \code{rootnRev(c, x, q)} & \code{rootn(x, q)} in $c$\\
+    \code{addRev(b, c, x)}, \code{subRev1}, \code{divRev1} &
+      $x+b$, $x-b$, $x/b$ in $c$\\
+    \code{subRev2(a, c, x)}, \code{divRev2} & $a-x$, $a/x$ in $c$\\
+    \code{maxRev(b, c, x)}, \code{minRev}, \code{hypotRev} &
+      \code{max}, \code{min}, \code{hypot} of $x$ and $b$ in $c$\\
+    \code{atan2PiRev1(x, c, y)}, \code{atan2PiRev2(y, c, x)} &
+      \code{atan2Pi(y, x)} in $c$\\
+    \code{compoundm1Rev1(b, c, x)}, \code{compoundm1Rev2(a, c, x)} &
+      \code{compoundm1(x, b)}, \code{compoundm1(a, x)} in $c$\\
+    \code{fmaRev1(b, d, c, x)}, \code{fmaRev2(a, d, c, x)},
+    \code{fmaRev3(a, b, c, x)} & $xb+d$, $ax+d$, $ab+x$ in $c$\\
+    \hline
+  \end{tabular}
+\end{table}
 
 \section{Reading with the names of the standard}\label{sec:ieee1788-text}
 %%-----------------------------------------------
@@ -834,8 +890,7 @@ with an integer exponent is the integer power $x^0$, $[1]$ with
 one. The operations that are no interval extensions of a point function,
 the intersection, the union, \ieee{cancelMinus}, \ieee{cancelPlus},
 \code{integer()}, the relational division \code{\%} and the reverse
-functions of \code{gaol\_ieee1788}, decorate their results \element{trv}
-(11.7.1), NaI for a NaI
+functions, decorate their results \element{trv} (11.7.1), NaI for a NaI
 input; \ieee{mulRevToPair} follows 12.12.3. The numeric functions of
 \code{gaol\_ieee1788} return NaN for NaI, its boolean functions
 \code{false}, \ieee{equal}$(\textrm{NaI}, \textrm{NaI})$ included, and
@@ -1037,8 +1092,8 @@ domain:
 does; \ieee{cancelMinus}, \ieee{cancelPlus}, \code{integer()} and the
 relational division \code{\%} keep the $\iota$ of their inputs.
 \code{new\_dec()} and \code{set\_dec()} make decorated intervals without it,
-NaI holds none, and the reverse functions of \code{gaol\_ieee1788} give a
-decorated interval \element{trv} without it.
+NaI holds none, and the reverse functions of the decorated intervals give
+\element{trv} without it.
 
 \code{==} and \code{!=} compare sets, for both types: \itv{1}{2} and
 $\itv{1}{2} \cup \{\iota\}$ are not equal. The decoration is not compared, and
@@ -1124,16 +1179,23 @@ a \code{total\_interval} returns the hull of the values of its \emph{last}
 argument for which the constraint holds, $\iota$ among them; the first argument
 is where the result of the reversed function must lie, and the others hold its
 other arguments, in the order of \code{div\_rel(c, b, x)}.\newinvfive{} They
-are in \code{gaol\_core} and \code{gaol}, but \code{pow\_standard\_rel} and
-\code{pow\_standard\_exponent\_rel}, which \code{gaol} does not name, as it
-does not name the bare ones: argument-dependent lookup finds them.
+are in \code{gaol\_core} and \code{gaol}, and \code{gaol\_ieee1788} has them
+under the names of the standard (\pxref{sec:ieee1788-reverse-names}).
+
+Every reverse function takes bare and decorated intervals too. The bare one
+gives the interval part that the total one gives where nothing holds $\iota$.
+The decorated one gives that of the interval parts decorated \element{trv},
+and NaI for a NaI argument (11.7.1); it does not use the $\iota$ of its
+arguments. A contractor that needs the values outside the domain takes total
+intervals.
 
 A reverse takes the name of the inverse function where there is one, as GAOL
 does (\code{sqrt\_rel} reverses \code{sqr}, \code{asin\_rel} reverses
 \code{sin}), and that of the function otherwise:
 
 \begin{itemize}
-\item as for the bare intervals: \code{sqrt\_rel}, \code{invabs\_rel},
+\item those the bare intervals had first (\pxref{sec:relational-arithmetic}):
+  \code{sqrt\_rel}, \code{invabs\_rel},
   \code{asin\_rel}, \code{acos\_rel}, \code{atan\_rel}, \code{acosh\_rel},
   \code{asinh\_rel}, \code{atanh\_rel}, \code{floor\_rel}, \code{sign\_rel},
   \code{div\_rel}, \code{max\_rel}, \code{min\_rel}, \code{atan2\_rel\_y},
@@ -1195,17 +1257,16 @@ for $x = \itv{0}{10}$, $y = [1] \cup \{\iota\}$ and
 $z = [5] \cup \{\iota\}$. Its algorithm~5, which contracts nothing where $z$
 holds $\iota$, is sound and wider.
 
-The reverses that the bare intervals have are theirs. For arguments that are
-normal doubles, the others are a few doubles wider than the tightest enclosure
-at most, but \code{compoundm1\_rel}: its last \code{expm1} multiplies the error
+For arguments that are normal doubles, the reverses after the first item are a
+few doubles wider than the tightest enclosure at most, but \code{compoundm1\_rel}: its last \code{expm1} multiplies the error
 of its argument by that argument, at most 710, as the power of \code{pow\_rel}
 does, hence some thousands of doubles for a result next to the largest double.
 A subnormal argument leaves \code{log1p} few bits, and the \code{compoundm1}
 reverses no more than that. \code{erf\_rel} and \code{erfc\_rel} keep $x$ or
 empty it, GAOL having no reverse of \code{erf}.
 \code{integer()}, the cancellations and \code{pow(x, p)} for a double $p$ have
-no reverse (\code{pow\_rel} takes \code{total\_interval(p)}), that of $-x$ is
-\code{x \& -c}, and the decorated intervals have none.
+no reverse (\code{pow\_rel} takes \code{total\_interval(p)}), and that of $-x$
+is \code{x \& -c}.
 
 \begin{Ex}\label{ex:total-reverse}
 Contracting $x$ under $x + y = z$, then under $y = \sqrt{x}$.
@@ -1257,9 +1318,8 @@ bound is computed: \code{"[1/3, 0x1.5555555555555p-2]"} is the point
 
 \begin{Rem}\label{rem:ieee1788-erf}
 In the other direction, a function of GAOL that the standard does not name
-is not in \code{gaol\_ieee1788} either, but for \code{sinhRev} and
-\code{tanhRev}, which are named after \ieee{coshRev}
-(Table~\ref{tab:ieee1788-operations}), for \code{centeredForm(m, r)}, the
+is not in \code{gaol\_ieee1788} either, but for the reverse functions, named in
+the style of the standard (\pxref{sec:ieee1788-reverse-names}), for \code{centeredForm(m, r)}, the
 constructor \code{interval::centered\_form(m, r)} of a midpoint and a radius
 (\pxref{sec:constructors}), for \code{total\_interval} and
 \code{textToTotalInterval(s)} (\pxref{sec:total-intervals}), for

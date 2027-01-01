@@ -163,7 +163,10 @@ libieeep1788 and on random ones that they are also **accurate**, which the
 standard recommends for inf-sup types, the hulls being computed from the
 definition of each function, apart from GAOL (see
 [the tests](tests.md)); `tests/other_functions.cpp` checks that they keep
-the values they are given, within the number of doubles below.
+the values they are given, within the number of doubles below. The bare
+reverses that GAOL v5 added for the functions that are not in the table
+(`sqr_rel`, `log_rel`...) compute as those of the total intervals, and the
+decorated ones give the same hulls, decorated `trv`.
 
 | IEEE 1788 | GAOL | Tightness | Tests |
 |---|---|---|---|

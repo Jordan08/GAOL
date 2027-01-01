@@ -1076,8 +1076,8 @@ The last argument $x$ of a function of the standard is
       \code{asin\_rel}, \code{acos\_rel}, \code{atan\_rel(c, x)}\\
     \ieee{coshRev}$(c,x)$ & \code{acosh\_rel(c, x)}\\
     \ieee{mulRev}$(b,c,x)$ & \code{div\_rel(c, b, x)}\\
-    \ieee{powRev1}$(b,c,x)$ & \code{pow\_rel(c, b, x)}\newinvfive\\
-    \ieee{powRev2}$(a,c,x)$ & \code{pow\_exponent\_rel(c, a, x)}\newinvfive\\
+    \ieee{powRev1}$(b,c,x)$ & \code{pow\_standard\_rel(c, b, x)}\newinvfive\\
+    \ieee{powRev2}$(a,c,x)$ & \code{pow\_standard\_exponent\_rel(c, a, x)}\newinvfive\\
     \ieee{atan2Rev1}$(b,c,x)$ & \code{atan2\_rel\_y(c, b, x)}\newinvfive\\
     \ieee{atan2Rev2}$(a,c,x)$ & \code{atan2\_rel\_x(c, a, x)}\newinvfive\\
     \hline
@@ -1093,12 +1093,13 @@ integer $p$, $p\leq0$ included. \code{max\_rel}, \code{min\_rel},
 \code{sign\_rel} and \code{floor\_rel} are the reverse functions of $\max$,
 $\min$, $\operatorname{sign}$ and $\operatorname{floor}$ as the standard
 defines them (10.5.4), which it neither names nor requires, Table~10.1 not
-listing them: the namespace \code{gaol\_ieee1788} has no name for them. A
-program that opens that namespace calls them as \code{max\_rel(z, y, x)}
-all the same, argument-dependent lookup finding them in \code{gaol\_core}.
-\code{asinh\_rel} and \code{atanh\_rel}, which Table~10.1 does not list either,
-$\sinh$ and $\tanh$ being one-to-one, are named \code{sinhRev} and \code{tanhRev} in
-\code{gaol\_ieee1788}, after \ieee{coshRev}.\newinvfive
+listing them: the namespace \code{gaol\_ieee1788} names them \code{maxRev},
+\code{minRev}, \code{signRev} and \code{floorRev}, and names every other
+reverse function of GAOL but \code{pow\_rel} and \code{pow\_exponent\_rel}
+in the same way
+(\pxref{sec:ieee1788-reverse-names}), those of $\sinh$ and $\tanh$, which
+Table~10.1 does not list either, $\sinh$ and $\tanh$ being one-to-one, being
+\code{sinhRev} and \code{tanhRev}, after \ieee{coshRev}.\newinvfive
 \end{Rem}
 
 \section{Cancellative addition and subtraction}

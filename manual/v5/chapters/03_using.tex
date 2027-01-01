@@ -957,7 +957,9 @@ the power follow it: \code{pow\_rel(K, J, I)} is the hull of the $x$ of $I$
 with an $x^y$ in $K$ for a $y$ of $J$, and \code{pow\_exponent\_rel(K, H, I)}
 the hull of the $y$ of $I$ with an $x^y$ in $K$ for an $x$ of $H$, $x^y$ being
 the function $h$ that \code{gaol::pow} takes the hull of: the integer power for
-an integer $y$, the real power of the standard elsewhere.\newinvfive{}
+an integer $y$, the real power of the standard elsewhere.\newinvfive{} Every
+reverse function takes bare, decorated and total intervals
+(\pxref{sec:total-reverse}).
 \ieee{powRev1}$(b,c,x)$ and \ieee{powRev2}$(a,c,x)$ of IEEE 1788-2015 (Table
 10.1) reverse the \code{pow} of the standard, that of
 \code{gaol\_ieee1788::pow}, in either namespace: $x^y$ is $e^{y\log x}$ for
@@ -981,9 +983,8 @@ arguments in the order of the relational functions of GAOL. \code{max} and
 \code{min} being symmetric, \code{max\_rel(z, x, y)} contracts $y$, and
 \code{max(x, y) \& z} contracts $z$. IEEE 1788-2015 names and requires only
 the reverse functions of its Table~10.1, which these four are not in:
-\code{gaol\_ieee1788} has no name for them, and a program that opens it calls
-them as \code{max\_rel(z, y, x)} all the same, argument-dependent lookup
-finding them in \code{gaol\_core} (\pxref{sec:namespaces}).
+\code{gaol\_ieee1788} names them \code{maxRev}, \code{minRev}, \code{signRev}
+and \code{floorRev} (\pxref{sec:ieee1788-reverse-names}).
 
 \begin{example}
 interval x(-5.0, 5.0), z(1.0, 2.0);
@@ -1265,10 +1266,9 @@ function of \code{decorated\_interval} or of \code{total\_interval} takes the
 address of the marked function: a lambda that calls it converts to such a
 pointer.
 
-A reverse function that both the bare and the total intervals have, such as
-\code{sqrt\_rel()} or \code{max\_rel()}, is named twice too:
+A reverse function takes the three types, so that
 \code{auto f = \&gaol::sqrt\_rel;} does not compile. There the type of the
-pointer takes either one:
+pointer takes any of the three:
 
 \begin{example}
 total_interval (*g)(const total_interval&,
