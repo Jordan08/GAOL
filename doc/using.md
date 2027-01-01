@@ -1650,14 +1650,15 @@ int main()
   `pow(total_interval(-4.0, -1.0), 2)` is [empty] ∪ {iota}. The numeric
   functions and the order relations (`less`, `strictLess`, `precedes`,
   `strictPrecedes`, `overlap`) read the interval part alone. `isEmpty`,
-  `isEntire`, `isCommonInterval`, `isSingleton`, `equal`, `subset`, `interior`
-  and `disjoint` are those of the sets, iota among their elements: `isEmpty` of
-  {iota} is false, and [1, 2] is a subset of [1, 2] ∪ {iota}, not the other way
-  round. `isMember(m, x)` asks about a number, which iota is not. A reverse
-  function without x takes [-∞, +∞] without iota, as for a bare interval, and
-  its result holds none: `mulRev(b, c, x)` with an x that holds iota keeps it
-  by the rules of `div_rel()`. `mulRevToPair(b, c)` is ([-∞, +∞], [empty])
-  where b and c both hold iota.
+  `equal`, `subset`, `interior` and `disjoint` are those of the sets, iota
+  among their elements: `isEmpty` of {iota} is false, and [1, 2] is a subset of
+  [1, 2] ∪ {iota}, not the other way round. `isEntire`, `isCommonInterval` and
+  `isSingleton` are false where x holds iota, which is no number:
+  `isSingleton` of {iota} is false. `isMember(m, x)` asks about a number, which
+  iota is not. A reverse function without x takes [-∞, +∞] without iota, as for
+  a bare interval, and its result holds none: `mulRev(b, c, x)` with an x that
+  holds iota keeps it by the rules of `div_rel()`. `mulRevToPair(b, c)` is
+  ([-∞, +∞], [empty]) where b and c both hold iota.
   `intervalToText()` writes `" U {iota}"` after the literal, and
   `gaol_ieee1788::textToTotalInterval()` reads it with the names of the
   standard, giving the empty set for a string that is no total interval, where
