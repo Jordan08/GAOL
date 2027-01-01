@@ -150,16 +150,16 @@ Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 
 ## 1. L'état au 1er janvier 2027
 
-- **#519 et #524 à #529, hors des points, fusionnées les 31 décembre et 1er
+- **#519 et #524 à #530, hors des points, fusionnées les 31 décembre et 1er
   janvier** (2.3, 3.123 et 3.124), vers `dev` : `pown`, `rootn` et `pownRev` de
   `gaol_ieee1788` refusent un ordre flottant et prennent une énumération pour
   sa valeur ; `pi_dn`, `pi_up`, `half_pi_dn` et `half_pi_up` sont de nouveau
   déclarés ; `overlapping_state` est un `int` ; un `long double` est encadré.
   Le `ChangeLog` et `doc/differences.md` reçoivent, sans attendre la version,
-  ce qui est fusionné dans `dev` depuis la 5.2.0. Treize pull requests sont
-  ouvertes : #530 (vers `dev`) et douze sur la tâche W (#522, #523, #508, #510,
-  #513, #516, #518, #520, #521, #531, #532 et #533) ; `dev` n'est reporté dans
-  `dev-deco` que jusqu'à #519.
+  ce qui est fusionné dans `dev` depuis la 5.2.0. Douze pull requests sont
+  ouvertes, toutes sur la tâche W (#522, #523, #508, #510, #513, #516, #518,
+  #520, #521, #531, #532 et #533) ; `dev` n'est reporté dans `dev-deco` que
+  jusqu'à #519.
 
 - **#514 et #515, hors des points, fusionnées le 29 décembre** (2.3 et 3.119 à
   3.121) : `interval(const __m128d&)` et `interval(const float64x2_t&)`
@@ -7968,6 +7968,14 @@ tournait au moment des registres.
   les jobs de Cygwin et de MinGW verts, des jobs macOS attendant encore ; ses
   deux échecs sont de machine (armhf « exec format error »). Sa branche n'est
   plus sur GitHub.
+- #530 (hors des points : les doubles autour de π définis une fois ;
+  `todo-pi-one-definition`, vers `dev`, 3.124) : un commit, neuf fichiers (+47,
+  −52). Depuis `6e50d244`, `gaol` et `gaol_ieee1788` déclaraient chacun ses
+  `pi_dn`, `pi_up`, `half_pi_dn` et `half_pi_up` : un programme ouvrant les
+  deux les trouvait ambigus. Ils sont définis dans `gaol_core` et nommés par
+  `using` dans les deux. Fusionnée par le mainteneur le 1er janvier à 20 h 05
+  UTC (`eebae0aa`, tête `74722ccb`), tous ses contrôles attendant encore ; la
+  validation locale complète était passée. Sa branche n'est plus sur GitHub.
 
 ### 2.4 Fermées sans fusion
 
@@ -18007,7 +18015,7 @@ leurs registres n'étaient pas faits :
   1, 2.3, 3.121, 7.158 et 8.1) et `process.md` (l'en-tête et §12). Par `gh` :
   #179 et les descriptions de #508, #510, #513 et #516.
 
-### 7.159 Le 31 décembre et le 1er janvier (#519 et #524 à #529 : les registres)
+### 7.159 Le 31 décembre et le 1er janvier (#519 et #524 à #530 : les registres)
 
 - La tâche W : #518 ouverte le 30 décembre, #520 et #521 les 30 et 31, #508
   divisée en #522, #523 et #508 le 31, les pull requests ouvertes relues et
@@ -18020,9 +18028,9 @@ leurs registres n'étaient pas faits :
   `check_inline.py` refuse un calcul arrondi dans un en-tête installé, et ni
   lui ni `check_order.py` ne sont dans `ctest` (`1a91386d`).
 - Directement sur `dev` : `TODO.md`, ce fichier (le sommaire, 1, 2.3, 3.120 à
-  3.124, 7.159 et 8.1) et `TODO_AFTER.md` (4, point 8) ; puis, après la CI de
-  `875c5e0f`, le `ChangeLog` et `doc/differences.md`. `process.md` n'est pas
-  repris. Par `gh` : #179 et #178.
+  3.124, 7.159 et 8.1) et `TODO_AFTER.md` (4, point 8) ; puis le `ChangeLog` et
+  `doc/differences.md`, sans attendre la CI, à la demande du mainteneur.
+  `process.md` n'est pas repris. Par `gh` : #179 et #178.
 
 ## 8. Le ménage fait
 
@@ -18547,6 +18555,9 @@ leurs registres n'étaient pas faits :
   GitHub. La copie locale de `todo-pi-bounds` est supprimée de `GAOL_D`, avec
   son arbre de travail, le 1er janvier ; celle de `long-double-nextafter` reste
   dans `GAOL_V9`, où elle est extraite.
+- [x] Celle de #530 (`todo-pi-one-definition`) n'est plus sur GitHub, et sa
+  copie locale est supprimée de `GAOL_D` le 1er janvier, sa pointe étant dans
+  `dev`.
 
 ### 8.2 Les branches inachevées
 

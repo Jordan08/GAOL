@@ -1,16 +1,17 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `875c5e0f` de `dev`, `dev-deco`
+Ce qui reste à faire sur GAOL v5 au commit `eebae0aa` de `dev`, `dev-deco`
 étant à `d0518245` (`dev` y est reporté jusqu'à #519 le 1er janvier 2027 ;
-avant, la fusion de #529 à 19 h 17 UTC, hors des points : un `long double`
-au-delà de `DBL_MAX` ; avant, le même jour de 17 h 42 à 17 h 48 UTC, les
-fusions de #524 à #527, hors des points : les quatre doubles autour de π, les
-ordres d'énumération, `overlapping_state` en `int` et les `long double`
+avant, la fusion de #530 à 20 h 05 UTC, hors des points : les doubles autour de
+π définis une fois ; avant, celle de #529 à 19 h 17 UTC, hors des points : un
+`long double` au-delà de `DBL_MAX` ; avant, le même jour de 17 h 42 à 17 h 48
+UTC, les fusions de #524 à #527, hors des points : les quatre doubles autour de
+π, les ordres d'énumération, `overlapping_state` en `int` et les `long double`
 encadrés ; avant, `fbfae441`, la fusion de #519 le 31 décembre, hors des
 points : les ordres flottants refusés ; avant, le report de `dev` le 30
-décembre 2026 ; avant, la fusion
-de #514 dans `dev-deco` le 29 à 22 h 05 UTC, hors des points : le constructeur
-à partir d'un registre signale ; avant, la fusion de #515 dans `dev` à 21 h 57
+décembre 2026 ; avant, la fusion de #514 dans `dev-deco` le 29 à 22 h 05 UTC,
+hors des points : le constructeur à partir d'un registre signale ;
+avant, la fusion de #515 dans `dev` à 21 h 57
 UTC, hors des points : `x = {}` et les affectations composées ; avant, la
 fusion de #505 dans `dev-deco` le 27 décembre à 22 h 32 UTC, la tâche W, 1/3 :
 les exceptions d'IEEE 1788-2015 ; avant,
@@ -52,10 +53,8 @@ les registres viennent de sa session ; avant, `6b501a43`, la fusion de #488 le
 pendant #505 (ci-dessous).
 La part de ce qui est fusionné dans `dev` depuis la version 5.2.0 est écrite
 dans le `ChangeLog` et `doc/differences.md` le 1er janvier 2027, sur la demande
-du mainteneur, sans attendre la version (commit poussé après la CI de
-`875c5e0f`, `process.md` §9 ; `TODO_DONE.md` 3.124).
-Treize pull requests sont ouvertes : #530, vers `dev` (les quatre doubles
-autour de π définis une fois), et douze sur la tâche W, à fusionner dans cet
+du mainteneur, sans attendre la version (`TODO_DONE.md` 3.124).
+Douze pull requests sont ouvertes, toutes sur la tâche W, à fusionner dans cet
 ordre : #522, #523, #508, #510, #513, #516, #518, #520 et #521, puis #531, #532
 et #533, empilées sur #521 (ci-dessous). #505 (1/3) et #514 sont fusionnées
 dans `dev-deco` ; `dev` n'a pas encore ce code.
@@ -212,8 +211,8 @@ requests empilées, à fusionner dans cet ordre, avec « Create a merge commit �
 
 Reste :
 
-- **Reporter `dev`** (#524 à #529, puis #530 une fois fusionnée) dans
-  `dev-deco`, puis dans les branches : des conflits sont attendus
+- **Reporter `dev`** (#524 à #530) dans `dev-deco`, puis dans les branches :
+  des conflits sont attendus
   (`gaol_interval_core.h`, `gaol_ieee1788.h`). Au report : ne garder qu'une
   définition de `gaol_detail::if_unscoped_enum` ; passer par le type
   sous-jacent dans les surcharges d'énumération des décorés (`nth_root` de
@@ -337,11 +336,6 @@ Sur la réponse du mainteneur du 23 décembre à une question de la session de
     deux noms (`configure` engendré de nouveau).
 - **La prochaine version est la 5.3.0** ; les versions 5.0 et 5.2 ne seront
   plus considérées (*décidé le 31 décembre*).
-- **Les quatre constantes `pi_dn`, `pi_up`, `half_pi_dn` et `half_pi_up`**
-  (demandées le 31 décembre) : déclarées de nouveau par #524, fusionnée le 1er
-  janvier. Depuis le commit `6e50d244` du mainteneur, un programme qui ouvre
-  `gaol` et `gaol_ieee1788` les trouve ambiguës : #530, ouverte vers `dev`, les
-  définit une fois pour les deux.
 - **Le PDF du manuel** est à refaire : des chapitres ont changé depuis le
   dernier (#500), dont ceux de #503.
 
