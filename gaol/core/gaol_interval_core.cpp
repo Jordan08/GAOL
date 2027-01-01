@@ -1712,18 +1712,22 @@ namespace gaol_detail {
   }
 
   // The double the conversion gives and, where that one is beyond l, its
-  // neighbour on the other side. Compared quietly, a NaN raising nothing
+  // neighbour on the other side. Compared quietly, a NaN raising nothing. The
+  // neighbour is taken from the bits: nextafter() of Cygwin and of msvcrt.dll
+  // (MSYS2 MINGW32) gave DBL_MAX for the double above DBL_MAX rounding
+  // downward or toward zero, and -DBL_MAX for the one below -DBL_MAX rounding
+  // upward or toward zero
   double double_below(long double l)
   {
     const volatile double d = static_cast<double>(l);
     const double v = d;
-    return std::isgreater(static_cast<long double>(v), l) ? std::nextafter(v, -std::numeric_limits<double>::infinity()) : v;
+    return std::isgreater(static_cast<long double>(v), l) ? -gaol_core::next_double_above(-v) : v;
   }
   double double_above(long double l)
   {
     const volatile double d = static_cast<double>(l);
     const double v = d;
-    return std::isless(static_cast<long double>(v), l) ? std::nextafter(v, std::numeric_limits<double>::infinity()) : v;
+    return std::isless(static_cast<long double>(v), l) ? gaol_core::next_double_above(v) : v;
   }
 
 } // namespace gaol_detail
