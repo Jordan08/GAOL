@@ -1406,19 +1406,22 @@ v5 adds. The generator of \file{doc/compare/itf1788/} reads the
 one call of the operation by the name \code{gaol\_ieee1788} gives it.
 
 \medskip
-The suite holds 9542 cases in 19 files. 7414 pass: GAOL v5 gives the result
-the case expects, the tightest one, and signals the exception it expects, the 1347 cases of \ieee{pow}, the 163
-of \ieee{pown}, the 172 of \ieee{mulRevToPair} without decorations, the 48
-of \ieee{overlap} without decorations, 802 of the 804 cases of
-\ieee{powRev1} and \ieee{powRev2}, and 84 of the 94 cases of \ieee{pownRev}
-with an exponent $p \leq 0$ included. No bug of GAOL v5 was found. The 23
-failures are of four kinds: 12 results that are valid but not the
-tightest, from \ieee{pownRev}, 2 at the largest double and 10 with an
+The suite holds 9542 cases in 19 files. 8992 pass: GAOL v5 gives the result
+the case expects, the tightest one, with the decoration it expects for a
+decorated case, and signals the exception it expects, the 1431 cases of
+\ieee{pow}, the 174 of \ieee{pown}, the 347 of \ieee{mulRevToPair}, the 77
+of \ieee{overlap}, 802 of the 804 cases of \ieee{powRev1} and
+\ieee{powRev2}, and 1578 of the 1596 decorated cases run
+(\pxref{sec:decorated-intervals}) included. No bug of GAOL v5 was found.
+The 41 failures are of four kinds, the 18 decorated ones having the
+decoration they expect and the interval part of the bare case they repeat:
+24 results that are valid but not the tightest, from \ieee{pownRev}, 12
+bare and the same 12 decorated, 2 at the largest double and 10 with an
 exponent $p < 0$: 11 of them 1 double beyond the tightest bound and accurate in the sense of IEEE 1788-2015, and one 2 doubles beyond, valid but not accurate, the standard requiring of
-this operation a valid result and recommending an accurate one; 8 cases where
+this operation a valid result and recommending an accurate one; 14 cases where
 ITF1788 expects a result that is not the tightest, from the reverse
 functions \ieee{sinRev}, \ieee{cosRev} and \ieee{tanRev} of libieeep1788's
-tests and \ieee{powRev2} of Oliver Heimlich's, where GAOL v5's result is
+tests, bare and decorated, and \ieee{powRev2} of Oliver Heimlich's, where GAOL v5's result is
 narrower than the expected one and encloses the exact result, which mpmath
 computes; 2 cases where ITF1788 expects an interval and
 \ieee{PossiblyUndefinedOperation} for a literal
@@ -1432,16 +1435,16 @@ compares exactly too: it decides $l \leq u$, case (a) of 12.12.7, and
 signals nothing. The generated programs install a handler that records
 the exceptions of IEEE 1788-2015, and each case checks them both ways: the
 exception the case expects signalled once, and none where it expects none.
-The 29 cases that expect \ieee{UndefinedOperation} get it, the 7404 that
-expect no exception get none, and of the 4 that expect
-\ieee{PossiblyUndefinedOperation}, one gets it, and the other three are
-the literals above (\pxref{sec:ieee1788-exceptions}).\newinvfive{} 418
-cases are not provided: eight trigonometric
-functions of FI\_LIB and MPFI that are not in the standard (\code{cot},
-\code{sec}, \code{csc}, their hyperbolic versions, \code{acot} and
-\code{acoth}: 403) and the reduction operations (15). 1687 cases are not
-applicable: they check the decorated intervals and NaI, the ill-formed interval of the
-standard (11.3), which GAOL v5 does not have (see Chapter~\ref{chap:ieee1788}). The default and the FPU builds give the
+The 37 cases that expect \ieee{UndefinedOperation} get it, the 2 that expect
+\ieee{IntvlPartOfNaI} too, the 8990 that expect no exception get none, and
+of the 4 that expect \ieee{PossiblyUndefinedOperation}, one gets it, and
+the other three are the literals above
+(\pxref{sec:ieee1788-exceptions}).\newinvfive{} 509 cases are not
+provided: eight trigonometric functions of FI\_LIB and MPFI that are not in
+the standard (\code{cot}, \code{sec}, \code{csc}, their hyperbolic
+versions, \code{acot} and \code{acoth}: 403), the reduction operations
+(15), and the decorated \ieee{textToInterval} (91), which reads the
+decorated literals, not read yet. The default and the FPU builds give the
 same result in every case. The deliberate differences of GAOL v5 from the
 standard do not show here: the hybrid \code{pow} is \code{gaol::pow}, while
 \code{gaol\_ieee1788::pow} is the \code{pow} of the standard, and the

@@ -157,9 +157,9 @@ the expressions that \code{textToInterval()} builds, which a program does not
 use (\pxref{sec:namespaces}), \file{gaol\_init\_cleanup.h},
 \file{gaol/math/gaol\_core\_math.h}, \file{gaol/math/gaol\_u128.h},
 \file{gaol/math/gaol\_compoundm1.h}, \file{gaol/math/gaol\_roundeven.h},
-\file{gaol/math/gaol\_ldexp.h}, \file{gaol/math/gaol\_core\_math\_port.h} and
-\file{gaol/math/gaol\_double\_op.h} (the bounds at doubles, \code{exp\_dn()}\ldots,
-which are no longer part of the interface).
+\file{gaol/math/gaol\_ldexp.h}, \file{gaol/math/gaol\_core\_math\_port.h},
+and \file{gaol/math/gaol\_double\_op.h} (the bounds at doubles,
+\code{exp\_dn()}\ldots, which are no longer part of the interface).
 Headers of GAOL~4 are gone: \file{gaol\_parameters.h}, which declared nothing,
 \file{gaol\_double\_op\_apmathlib.h} and \file{gaol\_double\_op\_crlibm.h}, of the
 mathematical libraries GAOL~4 was built with, \file{gaol\_limits.h}, \file{gaol\_flags.h}, \file{gaol\_profile.h},
@@ -1160,8 +1160,8 @@ other: it compares the bounds with \code{==}, \code{<} and
 \cindex{domain of a function}%
 
 A function is computed on the part of its argument that lies in its domain
-(IEEE 1788-2015), and GAOL, which has no decorations, says nothing of the
-rest: \code{sqrt(interval(-1, 4))} is \itv{0}{2}, \code{log(interval(-1, 0))}
+(IEEE 1788-2015), and a bare interval says nothing of the rest (a decorated
+one does, \pxref{sec:decorated-intervals}): \code{sqrt(interval(-1, 4))} is \itv{0}{2}, \code{log(interval(-1, 0))}
 is empty, and so are \code{interval(1, 0)} and the interval of one infinite
 or NaN double. The empty set then passes the tests as if it were a good
 answer: it has no point that contradicts a certainly relation, and it is
@@ -1237,6 +1237,28 @@ int main(void)
 }
 @outputs^[1, 16]~
 \end{example}
+
+\subsection{The address of a function}
+%%....................................
+\cindex{pointer to a function}%
+
+A name such as \code{gaol::sqrt} is that of the function of the bare intervals
+and of the template of the decorated ones (\pxref{sec:decorated-intervals}),
+and does not tell alone which a program wants. For the bare function the type
+of the pointer does; a function that calls it does for both:\newinvfive
+
+\begin{example}
+interval (*f)(const interval&) = &gaol::sqrt;
+auto g = [](const interval& x) { return sqrt(x); };
+cout << f(interval(1,4)) << ' ' << g(interval(1,4));
+@outputs^[1, 2] [1, 2]~
+\end{example}
+
+\noindent
+\code{auto f = \&gaol::sqrt;} and
+\code{std::transform(b, e, b, gaol::sqrt)} do not compile. No pointer to a
+function of \code{decorated\_interval} takes the address of the decorated
+function: a lambda that calls it converts to such a pointer.
 
 \subsection{Bisection}
 %%....................
