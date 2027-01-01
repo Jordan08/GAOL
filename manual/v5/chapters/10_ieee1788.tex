@@ -799,6 +799,9 @@ decorated intervals does not compile.
   finite \var{d}, NaI and the same signal otherwise. An integer, alone or as
   a bound whose other bound is an integer, a double or a float, is contained
   in the interval, as with the bare constructors.
+  \code{decorated\_interval x(y)}, for a bare interval \var{y}, is
+  \code{new\_dec(y)}; the constructor is explicit, and
+  \code{decorated\_interval x = y;} does not compile.
 
   Braces make bare intervals alone: \code{sqrt(\{1.0, 2.0\})} is the
   \code{sqrt()} of \code{interval(1.0, 2.0)}, and so for every function that

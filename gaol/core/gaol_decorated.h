@@ -223,6 +223,16 @@ namespace gaol_core {
     template <class T, gaol_detail::if_integer<T> = 0>
     explicit decorated_interval(T n) : marked_interval(interval(n), decoration::com) {}
     /*!
+      x(y), for a bare interval y, is new_dec(y), as static_cast makes it (GAOL
+      v5, decided on 2027-01-01). Explicit: no function converts a bare
+      interval by itself. A template, whose type braces do not give, so that
+      x({1.0, 2.0}) and x{y} still do not compile. A type that converts to a
+      decorated interval too is taken as one, as by operator=
+    */
+    template <class T, typename std::enable_if<std::is_convertible<const T&, interval>::value
+                                               && !std::is_convertible<const T&, decorated_interval>::value, int>::type = 0>
+    explicit decorated_interval(const T& y);
+    /*!
       Braces make bare intervals alone, never a decorated one:
       sqrt({1.0, 2.0}) is the sqrt() of interval(1.0, 2.0), and
       decorated_interval{1.0, 2.0}, x = {1.0, 2.0} or max(x, {1.0, 2.0}) do not
@@ -443,6 +453,11 @@ namespace gaol_core {
   {
     return decorated_interval(interval::emptyset(), gaol_detail::decoration_trv_iota);
   }
+
+  // Qualified: a new_dec() of the namespace of T would be found otherwise
+  template <class T, typename std::enable_if<std::is_convertible<const T&, interval>::value
+                                             && !std::is_convertible<const T&, decorated_interval>::value, int>::type>
+  GAOL_INLINE decorated_interval::decorated_interval(const T& y) : decorated_interval(gaol_core::new_dec(y)) {}
 
   template <class T, typename std::enable_if<std::is_convertible<const T&, interval>::value
                                              && !std::is_convertible<const T&, decorated_interval>::value, int>::type>

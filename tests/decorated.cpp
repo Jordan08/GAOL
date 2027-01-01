@@ -157,6 +157,9 @@ namespace {
   auto braces_convert(int) -> decltype(take<D>({std::declval<T>()...}), std::true_type());
   template <class D, class... T> std::false_type braces_convert(...);
   template <class D, class... T>
+  auto braces_argument(int) -> decltype(void(D({std::declval<T>()...})), std::true_type());
+  template <class D, class... T> std::false_type braces_argument(...);
+  template <class D, class... T>
   auto braces_assign(int) -> decltype(void(std::declval<D&>() = {std::declval<T>()...}), std::true_type());
   template <class D, class... T> std::false_type braces_assign(...);
   template <class D, class... T>
@@ -1718,6 +1721,15 @@ public:
     static_assert(!std::is_constructible<D, std::initializer_list<double>>::value, "D({1.0, 2.0})");
     static_assert(std::is_constructible<D, double, double>::value && std::is_constructible<D, int, int>::value
                   && std::is_constructible<D, double>::value, "D(1.0, 2.0)");
+    // A bare interval y makes a decorated one where it is asked for, D x(y),
+    // but braces round y or round numbers still make none
+    static_assert(std::is_constructible<D, interval>::value && std::is_constructible<D, std::reference_wrapper<interval>>::value,
+                  "D x(y)");
+    static_assert(!decltype(braces_make<D, interval>(0))::value && !decltype(braces_convert<D, interval>(0))::value,
+                  "D x{y}, a D from {y}");
+    static_assert(decltype(braces_argument<interval, double, double>(0))::value
+                  && !decltype(braces_argument<D, double, double>(0))::value && !decltype(braces_argument<D, int, int>(0))::value
+                  && !decltype(braces_argument<D, interval>(0))::value, "D x({1.0, 2.0}), D x({y})");
 
     // Braces round decorated intervals copy them, and the containers are made
     // as before
@@ -1732,6 +1744,15 @@ public:
     TEST_TRUE(has(copy, 1.0, 2.0, decoration::com) && has(assigned, 1.0, 2.0, decoration::com) && has(a[1], 1.0, 2.0, decoration::com));
     TEST_TRUE(has(v[1], 1.0, 2.0, decoration::com) && has(v[2], 3.0, 4.0, decoration::com) && has(v[3], -inf, inf, decoration::dac));
     TEST_TRUE(has(D{}, -inf, inf, decoration::dac) && has(a[2], -inf, inf, decoration::dac));
+    TEST_TRUE(no_signal());
+
+    // D x(y) of a bare y is new_dec(y), as static_cast
+    const interval y(1.0, 2.0);
+    const D from_bare(y);
+    TEST_TRUE(has(from_bare, 1.0, 2.0, decoration::com) && has(static_cast<D>(y), 1.0, 2.0, decoration::com));
+    TEST_TRUE(has(D(interval(1.0, inf)), 1.0, inf, decoration::dac) && has(D(interval::emptyset()), 1.0, 0.0, decoration::trv));
+    TEST_TRUE(has(D(user::wrapper()), 1.0, 2.0, decoration::com)); // the new_dec() of gaol, not that of user
+    TEST_TRUE(has(D(both()), 1.0, 2.0, decoration::trv)); // the decorated conversion
     TEST_TRUE(no_signal());
 
     // x = {} is Entire_dac, x = d and x = n what the constructors make, and

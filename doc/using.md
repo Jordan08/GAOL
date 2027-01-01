@@ -1433,6 +1433,10 @@ and has nothing to do with its base:
   integer n = 2^53 + 1 is `[2^53, 2^53 + 2]_com`); `decorated_interval()`, the
   entire line with `dac`. No constructor takes an interval and a decoration:
   `set_dec()` does;
+- `decorated_interval x(y)`, for a bare interval y, is `new_dec(y)`, as is
+  `static_cast<decorated_interval>(y)` (GAOL v5). The constructor is explicit:
+  no function converts a bare interval by itself, and
+  `decorated_interval x = y;` does not compile;
 - braces make bare intervals alone (GAOL v5): `sqrt({1.0, 2.0})` is the
   `sqrt()` of `interval(1.0, 2.0)`, and so for every function that takes the
   two types. `decorated_interval{1.0, 2.0}`, `x = {1.0, 2.0}` and
