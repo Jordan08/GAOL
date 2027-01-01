@@ -93,6 +93,17 @@ namespace gaol {
   using gaol_core::gaol_pi_up;
   using gaol_core::gaol_half_pi_dn;
   using gaol_core::gaol_half_pi_up;
+  /*
+    The same doubles under the names GAOL 4 gave them, which code written for
+    GAOL takes (GAOL v5): the double below pi, above pi, below pi/2 and above
+    pi/2. constexpr, so that the static objects of the program find them set.
+    A program opening gaol with a pi_dn of its own has to name the one it
+    means
+  */
+  constexpr double pi_dn = gaol_core::gaol_pi_dn;
+  constexpr double pi_up = gaol_core::gaol_pi_up;
+  constexpr double half_pi_dn = gaol_core::gaol_half_pi_dn;
+  constexpr double half_pi_up = gaol_core::gaol_half_pi_up;
 
   // The functions of doubles and the rounding direction of GAOL 4
   // (gaol/gaol_fpu_fenv.h and gaol/gaol_port.h)

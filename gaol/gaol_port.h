@@ -226,13 +226,15 @@ namespace gaol_core {
     gaol_ (GAOL v5): GAOL 4 declared these doubles in the namespace of GAOL,
     as pi_dn, pi_up, half_pi_dn and half_pi_up, with two_pi, pi, half_pi,
     ln2_dn, ln2_up, two_power_51 and two_power_52, which met the names of the
-    program that opened it, a pi of its own being ambiguous. The manual of
-    GAOL v5 no longer documents them.
+    program that opened it, a pi of its own being ambiguous. GAOL v5 declares
+    pi_dn, pi_up, half_pi_dn and half_pi_up again, in gaol and gaol_ieee1788
+    (gaol/gaol_interval.h), for the code written with them; the others stay
+    removed.
   */
-  const double gaol_pi_dn = 3.141592653589793115997963468544185161590576171875;
-  const double gaol_pi_up = 3.141592653589793560087173318606801331043243408203125;
-  const double gaol_half_pi_dn = 1.5707963267948965579989817342720925807952880859375;
-  const double gaol_half_pi_up = 1.5707963267948967800435866593034006655216217041015625;
+  constexpr double gaol_pi_dn = 3.141592653589793115997963468544185161590576171875;
+  constexpr double gaol_pi_up = 3.141592653589793560087173318606801331043243408203125;
+  constexpr double gaol_half_pi_dn = 1.5707963267948965579989817342720925807952880859375;
+  constexpr double gaol_half_pi_up = 1.5707963267948967800435866593034006655216217041015625;
 
   /*
     The quiet comparisons of <cmath>, false for a NaN operand, which they

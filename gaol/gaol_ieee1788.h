@@ -88,6 +88,11 @@ namespace gaol_ieee1788 {
   using ::gaol_core::gaol_pi_up;
   using ::gaol_core::gaol_half_pi_dn;
   using ::gaol_core::gaol_half_pi_up;
+  //! pi_dn, pi_up, half_pi_dn and half_pi_up: those of gaol, the same objects (GAOL v5)
+  using ::gaol::pi_dn;
+  using ::gaol::pi_up;
+  using ::gaol::half_pi_dn;
+  using ::gaol::half_pi_up;
   
   /* Each function below calls the operation of GAOL by its full name,
   ::gaol_core::f: inside this namespace an unqualified f would be the

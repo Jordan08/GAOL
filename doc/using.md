@@ -232,13 +232,15 @@ or of another library (GAOL v5): `USING_SSE2_INSTRUCTIONS`, `HAVE_FENV_H`,
 `GAOL_INLINE`, `GAOL_MEMALIGN`, `GAOL_HI`..., `<stdlib.h>` is no longer included
 with `_XOPEN_SOURCE` defined again, and `nb_fp_numbers()` returns an
 `unsigned long long`, which GAOL 4 named with the macro `ULONGLONGINT`. The
-doubles `pi`, `half_pi`, `two_pi`, `pi_dn`, `pi_up`, `half_pi_dn`, `half_pi_up`,
-`ln2_dn`, `ln2_up`, `two_power_51` and `two_power_52` of GAOL 4 are no longer
-declared for the program, which found them with `using namespace gaol`, its own
-`pi` being ambiguous (GAOL v5): the bounds of π are those of `interval::pi()`,
-and the doubles around π and π/2 are `gaol_pi_dn`, `gaol_pi_up`,
-`gaol_half_pi_dn` and `gaol_half_pi_up`, in `gaol`, `gaol_ieee1788` and
-`gaol_core`.
+doubles `pi`, `half_pi`, `two_pi`, `ln2_dn`, `ln2_up`, `two_power_51` and
+`two_power_52` of GAOL 4 are no longer declared for the program, which found
+them with `using namespace gaol`, its own `pi` being ambiguous (GAOL v5): the
+bounds of π are those of `interval::pi()`. The doubles around π and π/2 are
+declared under the names of GAOL 4, `pi_dn`, `pi_up`, `half_pi_dn` and
+`half_pi_up`, in `gaol` and `gaol_ieee1788` (GAOL v5), and under `gaol_pi_dn`,
+`gaol_pi_up`, `gaol_half_pi_dn` and `gaol_half_pi_up`, in `gaol_core` too. They
+are constant expressions. A program opening `gaol` with a `pi_dn` of its own
+has to name the one it means.
 
 ## From CMake
 

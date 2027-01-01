@@ -190,15 +190,17 @@ returns an \code{unsigned long long}, which GAOL~4 named with the macro
 \code{ULONGLONGINT}.
 
 \medskip
-The doubles \code{pi}, \code{half\_pi}, \code{two\_pi}, \code{pi\_dn},
-\code{pi\_up}, \code{half\_pi\_dn}, \code{half\_pi\_up}, \code{ln2\_dn},
+The doubles \code{pi}, \code{half\_pi}, \code{two\_pi}, \code{ln2\_dn},
 \code{ln2\_up}, \code{two\_power\_51} and \code{two\_power\_52} of GAOL~4 are
 no longer declared for the program, which found them with \code{using
 namespace gaol}, its own \code{pi} being then ambiguous.\newinvfive{} The
-bounds of $\pi$ are those of \code{interval::pi()}, and the doubles around
-$\pi$ and $\pi/2$ are \code{gaol\_pi\_dn}, \code{gaol\_pi\_up},
-\code{gaol\_half\_pi\_dn} and \code{gaol\_half\_pi\_up}, in \code{gaol},
-\code{gaol\_ieee1788} and \code{gaol\_core}.
+bounds of $\pi$ are those of \code{interval::pi()}. The doubles around $\pi$
+and $\pi/2$ are declared under the names of GAOL~4, \code{pi\_dn},
+\code{pi\_up}, \code{half\_pi\_dn} and \code{half\_pi\_up}, in \code{gaol} and
+\code{gaol\_ieee1788}, and under \code{gaol\_pi\_dn}, \code{gaol\_pi\_up},
+\code{gaol\_half\_pi\_dn} and \code{gaol\_half\_pi\_up}, in \code{gaol\_core}
+too. They are constant expressions. A program opening \code{gaol} with a
+\code{pi\_dn} of its own has to name the one it means.
 
 \section{Compiling a program using GAOL}\label{sec:compiling}
 %%--------------------------------------
