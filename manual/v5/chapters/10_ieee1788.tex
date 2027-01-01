@@ -1095,6 +1095,18 @@ relational division \code{\%} keep the $\iota$ of their inputs.
 NaI holds none, and the reverse functions of the decorated intervals give
 \element{trv} without it.
 
+A decorated interval holds $\iota$ too: \code{decorated\_interval::with\_iota(x)}
+and \code{decorated\_interval::only\_iota()} are $x \cup \{\iota\}$ and
+$\{\iota\}$, decorated \element{trv}, and \code{decorated\_interval d(t)}, for
+a total interval \var{t}, takes its interval part and its $\iota$, decorated
+\element{trv} with $\iota$ and as \code{new\_dec()} decorates the interval part
+without it. That constructor is explicit, and braces make no decorated interval
+from \var{t}: \code{decorated\_interval d\{t\}} does not compile. A total
+interval holds no decoration, so that without $\iota$ the one of the result is
+that of a new input, and says nothing of the computation that led to \var{t}:
+\code{floor} of $[1.1, 2.5]$ is $[1, 2]$ decorated \element{def}, and comes out
+\element{com} after a total interval.
+
 \code{==} and \code{!=} compare sets, for both types: \itv{1}{2} and
 $\itv{1}{2} \cup \{\iota\}$ are not equal. The decoration is not compared, and
 both stay false where an operand is NaI. \ieee{equal} and the other relations

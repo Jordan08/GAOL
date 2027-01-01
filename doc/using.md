@@ -1651,6 +1651,16 @@ int main()
   `x.interval_part()` and `x.has_iota()` take it apart. It is in `gaol_core`,
   `gaol` and `gaol_ieee1788` (`gaol/core/gaol_iota.h`, which `gaol/gaol.h`
   includes).
+  A decorated interval holds iota too: `decorated_interval::with_iota(x)` and
+  `decorated_interval::only_iota()` are x ∪ {iota} and {iota}, decorated
+  `trv`, and `decorated_interval d(t)`, for a total interval t, takes its
+  interval part and its iota, decorated `trv` with iota and as `new_dec()`
+  decorates the interval part without it. That constructor is explicit, and
+  braces make no decorated interval from t: `decorated_interval d{t}` does not
+  compile. A total interval holds no decoration, so that without iota the one
+  of the result is that of a new input, and says nothing of the computation
+  that led to t: `floor` of `[1.1, 2.5]` is `[1, 2]_def`, and comes out
+  `[1, 2]_com` after a total interval.
 - **Calling them.** `total_interval` is a marked interval, as
   `decorated_interval` is: what
   [is said there](#the-decorated-intervals-of-ieee-1788-2015) of the functions

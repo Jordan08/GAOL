@@ -78,6 +78,7 @@ namespace gaol_core {
   GAOL_PUBLIC std::ostream& operator<<(std::ostream& os, decoration d);
 
   class decorated_interval;
+  class total_interval;
 
 } // namespace gaol_core
 
@@ -232,6 +233,25 @@ namespace gaol_core {
       deduce nothing from braces, take none: sqrt({x}) does not compile
     */
     decorated_interval(std::initializer_list<double>) = delete;
+    // Nor do braces make one from another type, as a total_interval: x{t} and
+    // x = {t} do not compile. A template, whose T an empty list does not give,
+    // so that x{} and x = {} stay
+    template <class T, typename std::enable_if<!std::is_convertible<const T&, decorated_interval>::value, int>::type = 0>
+    decorated_interval(std::initializer_list<T>) = delete;
+
+    /*!
+      The interval part of x, with iota where x holds it, decorated trv then,
+      and new_dec() of the interval part otherwise (GAOL v5). Without iota the
+      decoration is that of a new input, as for x = y of a bare y: it says
+      nothing of the computation that led to x, and a def turned into a total
+      interval and back may come out com. Defined in gaol/core/gaol_iota.h
+    */
+    explicit decorated_interval(const total_interval& x);
+
+    //! x U {iota}, decorated trv (GAOL v5, decided on 2026-12-30)
+    GAOL_NODISCARD static decorated_interval with_iota(const interval& x);
+    //! {iota}: the empty set and iota, decorated trv
+    GAOL_NODISCARD static decorated_interval only_iota();
 
     /*!
       x = d assigns decorated_interval(d), and x = n decorated_interval(n), the
@@ -411,6 +431,17 @@ namespace gaol_core {
       return gaol_detail::make_decorated(interval::emptyset(), decoration::trv);
     }
     return gaol_detail::make_decorated(x, gaol_detail::new_decoration(x));
+  }
+
+  GAOL_INLINE decorated_interval decorated_interval::with_iota(const interval& x)
+  {
+    // new_dec() takes an object that holds no interval as the empty set
+    return decorated_interval(new_dec(x).interval_part(), gaol_detail::decoration_trv_iota);
+  }
+
+  GAOL_INLINE decorated_interval decorated_interval::only_iota()
+  {
+    return decorated_interval(interval::emptyset(), gaol_detail::decoration_trv_iota);
   }
 
   template <class T, typename std::enable_if<std::is_convertible<const T&, interval>::value
