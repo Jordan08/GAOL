@@ -1037,8 +1037,8 @@ domain:
 does; \ieee{cancelMinus}, \ieee{cancelPlus}, \code{integer()} and the
 relational division \code{\%} keep the $\iota$ of their inputs.
 \code{new\_dec()} and \code{set\_dec()} make decorated intervals without it,
-NaI holds none, and the reverse functions of \code{gaol\_ieee1788} give
-\element{trv} without it.
+NaI holds none, and the reverse functions of \code{gaol\_ieee1788} give a
+decorated interval \element{trv} without it.
 
 \code{==} and \code{!=} compare sets, for both types: \itv{1}{2} and
 $\itv{1}{2} \cup \{\iota\}$ are not equal. The decoration is not compared, and
@@ -1049,8 +1049,8 @@ a decorated interval alone, as the standard has them.
 \medskip
 \noindent
 \code{gaol\_ieee1788} takes total intervals under the names of its operations,
-functions, numeric functions and relations, which compute what those of
-\code{gaol} do, \ieee{pow} being the power of the standard: that of
+functions, reverse functions, numeric functions and relations, which compute
+what those of \code{gaol} do, \ieee{pow} being the power of the standard: that of
 \itv{-4}{-1} by $2$ is $\{\iota\}$.\newinvfive{} The numeric functions and the
 order relations (\ieee{less}, \ieee{strictLess}, \ieee{precedes},
 \ieee{strictPrecedes}, \ieee{overlap}) read the interval part alone.
@@ -1060,7 +1060,10 @@ order relations (\ieee{less}, \ieee{strictLess}, \ieee{precedes},
 $\itv{1}{2} \cup \{\iota\}$, not the other way round. \ieee{isEntire},
 \ieee{isCommonInterval} and \ieee{isSingleton} are false where $x$ holds
 $\iota$, which is no number: \ieee{isSingleton} of $\{\iota\}$ is false.
-\code{isMember(m, x)} asks about a number, which $\iota$ is not.
+\code{isMember(m, x)} asks about a number, which $\iota$ is not. A reverse
+function without \var{x} takes $[-\infty, +\infty]$ without $\iota$, as for a
+bare interval, and its result holds none. \ieee{mulRevToPair(b, c)} is
+$([-\infty, +\infty], \emptyset)$ where \var{b} and \var{c} both hold $\iota$.
 \code{intervalToText()} writes \code{" U \{iota\}"} after the literal, and
 \code{gaol\_ieee1788::textToTotalInterval()} reads it with the names of the
 standard, giving the empty set for a string that is no total interval, where
@@ -1108,6 +1111,124 @@ int main(void)
 }
 @outputs^[0, 2] U {iota} [1, 3] U {iota} [empty] U {iota}~
 @outputs^[1, 2] U {iota} [0, 2]_trv U {iota}~
+\end{example}
+\end{Ex}
+
+\subsection{The reverse functions}\label{sec:total-reverse}
+\cindex{reverse functions!of total intervals}%
+
+A contractor removes from an argument the values that a constraint rules out.
+With $\iota$, the operators are not enough for it: $z = x + y$ is not
+equivalent to $x = z - y$, since $1 + \iota = \iota$. Each reverse function of
+a \code{total\_interval} returns the hull of the values of its \emph{last}
+argument for which the constraint holds, $\iota$ among them; the first argument
+is where the result of the reversed function must lie, and the others hold its
+other arguments, in the order of \code{div\_rel(c, b, x)}.\newinvfive{} They
+are in \code{gaol\_core} and \code{gaol}, but \code{pow\_standard\_rel} and
+\code{pow\_standard\_exponent\_rel}, which \code{gaol} does not name, as it
+does not name the bare ones: argument-dependent lookup finds them.
+
+A reverse takes the name of the inverse function where there is one, as GAOL
+does (\code{sqrt\_rel} reverses \code{sqr}, \code{asin\_rel} reverses
+\code{sin}), and that of the function otherwise:
+
+\begin{itemize}
+\item as for the bare intervals: \code{sqrt\_rel}, \code{invabs\_rel},
+  \code{asin\_rel}, \code{acos\_rel}, \code{atan\_rel}, \code{acosh\_rel},
+  \code{asinh\_rel}, \code{atanh\_rel}, \code{floor\_rel}, \code{sign\_rel},
+  \code{div\_rel}, \code{max\_rel}, \code{min\_rel}, \code{atan2\_rel\_y},
+  \code{atan2\_rel\_x}, \code{pow\_rel}, \code{pow\_exponent\_rel},
+  \code{pow\_standard\_rel}, \code{pow\_standard\_exponent\_rel},
+  \code{nth\_root\_rel};
+\item the roots, the exponentials and the logarithms: \code{sqr\_rel}
+  (reverses \code{sqrt}), \code{pown\_rel} (\code{nth\_root}),
+  \code{rsqrt\_rel}, \code{inverse\_rel}, \code{exp\_rel} (\code{log}),
+  \code{exp2\_rel}, \code{exp10\_rel}, \code{expm1\_rel}, \code{exp2m1\_rel},
+  \code{exp10m1\_rel}, \code{log\_rel} (\code{exp}), \code{log2\_rel},
+  \code{log10\_rel}, \code{log1p\_rel}, \code{log2p1\_rel},
+  \code{log10p1\_rel};
+\item the trigonometric and hyperbolic functions: \code{sin\_rel} (reverses
+  \code{asin}), \code{cos\_rel}, \code{tan\_rel}, \code{sinh\_rel},
+  \code{cosh\_rel}, \code{tanh\_rel}, \code{sinpi\_rel} (\code{asinpi}),
+  \code{cospi\_rel}, \code{tanpi\_rel}, \code{asinpi\_rel} (\code{sinpi}),
+  \code{acospi\_rel}, \code{atanpi\_rel}, \code{atan2pi\_rel\_y},
+  \code{atan2pi\_rel\_x};
+\item the others: \code{ceil\_rel}, \code{trunc\_rel},
+  \code{round\_ties\_to\_even\_rel}, \code{round\_ties\_to\_away\_rel},
+  \code{erf\_rel}, \code{erfc\_rel}, \code{hypot\_rel},
+  \code{compoundm1\_rel}, \code{compoundm1\_exponent\_rel}, \code{add\_rel},
+  \code{sub\_rel\_x}, \code{sub\_rel\_y}, \code{div\_rel\_x},
+  \code{div\_rel\_y}, \code{fma\_rel}, \code{fma\_addend\_rel}.
+\end{itemize}
+
+\noindent
+A real $x$ is kept where the function has a value in the constraint; where the
+constraint holds $\iota$, it is kept too where the function has no value, or
+where another argument can be $\iota$, and then nothing is contracted. An $x$
+that holds $\iota$ keeps it where the constraint does. An argument with no
+value at all, the empty set without $\iota$, leaves nothing.
+
+For $x + y = z$, \code{add\_rel(z, y, x)} contracts $x$ and
+\code{add\_rel(z, x, y)} contracts $y$. With $x_{\RSet}$ the real part of $x$:
+
+\begin{itemize}
+\item if $y$ and $z$ hold $\iota$, $x_{\RSet}$ is kept, and otherwise becomes
+  $x_{\RSet} \cap (z_{\RSet} - y_{\RSet})$;
+\item if $x$ and $z$ hold $\iota$, $y_{\RSet}$ is kept, and otherwise becomes
+  $y_{\RSet} \cap (z_{\RSet} - x_{\RSet})$;
+\item $x$ keeps $\iota$ if $x$ and $z$ hold it and $y$ is not empty, and $y$ if
+  $y$ and $z$ hold it and $x$ is not empty.
+\end{itemize}
+
+\noindent
+$z_{\RSet} - y_{\RSet}$ is empty where $y$ or $z$ holds no real number, and $y$
+is not empty where it holds a real number or $\iota$. Since $x + \iota = \iota$,
+every real $x$ goes with $y = \iota$ where $z$ holds $\iota$. The other reverses
+of two arguments follow the same scheme, with their own contraction of the
+reals, to which they add, where the result holds $\iota$, the reals where the
+function has no value.
+
+These are the minimal contractors. The ``optimal'' algorithm of the article
+(page~7) does not keep $x_{\RSet}$ where $y$ and $z$ hold $\iota$, nor
+$y_{\RSet}$ where $x$ and $z$ do, and loses solutions so: $(7, \iota, \iota)$
+for $x = \itv{0}{10}$, $y = [1] \cup \{\iota\}$ and
+$z = [5] \cup \{\iota\}$. Its algorithm~5, which contracts nothing where $z$
+holds $\iota$, is sound and wider.
+
+The reverses that the bare intervals have are theirs. For arguments that are
+normal doubles, the others are a few doubles wider than the tightest enclosure
+at most, but \code{compoundm1\_rel}: its last \code{expm1} multiplies the error
+of its argument by that argument, at most 710, as the power of \code{pow\_rel}
+does, hence some thousands of doubles for a result next to the largest double.
+A subnormal argument leaves \code{log1p} few bits, and the \code{compoundm1}
+reverses no more than that. \code{erf\_rel} and \code{erfc\_rel} keep $x$ or
+empty it, GAOL having no reverse of \code{erf}.
+\code{integer()}, the cancellations and \code{pow(x, p)} for a double $p$ have
+no reverse (\code{pow\_rel} takes \code{total\_interval(p)}), that of $-x$ is
+\code{x \& -c}, and the decorated intervals have none.
+
+\begin{Ex}\label{ex:total-reverse}
+Contracting $x$ under $x + y = z$, then under $y = \sqrt{x}$.
+\begin{example}
+#include <iostream>
+#include <gaol/gaol.h>
+using namespace gaol;
+
+int main(void)
+{
+  const total_interval x = total_interval::with_iota(interval(0.0, 10.0));
+  const total_interval y = total_interval::with_iota(interval(1.0));
+  std::cout << add_rel(total_interval(5.0), y, x) << std::endl;
+  std::cout << add_rel(total_interval::with_iota(interval(5.0)), y, x)
+            << std::endl;
+  std::cout << sqr_rel(total_interval::with_iota(interval(-1.0, 2.0)),
+                       total_interval(-2.0, 9.0)) << std::endl;
+  gaol::cleanup();
+  return 0;
+}
+@outputs^[4]~
+@outputs^[0, 10] U {iota}~
+@outputs^[-2, 4]~
 \end{example}
 \end{Ex}
 

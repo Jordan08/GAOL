@@ -1096,7 +1096,10 @@ namespace gaol_ieee1788 {
     functions and the order relations read the interval part alone, iota being
     no number; equal, subset, interior, disjoint, isEmpty, isEntire,
     isCommonInterval and isSingleton are those of the sets, iota among their
-    elements. The constructors and exactToInterval give bare intervals.
+    elements. The reverse functions are those of gaol on total intervals;
+    without x, x is total_interval(), [-oo, +oo] without iota, as for a bare
+    interval, and no result holds iota then. The constructors and
+    exactToInterval give bare intervals.
 
     Templates, as for the decorated intervals: braces choose the bare function.
   */
@@ -1287,6 +1290,88 @@ namespace gaol_ieee1788 {
   GAOL_NODISCARD inline overlapping_state overlap(const total_interval& a, const total_interval& b)
   {
     return overlap(::gaol_detail::part(a), ::gaol_detail::part(b));
+  }
+
+  // The reverse functions: x last, and total_interval() without it
+#define GAOL_TOTAL_REVERSE_1788(name, reverse) \
+  template <int = 0> \
+  GAOL_NODISCARD inline total_interval name(const total_interval& c, const total_interval& x) \
+  { return ::gaol_core::reverse(c, x); } \
+  template <int = 0> \
+  GAOL_NODISCARD inline total_interval name(const total_interval& c) { return ::gaol_core::reverse(c, total_interval()); }
+  GAOL_TOTAL_REVERSE_1788(sqrRev, sqrt_rel)
+  GAOL_TOTAL_REVERSE_1788(absRev, invabs_rel)
+  GAOL_TOTAL_REVERSE_1788(sinRev, asin_rel)
+  GAOL_TOTAL_REVERSE_1788(cosRev, acos_rel)
+  GAOL_TOTAL_REVERSE_1788(tanRev, atan_rel)
+  GAOL_TOTAL_REVERSE_1788(coshRev, acosh_rel)
+  GAOL_TOTAL_REVERSE_1788(sinhRev, asinh_rel)
+  GAOL_TOTAL_REVERSE_1788(tanhRev, atanh_rel)
+#undef GAOL_TOTAL_REVERSE_1788
+  // With another argument b before c: reverse takes (c, b, x), or (c, x, y)
+  // for atan2Rev1
+#define GAOL_TOTAL_REVERSE_1788_2(name, reverse) \
+  template <int = 0> \
+  GAOL_NODISCARD inline total_interval name(const total_interval& b, const total_interval& c, const total_interval& x) \
+  { return ::gaol_core::reverse(c, b, x); } \
+  template <int = 0> \
+  GAOL_NODISCARD inline total_interval name(const total_interval& b, const total_interval& c) \
+  { return ::gaol_core::reverse(c, b, total_interval()); }
+  GAOL_TOTAL_REVERSE_1788_2(mulRev, div_rel)
+  GAOL_TOTAL_REVERSE_1788_2(powRev1, pow_standard_rel)
+  GAOL_TOTAL_REVERSE_1788_2(powRev2, pow_standard_exponent_rel)
+  GAOL_TOTAL_REVERSE_1788_2(atan2Rev1, atan2_rel_y)
+  GAOL_TOTAL_REVERSE_1788_2(atan2Rev2, atan2_rel_x)
+#undef GAOL_TOTAL_REVERSE_1788_2
+
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval pownRev(const total_interval& c, const total_interval& x, int p)
+  { return ::gaol_core::nth_root_rel(c, p, x); }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval pownRev(const total_interval& c, int p) { return ::gaol_core::nth_root_rel(c, p, total_interval()); }
+  //! pownRev(c, x, p) and pownRev(c, p) for an integer p of another type, as for a bare interval
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline total_interval pownRev(const D& operand, const total_interval& x, T p)
+  {
+    const total_interval& c = operand;
+    return ::gaol_core::nth_root_rel(c, p, x);
+  }
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline total_interval pownRev(const D& operand, T p)
+  {
+    const total_interval& c = operand;
+    return ::gaol_core::nth_root_rel(c, p, total_interval());
+  }
+  // pownRev(c, x, p) and pownRev(c, p) with a floating-point p do not compile
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_floating<T> = 0>
+  total_interval pownRev(const D& operand, const total_interval& x, T p) = delete;
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_floating<T> = 0>
+  total_interval pownRev(const D& operand, T p) = delete;
+  // pownRev(c, x, p) and pownRev(c, p) for an unscoped enumeration, as pown()
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD inline total_interval pownRev(const D& operand, const total_interval& x, T p)
+  {
+    return pownRev(operand, x, +static_cast<typename std::underlying_type<T>::type>(p));
+  }
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD inline total_interval pownRev(const D& operand, T p)
+  {
+    return pownRev(operand, +static_cast<typename std::underlying_type<T>::type>(p));
+  }
+  /*!
+    mulRevToPair(b, c) of total intervals (GAOL v5): where b and c both hold
+    iota, every number x is a solution, x * iota being iota, and the pair is
+    ([-oo, +oo], empty); otherwise that of the interval parts. No part holds
+    iota, as the other reverses without x
+  */
+  template <int = 0>
+  GAOL_NODISCARD inline std::pair<total_interval, total_interval> mulRevToPair(const total_interval& b, const total_interval& c)
+  {
+    if (b.has_iota() && c.has_iota()) {
+      return std::make_pair(total_interval(), total_interval(interval::emptyset()));
+    }
+    const std::pair<interval, interval> p = mulRevToPair(::gaol_detail::part(b), ::gaol_detail::part(c));
+    return std::make_pair(total_interval(p.first), total_interval(p.second));
   }
 
   /*

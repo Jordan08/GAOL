@@ -110,7 +110,8 @@ program started with (see
   names in the namespace `gaol_ieee1788`.
 - **Total intervals**: beside IEEE 1788-2015, the
   [iota](doc/using.md#total-intervals-iota-gaol-v5) of total interval
-  arithmetic, which tells that a function was applied outside its domain.
+  arithmetic, which tells that a function was applied outside its domain, with
+  [its reverse functions](doc/using.md#the-reverse-functions-of-the-total-intervals-gaol-v5).
 - **Elementary functions on CORE-MATH**: GAOL computes them with the correctly
   rounded functions of CORE-MATH, compiled into `libgaol`;
   [Accuracy of the operations](doc/accuracy.md) gives the tightness of each

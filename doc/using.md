@@ -1644,8 +1644,9 @@ int main()
   relations of `gaol_ieee1788`, and its numeric functions, read the interval
   part of a decorated interval alone, as the standard has them.
 - **The names of the standard.** `gaol_ieee1788` takes total intervals under
-  the names of its operations, functions, numeric functions and relations,
-  which compute what those of `gaol` do, `pow` being the power of the standard:
+  the names of its operations, functions, reverse functions, numeric functions
+  and relations, which compute what those of `gaol` do, `pow` being the power
+  of the standard:
   `pow(total_interval(-4.0, -1.0), 2)` is [empty] ∪ {iota}. The numeric
   functions and the order relations (`less`, `strictLess`, `precedes`,
   `strictPrecedes`, `overlap`) read the interval part alone. `isEmpty`,
@@ -1653,7 +1654,11 @@ int main()
   among their elements: `isEmpty` of {iota} is false, and [1, 2] is a subset of
   [1, 2] ∪ {iota}, not the other way round. `isEntire`, `isCommonInterval` and
   `isSingleton` are false where x holds iota, which is no number:
-  `isSingleton` of {iota} is false. `isMember(m, x)` asks about a number, which iota is not.
+  `isSingleton` of {iota} is false. `isMember(m, x)` asks about a number, which
+  iota is not. A reverse function without x takes [-∞, +∞] without iota, as for
+  a bare interval, and its result holds none: `mulRev(b, c, x)` with an x that
+  holds iota keeps it by the rules of `div_rel()`. `mulRevToPair(b, c)` is
+  ([-∞, +∞], [empty]) where b and c both hold iota.
   `intervalToText()` writes `" U {iota}"` after the literal, and
   `gaol_ieee1788::textToTotalInterval()` reads it with the names of the
   standard, giving the empty set for a string that is no total interval, where
@@ -1662,7 +1667,7 @@ int main()
   `exactToInterval`) take none.
 - **What gives no iota.** `new_dec()` and `set_dec()` make decorated intervals
   without it, NaI holds none, and the reverse functions of `gaol_ieee1788`
-  give `trv` without it.
+  give a decorated interval `trv` without it.
 
 **Texts.** `operator<<` writes `" U {iota}"` after the interval part of a
 `total_interval`, or after a decorated literal: `[0, 2] U {iota}`,
@@ -1674,6 +1679,96 @@ without iota, an expression being evaluated by the bare functions:
 literal with `_trv` or without decoration (`"[1, 2] U {iota}"` is `[1, 2]_trv`
 with iota); with `_com`, `_dac`, `_def` or after `[nai]` the text is no literal,
 and gives NaI. `textToInterval()` refuses `U {iota}`.
+
+### The reverse functions of the total intervals (GAOL v5)
+
+A contractor removes from an argument the values that a constraint rules out.
+With iota, the operators are not enough for it: z = x + y is not equivalent to
+x = z − y, since 1 + iota = iota. Each reverse function of a `total_interval`
+returns the hull of the values of its **last** argument for which the
+constraint holds, iota among them; the first argument is where the result of
+the reversed function must lie, and the others hold its other arguments, in the
+order of `div_rel(c, b, x)`.
+
+| Reversed | Reverse |
+|---|---|
+| `sqr`, `abs`, `sin`, `cos`, `tan`, `cosh`, `sinh`, `tanh`, `floor`, `sign` | `sqrt_rel`, `invabs_rel`, `asin_rel`, `acos_rel`, `atan_rel`, `acosh_rel`, `asinh_rel`, `atanh_rel`, `floor_rel`, `sign_rel` (those of the bare intervals) |
+| `sqrt`, `rsqrt`, `inverse`, `pow(x, n)`, `nth_root(x, q)` | `sqr_rel`, `rsqrt_rel`, `inverse_rel`, `nth_root_rel`, `pown_rel` |
+| `log`, `log2`, `log10`, `log1p`, `log2p1`, `log10p1` | `exp_rel`, `exp2_rel`, `exp10_rel`, `expm1_rel`, `exp2m1_rel`, `exp10m1_rel` |
+| `exp`, `exp2`, `exp10`, `expm1`, `exp2m1`, `exp10m1` | `log_rel`, `log2_rel`, `log10_rel`, `log1p_rel`, `log2p1_rel`, `log10p1_rel` |
+| `asin`, `acos`, `atan`, `asinh`, `acosh`, `atanh` | `sin_rel`, `cos_rel`, `tan_rel`, `sinh_rel`, `cosh_rel`, `tanh_rel` |
+| `sinpi`, `cospi`, `tanpi`, `asinpi`, `acospi`, `atanpi` | `asinpi_rel`, `acospi_rel`, `atanpi_rel`, `sinpi_rel`, `cospi_rel`, `tanpi_rel` |
+| `ceil`, `trunc`, `round_ties_to_even`, `round_ties_to_away`, `erf`, `erfc` | `ceil_rel`, `trunc_rel`, `round_ties_to_even_rel`, `round_ties_to_away_rel`, `erf_rel`, `erfc_rel` |
+| x + y, x − y, x × y, x / y, `fma` | `add_rel`, `sub_rel_x`, `sub_rel_y`, `div_rel`, `div_rel_x`, `div_rel_y`, `fma_rel`, `fma_addend_rel` |
+| `max`, `min`, `hypot`, `atan2`, `atan2pi` | `max_rel`, `min_rel`, `hypot_rel`, `atan2_rel_y`, `atan2_rel_x`, `atan2pi_rel_y`, `atan2pi_rel_x` |
+| `pow`, `pow_standard`, `compoundm1` | `pow_rel`, `pow_exponent_rel`, `pow_standard_rel`, `pow_standard_exponent_rel`, `compoundm1_rel`, `compoundm1_exponent_rel` |
+
+```cpp
+#include <iostream>
+#include <gaol/gaol.h>
+
+int main()
+{
+  using namespace gaol;
+  const total_interval x = total_interval::with_iota(interval(0.0, 10.0));
+  const total_interval y = total_interval::with_iota(interval(1.0));
+  // x + y = 5: y = iota would give iota, so y = 1
+  std::cout << add_rel(total_interval(5.0), y, x) << '\n';  // [4]
+  // x + y in {5, iota}: every x goes with y = iota
+  std::cout << add_rel(total_interval::with_iota(interval(5.0)), y, x) << '\n';  // [0, 10] U {iota}
+  // sqrt(x) in [-1, 2] or iota, x in [-2, 9]
+  std::cout << sqr_rel(total_interval::with_iota(interval(-1.0, 2.0)), total_interval(-2.0, 9.0)) << '\n';  // [-2, 4]
+  gaol::cleanup();
+}
+```
+
+- **The values of x.** A real x is kept where the function has a value in the
+  constraint; where the constraint holds iota, it is kept too where the
+  function has no value (outside its domain, `sqr_rel` keeping the negative x),
+  or where another argument can be iota: then nothing is contracted. An x that
+  holds iota keeps it where the constraint does, and nowhere else. An argument
+  with no value at all (the empty set without iota) leaves nothing.
+- **The contraction of x + y = z.** `add_rel(z, y, x)` contracts x and
+  `add_rel(z, x, y)` contracts y. With R(x) the real part of x:
+
+  ```text
+  real parts
+    if y and z hold iota:  R(x) is kept
+    otherwise:             R(x) = R(x) ∩ (R(z) − R(y))
+    if x and z hold iota:  R(y) is kept
+    otherwise:             R(y) = R(y) ∩ (R(z) − R(x))
+  iota
+    x keeps it if x and z hold it and y is not empty
+    y keeps it if y and z hold it and x is not empty
+  ```
+
+  R(z) − R(y) is empty where y or z holds no real number, and y is not empty
+  where it holds a real number or iota. Since x + iota = iota, every real x
+  goes with y = iota where z holds iota. The other reverses of two arguments
+  follow the same scheme, with their own contraction of the reals, to which
+  they add, where the result holds iota, the reals where the function has no
+  value.
+- **Against the article.** These are the minimal contractors. The "optimal"
+  algorithm of the article (page 7) does not keep R(x) where y and z hold
+  iota, nor R(y) where x and z do, and loses solutions so: (7, iota, iota) for
+  x = [0, 10], y = [1] ∪ {iota} and z = [5] ∪ {iota}. Its algorithm 5, which
+  contracts nothing where z holds iota, is sound and wider.
+- **Tightness.** Those of the bare intervals are theirs. For arguments that are
+  normal doubles, the others are a few doubles wider than the tightest
+  enclosure at most, but `compoundm1_rel`: its last `expm1` multiplies the
+  error of its argument by that argument, at most 710, as the power of
+  `pow_rel` does, hence some thousands of doubles for a result next to the
+  largest double. A subnormal argument leaves `log1p` few bits, and the
+  `compoundm1` reverses no more than that. Going through `log1p` and `expm1`,
+  both keep the precision next to 0. `erf_rel` and `erfc_rel` keep x or empty
+  it, GAOL having no reverse of `erf()`.
+- **Names.** They are in `gaol_core` and `gaol`, but `pow_standard_rel` and
+  `pow_standard_exponent_rel`, which `gaol` does not name, as it does not name
+  the bare ones: argument-dependent lookup finds them.
+- **Not provided.** `integer()`, `cancel_minus()`, `cancel_plus()` and
+  `pow(x, p)` for a double p have none (`pow_rel` takes `total_interval(p)`);
+  that of −x is `x & -c`, which is exact. The decorated intervals have none:
+  the reverse functions of `gaol_ieee1788` give `trv`, without iota.
 
 ## Common errors
 
@@ -1725,7 +1820,11 @@ example; they are listed here for the reader who looks in this page first.
   `decorated_interval` takes the decorated one, nor one of `total_interval` the
   total one: a lambda calls it,
   `[](const decorated_interval& x) { return sqrt(x); }`, and converts to such a
-  pointer.
+  pointer. A reverse function that both the bare and the total intervals have,
+  such as `sqrt_rel()` or `max_rel()`, is named twice too:
+  `auto f = &gaol::sqrt_rel;` does not compile. There the type of the pointer
+  takes either one, for instance
+  `total_interval (*g)(const total_interval&, const total_interval&) = &gaol::sqrt_rel;`.
 - **Bisection.** `bisect()` and `split()` cut [1, +∞] at `DBL_MAX`, and
   [DBL_MAX, +∞] at `DBL_MAX` again: a loop on `width() > eps` never ends on an
   unbounded interval, and stops on `is_bisectable()` (GAOL v5), which is also
