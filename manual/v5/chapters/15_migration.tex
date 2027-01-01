@@ -809,10 +809,10 @@ static initialization was written, 25 of its 45 checks failed with the SSE2
 intervals and 24 with the others; it has 44 now). The doubles around $\pi$ and $\pi/2$, \code{gaol\_pi\_dn},
 \code{gaol\_pi\_up}, \code{gaol\_half\_pi\_dn} and \code{gaol\_half\_pi\_up},
 are written in decimal, exactly, rather than read from the unions that give
-their bits, which is not a constant expression; they are in \code{gaol\_core}
-(GAOL~4 had them in \code{gaol} as \code{pi\_dn}\ldots), and \code{gaol} and
-\code{gaol\_ieee1788} name them too, and declare them again as \code{pi\_dn},
-\code{pi\_up}, \code{half\_pi\_dn} and \code{half\_pi\_up}. \code{interval::one()}, \code{pi()},
+their bits, which is not a constant expression; they are in \code{gaol\_core},
+which declares them too as \code{pi\_dn}, \code{pi\_up}, \code{half\_pi\_dn}
+and \code{half\_pi\_up}, the names of GAOL~4, which \code{gaol} and
+\code{gaol\_ieee1788} name. \code{interval::one()}, \code{pi()},
 \code{universe()} and the other constants build their interval from these
 doubles, which the compiler folds, rather than copy the static intervals
 \code{interval::cst\_one}, \code{cst\_pi}\ldots, which are gone

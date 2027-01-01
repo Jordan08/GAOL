@@ -227,14 +227,22 @@ namespace gaol_core {
     as pi_dn, pi_up, half_pi_dn and half_pi_up, with two_pi, pi, half_pi,
     ln2_dn, ln2_up, two_power_51 and two_power_52, which met the names of the
     program that opened it, a pi of its own being ambiguous. GAOL v5 declares
-    pi_dn, pi_up, half_pi_dn and half_pi_up again, in gaol and gaol_ieee1788
-    (gaol/gaol_interval.h), for the code written with them; the others stay
-    removed.
+    pi_dn, pi_up, half_pi_dn and half_pi_up again, in gaol and gaol_ieee1788,
+    for the code written with them; the others stay removed.
   */
   constexpr double gaol_pi_dn = 3.141592653589793115997963468544185161590576171875;
   constexpr double gaol_pi_up = 3.141592653589793560087173318606801331043243408203125;
   constexpr double gaol_half_pi_dn = 1.5707963267948965579989817342720925807952880859375;
   constexpr double gaol_half_pi_up = 1.5707963267948967800435866593034006655216217041015625;
+  /*
+    The same doubles under the names of GAOL 4, which gaol and gaol_ieee1788
+    each name with using-declarations: one object each, so that a program
+    opening both namespaces is not ambiguous (GAOL v5)
+  */
+  constexpr double pi_dn = gaol_pi_dn;
+  constexpr double pi_up = gaol_pi_up;
+  constexpr double half_pi_dn = gaol_half_pi_dn;
+  constexpr double half_pi_up = gaol_half_pi_up;
 
   /*
     The quiet comparisons of <cmath>, false for a NaN operand, which they
