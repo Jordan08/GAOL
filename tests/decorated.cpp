@@ -549,6 +549,42 @@ public:
     TEST_TRUE(no_signal());
   }
 
+  /* A floating-point order does not compile for a decorated interval either
+     (GAOL v5): pown(x, 2.5) and pownRev(c, x, 2.5) of gaol_ieee1788 cut 2.5
+     to 2, as those of a bare interval did */
+  template <typename N, typename = void> struct takes_pown : std::false_type {};
+  template <typename N>
+  struct takes_pown<N, decltype(void(gaol_ieee1788::pown(std::declval<const decorated_interval&>(),
+                                                         std::declval<N>())))> : std::true_type {};
+  template <typename N, typename = void> struct takes_rootn : std::false_type {};
+  template <typename N>
+  struct takes_rootn<N, decltype(void(gaol_ieee1788::rootn(std::declval<const decorated_interval&>(),
+                                                           std::declval<N>())))> : std::true_type {};
+  template <typename N, typename = void> struct takes_pown_rev : std::false_type {};
+  template <typename N>
+  struct takes_pown_rev<N, decltype(void(gaol_ieee1788::pownRev(std::declval<const decorated_interval&>(),
+                                                               std::declval<N>())))> : std::true_type {};
+  template <typename N, typename = void> struct takes_pown_rev_x : std::false_type {};
+  template <typename N>
+  struct takes_pown_rev_x<N, decltype(void(gaol_ieee1788::pownRev(std::declval<const decorated_interval&>(),
+                                                                 std::declval<const decorated_interval&>(),
+                                                                 std::declval<N>())))> : std::true_type {};
+  template <typename N>
+  struct takes_order_count
+    : std::integral_constant<int, takes_pown<N>::value + takes_rootn<N>::value + takes_pown_rev<N>::value
+                                  + takes_pown_rev_x<N>::value> {};
+  static_assert(takes_order_count<float>::value == 0, "no float order");
+  static_assert(takes_order_count<double>::value == 0, "no double order");
+  static_assert(takes_order_count<long double>::value == 0, "no long double order");
+  struct converts_to_double { operator double() const { return 2.5; } };
+  static_assert(takes_order_count<converts_to_double>::value == 0, "no order that converts to a double");
+  static_assert(takes_order_count<int>::value == 4 && takes_order_count<unsigned long long>::value == 4
+                && takes_order_count<char>::value == 4, "an order of an integer type");
+  enum plain_order { plain_three = 3 };
+  enum long_order : long { long_three = 3 };
+  static_assert(takes_order_count<plain_order>::value == 4 && takes_order_count<long_order>::value == 4,
+                "an order of an enumeration");
+
   // The integer powers and the roots (Table 9.1, Table 10.5)
   void test_powers()
   {
