@@ -573,7 +573,7 @@ public:
     TEST_TRUE(dec(I(1.0, 2.0)) != dec_iota(I(1.0, 2.0)) && !(dec(I(1.0, 2.0)) == dec_iota(I(1.0, 2.0))));
     TEST_TRUE(dec_iota(I(1.0, 2.0)) == dec_iota(I(1.0, 2.0)));
     TEST_TRUE(gaol::sqrt(dec(I(-1.0, 4.0))) != gaol::set_dec(I(0.0, 2.0), decoration::trv));
-    TEST_TRUE(!(gaol::nai() == gaol::nai()) && !(gaol::nai() != gaol::nai()));
+    TEST_TRUE(!(gaol::nai() == gaol::nai()) && gaol::nai() != gaol::nai());
     // equal() of IEEE 1788-2015 compares the interval parts alone
     TEST_TRUE(gaol_ieee1788::equal(dec(I(1.0, 2.0)), dec_iota(I(1.0, 2.0))));
     // set_dec() and new_dec() make no iota

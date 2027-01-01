@@ -894,7 +894,8 @@ functions, decorate their results \element{trv} (11.7.1), NaI for a NaI
 input; \ieee{mulRevToPair} follows 12.12.3. The numeric functions of
 \code{gaol\_ieee1788} return NaN for NaI, its boolean functions
 \code{false}, \ieee{equal}$(\textrm{NaI}, \textrm{NaI})$ included, and
-\code{==} and \code{!=} are false where an operand is NaI (11.7.2);
+\code{==} is false where an operand is NaI (11.7.2), and \code{!=}, its
+negation, true, as \code{x != x} for a NaN;
 \ieee{overlap}, to which the standard gives no value for NaI, takes it as the
 empty set after a signal of \ieee{UndefinedOperation}. The
 domains are tested on the bounds compared as bounds, which the modes that
@@ -1108,10 +1109,10 @@ that of a new input, and says nothing of the computation that led to \var{t}:
 \element{com} after a total interval.
 
 \code{==} and \code{!=} compare sets, for both types: \itv{1}{2} and
-$\itv{1}{2} \cup \{\iota\}$ are not equal. The decoration is not compared, and
-both stay false where an operand is NaI. \ieee{equal} and the other relations
-of \code{gaol\_ieee1788}, and its numeric functions, read the interval part of
-a decorated interval alone, as the standard has them.
+$\itv{1}{2} \cup \{\iota\}$ are not equal. The decoration is not compared;
+where an operand is NaI, \code{==} is false and \code{!=} true. \ieee{equal}
+and the other relations of \code{gaol\_ieee1788}, and its numeric functions,
+read the interval part of a decorated interval alone, as the standard has them.
 
 \medskip
 \noindent
