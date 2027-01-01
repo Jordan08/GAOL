@@ -234,13 +234,14 @@ or of another library (GAOL v5): `USING_SSE2_INSTRUCTIONS`, `HAVE_FENV_H`,
 `GAOL_INLINE`, `GAOL_MEMALIGN`, `GAOL_HI`..., `<stdlib.h>` is no longer included
 with `_XOPEN_SOURCE` defined again, and `nb_fp_numbers()` returns an
 `unsigned long long`, which GAOL 4 named with the macro `ULONGLONGINT`. The
-doubles `pi`, `half_pi`, `two_pi`, `pi_dn`, `pi_up`, `half_pi_dn`, `half_pi_up`,
-`ln2_dn`, `ln2_up`, `two_power_51` and `two_power_52` of GAOL 4 are no longer
-declared for the program, which found them with `using namespace gaol`, its own
-`pi` being ambiguous (GAOL v5): the bounds of π are those of `interval::pi()`,
-and the doubles around π and π/2 are `gaol_pi_dn`, `gaol_pi_up`,
-`gaol_half_pi_dn` and `gaol_half_pi_up`, in `gaol`, `gaol_ieee1788` and
-`gaol_core`.
+doubles `pi`, `half_pi`, `two_pi`, `ln2_dn`, `ln2_up`, `two_power_51` and
+`two_power_52` of GAOL 4 are no longer declared for the program, which found
+them with `using namespace gaol`, its own `pi` being ambiguous (GAOL v5): the
+bounds of π are those of `interval::pi()`. The doubles around π and π/2 are
+declared under the names of GAOL 4, `pi_dn`, `pi_up`, `half_pi_dn` and
+`half_pi_up`, in `gaol` and `gaol_ieee1788` (GAOL v5). They are constant
+expressions, and the two namespaces name the same ones. A program opening
+`gaol` with a `pi_dn` of its own has to name the one it means.
 
 ## From CMake
 
@@ -480,8 +481,8 @@ the names GAOL 4 had in `gaol` that GAOL v5 still names there (the class
 direction, `round_downward()`, `round_upward()`, `round_nearest()`,
 `previous_float()`, `next_float()` and `is_finite()`, the version of the
 library, `version_major`, `version_minor`, `version_micro` and `version`, and
-the doubles around π and π/2, `gaol_pi_dn`, `gaol_pi_up`, `gaol_half_pi_dn` and
-`gaol_half_pi_up`...), the functions on intervals GAOL v5 adds
+the doubles around π and π/2, `pi_dn`, `pi_up`, `half_pi_dn` and
+`half_pi_up`...), the functions on intervals GAOL v5 adds
 (`exp2`, `log2`, `hypot`, `compoundm1`, `trunc`, `sinpi`, `erf`, `fma`, `cancel_minus`,
 `round_ties_to_even`...), `restore_rounding()` and `exact_string()`. `rnd_keep()` (GAOL v5 adds it, and
 had it in `gaol` in its 4.3 releases; GAOL 4 has none), `NaN_val`,
@@ -1123,10 +1124,21 @@ relations and `set_strictly_contains(n)` compare n as the integer it is:
 true, though no double lies between them. Every integer type is taken so,
 `bool` aside, whatever the rounding direction (an unscoped enumeration, and
 `__int128` outside the GNU modes of GCC and Clang with libstdc++, still convert to a
-double, and a `long double` bound next to an integer takes
-`interval(double, double)`). An integer that is a double gives the result the
+double). An integer that is a double gives the result the
 double gives, and for the types of 53 bits or less (`int`, `short`, `char`...)
 the same code. `interval(n)` is explicit, as its constructor from a double.
+
+A `long double` is taken as the number it is too (GAOL v5), by all of the above
+and by `pow(x, l)` of `gaol_ieee1788`: `interval(l)` is [l, l] where l is a
+double, and the two doubles around it otherwise, [`DBL_MAX`, +∞] or
+[−∞, −`DBL_MAX`] for a finite l beyond the doubles. It was converted to a double first, according to the
+rounding direction: `interval(1 + 0x1p-60L)` did not contain 1 + 2^−60, nor did
+`[0] + (1 + 0x1p-60L)`. An infinite or NaN `long double` is taken as the double
+of the same value, and where `long double` is a double (Visual C++, 32-bit ARM,
+macOS on ARM) nothing changes. A `long double` next to an unscoped enumeration,
+or in a `std::reference_wrapper`, is still converted to a double. `inflate()` and `centered_form()` still convert their
+arguments to doubles. `pow(x, l)` of `gaol` does not compile for a
+`long double`: write `pow(x, interval(l))`.
 
 `pow(x, n)` of `gaol` and `pown(x, n)` of `gaol_ieee1788` take an exponent of
 any integer type: `pow(x, 5L)` did not compile, a `long` being as far from an
@@ -1151,6 +1163,10 @@ negative `int`, the first giving a wrong interval ([0.99999999839,
 0.99999999946] for [2, 8], rather than [1.00000000023, 1.00000000069]) and the
 second the reverse of a negative power; and `rootn(x, 5000000001LL)` cut a
 `long` to an `int`.
+
+`pown()`, `rootn()` and `pownRev()` of `gaol_ieee1788` take an unscoped
+enumeration as the integer it promotes to, beyond the ints too, where they cut
+it to an `int`.
 
 ## A result thrown away
 

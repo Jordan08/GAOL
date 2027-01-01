@@ -144,10 +144,10 @@ then the two functions, and we end with the intervals of one infinite point.
 \begin{Rem}
 \cindex{integer!as a bound}%
 The integers are taken as the integers they are whatever the rounding
-direction, and for every integer type but \code{bool}.\newinvfive{} Three
-cases still convert to a \code{double}: an unscoped enumeration, an
-\code{\_\_int128} outside the GNU modes of GCC and Clang with libstdc++, and a \code{long
-double} bound next to an integer, which takes \code{interval(double, double)}.
+direction, and for every integer type but \code{bool}, and a \code{long double}
+as the number it is (\pxref{sec:integers}).\newinvfive{} Two cases still convert
+to a \code{double}: an unscoped enumeration, and an \code{\_\_int128} outside
+the GNU modes of GCC and Clang with libstdc++.
 An integer that is a double gives the result the double gives, and, for the
 types of 53 bits or less (\code{int}, \code{short}, \code{char}\ldots),
 through the same code. The constructor \code{interval(\var{n})} is

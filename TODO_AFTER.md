@@ -616,7 +616,7 @@ autres registres restent justes.
    mesurer (depuis #205, sept jobs universels : CMake, autotools et meson sur
    macOS 15 et 26, et le générateur d'Xcode sur macOS 26).
 8. **Des échecs de CI sous Rosetta, non reproduits** (#189, #208, #358, #449,
-   #465, #487, #490 et #507). Un contrôle échoue une fois, dans la tranche
+   #465, #487, #490, #507 et #516). Un contrôle échoue une fois, dans la tranche
    x86_64 d'un job de macOS exécutée sous Rosetta, et passe à la relance, sans
    changement de code ni lien avec le diff de la pull request ; jamais en arm64
    natif, ni sur un Apple M2 (la session MACarm3 a fait tourner `ieee1788`
@@ -695,6 +695,17 @@ autres registres restent justes.
      quatre (le diagnostic que MACarm3 a essayé sur `configure-clean`
      `2100eb5`), puis voir si Rosetta lit le sens d'arrondi ou MXCSR comme un
      processeur.
+   - **`arithmetic_operators`**, « test_division: line 108,
+     TEST_SEQ(interval(-4,-3)/2, interval(-2,-1.5)) » (43 contrôles, 1 échec :
+     les deux intervalles écrits sont les mêmes, [-0x1p+1, -0x1.8p+0], et la
+     comparaison a répondu faux), le 31 décembre à 23 h 24 UTC, CI de #516
+     (`aac37d4e`, run 53025682306, job 164189506229, « macOS 26, Xcode
+     universal and arm64 », configuration Xcode universelle, étape « Tests of
+     the x86_64 part (Rosetta) », image macos-26-arm64 20261215.0569.1 ;
+     relance passée, job 164325082476). Le commit d'avant (`5aff6dc5`, job
+     164149246306, même image), qui n'en diffère que par deux lignes de
+     `tests/iota_reverse.cpp`, y passait. Une comparaison de doubles fausse,
+     comme ci-dessous.
    - **`non_arithmetic`**, « test_pow_int: line 62,
      TEST_SEQ(pow(interval(-3,2),-3), interval::universe()): [-inf, inf] and
      [-inf, inf] » (52 contrôles, 1 échec : les deux intervalles écrits sont

@@ -218,7 +218,7 @@ namespace gaol_core {
       double lost it: decorated_interval(2^53 + 1, 2^53 + 1) was
       [2^53 + 2]_com (GAOL v5)
     */
-    template <class A, class B, gaol_detail::if_integer_bounds<A, B> = 0>
+    template <class A, class B, gaol_detail::if_exact_bounds<A, B> = 0>
     decorated_interval(A l, B u)
       : decorated_interval(gaol_detail::bounds_in_order(l, u) ? gaol_detail::double_below(l) : GAOL_INFINITY,
                            gaol_detail::double_above(u)) {}

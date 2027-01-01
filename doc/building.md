@@ -135,6 +135,12 @@ library, compiled in C++11, returns it in registers (the change of GCC 10.1
 that `-Wpsabi` notes): it is compiled in C++11 or C++14 there, or with GCC 10
 or later.
 
+A program compiled with the headers of GAOL 5.0.0 to 5.2.x that writes an
+`overlapping_state` with `operator<<` is to be compiled again as well: its
+underlying type is `int` (GAOL v5; `unsigned char` up to 5.2.x), and a program
+compiled by GCC may leave in the rest of the register it passes it in bits that
+the shared library of this one reads.
+
 The edition of the manual of GAOL v5 (`GAOL_V5_EDITION`) is its own, set in
 `configure.ac`, `manual/meson.build` and `CMakeLists.txt`.
 

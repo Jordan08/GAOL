@@ -102,11 +102,11 @@ namespace gaol_ieee1788 {
   using ::gaol_core::version_micro;
   using ::gaol_core::version;
   
-  //! The doubles around pi and pi/2 (gaol/gaol_port.h)
-  using ::gaol_core::gaol_pi_dn;
-  using ::gaol_core::gaol_pi_up;
-  using ::gaol_core::gaol_half_pi_dn;
-  using ::gaol_core::gaol_half_pi_up;
+  //! pi_dn, pi_up, half_pi_dn and half_pi_up: those of gaol, the same objects (GAOL v5)
+  using ::gaol_core::pi_dn;
+  using ::gaol_core::pi_up;
+  using ::gaol_core::half_pi_dn;
+  using ::gaol_core::half_pi_up;
   
   /* Each function below calls the operation of GAOL by its full name,
   ::gaol_core::f: inside this namespace an unqualified f would be the
@@ -124,7 +124,7 @@ namespace gaol_ieee1788 {
   //! numsToInterval(l, u): interval(l, u), the empty set for l > u, l = +oo, u = -oo or a NaN, which signals UndefinedOperation (12.12.7, GAOL v5)
   GAOL_NODISCARD inline interval numsToInterval(double l, double u) { return interval(l, u); }
   //! numsToInterval(l, u) with an integer bound: interval(l, u), which contains the integers given, and signals UndefinedOperation for l > u (GAOL v5)
-  template <class A, class B, ::gaol_detail::if_integer_bounds<A, B> = 0>
+  template <class A, class B, ::gaol_detail::if_exact_bounds<A, B> = 0>
   GAOL_NODISCARD inline interval numsToInterval(A l, B u) { return interval(l, u); }
   //! centeredForm(m, r): interval::centered_form(m, r), the interval of midpoint m and radius r, each bound rounded outward, UndefinedOperation for no interval; not in the standard (GAOL v5)
   GAOL_NODISCARD inline interval centeredForm(double m, double r) { return interval::centered_form(m, r); }
@@ -221,6 +221,13 @@ namespace gaol_ieee1788 {
   */
   template <class T, ::gaol_detail::if_floating<T> = 0>
   interval pown(const interval& x, T p) = delete;
+  /*
+    pown(x, p) for an unscoped enumeration, the integer it promotes to (GAOL
+    v5): the overload of an int cut that of a long long one, and pown([-2], q)
+    was [4] for q = 2^32 + 2. The same holds for rootn() and pownRev() below.
+  */
+  template <class T, ::gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD inline interval pown(const interval& x, T p) { return pown(x, +static_cast<typename std::underlying_type<T>::type>(p)); }
   
   /*!
   pow(x, y): the pow of IEEE 1788-2015 (Table 9.1), on the part of x in
@@ -249,7 +256,7 @@ namespace gaol_ieee1788 {
   here, and [1, 16] in gaol.
   */
   GAOL_NODISCARD inline interval pow(const interval& x, double p) { return pow(x, interval(p, ::gaol_detail::silent)); }
-  template <class T, ::gaol_detail::if_integer<T> = 0>
+  template <class T, ::gaol_detail::if_exact_number<T> = 0>
   GAOL_NODISCARD inline interval pow(const interval& x, T p) { return pow(x, interval(p)); }
   
   //! exp(x), exp2(x), exp10(x), log(x), log2(x), log10(x): the functions of GAOL
@@ -302,6 +309,9 @@ namespace gaol_ieee1788 {
   //! rootn(x, q) with a floating-point q does not compile (GAOL v5), as pown()
   template <class T, ::gaol_detail::if_floating<T> = 0>
   interval rootn(const interval& x, T q) = delete;
+  //! rootn(x, q) for an unscoped enumeration, as pown()
+  template <class T, ::gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD inline interval rootn(const interval& x, T q) { return rootn(x, +static_cast<typename std::underlying_type<T>::type>(q)); }
   //! expm1, exp2m1, exp10m1, log2p1, log10p1, hypot and compoundm1: the functions of GAOL
   using ::gaol_core::compoundm1;
   using ::gaol_core::expm1;
@@ -369,6 +379,11 @@ namespace gaol_ieee1788 {
   interval pownRev(const interval& c, const interval& x, T p) = delete;
   template <class T, ::gaol_detail::if_floating<T> = 0>
   interval pownRev(const interval& c, T p) = delete;
+  //! pownRev(c, x, p) and pownRev(c, p) for an unscoped enumeration, as pown()
+  template <class T, ::gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD inline interval pownRev(const interval& c, const interval& x, T p) { return pownRev(c, x, +static_cast<typename std::underlying_type<T>::type>(p)); }
+  template <class T, ::gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD inline interval pownRev(const interval& c, T p) { return pownRev(c, +static_cast<typename std::underlying_type<T>::type>(p)); }
   
   //! sinRev(c, x), cosRev(c, x), tanRev(c, x): asin_rel(c, x), acos_rel(c, x), atan_rel(c, x)
   GAOL_NODISCARD inline interval sinRev(const interval& c, const interval& x) { return ::gaol_core::asin_rel(c, x); }
@@ -601,11 +616,11 @@ namespace gaol_ieee1788 {
   {
     return !::gaol_detail::invalid_operand(x) && std::isfinite(m) && x.set_contains(m);
   }
-  //! isMember(n, x) for an integer n: set_contains(n), n compared as the integer it is (GAOL v5)
-  template <class T, ::gaol_detail::if_integer<T> = 0>
+  //! isMember(n, x) for an integer or long double n: set_contains(n), n compared as the number it is, false for an infinite or NaN one (GAOL v5)
+  template <class T, ::gaol_detail::if_exact_number<T> = 0>
   GAOL_NODISCARD inline bool isMember(T n, const interval& x)
   {
-    return !::gaol_detail::invalid_operand(x) && x.set_contains(n);
+    return !::gaol_detail::invalid_operand(x) && std::isfinite(static_cast<long double>(n)) && x.set_contains(n);
   }
   
   // ----------------------------------------------------------------------

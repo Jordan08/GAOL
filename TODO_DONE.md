@@ -143,12 +143,23 @@ est supprimé. Le reste du travail est dans deux autres registres :
   `todo-notes/2026-09-30/`) ; la procédure suivie pour chaque point est dans
   `process.md`.
 
-Sommaire : 1. L'état au 30 décembre ; 2. Les pull requests ; 3. Les décisions,
+Sommaire : 1. L'état au 1er janvier ; 2. Les pull requests ; 3. Les décisions,
 par date ; 4. Les points faits, par lettre ; 5. Les anciens numéros faits ; 6.
 Les questions ouvertes des pull requests, tranchées ; 7. Le travail direct sur
 `configure-clean` ; 8. Le ménage fait.
 
-## 1. L'état au 30 décembre 2026
+## 1. L'état au 1er janvier 2027
+
+- **#519 et #524 à #530, hors des points, fusionnées les 31 décembre et 1er
+  janvier** (2.3, 3.123 et 3.124), vers `dev` : `pown`, `rootn` et `pownRev` de
+  `gaol_ieee1788` refusent un ordre flottant et prennent une énumération pour
+  sa valeur ; `pi_dn`, `pi_up`, `half_pi_dn` et `half_pi_up` sont de nouveau
+  déclarés ; `overlapping_state` est un `int` ; un `long double` est encadré.
+  Le `ChangeLog` et `doc/differences.md` reçoivent, sans attendre la version,
+  ce qui est fusionné dans `dev` depuis la 5.2.0. Douze pull requests sont
+  ouvertes, toutes sur la tâche W (#522, #523, #508, #510, #513, #516, #518,
+  #520, #521, #531, #532 et #533) ; `dev` n'est reporté dans `dev-deco` que
+  jusqu'à #519.
 
 - **#514 et #515, hors des points, fusionnées le 29 décembre** (2.3 et 3.119 à
   3.121) : `interval(const __m128d&)` et `interval(const float64x2_t&)`
@@ -7903,6 +7914,69 @@ tournait au moment des registres.
   mainteneur le 29 à 22 h 05 UTC (`efc124eb`, tête `c53132b5`) ; sa branche
   n'est plus sur GitHub, la copie locale est supprimée.
 
+- #519 (hors des points : les ordres flottants ; `integer-order-float`, vers
+  `dev`, 3.123) : un commit, sept fichiers (+79, −2). `pown`, `rootn` et
+  `pownRev` de `gaol_ieee1788` coupaient un ordre flottant à un `int` sans rien
+  dire ; un tel ordre, ou ce qui ne se convertit qu'en flottant, ne compile
+  plus (`= delete`). Une relecture indépendante : un objet convertible en
+  `double` était encore coupé, corrigé. CI verte (85 contrôles) ; fusionnée par
+  le mainteneur le 31 décembre à 10 h 26 UTC (`fbfae441`, tête `7892f128`). Sa
+  branche n'est plus sur GitHub.
+- #524 (hors des points : les quatre doubles autour de π ; `todo-pi-bounds`,
+  vers `dev`, 3.124) : trois commits, dont `6e50d244` du mainteneur
+  (« correction »), qui ôte `gaol_pi_dn`, `gaol_pi_up`, `gaol_half_pi_dn` et
+  `gaol_half_pi_up` de `gaol` et de `gaol_ieee1788` ; onze fichiers (+94, −51).
+  `pi_dn`, `pi_up`, `half_pi_dn` et `half_pi_up` sont de nouveau déclarés dans
+  les deux espaces de noms, et les `gaol_pi_*` deviennent `constexpr`. Une
+  relecture indépendante : cinq points corrigés. Fusionnée par le mainteneur le
+  1er janvier à 17 h 42 UTC (`ea13f592`, tête `6e50d244`), des jobs attendant
+  encore ; ses trois échecs sont de machine (deux jobs macOS sans exécuteur,
+  armhf « exec format error »). Sa branche n'est plus sur GitHub.
+- #525 (hors des points : les ordres d'énumération au-delà des `int` ;
+  `integer-order-enum`, vers `dev`, 3.124) : un commit, six fichiers (+46, −2).
+  Avec une énumération non scopée au-delà des `int`, `pown`, `rootn` et
+  `pownRev` de `gaol_ieee1788` calculaient avec l'ordre coupé à un `int`. Les
+  erreurs de compilation de `nth_root_rel` et de `pow` avec certaines
+  énumérations restent, à la demande du mainteneur. Une relecture
+  indépendante : une récursion infinie avec une énumération ayant son
+  `operator+` unaire, corrigée avec son test. Fusionnée à 17 h 44 UTC
+  (`542a09db`, tête `87017aab`) ; ses trois échecs sont de machine. Sa branche
+  n'est plus sur GitHub.
+- #526 (hors des points : `overlapping_state` en `int` ;
+  `overlapping-state-int`, vers `dev`, 3.124) : un commit, cinq fichiers (+22,
+  −4). `enum class` d'`int` au lieu d'`unsigned char`, par précaution : entre
+  un code de GCC et un code de Clang, les autres bits du registre pouvaient
+  être lus. Les programmes compilés avec les en-têtes de 5.0.0 à 5.2.x qui
+  l'écrivent sont à recompiler ; le soname reste, à la demande du mainteneur.
+  Fusionnée à 17 h 45 UTC (`21d17f44`, tête `618498a6`), sans échec. Sa branche
+  n'est plus sur GitHub.
+- #527 (hors des points : les `long double` ; `long-double-enclosure`, vers
+  `dev`, 3.124) : un commit, onze fichiers (+279, −57).
+  `interval(1 + 0x1p-60L)` donnait le point [1 + 2^-52], qui ne contient pas le
+  nombre ; le constructeur, les affectations, les opérateurs, les relations,
+  `set_contains()` et `numsToInterval()`, `isMember()` et `pow(x, l)` de
+  `gaol_ieee1788` l'encadrent maintenant. Une relecture indépendante : aucun
+  encadrement faux sur 360 000 cas. Fusionnée à 17 h 48 UTC (`4bb0f2f3`, tête
+  `42721f01`) avec des jobs Windows en échec : le test `constructor`, un
+  encadrement faux au-delà de `DBL_MAX` avec Cygwin et MinGW, corrigé par #529.
+  Sa branche n'est plus sur GitHub.
+- #529 (hors des points : un `long double` au-delà de `DBL_MAX` ;
+  `long-double-nextafter`, vers `dev`) : un commit, un fichier (+7, −3). La
+  borne infinie est lue dans les bits, et non donnée par `std::nextafter()`,
+  qui reste à ±`DBL_MAX` dans certaines directions avec Cygwin et `msvcrt.dll`.
+  Défaut jamais publié. Fusionnée à 19 h 17 UTC (`875c5e0f`, tête `1c13ee04`),
+  les jobs de Cygwin et de MinGW verts, des jobs macOS attendant encore ; ses
+  deux échecs sont de machine (armhf « exec format error »). Sa branche n'est
+  plus sur GitHub.
+- #530 (hors des points : les doubles autour de π définis une fois ;
+  `todo-pi-one-definition`, vers `dev`, 3.124) : un commit, neuf fichiers (+47,
+  −52). Depuis `6e50d244`, `gaol` et `gaol_ieee1788` déclaraient chacun ses
+  `pi_dn`, `pi_up`, `half_pi_dn` et `half_pi_up` : un programme ouvrant les
+  deux les trouvait ambigus. Ils sont définis dans `gaol_core` et nommés par
+  `using` dans les deux. Fusionnée par le mainteneur le 1er janvier à 20 h 05
+  UTC (`eebae0aa`, tête `74722ccb`), tous ses contrôles attendant encore ; la
+  validation locale complète était passée. Sa branche n'est plus sur GitHub.
+
 ### 2.4 Fermées sans fusion
 
 - **#29** (2 octobre) : « The three builds made alike », de `configure-clean`
@@ -13954,7 +14028,7 @@ définit aucune pour `+`, `-` et `/`, et sur les intervalles nus et décorés le
 opérations classiques suffisent. Avec ι elles ne suffisent pas (article,
 formule 57) : `x & (z - y)` perd des solutions quand `y` et `z` peuvent être ι.
 La recette de l'article (algorithme 5) est de ne contracter que si `z` n'a pas
-ι. La décision est attendue (`TODO.md`).
+ι. La décision est du 29 décembre (3.122).
 
 (*Décidé le 28 décembre.*)
 
@@ -13970,11 +14044,100 @@ ses questions une fois le coût mesuré ; il répond :
 - le report de `dev` : « Maintenant, partout » ;
 - les réciproques des décorés : « Est ce que les réciproque _rel ne peuvent pas
   être écrite pour tous les marked_interval? » (la réponse et la décision
-  attendue sont dans `TODO.md`) ;
+  la décision : 3.123) ;
 - le soname, question de #507 : « Garder libgaol.so.5 », en documentant qu'il
   faut recompiler les programmes.
 
 (*Décidé le 30 décembre.*)
+
+### 3.122 Le 29 décembre : `total_interval`, `add_rel` et le type marqué
+
+- `iota_interval` s'appelle `total_interval`, et `textToIotaInterval`
+  `textToTotalInterval` (#513 `3d041dd4`, #516 `a67ba846`).
+- Les fonctions inverses : « ajoute les fonctions _rel pour iota_interval »,
+  puis « code la version complete » : #516, les contracteurs minimaux de
+  l'article de Jaulin.
+- La partie réelle d'`add_rel` : la version complète, les réels de x sont
+  gardés quand y et z ont ι, ceux de y quand x et z l'ont (sans quoi (x, ι, ι)
+  est perdu ; les autres réciproques à deux arguments de même). « oui, écris ta
+  version complète de l'algorithme dans le manuel et le guide de #516 »
+  (`4e076cd3`). La recette proposée auparavant,
+  `if (!z.has_iota()) x = x & (z - y);`, est l'algorithme 5 de l'article :
+  correct, mais pas minimal.
+- « Créer une issue sur github pour signaler l'erreur aux auteurs » : #517 ;
+  l'algorithme « optimal » de la page 7 perd des solutions, leur code publié,
+  qui applique l'algorithme 5, est correct (`TODO_AFTER.md` 2.6).
+- L'architecture commune des intervalles marqués, codée dans #508 (`358ca3f8`,
+  `b9120490`) et reportée dans #510, #513 et #516 : le gabarit sur la classe de
+  base perd les pointeurs vers les fonctions décorées et passe après un gabarit
+  de même nom d'un programme, sans message ; le mainteneur choisit de garder
+  cette forme, plutôt qu'une liste de noms par type, un gabarit sur `const D&`
+  ou un alias. De même, ni accolades ni `std::reference_wrapper`, les
+  opérateurs, amis de la base, n'ont pas de nom, et `-fno-honor-infinities` de
+  Clang, placé après les options de `gaol.pc`, casse les décorés comme les nus.
+
+(*Décidé le 29 décembre.*)
+
+### 3.123 Les 30 et 31 décembre : réciproques, ordres flottants, la 5.3.0
+
+Après la réponse sur les réciproques des décorés (3.121) : « oui, écris-les
+dans une PR à part empilée sur #516 et inclue toute les _rel dans le namespace
+gaol; pour le namespace gaol_ieee1788, inclue les également mais en respectant
+les noms de fonction de la norme ou dans le même style de nommage. » (#518).
+Puis, aux questions :
+
+- les noms dans `gaol_ieee1788` des deux réciproques du `pow` de GAOL,
+  `powRev1` et `powRev2` étant celles de la norme : « Les retirer de
+  gaol_ieee1788 » ;
+- un ordre flottant donné à `pown`, `rootn` ou `pownRev` : « = delete sur les
+  trois (Recommandé) » (#519, vers `dev`) ;
+- la décoration d'une réciproque d'intervalles décorés : « Oui, trv
+  (Recommandé) » (NaI si un argument est NaI) ;
+- la vérification des réglages du processeur à l'entrée de chaque réciproque
+  (environ 1 ns) : « Vérifier partout (Recommandé) » ;
+- une relecture indépendante de #513 : « Oui, avant fusion (Recommandé) » ;
+- `with_iota()` et `only_iota()` pour les décorés : « Aussi depuis
+  total_interval » (#520) ;
+- `intervalToText` écrit « U {iota} » : « Garder U {iota} (Recommandé) » ;
+- `total_interval x{y}` : « Refuser les accolades ».
+
+Le 31 décembre :
+
+- une expression lue dans un `total_interval` : « Propager iota (Recommandé) »
+  (#521) ;
+- `dev-deco` dans `dev` : « Pas encore » ;
+- la version qui portera les décorations et ι : « 5.3.0 (Recommandé) » ; les
+  versions 5.0 et 5.2 ne seront plus considérées ;
+- la décoration d'un décoré construit d'un `total_interval` sans ι : « [1,
+  2]_com (codé) » ;
+- « La PR #508 est trop grosse, divise la en 3 (environ) Fait une relecture
+  indépendante de toute les PR encore ouverte. Corrige les erreurs trouvées » :
+  #522, #523 et #508 ;
+- « je pense que decoration va avoir le même problème que pour
+  interval_exception. Il faudrait peut-etre vérifié et passer en "int" » :
+  fait ;
+- les quatre doubles autour de π : les définir dans GAOL.
+
+(*Décidé les 30 et 31 décembre.*)
+
+### 3.124 Le 1er janvier : les `long double`, π, `gaol_ieee1788`, les registres
+
+- Un `long double` qu'`interval(v)` arrondit à un `double` : « Encadrer v
+  (Recommandé) » (#527).
+- `overlapping_state` sur un octet : « PR vers dev (Recommandé) » (#526).
+- Les doubles autour de π : « gaol et gaol_ieee1788 » (#524), puis « oui, ouvre
+  la PR vers dev pour pi_dn et vrifie les 3 autre constantes pi_up et halp_pi »
+  (#530).
+- Les noms de `gaol_ieee1788` qui prennent un `total_interval` : « Tout
+  (Recommandé) » ; les relations de deux `total_interval` : « Les ensembles, ι
+  compris (Recommandé) » ; une réciproque sans x : « Entire sans ι
+  (Recommandé) » ; le type et `textToTotalInterval` : « Le type et le texte ».
+- « pousser la mise à jour des registres (TODO*.md, ChangeLog,
+  doc/differences.md) sur dev » : le `ChangeLog` et `doc/differences.md`
+  reçoivent ce qui est fusionné dans `dev` depuis la 5.2.0, sans attendre la
+  version.
+
+(*Décidé le 1er janvier.*)
 
 ## 4. Les points faits, par lettre
 
@@ -17852,6 +18015,23 @@ leurs registres n'étaient pas faits :
   1, 2.3, 3.121, 7.158 et 8.1) et `process.md` (l'en-tête et §12). Par `gh` :
   #179 et les descriptions de #508, #510, #513 et #516.
 
+### 7.159 Le 31 décembre et le 1er janvier (#519 et #524 à #530 : les registres)
+
+- La tâche W : #518 ouverte le 30 décembre, #520 et #521 les 30 et 31, #508
+  divisée en #522, #523 et #508 le 31, les pull requests ouvertes relues et
+  leurs erreurs corrigées, `dev` reporté dans `dev-deco` jusqu'à #519
+  (`d0518245`) et les noms de `gaol_ieee1788` donnés aux `total_interval` le
+  1er janvier. Le même jour, la session « Structure decorated_interval et
+  nommage » ouvre #531 à #533, sur #521.
+- Deux leçons de #508 à #516 : le `<math.h>` de Cygwin déclare `infinity()`, et
+  une variable de ce nom arrêtait les trois jobs Cygwin (`7a1fc2b0`) ;
+  `check_inline.py` refuse un calcul arrondi dans un en-tête installé, et ni
+  lui ni `check_order.py` ne sont dans `ctest` (`1a91386d`).
+- Directement sur `dev` : `TODO.md`, ce fichier (le sommaire, 1, 2.3, 3.120 à
+  3.124, 7.159 et 8.1) et `TODO_AFTER.md` (4, point 8) ; puis le `ChangeLog` et
+  `doc/differences.md`, sans attendre la CI, à la demande du mainteneur.
+  `process.md` n'est pas repris. Par `gh` : #179 et #178.
+
 ## 8. Le ménage fait
 
 ### 8.1 Branches, lignes de crédit, outillage
@@ -18368,6 +18548,16 @@ leurs registres n'étaient pas faits :
 - [x] Celle de #514 (`todo-w-register-signal`), qui n'est plus sur GitHub, et
   sa copie locale est supprimée de `GAOL_W` le 30 décembre, sa pointe étant
   dans `dev-deco`.
+
+- [x] Celles de #519 (`integer-order-float`), #524 (`todo-pi-bounds`), #525
+  (`integer-order-enum`), #526 (`overlapping-state-int`), #527
+  (`long-double-enclosure`) et #529 (`long-double-nextafter`) ne sont plus sur
+  GitHub. La copie locale de `todo-pi-bounds` est supprimée de `GAOL_D`, avec
+  son arbre de travail, le 1er janvier ; celle de `long-double-nextafter` reste
+  dans `GAOL_V9`, où elle est extraite.
+- [x] Celle de #530 (`todo-pi-one-definition`) n'est plus sur GitHub, et sa
+  copie locale est supprimée de `GAOL_D` le 1er janvier, sa pointe étant dans
+  `dev`.
 
 ### 8.2 Les branches inachevées
 

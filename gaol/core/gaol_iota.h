@@ -102,7 +102,7 @@ namespace gaol_core {
     //! interval(d), without iota
     explicit total_interval(double d) : marked_interval(interval(d), false) {}
     //! interval(l, u) where a bound is an integer, without iota
-    template <class A, class B, gaol_detail::if_integer_bounds<A, B> = 0>
+    template <class A, class B, gaol_detail::if_exact_bounds<A, B> = 0>
     total_interval(A l, B u) : marked_interval(interval(l, u), false) {}
     //! interval(n) of an integer n, without iota
     template <class T, gaol_detail::if_integer<T> = 0>

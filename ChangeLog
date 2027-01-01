@@ -1,3 +1,100 @@
+2027-01-01  Jordan Ninin  <jordan.ninin@ensta.fr>
+
+	After GAOL 5.2.0: interval trivially copyable (recompile the programs
+	linked with the shared library), the intervals of floats removed, a long
+	double enclosed, x = {} the whole set, pi_dn, pi_up, half_pi_dn and
+	half_pi_up declared again, and the Release built on 48 configurations
+	(pull requests #498 to #501, #503, #504, #507, #511, #515, #519, #524 to
+	#527, #529 and #530).
+
+	* gaol/core/gaol_interval_core.h, gaol/core/gaol_interval_core.cpp,
+	gaol/core/gaol_interval_fpu.h, gaol/core/gaol_interval_sse.h,
+	gaol/core/gaol_interval_neon.h: interval is trivially copyable, its copy
+	constructor being that of the compiler, and passed and returned in
+	registers (x86-64 System V, 64-bit ARM, and, with the FPU intervals,
+	32-bit ARM with hardware floating point, ppc64le and RISC-V). The ABI of
+	the shared library changes under the same soname, libgaol.so.5: a
+	program compiled with the headers of 5.0.0 to 5.2.x and linked with it
+	is to be compiled again. doc/building.md, doc/using.md, manual/v5,
+	tests/constructor.cpp (#507).
+	* gaol/core/gaol_interval_detail.h, gaol/core/gaol_interval_core.h,
+	gaol/core/gaol_interval_core.cpp, gaol/gaol_ieee1788.h: a long double is
+	taken for the number it is, as the integers are, by the constructor, the
+	assignments, the operators, the relations, set_contains(),
+	set_strictly_contains(), and numsToInterval(), isMember() and pow() of
+	gaol_ieee1788, which enclose it, where it was converted to a double in
+	the rounding direction of the moment. tests/constructor.cpp,
+	tests/arithmetic_operators.cpp, tests/ieee1788.cpp, doc/using.md,
+	manual/v5 (#527, #529).
+	* gaol/gaol_ieee1788.h, gaol/core/gaol_interval_detail.h: pown, rootn
+	and pownRev of gaol_ieee1788 refuse a floating order when compiling,
+	where it was truncated to an int, and take an unscoped enumeration as
+	the integer it is beyond the ints too, where it was cut to an int.
+	tests/ieee1788.cpp, doc/using.md, manual/v5 (#519, #525).
+	* gaol/gaol_interval.h, gaol/gaol_ieee1788.h, gaol/gaol_port.h: pi_dn,
+	pi_up, half_pi_dn and half_pi_up declared again, defined once in
+	gaol_core and named in gaol and gaol_ieee1788, so that a program opening
+	both is not ambiguous. gaol_pi_dn, gaol_pi_up, gaol_half_pi_dn and
+	gaol_half_pi_up are constexpr and named in gaol_core alone: gaol and
+	gaol_ieee1788, which named them too from 5.0.0 to 5.2.x, no longer do.
+	tests/constants.cpp, tests/expressions.cpp, tests/misc.cpp,
+	doc/using.md, manual/v5 (#524, #530).
+	* gaol/core/gaol_interval_core.h, gaol/core/gaol_interval_io.cpp:
+	overlapping_state is an enum class of int, of unsigned char up to 5.2.x:
+	a program compiled with those headers that writes one with operator<< is
+	to be compiled again. doc/building.md, tests/ieee1788.cpp (#526).
+	* gaol/core/gaol_interval_core.h, gaol/core/gaol_interval_detail.h: x =
+	{} gives an interval the whole set, the value of interval x = {}, where
+	it assigned [0, 0]; x += {} and the other compound assignments of empty
+	braces, which took {} for 0, no longer compile. tests/assignment.cpp,
+	doc/using.md, manual/v5 (#515).
+	* gaol/core/gaol_interval_io.cpp: the text of an interval no longer
+	depends on the global locale of the program (the exponent of a bound was
+	grouped under unm_US), and operator>> empties the variable and sets
+	failbit even where the memory of its message is missing.
+	tests/numbers.cpp, tests/expressions.cpp, tests/bad_snprintf.cpp (#511).
+	* gaol/float/ (removed), gaol/core/gaol_interval_core.cpp, gaol/gaol,
+	gaol/gaol_config.h, gaol/gaol_port.h, CMakeLists.txt, configure.ac,
+	meson.build, tests/: the intervals of floats of GAOL 4, gaol::intervalf
+	and gaol::interval2f, unfinished (sqrt(intervalf) returned its argument,
+	interval2f::inverse() aborted, intervalf(const char*) dropped the sign
+	of the lower bound), which only a developer of GAOL compiled, are
+	removed with their tests and the reading of GAOL_FLOAT_INTERVALS by the
+	three builds (#503).
+	* gaol/gaol_configuration.h.in, gaol/gaol_configuration_meson.h.in,
+	cmake/gaol_configuration.h.in, CMakeLists.txt, configure.ac,
+	meson.build: GAOL_USING_SSE3_INSTRUCTIONS removed from the installed
+	header and from the three builds, which no longer compile GAOL and
+	CORE-MATH with -msse3 (only the intervals of floats read the macro; the
+	assembly of the library is the same without the flag) (#503).
+	* gaol/: comments made true again in the code older than 5.0.2 (the x87
+	unit of #491, the comparisons of gaol_port.h, the functions that pow,
+	sqr and inverse go through, the cases of div_rel), duplicate includes,
+	#if and namespace blocks, and the dead code of the float intervals
+	removed; the assembly of every source is unchanged (x86-64 and aarch64)
+	(#501).
+	* gaol/math/gaol_double_op.h: the namespace nearest removed, 32
+	functions (the value of CORE-MATH rounded to nearest, one double
+	outward) that nothing called, in a header that is not installed (#504).
+	* .github/workflows/release.yml, .github/scripts/release-package.sh: the
+	Release of a version holds the library built on the 39 configurations of
+	the Release of Codac and on 9 variants with the AVX-512 path and
+	GAOL_PRESERVE_ROUNDING, each on its own system, with FMA: an archive
+	gaol-<version>-<name>.tar.gz (.zip on Windows) and, depending on the
+	system, a .deb, a .pkg or an .exe. libgaol-dev_<version>_amd64.deb,
+	gaol-<version>-macos-arm64.pkg and gaol-<version>-windows-x64.exe are no
+	longer among its names. doc/building.md, doc/continuous-integration.md,
+	doc/tools.md, manual/v5 (#498).
+	* doc/building.md, doc/three-builds.md, manual/v5: -DGAOL_FMA=OFF leaves
+	out the flag of the fused multiply-add instructions, not what the
+	default target of the compiler gives; a library for any processor needs
+	-march=x86-64 as well where the compiler targets more by default
+	(x86-64-v3 for the GCC of the runner ubuntu-26.04) (#500).
+	* tests/reverse.cpp: an undecided point of the atan2_rel check also
+	shows the comparisons of angle_in() and the answer of y == 0 of the test
+	of the origin, as made and made again (a comparison of doubles went
+	wrong once under Rosetta) (#499).
+
 2026-12-09  Jordan Ninin  <jordan.ninin@ensta.fr>
 
 	GAOL 5.2.0: -frounding-math (/fp:strict with Visual C++ and

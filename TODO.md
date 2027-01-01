@@ -1,9 +1,17 @@
 # À faire
 
-Ce qui reste à faire sur GAOL v5 au commit `cc8cfb87` de `dev`, `dev-deco`
-étant à `bba3d6e8` (le report de `dev` le 30 décembre 2026 ; avant, la fusion
-de #514 dans `dev-deco` le 29 à 22 h 05 UTC, hors des points : le constructeur
-à partir d'un registre signale ; avant, la fusion de #515 dans `dev` à 21 h 57
+Ce qui reste à faire sur GAOL v5 au commit `eebae0aa` de `dev`, `dev-deco`
+étant à `d0518245` (`dev` y est reporté jusqu'à #519 le 1er janvier 2027 ;
+avant, la fusion de #530 à 20 h 05 UTC, hors des points : les doubles autour de
+π définis une fois ; avant, celle de #529 à 19 h 17 UTC, hors des points : un
+`long double` au-delà de `DBL_MAX` ; avant, le même jour de 17 h 42 à 17 h 48
+UTC, les fusions de #524 à #527, hors des points : les quatre doubles autour de
+π, les ordres d'énumération, `overlapping_state` en `int` et les `long double`
+encadrés ; avant, `fbfae441`, la fusion de #519 le 31 décembre, hors des
+points : les ordres flottants refusés ; avant, le report de `dev` le 30
+décembre 2026 ; avant, la fusion de #514 dans `dev-deco` le 29 à 22 h 05 UTC,
+hors des points : le constructeur à partir d'un registre signale ;
+avant, la fusion de #515 dans `dev` à 21 h 57
 UTC, hors des points : `x = {}` et les affectations composées ; avant, la
 fusion de #505 dans `dev-deco` le 27 décembre à 22 h 32 UTC, la tâche W, 1/3 :
 les exceptions d'IEEE 1788-2015 ; avant,
@@ -40,22 +48,16 @@ fusion de #493 à 20 h 03 UTC, hors des points ; avant, `43178590`, la
 fusion de #492 à 13 h 31 UTC, hors des points ; avant, `c50bfd35`, la fusion
 de #491 à 10 h 39 UTC, hors des points, après celle de #490 à 8 h 14 UTC, dont
 les registres viennent de sa session ; avant, `6b501a43`, la fusion de #488 le
-8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et #485) : la part
-de la synthèse de la tâche VN, faite le 12 décembre (`TODO_DONE.md` 3.108),
-ce que #485 à #489 laissent à faire, et ce que laisse
-la version 5.2.0, faite le 10 décembre, ce que laisse #498, et la part de
-#501, #503 et #504 dans la synthèse (ci-dessous) ; #502 ne laisse rien depuis
-#506 ; ce que laissent #505, #507, #509, #511 et #515, et une piste reportée
-pendant #505 (ci-dessous) ; #512 ne laisse rien.
-Quatre pull requests sont ouvertes sur la tâche W, à fusionner dans cet ordre :
-#508 (la tâche W, 2/3 : le type et les opérations décorés) et #510 (3/3 : les
-littéraux décorés), vers `dev-deco`, puis #513 (les intervalles totaux, ι),
-empilée sur #510, puis #516 (leurs fonctions inverses), empilée sur #513.
-`dev`, avec #515, est reporté le 30 décembre dans `dev-deco` et dans les quatre
-branches, dont la CI est relancée. #505 (1/3 : les exceptions, `TODO_AFTER.md`
-1.4) est fusionnée dans `dev-deco` le 27 décembre, et #514 (le constructeur à
-partir d'un registre signale, une question de #505) le 29 ; `dev` n'a pas
-encore ce code.
+8 décembre à 22 h 15 UTC, après celles de #487, #489, #486 et #485), ce que
+#485 à #489, #498, #501, #505 et #507 laissent à faire, et une piste reportée
+pendant #505 (ci-dessous).
+La part de ce qui est fusionné dans `dev` depuis la version 5.2.0 est écrite
+dans le `ChangeLog` et `doc/differences.md` le 1er janvier 2027, sur la demande
+du mainteneur, sans attendre la version (`TODO_DONE.md` 3.124).
+Douze pull requests sont ouvertes, toutes sur la tâche W, à fusionner dans cet
+ordre : #522, #523, #508, #510, #513, #516, #518, #520 et #521, puis #531, #532
+et #533, empilées sur #521 (ci-dessous). #505 (1/3) et #514 sont fusionnées
+dans `dev-deco` ; `dev` n'a pas encore ce code.
 Les tâches de ce fichier, de PA à VN, sont toutes faites, closes ou retirées
 (`TODO_DONE.md`), sauf PO, reportée dans `TODO_AFTER.md` (1.5). Ce qui en était
 dit, fait, est retiré de ce fichier le 6 décembre, sur la demande du mainteneur
@@ -71,21 +73,6 @@ dans `TODO_AFTER.md` (issue #178), dont les signalements à d'autres projets,
 dans leurs issues (#125 à #138 sauf #128, #175 et #517 : 2.6). Ces registres
 sont gardés après la version (*décidé le 6 décembre*, `TODO_DONE.md` 3.98).
 
-## La tâche VN est faite
-
-Ajoutée le 6 décembre (`TODO_DONE.md` 3.98), traitée un point après l'autre
-sur la demande du mainteneur du 10 décembre au soir (3.108) : VN.1 (le
-diagnostic de `reverse` sous Rosetta) et VN.2 (`-DGAOL_FMA=OFF` et
-`-march=x86-64` pour un paquet pour tout processeur) sont fusionnées le 12
-décembre, #499 à 13 h 54 UTC et #500 à 18 h 21 UTC (2.3) ; VN.3 est fait le
-11 (le troisième texte de #129) ; VN.4 est abandonné sans code (*décidé le 11
-décembre* : « ne pas écrire ce test. ne jamais faire de test factice, ni
-corriger des bug dans d'autre librairie »). Reste :
-
-- **Sa part de la synthèse**, dans la pull request de la prochaine version :
-  une ligne du `ChangeLog` pour #499 et une pour #500, dont les textes sont
-  dans leurs descriptions ; rien pour `doc/differences.md`.
-
 ## Après les pull requests des 8 et 9 décembre
 
 #485 (le passage de simplification du code changé depuis 5.0.2), #486 (le
@@ -98,8 +85,7 @@ tranchées, sans autre code que #493 (3.103). Restent :
 
 - **La simplification de `gaol/`** (*décidé le 8 décembre*, `TODO_DONE.md`
   3.100) : faite par #501, fusionnée le 12 décembre à 18 h 26 UTC (2.3 et
-  3.108). Restent sa part de la synthèse (une ligne du `ChangeLog`, dans sa
-  description) et cinq de ses questions ouvertes, **à décider** ; les
+  3.108). Restent cinq de ses questions ouvertes, **à décider** ; les
   questions 1 et 6 sont tranchées le 12 décembre (3.109 : #504 et #503), et
   la 7, sur les intervalles de floats, tombe avec leur retrait :
   - la ligne `friend GAOL_PUBLIC interval sqr(const interval& I);` des
@@ -117,45 +103,6 @@ tranchées, sans autre code que #493 (3.103). Restent :
   - la règle `tags` de `gaol/Makefile.am`, un reste de GAOL 4, qui remplace
     celles d'automake et passe à `etags` un `*.c` qui ne correspond à rien
     (question 8).
-- **La synthèse de #488, #489, #491, #492, #493 et #494** : faite dans #495,
-  la pull request de la version 5.2.0, fusionnée le 9 décembre (ci-dessous ;
-  `TODO_DONE.md` 2.3 et 3.107).
-
-## Les suites de #500 et #501 sont faites
-
-*Décidé le 12 décembre*, sur les questions ouvertes de ces deux pull
-requests (`TODO_DONE.md` 3.109) ; chaque point était une pull request à part,
-traitée l'une après l'autre :
-
-- **Le retrait des intervalles de floats** [M] : `intervalf` et `interval2f`,
-  tout le dossier `gaol/float/`, avec ce qui les nommait
-  (`GAOL_FLOAT_INTERVALS` de `gaol/gaol_config.h`, les tests `intervalf` et
-  `interval2f` dans les trois builds, les textes et le manuel). Décidé à la
-  place d'une correction d'`intervalf(const char*)`, qui oubliait le signe de
-  la borne inférieure (#501, question 6). Fait par #503, fusionnée le 14
-  décembre à 15 h 25 UTC (`TODO_DONE.md` 2.3 ; 53 fichiers, −5 452 lignes),
-  où `dev` était fusionnée après #501, qui touchait trois fichiers de
-  `gaol/float/`. Sur sa question ouverte (`TODO_DONE.md` 3.112),
-  `GAOL_USING_SSE3_INSTRUCTIONS`, qu'aucune source ne lisait plus, y part des
-  trois builds et de l'en-tête de configuration, avec `-msse3` (l'assembleur
-  de la bibliothèque est le même sans `-msse3`), et la couverture y est
-  refaite, la part NEON par la session MACarm5 sur l'Apple M2. Reste sa part
-  de la synthèse, dans la pull request de la prochaine version (les textes
-  sont dans sa description) :
-  - deux lignes du `ChangeLog`, l'une pour `gaol/float/`, l'autre pour
-    `GAOL_USING_SSE3_INSTRUCTIONS` ;
-  - dans `doc/differences.md` : le retrait des intervalles de floats, là où
-    le document dit qu'ils sont « compiled by a developer of GAOL only »
-    (lignes 2866 à 2890) ; `-msse2` seul à la ligne 3074 (« `-msse2 -msse3`
-    where the SSE2 intervals are used ») ; et une phrase pour le code qui
-    utilise GAOL : la macro n'est plus dans l'en-tête installé, et un
-    programme qui teste `#if GAOL_USING_SSE3_INSTRUCTIONS` avertit sous
-    `-Wundef` (une erreur avec `-Werror`) ;
-  - le PDF du manuel, que #503 ne refait pas.
-- **Le namespace `nearest` de `gaol/math/gaol_double_op.h`** : ses 32
-  fonctions, qu'aucun fichier n'appelait, retirées par #504, fusionnée le 12
-  décembre à 18 h 27 UTC (`TODO_DONE.md` 2.3). Reste sa part de la synthèse
-  (une ligne du `ChangeLog`, dans sa description).
 
 ## Après #498 : les bibliothèques de la Release
 
@@ -168,17 +115,6 @@ son système, et la publie en 83 fichiers (48 archives, 21 `.deb`, 6 `.pkg`,
 variantes AVX-512 restent, et un job arrêté parce que le runner arm64
 n'exécute pas le code ARM 32 bits se relance, sans qemu (3.110). Restent :
 
-- **Sa part de la synthèse** (`doc/differences.md`, `ChangeLog`), dans la
-  pull request de la prochaine version : la Release d'une version contient
-  la bibliothèque construite sur 39 configurations (les systèmes,
-  processeurs et compilateurs de la Release de Codac) et 9 variantes avec le
-  chemin AVX-512 et `GAOL_PRESERVE_ROUNDING`, chacune construite sur son
-  système, dans une archive `gaol-<version>-<nom>.tar.gz` (`.zip` sous
-  Windows) et, selon le système, un `.deb`, un `.pkg` ou un `.exe` ; toutes
-  prennent FMA. Les trois anciens noms (`libgaol-dev_<version>_amd64.deb`,
-  `gaol-<version>-macos-arm64.pkg`, `gaol-<version>-windows-x64.exe`)
-  disparaissent : la synthèse le dit. Le texte est dans la description de
-  #498.
 - **La première Release à 83 fichiers** : celle de la prochaine étiquette
   (`process.md` §13). Le job `release` attend les 48 jobs ; un job Raspbian
   arrêté par « exec format error » se relance (`gh run rerun --failed`).
@@ -205,14 +141,11 @@ un intervalle passe et revient dans des registres avec l'ABI System V de
 x86-64 et sur 64-bit ARM (Linux, macOS), et, pour les intervalles FPU, sur
 armhf, ppc64le et RISC-V. Restent :
 
-- **Sa part de la synthèse** : `doc/differences.md` (l. 2304-2310, « the class
-  is still not trivially copyable » n'est plus vrai) et une ligne du
-  `ChangeLog` (le texte est dans la description de #507).
-- **Le soname reste `libgaol.so.5`** (*décidé le 30 décembre*, `TODO_DONE.md`
-  3.121), l'ABI changeant sous ce nom (les mêmes 653 symboles qu'en 5.2.0) : à
-  écrire dans la synthèse (`ChangeLog`, `doc/differences.md` et les notes de la
-  version) que les programmes liés à la bibliothèque partagée 5.2.0 ou
-  antérieure sont à recompiler.
+- **Les notes de la prochaine version** doivent dire que les programmes liés à
+  la bibliothèque partagée 5.2.0 ou antérieure sont à recompiler (*décidé le 30
+  décembre* : le soname reste `libgaol.so.5`, `TODO_DONE.md` 3.121), comme ceux
+  qui écrivent un `overlapping_state` avec `operator<<` (#526) ; le `ChangeLog`
+  et `doc/differences.md` le disent.
 - **À décider** (les autres questions ouvertes de #507, sans réponse) :
   - GCC 9 sur ARM et POWER : un programme compilé en C++17 attend le
     `std::pair<interval, interval>` de `bisect()` en mémoire, la
@@ -226,40 +159,18 @@ armhf, ppc64le et RISC-V. Restent :
     utilise GAOL ; les tests les taisent (`-Wno-psabi`), pas les exemples ni
     le code des utilisateurs. Les taire dans l'en-tête, ou les laisser ?
 
-## Après #509 : les tests sous Intel SDE
-
-#509 (hors des points, sur le mot du mainteneur du 24 décembre), fusionnée le
-26 décembre à 12 h 43 UTC (`aadb30b1` ; `TODO_DONE.md` 2.3 et 3.114) : SDE ne
-recopie plus dans le processeur qu'il émule les tailles de caches de la
-machine, nulles sur AMD, avec lesquelles le `memcpy()` de la glibc 2.28
-plantait dans le job « manylinux_2_28 x86_64 GCC 14, AVX-512 » de
-`release.yml`. Rien pour la synthèse, et plus rien à décider : sa question
-ouverte (le processeur dans les jobs en conteneur de `release.yml`) est
-répondue par #512 (`TODO_DONE.md` 2.3 et 3.115).
-
-## Après #511 : les textes
-
-#511 (hors des points : deux défauts des textes trouvés pendant la tâche W),
-fusionnée le 27 décembre à 9 h 08 UTC (`3d089d32` ; `TODO_DONE.md` 2.3 et
-3.115) : le texte d'un intervalle ne dépend plus de la locale globale du
-programme, et `operator>>` met `failbit` même quand la mémoire manque pour son
-message. `dev` est reporté depuis dans `dev-deco` et dans les branches de #505,
-#508 et #510. Reste :
-
-- **Sa part de la synthèse** : deux lignes, au `ChangeLog` et à
-  `doc/differences.md`, dont les textes sont dans sa description.
-
 ## Après #505 : les exceptions d'IEEE 1788-2015
 
 #505 (la tâche W, 1/3), fusionnée dans `dev-deco` le 27 décembre à 22 h 32 UTC
 (`80da2df8` ; `TODO_DONE.md` 2.3 et 3.117) : `set_exception_handler()`, un
 gestionnaire et un mode `InvalidOperand` par thread. Reste :
 
-- **Sa part de la synthèse** : les puces de la section « Pour
-  `doc/differences.md` et `ChangeLog` » de sa description, et celles de #514,
-  fusionnée dans `dev-deco` le 29 décembre (`efc124eb` ; `TODO_DONE.md` 2.3) :
-  `interval(const __m128d&)` et `interval(const float64x2_t&)` signalent
-  `UndefinedOperation` pour une voie à −∞.
+- **Sa part de la synthèse**, à écrire quand `dev-deco` entre dans `dev` : les
+  puces de la section « Pour `doc/differences.md` et `ChangeLog` » de sa
+  description, et celles de #514, fusionnée dans `dev-deco` le 29 décembre
+  (`efc124eb` ; `TODO_DONE.md` 2.3) : `interval(const __m128d&)` et
+  `interval(const float64x2_t&)` signalent `UndefinedOperation` pour une voie à
+  −∞.
 - **Rien d'autre à décider** : ses autres questions sont tranchées le 28
   décembre (`TODO_DONE.md` 3.117). `examples/examples.md`, qui dit encore
   qu'une entrée invalide ne se distingue pas de `[empty]`, reste un texte
@@ -276,102 +187,47 @@ tests de domaine et de continuité de ses fonctions sont écrits pour
 `interval2f`, types de RISC-V), aucun n'existant pour l'essayer (*décidé le 28
 décembre*, `TODO_DONE.md` 3.118).
 
-## #515 : `x = {}` et les affectations composées
+## La tâche W : les pull requests ouvertes
 
-- **#515, fusionnée dans `dev` le 29 décembre** (`cc8cfb87` ; `TODO_DONE.md`
-  2.3, 3.119 et 3.120). Les retouches correspondantes sont dans #508
-  (`46c1aeeb`) et #513 (`4ba75bc7`), relues le 28 décembre.
-- **Sa part de la synthèse** : sa section « Pour `doc/differences.md` et
-  `ChangeLog` ».
-- **Le report de `dev` est fait le 30 décembre** (*décidé le 30 décembre* :
-  « Maintenant, partout » ; `TODO_DONE.md` 3.121) : `dev-deco` à `bba3d6e8`,
-  puis #508 `60d8ceae`, #510 `9fa3a7c7`, #513 `0260858d` et #516 `437f9788`.
-  Dans `dev-deco`, les deux conflits sont réglés en gardant les deux côtés ;
-  dans #508, la fusion, sans conflit, doublait `gaol_detail::empty_braces`, que
-  la branche avait déjà : un seul exemplaire est gardé.
+La tâche W (les décorations d'IEEE 1788-2015, puis ι, « pas un nombre »,
+d'après <https://webperso.ensta.fr/jaulin/paper_iota.pdf>) tient en douze pull
+requests empilées, à fusionner dans cet ordre, avec « Create a merge commit »
+(le détail de chacune est dans sa description ; les décisions, dans
+`TODO_DONE.md` 3.122 à 3.124) :
 
-## #516 : les réciproques des `marked_interval`
+- #522, #523 et #508 (2/3, divisée en trois le 31 décembre : le type et ses
+  opérateurs, les fonctions et leurs décorations, les noms de la norme), vers
+  `dev-deco` ;
+- #510 (3/3 : les littéraux décorés) ;
+- #513 (les intervalles totaux), #516 (leurs réciproques), #518 (les
+  réciproques `_rel` pour les trois types, et leurs noms dans `gaol_ieee1788`),
+  #520 (`with_iota()`, `only_iota()` et un constructeur depuis
+  `total_interval`) et #521 (une expression lue donne ι comme les mêmes
+  opérations) ;
+- #531 (un constructeur explicite depuis un intervalle nu), #532 (les
+  accesseurs d'`interval` sur les décorés et les totaux) et #533 (`!=` vrai
+  pour NaI), de la session « Structure decorated_interval et nommage »,
+  empilées sur #521.
 
-- **Les lambdas restent** (*décidé le 30 décembre* : « Revenir aux lambdas » ;
-  `TODO_DONE.md` 3.121). Une réécriture qui passait des valeurs à `unary_rel`,
-  `binary_rel` et `ternary_rel` (`9f39f448`) rendait les mêmes résultats, mais
-  coûtait jusqu'à 3,3 ns par appel sans ι, et 2 à 15 ns quand les deux premiers
-  arguments contiennent ι ; retirée (`f8671857`).
-- **Les adresses** : `auto f = &gaol::sqrt_rel;` ne compile plus avec #516, ni
-  pour 16 autres réciproques ; le guide, le manuel et la description de #516 le
-  disent.
-- **À décider** : les réciproques pour tous les `marked_interval`, dont les
-  `decorated_interval` (question du mainteneur, le 30 décembre : « Est ce que
-  les réciproque _rel ne peuvent pas être écrite pour tous les
-  marked_interval? »). La réponse est oui, essayée hors du dépôt sur trois
-  réciproques : une définition par réciproque et une règle par marque (pour une
-  décoration, NaI si une entrée est NaI, sinon `trv`), les lambdas faisant
-  calculer à chaque marque ce qui lui sert seulement. 74 849 comparaisons sans
-  écart avec les réciproques de #516 et avec les décorations de
-  `gaol_ieee1788`, en C++11 avec GCC 15 et Clang 21. Dans #516, ou dans une
-  pull request à part après sa fusion ?
+Reste :
 
-## La PR ι : les intervalles totaux
-
-#513 (`todo-w-iota`, empilée sur #510), ouverte le 27 décembre :
-`total_interval`, un intervalle et ι, « pas un nombre », et `has_iota()` sur les
-intervalles décorés, d'après <https://webperso.ensta.fr/jaulin/paper_iota.pdf>.
-Demandée par le mainteneur « dans une futur PR » le 24 décembre, à la suite
-d'une autre session ; ses réponses sont dans `TODO_DONE.md` 3.116, 3.117,
-3.119 et 3.120. Seuls ses changements du 28 décembre ont eu une relecture
-indépendante. Reste :
-
-- **À décider** : `total_interval x{y}` (y nu) compile, là où
-  `decorated_interval x{y}` ne compile pas.
-- **Les fonctions inverses** : **#516** (`todo-w-iota-reverse`, empilée sur
-  #513), ouverte le 29 décembre : 66 fonctions `_rel` pour `total_interval`,
-  les contracteurs minimaux de l'article (*décidé le 29 décembre* : « ajoute
-  les fonctions _rel pour iota_interval », puis « code la version complete »).
-  *Décidé le 29 décembre* : `iota_interval` s'appelle `total_interval`, et
-  `textToIotaInterval` `textToTotalInterval`, dans #513 (`3d041dd4`) et #516
-  (`a67ba846`).
-- **La partie réelle de `add_rel`** : *décidé le 29 décembre*, la version
-  complète : les réels de x sont gardés quand y et z ont ι, ceux de y quand x
-  et z l'ont (sans quoi (x, ι, ι) est perdu ; les autres réciproques à deux
-  arguments de même). « oui, écris ta version complète de l'algorithme dans le
-  manuel et le guide de #516 » : fait (`4e076cd3`). La recette proposée
-  auparavant, `if (!z.has_iota()) x = x & (z - y);`, est son algorithme 5 :
-  correct, mais pas minimal. La description de #516 donne le coût, les
-  questions et sa part de la synthèse.
-- **À décider** : des `_rel` pour `decorated_interval` aussi ? La décision du
-  27 décembre disait « pour les décorés et pour `total_interval` » ; les décorés
-  n'ont que les inverses de `gaol_ieee1788`, qui rendent `trv`.
-- **Le signalement aux auteurs de l'article** : #517, écrit le 29 décembre
-  (« Créer une issue sur github pour signaler l'erreur aux auteurs ») :
-  l'algorithme « optimal » de la page 7 perd des solutions ; leur code publié,
-  qui applique l'algorithme 5, est correct. Rien n'est envoyé
+- **Reporter `dev`** (#524 à #530) dans `dev-deco`, puis dans les branches :
+  des conflits sont attendus
+  (`gaol_interval_core.h`, `gaol_ieee1788.h`). Au report : ne garder qu'une
+  définition de `gaol_detail::if_unscoped_enum` ; passer par le type
+  sous-jacent dans les surcharges d'énumération des décorés (`nth_root` de
+  `gaol_marked_functions.h`, `pown`, `rootn` et `pownRev` de `gaol_ieee1788.h`
+  écrivent `+q`, qu'un `operator+` de l'énumération détourne) ; encadrer les
+  `long double` donnés aux décorés et aux totaux, comme #527.
+- **Choix à confirmer** (#513, #516 et #518, pris par la session le 1er
+  janvier) : `isEntire`, `isSingleton` et `isCommonInterval` sont faux avec ι ;
+  `isMember` ne prend que des nombres ; `newDec`, `setDec`, `decorationPart`,
+  `isNaI` et les constructeurs ne prennent pas de `total_interval` ; pas
+  d'`exactToTotalInterval` ; `mulRevToPair(b, c)` rend (Entire, vide) quand les
+  deux contiennent ι.
+- **Le signalement aux auteurs de l'article** : #517 ; rien n'est envoyé
   (`TODO_AFTER.md` 2.6).
-- **L'architecture commune des intervalles marqués** : codée le 29 décembre
-  dans #508 (`358ca3f8`, `b9120490`), reportée dans #510 (`3bf16f6f`), #513
-  (`609b917e` : `total_interval` est sa classe et `iota_mark`,
-  `gaol_iota.cpp` supprimé) et #516 (`6c73bd32` : les `_rel` restent
-  compilées, appelées par des gabarits, sans quoi des accolades seraient
-  ambiguës avec les `_rel` nues). Résultats des fonctions identiques avant et
-  après (décorés, totaux, réciproques).
-  L'essai a montré que le gabarit sur la classe de base perd les pointeurs vers
-  les fonctions décorées et passe après un gabarit de même nom d'un programme,
-  sans message ; **choix du mainteneur le 29 décembre : garder cette forme**,
-  plutôt qu'une liste de noms par type, un gabarit sur `const D&` ou un alias.
-  De même, ni accolades ni `std::reference_wrapper`, et les opérateurs, amis de
-  la base, n'ont pas de nom. `-fno-honor-infinities` de Clang, placé après les
-  options de `gaol.pc`, casse maintenant les décorés comme les nus. Sans
-  relecture indépendante : le report dans #513 et #516.
-- **Cygwin** : `<math.h>` déclare `infinity()` ; une variable de ce nom dans
-  `tests/project_options.cpp` arrêtait les trois jobs Cygwin (`7a1fc2b0`).
-- **Fonctions en ligne et arrondi** : les deux sommes de `jump_at_half()`
-  avaient suivi les fonctions dans un en-tête installé, ce que refuse
-  `check_inline.py` ; elle est revenue dans la bibliothèque (`1a91386d`,
-  reporté jusqu'à `e9cb5c6d`). Ce contrôle et `check_order.py` ne sont pas
-  dans `ctest` : les lancer après tout code déplacé dans un en-tête.
-- **À décider** : `gaol_ieee1788::intervalToText` écrit `U {iota}`, qui n'est
-  pas un littéral d'IEEE 1788-2015 : garder l'aller-retour, ou écrire le
-  littéral de la norme sans ι (le conseil de la session) ?
-- Plus tard : les types RISC-V dont il a parlé à propos de l'architecture.
+- Plus tard : les types RISC-V évoqués à propos de l'architecture.
 
 ## Reporté pendant #505 : le test du mode par la direction d'arrondi
 
@@ -480,12 +336,8 @@ Sur la réponse du mainteneur du 23 décembre à une question de la session de
     deux noms (`configure` engendré de nouveau).
 - **La prochaine version est la 5.3.0** ; les versions 5.0 et 5.2 ne seront
   plus considérées (*décidé le 31 décembre*).
-- **Les quatre constantes `pi_dn`, `pi_up`, `half_pi_dn` et `half_pi_up`** [S]
-  (demandé le 31 décembre) : les définir dans GAOL. Ce sont les seuls noms qui
-  manquent au wrapper GAOL d'IBEX (`interval_lib_wrapper/gaol/`, tag
-  `ibex-2.8.9.20260819` de `lebarsfa/ibex-lib`) pour compiler contre GAOL v5 :
-  essayé le 31 décembre, il compile une fois les quatre définis ; ni l'édition
-  de liens ni les tests d'IBEX ne sont essayés.
+- **Le PDF du manuel** est à refaire : des chapitres ont changé depuis le
+  dernier (#500), dont ceux de #503.
 
 ## Comment tenir ce fichier
 

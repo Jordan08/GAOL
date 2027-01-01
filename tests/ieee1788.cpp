@@ -123,6 +123,9 @@ namespace
   enum unsigned_order : unsigned { unsigned_three = 3 };
   static_assert(takes_order_count<plain_order>::value == 4 && takes_order_count<long_order>::value == 4
                 && takes_order_count<unsigned_order>::value == 4, "an order of an enumeration");
+  // An enumeration with a unary + of its own, which the order does not go through
+  enum signed_order { signed_three = 3 };
+  inline signed_order operator+(signed_order n) { return n; }
 
   /*
     Integers (GAOL v5): numsToInterval() and isMember() take an
@@ -145,6 +148,23 @@ namespace
     check("numsToInterval(-(2^53 + 1), 1.0) = [-(2^53 + 2), 1]",
           negative.left() == -(two53 + 2) && negative.right() == 1.0, [&] { return hex(negative); });
     check("isMember(2^53 + 1, x)", isMember(n, around) && !isMember(n, at) && isMember(3, numsToInterval(1.0, 4.0)));
+    // A long double stays the number it is too (GAOL v5)
+    const volatile long double l = 1.0L + std::ldexp(1.0L, -60);
+    const interval nl = numsToInterval(l, l), pl = numsToInterval(1, l);
+    check("numsToInterval() and isMember() take a long double as the number it is",
+          static_cast<long double>(nl.left()) <= l && l <= static_cast<long double>(nl.right())
+          && pl.left() == 1.0 && static_cast<long double>(pl.right()) >= l
+          && (std::numeric_limits<long double>::digits <= std::numeric_limits<double>::digits
+              || (!isMember(l, interval(1.0)) && !isMember(l, interval(1.0 + std::ldexp(1.0, -52)))))
+          && isMember(l, numsToInterval(1.0, 2.0)) && !isMember(std::numeric_limits<long double>::infinity(), entire()),
+          [&] { return hex(nl) + " " + hex(pl); });
+    // x^l of x = 2^1000 and l = 1 + 2^-60 is barely above 2^1000, which the
+    // power of the double above l is not
+    const double two1000 = std::ldexp(1.0, 1000);
+    const interval powl = pow(interval(two1000), l);
+    check("pow(x, l) takes the long double l as the number it is",
+          std::numeric_limits<long double>::digits <= std::numeric_limits<double>::digits
+          || (powl.left() <= two1000 && powl.right() > two1000), [&] { return hex(powl); });
     const interval two(2.0), x = numsToInterval(-4.0, -1.0), y = numsToInterval(0.25, 0.5);
     const auto bounds_are = [](const interval& z, double l, double r) {
       return !z.is_empty() && z.left() == l && z.right() == r;
@@ -164,9 +184,23 @@ namespace
     const interval cube = pown(x, 3);
     check("pown(x, n), rootn(x, n) and pownRev(c, n) for an enumeration n as for an int",
           pown(x, plain_three).set_eq(cube) && pown(x, long_three).set_eq(cube) && pown(x, unsigned_three).set_eq(cube)
+          && +signed_three == signed_three && pown(x, signed_three).set_eq(cube) && rootn(x, signed_three).set_eq(rootn(x, 3))
+          && pownRev(x, signed_three).set_eq(pownRev(x, 3))
           && rootn(x, long_three).set_eq(rootn(x, 3)) && rootn(x, unsigned_three).set_eq(rootn(x, 3))
           && pownRev(x, long_three).set_eq(pownRev(x, 3)) && pownRev(x, x, unsigned_three).set_eq(pownRev(x, x, 3)),
           [&] { return hex(pown(x, long_three)); });
+    // An enumeration beyond the ints stays the integer it promotes to: the
+    // overload of an int cut 2^32 + 2 to 2 and 3000000000u to a negative int
+    enum wide_order : long long { wide = (1LL << 32) + 2 };
+    enum big_order : unsigned { big = 3000000000u };
+    const long long as_integer = (1LL << 32) + 2;
+    const interval sixteen(16.0), low_half = numsToInterval(0.0, 1.5);
+    check("pown(x, n), rootn(x, n) and pownRev(c, n) for an enumeration n beyond the ints as for the integer",
+          pown(x, wide).set_eq(pown(x, as_integer)) && rootn(sixteen, wide).set_eq(rootn(sixteen, as_integer))
+          && pownRev(two, wide).set_eq(pownRev(two, as_integer))
+          && pownRev(two, low_half, wide).set_eq(pownRev(two, low_half, as_integer))
+          && pown(two, big).set_eq(pown(two, 3000000000u)),
+          [&] { return hex(pown(x, wide)) + " " + hex(rootn(sixteen, wide)) + " " + hex(pownRev(two, wide)); });
     // Beyond the unsigned ints, pown from CORE-MATH's pow at the corners
     // (GAOL v5: [-oo, +oo]); beyond the long longs, as
     // for +-(2^63 - 1) or +-(2^63 - 2), of the parity of n, all the powers of
@@ -984,6 +1018,14 @@ namespace
     beyond << static_cast<overlapping_state>(200) << ' ' << overlap(numsToInterval(1.0, 2.0), numsToInterval(2.0, 3.0));
     check("operator<< of a value that is no overlapping_state, and of a state", beyond.str() == "overlapping_state(200) meets",
           [&] { return beyond.str(); });
+    // Of int, so that no compiler passes it with bits the library reads (GAOL
+    // v5): as a byte, -1 was 255 and 256 was bothEmpty
+    static_assert(std::is_same<std::underlying_type<overlapping_state>::type, int>::value,
+                  "overlapping_state is of int");
+    std::ostringstream wide;
+    wide << static_cast<overlapping_state>(-1) << ' ' << static_cast<overlapping_state>(256);
+    check("operator<< of overlapping_state values beyond a byte",
+          wide.str() == "overlapping_state(-1) overlapping_state(256)", [&] { return wide.str(); });
 
     // A pair, against the set specification, its converse, and the
     // comparisons of the standard as masks of states (10.6.4: disjoint is

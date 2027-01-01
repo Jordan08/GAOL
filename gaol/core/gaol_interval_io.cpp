@@ -1087,8 +1087,8 @@ namespace gaol_core {
     static const char* const names[16] = {
       "bothEmpty", "firstEmpty", "secondEmpty", "before", "meets", "overlaps", "starts", "containedBy",
       "finishes", "equals", "finishedBy", "contains", "startedBy", "overlappedBy", "metBy", "after" };
-    const unsigned k = static_cast<unsigned>(s);
-    if (k < 16) {
+    const int k = static_cast<int>(s);
+    if (k >= 0 && k < 16) {
       return os << names[k];
     }
     return os << "overlapping_state(" + std::to_string(k) + ")";
