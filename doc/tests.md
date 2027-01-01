@@ -1059,6 +1059,9 @@ which `numbers` checks there too.
   is an integer type (the GNU modes of GCC and Clang with libstdc++, every mode
   with libc++, as on macOS and in the configuration of `linux.yml` with libc++;
   elsewhere the program says these are not checked);
+  an enumeration as the order of `pown()`, `rootn()` and `pownRev()`, as an
+  `int`, and no floating-point order for them, nor one that converts to a
+  `double` (a `static_assert`, GAOL v5), which they cut to an integer;
   `rootn()`, `gaol::nth_root()` and `pownRev()` with a `long`, `long long`,
   `unsigned long` or `unsigned long long` order (an `unsigned long long` within
   the unsigned ints included, up to `UINT_MAX`, which gives the roots of the
