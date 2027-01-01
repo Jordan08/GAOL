@@ -225,9 +225,10 @@ namespace gaol_core {
     /*!
       x(y), for a bare interval y, is new_dec(y), as static_cast makes it (GAOL
       v5, decided on 2027-01-01). Explicit: no function converts a bare
-      interval by itself. A template, whose type braces do not give, so that
-      x({1.0, 2.0}) and x{y} still do not compile. A type that converts to a
-      decorated interval too is taken as one, as by operator=
+      interval by itself, and braces make none, as below. A template with the
+      condition of operator=, so that a type that converts to a decorated
+      interval too is taken as one, where a constructor from interval would be
+      ambiguous with it
     */
     template <class T, typename std::enable_if<std::is_convertible<const T&, interval>::value
                                                && !std::is_convertible<const T&, decorated_interval>::value, int>::type = 0>
