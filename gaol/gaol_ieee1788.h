@@ -792,6 +792,10 @@ namespace gaol_ieee1788 {
   //! pown(x, p) with a floating-point p does not compile (GAOL v5), as for a bare interval
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_floating<T> = 0>
   decorated_interval pown(const D& operand, T p) = delete;
+  // pown(x, p) for an unscoped enumeration, the integer it promotes to: the
+  // overload of an int would cut that of a long long one
+  template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD inline decorated_interval pown(const D& operand, T p) { return pown(operand, +p); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, const decorated_interval& y) { return ::gaol_core::pow_standard(x, y); }
   //! pow(x, p) of a double p, the exact parameter [p]_com, NaI for an infinite p or a NaN
@@ -885,6 +889,11 @@ namespace gaol_ieee1788 {
   decorated_interval pownRev(const D& operand, const decorated_interval& x, T p) = delete;
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_floating<T> = 0>
   decorated_interval pownRev(const D& operand, T p) = delete;
+  // pownRev(c, x, p) and pownRev(c, p) for an unscoped enumeration, as pown()
+  template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD inline decorated_interval pownRev(const D& operand, const decorated_interval& x, T p) { return pownRev(operand, x, +p); }
+  template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD inline decorated_interval pownRev(const D& operand, T p) { return pownRev(operand, +p); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval sinRev(const decorated_interval& c, const decorated_interval& x)
   { return GAOL_TRIVIAL_DECORATED(sinRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)), GAOL_DECORATIONS_MIN(c, x)); }
