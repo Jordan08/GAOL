@@ -555,10 +555,10 @@ namespace gaol_core {
   // q an unscoped enumeration: the integer it promotes to
   template <class D, class T, gaol_detail::if_decorated<D> = 0, gaol_detail::if_unscoped_enum<T> = 0>
   GAOL_NODISCARD GAOL_INLINE decorated_interval nth_root_rel(const D& c, T q, const decorated_interval& x)
-  { return nth_root_rel(c, +q, x); }
+  { return nth_root_rel(c, +static_cast<typename std::underlying_type<T>::type>(q), x); }
   template <class D, class T, gaol_detail::if_decorated<D> = 0, gaol_detail::if_unscoped_enum<T> = 0>
   GAOL_NODISCARD GAOL_INLINE decorated_interval pown_rel(const D& c, T q, const decorated_interval& x)
-  { return pown_rel(c, +q, x); }
+  { return pown_rel(c, +static_cast<typename std::underlying_type<T>::type>(q), x); }
 
 #undef GAOL_DECORATED_REVERSE
 #undef GAOL_DECORATED_REVERSE_2

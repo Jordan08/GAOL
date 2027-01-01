@@ -1115,11 +1115,14 @@ namespace gaol_ieee1788 {
   GAOL_NODISCARD inline interval rootnRev(const interval& c, const interval& x, int q) { return ::gaol_core::pown_rel(c, q, x); }
   GAOL_NODISCARD inline interval rootnRev(const interval& c, int q) { return ::gaol_core::pown_rel(c, q, interval::universe()); }
   // An unscoped enumeration is the integer it promotes to: the overload of an
-  // int would cut that of a long long one
+  // int would cut that of a long long one. No +q, which an operator+ of the
+  // enumeration would take, and this function again
   template <class T, ::gaol_detail::if_unscoped_enum<T> = 0>
-  GAOL_NODISCARD inline interval rootnRev(const interval& c, const interval& x, T q) { return rootnRev(c, x, +q); }
+  GAOL_NODISCARD inline interval rootnRev(const interval& c, const interval& x, T q)
+  { return rootnRev(c, x, +static_cast<typename std::underlying_type<T>::type>(q)); }
   template <class T, ::gaol_detail::if_unscoped_enum<T> = 0>
-  GAOL_NODISCARD inline interval rootnRev(const interval& c, T q) { return rootnRev(c, +q); }
+  GAOL_NODISCARD inline interval rootnRev(const interval& c, T q)
+  { return rootnRev(c, +static_cast<typename std::underlying_type<T>::type>(q)); }
   template <class T, ::gaol_detail::if_floating<T> = 0>
   interval rootnRev(const interval& c, const interval& x, T q) = delete;
   template <class T, ::gaol_detail::if_floating<T> = 0>
@@ -1138,9 +1141,11 @@ namespace gaol_ieee1788 {
   GAOL_NODISCARD inline decorated_interval rootnRev(const decorated_interval& c, int q)
   { return ::gaol_core::pown_rel(c, static_cast<long long>(q), decorated_interval()); }
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_unscoped_enum<T> = 0>
-  GAOL_NODISCARD inline decorated_interval rootnRev(const D& c, const decorated_interval& x, T q) { return rootnRev(c, x, +q); }
+  GAOL_NODISCARD inline decorated_interval rootnRev(const D& c, const decorated_interval& x, T q)
+  { return rootnRev(c, x, +static_cast<typename std::underlying_type<T>::type>(q)); }
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_unscoped_enum<T> = 0>
-  GAOL_NODISCARD inline decorated_interval rootnRev(const D& c, T q) { return rootnRev(c, +q); }
+  GAOL_NODISCARD inline decorated_interval rootnRev(const D& c, T q)
+  { return rootnRev(c, +static_cast<typename std::underlying_type<T>::type>(q)); }
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_floating<T> = 0>
   decorated_interval rootnRev(const D& c, const decorated_interval& x, T q) = delete;
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_floating<T> = 0>
@@ -1169,7 +1174,8 @@ namespace gaol_ieee1788 {
     return rootnRev(c, x, +static_cast<typename std::underlying_type<T>::type>(q));
   }
   template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_unscoped_enum<T> = 0>
-  GAOL_NODISCARD inline total_interval rootnRev(const D& c, T q) { return rootnRev(c, +static_cast<typename std::underlying_type<T>::type>(q)); }
+  GAOL_NODISCARD inline total_interval rootnRev(const D& c, T q)
+  { return rootnRev(c, +static_cast<typename std::underlying_type<T>::type>(q)); }
   template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_floating<T> = 0>
   total_interval rootnRev(const D& c, const total_interval& x, T q) = delete;
   template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_floating<T> = 0>

@@ -2177,7 +2177,7 @@ GAOL_NODISCARD extern GAOL_PUBLIC   interval nth_root_rel(const interval& J, int
   //! pown_rel(c, q, x) for an unscoped enumeration, the integer it promotes to (GAOL v5)
   template <class T, gaol_detail::if_unscoped_enum<T> = 0>
   GAOL_NODISCARD GAOL_INLINE interval pown_rel(const interval& c, T q, const interval& x)
-  { return pown_rel(c, +q, x); }
+  { return pown_rel(c, +static_cast<typename std::underlying_type<T>::type>(q), x); }
   //! A floating-point order is refused, as by nth_root_rel(), rather than truncated (GAOL v5)
   interval pown_rel(const interval& c, double q, const interval& x) = delete;
   //! pown_rel(c, q, x) for an integer q of another type than long long
