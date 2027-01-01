@@ -25,6 +25,7 @@
 #include <limits>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include "gaol/gaol_config.h"
 #include "gaol/gaol_port.h"
 
@@ -158,6 +159,14 @@ namespace gaol_detail {
   // type, need an overload for it (GAOL v5)
   template <class T>
   using if_unscoped_enum = typename std::enable_if<std::is_enum<T>::value && std::is_convertible<T, int>::value, int>::type;
+
+  // float, double, long double and what converts to one of them alone, as
+  // std::reference_wrapper<double>: for the deleted overloads that refuse them
+  // as the order of an integer power or of a root (GAOL v5). The unary + gives
+  // the type a T has in arithmetic, an integer one for an enumeration
+  template <class T>
+  using if_floating = typename std::enable_if<std::is_floating_point<
+      typename std::decay<decltype(+std::declval<T&>())>::type>::value, int>::type;
 
   // Whether every value of the integer type T is a double: the types of 53
   // bits or less (int, short, char...)
