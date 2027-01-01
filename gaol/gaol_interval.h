@@ -324,6 +324,10 @@ namespace gaol {
       writes no infinite bound and its interval of doubles is unbounded all the
       same: "[1, 1e400]_com" is [1, +oo]_dac, and so is "[1, 2*inf]_com",
       whose bound is computed. Blanks may stand before the decoration;
+    - a literal with _trv or without decoration, followed by " U {iota}",
+      which operator<< writes for an interval with iota: "[1, 2] U {iota}" is
+      [1, 2]_trv with iota. With another decoration, or after "[nai]", such a
+      text is no literal, and gives NaI;
     - "[nai]", NaI;
     - or any other text that textToInterval(s) reads without a signal of
       UndefinedOperation, y: new_dec(y), com for "[1, 2]" and dac for
