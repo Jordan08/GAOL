@@ -597,7 +597,8 @@ public:
     using gaol::total_interval;
     reset();
     // A long double is taken as the number it is (GAOL v5), as by the bare
-    // intervals. Where a long double is a double, l is 1
+    // intervals. Where a long double is a double, l is one, maybe 1 + 2^-52,
+    // GAOL rounding upward
     const volatile long double v = 1.0L + std::ldexp(1.0L, -60);
     const long double l = v;
     const auto holds = [](const interval& z, long double w) {
@@ -608,10 +609,12 @@ public:
     TEST_TRUE(holds(gaol_detail::part(decorated_interval(l, l)), l) && holds(gaol_detail::part(total_interval(l, l)), l));
     TEST_TRUE(holds(gaol_detail::part(decorated_interval(0.0, l)), l) && holds(gaol_detail::part(decorated_interval(l, 2)), l));
     TEST_TRUE(holds(gaol_detail::part(gaol::new_dec(zero) + l), l) && holds(gaol_detail::part(total_interval(zero) - l), -l));
-    // [1 + 2^-52] does not hold l
-    TEST_TRUE(!gaol::new_dec(above).set_contains(l) && !total_interval(above).set_contains(l)
-              && !gaol::new_dec(above).set_strictly_contains(l));
-    TEST_TRUE(!gaol_ieee1788::isMember(l, gaol::new_dec(above)) && !gaol_ieee1788::isMember(l, total_interval(above)));
+    // [1 + 2^-52] does not hold an l that is no double
+    if (std::numeric_limits<long double>::digits > std::numeric_limits<double>::digits) {
+      TEST_TRUE(!gaol::new_dec(above).set_contains(l) && !total_interval(above).set_contains(l)
+                && !gaol::new_dec(above).set_strictly_contains(l));
+      TEST_TRUE(!gaol_ieee1788::isMember(l, gaol::new_dec(above)) && !gaol_ieee1788::isMember(l, total_interval(above)));
+    }
 
     // The parts of what the decorated and total intervals give are what the
     // bare intervals give
