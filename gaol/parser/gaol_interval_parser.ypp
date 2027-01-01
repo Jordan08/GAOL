@@ -635,18 +635,16 @@ struct gaol_function {
   interval (*f3)(const interval&, const interval&, const interval&);
   interval (*fn)(const interval&, long long);
   // Whether the function gives iota over the total intervals a, and the
-  // integer q of fn: for the names of GAOL, which alone read a total interval
+  // integer q of fn
   bool (*iota)(const ::gaol_core::total_interval *a, long long q);
 };
 
 typedef interval (*gaol_f1)(const interval&);
 typedef interval (*gaol_f2)(const interval&, const interval&);
-#define GAOL_F1(name, f) { name, 1, static_cast<gaol_f1>(f), 0, 0, 0, 0 }
-#define GAOL_F2(name, f) { name, 2, 0, static_cast<gaol_f2>(f), 0, 0, 0 }
-#define GAOL_FN(name, f) { name, 2, 0, 0, 0, f, 0 }
 
-// The names of GAOL: f, and whether the expression e, f on the total intervals
-// a, holds iota. The _AS forms write e where it is not f(a[0], ...)
+// An entry of a table: the function f, and whether the expression e, f on the
+// total intervals a, holds iota. The _AS forms write e where it is not
+// f(a[0], ...)
 #define GAOL_IOTA(e) \
   [](const ::gaol_core::total_interval *a, long long q) -> bool { static_cast<void>(q); return (e).has_iota(); }
 #define GAOL_T1_AS(name, f, e) { name, 1, static_cast<gaol_f1>(f), 0, 0, 0, GAOL_IOTA(e) }
@@ -737,40 +735,46 @@ static const gaol_function *gaol_names(std::size_t& size)
    operations of 10.5.6 and 10.5.7: cancelMinus(x, y), cancelPlus(x, y),
    intersection(x, y) and convexHull(x, y) (GAOL v5). pow is the pow of Table
    9.1, pown(x, p) the power with an integer exponent, rootn(x, q) the root */
-static const gaol_function ieee1788_functions[] = {
-  GAOL_F1("neg", ::gaol_ieee1788::neg), GAOL_F2("add", ::gaol_ieee1788::add),
-  GAOL_F2("sub", ::gaol_ieee1788::sub), GAOL_F2("mul", ::gaol_ieee1788::mul),
-  GAOL_F2("div", ::gaol_ieee1788::div), GAOL_F1("recip", ::gaol_ieee1788::recip),
-  GAOL_F1("sqr", ::gaol_core::sqr), GAOL_F1("sqrt", ::gaol_core::sqrt),
-  { "fma", 3, 0, 0, ::gaol_core::fma, 0, 0 },
-  GAOL_FN("pown", gaol_text_pown), GAOL_F2("pow", ::gaol_ieee1788::pow),
-  GAOL_F1("exp", ::gaol_core::exp), GAOL_F1("exp2", ::gaol_core::exp2), GAOL_F1("exp10", ::gaol_core::exp10),
-  GAOL_F1("log", ::gaol_core::log), GAOL_F1("log2", ::gaol_core::log2), GAOL_F1("log10", ::gaol_core::log10),
-  GAOL_F1("sin", ::gaol_core::sin), GAOL_F1("cos", ::gaol_core::cos), GAOL_F1("tan", ::gaol_core::tan),
-  GAOL_F1("asin", ::gaol_core::asin), GAOL_F1("acos", ::gaol_core::acos), GAOL_F1("atan", ::gaol_core::atan),
-  GAOL_F2("atan2", ::gaol_core::atan2),
-  GAOL_F1("sinh", ::gaol_core::sinh), GAOL_F1("cosh", ::gaol_core::cosh), GAOL_F1("tanh", ::gaol_core::tanh),
-  GAOL_F1("asinh", ::gaol_core::asinh), GAOL_F1("acosh", ::gaol_core::acosh),
-  GAOL_F1("atanh", ::gaol_core::atanh),
-  GAOL_F1("sign", ::gaol_core::sign), GAOL_F1("ceil", ::gaol_core::ceil), GAOL_F1("floor", ::gaol_core::floor),
-  GAOL_F1("trunc", ::gaol_core::trunc),
-  GAOL_F1("roundTiesToEven", ::gaol_ieee1788::roundTiesToEven),
-  GAOL_F1("roundTiesToAway", ::gaol_ieee1788::roundTiesToAway),
-  GAOL_F1("abs", ::gaol_core::abs), GAOL_F2("min", ::gaol_core::min), GAOL_F2("max", ::gaol_core::max),
-  GAOL_FN("rootn", gaol_text_rootn),
-  GAOL_F1("expm1", ::gaol_core::expm1), GAOL_F1("exp2m1", ::gaol_core::exp2m1),
-  GAOL_F1("exp10m1", ::gaol_core::exp10m1),
-  GAOL_F1("logp1", ::gaol_ieee1788::logp1), GAOL_F1("log2p1", ::gaol_core::log2p1),
-  GAOL_F1("log10p1", ::gaol_core::log10p1),
-  GAOL_F2("hypot", ::gaol_core::hypot), GAOL_F1("rSqrt", ::gaol_ieee1788::rSqrt),
-  GAOL_F2("compoundm1", ::gaol_core::compoundm1),
-  GAOL_F1("sinPi", ::gaol_ieee1788::sinPi), GAOL_F1("cosPi", ::gaol_ieee1788::cosPi),
-  GAOL_F1("tanPi", ::gaol_ieee1788::tanPi), GAOL_F1("asinPi", ::gaol_ieee1788::asinPi),
-  GAOL_F1("acosPi", ::gaol_ieee1788::acosPi), GAOL_F1("atanPi", ::gaol_ieee1788::atanPi),
-  GAOL_F2("atan2Pi", ::gaol_ieee1788::atan2Pi),
-  GAOL_F2("cancelMinus", ::gaol_ieee1788::cancelMinus), GAOL_F2("cancelPlus", ::gaol_ieee1788::cancelPlus),
-  GAOL_F2("intersection", ::gaol_ieee1788::intersection), GAOL_F2("convexHull", ::gaol_ieee1788::convexHull),
-};
+static const gaol_function *gaol_ieee1788_names(std::size_t& size)
+{
+  // Local to a function, as that of the names of GAOL
+  static const gaol_function table[] = {
+    GAOL_T1("neg", ::gaol_ieee1788::neg), GAOL_T2("add", ::gaol_ieee1788::add),
+    GAOL_T2("sub", ::gaol_ieee1788::sub), GAOL_T2("mul", ::gaol_ieee1788::mul),
+    GAOL_T2("div", ::gaol_ieee1788::div), GAOL_T1("recip", ::gaol_ieee1788::recip),
+    GAOL_T1("sqr", ::gaol_core::sqr), GAOL_T1("sqrt", ::gaol_core::sqrt),
+    { "fma", 3, 0, 0, ::gaol_core::fma, 0, GAOL_IOTA(::gaol_core::fma(a[0], a[1], a[2])) },
+    GAOL_TN_AS("pown", gaol_text_pown, ::gaol_ieee1788::pown(a[0], q)), GAOL_T2("pow", ::gaol_ieee1788::pow),
+    GAOL_T1("exp", ::gaol_core::exp), GAOL_T1("exp2", ::gaol_core::exp2), GAOL_T1("exp10", ::gaol_core::exp10),
+    GAOL_T1("log", ::gaol_core::log), GAOL_T1("log2", ::gaol_core::log2), GAOL_T1("log10", ::gaol_core::log10),
+    GAOL_T1("sin", ::gaol_core::sin), GAOL_T1("cos", ::gaol_core::cos), GAOL_T1("tan", ::gaol_core::tan),
+    GAOL_T1("asin", ::gaol_core::asin), GAOL_T1("acos", ::gaol_core::acos), GAOL_T1("atan", ::gaol_core::atan),
+    GAOL_T2("atan2", ::gaol_core::atan2),
+    GAOL_T1("sinh", ::gaol_core::sinh), GAOL_T1("cosh", ::gaol_core::cosh), GAOL_T1("tanh", ::gaol_core::tanh),
+    GAOL_T1("asinh", ::gaol_core::asinh), GAOL_T1("acosh", ::gaol_core::acosh),
+    GAOL_T1("atanh", ::gaol_core::atanh),
+    GAOL_T1("sign", ::gaol_core::sign), GAOL_T1("ceil", ::gaol_core::ceil), GAOL_T1("floor", ::gaol_core::floor),
+    GAOL_T1("trunc", ::gaol_core::trunc),
+    GAOL_T1("roundTiesToEven", ::gaol_ieee1788::roundTiesToEven),
+    GAOL_T1("roundTiesToAway", ::gaol_ieee1788::roundTiesToAway),
+    GAOL_T1("abs", ::gaol_core::abs), GAOL_T2("min", ::gaol_core::min), GAOL_T2("max", ::gaol_core::max),
+    GAOL_TN_AS("rootn", gaol_text_rootn, ::gaol_ieee1788::rootn(a[0], q)),
+    GAOL_T1("expm1", ::gaol_core::expm1), GAOL_T1("exp2m1", ::gaol_core::exp2m1),
+    GAOL_T1("exp10m1", ::gaol_core::exp10m1),
+    GAOL_T1("logp1", ::gaol_ieee1788::logp1), GAOL_T1("log2p1", ::gaol_core::log2p1),
+    GAOL_T1("log10p1", ::gaol_core::log10p1),
+    GAOL_T2("hypot", ::gaol_core::hypot), GAOL_T1("rSqrt", ::gaol_ieee1788::rSqrt),
+    GAOL_T2("compoundm1", ::gaol_core::compoundm1),
+    GAOL_T1("sinPi", ::gaol_ieee1788::sinPi), GAOL_T1("cosPi", ::gaol_ieee1788::cosPi),
+    GAOL_T1("tanPi", ::gaol_ieee1788::tanPi), GAOL_T1("asinPi", ::gaol_ieee1788::asinPi),
+    GAOL_T1("acosPi", ::gaol_ieee1788::acosPi), GAOL_T1("atanPi", ::gaol_ieee1788::atanPi),
+    GAOL_T2("atan2Pi", ::gaol_ieee1788::atan2Pi),
+    GAOL_T2("cancelMinus", ::gaol_ieee1788::cancelMinus), GAOL_T2("cancelPlus", ::gaol_ieee1788::cancelPlus),
+    GAOL_T2("intersection", ::gaol_ieee1788::intersection), GAOL_T2("convexHull", ::gaol_ieee1788::convexHull),
+  };
+  size = sizeof(table)/sizeof(gaol_function);
+  return table;
+}
 
 // The letter c in lower case, if it is an ASCII capital, whatever the locale
 // (GAOL v5): the names are of ASCII letters, which the lexer takes in either
@@ -789,8 +793,8 @@ static char ascii_lower(char c)
 const void *gaol_lookup_function(const char *name, void *context)
 {
   const bool ieee1788 = (gaol_context(context)->names == ::gaol_core::parsing_names::ieee1788);
-  std::size_t size = sizeof(ieee1788_functions)/sizeof(gaol_function);
-  const gaol_function *const table = ieee1788 ? ieee1788_functions : gaol_names(size);
+  std::size_t size = 0;
+  const gaol_function *const table = ieee1788 ? gaol_ieee1788_names(size) : gaol_names(size);
   for (std::size_t i = 0; i < size; ++i) {
     const char *a = table[i].name, *b = name;
     while (*a != '\0' && *b != '\0' && ascii_lower(*a) == ascii_lower(*b)) {

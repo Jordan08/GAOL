@@ -1316,9 +1316,9 @@ namespace gaol_ieee1788 {
   */
   /*!
     textToTotalInterval(s): gaol::textToTotalInterval() with the names of the
-    standard (GAOL v5): an interval as textToInterval() reads one, without
-    iota, or an interval literal followed by "U {iota}". The empty set, without
-    iota, for any other string, after a signal of UndefinedOperation, as
+    standard (GAOL v5): the interval textToInterval() reads, with iota where
+    the same operations on total intervals give it, or an interval literal
+    followed by "U {iota}". The empty set, without iota, for any other string, after a signal of UndefinedOperation, as
     textToInterval() gives the empty set
   */
   GAOL_NODISCARD extern GAOL_PUBLIC total_interval textToTotalInterval(const std::string& s);

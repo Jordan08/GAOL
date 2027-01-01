@@ -1283,7 +1283,8 @@ which `numbers` checks there too.
   where `==` does not compare iota. Then every name `gaol_ieee1788` gives to
   total intervals against that of `gaol`, its relations of sets with iota among
   the elements, the orders of `pown` and `rootn` given as enumerations, and its
-  reading and writing.
+  reading and writing, where every name of the standard in an expression gives
+  iota as the function of that name does.
 - **`iota_reverse`:** the reverse functions of the total intervals. Points of
   x and of the other arguments, iota among them, are taken through the forward
   function, and each point that satisfies the constraint for sure must be in

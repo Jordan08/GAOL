@@ -942,6 +942,69 @@ public:
 #endif
   }
 
+  // The names of gaol_ieee1788 in an expression, read by textToTotalInterval():
+  // each gives iota where the function of that name on total intervals does
+  void test_standard_expressions()
+  {
+    namespace ieee = gaol_ieee1788;
+    reset();
+    const auto check = [](const std::string& text, const total_interval& expected, int line) {
+      const total_interval read = ieee::textToTotalInterval(text);
+      gaol_unit::check(read == expected && read.interval_part() == ieee::textToInterval(text), line, text);
+    };
+    // x holds iota, which the function keeps; w leaves the domains, so that
+    // the function gives it itself
+    const std::string x = "sqrt([-1, 4])", y = "[1, 2]", w = "[-2, 2]";
+    const total_interval a = ieee::sqrt(total_interval(-1.0, 4.0)), b(1.0, 2.0), c(-2.0, 2.0);
+#define GAOL_CHECK_UNARY(f)                                  \
+    check(#f "(" + x + ")", ieee::f(a), __LINE__);           \
+    check(#f "(" + w + ")", ieee::f(c), __LINE__)
+#define GAOL_CHECK_BINARY(f)                                 \
+    check(#f "(" + x + ", " + y + ")", ieee::f(a, b), __LINE__); \
+    check(#f "(" + y + ", " + x + ")", ieee::f(b, a), __LINE__); \
+    check(#f "(" + x + ", " + x + ")", ieee::f(a, a), __LINE__); \
+    check(#f "(" + w + ", " + w + ")", ieee::f(c, c), __LINE__)
+    GAOL_CHECK_UNARY(neg); GAOL_CHECK_UNARY(recip); GAOL_CHECK_UNARY(sqr); GAOL_CHECK_UNARY(sqrt);
+    GAOL_CHECK_UNARY(exp); GAOL_CHECK_UNARY(exp2); GAOL_CHECK_UNARY(exp10);
+    GAOL_CHECK_UNARY(log); GAOL_CHECK_UNARY(log2); GAOL_CHECK_UNARY(log10);
+    GAOL_CHECK_UNARY(sin); GAOL_CHECK_UNARY(cos); GAOL_CHECK_UNARY(tan);
+    GAOL_CHECK_UNARY(asin); GAOL_CHECK_UNARY(acos); GAOL_CHECK_UNARY(atan);
+    GAOL_CHECK_UNARY(sinh); GAOL_CHECK_UNARY(cosh); GAOL_CHECK_UNARY(tanh);
+    GAOL_CHECK_UNARY(asinh); GAOL_CHECK_UNARY(acosh); GAOL_CHECK_UNARY(atanh);
+    GAOL_CHECK_UNARY(sign); GAOL_CHECK_UNARY(ceil); GAOL_CHECK_UNARY(floor); GAOL_CHECK_UNARY(trunc);
+    GAOL_CHECK_UNARY(roundTiesToEven); GAOL_CHECK_UNARY(roundTiesToAway); GAOL_CHECK_UNARY(abs);
+    GAOL_CHECK_UNARY(expm1); GAOL_CHECK_UNARY(exp2m1); GAOL_CHECK_UNARY(exp10m1);
+    GAOL_CHECK_UNARY(logp1); GAOL_CHECK_UNARY(log2p1); GAOL_CHECK_UNARY(log10p1); GAOL_CHECK_UNARY(rSqrt);
+    GAOL_CHECK_UNARY(sinPi); GAOL_CHECK_UNARY(cosPi); GAOL_CHECK_UNARY(tanPi);
+    GAOL_CHECK_UNARY(asinPi); GAOL_CHECK_UNARY(acosPi); GAOL_CHECK_UNARY(atanPi);
+    GAOL_CHECK_BINARY(add); GAOL_CHECK_BINARY(sub); GAOL_CHECK_BINARY(mul); GAOL_CHECK_BINARY(div);
+    GAOL_CHECK_BINARY(pow); GAOL_CHECK_BINARY(atan2); GAOL_CHECK_BINARY(atan2Pi);
+    GAOL_CHECK_BINARY(min); GAOL_CHECK_BINARY(max); GAOL_CHECK_BINARY(hypot); GAOL_CHECK_BINARY(compoundm1);
+    GAOL_CHECK_BINARY(cancelMinus); GAOL_CHECK_BINARY(cancelPlus);
+    GAOL_CHECK_BINARY(intersection); GAOL_CHECK_BINARY(convexHull);
+#undef GAOL_CHECK_UNARY
+#undef GAOL_CHECK_BINARY
+    check("fma(" + x + ", " + y + ", " + y + ")", ieee::fma(a, b, b), __LINE__);
+    check("fma(" + y + ", " + x + ", " + y + ")", ieee::fma(b, a, b), __LINE__);
+    check("fma(" + y + ", " + y + ", " + x + ")", ieee::fma(b, b, a), __LINE__);
+    check("pown(" + x + ", 2)", ieee::pown(a, 2), __LINE__);
+    check("pown(" + w + ", -1)", ieee::pown(c, -1), __LINE__);
+    check("rootn(" + x + ", 3)", ieee::rootn(a, 3), __LINE__);
+    check("rootn(" + w + ", 2)", ieee::rootn(c, 2), __LINE__);
+    // The iota of the integer is that of the result
+    check("pown([1, 2], 2 + 0 * sqrt([-1, 1]))", with(I(1.0, 4.0)), __LINE__);
+    check("rootn([1, 4], 2 + 0 * sqrt([-1, 1]))", with(I(1.0, 2.0)), __LINE__);
+    // The operators, the brackets
+    check(x + " + 1", ieee::add(a, total_interval(1.0)), __LINE__);
+    check("[" + x + ", 5]", with(I(0.0, 5.0)), __LINE__);
+    TEST_TRUE(is(ieee::textToTotalInterval("[" + x + ", 5] U {iota}"), I(0.0, 5.0), true));
+    // pow is the pow of the standard, which a negative base leaves, as that of
+    // gaol does not for an integer exponent
+    check("pow([-4, -1], 2)", only(), __LINE__);
+    TEST_TRUE(is(gaol::textToTotalInterval("pow([-4, -1], 2)"), I(1.0, 16.0), false));
+    TEST_TRUE(undefined_count == 0);
+  }
+
   void test_reading()
   {
     TEST_TRUE(is(gaol::textToTotalInterval("[1, 2]"), I(1.0, 2.0), false));
@@ -1022,4 +1085,5 @@ GAOL_UNIT_MAIN(iota_test, "iota",
                GAOL_UNIT_TEST(test_texts),
                GAOL_UNIT_TEST(test_reading_expressions),
                GAOL_UNIT_TEST(test_standard_names),
+               GAOL_UNIT_TEST(test_standard_expressions),
                GAOL_UNIT_TEST(test_reading))

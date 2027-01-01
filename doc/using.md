@@ -1702,9 +1702,11 @@ int main()
   by the rules of `div_rel()`. `mulRevToPair(b, c)` is ([-∞, +∞], [empty])
   where b and c both hold iota.
   `intervalToText()` writes `" U {iota}"` after the literal, and
-  `gaol_ieee1788::textToTotalInterval()` reads it with the names of the
-  standard, giving the empty set for a string that is no total interval, where
-  that of `gaol` throws. The functions of the decorations (`newDec`, `setDec`,
+  `gaol_ieee1788::textToTotalInterval()` reads it, and the expressions, with
+  the names of the standard, iota being that of these functions:
+  `"pow([-4, -1], 2)"` is `[empty] U {iota}` there, and `[1, 16]` for `gaol`,
+  whose `pow` takes an integer exponent. It gives the empty set for a string
+  that is no total interval, where that of `gaol` throws. The functions of the decorations (`newDec`, `setDec`,
   `decorationPart`, `isNaI`) and the constructors (`numsToInterval`,
   `exactToInterval`) take none.
 - **What gives no iota.** `new_dec()` and `set_dec()` make decorated intervals
