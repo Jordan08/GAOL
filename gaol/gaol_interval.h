@@ -41,8 +41,9 @@
   (previous_float(), next_float(), round_downward(), round_upward(),
   round_nearest() and is_finite()), the version of the library
   (version_major, version_minor, version_micro and version), the doubles
-  around pi and pi/2 (gaol_pi_dn, gaol_pi_up, gaol_half_pi_dn and
-  gaol_half_pi_up, GAOL v5), and the names of gaol/gaol_common.h; the
+  around pi and pi/2 (pi_dn, pi_up, half_pi_dn and half_pi_up, and
+  gaol_pi_dn, gaol_pi_up, gaol_half_pi_dn and gaol_half_pi_up), and the names
+  of gaol/gaol_common.h; the
   functions on intervals GAOL v5 adds (exp2, log2, hypot, trunc, sinpi, erf,
   fma, cancel_minus, round_ties_to_even...); and restore_rounding() and
   exact_string() of GAOL v5. The expressions, which GAOL 4 named in gaol too

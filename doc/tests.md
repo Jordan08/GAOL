@@ -2256,7 +2256,8 @@ which `numbers` checks there too.
   names the output of the intervals, and that `gaol`
   and `gaol_ieee1788` both name `version_major`, `version_minor`,
   `version_micro` and `version`, and `gaol_pi_dn`, `gaol_pi_up`,
-  `gaol_half_pi_dn` and `gaol_half_pi_up`. The test did not compile
+  `gaol_half_pi_dn` and `gaol_half_pi_up`, and `pi_dn`, `pi_up`, `half_pi_dn`
+  and `half_pi_up`, constant expressions of the same doubles. The test did not compile
   while `gaol` took `gaol_core` whole. A call `sin(x)` on an interval still
   finds the function of `gaol_core` by argument-dependent lookup.
   `test_kernels_are_not_in_gaol_core` checks, with the SSE2 and NEON intervals,

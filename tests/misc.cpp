@@ -116,6 +116,11 @@ namespace gaol_names
                   && half_pi_dn == gaol::gaol_half_pi_dn && half_pi_up == gaol::gaol_half_pi_up,
                   "pi_dn, pi_up, half_pi_dn and half_pi_up are the doubles around pi and pi/2");
   }
+  // Named in gaol_ieee1788 as well: with gaol open too, the names above are
+  // found whether gaol_ieee1788 declares them or not
+  static_assert(gaol_ieee1788::pi_dn == gaol::gaol_pi_dn && gaol_ieee1788::pi_up == gaol::gaol_pi_up
+                && gaol_ieee1788::half_pi_dn == gaol::gaol_half_pi_dn && gaol_ieee1788::half_pi_up == gaol::gaol_half_pi_up,
+                "gaol_ieee1788 names pi_dn, pi_up, half_pi_dn and half_pi_up");
 
   // The functions of one interval, of GAOL 4 and of GAOL v5
 #define GAOL_NAMES_UNARY(f) static_assert(same<decltype(gaol::f(x())), interval>(), "gaol::" #f "(x)")

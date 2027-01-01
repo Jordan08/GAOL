@@ -1581,11 +1581,13 @@ the macro \code{opposite()}, \code{get\_fpu\_cw()} and
 namespace gaol;} or \code{using namespace gaol\_ieee1788;}, one of the two,
 \code{pow(x, y)} being ambiguous with both (\pxref{sec:namespaces}). The
 \code{double} constants of \file{gaol/gaol\_port.h}, \code{two\_pi},
-\code{pi}, \code{half\_pi}, \code{pi\_dn}, \code{ln2\_dn}\ldots, are no longer
+\code{pi}, \code{half\_pi}, \code{ln2\_dn}\ldots, are no longer
 declared for the code using GAOL: a program that opened \code{gaol} found
 them among its own names, and a \code{pi} of its own was ambiguous; the
 bounds of $\pi$ are those of \code{interval::pi()}, and those of $\ln 2$
-those of \code{log(interval(2.0))}.
+those of \code{log(interval(2.0))}. The doubles around $\pi$ and $\pi/2$ keep
+their names, \code{pi\_dn}, \code{pi\_up}, \code{half\_pi\_dn} and
+\code{half\_pi\_up} (\pxref{sec:namespaces}).
 
 \medskip
 The headers GAOL installs are the ones a program includes.\newinvfive{} The
