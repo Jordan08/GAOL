@@ -179,6 +179,7 @@ namespace gaol {
   {
     gaol_core::literal_signals signals = { false, false };
     gaol_core::decorated_text text = {};
+    text.total = true;
     const interval x = read_text(s, "total interval", true, signals, &text);
     return gaol_detail::make_marked<total_interval>(x, text.iota);
   }

@@ -1703,9 +1703,11 @@ int main()
   holds iota keeps it by the rules of `div_rel()`. `mulRevToPair(b, c)` is
   ([-∞, +∞], [empty]) where b and c both hold iota.
   `intervalToText()` writes `" U {iota}"` after the literal, and
-  `gaol_ieee1788::textToTotalInterval()` reads it with the names of the
-  standard, giving the empty set for a string that is no total interval, where
-  that of `gaol` throws. The functions of the decorations (`newDec`, `setDec`,
+  `gaol_ieee1788::textToTotalInterval()` reads it, and the expressions, with
+  the names of the standard, iota being that of these functions:
+  `"pow([-4, -1], 2)"` is `[empty] U {iota}` there, and `[1, 16]` for `gaol`,
+  whose `pow` takes an integer exponent. It gives the empty set for a string
+  that is no total interval, where that of `gaol` throws. The functions of the decorations (`newDec`, `setDec`,
   `decorationPart`, `isNaI`) and the constructors (`numsToInterval`,
   `exactToInterval`) take none.
 - **What gives no iota.** `new_dec()` and `set_dec()` make decorated intervals
@@ -1716,11 +1718,14 @@ int main()
 `total_interval`, or after a decorated literal: `[0, 2] U {iota}`,
 `[0, 2]_trv U {iota}`; `exact_string()` too. `textToTotalInterval(s)` and
 `operator>>` read it back, after an interval literal, whatever the case of the
-letters. They read any other text that `textToInterval(s)` reads as an interval
-without iota, an expression being evaluated by the bare functions:
-`"sqrt([-1, 4])"` is `[0, 2]`. A decorated reading takes `U {iota}` after a
-literal with `_trv` or without decoration (`"[1, 2] U {iota}"` is `[1, 2]_trv`
-with iota); with `_com`, `_dac`, `_def` or after `[nai]` the text is no literal,
+letters. They read any other text that `textToInterval(s)` reads, with the same
+bounds, and iota where the same operations on total intervals give it:
+`"sqrt([-1, 4])"` is `[0, 2] U {iota}`, `"sqrt([4, 9])"` is `[2, 3]`, and a
+literal holds the iota of its bounds. A decorated reading of an expression
+[decorates its value](#the-decorated-intervals-of-ieee-1788-2015), without
+iota. A decorated reading takes `U {iota}` after a literal with `_trv` or
+without decoration (`"[1, 2] U {iota}"` is `[1, 2]_trv` with iota); with
+`_com`, `_dac`, `_def` or after `[nai]` the text is no literal,
 and gives NaI. `textToInterval()` refuses `U {iota}`.
 
 ### The reverse functions of the total intervals (GAOL v5)

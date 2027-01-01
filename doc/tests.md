@@ -1275,13 +1275,16 @@ which `numbers` checks there too.
   from leaving the domain, and an empty input adds none; the constructors, `&`
   and `|`, the operators with a double (an infinite one and a NaN, `x / 0.0`),
   `==` and `!=`, and the texts, written and read back in the decimal, the exact
-  and the hexadecimal forms, with those that are refused. It fails where an
+  and the hexadecimal forms, with those that are refused; every function and
+  operator of a text read as a total interval, against the same one on total
+  intervals. It fails where an
   empty input adds iota, where `&` keeps the iota of either input, where an
   operation outside its domain gives a decorated interval without iota, and
   where `==` does not compare iota. Then every name `gaol_ieee1788` gives to
   total intervals against that of `gaol`, its relations of sets with iota among
   the elements, the orders of `pown` and `rootn` given as enumerations, and its
-  reading and writing.
+  reading and writing, where every name of the standard in an expression gives
+  iota as the function of that name does.
 - **`iota_reverse`:** the reverse functions of the total intervals. Points of
   x and of the other arguments, iota among them, are taken through the forward
   function, and each point that satisfies the constraint for sure must be in
@@ -1844,7 +1847,10 @@ which `numbers` checks there too.
   literals, a number of 20000 digits, longer than the buffer of flex, 300
   nested parentheses, beyond the stack of the parser kept in the stack of the
   program, and 300 minus signs, and so do the evaluation and the deletion of a
-  chain of 300 sums. `operator>>` of a line that is no interval has to set
+  chain of 300 sums, and the total readings of calls and literals with such a
+  chain, whose arguments the reader evaluates again for iota (GAOL v5: the leaf
+  of the value was lost where that evaluation ran out of memory). `operator>>`
+  of a line that is no interval has to set
   `failbit` and give the empty set even where its error message finds no
   memory: `std::bad_alloc` left the stream good and the interval as it was
   (GAOL v5). flex ended the program with `exit(2)` where it could not

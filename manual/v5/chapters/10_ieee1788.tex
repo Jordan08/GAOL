@@ -1132,9 +1132,12 @@ function without \var{x} takes $[-\infty, +\infty]$ without $\iota$, as for a
 bare interval, and its result holds none. \ieee{mulRevToPair(b, c)} is
 $([-\infty, +\infty], \emptyset)$ where \var{b} and \var{c} both hold $\iota$.
 \code{intervalToText()} writes \code{" U \{iota\}"} after the literal, and
-\code{gaol\_ieee1788::textToTotalInterval()} reads it with the names of the
-standard, giving the empty set for a string that is no total interval, where
-that of \code{gaol} throws. The functions of the decorations (\ieee{newDec},
+\code{gaol\_ieee1788::textToTotalInterval()} reads it, and the expressions,
+with the names of the standard, $\iota$ being that of these functions:
+\code{"pow([-4, -1], 2)"} is $\emptyset \cup \{\iota\}$ there, and
+\itv{1}{16} for \code{gaol}, whose \code{pow} takes an integer exponent. It
+gives the empty set for a string that is no total interval, where that of
+\code{gaol} throws. The functions of the decorations (\ieee{newDec},
 \ieee{setDec}, \ieee{decorationPart}, \ieee{isNaI}) and the constructors
 (\ieee{numsToInterval}, \ieee{exactToInterval}) take none.
 
@@ -1142,9 +1145,12 @@ that of \code{gaol} throws. The functions of the decorations (\ieee{newDec},
 \begin{deffun}{total\_interval}{textToTotalInterval}{(const char* \var{s})}
   The total interval that \var{s} writes: an interval literal followed by
   \code{U \{iota\}}, whatever the case of the letters, gives the interval with
-  $\iota$; any other text that \code{textToInterval(\var{s})} reads gives it
-  without $\iota$, an expression being evaluated by the bare functions
-  (\code{"sqrt([-1, 4])"} is \itv{0}{2}). The errors are those of
+  $\iota$; any other text that \code{textToInterval(\var{s})} reads gives the
+  same bounds, with $\iota$ where the same operations on total intervals give
+  it (\code{"sqrt([-1, 4])"} is $\itv{0}{2} \cup \{\iota\}$,
+  \code{"sqrt([4, 9])"} is \itv{2}{3}), a literal holding the $\iota$ of its
+  bounds. A decorated reading of an expression decorates its value, without
+  $\iota$. The errors are those of
   \code{textToInterval()}. \code{operator>{}>} reads a line so, and
   \code{operator<{}<} and \code{exact\_string()} write \code{" U \{iota\}"}
   after the interval part of a total interval that holds $\iota$.

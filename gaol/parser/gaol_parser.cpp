@@ -91,7 +91,7 @@ namespace gaol_core {
   {
     out = nai();
     interval x;
-    decorated_text text;
+    decorated_text text = {};
     bool read;
 #if GAOL_EXCEPTIONS_ENABLED
     // NaI is the answer to a text that the reader refuses with an error too

@@ -185,9 +185,12 @@ namespace gaol_core {
     bound (inf, a bound left out, [entire], the radius ? of "3.5??"), which
     tells "[1, inf]_com", no literal, from "[1, 1e400]_com", which overflows:
     the interval of doubles is the same. iota for " U {iota}" after the
-    literal (gaol/core/gaol_iota.h).
+    literal (gaol/core/gaol_iota.h). total is set by the caller, the others by
+    the reader: true in the reading of a total interval, where iota is also
+    what the operations and the functions of the expression give.
   */
   struct decorated_text {
+    bool total;
     bool nai;
     bool suffixed;
     bool unbounded;

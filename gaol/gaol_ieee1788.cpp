@@ -115,6 +115,7 @@ namespace gaol_ieee1788 {
   {
     ::gaol_core::literal_signals signals = { false, false };
     ::gaol_core::decorated_text text = {};
+    text.total = true;
     interval x;
     const bool read = read_standard(s, x, signals, &text);
     ::gaol_core::signal_reading(!read, signals);

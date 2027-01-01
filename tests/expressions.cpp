@@ -2325,6 +2325,52 @@ namespace
       }
     }
 
+    /* The total readings (GAOL v5), which evaluate the arguments of a call and
+       the bounds of a literal again for iota, once the leaf of their value is
+       built: the leaf was lost where that evaluation ran out of memory, as it
+       allocates for a long chain of minus signs */
+    const std::string minus(300, '-');
+    const std::string total_texts[] = {
+      "sqrt([-1, 4])", "sqrt(" + minus + "4)", "atan2(sqrt(-1), " + minus + "1)",
+      "nth_root(" + minus + "8, 3)", "sqrt(-1) + " + minus + "1", "[" + minus + "1, sqrt(-1) + 2]",
+    };
+    for (const std::string& t : total_texts) {
+      const gaol::total_interval expected = gaol::textToTotalInterval(t);
+      const std::string what = "gaol::textToTotalInterval(\"" + t.substr(0, 40) + (t.size() > 40 ? "...\")" : "\")");
+      bool right = true, freed = true;
+      std::size_t failing = 1, wrong = 0;
+      for (;; ++failing) {
+        const std::size_t live = allocations_live;
+        failing_allocation = allocations_made + failing;
+        bool ran_out = false;
+        gaol::total_interval got;
+        try {
+          got = gaol::textToTotalInterval(t);
+        } catch (const std::bad_alloc&) {
+          ran_out = true;
+        } catch (...) {
+          right = false;
+        }
+        const bool failed = allocations_made >= failing_allocation;
+        failing_allocation = 0;
+        if (allocations_live != live) {
+          freed = false;
+          wrong = failing;
+        }
+        if (ran_out != failed || (!ran_out && !(got == expected)) || !right) {
+          right = false;
+          wrong = failing;
+        }
+        if (!failed || !right || !freed || failing > 5000) {
+          break;
+        }
+      }
+      check("allocation failure: a total reading throws std::bad_alloc, or gives the interval", right,
+            [&] { return what + ": allocation " + std::to_string(wrong); });
+      check("allocation failure: a total reading frees all it allocated", freed,
+            [&] { return what + ": allocation " + std::to_string(wrong); });
+    }
+
     /* operator>> of a decorated interval, each allocation failing in turn, from
        a stream that throws no exception, then from one that does:
        std::bad_alloc leaves it, not the exception of the stream, x being NaI

@@ -452,6 +452,41 @@ static expr_node *gaol_leaf(const interval& I)
 }
 
 /*
+  The leaf of a value that holds iota, in the reading of a total interval (GAOL
+  v5): an operation or a function of the expression leaves its domain, as the
+  same one on total intervals tells (gaol/core/gaol_iota.h), or one of its
+  operands held iota already. The interval of the leaf is that of the bare
+  operation, as in a bare reading
+*/
+class iota_node : public interval_node {
+public:
+  explicit iota_node(const interval& I) : interval_node(I) {}
+};
+
+// Whether the value of e holds iota, behind minus signs or not
+static bool gaol_has_iota(expr_node *e)
+{
+  // A loop, as gaol_literal_infinity()
+  while (unary_minus_node *m = dynamic_cast<unary_minus_node*>(e)) {
+    e = m->get_subexpr();
+  }
+  return dynamic_cast<iota_node*>(e) != 0;
+}
+
+// Whether this reading is that of a total interval, which alone follows iota
+static bool gaol_total_reading(void *context)
+{
+  const ::gaol_core::decorated_text *const text = gaol_context(context)->decorated;
+  return text != 0 && text->total;
+}
+
+// The total interval of the value x of e
+static ::gaol_core::total_interval gaol_total_value(const interval& x, expr_node *e)
+{
+  return gaol_has_iota(e) ? ::gaol_core::total_interval::with_iota(x) : ::gaol_core::total_interval(x);
+}
+
+/*
   The leaf of a number or of a constant, which an action gives: the node
   built, or 0 when it could not be allocated, the parsing aborting then with
   std::bad_alloc (GAOL v5). An action lets no exception through the parser,
@@ -674,13 +709,24 @@ struct gaol_function {
   interval (*f2)(const interval&, const interval&);
   interval (*f3)(const interval&, const interval&, const interval&);
   interval (*fn)(const interval&, long long);
+  // Whether the function gives iota over the total intervals a, and the
+  // integer q of fn
+  bool (*iota)(const ::gaol_core::total_interval *a, long long q);
 };
 
 typedef interval (*gaol_f1)(const interval&);
 typedef interval (*gaol_f2)(const interval&, const interval&);
-#define GAOL_F1(name, f) { name, 1, static_cast<gaol_f1>(f), 0, 0, 0 }
-#define GAOL_F2(name, f) { name, 2, 0, static_cast<gaol_f2>(f), 0, 0 }
-#define GAOL_FN(name, f) { name, 2, 0, 0, 0, f }
+
+// An entry of a table: the function f, and whether the expression e, f on the
+// total intervals a, holds iota. The _AS forms write e where it is not
+// f(a[0], ...)
+#define GAOL_IOTA(e) \
+  [](const ::gaol_core::total_interval *a, long long q) -> bool { static_cast<void>(q); return (e).has_iota(); }
+#define GAOL_T1_AS(name, f, e) { name, 1, static_cast<gaol_f1>(f), 0, 0, 0, GAOL_IOTA(e) }
+#define GAOL_T2_AS(name, f, e) { name, 2, 0, static_cast<gaol_f2>(f), 0, 0, GAOL_IOTA(e) }
+#define GAOL_TN_AS(name, f, e) { name, 2, 0, 0, 0, f, GAOL_IOTA(e) }
+#define GAOL_T1(name, f) GAOL_T1_AS(name, f, f(a[0]))
+#define GAOL_T2(name, f) GAOL_T2_AS(name, f, f(a[0], a[1]))
 
 /* The functions of an interval and an integer, with the integer a long long
    (GAOL v5): nth_root(I, long long) and the templates of
@@ -716,77 +762,94 @@ static interval gaol_cbrt(const interval& x)
    1/x^|n| for n < 0, whose x^|n| overflowed, and 1 for n = 0, which is no
    value for an empty x. nth_root(x, q) takes a long long q (an int before GAOL
    v5), which may be negative: rootn(x, q) of IEEE 1788-2015 */
-static const gaol_function gaol_functions[] = {
-  GAOL_F1("sqr", ::gaol_core::sqr), GAOL_F1("sqrt", ::gaol_core::sqrt), GAOL_F1("cbrt", gaol_cbrt),
-  GAOL_F2("pow", ::gaol_core::gaol_pow_hybrid), GAOL_FN("nth_root", gaol_text_nth_root),
-  GAOL_F1("exp", ::gaol_core::exp), GAOL_F1("exp2", ::gaol_core::exp2), GAOL_F1("exp10", ::gaol_core::exp10),
-  GAOL_F1("expm1", ::gaol_core::expm1), GAOL_F1("exp2m1", ::gaol_core::exp2m1),
-  GAOL_F1("exp10m1", ::gaol_core::exp10m1),
-  GAOL_F1("log", ::gaol_core::log), GAOL_F1("log2", ::gaol_core::log2), GAOL_F1("log10", ::gaol_core::log10),
-  GAOL_F1("log1p", ::gaol_core::log1p), GAOL_F1("log2p1", ::gaol_core::log2p1),
-  GAOL_F1("log10p1", ::gaol_core::log10p1),
-  GAOL_F1("sin", ::gaol_core::sin), GAOL_F1("cos", ::gaol_core::cos), GAOL_F1("tan", ::gaol_core::tan),
-  GAOL_F1("asin", ::gaol_core::asin), GAOL_F1("acos", ::gaol_core::acos), GAOL_F1("atan", ::gaol_core::atan),
-  GAOL_F2("atan2", ::gaol_core::atan2),
-  GAOL_F1("sinh", ::gaol_core::sinh), GAOL_F1("cosh", ::gaol_core::cosh), GAOL_F1("tanh", ::gaol_core::tanh),
-  GAOL_F1("asinh", ::gaol_core::asinh), GAOL_F1("acosh", ::gaol_core::acosh),
-  GAOL_F1("atanh", ::gaol_core::atanh),
-  GAOL_F1("sinpi", ::gaol_core::sinpi), GAOL_F1("cospi", ::gaol_core::cospi), GAOL_F1("tanpi", ::gaol_core::tanpi),
-  GAOL_F1("asinpi", ::gaol_core::asinpi), GAOL_F1("acospi", ::gaol_core::acospi),
-  GAOL_F1("atanpi", ::gaol_core::atanpi), GAOL_F2("atan2pi", ::gaol_core::atan2pi),
-  GAOL_F2("hypot", ::gaol_core::hypot), GAOL_F1("rsqrt", ::gaol_core::rsqrt),
-  GAOL_F2("compoundm1", ::gaol_core::compoundm1),
-  GAOL_F1("sign", ::gaol_core::sign), GAOL_F1("ceil", ::gaol_core::ceil), GAOL_F1("floor", ::gaol_core::floor),
-  GAOL_F1("trunc", ::gaol_core::trunc), GAOL_F1("integer", ::gaol_core::integer),
-  GAOL_F1("round_ties_to_even", ::gaol_core::round_ties_to_even),
-  GAOL_F1("round_ties_to_away", ::gaol_core::round_ties_to_away),
-  GAOL_F1("abs", ::gaol_core::abs), GAOL_F2("min", ::gaol_core::min), GAOL_F2("max", ::gaol_core::max),
-  GAOL_F1("inverse", ::gaol_core::inverse),
-  GAOL_F1("erf", ::gaol_core::erf), GAOL_F1("erfc", ::gaol_core::erfc),
-  GAOL_F2("cancel_minus", ::gaol_core::cancel_minus), GAOL_F2("cancel_plus", ::gaol_core::cancel_plus),
-  GAOL_F2("hull", ::gaol_core::hull), GAOL_F2("intersect", ::gaol_core::intersect),
-  { "fma", 3, 0, 0, ::gaol_core::fma, 0 },
-};
+static const gaol_function *gaol_names(std::size_t& size)
+{
+  // Local to a function, so filled at its first use: a lambda made a pointer is
+  // no constant before C++17, and a program reading a text from the initializer
+  // of a global might find a table of file scope still empty
+  static const gaol_function table[] = {
+    GAOL_T1("sqr", ::gaol_core::sqr), GAOL_T1("sqrt", ::gaol_core::sqrt),
+    GAOL_T1_AS("cbrt", gaol_cbrt, ::gaol_core::nth_root(a[0], 3)),
+    GAOL_T2("pow", ::gaol_core::gaol_pow_hybrid),
+    GAOL_TN_AS("nth_root", gaol_text_nth_root, ::gaol_core::nth_root(a[0], q)),
+    GAOL_T1("exp", ::gaol_core::exp), GAOL_T1("exp2", ::gaol_core::exp2), GAOL_T1("exp10", ::gaol_core::exp10),
+    GAOL_T1("expm1", ::gaol_core::expm1), GAOL_T1("exp2m1", ::gaol_core::exp2m1),
+    GAOL_T1("exp10m1", ::gaol_core::exp10m1),
+    GAOL_T1("log", ::gaol_core::log), GAOL_T1("log2", ::gaol_core::log2), GAOL_T1("log10", ::gaol_core::log10),
+    GAOL_T1("log1p", ::gaol_core::log1p), GAOL_T1("log2p1", ::gaol_core::log2p1),
+    GAOL_T1("log10p1", ::gaol_core::log10p1),
+    GAOL_T1("sin", ::gaol_core::sin), GAOL_T1("cos", ::gaol_core::cos), GAOL_T1("tan", ::gaol_core::tan),
+    GAOL_T1("asin", ::gaol_core::asin), GAOL_T1("acos", ::gaol_core::acos), GAOL_T1("atan", ::gaol_core::atan),
+    GAOL_T2("atan2", ::gaol_core::atan2),
+    GAOL_T1("sinh", ::gaol_core::sinh), GAOL_T1("cosh", ::gaol_core::cosh), GAOL_T1("tanh", ::gaol_core::tanh),
+    GAOL_T1("asinh", ::gaol_core::asinh), GAOL_T1("acosh", ::gaol_core::acosh),
+    GAOL_T1("atanh", ::gaol_core::atanh),
+    GAOL_T1("sinpi", ::gaol_core::sinpi), GAOL_T1("cospi", ::gaol_core::cospi), GAOL_T1("tanpi", ::gaol_core::tanpi),
+    GAOL_T1("asinpi", ::gaol_core::asinpi), GAOL_T1("acospi", ::gaol_core::acospi),
+    GAOL_T1("atanpi", ::gaol_core::atanpi), GAOL_T2("atan2pi", ::gaol_core::atan2pi),
+    GAOL_T2("hypot", ::gaol_core::hypot), GAOL_T1("rsqrt", ::gaol_core::rsqrt),
+    GAOL_T2("compoundm1", ::gaol_core::compoundm1),
+    GAOL_T1("sign", ::gaol_core::sign), GAOL_T1("ceil", ::gaol_core::ceil), GAOL_T1("floor", ::gaol_core::floor),
+    GAOL_T1("trunc", ::gaol_core::trunc), GAOL_T1("integer", ::gaol_core::integer),
+    GAOL_T1("round_ties_to_even", ::gaol_core::round_ties_to_even),
+    GAOL_T1("round_ties_to_away", ::gaol_core::round_ties_to_away),
+    GAOL_T1("abs", ::gaol_core::abs), GAOL_T2("min", ::gaol_core::min), GAOL_T2("max", ::gaol_core::max),
+    GAOL_T1("inverse", ::gaol_core::inverse),
+    GAOL_T1("erf", ::gaol_core::erf), GAOL_T1("erfc", ::gaol_core::erfc),
+    GAOL_T2("cancel_minus", ::gaol_core::cancel_minus), GAOL_T2("cancel_plus", ::gaol_core::cancel_plus),
+    GAOL_T2_AS("hull", ::gaol_core::hull, a[0] | a[1]),
+    GAOL_T2_AS("intersect", ::gaol_core::intersect, a[0] & a[1]),
+    { "fma", 3, 0, 0, ::gaol_core::fma, 0, GAOL_IOTA(::gaol_core::fma(a[0], a[1], a[2])) },
+  };
+  size = sizeof(table)/sizeof(gaol_function);
+  return table;
+}
 
 /* The names of IEEE 1788-2015: the functions of Tables 9.1 and 10.5 that
    GAOL provides, as gaol_ieee1788 names them, and the cancellative and set
    operations of 10.5.6 and 10.5.7: cancelMinus(x, y), cancelPlus(x, y),
    intersection(x, y) and convexHull(x, y) (GAOL v5). pow is the pow of Table
    9.1, pown(x, p) the power with an integer exponent, rootn(x, q) the root */
-static const gaol_function ieee1788_functions[] = {
-  GAOL_F1("neg", ::gaol_ieee1788::neg), GAOL_F2("add", ::gaol_ieee1788::add),
-  GAOL_F2("sub", ::gaol_ieee1788::sub), GAOL_F2("mul", ::gaol_ieee1788::mul),
-  GAOL_F2("div", ::gaol_ieee1788::div), GAOL_F1("recip", ::gaol_ieee1788::recip),
-  GAOL_F1("sqr", ::gaol_core::sqr), GAOL_F1("sqrt", ::gaol_core::sqrt),
-  { "fma", 3, 0, 0, ::gaol_core::fma, 0 },
-  GAOL_FN("pown", gaol_text_pown), GAOL_F2("pow", ::gaol_ieee1788::pow),
-  GAOL_F1("exp", ::gaol_core::exp), GAOL_F1("exp2", ::gaol_core::exp2), GAOL_F1("exp10", ::gaol_core::exp10),
-  GAOL_F1("log", ::gaol_core::log), GAOL_F1("log2", ::gaol_core::log2), GAOL_F1("log10", ::gaol_core::log10),
-  GAOL_F1("sin", ::gaol_core::sin), GAOL_F1("cos", ::gaol_core::cos), GAOL_F1("tan", ::gaol_core::tan),
-  GAOL_F1("asin", ::gaol_core::asin), GAOL_F1("acos", ::gaol_core::acos), GAOL_F1("atan", ::gaol_core::atan),
-  GAOL_F2("atan2", ::gaol_core::atan2),
-  GAOL_F1("sinh", ::gaol_core::sinh), GAOL_F1("cosh", ::gaol_core::cosh), GAOL_F1("tanh", ::gaol_core::tanh),
-  GAOL_F1("asinh", ::gaol_core::asinh), GAOL_F1("acosh", ::gaol_core::acosh),
-  GAOL_F1("atanh", ::gaol_core::atanh),
-  GAOL_F1("sign", ::gaol_core::sign), GAOL_F1("ceil", ::gaol_core::ceil), GAOL_F1("floor", ::gaol_core::floor),
-  GAOL_F1("trunc", ::gaol_core::trunc),
-  GAOL_F1("roundTiesToEven", ::gaol_ieee1788::roundTiesToEven),
-  GAOL_F1("roundTiesToAway", ::gaol_ieee1788::roundTiesToAway),
-  GAOL_F1("abs", ::gaol_core::abs), GAOL_F2("min", ::gaol_core::min), GAOL_F2("max", ::gaol_core::max),
-  GAOL_FN("rootn", gaol_text_rootn),
-  GAOL_F1("expm1", ::gaol_core::expm1), GAOL_F1("exp2m1", ::gaol_core::exp2m1),
-  GAOL_F1("exp10m1", ::gaol_core::exp10m1),
-  GAOL_F1("logp1", ::gaol_ieee1788::logp1), GAOL_F1("log2p1", ::gaol_core::log2p1),
-  GAOL_F1("log10p1", ::gaol_core::log10p1),
-  GAOL_F2("hypot", ::gaol_core::hypot), GAOL_F1("rSqrt", ::gaol_ieee1788::rSqrt),
-  GAOL_F2("compoundm1", ::gaol_core::compoundm1),
-  GAOL_F1("sinPi", ::gaol_ieee1788::sinPi), GAOL_F1("cosPi", ::gaol_ieee1788::cosPi),
-  GAOL_F1("tanPi", ::gaol_ieee1788::tanPi), GAOL_F1("asinPi", ::gaol_ieee1788::asinPi),
-  GAOL_F1("acosPi", ::gaol_ieee1788::acosPi), GAOL_F1("atanPi", ::gaol_ieee1788::atanPi),
-  GAOL_F2("atan2Pi", ::gaol_ieee1788::atan2Pi),
-  GAOL_F2("cancelMinus", ::gaol_ieee1788::cancelMinus), GAOL_F2("cancelPlus", ::gaol_ieee1788::cancelPlus),
-  GAOL_F2("intersection", ::gaol_ieee1788::intersection), GAOL_F2("convexHull", ::gaol_ieee1788::convexHull),
-};
+static const gaol_function *gaol_ieee1788_names(std::size_t& size)
+{
+  // Local to a function, as that of the names of GAOL
+  static const gaol_function table[] = {
+    GAOL_T1("neg", ::gaol_ieee1788::neg), GAOL_T2("add", ::gaol_ieee1788::add),
+    GAOL_T2("sub", ::gaol_ieee1788::sub), GAOL_T2("mul", ::gaol_ieee1788::mul),
+    GAOL_T2("div", ::gaol_ieee1788::div), GAOL_T1("recip", ::gaol_ieee1788::recip),
+    GAOL_T1("sqr", ::gaol_core::sqr), GAOL_T1("sqrt", ::gaol_core::sqrt),
+    { "fma", 3, 0, 0, ::gaol_core::fma, 0, GAOL_IOTA(::gaol_core::fma(a[0], a[1], a[2])) },
+    GAOL_TN_AS("pown", gaol_text_pown, ::gaol_ieee1788::pown(a[0], q)), GAOL_T2("pow", ::gaol_ieee1788::pow),
+    GAOL_T1("exp", ::gaol_core::exp), GAOL_T1("exp2", ::gaol_core::exp2), GAOL_T1("exp10", ::gaol_core::exp10),
+    GAOL_T1("log", ::gaol_core::log), GAOL_T1("log2", ::gaol_core::log2), GAOL_T1("log10", ::gaol_core::log10),
+    GAOL_T1("sin", ::gaol_core::sin), GAOL_T1("cos", ::gaol_core::cos), GAOL_T1("tan", ::gaol_core::tan),
+    GAOL_T1("asin", ::gaol_core::asin), GAOL_T1("acos", ::gaol_core::acos), GAOL_T1("atan", ::gaol_core::atan),
+    GAOL_T2("atan2", ::gaol_core::atan2),
+    GAOL_T1("sinh", ::gaol_core::sinh), GAOL_T1("cosh", ::gaol_core::cosh), GAOL_T1("tanh", ::gaol_core::tanh),
+    GAOL_T1("asinh", ::gaol_core::asinh), GAOL_T1("acosh", ::gaol_core::acosh),
+    GAOL_T1("atanh", ::gaol_core::atanh),
+    GAOL_T1("sign", ::gaol_core::sign), GAOL_T1("ceil", ::gaol_core::ceil), GAOL_T1("floor", ::gaol_core::floor),
+    GAOL_T1("trunc", ::gaol_core::trunc),
+    GAOL_T1("roundTiesToEven", ::gaol_ieee1788::roundTiesToEven),
+    GAOL_T1("roundTiesToAway", ::gaol_ieee1788::roundTiesToAway),
+    GAOL_T1("abs", ::gaol_core::abs), GAOL_T2("min", ::gaol_core::min), GAOL_T2("max", ::gaol_core::max),
+    GAOL_TN_AS("rootn", gaol_text_rootn, ::gaol_ieee1788::rootn(a[0], q)),
+    GAOL_T1("expm1", ::gaol_core::expm1), GAOL_T1("exp2m1", ::gaol_core::exp2m1),
+    GAOL_T1("exp10m1", ::gaol_core::exp10m1),
+    GAOL_T1("logp1", ::gaol_ieee1788::logp1), GAOL_T1("log2p1", ::gaol_core::log2p1),
+    GAOL_T1("log10p1", ::gaol_core::log10p1),
+    GAOL_T2("hypot", ::gaol_core::hypot), GAOL_T1("rSqrt", ::gaol_ieee1788::rSqrt),
+    GAOL_T2("compoundm1", ::gaol_core::compoundm1),
+    GAOL_T1("sinPi", ::gaol_ieee1788::sinPi), GAOL_T1("cosPi", ::gaol_ieee1788::cosPi),
+    GAOL_T1("tanPi", ::gaol_ieee1788::tanPi), GAOL_T1("asinPi", ::gaol_ieee1788::asinPi),
+    GAOL_T1("acosPi", ::gaol_ieee1788::acosPi), GAOL_T1("atanPi", ::gaol_ieee1788::atanPi),
+    GAOL_T2("atan2Pi", ::gaol_ieee1788::atan2Pi),
+    GAOL_T2("cancelMinus", ::gaol_ieee1788::cancelMinus), GAOL_T2("cancelPlus", ::gaol_ieee1788::cancelPlus),
+    GAOL_T2("intersection", ::gaol_ieee1788::intersection), GAOL_T2("convexHull", ::gaol_ieee1788::convexHull),
+  };
+  size = sizeof(table)/sizeof(gaol_function);
+  return table;
+}
 
 // The letter c in lower case, if it is an ASCII capital, whatever the locale
 // (GAOL v5): the names are of ASCII letters, which the lexer takes in either
@@ -805,9 +868,8 @@ static char ascii_lower(char c)
 const void *gaol_lookup_function(const char *name, void *context)
 {
   const bool ieee1788 = (gaol_context(context)->names == ::gaol_core::parsing_names::ieee1788);
-  const gaol_function *table = ieee1788 ? ieee1788_functions : gaol_functions;
-  const std::size_t size = ieee1788 ? sizeof(ieee1788_functions)/sizeof(gaol_function)
-                                    : sizeof(gaol_functions)/sizeof(gaol_function);
+  std::size_t size = 0;
+  const gaol_function *const table = ieee1788 ? gaol_ieee1788_names(size) : gaol_names(size);
   for (std::size_t i = 0; i < size; ++i) {
     const char *a = table[i].name, *b = name;
     while (*a != '\0' && *b != '\0' && ascii_lower(*a) == ascii_lower(*b)) {
@@ -861,6 +923,34 @@ static bool gaol_integer_exponent(const interval& q, long long& n)
 }
 
 /*
+  In the reading of a total interval, iota is added to a value once it is
+  computed: what follows is out of the path of the other readings, whose code
+  is as it was without iota. gaol_add_iota() replaces the leaf e by that of
+  its value with iota; gaol_call_iota() tells whether the call of f on the
+  expressions a, b and c gives iota, the integer q of fn being the value of b,
+  whose iota the result holds too. Both allocate, to evaluate a long chain of
+  minus signs: an action releases in its catch the leaf it had built, e being
+  left as it was by a gaol_add_iota() that throws
+*/
+static void gaol_add_iota(expr_node *&e)
+{
+  expr_node *const marked = gaol_node(new iota_node(gaol_value(e)));
+  gaol_release(e);
+  e = marked;
+}
+
+static bool gaol_call_iota(const gaol_function *f, expr_node *a, expr_node *b, expr_node *c, long long q)
+{
+  expr_node *const e[3] = { a, b, c };
+  const unsigned int intervals = (f->fn != 0) ? 1 : f->arity;
+  ::gaol_core::total_interval x[3];
+  for (unsigned int i = 0; i < intervals; ++i) {
+    x[i] = gaol_total_value(gaol_value(e[i]), e[i]);
+  }
+  return f->iota(x, q) || (f->fn != 0 && gaol_has_iota(b));
+}
+
+/*
   The call of the function fn on the n expressions given, which it releases:
   the leaf of its value, or 0 for an error, which the parsing aborts with.
   A wrong number of arguments is a std::invalid_argument, and a second
@@ -872,11 +962,11 @@ static expr_node *gaol_call(void *context, const void *fn, unsigned int n,
   const gaol_function *f = static_cast<const gaol_function*>(fn);
   expr_node *result = 0;
   try {
+    long long q = 0;
     if (f->arity != n) {
       const std::string msg = std::string(f->name) + " called with a wrong number of arguments";
       GAOL_PARSING_ERROR(context, std::invalid_argument, msg.c_str());
     } else if (f->fn != 0) {
-      long long q;
       if (!gaol_integer_exponent(gaol_value(b), q)) {
         const std::string msg = std::string(f->name) + " used with non integral 2nd arg.";
         GAOL_PARSING_ERROR(context, std::domain_error, msg.c_str());
@@ -890,9 +980,15 @@ static expr_node *gaol_call(void *context, const void *fn, unsigned int n,
     } else {
       result = gaol_leaf(f->f3(gaol_value(a), gaol_value(b), gaol_value(c)));
     }
+    if (result != 0 && gaol_total_reading(context) && gaol_call_iota(f, a, b, c, q)) {
+      gaol_add_iota(result);
+    }
   } catch (...) {
     gaol_context(context)->exception = std::current_exception();
-    result = 0;
+    if (result != 0) {
+      gaol_release(result);
+      result = 0;
+    }
   }
   gaol_release(a);
   if (b != 0) {
@@ -934,9 +1030,18 @@ static expr_node *gaol_operation(void *context, char op, expr_node *a, expr_node
       result = gaol_leaf(x / y);
       break;
     }
+    if (gaol_total_reading(context)) {
+      const ::gaol_core::total_interval s = gaol_total_value(x, a), t = gaol_total_value(y, b);
+      if (((op == '+') ? s + t : ((op == '-') ? s - t : ((op == '*') ? s * t : s / t))).has_iota()) {
+        gaol_add_iota(result);
+      }
+    }
   } catch (...) {
     gaol_context(context)->exception = std::current_exception();
-    result = 0;
+    if (result != 0) {
+      gaol_release(result);
+      result = 0;
+    }
   }
   gaol_release(a);
   gaol_release(b);
@@ -1087,9 +1192,18 @@ static expr_node *gaol_literal(void *context, gaol_literal_form form, expr_node 
           "bounds of degenerate interval do not evaluate to the same value");
       }
     }
+    // The iota of a bound is that of the literal, [sqrt([-1, 4])] being
+    // sqrt([-1, 4])
+    if (result != 0 && gaol_total_reading(context)
+        && ((l != 0 && gaol_has_iota(l)) || (r != 0 && gaol_has_iota(r)))) {
+      gaol_add_iota(result);
+    }
   } catch (...) {
     gaol_context(context)->exception = std::current_exception();
-    result = 0;
+    if (result != 0) {
+      gaol_release(result);
+      result = 0;
+    }
   }
   if (l != 0) {
     gaol_release(l);
@@ -1109,6 +1223,12 @@ static bool gaol_result(void *context, expr_node *e)
   bool computed = false;
   try {
     gaol_context(context)->result = gaol_value(e);
+    // iota of the expression, added to that of " U {iota}". The reading is told
+    // first: the casts of gaol_has_iota() took up to 16% of the time of a short
+    // bare or decorated reading
+    if (gaol_total_reading(context) && gaol_has_iota(e)) {
+      gaol_context(context)->decorated->iota = true;
+    }
     gaol_context(context)->ok = true;
     computed = true;
   } catch (...) {
@@ -1160,7 +1280,7 @@ static bool gaol_nai_result(void *context)
   return true;
 }
 
-#line 1164 "y.tab.c"
+#line 1284 "y.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -1249,7 +1369,7 @@ extern int gaol_debug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 1089 "gaol_interval_parser.ypp"
+#line 1209 "gaol_interval_parser.ypp"
 
   double d;
   Interval_struct itv;
@@ -1258,7 +1378,7 @@ union YYSTYPE
   const void* fn;
   ::gaol_core::decoration dec;
 
-#line 1262 "y.tab.c"
+#line 1382 "y.tab.c"
 
 };
 typedef union YYSTYPE YYSTYPE;
@@ -1317,7 +1437,7 @@ typedef enum yysymbol_kind_t yysymbol_kind_t;
 
 
 /* Second part of user prologue.  */
-#line 1107 "gaol_interval_parser.ypp"
+#line 1227 "gaol_interval_parser.ypp"
 
 // The lexer of flex, a reentrant one given the value of the token to set
 // (%option bison-bridge in gaol/parser/gaol_interval_lexer.lpp)
@@ -1334,7 +1454,7 @@ int gaol_lex(YYSTYPE *lval, void *scanner);
 #  pragma GCC diagnostic ignored "-Wunused-but-set-variable"
 #endif
 
-#line 1338 "y.tab.c"
+#line 1458 "y.tab.c"
 
 
 #ifdef short
@@ -1718,10 +1838,10 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,  1154,  1154,  1155,  1156,  1157,  1158,  1159,  1160,  1161,
-    1169,  1170,  1171,  1172,  1173,  1174,  1175,  1176,  1177,  1178,
-    1179,  1180,  1181,  1182,  1183,  1184,  1185,  1194,  1195,  1196,
-    1197,  1198,  1199,  1200,  1201,  1205,  1206,  1208
+       0,  1274,  1274,  1275,  1276,  1277,  1278,  1279,  1280,  1281,
+    1289,  1290,  1291,  1292,  1293,  1294,  1295,  1296,  1297,  1298,
+    1299,  1300,  1301,  1302,  1303,  1304,  1305,  1314,  1315,  1316,
+    1317,  1318,  1319,  1320,  1321,  1325,  1326,  1328
 };
 #endif
 
@@ -2096,21 +2216,21 @@ yydestruct (const char *yymsg,
   switch (yykind)
     {
     case YYSYMBOL_expression: /* expression  */
-#line 1139 "gaol_interval_parser.ypp"
+#line 1259 "gaol_interval_parser.ypp"
             { gaol_release(((*yyvaluep).expr)); }
-#line 2102 "y.tab.c"
+#line 2222 "y.tab.c"
         break;
 
     case YYSYMBOL_literal: /* literal  */
-#line 1139 "gaol_interval_parser.ypp"
+#line 1259 "gaol_interval_parser.ypp"
             { gaol_release(((*yyvaluep).expr)); }
-#line 2108 "y.tab.c"
+#line 2228 "y.tab.c"
         break;
 
     case YYSYMBOL_function_call: /* function_call  */
-#line 1139 "gaol_interval_parser.ypp"
+#line 1259 "gaol_interval_parser.ypp"
             { gaol_release(((*yyvaluep).expr)); }
-#line 2114 "y.tab.c"
+#line 2234 "y.tab.c"
         break;
 
       default:
@@ -2384,223 +2504,223 @@ yyreduce:
   switch (yyn)
     {
   case 2: /* itv_expr: expression  */
-#line 1154 "gaol_interval_parser.ypp"
+#line 1274 "gaol_interval_parser.ypp"
                                                         { if (!gaol_result(context,(yyvsp[0].expr))) YYABORT; }
-#line 2390 "y.tab.c"
-    break;
-
-  case 3: /* itv_expr: literal DECORATION  */
-#line 1155 "gaol_interval_parser.ypp"
-                                                        { if (!gaol_suffixed_result(context,(yyvsp[-1].expr),true,(yyvsp[0].dec),false)) YYABORT; }
-#line 2396 "y.tab.c"
-    break;
-
-  case 4: /* itv_expr: literal DECORATION IOTA_MARK  */
-#line 1156 "gaol_interval_parser.ypp"
-                                                        { if (!gaol_suffixed_result(context,(yyvsp[-2].expr),true,(yyvsp[-1].dec),true)) YYABORT; }
-#line 2402 "y.tab.c"
-    break;
-
-  case 5: /* itv_expr: literal IOTA_MARK  */
-#line 1157 "gaol_interval_parser.ypp"
-                                                        { if (!gaol_suffixed_result(context,(yyvsp[-1].expr),false,::gaol_core::decoration::ill,true)) YYABORT; }
-#line 2408 "y.tab.c"
-    break;
-
-  case 6: /* itv_expr: UNCERTAIN_CST DECORATION  */
-#line 1158 "gaol_interval_parser.ypp"
-                                                        { if (!gaol_suffixed_uncertain(context,interval((yyvsp[-1].itv).l,(yyvsp[-1].itv).r,::gaol_detail::silent),true,(yyvsp[0].dec),false)) YYABORT; }
-#line 2414 "y.tab.c"
-    break;
-
-  case 7: /* itv_expr: UNCERTAIN_CST DECORATION IOTA_MARK  */
-#line 1159 "gaol_interval_parser.ypp"
-                                                        { if (!gaol_suffixed_uncertain(context,interval((yyvsp[-2].itv).l,(yyvsp[-2].itv).r,::gaol_detail::silent),true,(yyvsp[-1].dec),true)) YYABORT; }
-#line 2420 "y.tab.c"
-    break;
-
-  case 8: /* itv_expr: UNCERTAIN_CST IOTA_MARK  */
-#line 1160 "gaol_interval_parser.ypp"
-                                                        { if (!gaol_suffixed_uncertain(context,interval((yyvsp[-1].itv).l,(yyvsp[-1].itv).r,::gaol_detail::silent),false,::gaol_core::decoration::ill,true)) YYABORT; }
-#line 2426 "y.tab.c"
-    break;
-
-  case 9: /* itv_expr: '[' NAI_STR ']'  */
-#line 1161 "gaol_interval_parser.ypp"
-                                                        { if (!gaol_nai_result(context)) YYABORT; }
-#line 2432 "y.tab.c"
-    break;
-
-  case 10: /* expression: NUMBER  */
-#line 1169 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_number(context,(yyvsp[0].d))) == 0) YYABORT; }
-#line 2438 "y.tab.c"
-    break;
-
-  case 11: /* expression: DMIN_STR  */
-#line 1170 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_number(context,std::numeric_limits<double>::min())) == 0) YYABORT; }
-#line 2444 "y.tab.c"
-    break;
-
-  case 12: /* expression: DMAX_STR  */
-#line 1171 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_number(context,std::numeric_limits<double>::max())) == 0) YYABORT; }
-#line 2450 "y.tab.c"
-    break;
-
-  case 13: /* expression: INFINITY_STR  */
-#line 1172 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_number(context,GAOL_INFINITY)) == 0) YYABORT; }
-#line 2456 "y.tab.c"
-    break;
-
-  case 14: /* expression: PI_STR  */
-#line 1173 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_inside_number(context,interval::pi(),0)) == 0) YYABORT; }
-#line 2462 "y.tab.c"
-    break;
-
-  case 15: /* expression: INTERVAL_CST  */
-#line 1174 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_inside_number(context,interval((yyvsp[0].num).l,(yyvsp[0].num).r,::gaol_detail::silent),(yyvsp[0].num).id)) == 0) YYABORT; }
-#line 2468 "y.tab.c"
-    break;
-
-  case 16: /* expression: UNCERTAIN_CST  */
-#line 1175 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_uncertain_number(context,interval((yyvsp[0].itv).l,(yyvsp[0].itv).r,::gaol_detail::silent))) == 0) YYABORT; }
-#line 2474 "y.tab.c"
-    break;
-
-  case 17: /* expression: EMPTY_STR  */
-#line 1176 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_constant(context,interval::emptyset())) == 0) YYABORT; }
-#line 2480 "y.tab.c"
-    break;
-
-  case 18: /* expression: literal  */
-#line 1177 "gaol_interval_parser.ypp"
-                                                        { (yyval.expr) = (yyvsp[0].expr); }
-#line 2486 "y.tab.c"
-    break;
-
-  case 19: /* expression: expression '+' expression  */
-#line 1178 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_operation(context,'+',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
-#line 2492 "y.tab.c"
-    break;
-
-  case 20: /* expression: expression '-' expression  */
-#line 1179 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_operation(context,'-',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
-#line 2498 "y.tab.c"
-    break;
-
-  case 21: /* expression: expression '*' expression  */
-#line 1180 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_operation(context,'*',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
-#line 2504 "y.tab.c"
-    break;
-
-  case 22: /* expression: expression '/' expression  */
-#line 1181 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_operation(context,'/',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
 #line 2510 "y.tab.c"
     break;
 
-  case 23: /* expression: '-' expression  */
-#line 1182 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_negation(context,(yyvsp[0].expr))) == 0) YYABORT; }
+  case 3: /* itv_expr: literal DECORATION  */
+#line 1275 "gaol_interval_parser.ypp"
+                                                        { if (!gaol_suffixed_result(context,(yyvsp[-1].expr),true,(yyvsp[0].dec),false)) YYABORT; }
 #line 2516 "y.tab.c"
     break;
 
-  case 24: /* expression: '+' expression  */
-#line 1183 "gaol_interval_parser.ypp"
-                                                        { (yyval.expr) = (yyvsp[0].expr); }
+  case 4: /* itv_expr: literal DECORATION IOTA_MARK  */
+#line 1276 "gaol_interval_parser.ypp"
+                                                        { if (!gaol_suffixed_result(context,(yyvsp[-2].expr),true,(yyvsp[-1].dec),true)) YYABORT; }
 #line 2522 "y.tab.c"
     break;
 
-  case 25: /* expression: function_call  */
-#line 1184 "gaol_interval_parser.ypp"
-                                                        { (yyval.expr) = (yyvsp[0].expr); }
+  case 5: /* itv_expr: literal IOTA_MARK  */
+#line 1277 "gaol_interval_parser.ypp"
+                                                        { if (!gaol_suffixed_result(context,(yyvsp[-1].expr),false,::gaol_core::decoration::ill,true)) YYABORT; }
 #line 2528 "y.tab.c"
     break;
 
-  case 26: /* expression: '(' expression ')'  */
-#line 1185 "gaol_interval_parser.ypp"
-                                                        { (yyval.expr) = (yyvsp[-1].expr); }
+  case 6: /* itv_expr: UNCERTAIN_CST DECORATION  */
+#line 1278 "gaol_interval_parser.ypp"
+                                                        { if (!gaol_suffixed_uncertain(context,interval((yyvsp[-1].itv).l,(yyvsp[-1].itv).r,::gaol_detail::silent),true,(yyvsp[0].dec),false)) YYABORT; }
 #line 2534 "y.tab.c"
     break;
 
-  case 27: /* literal: '[' expression ']'  */
-#line 1194 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_literal(context,gaol_point,(yyvsp[-1].expr),0)) == 0) YYABORT; }
+  case 7: /* itv_expr: UNCERTAIN_CST DECORATION IOTA_MARK  */
+#line 1279 "gaol_interval_parser.ypp"
+                                                        { if (!gaol_suffixed_uncertain(context,interval((yyvsp[-2].itv).l,(yyvsp[-2].itv).r,::gaol_detail::silent),true,(yyvsp[-1].dec),true)) YYABORT; }
 #line 2540 "y.tab.c"
     break;
 
-  case 28: /* literal: '[' expression ',' expression ']'  */
-#line 1195 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_literal(context,gaol_bounded,(yyvsp[-3].expr),(yyvsp[-1].expr))) == 0) YYABORT; }
+  case 8: /* itv_expr: UNCERTAIN_CST IOTA_MARK  */
+#line 1280 "gaol_interval_parser.ypp"
+                                                        { if (!gaol_suffixed_uncertain(context,interval((yyvsp[-1].itv).l,(yyvsp[-1].itv).r,::gaol_detail::silent),false,::gaol_core::decoration::ill,true)) YYABORT; }
 #line 2546 "y.tab.c"
     break;
 
-  case 29: /* literal: '[' ']'  */
-#line 1196 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_constant(context,interval::emptyset())) == 0) YYABORT; }
+  case 9: /* itv_expr: '[' NAI_STR ']'  */
+#line 1281 "gaol_interval_parser.ypp"
+                                                        { if (!gaol_nai_result(context)) YYABORT; }
 #line 2552 "y.tab.c"
     break;
 
-  case 30: /* literal: '[' ENTIRE_STR ']'  */
-#line 1197 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_entire(context)) == 0) YYABORT; }
+  case 10: /* expression: NUMBER  */
+#line 1289 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_number(context,(yyvsp[0].d))) == 0) YYABORT; }
 #line 2558 "y.tab.c"
     break;
 
-  case 31: /* literal: '[' ',' ']'  */
-#line 1198 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_entire(context)) == 0) YYABORT; }
+  case 11: /* expression: DMIN_STR  */
+#line 1290 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_number(context,std::numeric_limits<double>::min())) == 0) YYABORT; }
 #line 2564 "y.tab.c"
     break;
 
-  case 32: /* literal: '[' expression ',' ']'  */
-#line 1199 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_literal(context,gaol_left_only,(yyvsp[-2].expr),0)) == 0) YYABORT; }
+  case 12: /* expression: DMAX_STR  */
+#line 1291 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_number(context,std::numeric_limits<double>::max())) == 0) YYABORT; }
 #line 2570 "y.tab.c"
     break;
 
-  case 33: /* literal: '[' ',' expression ']'  */
-#line 1200 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_literal(context,gaol_right_only,0,(yyvsp[-1].expr))) == 0) YYABORT; }
+  case 13: /* expression: INFINITY_STR  */
+#line 1292 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_number(context,GAOL_INFINITY)) == 0) YYABORT; }
 #line 2576 "y.tab.c"
     break;
 
-  case 34: /* literal: '<' expression ',' expression '>'  */
-#line 1201 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_literal(context,gaol_degenerate,(yyvsp[-3].expr),(yyvsp[-1].expr))) == 0) YYABORT; }
+  case 14: /* expression: PI_STR  */
+#line 1293 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_inside_number(context,interval::pi(),0)) == 0) YYABORT; }
 #line 2582 "y.tab.c"
     break;
 
-  case 35: /* function_call: FUNCTION_NAME '(' expression ')'  */
-#line 1205 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_call(context,(yyvsp[-3].fn),1,(yyvsp[-1].expr),0,0)) == 0) YYABORT; }
+  case 15: /* expression: INTERVAL_CST  */
+#line 1294 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_inside_number(context,interval((yyvsp[0].num).l,(yyvsp[0].num).r,::gaol_detail::silent),(yyvsp[0].num).id)) == 0) YYABORT; }
 #line 2588 "y.tab.c"
     break;
 
-  case 36: /* function_call: FUNCTION_NAME '(' expression ',' expression ')'  */
-#line 1207 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_call(context,(yyvsp[-5].fn),2,(yyvsp[-3].expr),(yyvsp[-1].expr),0)) == 0) YYABORT; }
+  case 16: /* expression: UNCERTAIN_CST  */
+#line 1295 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_uncertain_number(context,interval((yyvsp[0].itv).l,(yyvsp[0].itv).r,::gaol_detail::silent))) == 0) YYABORT; }
 #line 2594 "y.tab.c"
     break;
 
-  case 37: /* function_call: FUNCTION_NAME '(' expression ',' expression ',' expression ')'  */
-#line 1209 "gaol_interval_parser.ypp"
-                                                        { if (((yyval.expr) = gaol_call(context,(yyvsp[-7].fn),3,(yyvsp[-5].expr),(yyvsp[-3].expr),(yyvsp[-1].expr))) == 0) YYABORT; }
+  case 17: /* expression: EMPTY_STR  */
+#line 1296 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_constant(context,interval::emptyset())) == 0) YYABORT; }
 #line 2600 "y.tab.c"
     break;
 
+  case 18: /* expression: literal  */
+#line 1297 "gaol_interval_parser.ypp"
+                                                        { (yyval.expr) = (yyvsp[0].expr); }
+#line 2606 "y.tab.c"
+    break;
 
-#line 2604 "y.tab.c"
+  case 19: /* expression: expression '+' expression  */
+#line 1298 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_operation(context,'+',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
+#line 2612 "y.tab.c"
+    break;
+
+  case 20: /* expression: expression '-' expression  */
+#line 1299 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_operation(context,'-',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
+#line 2618 "y.tab.c"
+    break;
+
+  case 21: /* expression: expression '*' expression  */
+#line 1300 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_operation(context,'*',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
+#line 2624 "y.tab.c"
+    break;
+
+  case 22: /* expression: expression '/' expression  */
+#line 1301 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_operation(context,'/',(yyvsp[-2].expr),(yyvsp[0].expr))) == 0) YYABORT; }
+#line 2630 "y.tab.c"
+    break;
+
+  case 23: /* expression: '-' expression  */
+#line 1302 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_negation(context,(yyvsp[0].expr))) == 0) YYABORT; }
+#line 2636 "y.tab.c"
+    break;
+
+  case 24: /* expression: '+' expression  */
+#line 1303 "gaol_interval_parser.ypp"
+                                                        { (yyval.expr) = (yyvsp[0].expr); }
+#line 2642 "y.tab.c"
+    break;
+
+  case 25: /* expression: function_call  */
+#line 1304 "gaol_interval_parser.ypp"
+                                                        { (yyval.expr) = (yyvsp[0].expr); }
+#line 2648 "y.tab.c"
+    break;
+
+  case 26: /* expression: '(' expression ')'  */
+#line 1305 "gaol_interval_parser.ypp"
+                                                        { (yyval.expr) = (yyvsp[-1].expr); }
+#line 2654 "y.tab.c"
+    break;
+
+  case 27: /* literal: '[' expression ']'  */
+#line 1314 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_literal(context,gaol_point,(yyvsp[-1].expr),0)) == 0) YYABORT; }
+#line 2660 "y.tab.c"
+    break;
+
+  case 28: /* literal: '[' expression ',' expression ']'  */
+#line 1315 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_literal(context,gaol_bounded,(yyvsp[-3].expr),(yyvsp[-1].expr))) == 0) YYABORT; }
+#line 2666 "y.tab.c"
+    break;
+
+  case 29: /* literal: '[' ']'  */
+#line 1316 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_constant(context,interval::emptyset())) == 0) YYABORT; }
+#line 2672 "y.tab.c"
+    break;
+
+  case 30: /* literal: '[' ENTIRE_STR ']'  */
+#line 1317 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_entire(context)) == 0) YYABORT; }
+#line 2678 "y.tab.c"
+    break;
+
+  case 31: /* literal: '[' ',' ']'  */
+#line 1318 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_entire(context)) == 0) YYABORT; }
+#line 2684 "y.tab.c"
+    break;
+
+  case 32: /* literal: '[' expression ',' ']'  */
+#line 1319 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_literal(context,gaol_left_only,(yyvsp[-2].expr),0)) == 0) YYABORT; }
+#line 2690 "y.tab.c"
+    break;
+
+  case 33: /* literal: '[' ',' expression ']'  */
+#line 1320 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_literal(context,gaol_right_only,0,(yyvsp[-1].expr))) == 0) YYABORT; }
+#line 2696 "y.tab.c"
+    break;
+
+  case 34: /* literal: '<' expression ',' expression '>'  */
+#line 1321 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_literal(context,gaol_degenerate,(yyvsp[-3].expr),(yyvsp[-1].expr))) == 0) YYABORT; }
+#line 2702 "y.tab.c"
+    break;
+
+  case 35: /* function_call: FUNCTION_NAME '(' expression ')'  */
+#line 1325 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_call(context,(yyvsp[-3].fn),1,(yyvsp[-1].expr),0,0)) == 0) YYABORT; }
+#line 2708 "y.tab.c"
+    break;
+
+  case 36: /* function_call: FUNCTION_NAME '(' expression ',' expression ')'  */
+#line 1327 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_call(context,(yyvsp[-5].fn),2,(yyvsp[-3].expr),(yyvsp[-1].expr),0)) == 0) YYABORT; }
+#line 2714 "y.tab.c"
+    break;
+
+  case 37: /* function_call: FUNCTION_NAME '(' expression ',' expression ',' expression ')'  */
+#line 1329 "gaol_interval_parser.ypp"
+                                                        { if (((yyval.expr) = gaol_call(context,(yyvsp[-7].fn),3,(yyvsp[-5].expr),(yyvsp[-3].expr),(yyvsp[-1].expr))) == 0) YYABORT; }
+#line 2720 "y.tab.c"
+    break;
+
+
+#line 2724 "y.tab.c"
 
       default: break;
     }
@@ -2793,7 +2913,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 1212 "gaol_interval_parser.ypp"
+#line 1332 "gaol_interval_parser.ypp"
 
 
 void gaol_error_bison(void *, void *context, const char *)
