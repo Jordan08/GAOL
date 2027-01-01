@@ -156,7 +156,10 @@ namespace gaol_core {
     finishedBy or startedBy (equals if the other is the same point), never
     meets or metBy, which need a nonzero width on both sides.
   */
-  enum class overlapping_state : unsigned char {
+  // Of int (GAOL v5; of unsigned char up to 5.2.x): a byte is passed to
+  // operator<<, in the library, in a register whose other bits GCC leaves as
+  // they are, where Clang takes the caller to have extended the value
+  enum class overlapping_state : int {
     bothEmpty,
     firstEmpty,
     secondEmpty,

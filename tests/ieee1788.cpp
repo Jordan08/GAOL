@@ -984,6 +984,14 @@ namespace
     beyond << static_cast<overlapping_state>(200) << ' ' << overlap(numsToInterval(1.0, 2.0), numsToInterval(2.0, 3.0));
     check("operator<< of a value that is no overlapping_state, and of a state", beyond.str() == "overlapping_state(200) meets",
           [&] { return beyond.str(); });
+    // Of int, so that no compiler passes it with bits the library reads (GAOL
+    // v5): as a byte, -1 was 255 and 256 was bothEmpty
+    static_assert(std::is_same<std::underlying_type<overlapping_state>::type, int>::value,
+                  "overlapping_state is of int");
+    std::ostringstream wide;
+    wide << static_cast<overlapping_state>(-1) << ' ' << static_cast<overlapping_state>(256);
+    check("operator<< of overlapping_state values beyond a byte",
+          wide.str() == "overlapping_state(-1) overlapping_state(256)", [&] { return wide.str(); });
 
     // A pair, against the set specification, its converse, and the
     // comparisons of the standard as masks of states (10.6.4: disjoint is
