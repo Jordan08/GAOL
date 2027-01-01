@@ -91,8 +91,8 @@ int main(void)
 A program opens \code{gaol} or \code{gaol\_ieee1788}, not both
 (\pxref{sec:namespaces}). The functions that have the same name and the same
 meaning in both are the same functions; the ones whose meaning differs,
-\code{pow}, \code{textToInterval} and \code{textToDecoratedInterval}, exist in
-each namespace, and a program
+\code{pow}, \code{textToInterval}, \code{textToDecoratedInterval} and
+\code{textToTotalInterval}, exist in each namespace, and a program
 that opened both would find each call ambiguous.
 
 \begin{Rem}\label{rem:ieee1788-shadow}
@@ -1056,8 +1056,8 @@ too: \code{has\_iota()} tells it, and \code{decoration\_part()} is then
   \code{x += \{\}}, \code{x *= \{\}} and the other assignments combined with
   an operation do not compile with empty braces.
   \code{interval\_part()} and \code{has\_iota()} take it apart. It is in
-  \code{gaol\_core} and \code{gaol} (\file{gaol/core/gaol\_iota.h}, which
-  \file{gaol/gaol.h} includes), \code{gaol\_ieee1788} having none.
+  \code{gaol\_core}, \code{gaol} and \code{gaol\_ieee1788}
+  (\file{gaol/core/gaol\_iota.h}, which \file{gaol/gaol.h} includes).
 \end{deftype}
 
 \noindent
@@ -1097,8 +1097,31 @@ NaI holds none, and the reverse functions of the decorated intervals give
 \code{==} and \code{!=} compare sets, for both types: \itv{1}{2} and
 $\itv{1}{2} \cup \{\iota\}$ are not equal. The decoration is not compared, and
 both stay false where an operand is NaI. \ieee{equal} and the other relations
-of \code{gaol\_ieee1788}, and its numeric functions, read the interval part
-alone, as the standard has them.
+of \code{gaol\_ieee1788}, and its numeric functions, read the interval part of
+a decorated interval alone, as the standard has them.
+
+\medskip
+\noindent
+\code{gaol\_ieee1788} takes total intervals under the names of its operations,
+functions, reverse functions, numeric functions and relations, which compute
+what those of \code{gaol} do, \ieee{pow} being the power of the standard: that of
+\itv{-4}{-1} by $2$ is $\{\iota\}$.\newinvfive{} The numeric functions and the
+order relations (\ieee{less}, \ieee{strictLess}, \ieee{precedes},
+\ieee{strictPrecedes}, \ieee{overlap}) read the interval part alone.
+\ieee{isEmpty}, \ieee{isEntire}, \ieee{isCommonInterval}, \ieee{isSingleton},
+\ieee{equal}, \ieee{subset}, \ieee{interior} and \ieee{disjoint} are those of
+the sets, $\iota$ among their elements: \ieee{isEmpty} of $\{\iota\}$ is false,
+and \itv{1}{2} is a subset of $\itv{1}{2} \cup \{\iota\}$, not the other way
+round. \code{isMember(m, x)} asks about a number, which $\iota$ is not. A
+reverse function without \var{x} takes $[-\infty, +\infty]$ without $\iota$, as
+for a bare interval, and its result holds none. \ieee{mulRevToPair(b, c)} is
+$([-\infty, +\infty], \emptyset)$ where \var{b} and \var{c} both hold $\iota$.
+\code{intervalToText()} writes \code{" U \{iota\}"} after the literal, and
+\code{gaol\_ieee1788::textToTotalInterval()} reads it with the names of the
+standard, giving the empty set for a string that is no total interval, where
+that of \code{gaol} throws. The functions of the decorations (\ieee{newDec},
+\ieee{setDec}, \ieee{decorationPart}, \ieee{isNaI}) and the constructors
+(\ieee{numsToInterval}, \ieee{exactToInterval}) take none.
 
 \deffunx{total\_interval}{textToTotalInterval}{(const std::string\& \var{s})}
 \begin{deffun}{total\_interval}{textToTotalInterval}{(const char* \var{s})}
@@ -1295,7 +1318,9 @@ In the other direction, a function of GAOL that the standard does not name
 is not in \code{gaol\_ieee1788} either, but for the reverse functions, named in
 the style of the standard (\pxref{sec:ieee1788-reverse-names}), for \code{centeredForm(m, r)}, the
 constructor \code{interval::centered\_form(m, r)} of a midpoint and a radius
-(\pxref{sec:constructors}), for \code{textToDecoratedInterval(s)}, the
+(\pxref{sec:constructors}), for \code{total\_interval} and
+\code{textToTotalInterval(s)} (\pxref{sec:total-intervals}), for
+\code{textToDecoratedInterval(s)}, the
 decorated \ieee{textToInterval}, \code{exactToDecoratedInterval(s)} and the
 \code{intervalToExact(x)} of a decorated interval
 (\pxref{sec:decorated-literals}), for the four functions of the handler and
