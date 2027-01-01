@@ -556,6 +556,13 @@ public:
     TEST_TRUE(is(gaol::asinpi_rel(X(1.0), X(far_away, far_away + 10.0)), I(far_away + 0.5, far_away + 8.5), false));
     TEST_TRUE(is(gaol::acospi_rel(X(1.0), X(far_away + 1.0, far_away + 10.0)), I(far_away + 2.0, far_away + 10.0), false));
     TEST_TRUE(is(gaol::atanpi_rel(X(0.0), X(far_away + 0.5, far_away + 10.5)), I(far_away + 1.0, far_away + 10.0), false));
+    // From 2^52 on a half-integer is no double: the pole 2^52 + 0.5 of tanpi
+    // lies above 2^52, which x keeps as a bound
+    const double two_52 = 4503599627370496.0;
+    TEST_TRUE(is(gaol::atanpi_rel(only(), X(two_52, two_52 + 2.0)), I(two_52, two_52 + 2.0), false));
+    // The exponents for which a power leaves its domain, 0 included
+    TEST_TRUE(is(gaol::compoundm1_exponent_rel(only(), X(-1.0), X(0.0, 5.0)), I(0.0), false));
+    TEST_TRUE(is(pow_standard_exponent_rel(only(), X(0.0), X(0.0, 5.0)), I(0.0), false));
     // An unscoped enumeration is an integer order, as for the bare intervals
     enum order { second = 2 };
     TEST_TRUE(gaol::pown_rel(X(4.0), second, X(-3.0, 3.0)) == gaol::pown_rel(X(4.0), 2, X(-3.0, 3.0)));
