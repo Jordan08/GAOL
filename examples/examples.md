@@ -145,7 +145,7 @@ Every program follows GAOL v5's rules: `#include <gaol/gaol.h>`, no call to
 | `05_interval_newton.cpp` | A root of √x + (x+1) cos x; all 7 roots of sin x − x/10; ±√2 | Interval Newton, uniqueness proofs, the extended (two-piece) division, the trap of `f(m)/F'(X)` when 0 ∈ F'(X) | C-XSC `inewton.cpp`, `allzeros.cpp` |
 | `06_global_optimization.cpp` | Global minima of Goldstein-Price and of the six-hump camel | Moore-Skelboe branch and bound, a priority queue with an explicit comparator, the cluster effect, mean-value form and monotonicity test | IBEX `doc-optim.cpp`, Hansen & Walster |
 | `07_contractors.cpp` | IBEX's backward arithmetic; x² + y² = 1 ∩ y = eˣ − 1.5 | Forward-backward contraction (HC4Revise) with GAOL's reverse functions, their names in GAOL, IEEE 1788 and IBEX | IBEX `doc-arithmetic.cpp`, `CtcHC4` |
-| `08_sivia.cpp` | Codac's SIVIA example; IBEX lab2 and lab3; √x + √y ∈ [0, 1] | Set inversion, guaranteed area brackets, contractors in pavers, the domain trap of a library without decorations | Codac `03_sivia`, IBEX lab2, lab3 |
+| `08_sivia.cpp` | Codac's SIVIA example; IBEX lab2 and lab3; √x + √y ∈ [0, 1] | Set inversion, guaranteed area brackets, contractors in pavers, the domain trap of bare intervals | Codac `03_sivia`, IBEX lab2, lab3 |
 | `09_parameter_estimation.cpp` | IBEX lab5; range-only localisation from three beacons | Bounded-error estimation by set inversion, measurements read as text, a contractor with `sqrt_rel` | IBEX lab5, Codac `13_qinter` |
 | `10_krawczyk.cpp` | Two circles of IBEX's solver; the roots of λ + e^−λ | A branch-and-prune solver with the Krawczyk operator, why IBEX bisects at 45 %, a false proof from a wrong Jacobian | IBEX `doc-solver.cpp`, Codac `main_evans.cpp` |
 | `11_ode_enclosure.cpp` | x' = −x²; Codac's Lohner system; ∫ exp(−x²) | Picard's a priori enclosure, Taylor steps with a remainder, the mean-value form against the wrapping of x + h f(x), interval Riemann sums | Codac `14_lohner`, tubes, VNODE-LP |
@@ -245,7 +245,7 @@ function under its GAOL, IEEE 1788 and IBEX names; `div_rel(c, y, x)` is
 bracketed in [18.92, 20.21], which holds 19.564; IBEX's lab2 and lab3 give
 11 867 and 5 075 boxes (IBEX documents 11 891 and 5 165), the contractors
 narrowing the bracket from [93.19, 108.45] to [96.84, 104.96]. Part 3 shows the
-trap of a library without decorations: `sqrt([-1, -0.5])` is empty, and the
+trap of bare intervals: `sqrt([-1, -0.5])` is empty, and the
 empty set is both a subset of [0, 1] and disjoint from it, so a paver that
 tests inclusion first claims an area of 3.16 for a set of area 1/6; testing
 `is_empty()` and the domain explicitly gives [0.157, 0.186].
@@ -367,7 +367,7 @@ Arithmetic mixes doubles freely: `2.0*x`, `x/3.0`, `1.0/x`. `x^2` is a
 compile error, `sqr(x)` is tighter and twice as fast as `x*x`, and `pow(x, n)`
 is the tight integer power. Functions keep the part of their argument in their
 domain (`sqrt([-1, 4]) = [0, 2]`, `log([0, 1]) = [-oo, 0]`), as IEEE 1788
-wants, silently: GAOL has no decorations. Division by an interval holding 0
+wants, silently: a `decorated_interval` tells it with `trv`. Division by an interval holding 0
 gives the hull of the result, often the whole line; `%` is not a modulo but
 the relational division (the reverse of the product).
 
@@ -417,7 +417,7 @@ Three points need care in natural code:
   `e < e`, as IEEE 1788 requires, and libstdc++'s unguarded loops rely on
   `!(a < a)`).
 - **The empty set satisfies every certainly-relation and every inclusion
-  test.** Without decorations, `sqrt` of a negative box is empty and passes
+  test.** With bare intervals, `sqrt` of a negative box is empty and passes
   both "inside" and "outside" tests; a paver must test `is_empty()` first, and
   decide itself what a box outside the domain of f means (example 08).
 - **`width()` is an upper bound** (IEEE 1788's wid, rounded upward). A lower
@@ -749,7 +749,8 @@ reviewer and every example writer:
 - With both namespaces open, `pow(x, 2)` compiles and silently takes GAOL's
   `pow` (only `pow(x, 2.0)` and `pow(x, y)` are ambiguous, as the docs say).
 - `gaol_ieee1788::textToInterval` returns the empty set for a malformed text,
-  which cannot be told from `"[empty]"` without decorations.
+  which cannot be told from `"[empty]"`: `textToDecoratedInterval` returns
+  NaI for the first and `[empty]_trv` for the second.
 - `interval(DBL_MAX*10)`, `x + INFINITY` and `x * NAN` are silently empty: a
   double computation that overflowed feeds the empty set to the rest of the
   program.
@@ -825,7 +826,7 @@ repeat it.
 
 | Library | Authors | Bounds | Directed rounding | IEEE 1788 | Beyond scalars | Status |
 |---|---|---|---|---|---|---|
-| **GAOL v5** | J. Ninin, after F. Goualard | double, lower bound negated | upward once for the program, checked at each operation | set-based, no decorations | reverse functions, expression reader | active |
+| **GAOL v5** | J. Ninin, after F. Goualard | double, lower bound negated | upward once for the program, checked at each operation | set-based, bare and decorated | reverse functions, expression reader | active |
 | Boost.Interval | H. Brönnimann, G. Melquiond, S. Pion | any type, by policies | policies, `save_state` RAII guard | before the standard | none | maintenance only |
 | C-XSC | U. Karlsruhe, U. Wuppertal | double, staggered multiprecision, complex | assembly or `fesetround` per operation | before the standard; `<=` is subset | vectors, matrices, exact dot product, toolbox (linear and nonlinear systems, global optimization, AD) | 2.5.4, 2014 |
 | filib++ | M. Lerch, J. Wolff von Gudenberg et al. | template | six strategies, from per-operation switching to none | containment sets | none | 3.0.2, 2011 |
@@ -1052,7 +1053,7 @@ To take:
     "Coming from another library" in `doc/using.md` and the manual).
 15. List the pitfalls of section 2 in the manual's common errors: `sqrt(2)` on
     a number, `interval(m - r, m + r)`, the empty set passing every test, the
-    domain without decorations, `split()` of canonical intervals,
+    domain with bare intervals, `split()` of canonical intervals,
     `/` against `%` in Newton's method (done: "Common errors" in the manual,
     and the same in short in `doc/using.md`).
 16. Fix the Goldstein-Price function of the manual (the missing +1) and say
@@ -1061,7 +1062,8 @@ To take:
 
 ### Priority 5: longer term
 
-17. Decorations, or at least a "domain left" flag.
+17. Decorations, or at least a "domain left" flag. (Done since: the decorated
+    intervals of IEEE 1788-2015, `decorated_interval`.)
 18. A rounding that does not leak: per-instruction rounding (AVX-512, the
     FPCR of AArch64 in asm), as inari does, in the direction of P2746.
 19. Optional headers above the scalar core, from the examples: a box type,

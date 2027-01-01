@@ -75,11 +75,11 @@
   sin(x) on an interval finds by argument-dependent lookup the functions of gaol_core
   only, the namespace where interval is defined, never those of gaol or of
   gaol_ieee1788 (gaol/gaol_ieee1788.h): the same functions, whichever
-  namespace the program opens. pow and textToInterval, which are not the same
-  functions in the two, are therefore in each of them rather than in
-  gaol_core, as plain functions of the same parameters: a program opens one of
-  the two namespaces and gets its pow; with both open, pow(x, y) is ambiguous,
-  and so is textToInterval(s).
+  namespace the program opens. pow, textToInterval and textToDecoratedInterval,
+  which are not the same functions in the two, are therefore in each of them
+  rather than in gaol_core, as plain functions of the same parameters: a program
+  opens one of the two namespaces and gets its pow; with both open, pow(x, y)
+  is ambiguous, and so are textToInterval(s) and textToDecoratedInterval(s).
 */
 namespace gaol {
 
@@ -293,6 +293,37 @@ namespace gaol {
   GAOL_NODISCARD extern GAOL_PUBLIC interval textToInterval(const char* sl, const std::string& sr);
   //! \overload textToInterval(sl, sr) with a std::string and a C string: a null pointer throws std::invalid_argument (GAOL v5)
   GAOL_NODISCARD extern GAOL_PUBLIC interval textToInterval(const std::string& sl, const char* sr);
+  /*!
+    textToDecoratedInterval(s): the decorated interval s writes (GAOL v5), the
+    decorated textToInterval of IEEE 1788-2015 (12.12.7) with the names of the
+    functions of GAOL. s is
+    - a decorated literal (12.11.4), an interval literal followed by a
+      decoration, "[1, 2]_com", "[1, inf]_dac", "3.56?1_def" or
+      "[empty]_trv", whatever the case of the letters. The decorations that
+      11.4 forbids make no literal: "[empty]_com", and "[1, inf]_com", com
+      asking for a bounded interval. com is read as dac where the literal
+      writes no infinite bound and its interval of doubles is unbounded all the
+      same: "[1, 1e400]_com" is [1, +oo]_dac, and so is "[1, 2*inf]_com",
+      whose bound is computed. Blanks may stand before the decoration;
+    - "[nai]", NaI;
+    - or any other text that textToInterval(s) reads without a signal of
+      UndefinedOperation, y: new_dec(y), com for "[1, 2]" and dac for
+      "[1, inf]". An expression is decorated as its value, not as its
+      evaluation: "sqrt([-1, 4])" is [0, 2]_com, as
+      new_dec(sqrt(interval(-1, 4))).
+    Any other text gives NaI, after a signal of UndefinedOperation to the
+    handler of the thread (see interval_exception), and throws nothing: a text
+    that is no expression, for which textToInterval() throws
+    std::invalid_argument, one that holds a literal of no interval, as
+    "[2, 1]" or "hull([2, 1], 3)", which it reads with the empty set in the
+    place of that literal, and a decoration after an expression,
+    "1+[1, 2]_com". A literal [l, u] whose order the reader cannot decide
+    signals PossiblyUndefinedOperation, as for textToInterval(). Throws
+    std::bad_alloc when memory runs out.
+  */
+  GAOL_NODISCARD extern GAOL_PUBLIC decorated_interval textToDecoratedInterval(const std::string& s);
+  //! \overload textToDecoratedInterval(s) for a C string: a null pointer, which is no string, gives NaI and signals UndefinedOperation (GAOL v5)
+  GAOL_NODISCARD extern GAOL_PUBLIC decorated_interval textToDecoratedInterval(const char* s);
 
 } // namespace gaol
 

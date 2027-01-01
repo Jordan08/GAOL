@@ -60,13 +60,15 @@ extern int gaol_debug;
     DMIN_STR = 261,                /* DMIN_STR  */
     DMAX_STR = 262,                /* DMAX_STR  */
     PI_STR = 263,                  /* PI_STR  */
-    FUNCTION_NAME = 264,           /* FUNCTION_NAME  */
-    UNEXPECTED_CHAR = 265,         /* UNEXPECTED_CHAR  */
-    NUMBER = 266,                  /* NUMBER  */
-    INTERVAL_CST = 267,            /* INTERVAL_CST  */
-    UNCERTAIN_CST = 268,           /* UNCERTAIN_CST  */
-    UMINUS = 269,                  /* UMINUS  */
-    UPLUS = 270                    /* UPLUS  */
+    NAI_STR = 264,                 /* NAI_STR  */
+    FUNCTION_NAME = 265,           /* FUNCTION_NAME  */
+    UNEXPECTED_CHAR = 266,         /* UNEXPECTED_CHAR  */
+    NUMBER = 267,                  /* NUMBER  */
+    INTERVAL_CST = 268,            /* INTERVAL_CST  */
+    UNCERTAIN_CST = 269,           /* UNCERTAIN_CST  */
+    DECORATION = 270,              /* DECORATION  */
+    UMINUS = 271,                  /* UMINUS  */
+    UPLUS = 272                    /* UPLUS  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -81,27 +83,30 @@ extern int gaol_debug;
 #define DMIN_STR 261
 #define DMAX_STR 262
 #define PI_STR 263
-#define FUNCTION_NAME 264
-#define UNEXPECTED_CHAR 265
-#define NUMBER 266
-#define INTERVAL_CST 267
-#define UNCERTAIN_CST 268
-#define UMINUS 269
-#define UPLUS 270
+#define NAI_STR 264
+#define FUNCTION_NAME 265
+#define UNEXPECTED_CHAR 266
+#define NUMBER 267
+#define INTERVAL_CST 268
+#define UNCERTAIN_CST 269
+#define DECORATION 270
+#define UMINUS 271
+#define UPLUS 272
 
 /* Value type.  */
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 978 "gaol_interval_parser.ypp"
+#line 1080 "gaol_interval_parser.ypp"
 
   double d;
   Interval_struct itv;
   ::gaol_core::gaol_number_token num;
   expr_node* expr;
   const void* fn;
+  ::gaol_core::decoration dec;
 
-#line 105 "y.tab.h"
+#line 110 "y.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

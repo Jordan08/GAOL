@@ -197,7 +197,12 @@ namespace gaol_core {
       interval, or of a null pointer; textToInterval(sl, sr) whose bounds give
       no interval; operator>> and parse_interval() likewise. The decorated
       constructors signal it where the bare ones fail, and give NaI, as
-      set_dec(x, ill) does; overlap() of decorated intervals where one is NaI.
+      set_dec(x, ill) does, and so do the decorated readings
+      (textToDecoratedInterval(), exactToDecoratedInterval(), operator>> of a
+      decorated_interval) of a text whose bare reading signals it, but for the
+      decorated literals, which only they read: "[1, 2]_com" and "[nai]" signal
+      nothing, and a decoration that 11.4 forbids, "[empty]_com", signals it;
+      overlap() of decorated intervals where one is NaI.
     - PossiblyUndefinedOperation: the reader cannot decide whether the lower
       bound of a literal [l, u] is at most its upper one, both lying in the
       same interval of doubles (12.12.7, case (b)): its value is that of

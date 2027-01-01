@@ -449,7 +449,7 @@ and does not open:
 The two namespaces hold the same type and compute with the same functions;
 they differ mainly in the power, `pow` and `pown`, to which
 [a section](#the-powers-in-the-two-namespaces) is given below, and in the
-names `textToInterval` reads.
+names `textToInterval` and `textToDecoratedInterval` read.
 
 ```cpp
 #include <gaol/gaol.h>
@@ -464,13 +464,14 @@ relied on it adds `using namespace gaol;`, or names `gaol::interval`.
 
 The two namespaces hold `interval`, and the functions that have the same name
 and the same meaning in both (`sin`, `exp`, `sqrt`, `min`...) are the same
-functions, those of `gaol_core`. `pow` and `textToInterval` are the ones whose
-meaning differs: each namespace has its own, and none is in `gaol_core`, the
-namespace where argument-dependent lookup looks for a call `pow(x, y)` on an
-interval, so that each namespace finds its own only. A program opens one of the
-two namespaces, not both: with both open, `pow(x, y)` is ambiguous, and so is
-`textToInterval(s)`, which reads the names of GAOL in `gaol` and those of the
-standard in `gaol_ieee1788`.
+functions, those of `gaol_core`. `pow`, `textToInterval` and
+`textToDecoratedInterval` are the ones whose meaning differs: each namespace
+has its own, and none is in `gaol_core`, the namespace where argument-dependent
+lookup looks for a call `pow(x, y)` on an interval, so that each namespace finds
+its own only. A program opens one of the two namespaces, not both: with both
+open, `pow(x, y)` is ambiguous, and so is `textToInterval(s)`, which reads the
+names of GAOL in `gaol` and those of the standard in `gaol_ieee1788`, as
+`textToDecoratedInterval(s)` does.
 
 `gaol` names the type and the functions of `gaol_core` one by one (GAOL v5):
 the names GAOL 4 had in `gaol` that GAOL v5 still names there (the class
@@ -605,7 +606,7 @@ The rest of GAOL follows the same split:
 - `textToInterval`: `gaol::textToInterval("pow([-4,-1],2)")` is [1, 16], and
   `gaol_ieee1788::textToInterval` reads `pow` as the real power, the empty set
   there, and `pown([-4,-1],2)` as the integer power, a name `gaol` does not
-  read;
+  read; `textToDecoratedInterval` of each namespace reads the same names;
 - the reverse functions: `powRev1` and `powRev2` reverse the real power of the
   standard, which has no negative base; `pow_rel` and `pow_exponent_rel` of
   `gaol` reverse its `pow`, the hull of the integer power and of the real power
@@ -1153,7 +1154,7 @@ GAOL reports an error by throwing an exception of the standard library
 (`<stdexcept>`), where GAOL 4 had classes of its own (GAOL v5):
 
 - `std::invalid_argument`: a string that is no interval, given to
-  `gaol::textToInterval()` or read by `operator>>`, which signal
+  `gaol::textToInterval()` or read by the `operator>>` of an interval, which signal
   `UndefinedOperation` first (see [The exceptions of IEEE
   1788-2015](#the-exceptions-of-ieee-1788-2015));
 - `std::domain_error`: a function called with an argument it does not take,
@@ -1167,7 +1168,7 @@ that a handler that knows nothing of GAOL says what went wrong:
 try {
   interval x = gaol::textToInterval("[1, 2");
 } catch (const std::exception& e) {
-  std::cerr << e.what() << '\n';   // gaol_interval.cpp:81: Syntax error in interval initialization: [1, 2
+  std::cerr << e.what() << '\n';   // gaol_interval.cpp:82: Syntax error in interval initialization: [1, 2
 }
 ```
 
@@ -1180,7 +1181,7 @@ in a call (`nth_root(8, 1.5)`, `sin(1, 2)`) name the grammar,
 `gaol_interval_parser.ypp`, and a line of it, which the `#line` directives of
 the generated parser give. An exception that nothing catches ends the
 program with the same text (with libstdc++: `terminate called after throwing
-an instance of 'std::invalid_argument'`, then `what():  gaol_interval.cpp:81:
+an instance of 'std::invalid_argument'`, then `what():  gaol_interval.cpp:82:
 Syntax error in interval initialization: [1, 2`). GAOL 4 wrote `std::exception`
 in both places, whatever the error. A handler that wants one kind of error
 catches its class: a handler of `std::invalid_argument` does not catch a
@@ -1216,8 +1217,9 @@ an uncertain number as a bound, two different bounds in `<a, b>` or a bound of
 it that is no double, makes it fail as a syntax error does, so that `parse_interval()` returns false and
 `gaol_ieee1788::textToInterval()` the empty set, as IEEE 1788-2015 has it
 (12.12.7), where GAOL ended the program; `gaol::textToInterval()` and
-`operator>>` print a message and abort then, as for any string that is no
-interval (GAOL v5). Each signals `UndefinedOperation` first, as with
+the `operator>>` of an interval print a message and abort then, as for any
+string that is no interval (GAOL v5); the decorated readings give NaI, with
+exceptions or without. Each signals `UndefinedOperation` first, as with
 exceptions.
 
 ## The exceptions of IEEE 1788-2015
@@ -1233,20 +1235,23 @@ the `enum class interval_exception` and its `operator<<`, which writes the name
 of an exception, are in `gaol_core`, `gaol` and `gaol_ieee1788` alike.
 
 - `UndefinedOperation`: a constructor from numbers or from text fails, and
-  gives the empty set (12.12.7, 13.4): `interval(l, u)` and `numsToInterval(l, u)`
-  for l > u, a NaN, l = +∞ or u = −∞; `interval(d)` and `x = d` for an
-  infinite d or a NaN; `centered_form(m, r)` for no interval; the readers
-  (`gaol::textToInterval()`, `gaol_ieee1788::textToInterval()`,
+  gives the empty set (12.12.7, 13.4): `interval(l, u)` and
+  `numsToInterval(l, u)` for l > u, a NaN, l = +∞ or u = −∞; `interval(d)` and
+  `x = d` for an infinite d or a NaN; `centered_form(m, r)` for no interval;
+  the readers (`gaol::textToInterval()`, `gaol_ieee1788::textToInterval()`,
   `exactToInterval()`, `parse_interval()`, `operator>>`) for a text that is no
-  expression, an error of the reader (`<0.1, 0.1>`, `nth_root(8, 1.5)`), a
-  null pointer, or a literal that holds no interval anywhere in the text
-  (`[2, 1]`, `[+inf]`, `sin([2, 1])`), which gives the empty set without a
-  throw. `gaol::textToInterval()` and `operator>>` throw their
+  expression, an error of the reader (`<0.1, 0.1>`, `nth_root(8, 1.5)`), a null
+  pointer, or a literal that holds no interval anywhere in the text (`[2, 1]`,
+  `[+inf]`, `sin([2, 1])`), which gives the empty set without a throw.
+  `gaol::textToInterval()` and the `operator>>` of an interval throw their
   `std::invalid_argument` or `std::domain_error` as before, after the signal.
-  The value of an expression that is the empty set, `sqrt(-1)` or `[empty]`,
-  is no failure, and signals nothing. The decorated constructor
+  The value of an expression that is the empty set, `sqrt(-1)` or `[empty]`, is
+  no failure, and signals nothing. The decorated constructor
   `decorated_interval(l, u)` and `decorated_interval(d)` signal it where the
-  bare one fails, and give NaI, and so does `set_dec(x, decoration::ill)`;
+  bare one fails, and give NaI, and so do `set_dec(x, decoration::ill)` and the
+  decorated reading (`textToDecoratedInterval()` and `operator>>`) of a text
+  that is none, a null pointer and a decoration that 11.4 forbids
+  (`"[empty]_com"`) included, without a throw, `"[nai]"` signalling nothing;
   `overlap(x, y)` of decorated intervals signals it where x or y is NaI.
 - `PossiblyUndefinedOperation`: the reader cannot decide whether l ≤ u in a
   literal `[l, u]`, l and u lying between the same two doubles (pi and
@@ -1258,13 +1263,14 @@ of an exception, are in `gaol_core`, `gaol` and `gaol_ieee1788` alike.
   holds no interval. Only the lanes of a register make one (`[2, 1]` or
   `[-0, NaN]` from `interval(const __m128d&)`, the constructor with the tag
   `unchecked_bounds`, `get_xmminterval()` and their NEON forms; the FPU
-  intervals have none, and their operations check nothing). The operation signals once and returns the empty set,
-  `false`, NaN or `"[empty]"`, rather than what it would compute from the
-  object; with the mode off, nothing is checked. Every operation reads the
-  mode, each function and each operator taking an interval, but not the
+  intervals have none, and their operations check nothing). The operation
+  signals once and returns the empty set, `false`, NaN or `"[empty]"`
+  (`"[empty]_trv"` for a decorated interval), rather than what it would compute
+  from the object; with the mode off, nothing is checked. Every operation reads
+  the mode, each function and each operator taking an interval, but not the
   member functions (`x.left()`, `x.right()`, `x.is_empty()`...), except
-  `x.inflate(r)` and the conversion to a `std::string`, which compute with
-  `+` and `operator<<`.
+  `x.inflate(r)` and the conversion to a `std::string`, which compute with `+`
+  and `operator<<`.
 - `IntvlPartOfNaI`: `x.interval_part()` and `gaol_ieee1788::intervalPart(x)`
   of NaI, which return the empty set (12.12.11; see
   [The decorated intervals of IEEE 1788-2015](#the-decorated-intervals-of-ieee-1788-2015)).
@@ -1366,8 +1372,8 @@ and has nothing to do with its base:
   function template of the program with the same name, such as
   `template <class T> T sqr(const T&)`, is taken instead of GAOL's for a
   decorated argument, without a message; `gaol::sqr(x)` names GAOL's.
-  `gaol::pow()` and the functions that only the standard names (`recip`,
-  `pown`...) convert their arguments;
+  `gaol::pow()`, `exact_string()` and the functions that only the standard
+  names (`recip`, `pown`...) convert their arguments;
 - the operators, and `min()` and `max()` called without a namespace, are
   functions of the base, found by the type of an argument: they convert the
   other one, and win over such a template. No name calls a decorated operator
@@ -1381,7 +1387,8 @@ and has nothing to do with its base:
   forbids: the empty set with `def`, `dac` or `com` gets `trv`, an unbounded x
   with `com` gets `dac`, and `ill` gives NaI after a signal of
   `UndefinedOperation`;
-- `nai()`, NaI, whose interval part is the empty set;
+- `nai()`, NaI, whose interval part is the empty set (not in `gaol_ieee1788`,
+  where `textToDecoratedInterval("[nai]")` gives it);
 - `decorated_interval(l, u)`, the decorated numsToInterval of 12.12.7:
   `new_dec(interval(l, u))`, or NaI after a signal of `UndefinedOperation`
   where the bare constructor fails; `decorated_interval(d)`, [d] with `com`
@@ -1406,7 +1413,11 @@ and has nothing to do with its base:
   `decorated_interval x = 2.0;` does not compile;
 - `x.interval_part()`, which signals `IntvlPartOfNaI` for NaI and returns the
   empty set, `x.decoration_part()` and `x.is_nai()`; `gaol_ieee1788` names
-  them `newDec`, `setDec`, `intervalPart`, `decorationPart` and `isNaI`.
+  them `newDec`, `setDec`, `intervalPart`, `decorationPart` and `isNaI`;
+- `textToDecoratedInterval(s)`, the decorated textToInterval of 12.12.7, which
+  is in `gaol` and in `gaol_ieee1788`, each reading its own names of functions,
+  and not in `gaol_core`, and the writing: see
+  [the decorated literals](#the-decorated-literals).
 
 The operations take decorated intervals under the names they have for the bare
 ones: the operators `+`, `-`, `*`, `/` (and `+=`..., the unary `-`), the
@@ -1455,8 +1466,7 @@ return NaN for NaI, its boolean functions `false` (`equal(NaI, NaI)`
 included), and `==` and `!=` of `gaol_core` are false where an operand is NaI
 (11.7.2); `overlap()`, to which the standard gives no value for NaI, takes it
 as the empty set after a signal of `UndefinedOperation`. `operator<<` writes
-the name of a decoration; the decorated literals, `"[1, 2]_com"`, are not read
-yet, nor a decorated interval written.
+the name of a decoration.
 
 ```cpp
 #include <iostream>
@@ -1486,6 +1496,73 @@ to 18 ns more (15 to 26 ns), 0.8 to 1.4 ns for each operation. The inline
 operators keep a decorated result in registers; one of 32 bytes comes back
 through memory from a function of the library (`sqrt()`, `floor()`...), which
 calls the bare function in its turn.
+
+### The decorated literals
+
+`textToDecoratedInterval(s)` reads a decorated interval (GAOL v5), with the
+names of the functions of GAOL in `gaol` and with those of the standard in
+`gaol_ieee1788`: C++ has no two functions `textToInterval(s)` that differ by
+their results only. The text is
+
+- a decorated literal (12.11.4): an interval literal (`[1, 2]`, `[1, inf]`,
+  `[empty]`, `[entire]`, `3.56?1`...) followed by `_com`, `_dac`, `_def` or
+  `_trv`, whatever the case of the letters. The pairs that 11.4 forbids are no
+  literals: the empty set with a decoration other than `trv`, and `com` with a
+  literal that writes an infinite bound, `inf`, a bound left out, `[entire]` or
+  the radius `??` (`[1, inf]_com`). `com` becomes `dac` where the literal
+  writes no infinite bound and its interval of doubles is unbounded all the
+  same: `[1, 1e400]_com` is `[1, +∞]_dac`. GAOL reads more than the standard
+  has: blanks before the decoration, `[1, 2] _com`, the literal `<a, b>` of
+  GAOL, `<4, 4>_def`, and bounds that are expressions, as in a bare literal; a
+  bound computed from an infinity is one that overflows, `[1, 2*inf]_com` being
+  `[1, +∞]_dac`;
+- `[nai]`, which gives NaI, and signals nothing;
+- any other text that `textToInterval(s)` reads without a signal of
+  `UndefinedOperation`, as an interval y: `new_dec(y)`, as 12.12.7 has it for a
+  bare literal: `[1, 2]_com` for `"[1, 2]"`. An expression is decorated as its
+  value, not as its evaluation: `"sqrt([-1, 4])"` gives `[0, 2]_com`, as
+  `new_dec(sqrt(interval(-1, 4)))` does, where
+  `sqrt(decorated_interval(-1, 4))` is `[0, 2]_trv`. A decoration does not
+  follow an expression: `"1+[1, 2]_com"`, `"sqrt([1, 2])_com"` and `"0.5_com"`
+  are refused.
+
+Any other text gives NaI in both namespaces, after a signal of
+`UndefinedOperation`: a text that is no expression, for which
+`gaol::textToInterval()` throws `std::invalid_argument`, a null pointer, for
+which it does too, and a text that holds a literal of no interval (`"[2, 1]"`,
+`"hull([2, 1], 3)"`), which it reads with the empty set in the place of that
+literal. A decorated reading throws nothing but `std::bad_alloc`: NaI, unlike
+the empty set, is the value of no text but `"[nai]"`. A bare reading
+(`textToInterval()`, `operator>>` of an `interval`) reads no decorated literal.
+
+`operator<<` writes the interval part in the format of the intervals
+(`interval::format()`), its decoration after it, and `[nai]` for NaI; the width
+of the stream applies to the whole. The formats `bounds`, the default one, and
+`hexa` write decorated literals. `operator>>` reads a line, as it does for an
+interval, with the names of GAOL; one that gives NaI, but for `[nai]`, sets
+`failbit` besides the signal, and throws no error of GAOL.
+`gaol_ieee1788::intervalToText(x)`
+(13.3) writes `[1, 2]_com` whatever the format and the locale, and
+`exact_string(x)`, `intervalToExact(x)` of `gaol_ieee1788`, the exact text
+`[0x1p+0, 0x1p+1]_com`, which `textToDecoratedInterval()` or
+`exactToDecoratedInterval()` reads back as x, a zero bound but for its sign (the
+standard asks for it for the bare intervals only, 13.4).
+
+```cpp
+#include <iostream>
+#include <gaol/gaol.h>
+
+int main()
+{
+  using namespace gaol;
+  std::cout << textToDecoratedInterval("[1, 2]_def") << ' '      // [1, 2]_def
+            << textToDecoratedInterval("[1, inf]") << ' '        // [1, inf]_dac
+            << textToDecoratedInterval("sqrt([-1, 4])") << ' '   // [0, 2]_com
+            << sqrt(textToDecoratedInterval("[-1, 4]")) << ' '   // [0, 2]_trv
+            << textToDecoratedInterval("[empty]_com") << '\n';   // [nai]
+  gaol::cleanup();
+}
+```
 
 ## Common errors
 

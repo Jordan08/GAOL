@@ -20,6 +20,7 @@
   \date   2001-09-28
 */
 
+#include <cstring>
 #include <exception>
 #include <stdexcept>
 #include <string>
@@ -169,6 +170,17 @@ namespace gaol {
   {
     refuse_null_pointer(sr, "right bound");
     return textToInterval(sl, std::string(sr));
+  }
+
+  // The decorated reading (gaol/gaol_interval.h, GAOL v5)
+  decorated_interval textToDecoratedInterval(const std::string& s)
+  {
+    return gaol_core::read_decorated(s.data(), s.size(), gaol_core::parsing_names::gaol);
+  }
+
+  decorated_interval textToDecoratedInterval(const char* s)
+  {
+    return gaol_core::read_decorated(s, s == nullptr ? 0 : std::strlen(s), gaol_core::parsing_names::gaol);
   }
 
 } // namespace gaol

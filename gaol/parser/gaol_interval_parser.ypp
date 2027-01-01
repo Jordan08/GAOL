@@ -78,6 +78,7 @@ struct gaol_parsing_context {
   gaol_flex_block *flex_blocks;   // the blocks flex allocated and has not freed
   std::vector<char> numbers;      // the texts of the numbers that are not doubles, each with its NUL, in the order read
   ::gaol_core::literal_signals signals; // the exceptions of IEEE 1788-2015 the literals read call for (GAOL v5)
+  ::gaol_core::decorated_text *decorated; // what a decorated literal says beside its interval, 0 in a bare reading (GAOL v5)
 };
 
 static gaol_parsing_context *gaol_context(void *context)
@@ -216,6 +217,18 @@ unsigned long long gaol_note_number(void *context, const char *text)
   const unsigned long long rank = texts.size() + 1;
   texts.insert(texts.end(), text, text + std::strlen(text) + 1);
   return rank;
+}
+
+/*
+  Notes, in a decorated reading, that the lexer has read an uncertain number
+  with the radius ?, which is infinite (GAOL v5): what unbounded_node says of
+  the other literals
+*/
+void gaol_note_unbounded(void *context)
+{
+  if (gaol_context(context)->decorated != 0) {
+    gaol_context(context)->decorated->unbounded = true;
+  }
 }
 
 /*
@@ -383,6 +396,52 @@ static expr_node *gaol_constant(void *context, const interval& I)
 {
   try {
     return gaol_leaf(I);
+  } catch (...) {
+    gaol_context(context)->exception = std::current_exception();
+    return 0;
+  }
+}
+
+/*
+  The leaf of a literal that writes an infinite bound (GAOL v5): inf, alone or
+  behind signs, a bound left out, [entire], or a literal of these in the place
+  of the bound, [1, [2, inf]]. The literal is unbounded, which com does not
+  decorate, "[1, inf]_com" being no literal (12.11.4), where a bound beyond the
+  doubles overflows only, "[1, 1e400]_com" being [1, +oo]_dac (12.12.7): the
+  interval of doubles is the same. An infinity inside an operation is no bound
+  that is written: the bound is computed, and its overflow gives dac too,
+  "[1, 2*inf]_com" as "[1, 2*1e400]_com". So is a literal behind a minus sign,
+  "[1, -[-inf, -2]]_com", but not behind a plus sign, which the grammar drops:
+  "[1, +[2, inf]]_com" is no literal, as "[1, [2, inf]]_com". A bare reading
+  makes such a leaf for [entire] and [,] only (gaol_literal()).
+*/
+class unbounded_node : public interval_node {
+public:
+  unbounded_node(const interval& I, bool left, bool right) : interval_node(I), left_(left), right_(right) {}
+  bool left() const { return left_; }
+  bool right() const { return right_; }
+private:
+  bool left_, right_;
+};
+
+// Whether the left bound of a literal whose left bound is e writes an infinity, and the right one
+static bool gaol_unbounded_left(expr_node *e)
+{
+  const unbounded_node *const literal = dynamic_cast<const unbounded_node*>(e);
+  return literal != 0 ? literal->left() : gaol_literal_infinity(e) != 0;
+}
+
+static bool gaol_unbounded_right(expr_node *e)
+{
+  const unbounded_node *const literal = dynamic_cast<const unbounded_node*>(e);
+  return literal != 0 ? literal->right() : gaol_literal_infinity(e) != 0;
+}
+
+// The leaf of [entire] and of [,], whose bounds are infinite, as gaol_number()
+static expr_node *gaol_entire(void *context)
+{
+  try {
+    return gaol_node(new unbounded_node(interval::universe(), true, true));
   } catch (...) {
     gaol_context(context)->exception = std::current_exception();
     return 0;
@@ -892,6 +951,16 @@ static expr_node *gaol_literal(void *context, gaol_literal_form form, expr_node 
       const bool infinite = (l != 0 && (form == gaol_point ? gaol_literal_infinity(l) != 0
                                                            : gaol_literal_infinity(l) > 0))
                             || (r != 0 && gaol_literal_infinity(r) < 0);
+      // In a decorated reading only, which alone asks for it: the casts took
+      // 5 to 15% of the time of a bare one
+      const bool decorated = gaol_context(context)->decorated != 0;
+      const bool unbounded_left = decorated && ((l == 0) || gaol_unbounded_left(l));
+      const bool unbounded_right = decorated && ((form == gaol_point) ? gaol_unbounded_right(l)
+                                                                      : (r == 0) || gaol_unbounded_right(r));
+      const auto literal = [&](const interval& I) {
+        return (unbounded_left || unbounded_right) ? gaol_node(new unbounded_node(I, unbounded_left, unbounded_right))
+                                                   : gaol_leaf(I);
+      };
       if (form == gaol_point) {
         // [+inf] and [-inf] hold no interval (10.5.8): UndefinedOperation
         // (GAOL v5). The value of an expression that is the empty set is no
@@ -899,7 +968,7 @@ static expr_node *gaol_literal(void *context, gaol_literal_form form, expr_node 
         if (infinite) {
           gaol_context(context)->signals.undefined = true;
         }
-        result = gaol_leaf(infinite ? interval::emptyset() : lv);
+        result = literal(infinite ? interval::emptyset() : lv);
       } else if (form != gaol_degenerate) {
         // l is above u: the numbers lie on both sides of a double, or strictly inside the same interval
         const bool same = (form == gaol_bounded)
@@ -928,7 +997,7 @@ static expr_node *gaol_literal(void *context, gaol_literal_form form, expr_node 
                    && gaol_literal_infinity(l) >= 0 && gaol_literal_infinity(r) <= 0) {
           gaol_context(context)->signals.possibly_undefined = true;
         }
-        result = gaol_leaf(value);
+        result = literal(value);
       } else if (gaol_inside(l) || gaol_inside(r)) {
         GAOL_PARSING_ERROR(context, std::invalid_argument,
           "a bound of a degenerate interval is a number that is not a double");
@@ -973,6 +1042,39 @@ static bool gaol_result(void *context, expr_node *e)
   gaol_release(e);
   return computed;
 }
+
+/*
+  The decorated literal sx_sd that the whole string is, e being the leaf of
+  sx, which it releases, and d its decoration (12.11.4, GAOL v5), and [nai];
+  the lexer has noted whether an uncertain number is unbounded:
+  false, which the parsing aborts with as for a syntax error, in a bare
+  reading, which reads neither. The combinations that 11.4 forbids are left to
+  the caller of the parser (gaol_core::gaol_parse_decorated()).
+*/
+static bool gaol_decorated_result(void *context, expr_node *e, ::gaol_core::decoration d)
+{
+  ::gaol_core::decorated_text *const text = gaol_context(context)->decorated;
+  if (text == 0) {
+    gaol_release(e);
+    return false;
+  }
+  if (dynamic_cast<uncertain_node*>(e) == 0) {
+    text->unbounded = dynamic_cast<unbounded_node*>(e) != 0;
+  }
+  text->suffixed = true;
+  text->suffix = d;
+  return gaol_result(context, e);
+}
+
+static bool gaol_nai_result(void *context)
+{
+  if (gaol_context(context)->decorated == 0) {
+    return false;
+  }
+  gaol_context(context)->decorated->nai = true;
+  gaol_context(context)->ok = true;
+  return true;
+}
 %}
 
 %union {
@@ -981,6 +1083,7 @@ static bool gaol_result(void *context, expr_node *e)
   ::gaol_core::gaol_number_token num;
   expr_node* expr;
   const void* fn;
+  ::gaol_core::decoration dec;
 }
 
 /* A pure parser, whose state is in the local variables of gaol_parse(), and
@@ -1010,7 +1113,7 @@ int gaol_lex(YYSTYPE *lval, void *scanner);
 %}
 
 
-%token EMPTY_STR ENTIRE_STR INFINITY_STR DMIN_STR DMAX_STR PI_STR
+%token EMPTY_STR ENTIRE_STR INFINITY_STR DMIN_STR DMAX_STR PI_STR NAI_STR
 /* A name of function, whose value is its entry in the table of the names
    the string is read with (GAOL v5): GAOL had a token for each function */
 %token<fn> FUNCTION_NAME
@@ -1018,6 +1121,7 @@ int gaol_lex(YYSTYPE *lval, void *scanner);
 %token<d> NUMBER
 %token<num> INTERVAL_CST
 %token<itv> UNCERTAIN_CST
+%token<dec> DECORATION
 
 %type<expr> expression literal function_call
 
@@ -1033,8 +1137,15 @@ int gaol_lex(YYSTYPE *lval, void *scanner);
 
 %%
 
+/* The decorated literals of IEEE 1788-2015 (12.11.4, GAOL v5) are the whole
+   string: a decoration follows a literal, not an expression, for which
+   "sqrt([-1, 4])+[1, 2]_com" would say of the sum what it says of [1, 2] */
 itv_expr
 	: expression					{ if (!gaol_result(context,$1)) YYABORT; }
+	| literal DECORATION				{ if (!gaol_decorated_result(context,$1,$2)) YYABORT; }
+	| UNCERTAIN_CST DECORATION			{ expr_node *e = gaol_uncertain_number(context,interval($1.l,$1.r,::gaol_detail::silent));
+							  if (e == 0 || !gaol_decorated_result(context,e,$2)) YYABORT; }
+	| '[' NAI_STR ']'				{ if (!gaol_nai_result(context)) YYABORT; }
 	;
 
 /* Each action releases the nodes it is given, and gives the node of its
@@ -1070,8 +1181,8 @@ literal
 	: '[' expression ']'				{ if (($$ = gaol_literal(context,gaol_point,$2,0)) == 0) YYABORT; }
 	| '[' expression ',' expression ']'		{ if (($$ = gaol_literal(context,gaol_bounded,$2,$4)) == 0) YYABORT; }
 	| '[' ']'					{ if (($$ = gaol_constant(context,interval::emptyset())) == 0) YYABORT; }
-	| '[' ENTIRE_STR ']'				{ if (($$ = gaol_constant(context,interval::universe())) == 0) YYABORT; }
-	| '[' ',' ']'					{ if (($$ = gaol_constant(context,interval::universe())) == 0) YYABORT; }
+	| '[' ENTIRE_STR ']'				{ if (($$ = gaol_entire(context)) == 0) YYABORT; }
+	| '[' ',' ']'					{ if (($$ = gaol_entire(context)) == 0) YYABORT; }
 	| '[' expression ',' ']'			{ if (($$ = gaol_literal(context,gaol_left_only,$2,0)) == 0) YYABORT; }
 	| '[' ',' expression ']'			{ if (($$ = gaol_literal(context,gaol_right_only,0,$3)) == 0) YYABORT; }
 	| '<' expression ',' expression '>'		{ if (($$ = gaol_literal(context,gaol_degenerate,$2,$4)) == 0) YYABORT; }
@@ -1101,13 +1212,21 @@ void gaol_error_bison(void *, void *context, const char *)
   are its own, and several threads call it at once. signals is set to the
   exceptions of IEEE 1788-2015 its literals call for, which it signals not
   itself: the reader calling it does, after it (gaol_core::signal_reading(),
-  GAOL v5).
+  GAOL v5). With decorated, the string may be a decorated literal too, and
+  *decorated is set to what it says beside its interval.
 */
 bool gaol_core::gaol_parse_string(const char *const s, std::size_t n, interval& out, ::gaol_core::parsing_names names,
-                                  ::gaol_core::literal_signals& signals)
+                                  ::gaol_core::literal_signals& signals, ::gaol_core::decorated_text *decorated)
 {
   gaol_parsing_context context;
   context.ok = false;
+  context.decorated = decorated;
+  if (decorated != 0) {
+    decorated->nai = false;
+    decorated->suffixed = false;
+    decorated->unbounded = false;
+    decorated->suffix = ::gaol_core::decoration::ill;
+  }
   context.signals.undefined = false;
   context.signals.possibly_undefined = false;
   signals = context.signals;

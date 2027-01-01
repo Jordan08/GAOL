@@ -25,12 +25,30 @@
 
 #include "gaol/gaol_interval.h"
 #include "gaol/core/gaol_decorated.h"
+#include "gaol/parser/gaol_parser.h"
 
 namespace gaol_detail {
 
   void signal_interval_part_of_nai()
   {
     signal_exception(gaol_core::interval_exception::IntvlPartOfNaI);
+  }
+
+  const char* decoration_name(gaol_core::decoration d)
+  {
+    switch (d) {
+    case gaol_core::decoration::com: return "com";
+    case gaol_core::decoration::dac: return "dac";
+    case gaol_core::decoration::def: return "def";
+    case gaol_core::decoration::trv: return "trv";
+    case gaol_core::decoration::ill: break;
+    }
+    return "ill";
+  }
+
+  std::string decoration_suffix(gaol_core::decoration d)
+  {
+    return std::string("_") + decoration_name(d);
   }
 
   // Its sums are exact, n being an integer of magnitude 2^52 at most
@@ -54,14 +72,7 @@ namespace gaol_core {
 
   std::ostream& operator<<(std::ostream& os, decoration d)
   {
-    switch (d) {
-    case decoration::com: return os << "com";
-    case decoration::dac: return os << "dac";
-    case decoration::def: return os << "def";
-    case decoration::trv: return os << "trv";
-    case decoration::ill: return os << "ill";
-    }
-    return os << "ill";
+    return os << gaol_detail::decoration_name(d);
   }
 
   decorated_interval::decorated_interval(double l, double u)

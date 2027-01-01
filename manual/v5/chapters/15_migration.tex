@@ -1569,7 +1569,8 @@ the standard having two where GAOL~4 had one: the \code{pow} of \code{gaol}
 takes the integer power for an integer exponent, a negative base included,
 and the real power otherwise, while in \code{gaol\_ieee1788} \code{pow} is
 the real power, on the part of $x$ in $[0, +\infty]$, and \code{pown} the
-integer power. \code{pow} and \code{textToInterval}, whose meaning differs
+integer power. \code{pow}, \code{textToInterval} and
+\code{textToDecoratedInterval}, whose meaning differs
 between the two, are in each of them and not in \code{gaol\_core}, so that
 each namespace finds its own only. \code{gaol} does not name the exceptions,
 \code{NaN\_val}, \code{eval\_stack} nor \code{parse\_interval()}, which
