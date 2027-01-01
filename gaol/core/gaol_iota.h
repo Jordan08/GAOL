@@ -362,13 +362,15 @@ namespace gaol_core {
   template <class D, class T, gaol_detail::if_iota<D> = 0, gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD GAOL_INLINE total_interval pown_rel(const D& c, T q, const total_interval& x)
   { return gaol_detail::total::pown_rel(c, gaol_detail::integer_as_long_long(q), x); }
-  // q an unscoped enumeration: the integer it promotes to
+  // q an unscoped enumeration: the integer it promotes to, as an int or a
+  // longer type (no +q, which an operator+ of the enumeration would take, and
+  // this function again)
   template <class D, class T, gaol_detail::if_iota<D> = 0, gaol_detail::if_unscoped_enum<T> = 0>
   GAOL_NODISCARD GAOL_INLINE total_interval nth_root_rel(const D& c, T q, const total_interval& x)
-  { return nth_root_rel(c, +q, x); }
+  { return nth_root_rel(c, +static_cast<typename std::underlying_type<T>::type>(q), x); }
   template <class D, class T, gaol_detail::if_iota<D> = 0, gaol_detail::if_unscoped_enum<T> = 0>
   GAOL_NODISCARD GAOL_INLINE total_interval pown_rel(const D& c, T q, const total_interval& x)
-  { return pown_rel(c, +q, x); }
+  { return pown_rel(c, +static_cast<typename std::underlying_type<T>::type>(q), x); }
 
 #undef GAOL_TOTAL_REVERSE
 #undef GAOL_TOTAL_REVERSE_2

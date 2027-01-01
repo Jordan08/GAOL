@@ -738,6 +738,9 @@ public:
     TEST_TRUE(is(ieee::rootnRev(d, x, long_order_3), root.interval_part(), root.has_iota()));
     TEST_TRUE(is(ieee::rootnRev(c, x, plus_order_2), gaol::pown_rel(c, 2, x).interval_part(), false));
     TEST_TRUE(+plus_order_2 == plus_order_2);
+    // Nor do pown_rel() and nth_root_rel() of gaol call that operator
+    TEST_TRUE(is(gaol::pown_rel(c, plus_order_2, x), gaol::pown_rel(c, 2, x).interval_part(), false));
+    TEST_TRUE(is(gaol::nth_root_rel(c, plus_order_2, x), gaol::nth_root_rel(c, 2, x).interval_part(), false));
 
     // Braces choose the bare functions
     static_assert(std::is_same<decltype(ieee::sqrRev({1.0, 4.0})), interval>::value, "sqrRev of braces is bare");
