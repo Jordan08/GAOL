@@ -142,6 +142,12 @@ namespace gaol_detail {
   template <class T>
   using if_integer = typename std::enable_if<is_integer<T>::value, int>::type;
 
+  // An unscoped enumeration, which an overload takes as the integer it promotes
+  // to (GAOL v5): +n of its underlying type, +n alone calling an operator+ a
+  // program may define for the enumeration
+  template <class T>
+  using if_unscoped_enum = typename std::enable_if<std::is_enum<T>::value && std::is_convertible<T, int>::value, int>::type;
+
   // float, double, long double and what converts to one of them alone, as
   // std::reference_wrapper<double>: for the deleted overloads that refuse them
   // as the order of an integer power or of a root (GAOL v5). The unary + gives

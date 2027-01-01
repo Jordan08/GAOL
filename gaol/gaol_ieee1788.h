@@ -195,6 +195,13 @@ namespace gaol_ieee1788 {
   */
   template <class T, ::gaol_detail::if_floating<T> = 0>
   interval pown(const interval& x, T p) = delete;
+  /*
+    pown(x, p) for an unscoped enumeration, the integer it promotes to (GAOL
+    v5): the overload of an int cut that of a long long one, and pown([-2], q)
+    was [4] for q = 2^32 + 2. The same holds for rootn() and pownRev() below.
+  */
+  template <class T, ::gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD inline interval pown(const interval& x, T p) { return pown(x, +static_cast<typename std::underlying_type<T>::type>(p)); }
   
   /*!
   pow(x, y): the pow of IEEE 1788-2015 (Table 9.1), on the part of x in
@@ -276,6 +283,9 @@ namespace gaol_ieee1788 {
   //! rootn(x, q) with a floating-point q does not compile (GAOL v5), as pown()
   template <class T, ::gaol_detail::if_floating<T> = 0>
   interval rootn(const interval& x, T q) = delete;
+  //! rootn(x, q) for an unscoped enumeration, as pown()
+  template <class T, ::gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD inline interval rootn(const interval& x, T q) { return rootn(x, +static_cast<typename std::underlying_type<T>::type>(q)); }
   //! expm1, exp2m1, exp10m1, log2p1, log10p1, hypot and compoundm1: the functions of GAOL
   using ::gaol_core::compoundm1;
   using ::gaol_core::expm1;
@@ -342,6 +352,11 @@ namespace gaol_ieee1788 {
   interval pownRev(const interval& c, const interval& x, T p) = delete;
   template <class T, ::gaol_detail::if_floating<T> = 0>
   interval pownRev(const interval& c, T p) = delete;
+  //! pownRev(c, x, p) and pownRev(c, p) for an unscoped enumeration, as pown()
+  template <class T, ::gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD inline interval pownRev(const interval& c, const interval& x, T p) { return pownRev(c, x, +static_cast<typename std::underlying_type<T>::type>(p)); }
+  template <class T, ::gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD inline interval pownRev(const interval& c, T p) { return pownRev(c, +static_cast<typename std::underlying_type<T>::type>(p)); }
   
   //! sinRev(c, x), cosRev(c, x), tanRev(c, x): asin_rel(c, x), acos_rel(c, x), atan_rel(c, x)
   GAOL_NODISCARD inline interval sinRev(const interval& c, const interval& x) { return ::gaol_core::asin_rel(c, x); }
