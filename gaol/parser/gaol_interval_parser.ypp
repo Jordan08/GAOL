@@ -846,22 +846,18 @@ static bool gaol_integer_exponent(const interval& q, long long& n)
 /*
   In the reading of a total interval, iota is added to a value once it is
   computed: what follows is out of the path of the other readings, whose code
-  is as it was without iota. gaol_with_iota() gives the leaf of the value of e
-  with iota, and releases e; gaol_call_iota() tells whether the call of f on
-  the expressions a, b and c gives iota, the integer q of fn being the value
-  of b, whose iota the result holds too
+  is as it was without iota. gaol_add_iota() replaces the leaf e by that of
+  its value with iota; gaol_call_iota() tells whether the call of f on the
+  expressions a, b and c gives iota, the integer q of fn being the value of b,
+  whose iota the result holds too. Both allocate, to evaluate a long chain of
+  minus signs: an action releases in its catch the leaf it had built, e being
+  left as it was by a gaol_add_iota() that throws
 */
-static expr_node *gaol_with_iota(expr_node *e)
+static void gaol_add_iota(expr_node *&e)
 {
-  expr_node *marked = 0;
-  try {
-    marked = gaol_node(new iota_node(gaol_value(e)));
-  } catch (...) {
-    gaol_release(e);
-    throw;
-  }
+  expr_node *const marked = gaol_node(new iota_node(gaol_value(e)));
   gaol_release(e);
-  return marked;
+  e = marked;
 }
 
 static bool gaol_call_iota(const gaol_function *f, expr_node *a, expr_node *b, expr_node *c, long long q)
@@ -906,11 +902,14 @@ static expr_node *gaol_call(void *context, const void *fn, unsigned int n,
       result = gaol_leaf(f->f3(gaol_value(a), gaol_value(b), gaol_value(c)));
     }
     if (result != 0 && gaol_total_reading(context) && gaol_call_iota(f, a, b, c, q)) {
-      result = gaol_with_iota(result);
+      gaol_add_iota(result);
     }
   } catch (...) {
     gaol_context(context)->exception = std::current_exception();
-    result = 0;
+    if (result != 0) {
+      gaol_release(result);
+      result = 0;
+    }
   }
   gaol_release(a);
   if (b != 0) {
@@ -955,12 +954,15 @@ static expr_node *gaol_operation(void *context, char op, expr_node *a, expr_node
     if (gaol_total_reading(context)) {
       const ::gaol_core::total_interval s = gaol_total_value(x, a), t = gaol_total_value(y, b);
       if (((op == '+') ? s + t : ((op == '-') ? s - t : ((op == '*') ? s * t : s / t))).has_iota()) {
-        result = gaol_with_iota(result);
+        gaol_add_iota(result);
       }
     }
   } catch (...) {
     gaol_context(context)->exception = std::current_exception();
-    result = 0;
+    if (result != 0) {
+      gaol_release(result);
+      result = 0;
+    }
   }
   gaol_release(a);
   gaol_release(b);
@@ -1115,11 +1117,14 @@ static expr_node *gaol_literal(void *context, gaol_literal_form form, expr_node 
     // sqrt([-1, 4])
     if (result != 0 && gaol_total_reading(context)
         && ((l != 0 && gaol_has_iota(l)) || (r != 0 && gaol_has_iota(r)))) {
-      result = gaol_with_iota(result);
+      gaol_add_iota(result);
     }
   } catch (...) {
     gaol_context(context)->exception = std::current_exception();
-    result = 0;
+    if (result != 0) {
+      gaol_release(result);
+      result = 0;
+    }
   }
   if (l != 0) {
     gaol_release(l);

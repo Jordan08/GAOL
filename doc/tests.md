@@ -1839,7 +1839,10 @@ which `numbers` checks there too.
   literals, a number of 20000 digits, longer than the buffer of flex, 300
   nested parentheses, beyond the stack of the parser kept in the stack of the
   program, and 300 minus signs, and so do the evaluation and the deletion of a
-  chain of 300 sums. `operator>>` of a line that is no interval has to set
+  chain of 300 sums, and the total readings of calls and literals with such a
+  chain, whose arguments the reader evaluates again for iota (GAOL v5: the leaf
+  of the value was lost where that evaluation ran out of memory). `operator>>`
+  of a line that is no interval has to set
   `failbit` and give the empty set even where its error message finds no
   memory: `std::bad_alloc` left the stream good and the interval as it was
   (GAOL v5). flex ended the program with `exit(2)` where it could not
