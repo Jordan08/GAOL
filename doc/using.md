@@ -1679,8 +1679,14 @@ int main()
   `pow(x, NAN)` give {iota} for a `total_interval` (a decorated interval gives
   NaI).
 - **Sets.** `x & y` holds iota where both x and y do, `x | y` where one does.
-  `cancel_minus()`, `cancel_plus()`, `integer()` and `%` keep the iota of their
-  inputs.
+  `cancel_minus()`, `cancel_plus()` and `integer()` keep the iota of their
+  inputs, as `%` of decorated intervals does.
+- **The relational division.** For total intervals, `x % y` is the z with z t
+  in x for a t of y, iota among them:
+  `div_rel(x, y, total_interval::with_iota(interval()))`. It holds iota where x
+  does, y holding a value; it is [−∞, +∞] ∪ {iota} where both hold iota, t =
+  iota giving iota for every z; and it is empty where y is the empty set
+  without iota.
 - **Equality.** `==` and `!=` compare sets, for both types: `[1, 2]` and
   `[1, 2]` ∪ {iota} are not equal. The decoration is not compared, and `==` and
   `!=` of decorated intervals stay false for NaI. `equal()` and the other

@@ -255,6 +255,24 @@ namespace gaol_detail {
   GAOL_PUBLIC total_interval pown_rel(const total_interval& c, long long q, const total_interval& x);
   } // namespace total
 
+  namespace marked {
+
+    /*
+      x % y of total intervals: the z with z t in x for a t of y, iota among
+      them, that is div_rel(x, y, [-oo, +oo] U {iota}) (GAOL v5). It holds
+      iota where x does; where x and y both do, every z is a solution, t = iota
+      giving iota; and it is empty where y holds no value. The interval parts
+      divided and the iota of the two joined, as for the decorated intervals,
+      lost solutions in the second case and added iota where y alone holds it
+    */
+    GAOL_INLINE gaol_core::total_interval relational_division(const gaol_core::total_interval& x,
+                                                              const gaol_core::total_interval& y)
+    {
+      return total::div_rel(x, y, gaol_core::total_interval::with_iota(gaol_core::interval()));
+    }
+
+  } // namespace marked
+
 } // namespace gaol_detail
 
 namespace gaol_core {

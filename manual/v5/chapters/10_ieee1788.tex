@@ -1089,8 +1089,14 @@ domain:
 
 \noindent
 \code{x \& y} holds $\iota$ where both $x$ and $y$ do, \code{x | y} where one
-does; \ieee{cancelMinus}, \ieee{cancelPlus}, \code{integer()} and the
-relational division \code{\%} keep the $\iota$ of their inputs.
+does; \ieee{cancelMinus}, \ieee{cancelPlus} and \code{integer()} keep the
+$\iota$ of their inputs, as the relational division \code{\%} of decorated
+intervals does. For total intervals, \code{x \% y} is the $z$ with $z t$ in
+$x$ for a $t$ of $y$, $\iota$ among them, that is
+\code{div\_rel(x, y, total\_interval::with\_iota(interval()))}: it holds
+$\iota$ where $x$ does, $y$ holding a value; it is
+$[-\infty, +\infty] \cup \{\iota\}$ where both hold $\iota$; and it is empty
+where $y$ is the empty set without $\iota$.
 \code{new\_dec()} and \code{set\_dec()} make decorated intervals without it,
 NaI holds none, and the reverse functions of the decorated intervals give
 \element{trv} without it.
