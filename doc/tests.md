@@ -1279,6 +1279,16 @@ which `numbers` checks there too.
   total intervals against that of `gaol`, its relations of sets with iota among
   the elements, the orders of `pown` and `rootn` given as enumerations, and its
   reading and writing.
+- **`iota_reverse`:** the reverse functions of the total intervals. Points of
+  x and of the other arguments, iota among them, are taken through the forward
+  function, and each point that satisfies the constraint for sure must be in
+  the result of the reverse, which must stay in x, hold iota by the rule, and
+  without iota anywhere be the bare function; then exact results, those of the
+  article of total interval arithmetic among them. It fails where a contractor
+  forgets the values outside the domain, the case where another argument is
+  iota, or a point at an open end of a domain. Then each reverse of
+  `gaol_ieee1788` on total intervals against that of `gaol`, and the hull of
+  `mulRevToPair` against `mulRev`.
 - **`core_math`:** the bounds of the elementary functions against CORE-MATH
   itself. CORE-MATH is correctly rounded in the rounding direction in effect,
   so the tightest bounds of f at a double x are the values it gives rounding
