@@ -509,7 +509,8 @@ public:
         const total_interval x = ix ? with(a) : total_interval(a), y = iy ? with(b) : total_interval(b);
         TEST_TRUE(is(x & y, I(2.0, 3.0), ix && iy));
         TEST_TRUE(is(x | y, I(1.0, 4.0), ix || iy));
-        TEST_TRUE(is(x % y, a % b, ix || iy));
+        // See test_relational_division()
+        TEST_TRUE(is(x % y, ix && iy ? interval::universe() : a % b, ix));
         TEST_TRUE(is(gaol::cancel_minus(x, y), gaol::cancel_minus(a, b), ix || iy));
         TEST_TRUE(is(gaol::cancel_plus(x, y), gaol::cancel_plus(a, b), ix || iy));
         TEST_TRUE(is(gaol::integer(x), gaol::integer(a), ix));
@@ -532,6 +533,43 @@ public:
     TEST_TRUE(is(with(I(1.0, 2.0)) & with(I(3.0, 4.0)), none, true));
     TEST_TRUE((dec_iota(a) & gaol::nai()).is_nai() && (gaol::nai() | dec_iota(a)).is_nai());
     TEST_FALSE(gaol::nai().has_iota());
+  }
+
+  // x % y of total intervals, the z with z t in x for a t of y, iota among
+  // them: div_rel(x, y, [-oo, +oo] U {iota})
+  void test_relational_division()
+  {
+    const total_interval any = with(interval::universe());
+    // 7 * iota = iota, which x holds: every number is a solution
+    TEST_TRUE(is(with(I(5.0, 5.0)) % with(I(1.0, 1.0)), interval::universe(), true));
+    TEST_TRUE(is(only() % only(), interval::universe(), true));
+    // The iota of y alone gives none: iota * t is no number of x
+    TEST_TRUE(is(total_interval(5.0) % with(I(1.0, 1.0)), I(5.0, 5.0), false));
+    TEST_TRUE(is(total_interval(5.0) % only(), none, false));
+    // A y without any value leaves no solution
+    TEST_TRUE(is(with(I(5.0, 5.0)) % total_interval(none), none, false));
+    TEST_TRUE(is(only() % total_interval(1.0), none, true));
+
+    const interval parts[] = { none, I(0.0, 0.0), I(1.0, 1.0), I(5.0, 5.0), I(1.0, 2.0), I(-1.0, 2.0),
+                               I(0.0, 3.0), I(-inf, 0.0), interval::universe() };
+    for (const interval& a : parts) {
+      for (const interval& b : parts) {
+        for (const bool ix : { false, true }) {
+          for (const bool iy : { false, true }) {
+            const total_interval x = ix ? with(a) : total_interval(a), y = iy ? with(b) : total_interval(b);
+            const total_interval q = x % y;
+            const bool no_value = b.is_empty() && !iy;
+            const bool every = !no_value && ix && iy;
+            const interval expected = no_value ? none : every ? interval::universe() : a % b;
+            TEST_TRUE(is(q, expected, !no_value && ix));
+            TEST_TRUE(q == gaol::div_rel(x, y, any));
+            total_interval w = x;
+            w %= y;
+            TEST_TRUE(w == q);
+          }
+        }
+      }
+    }
   }
 
   void test_double_operators()
@@ -1079,6 +1117,7 @@ GAOL_UNIT_MAIN(iota_test, "iota",
                GAOL_UNIT_TEST(test_binary_functions),
                GAOL_UNIT_TEST(test_decorated_iota),
                GAOL_UNIT_TEST(test_set_operations),
+               GAOL_UNIT_TEST(test_relational_division),
                GAOL_UNIT_TEST(test_double_operators),
                GAOL_UNIT_TEST(test_comparisons),
                GAOL_UNIT_TEST(test_calls),
