@@ -263,7 +263,7 @@ namespace gaol_core {
     decorated_interval& operator=(T n) { return *this = decorated_interval(n); }
     //! x = n for an unscoped enumeration, the integer it promotes to
     template <class T, gaol_detail::if_unscoped_enum<T> = 0>
-    decorated_interval& operator=(T n) { return *this = decorated_interval(+n); }
+    decorated_interval& operator=(T n) { return *this = decorated_interval(+static_cast<typename std::underlying_type<T>::type>(n)); }
     /*!
       x = y, y a bare interval, assigns new_dec(y) (GAOL v5, decided on
       2026-12-28), where the standard has newDec written out. A type that

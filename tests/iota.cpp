@@ -246,6 +246,9 @@ namespace {
   enum long_order : long long { long_order_3 = (1LL << 40) + 3 };
   enum plus_order : int { plus_order_2 = 2 };
   plus_order operator+(plus_order p) { return p; }
+  // One whose unary + gives another integer, which is not the order either
+  enum shifted_order : int { shifted_order_3 = 3 };
+  int operator+(shifted_order) { return 5; }
 
   // Whether pown(), rootn() and add() of gaol_ieee1788 take arguments of the types T...
 #define GAOL_IOTA_CAN(name) \
@@ -441,6 +444,30 @@ public:
     unary(pow_zero_f(), I(-1.0, 1.0), none, "pow(x, 0.0)", true, false);
     TEST_TRUE(is(gaol::pow(total_interval(1.0, 2.0), inf), none, true));
     TEST_TRUE(is(gaol::pow(total_interval(1.0, 2.0), nan_), none, true));
+  }
+
+  // An unscoped enumeration is the integer it holds, and no unary + of it is
+  // called, for total and decorated intervals
+  void test_unscoped_enumerations()
+  {
+    TEST_TRUE(+shifted_order_3 == 5);
+    const total_interval t(1.0, 2.0);
+    const decorated_interval d = dec(I(1.0, 2.0)), c = dec(I(8.0, 27.0)), x = dec(I(0.0, 10.0));
+    const auto same_as = [](const decorated_interval& a, const decorated_interval& b) {
+      return is(a, b.interval_part(), b.has_iota()) && a.decoration_part() == b.decoration_part();
+    };
+    TEST_TRUE(alike(gaol::nth_root(t, shifted_order_3), gaol::nth_root(t, 3)));
+    TEST_TRUE(same_as(gaol::nth_root(d, shifted_order_3), gaol::nth_root(d, 3)));
+    TEST_TRUE(same_as(gaol_ieee1788::pown(d, shifted_order_3), gaol_ieee1788::pown(d, 3)));
+    TEST_TRUE(same_as(gaol_ieee1788::rootn(d, shifted_order_3), gaol_ieee1788::rootn(d, 3)));
+    TEST_TRUE(same_as(gaol_ieee1788::pownRev(c, shifted_order_3), gaol_ieee1788::pownRev(c, 3)));
+    TEST_TRUE(same_as(gaol_ieee1788::pownRev(c, x, shifted_order_3), gaol_ieee1788::pownRev(c, x, 3)));
+    total_interval u;
+    u = shifted_order_3;
+    TEST_TRUE(is(u, I(3.0, 3.0), false));
+    decorated_interval v;
+    v = shifted_order_3;
+    TEST_TRUE(same_as(v, dec(I(3.0, 3.0))));
   }
 
   void test_binary_functions()
@@ -1126,6 +1153,7 @@ GAOL_UNIT_MAIN(iota_test, "iota",
                GAOL_UNIT_TEST(test_construction),
                GAOL_UNIT_TEST(test_unary_functions),
                GAOL_UNIT_TEST(test_powers),
+               GAOL_UNIT_TEST(test_unscoped_enumerations),
                GAOL_UNIT_TEST(test_binary_functions),
                GAOL_UNIT_TEST(test_decorated_iota),
                GAOL_UNIT_TEST(test_set_operations),

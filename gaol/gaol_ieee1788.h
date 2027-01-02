@@ -800,7 +800,8 @@ namespace gaol_ieee1788 {
   // pown(x, p) for an unscoped enumeration, the integer it promotes to: the
   // overload of an int would cut that of a long long one
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_unscoped_enum<T> = 0>
-  GAOL_NODISCARD inline decorated_interval pown(const D& operand, T p) { return pown(operand, +p); }
+  GAOL_NODISCARD inline decorated_interval pown(const D& operand, T p) 
+  { return pown(operand, +static_cast<typename std::underlying_type<T>::type>(p)); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval pow(const decorated_interval& x, const decorated_interval& y) { return ::gaol_core::pow_standard(x, y); }
   //! pow(x, p) of a double p, the exact parameter [p]_com, NaI for an infinite p or a NaN
@@ -829,7 +830,8 @@ namespace gaol_ieee1788 {
   }
   //! rootn(x, q) for an unscoped enumeration, the integer it promotes to
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_unscoped_enum<T> = 0>
-  GAOL_NODISCARD inline decorated_interval rootn(const D& operand, T q) { return rootn(operand, +q); }
+  GAOL_NODISCARD inline decorated_interval rootn(const D& operand, T q) 
+  { return rootn(operand, +static_cast<typename std::underlying_type<T>::type>(q)); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval logp1(const decorated_interval& x) { return ::gaol_core::log1p(x); }
   template <int = 0>
@@ -895,9 +897,11 @@ namespace gaol_ieee1788 {
   decorated_interval pownRev(const D& operand, T p) = delete;
   // pownRev(c, x, p) and pownRev(c, p) for an unscoped enumeration, as pown()
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_unscoped_enum<T> = 0>
-  GAOL_NODISCARD inline decorated_interval pownRev(const D& operand, const decorated_interval& x, T p) { return pownRev(operand, x, +p); }
+  GAOL_NODISCARD inline decorated_interval pownRev(const D& operand, const decorated_interval& x, T p) 
+  { return pownRev(operand, x, +static_cast<typename std::underlying_type<T>::type>(p)); }
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_unscoped_enum<T> = 0>
-  GAOL_NODISCARD inline decorated_interval pownRev(const D& operand, T p) { return pownRev(operand, +p); }
+  GAOL_NODISCARD inline decorated_interval pownRev(const D& operand, T p) 
+  { return pownRev(operand, +static_cast<typename std::underlying_type<T>::type>(p)); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval sinRev(const decorated_interval& c, const decorated_interval& x)
   { return ::gaol_core::asin_rel(c, x); }
