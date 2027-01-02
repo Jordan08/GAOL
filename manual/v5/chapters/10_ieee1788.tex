@@ -1090,16 +1090,16 @@ domain:
 \noindent
 \code{x \& y} holds $\iota$ where both $x$ and $y$ do, \code{x | y} where one
 does; \ieee{cancelMinus}, \ieee{cancelPlus} and \code{integer()} keep the
-$\iota$ of their inputs, as the relational division \code{\%} of decorated
-intervals does. For total intervals, \code{x \% y} is the $z$ with $z t$ in
-$x$ for a $t$ of $y$, $\iota$ among them, that is
-\code{div\_rel(x, y, total\_interval::with\_iota(interval()))}: it holds
-$\iota$ where $x$ does, $y$ holding a value; it is
+$\iota$ of their inputs. The relational division \code{x \% y}, of total and
+decorated intervals, is the $z$ with $z t$ in $x$ for a $t$ of $y$, $\iota$
+among them, that is
+\code{div\_rel(x, y, total\_interval::with\_iota(interval()))}
+(\code{decorated\_interval} for decorated ones, which decorate it
+\element{trv}): it holds $\iota$ where $x$ does, $y$ holding a value; it is
 $[-\infty, +\infty] \cup \{\iota\}$ where both hold $\iota$; and it is empty
 where $y$ is the empty set without $\iota$.
-\code{new\_dec()} and \code{set\_dec()} make decorated intervals without it,
-NaI holds none, and the reverse functions of the decorated intervals give
-\element{trv} without it.
+\code{new\_dec()} and \code{set\_dec()} make decorated intervals without
+$\iota$, and NaI holds none.
 
 A decorated interval holds $\iota$ too: \code{decorated\_interval::with\_iota(x)}
 and \code{decorated\_interval::only\_iota()} are $x \cup \{\iota\}$ and
@@ -1208,10 +1208,14 @@ under the names of the standard (\pxref{sec:ieee1788-reverse-names}).
 
 Every reverse function takes bare and decorated intervals too. The bare one
 gives the interval part that the total one gives where nothing holds $\iota$.
-The decorated one gives that of the interval parts decorated \element{trv},
-and NaI for a NaI argument (11.7.1); it does not use the $\iota$ of its
-arguments. A contractor that needs the values outside the domain takes total
-intervals.
+The decorated one gives what the total one gives for the interval parts and
+$\iota$ of its arguments, decorated \element{trv}, and NaI for a NaI argument
+(11.7.1). Where no argument holds $\iota$, that is the bare function on the
+interval parts, as IEEE~1788-2015 has it (12.12.4). $\iota$ is no part of the
+standard, and an argument that holds it may change the interval part:
+\ieee{mulRev}$([1, 1] \cup \{\iota\}, [5, 5] \cup \{\iota\})$ is
+$[-\infty, +\infty]$, not $[5, 5]$, since $y = \iota$ gives $\iota$ for every
+$x$.
 
 A reverse takes the name of the inverse function where there is one, as GAOL
 does (\code{sqrt\_rel} reverses \code{sqr}, \code{asin\_rel} reverses

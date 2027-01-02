@@ -1680,13 +1680,14 @@ int main()
   NaI).
 - **Sets.** `x & y` holds iota where both x and y do, `x | y` where one does.
   `cancel_minus()`, `cancel_plus()` and `integer()` keep the iota of their
-  inputs, as `%` of decorated intervals does.
-- **The relational division.** For total intervals, `x % y` is the z with z t
-  in x for a t of y, iota among them:
-  `div_rel(x, y, total_interval::with_iota(interval()))`. It holds iota where x
-  does, y holding a value; it is [−∞, +∞] ∪ {iota} where both hold iota, t =
-  iota giving iota for every z; and it is empty where y is the empty set
-  without iota.
+  inputs.
+- **The relational division.** `x % y`, of total and decorated intervals, is
+  the z with z t in x for a t of y, iota among them:
+  `div_rel(x, y, total_interval::with_iota(interval()))` (`decorated_interval`
+  for decorated ones, which decorate it `trv`). It holds iota where x does, y
+  holding a value; it is [−∞, +∞] ∪ {iota} where both hold iota, t = iota
+  giving iota for every z; and it is empty where y is the empty set without
+  iota.
 - **Equality.** `==` and `!=` compare sets, for both types: `[1, 2]` and
   `[1, 2]` ∪ {iota} are not equal. The decoration is not compared, and `==` and
   `!=` of decorated intervals stay false for NaI. `equal()` and the other
@@ -1717,8 +1718,7 @@ int main()
   `decorationPart`, `isNaI`) and the constructors (`numsToInterval`,
   `exactToInterval`) take none.
 - **What gives no iota.** `new_dec()` and `set_dec()` make decorated intervals
-  without it, NaI holds none, and the reverse functions of the decorated
-  intervals give `trv` without it.
+  without it, and NaI holds none.
 
 **Texts.** `operator<<` writes `" U {iota}"` after the interval part of a
 `total_interval`, or after a decorated literal: `[0, 2] U {iota}`,
@@ -1819,10 +1819,13 @@ int main()
   it, GAOL having no reverse of `erf()`.
 - **Bare and decorated intervals.** Every reverse function takes them too
   (GAOL v5). The bare one gives the interval part that the total one gives
-  where nothing holds iota. The decorated one gives that of the interval parts
-  decorated `trv`, and NaI for a NaI argument (11.7.1); it does not use the iota
-  of its arguments. A contractor that needs the values outside the domain takes
-  total intervals.
+  where nothing holds iota. The decorated one gives what the total one gives for
+  the interval parts and iota of its arguments, decorated `trv`, and NaI for a
+  NaI argument (11.7.1). Where no argument holds iota, that is the bare function
+  on the interval parts, as IEEE 1788-2015 has it (12.12.4). Iota is no part of
+  the standard, and an argument that holds it may change the interval part:
+  `mulRev([1, 1] ∪ {iota}, [5, 5] ∪ {iota})` is [−∞, +∞], not [5, 5], since y =
+  iota gives iota for every x.
 - **Names.** They are in `gaol_core` and `gaol`; `gaol_ieee1788` has them under
   [the names of the standard](#the-names-of-the-reverse-functions).
 - **Not provided.** `integer()`, `cancel_minus()`, `cancel_plus()` and

@@ -45,6 +45,8 @@ namespace {
   const double inf = std::numeric_limits<double>::infinity();
 
   typedef interval (*B0)(const interval&);
+  typedef decorated_interval (*D0)(const decorated_interval&);
+  typedef total_interval (*T0)(const total_interval&);
   typedef interval (*B1)(const interval&, const interval&);
   typedef interval (*B2)(const interval&, const interval&, const interval&);
   typedef interval (*B3)(const interval&, const interval&, const interval&, const interval&);
@@ -78,6 +80,23 @@ namespace {
     return !r.has_iota() && r.interval_part().set_eq(bare);
   }
 
+  // x with iota, or without it, as the bit i of flags says
+  decorated_interval dec_by(const interval& x, unsigned flags, int i)
+  {
+    return (flags >> i & 1u) != 0 ? decorated_interval::with_iota(x) : dec(x);
+  }
+  total_interval tot_by(const interval& x, unsigned flags, int i)
+  {
+    return (flags >> i & 1u) != 0 ? total_interval::with_iota(x) : total_interval(x);
+  }
+
+  // A decorated result against the total one of the same parts and iota
+  bool is_as_total(const decorated_interval& r, const total_interval& t)
+  {
+    return !r.is_nai() && r.decoration_part() == decoration::trv && r.interval_part().set_eq(t.interval_part())
+           && r.has_iota() == t.has_iota();
+  }
+
   // What failed, for the message of the test
   std::string failures;
 
@@ -103,6 +122,9 @@ namespace {
         const interval r = bare(c, x);
         check(name, is_without_iota(total(tot(c), tot(x)), r));
         check(name, is_trivial(decorated(dec(c), dec(x)), r));
+        for (unsigned i = 0; i < 4; ++i) {
+          check(name, is_as_total(decorated(dec_by(c, i, 0), dec_by(x, i, 1)), total(tot_by(c, i, 0), tot_by(x, i, 1))));
+        }
       }
     }
     check(name, decorated(gaol::nai(), dec(interval(1.0))).is_nai() && decorated(dec(interval(1.0)), gaol::nai()).is_nai());
@@ -116,6 +138,10 @@ namespace {
           const interval r = bare(c, y, x);
           check(name, is_without_iota(total(tot(c), tot(y), tot(x)), r));
           check(name, is_trivial(decorated(dec(c), dec(y), dec(x)), r));
+          for (unsigned i = 0; i < 8; ++i) {
+            check(name, is_as_total(decorated(dec_by(c, i, 0), dec_by(y, i, 1), dec_by(x, i, 2)),
+                                    total(tot_by(c, i, 0), tot_by(y, i, 1), tot_by(x, i, 2))));
+          }
         }
       }
     }
@@ -133,6 +159,10 @@ namespace {
             const interval r = bare(c, y, z, x);
             check(name, is_without_iota(total(tot(c), tot(y), tot(z), tot(x)), r));
             check(name, is_trivial(decorated(dec(c), dec(y), dec(z), dec(x)), r));
+            for (unsigned i = 0; i < 16; ++i) {
+              check(name, is_as_total(decorated(dec_by(c, i, 0), dec_by(y, i, 1), dec_by(z, i, 2), dec_by(x, i, 3)),
+                                      total(tot_by(c, i, 0), tot_by(y, i, 1), tot_by(z, i, 2), tot_by(x, i, 3))));
+            }
           }
         }
       }
@@ -178,6 +208,40 @@ namespace {
     check(name, is_trivial(drev(dec(u), dec(v), dec(c), dec(x)), rev(u, v, c, x)));
   }
 
+  // A decorated name of the standard against the total one, each argument
+  // with iota or not
+  void standard_as_total(const char* name, D0 decorated, T0 total)
+  {
+    for (const interval& c : boxes()) {
+      for (unsigned i = 0; i < 2; ++i) {
+        check(name, is_as_total(decorated(dec_by(c, i, 0)), total(tot_by(c, i, 0))));
+      }
+    }
+  }
+  void standard_as_total(const char* name, D1 decorated, T1 total)
+  {
+    for (const interval& a : boxes()) {
+      for (const interval& b : boxes()) {
+        for (unsigned i = 0; i < 4; ++i) {
+          check(name, is_as_total(decorated(dec_by(a, i, 0), dec_by(b, i, 1)), total(tot_by(a, i, 0), tot_by(b, i, 1))));
+        }
+      }
+    }
+  }
+  void standard_as_total(const char* name, D2 decorated, T2 total)
+  {
+    for (const interval& a : boxes()) {
+      for (const interval& b : boxes()) {
+        for (const interval& c : boxes()) {
+          for (unsigned i = 0; i < 8; ++i) {
+            check(name, is_as_total(decorated(dec_by(a, i, 0), dec_by(b, i, 1), dec_by(c, i, 2)),
+                                    total(tot_by(a, i, 0), tot_by(b, i, 1), tot_by(c, i, 2))));
+          }
+        }
+      }
+    }
+  }
+
   // Whether pown_rel() and rootnRev() of bare intervals take an order of type Q
   template <class Q, class = decltype(gaol::pown_rel(interval(), std::declval<Q>(), interval()))>
   constexpr bool takes_pown_rel(int) { return true; }
@@ -194,6 +258,10 @@ namespace {
   template <class Q>
   constexpr bool takes_dec_rootn_rev(long) { return false; }
 
+#define BOTH(D, T, name) static_cast<D>(&gaol_ieee1788::name), static_cast<T>(&gaol_ieee1788::name)
+// A reverse of one argument and of two, without and with the argument contracted
+#define AS_TOTAL_1(name) standard_as_total(#name, BOTH(D0, T0, name)); standard_as_total(#name, BOTH(D1, T1, name))
+#define AS_TOTAL_2(name) standard_as_total(#name, BOTH(D1, T1, name)); standard_as_total(#name, BOTH(D2, T2, name))
 #define STD(name) static_cast<B1>(&gaol_ieee1788::name), static_cast<D1>(&gaol_ieee1788::name)
 #define STD_1(name, f, t, far) \
   standard_one(#name, STD(name), static_cast<B0>(&gaol_ieee1788::name), gaol::f(interval(t)), t, far)
@@ -340,14 +408,66 @@ public:
     TEST_TRUE(gaol_ieee1788::addRev(gaol::nai(), dec(interval(9.0))).is_nai());
   }
 
-  void test_the_iota_of_a_decorated_interval_is_not_used()
+  void test_the_iota_of_a_decorated_interval()
   {
-    // sqrt([-1, 4]) holds iota: with iota in c, a total reverse keeps the x
-    // outside the domain, a decorated one does not
+    // sqrt([-1, 4]) holds iota: with iota in c, a decorated reverse keeps the
+    // x outside the domain, as a total one
     const decorated_interval c = gaol::sqrt(dec(interval(-1.0, 4.0))), x = dec(interval(-5.0, 9.0));
     TEST_TRUE(c.has_iota());
-    TEST_TRUE(is_trivial(gaol::sqr_rel(c, x), interval(0.0, 4.0)));
-    TEST_TRUE(gaol::sqr_rel(total_interval(c), total_interval(x)).interval_part().set_eq(interval(-5.0, 4.0)));
+    TEST_TRUE(is_as_total(gaol::sqr_rel(c, x), total_interval(interval(-5.0, 4.0))));
+    // Of the names of the standard, powRev1(): its pow() has no value for a
+    // negative x, which the iota of c therefore keeps
+    const decorated_interval two = dec(interval(2.0));
+    TEST_TRUE(gaol_ieee1788::powRev1(two, c, x).interval_part().set_contains(-5.0));
+    TEST_FALSE(gaol_ieee1788::powRev1(two, dec(c.interval_part()), x).interval_part().set_contains(-5.0));
+    // y = iota gives iota for every x: IEEE 1788-2015 has no iota, and [5, 5]
+    // without it
+    const decorated_interval one = decorated_interval::with_iota(interval(1.0)),
+                             five = decorated_interval::with_iota(interval(5.0));
+    TEST_TRUE(is_as_total(gaol_ieee1788::mulRev(one, five), total_interval()));
+    TEST_TRUE(is_trivial(gaol_ieee1788::mulRev(dec(interval(1.0)), dec(interval(5.0))), interval(5.0)));
+  }
+
+  // The names of the standard written by hand in gaol/gaol_ieee1788.h
+  void test_names_of_the_standard_with_iota()
+  {
+    failures.clear();
+    AS_TOTAL_1(sqrRev); AS_TOTAL_1(absRev); AS_TOTAL_1(sinRev); AS_TOTAL_1(cosRev);
+    AS_TOTAL_1(tanRev); AS_TOTAL_1(coshRev); AS_TOTAL_1(sinhRev); AS_TOTAL_1(tanhRev);
+    AS_TOTAL_2(mulRev); AS_TOTAL_2(powRev1); AS_TOTAL_2(powRev2);
+    AS_TOTAL_2(atan2Rev1); AS_TOTAL_2(atan2Rev2);
+
+    // pownRev(), its order an int, another integer or an enumeration
+    enum order { three = 3 };
+#define POWN_REV(p) \
+    standard_as_total("pownRev", static_cast<D0>([](const decorated_interval& c) { return gaol_ieee1788::pownRev(c, p); }), \
+                      static_cast<T0>([](const total_interval& c) { return gaol_ieee1788::pownRev(c, p); })); \
+    standard_as_total("pownRev", \
+                      static_cast<D1>([](const decorated_interval& c, const decorated_interval& x) { \
+                        return gaol_ieee1788::pownRev(c, x, p); }), \
+                      static_cast<T1>([](const total_interval& c, const total_interval& x) { \
+                        return gaol_ieee1788::pownRev(c, x, p); }))
+    POWN_REV(3);
+    POWN_REV(-2);
+    POWN_REV(4294967299LL);
+    POWN_REV(order(3));
+#undef POWN_REV
+
+    // mulRevToPair(), which has no argument contracted
+    for (const interval& b : boxes()) {
+      for (const interval& c : boxes()) {
+        for (unsigned i = 0; i < 4; ++i) {
+          const std::pair<decorated_interval, decorated_interval> d =
+              gaol_ieee1788::mulRevToPair(dec_by(b, i, 0), dec_by(c, i, 1));
+          const std::pair<total_interval, total_interval> t =
+              gaol_ieee1788::mulRevToPair(tot_by(b, i, 0), tot_by(c, i, 1));
+          check("mulRevToPair", !d.first.has_iota() && !d.second.has_iota()
+                && d.first.interval_part().set_eq(t.first.interval_part())
+                && d.second.interval_part().set_eq(t.second.interval_part()));
+        }
+      }
+    }
+    TEST_TRUE(none_failed());
   }
 
   void test_orders()
@@ -419,6 +539,7 @@ GAOL_UNIT_MAIN(marked_reverse_test, "marked_reverse",
                GAOL_UNIT_TEST(test_functions_of_several_arguments),
                GAOL_UNIT_TEST(test_functions_of_an_integer),
                GAOL_UNIT_TEST(test_names_of_the_standard),
-               GAOL_UNIT_TEST(test_the_iota_of_a_decorated_interval_is_not_used),
+               GAOL_UNIT_TEST(test_the_iota_of_a_decorated_interval),
+               GAOL_UNIT_TEST(test_names_of_the_standard_with_iota),
                GAOL_UNIT_TEST(test_orders),
                GAOL_UNIT_TEST(test_braces_make_bare_intervals))

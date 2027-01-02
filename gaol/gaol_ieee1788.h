@@ -849,45 +849,44 @@ namespace gaol_ieee1788 {
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval atan2Pi(const decorated_interval& y, const decorated_interval& x) { return ::gaol_core::atan2pi(y, x); }
 
-  // The trivial decorated version of a reverse function (12.12.4, 11.7.1):
-  // NaI for a NaI input, the bare function on the interval parts decorated trv
-  // otherwise
-#define GAOL_TRIVIAL_DECORATED(e, d) \
-  ((d) == decoration::ill ? ::gaol_core::nai() : ::gaol_detail::make_decorated((e), decoration::trv))
 #define GAOL_DECORATED_PART(x) ::gaol_detail::part(x)
-#define GAOL_DECORATIONS_MIN(a, b) ::gaol_detail::dec_min((a).decoration_part(), (b).decoration_part())
+
+  // The reverse functions of decorated intervals are those of GAOL, as for the
+  // total ones: decorated trv, NaI for a NaI input, and the bare function on
+  // the interval parts where no input holds iota (12.12.4, 11.7.1). An input
+  // that holds iota may change the interval part (GAOL v5)
 
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval sqrRev(const decorated_interval& c, const decorated_interval& x)
-  { return GAOL_TRIVIAL_DECORATED(sqrRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)), GAOL_DECORATIONS_MIN(c, x)); }
+  { return ::gaol_core::sqrt_rel(c, x); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval sqrRev(const decorated_interval& c)
-  { return GAOL_TRIVIAL_DECORATED(sqrRev(GAOL_DECORATED_PART(c)), c.decoration_part()); }
+  { return ::gaol_core::sqrt_rel(c, decorated_interval()); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval absRev(const decorated_interval& c, const decorated_interval& x)
-  { return GAOL_TRIVIAL_DECORATED(absRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)), GAOL_DECORATIONS_MIN(c, x)); }
+  { return ::gaol_core::invabs_rel(c, x); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval absRev(const decorated_interval& c)
-  { return GAOL_TRIVIAL_DECORATED(absRev(GAOL_DECORATED_PART(c)), c.decoration_part()); }
+  { return ::gaol_core::invabs_rel(c, decorated_interval()); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval pownRev(const decorated_interval& c, const decorated_interval& x, int p)
-  { return GAOL_TRIVIAL_DECORATED(pownRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x), p), GAOL_DECORATIONS_MIN(c, x)); }
+  { return ::gaol_core::nth_root_rel(c, p, x); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval pownRev(const decorated_interval& c, int p)
-  { return GAOL_TRIVIAL_DECORATED(pownRev(GAOL_DECORATED_PART(c), p), c.decoration_part()); }
+  { return ::gaol_core::nth_root_rel(c, p, decorated_interval()); }
   // pownRev(c, x, p) and pownRev(c, p) for an integer p of another type, as
   // for a bare interval: converted to an int, 2^32 + 3 was 3
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline decorated_interval pownRev(const D& operand, const decorated_interval& x, T p)
   {
     const decorated_interval& c = operand;
-    return GAOL_TRIVIAL_DECORATED(pownRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x), p), GAOL_DECORATIONS_MIN(c, x));
+    return ::gaol_core::nth_root_rel(c, p, x);
   }
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_integer<T> = 0>
   GAOL_NODISCARD inline decorated_interval pownRev(const D& operand, T p)
   {
     const decorated_interval& c = operand;
-    return GAOL_TRIVIAL_DECORATED(pownRev(GAOL_DECORATED_PART(c), p), c.decoration_part());
+    return ::gaol_core::nth_root_rel(c, p, decorated_interval());
   }
   // pownRev(c, x, p) and pownRev(c, p) with a floating-point p do not compile
   template <class D, class T, ::gaol_detail::if_decorated<D> = 0, ::gaol_detail::if_floating<T> = 0>
@@ -901,75 +900,70 @@ namespace gaol_ieee1788 {
   GAOL_NODISCARD inline decorated_interval pownRev(const D& operand, T p) { return pownRev(operand, +p); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval sinRev(const decorated_interval& c, const decorated_interval& x)
-  { return GAOL_TRIVIAL_DECORATED(sinRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)), GAOL_DECORATIONS_MIN(c, x)); }
+  { return ::gaol_core::asin_rel(c, x); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval sinRev(const decorated_interval& c)
-  { return GAOL_TRIVIAL_DECORATED(sinRev(GAOL_DECORATED_PART(c)), c.decoration_part()); }
+  { return ::gaol_core::asin_rel(c, decorated_interval()); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval cosRev(const decorated_interval& c, const decorated_interval& x)
-  { return GAOL_TRIVIAL_DECORATED(cosRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)), GAOL_DECORATIONS_MIN(c, x)); }
+  { return ::gaol_core::acos_rel(c, x); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval cosRev(const decorated_interval& c)
-  { return GAOL_TRIVIAL_DECORATED(cosRev(GAOL_DECORATED_PART(c)), c.decoration_part()); }
+  { return ::gaol_core::acos_rel(c, decorated_interval()); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval tanRev(const decorated_interval& c, const decorated_interval& x)
-  { return GAOL_TRIVIAL_DECORATED(tanRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)), GAOL_DECORATIONS_MIN(c, x)); }
+  { return ::gaol_core::atan_rel(c, x); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval tanRev(const decorated_interval& c)
-  { return GAOL_TRIVIAL_DECORATED(tanRev(GAOL_DECORATED_PART(c)), c.decoration_part()); }
+  { return ::gaol_core::atan_rel(c, decorated_interval()); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval coshRev(const decorated_interval& c, const decorated_interval& x)
-  { return GAOL_TRIVIAL_DECORATED(coshRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)), GAOL_DECORATIONS_MIN(c, x)); }
+  { return ::gaol_core::acosh_rel(c, x); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval coshRev(const decorated_interval& c)
-  { return GAOL_TRIVIAL_DECORATED(coshRev(GAOL_DECORATED_PART(c)), c.decoration_part()); }
+  { return ::gaol_core::acosh_rel(c, decorated_interval()); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval sinhRev(const decorated_interval& c, const decorated_interval& x)
-  { return GAOL_TRIVIAL_DECORATED(sinhRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)), GAOL_DECORATIONS_MIN(c, x)); }
+  { return ::gaol_core::asinh_rel(c, x); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval sinhRev(const decorated_interval& c)
-  { return GAOL_TRIVIAL_DECORATED(sinhRev(GAOL_DECORATED_PART(c)), c.decoration_part()); }
+  { return ::gaol_core::asinh_rel(c, decorated_interval()); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval tanhRev(const decorated_interval& c, const decorated_interval& x)
-  { return GAOL_TRIVIAL_DECORATED(tanhRev(GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)), GAOL_DECORATIONS_MIN(c, x)); }
+  { return ::gaol_core::atanh_rel(c, x); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval tanhRev(const decorated_interval& c)
-  { return GAOL_TRIVIAL_DECORATED(tanhRev(GAOL_DECORATED_PART(c)), c.decoration_part()); }
+  { return ::gaol_core::atanh_rel(c, decorated_interval()); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval mulRev(const decorated_interval& b, const decorated_interval& c, const decorated_interval& x)
-  { return GAOL_TRIVIAL_DECORATED(mulRev(GAOL_DECORATED_PART(b), GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)),
-                                  ::gaol_detail::dec_min(GAOL_DECORATIONS_MIN(b, c), x.decoration_part())); }
+  { return ::gaol_core::div_rel(c, b, x); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval mulRev(const decorated_interval& b, const decorated_interval& c)
-  { return GAOL_TRIVIAL_DECORATED(mulRev(GAOL_DECORATED_PART(b), GAOL_DECORATED_PART(c)), GAOL_DECORATIONS_MIN(b, c)); }
+  { return ::gaol_core::div_rel(c, b, decorated_interval()); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval powRev1(const decorated_interval& b, const decorated_interval& c, const decorated_interval& x)
-  { return GAOL_TRIVIAL_DECORATED(powRev1(GAOL_DECORATED_PART(b), GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)),
-                                  ::gaol_detail::dec_min(GAOL_DECORATIONS_MIN(b, c), x.decoration_part())); }
+  { return ::gaol_core::pow_standard_rel(c, b, x); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval powRev1(const decorated_interval& b, const decorated_interval& c)
-  { return GAOL_TRIVIAL_DECORATED(powRev1(GAOL_DECORATED_PART(b), GAOL_DECORATED_PART(c)), GAOL_DECORATIONS_MIN(b, c)); }
+  { return ::gaol_core::pow_standard_rel(c, b, decorated_interval()); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval powRev2(const decorated_interval& a, const decorated_interval& c, const decorated_interval& x)
-  { return GAOL_TRIVIAL_DECORATED(powRev2(GAOL_DECORATED_PART(a), GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)),
-                                  ::gaol_detail::dec_min(GAOL_DECORATIONS_MIN(a, c), x.decoration_part())); }
+  { return ::gaol_core::pow_standard_exponent_rel(c, a, x); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval powRev2(const decorated_interval& a, const decorated_interval& c)
-  { return GAOL_TRIVIAL_DECORATED(powRev2(GAOL_DECORATED_PART(a), GAOL_DECORATED_PART(c)), GAOL_DECORATIONS_MIN(a, c)); }
+  { return ::gaol_core::pow_standard_exponent_rel(c, a, decorated_interval()); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval atan2Rev1(const decorated_interval& x, const decorated_interval& c, const decorated_interval& y)
-  { return GAOL_TRIVIAL_DECORATED(atan2Rev1(GAOL_DECORATED_PART(x), GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(y)),
-                                  ::gaol_detail::dec_min(GAOL_DECORATIONS_MIN(x, c), y.decoration_part())); }
+  { return ::gaol_core::atan2_rel_y(c, x, y); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval atan2Rev1(const decorated_interval& x, const decorated_interval& c)
-  { return GAOL_TRIVIAL_DECORATED(atan2Rev1(GAOL_DECORATED_PART(x), GAOL_DECORATED_PART(c)), GAOL_DECORATIONS_MIN(x, c)); }
+  { return ::gaol_core::atan2_rel_y(c, x, decorated_interval()); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval atan2Rev2(const decorated_interval& y, const decorated_interval& c, const decorated_interval& x)
-  { return GAOL_TRIVIAL_DECORATED(atan2Rev2(GAOL_DECORATED_PART(y), GAOL_DECORATED_PART(c), GAOL_DECORATED_PART(x)),
-                                  ::gaol_detail::dec_min(GAOL_DECORATIONS_MIN(y, c), x.decoration_part())); }
+  { return ::gaol_core::atan2_rel_x(c, y, x); }
   template <int = 0>
   GAOL_NODISCARD inline decorated_interval atan2Rev2(const decorated_interval& y, const decorated_interval& c)
-  { return GAOL_TRIVIAL_DECORATED(atan2Rev2(GAOL_DECORATED_PART(y), GAOL_DECORATED_PART(c)), GAOL_DECORATIONS_MIN(y, c)); }
+  { return ::gaol_core::atan2_rel_x(c, y, decorated_interval()); }
 
   /*
     The reverses that the standard does not have, bare and decorated (GAOL v5),
@@ -1197,8 +1191,9 @@ namespace gaol_ieee1788 {
   /*!
     mulRevToPair(b, c) of decorated intervals (12.12.3): (NaI, NaI) for a NaI
     input; (c / b, Empty_trv), c / b decorated as the division, where b and c
-    are nonempty and b does not hold 0; each output trv otherwise. No output
-    holds iota, as those of the other reverse functions (GAOL v5)
+    are nonempty and b does not hold 0; each output trv otherwise. Where b and
+    c both hold iota, ([-oo, +oo]_trv, Empty_trv), as for total intervals: x *
+    iota is iota for every x. No output holds iota, x being absent (GAOL v5)
   */
   template <int = 0>
   GAOL_NODISCARD inline std::pair<decorated_interval, decorated_interval> mulRevToPair(const decorated_interval& b, const decorated_interval& c)
@@ -1209,8 +1204,11 @@ namespace gaol_ieee1788 {
     const interval& bb = GAOL_DECORATED_PART(b);
     const interval& cc = GAOL_DECORATED_PART(c);
     const decorated_interval empty_trv = newDec(interval::emptyset());
+    if (b.has_iota() && c.has_iota()) {
+      return std::make_pair(::gaol_detail::make_decorated(interval(), decoration::trv), empty_trv);
+    }
     if (!bb.is_empty() && !cc.is_empty() && ::gaol_detail::dec_without_zero(bb)) {
-      // c / b keeps the iota of b and c, which a reverse function does not
+      // c / b keeps the iota of b or c, which no output of a reverse without x has
       const decorated_interval q = c / b;
       return std::make_pair(q.has_iota() ? ::gaol_detail::make_decorated(GAOL_DECORATED_PART(q), decoration::trv) : q, empty_trv);
     }
@@ -1296,9 +1294,7 @@ namespace gaol_ieee1788 {
     return overlap(GAOL_DECORATED_PART(a), GAOL_DECORATED_PART(b));
   }
 
-#undef GAOL_TRIVIAL_DECORATED
 #undef GAOL_DECORATED_PART
-#undef GAOL_DECORATIONS_MIN
 
   // ----------------------------------------------------------------------
   // Total intervals: an interval and iota (GAOL v5, not in the standard)

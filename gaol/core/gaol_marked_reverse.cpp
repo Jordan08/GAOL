@@ -20,9 +20,12 @@
   kind of interval makes of the two is written once for each number of
   arguments, in unary_rel(), binary_rel() and ternary_rel():
   - a bare interval takes real();
-  - a decorated interval takes real() too, decorated trv, and is NaI where an
-    argument is NaI (12.12.4, 11.7.1). Its iota is not used;
-  - a total interval takes real(), and outside() and iota by the rules below.
+  - a total interval takes real(), and outside() and iota by the rules below;
+  - a decorated interval takes those of the total one of its interval part
+    and iota, decorated trv (11.7.1), and is NaI where an argument is NaI
+    (GAOL v5). Without iota in the arguments, that is the bare function on the
+    interval parts, as 12.12.4 has it; with iota, which is no part of IEEE
+    1788-2015, the interval part may differ from it.
   For the three kinds, an argument that holds no interval gives the empty set
   after one InvalidOperand signal, where the mode of the thread asks for it.
   The bare reverses that gaol_interval_relational.cpp defines are not made
@@ -84,6 +87,12 @@ namespace {
   inline total_interval total_of(const interval& x, bool iota)
   {
     return iota ? total_interval::with_iota(x) : total_interval(x);
+  }
+
+  // A decorated argument of a reverse, which is no NaI, as a total one
+  inline total_interval total_of(const decorated_interval& x)
+  {
+    return total_of(x.interval_part(), x.has_iota());
   }
 
   // Whether v holds neither a real number nor iota
@@ -154,10 +163,10 @@ namespace {
     return r;
   }
 
-  // The decorated result of a reverse: r, its bare solutions, decorated trv
-  inline decorated_interval trivial(const interval& r)
+  // The decorated result of a reverse: r, decorated trv, with its iota
+  inline decorated_interval trivial(const total_interval& r)
   {
-    return gaol_detail::make_decorated(r, decoration::trv);
+    return gaol_detail::make_decorated(r.interval_part(), r.has_iota() ? gaol_detail::decoration_trv_iota : decoration::trv);
   }
 
   /*
@@ -185,21 +194,6 @@ namespace {
   }
 
   template <class Real, class Outside>
-  inline decorated_interval unary_rel(const decorated_interval& c, const decorated_interval& x, Real real, Outside)
-  {
-    if (c.is_nai() || x.is_nai()) {
-      return gaol_core::nai();
-    }
-    if (gaol_detail::invalid_operand(c.interval_part(), x.interval_part())) {
-      return trivial(interval::emptyset());
-    }
-    GAOL_RND_ENTER();
-    const interval r = real(c.interval_part(), x.interval_part());
-    GAOL_RND_LEAVE();
-    return trivial(r);
-  }
-
-  template <class Real, class Outside>
   inline total_interval unary_rel(const total_interval& c, const total_interval& x, Real real, Outside outside)
   {
     if (gaol_detail::invalid_operand(c.interval_part(), x.interval_part())) {
@@ -212,6 +206,15 @@ namespace {
     }
     GAOL_RND_LEAVE();
     return total_of(r, c.has_iota() && x.has_iota());
+  }
+
+  template <class Real, class Outside>
+  inline decorated_interval unary_rel(const decorated_interval& c, const decorated_interval& x, Real real, Outside outside)
+  {
+    if (c.is_nai() || x.is_nai()) {
+      return gaol_core::nai();
+    }
+    return trivial(unary_rel(total_of(c), total_of(x), real, outside));
   }
 
   // The same for a function that has a value everywhere
@@ -236,23 +239,6 @@ namespace {
   }
 
   template <class Real, class Outside>
-  inline decorated_interval binary_rel(const decorated_interval& c, const decorated_interval& y,
-                                       const decorated_interval& x, Real real, Outside)
-  {
-    if (c.is_nai() || y.is_nai() || x.is_nai()) {
-      return gaol_core::nai();
-    }
-    const interval s = y.interval_part();
-    if (gaol_detail::invalid_operand(c.interval_part(), s, x.interval_part()) || s.is_empty()) {
-      return trivial(interval::emptyset());
-    }
-    GAOL_RND_ENTER();
-    const interval r = real(c.interval_part(), s, x.interval_part());
-    GAOL_RND_LEAVE();
-    return trivial(r);
-  }
-
-  template <class Real, class Outside>
   inline total_interval binary_rel(const total_interval& c, const total_interval& y, const total_interval& x,
                                    Real real, Outside outside)
   {
@@ -273,6 +259,16 @@ namespace {
     return total_of(r, c.has_iota() && x.has_iota());
   }
 
+  template <class Real, class Outside>
+  inline decorated_interval binary_rel(const decorated_interval& c, const decorated_interval& y,
+                                       const decorated_interval& x, Real real, Outside outside)
+  {
+    if (c.is_nai() || y.is_nai() || x.is_nai()) {
+      return gaol_core::nai();
+    }
+    return trivial(binary_rel(total_of(c), total_of(y), total_of(x), real, outside));
+  }
+
   // The same with two other arguments, for a function that has a value
   // everywhere
   template <class Real>
@@ -285,24 +281,6 @@ namespace {
     const interval r = real(c, y, z, x);
     GAOL_RND_LEAVE();
     return r;
-  }
-
-  template <class Real>
-  inline decorated_interval ternary_rel(const decorated_interval& c, const decorated_interval& y,
-                                        const decorated_interval& z, const decorated_interval& x, Real real)
-  {
-    if (c.is_nai() || y.is_nai() || z.is_nai() || x.is_nai()) {
-      return gaol_core::nai();
-    }
-    const interval s = y.interval_part(), u = z.interval_part();
-    if (gaol_detail::invalid_operand(c.interval_part(), s, u) || gaol_detail::invalid_operand(x.interval_part())
-        || s.is_empty() || u.is_empty()) {
-      return trivial(interval::emptyset());
-    }
-    GAOL_RND_ENTER();
-    const interval r = real(c.interval_part(), s, u, x.interval_part());
-    GAOL_RND_LEAVE();
-    return trivial(r);
   }
 
   template <class Real>
@@ -322,6 +300,16 @@ namespace {
       GAOL_RND_LEAVE();
     }
     return total_of(r, c.has_iota() && x.has_iota());
+  }
+
+  template <class Real>
+  inline decorated_interval ternary_rel(const decorated_interval& c, const decorated_interval& y,
+                                        const decorated_interval& z, const decorated_interval& x, Real real)
+  {
+    if (c.is_nai() || y.is_nai() || z.is_nai() || x.is_nai()) {
+      return gaol_core::nai();
+    }
+    return trivial(ternary_rel(total_of(c), total_of(y), total_of(z), total_of(x), real));
   }
 
   /*

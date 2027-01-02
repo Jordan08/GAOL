@@ -75,7 +75,6 @@
 
 namespace gaol_core {
   template <class Derived, class I, class Mark> class marked_interval;
-  class total_interval;
 }
 
 namespace gaol_detail {
@@ -250,16 +249,17 @@ namespace gaol_detail {
       return relational_result<D>(D::mark_rules::join(mark_of(x), mark_of(y)), part(x) | part(y));
     }
 
+    /*
+      x % y: the z with z t in x for a t of y, iota among them, that is
+      div_rel(x, y, [-oo, +oo] U {iota}), the reverse of the product, which the
+      marks of x and y joined do not give (GAOL v5). div_rel() is that of the
+      class D, found by the type of its arguments
+    */
     template <class D, class = typename D::mark_rules>
     GAOL_INLINE D relational_division(const D& x, const D& y)
     {
-      return relational_result<D>(D::mark_rules::join(mark_of(x), mark_of(y)), part(x) % part(y));
+      return div_rel(x, y, D::with_iota(typename D::interval_type()));
     }
-
-    // x % y of total intervals, which the marks joined do not give: defined in
-    // gaol/core/gaol_iota.h, and preferred to the template above
-    GAOL_INLINE gaol_core::total_interval relational_division(const gaol_core::total_interval& x,
-                                                              const gaol_core::total_interval& y);
 
     template <class D, class = typename D::mark_rules>
     GAOL_INLINE D minimum(const D& x, const D& y)

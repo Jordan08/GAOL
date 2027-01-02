@@ -490,8 +490,10 @@ namespace gaol_core {
 
   /*
     The reverse (relational) functions of the decorated intervals (GAOL v5):
-    that of the interval parts, decorated trv, and NaI where an argument is NaI
-    (12.12.4, 11.7.1); the iota of the arguments is not used. The names are
+    those of the total intervals (gaol/core/gaol_iota.h) of the interval parts
+    and iota of the arguments, decorated trv, and NaI where an argument is NaI.
+    Where no argument holds iota, that of the interval parts, as 12.12.4 and
+    11.7.1 have it. The names are
     those of the bare reverses (gaol/core/gaol_interval_core.h). They are
     compiled in the library, and called by templates here, which braces cannot
     deduce: the bare function takes them
