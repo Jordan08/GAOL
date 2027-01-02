@@ -449,7 +449,8 @@ and does not open:
 The two namespaces hold the same type and compute with the same functions;
 they differ mainly in the power, `pow` and `pown`, to which
 [a section](#the-powers-in-the-two-namespaces) is given below, and in the
-names `textToInterval` and `textToDecoratedInterval` read.
+names `textToInterval`, `textToDecoratedInterval` and `textToTotalInterval`
+read.
 
 ```cpp
 #include <gaol/gaol.h>
@@ -464,14 +465,14 @@ relied on it adds `using namespace gaol;`, or names `gaol::interval`.
 
 The two namespaces hold `interval`, and the functions that have the same name
 and the same meaning in both (`sin`, `exp`, `sqrt`, `min`...) are the same
-functions, those of `gaol_core`. `pow`, `textToInterval` and
-`textToDecoratedInterval` are the ones whose meaning differs: each namespace
-has its own, and none is in `gaol_core`, the namespace where argument-dependent
+functions, those of `gaol_core`. `pow`, `textToInterval`,
+`textToDecoratedInterval` and `textToTotalInterval` are the ones whose meaning
+differs: each namespace has its own, and none is in `gaol_core`, the namespace where argument-dependent
 lookup looks for a call `pow(x, y)` on an interval, so that each namespace finds
 its own only. A program opens one of the two namespaces, not both: with both
 open, `pow(x, y)` is ambiguous, and so is `textToInterval(s)`, which reads the
 names of GAOL in `gaol` and those of the standard in `gaol_ieee1788`, as
-`textToDecoratedInterval(s)` does.
+`textToDecoratedInterval(s)` and `textToTotalInterval(s)` do.
 
 `gaol` names the type and the functions of `gaol_core` one by one (GAOL v5):
 the names GAOL 4 had in `gaol` that GAOL v5 still names there (the class
@@ -1464,9 +1465,11 @@ NaI). `mulRevToPair` follows 12.12.3: the quotient decorated as the division
 where it is one, `trv` otherwise. The numeric functions of `gaol_ieee1788`
 return NaN for NaI, its boolean functions `false` (`equal(NaI, NaI)`
 included), and `==` and `!=` of `gaol_core` are false where an operand is NaI
-(11.7.2); `overlap()`, to which the standard gives no value for NaI, takes it
-as the empty set after a signal of `UndefinedOperation`. `operator<<` writes
-the name of a decoration.
+(11.7.2), and compare the iota of the [total
+intervals](#total-intervals-iota-gaol-v5) besides the interval parts;
+`overlap()`, to which the standard gives no value for NaI, takes it as the
+empty set after a signal of `UndefinedOperation`. `operator<<` writes the name
+of a decoration.
 
 ```cpp
 #include <iostream>
@@ -1522,9 +1525,10 @@ their results only. The text is
   bare literal: `[1, 2]_com` for `"[1, 2]"`. An expression is decorated as its
   value, not as its evaluation: `"sqrt([-1, 4])"` gives `[0, 2]_com`, as
   `new_dec(sqrt(interval(-1, 4)))` does, where
-  `sqrt(decorated_interval(-1, 4))` is `[0, 2]_trv`. A decoration does not
-  follow an expression: `"1+[1, 2]_com"`, `"sqrt([1, 2])_com"` and `"0.5_com"`
-  are refused.
+  `sqrt(decorated_interval(-1, 4))` is `[0, 2]_trv`, with
+  [iota](#total-intervals-iota-gaol-v5). A decoration does not follow an
+  expression: `"1+[1, 2]_com"`, `"sqrt([1, 2])_com"` and `"0.5_com"` are
+  refused.
 
 Any other text gives NaI in both namespaces, after a signal of
 `UndefinedOperation`: a text that is no expression, for which
@@ -1558,11 +1562,118 @@ int main()
   std::cout << textToDecoratedInterval("[1, 2]_def") << ' '      // [1, 2]_def
             << textToDecoratedInterval("[1, inf]") << ' '        // [1, inf]_dac
             << textToDecoratedInterval("sqrt([-1, 4])") << ' '   // [0, 2]_com
-            << sqrt(textToDecoratedInterval("[-1, 4]")) << ' '   // [0, 2]_trv
+            << sqrt(textToDecoratedInterval("[-1, 4]")) << ' '   // [0, 2]_trv U {iota}
             << textToDecoratedInterval("[empty]_com") << '\n';   // [nai]
   gaol::cleanup();
 }
 ```
+
+## Total intervals: iota (GAOL v5)
+
+A function applied outside its domain has no value there: -1 has no square root,
+and `sqrt([-1, 4])` is `[0, 2]`, which says nothing of it. Total interval
+arithmetic (P. Filiol, T. Bollengier, L. Jaulin and J.-C. Le Lann,
+[A new interval arithmetic to generate the complementary of
+contractors](https://webperso.ensta.fr/jaulin/paper_iota.pdf))
+adds one element to the real numbers, iota, "not a number", with
+f(iota) = iota, and f(x) = iota for an x outside the domain of f. The image of
+a set X, which may hold iota, is then f(X ∩ dom f), with iota where X holds
+iota or is not inside dom f.
+
+Two types hold it: `total_interval`, an interval and the flag iota, without
+decoration, and `decorated_interval`, whose decoration keeps the flag too
+(`x.has_iota()`; `x.decoration_part()` is then `trv`). iota is no part of
+IEEE 1788-2015.
+
+```cpp
+#include <iostream>
+#include <gaol/gaol.h>
+
+int main()
+{
+  using namespace gaol;
+  const total_interval x(-1.0, 4.0);
+  std::cout << sqrt(x) << '\n'                         // [0, 2] U {iota}
+            << sqrt(x) + 1.0 << '\n'                   // [1, 3] U {iota}
+            << sqrt(total_interval(1.0, 4.0)) << '\n'  // [1, 2]
+            << log(total_interval(-2.0, -1.0)) << '\n' // [empty] U {iota}
+            << sqrt(decorated_interval(-1.0, 4.0)).has_iota() << '\n'; // 1
+  gaol::cleanup();
+}
+```
+
+- **Making one.** `total_interval` is made from an interval, from numbers as an
+  interval is (`total_interval(1.0, 2.0)`, `total_interval(3)`), or from a
+  decorated interval, whose interval part and iota it takes (for NaI, the
+  empty set without iota, after the signal of `IntvlPartOfNaI`). From numbers
+  and from a bare interval it does not hold iota:
+  `total_interval::only_iota()` is {iota} and `total_interval::with_iota(x)` is
+  x ∪ {iota}. Braces round numbers or an interval, bare or decorated, make no
+  `total_interval`: `total_interval x{y}` does not compile and is written
+  `total_interval x(y)`. `x = {}` assigns `total_interval()`, the entire line
+  without iota, and nothing converts to a `total_interval` implicitly.
+  `x = 2.0`, `x = 3` and `x = y`, for a bare interval y, assign an interval
+  without iota, and `x = d`, for a decorated interval d, takes its iota. `x += {}`, `x *= {}` and the other compound
+  assignments of empty braces do not compile.
+  `x.interval_part()` and `x.has_iota()` take it apart. It is in `gaol_core`,
+  `gaol` and `gaol_ieee1788` (`gaol/core/gaol_iota.h`, which `gaol/gaol.h`
+  includes).
+- **Calling them.** `total_interval` is a marked interval, as
+  `decorated_interval` is: what
+  [is said there](#the-decorated-intervals-of-ieee-1788-2015) of the functions
+  that take no type which only converts to theirs, of pointers to functions, of
+  a function template of the program and of the operators holds for it.
+- **Operations.** The operators and the functions of the decorated intervals,
+  under GAOL's names, in `gaol_core` and `gaol`; the interval part of a result
+  is that of the bare operation. It holds iota where an input holds it, or
+  where an input leaves the domain. An empty input adds none: `sqrt([empty])`
+  and `[empty] / [0, 0]` are `[empty]`. A function defined everywhere adds
+  none where it jumps (`floor`, `sign`...): iota is about the domain, not about
+  continuity. `nth_root(x, 0)` and `x / 0.0` have no value anywhere: {iota} for
+  an x whose interval part is not empty. `gaol::pow`, the hybrid power, adds
+  none over (0, 0), which is in its domain, where it has the value 1.
+- **A double that is no real number.** `x + INFINITY`, `x * NAN` and
+  `pow(x, NAN)` give {iota} for a `total_interval` (a decorated interval gives
+  NaI).
+- **Sets.** `x & y` holds iota where both x and y do, `x | y` where one does.
+  `cancel_minus()`, `cancel_plus()`, `integer()` and `%` keep the iota of their
+  inputs.
+- **Equality.** `==` and `!=` compare sets, for both types: `[1, 2]` and
+  `[1, 2]` ∪ {iota} are not equal. The decoration is not compared, and `==` and
+  `!=` of decorated intervals stay false for NaI. `equal()` and the other
+  relations of `gaol_ieee1788`, and its numeric functions, read the interval
+  part of a decorated interval alone, as the standard has them.
+- **The names of the standard.** `gaol_ieee1788` takes total intervals under
+  the names of its operations, functions, numeric functions and relations,
+  which compute what those of `gaol` do, `pow` being the power of the standard:
+  `pow(total_interval(-4.0, -1.0), 2)` is [empty] ∪ {iota}. The numeric
+  functions and the order relations (`less`, `strictLess`, `precedes`,
+  `strictPrecedes`, `overlap`) read the interval part alone. `isEmpty`,
+  `equal`, `subset`, `interior` and `disjoint` are those of the sets, iota
+  among their elements: `isEmpty` of {iota} is false, and [1, 2] is a subset of
+  [1, 2] ∪ {iota}, not the other way round. `isEntire`, `isCommonInterval` and
+  `isSingleton` are false where x holds iota, which is no number:
+  `isSingleton` of {iota} is false. `isMember(m, x)` asks about a number, which iota is not.
+  `intervalToText()` writes `" U {iota}"` after the literal, and
+  `gaol_ieee1788::textToTotalInterval()` reads it with the names of the
+  standard, giving the empty set for a string that is no total interval, where
+  that of `gaol` throws. The functions of the decorations (`newDec`, `setDec`,
+  `decorationPart`, `isNaI`) and the constructors (`numsToInterval`,
+  `exactToInterval`) take none.
+- **What gives no iota.** `new_dec()` and `set_dec()` make decorated intervals
+  without it, NaI holds none, and the reverse functions of `gaol_ieee1788`
+  give `trv` without it.
+
+**Texts.** `operator<<` writes `" U {iota}"` after the interval part of a
+`total_interval`, or after a decorated literal: `[0, 2] U {iota}`,
+`[0, 2]_trv U {iota}`; `exact_string()` too. `textToTotalInterval(s)` and
+`operator>>` read it back, after an interval literal, whatever the case of the
+letters. They read any other text that `textToInterval(s)` reads as an interval
+without iota, an expression being evaluated by the bare functions:
+`"sqrt([-1, 4])"` is `[0, 2]`. A decorated reading takes `U {iota}` after a
+literal with `_trv` or without decoration (`"[1, 2] U {iota}"` is `[1, 2]_trv`
+with iota); with `_com`, `_dac`, `_def` or after `[nai]` the text is no literal,
+and gives NaI. `textToInterval()` refuses `U {iota}`.
 
 ## Common errors
 
@@ -1611,7 +1722,8 @@ example; they are listed here for the reader who looks in this page first.
   `std::transform(b, e, b, gaol::sqrt)` do not compile. For the bare function
   the type of the pointer tells which,
   `interval (*f)(const interval&) = &gaol::sqrt;`. No pointer to a function of
-  `decorated_interval` takes the decorated one: a lambda calls it,
+  `decorated_interval` takes the decorated one, nor one of `total_interval` the
+  total one: a lambda calls it,
   `[](const decorated_interval& x) { return sqrt(x); }`, and converts to such a
   pointer.
 - **Bisection.** `bisect()` and `split()` cut [1, +∞] at `DBL_MAX`, and

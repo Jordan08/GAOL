@@ -574,15 +574,16 @@ program that relied on it adds \code{using namespace gaol;}, or names
 The two namespaces hold \code{interval}, and the functions that have the same
 name and the same meaning in both (\code{sin}, \code{exp}, \code{sqrt},
 \code{min}\ldots) are the same functions, those of \code{gaol\_core}.
-\code{pow}, \code{textToInterval} and \code{textToDecoratedInterval} are the
-ones whose meaning differs: each
+\code{pow}, \code{textToInterval}, \code{textToDecoratedInterval} and
+\code{textToTotalInterval} are the ones whose meaning differs: each
 namespace has its own, and none is in \code{gaol\_core}, the namespace where
 argument-dependent lookup looks for a call \code{pow(x,~y)} on an interval, so
 that each namespace finds its own only. A program opens one of the two
 namespaces, not both: with both open, \code{pow(x,~y)} is ambiguous, and so is
 \code{textToInterval(s)}, which reads the names of GAOL in \code{gaol} and
 those of the standard in \code{gaol\_ieee1788} (\pxref{sec:constructors}), as
-\code{textToDecoratedInterval(s)} does (\pxref{sec:decorated-literals}).
+\code{textToDecoratedInterval(s)} (\pxref{sec:decorated-literals}) and
+\code{textToTotalInterval(s)} (\pxref{sec:total-intervals}) do.
 
 \medskip
 \code{gaol} names the type and the functions of \code{gaol\_core} one by
@@ -1260,8 +1261,9 @@ cout << f(interval(1,4)) << ' ' << g(interval(1,4));
 \noindent
 \code{auto f = \&gaol::sqrt;} and
 \code{std::transform(b, e, b, gaol::sqrt)} do not compile. No pointer to a
-function of \code{decorated\_interval} takes the address of the decorated
-function: a lambda that calls it converts to such a pointer.
+function of \code{decorated\_interval} or of \code{total\_interval} takes the
+address of the marked function: a lambda that calls it converts to such a
+pointer.
 
 \subsection{Bisection}
 %%....................

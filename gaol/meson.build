@@ -150,6 +150,7 @@ gaol_CORE_HEADERS = [
   'core/gaol_marked_interval.h',
   'core/gaol_marked_functions.h',
   'core/gaol_decorated.h',
+  'core/gaol_iota.h',
 ]
 
 # The header of the parser of the strings, which gaol_ieee1788.h includes:

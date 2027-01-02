@@ -89,7 +89,7 @@ library_core_include_HEADERS = core/gaol_interval_core.h \
 	core/gaol_interval_detail.h core/gaol_interval_fpu.h \
 	core/gaol_interval_neon.h core/gaol_interval_sse.h \
 	core/gaol_marked_interval.h core/gaol_marked_functions.h \
-	core/gaol_decorated.h
+	core/gaol_decorated.h core/gaol_iota.h
 
 # The header of the parser of the strings, which gaol_ieee1788.h includes:
 # installed in gaol/parser/ as in the sources

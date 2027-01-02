@@ -71,6 +71,11 @@ int main()
   check("x + NaI is NaI", (d + nai()).is_nai());
   check("x / 0.0 is Empty_trv",
         (d / zero).decoration_part() == decoration::trv && (d / zero).interval_part().is_empty());
+  const total_interval t(one, two);
+  check("sqrt([-1, 4]) holds iota", sqrt(total_interval(-one, five)).has_iota());
+  check("exp([1, 2]) holds no iota", !exp(t).has_iota());
+  check("t + oo is {iota}", (t + plus_infinity).has_iota() && (t + plus_infinity).interval_part().is_empty());
+  check("t / 0.0 is {iota}", (t / zero).has_iota() && (t / zero).interval_part().is_empty());
   const int status = summary();
   cleanup();
   return status;

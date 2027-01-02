@@ -184,12 +184,14 @@ namespace gaol_core {
     decoration, "[1, 2]_dac"; unbounded where this literal writes an infinite
     bound (inf, a bound left out, [entire], the radius ? of "3.5??"), which
     tells "[1, inf]_com", no literal, from "[1, 1e400]_com", which overflows:
-    the interval of doubles is the same.
+    the interval of doubles is the same. iota for " U {iota}" after the
+    literal (gaol/core/gaol_iota.h).
   */
   struct decorated_text {
     bool nai;
     bool suffixed;
     bool unbounded;
+    bool iota;
     decoration suffix;
   };
 
@@ -317,6 +319,9 @@ namespace gaol_detail {
   */
   const char* decoration_name(gaol_core::decoration d);
   std::string decoration_suffix(gaol_core::decoration d);
+
+  // " U {iota}", which follows the text of a marked interval that holds iota
+  inline const char* iota_suffix(bool iota) { return iota ? " U {iota}" : ""; }
 
 } // namespace gaol_detail
 

@@ -40,6 +40,8 @@ gaol_tests = [
   'exceptions',
   # The decorated intervals of IEEE 1788-2015 (GAOL v5)
   'decorated',
+  # The total intervals and the flag iota (GAOL v5)
+  'iota',
 ]
 # The rounding direction after the automatic cleanup of GAOL, read by a
 # function registered in a constructor of priority 101, which ELF runs before

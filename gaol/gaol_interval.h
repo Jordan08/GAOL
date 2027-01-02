@@ -28,6 +28,7 @@
 
 #include "gaol/core/gaol_interval_core.h"
 #include "gaol/core/gaol_decorated.h"
+#include "gaol/core/gaol_iota.h"
 #include "gaol/gaol_version.h"
 
 /*
@@ -120,6 +121,10 @@ namespace gaol {
   using gaol_core::new_dec;
   using gaol_core::set_dec;
   using gaol_core::nai;
+
+  // The total intervals (gaol/core/gaol_iota.h), which the operators and
+  // functions below take too (GAOL v5)
+  using gaol_core::total_interval;
 
   // The type, its output format, and the functions and operators on intervals
   // of GAOL 4
@@ -249,6 +254,20 @@ namespace gaol {
     const decorated_interval& x = operand;
     return gaol_core::gaol_pown_ll(x, gaol_detail::integer_as_long_long(n));
   }
+  //! pow(x, e), pow(x, y), pow(x, p), pow(x, n) of total intervals, as of decorated ones (GAOL v5)
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval pow(const total_interval& x, int e) { return gaol_core::gaol_pown_ll(x, e); }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval pow(const total_interval& x, const total_interval& y) { return gaol_core::gaol_pow_hybrid(x, y); }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval pow(const total_interval& x, double p) { return gaol_core::gaol_pow_real(x, p); }
+  template <class D, class T, gaol_detail::if_iota<D> = 0, gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline total_interval pow(const D& operand, T n)
+  {
+    // Converted here, as for a decorated interval
+    const total_interval& x = operand;
+    return gaol_core::gaol_pown_ll(x, gaol_detail::integer_as_long_long(n));
+  }
 
   /*!
     textToInterval(s): the interval s writes, read with the names of the
@@ -305,6 +324,10 @@ namespace gaol {
       writes no infinite bound and its interval of doubles is unbounded all the
       same: "[1, 1e400]_com" is [1, +oo]_dac, and so is "[1, 2*inf]_com",
       whose bound is computed. Blanks may stand before the decoration;
+    - a literal with _trv or without decoration, followed by " U {iota}",
+      which operator<< writes for an interval with iota: "[1, 2] U {iota}" is
+      [1, 2]_trv with iota. With another decoration, or after "[nai]", such a
+      text is no literal, and gives NaI;
     - "[nai]", NaI;
     - or any other text that textToInterval(s) reads without a signal of
       UndefinedOperation, y: new_dec(y), com for "[1, 2]" and dac for
@@ -324,6 +347,15 @@ namespace gaol {
   GAOL_NODISCARD extern GAOL_PUBLIC decorated_interval textToDecoratedInterval(const std::string& s);
   //! \overload textToDecoratedInterval(s) for a C string: a null pointer, which is no string, gives NaI and signals UndefinedOperation (GAOL v5)
   GAOL_NODISCARD extern GAOL_PUBLIC decorated_interval textToDecoratedInterval(const char* s);
+  /*!
+    textToTotalInterval(s): the total interval s writes (GAOL v5): an interval
+    as textToInterval() reads one, without iota, or an interval literal
+    followed by "U {iota}", "[0, 2] U {iota}", "[empty] U {iota}". The errors
+    and the signals are those of textToInterval()
+  */
+  GAOL_NODISCARD extern GAOL_PUBLIC total_interval textToTotalInterval(const std::string& s);
+  //! \overload textToTotalInterval(s) for a C string: a null pointer throws std::invalid_argument
+  GAOL_NODISCARD extern GAOL_PUBLIC total_interval textToTotalInterval(const char* s);
 
 } // namespace gaol
 

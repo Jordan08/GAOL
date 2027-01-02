@@ -1265,6 +1265,20 @@ which `numbers` checks there too.
   InvalidOperand mode. The allocations that fail in the decorated readings are
   in `expressions`. `doc/compare/itf1788` runs the 1687 decorated cases of
   ITF1788 besides.
+- **`iota`:** the total intervals (GAOL v5), `total_interval` and the flag iota
+  of the decorated intervals. Each function on an input inside its domain, one
+  that leaves it, the empty set, {iota} and an input that holds iota: the
+  interval part is that of the bare function, iota comes from the inputs and
+  from leaving the domain, and an empty input adds none; the constructors, `&`
+  and `|`, the operators with a double (an infinite one and a NaN, `x / 0.0`),
+  `==` and `!=`, and the texts, written and read back in the decimal, the exact
+  and the hexadecimal forms, with those that are refused. It fails where an
+  empty input adds iota, where `&` keeps the iota of either input, where an
+  operation outside its domain gives a decorated interval without iota, and
+  where `==` does not compare iota. Then every name `gaol_ieee1788` gives to
+  total intervals against that of `gaol`, its relations of sets with iota among
+  the elements, the orders of `pown` and `rootn` given as enumerations, and its
+  reading and writing.
 - **`core_math`:** the bounds of the elementary functions against CORE-MATH
   itself. CORE-MATH is correctly rounded in the rounding direction in effect,
   so the tightest bounds of f at a double x are the values it gives rounding

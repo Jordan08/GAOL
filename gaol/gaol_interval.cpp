@@ -46,14 +46,14 @@ namespace gaol {
       once for its two readings.
     */
     interval read_text(const std::string& s, const char* what, bool signal,
-                       gaol_core::literal_signals& signals)
+                       gaol_core::literal_signals& signals, gaol_core::decorated_text* text = nullptr)
     {
       interval tmp;
       bool read;
 #if GAOL_EXCEPTIONS_ENABLED
       std::exception_ptr refused;
       try {
-        read = gaol_core::gaol_parse_string(s.data(), s.size(), tmp, gaol_core::parsing_names::gaol, signals);
+        read = gaol_core::gaol_parse_string(s.data(), s.size(), tmp, gaol_core::parsing_names::gaol, signals, text);
       } catch (const std::invalid_argument&) {
         refused = std::current_exception();
         read = false;
@@ -61,6 +61,7 @@ namespace gaol {
         refused = std::current_exception();
         read = false;
       }
+      read = read && !(text != nullptr && (text->suffixed || text->nai));
       if (signal || !read) {
         gaol_core::signal_reading(!read, signals);
       }
@@ -68,7 +69,8 @@ namespace gaol {
         std::rethrow_exception(refused);
       }
 #else
-      read = gaol_core::gaol_parse_string(s.data(), s.size(), tmp, gaol_core::parsing_names::gaol, signals);
+      read = gaol_core::gaol_parse_string(s.data(), s.size(), tmp, gaol_core::parsing_names::gaol, signals, text);
+      read = read && !(text != nullptr && (text->suffixed || text->nai));
       if (signal || !read) {
         gaol_core::signal_reading(!read, signals);
       }
@@ -170,6 +172,21 @@ namespace gaol {
   {
     refuse_null_pointer(sr, "right bound");
     return textToInterval(sl, std::string(sr));
+  }
+
+  // The reading of a total interval (gaol/gaol_interval.h, GAOL v5)
+  total_interval textToTotalInterval(const std::string& s)
+  {
+    gaol_core::literal_signals signals = { false, false };
+    gaol_core::decorated_text text = {};
+    const interval x = read_text(s, "total interval", true, signals, &text);
+    return gaol_detail::make_marked<total_interval>(x, text.iota);
+  }
+
+  total_interval textToTotalInterval(const char* s)
+  {
+    refuse_null_pointer(s, "total interval");
+    return textToTotalInterval(std::string(s));
   }
 
   // The decorated reading (gaol/gaol_interval.h, GAOL v5)

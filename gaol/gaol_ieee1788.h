@@ -55,8 +55,10 @@
  *
  * The decorated intervals (Clause 11) are those of gaol/core/gaol_decorated.h,
  * under the names of the standard below (GAOL v5), the decorated
- * textToInterval being textToDecoratedInterval. The operations of the
- * standard GAOL does not provide are listed at the end of this file.
+ * textToInterval being textToDecoratedInterval. The total intervals of GAOL,
+ * an interval and iota (gaol/core/gaol_iota.h), which is not in the standard,
+ * take the same names (GAOL v5). The operations of the standard GAOL does not
+ * provide are listed at the end of this file.
  *--------------------------------------------------------------------------
  * Copyright (c) 2026 ENSTA, France
  *
@@ -740,8 +742,9 @@ namespace gaol_ieee1788 {
     d-textToInterval(s) of 12.12.7 (GAOL v5), C++ having no two functions of
     the same name that differ by their result only: y_d for a decorated
     literal (12.11.4), "[1, 2]_com", NaI for "[nai]", and newDec(y) for a text
-    that textToInterval(s) reads as y. NaI for any other, after a signal of
-    UndefinedOperation, one that holds a literal of no interval ("[2, 1]") or a
+    that textToInterval(s) reads as y. A literal with _trv or without
+    decoration, followed by " U {iota}", is its value with iota, decorated trv.
+    NaI for any other, after a signal of UndefinedOperation, one that holds a literal of no interval ("[2, 1]") or a
     decoration that 11.4 forbids ("[empty]_def", "[1, inf]_com") included; com
     is dac where a bounded literal overflows, "[1, 1e400]_com". Blanks may
     stand before the decoration, which 12.11.4 has not. See
@@ -977,7 +980,8 @@ namespace gaol_ieee1788 {
   /*!
     mulRevToPair(b, c) of decorated intervals (12.12.3): (NaI, NaI) for a NaI
     input; (c / b, Empty_trv), c / b decorated as the division, where b and c
-    are nonempty and b does not hold 0; each output trv otherwise
+    are nonempty and b does not hold 0; each output trv otherwise. No output
+    holds iota, as those of the other reverse functions (GAOL v5)
   */
   template <int = 0>
   GAOL_NODISCARD inline std::pair<decorated_interval, decorated_interval> mulRevToPair(const decorated_interval& b, const decorated_interval& c)
@@ -989,7 +993,9 @@ namespace gaol_ieee1788 {
     const interval& cc = GAOL_DECORATED_PART(c);
     const decorated_interval empty_trv = newDec(interval::emptyset());
     if (!bb.is_empty() && !cc.is_empty() && ::gaol_detail::dec_without_zero(bb)) {
-      return std::make_pair(c / b, empty_trv);
+      // c / b keeps the iota of b and c, which a reverse function does not
+      const decorated_interval q = c / b;
+      return std::make_pair(q.has_iota() ? ::gaol_detail::make_decorated(GAOL_DECORATED_PART(q), decoration::trv) : q, empty_trv);
     }
     const std::pair<interval, interval> p = mulRevToPair(bb, cc);
     return std::make_pair(::gaol_detail::make_decorated(p.first, decoration::trv), ::gaol_detail::make_decorated(p.second, decoration::trv));
@@ -1076,6 +1082,212 @@ namespace gaol_ieee1788 {
 #undef GAOL_TRIVIAL_DECORATED
 #undef GAOL_DECORATED_PART
 #undef GAOL_DECORATIONS_MIN
+
+  // ----------------------------------------------------------------------
+  // Total intervals: an interval and iota (GAOL v5, not in the standard)
+  // ----------------------------------------------------------------------
+
+  /*
+    The total intervals of gaol/core/gaol_iota.h take the names of this file
+    too (GAOL v5, decided on 2027-01-01), as the decorated ones: the functions
+    of gaol_core named above take them, and those below give them the names of
+    the standard. The operations and the functions compute what those of gaol
+    do on total intervals, pow being the pow of Table 9.1. The numeric
+    functions and the order relations read the interval part alone, iota being
+    no number; equal, subset, interior, disjoint, isEmpty, isEntire,
+    isCommonInterval and isSingleton are those of the sets, iota among their
+    elements. The constructors and exactToInterval give bare intervals.
+
+    Templates, as for the decorated intervals: braces choose the bare function.
+  */
+  using ::gaol_core::total_interval;
+
+  /*!
+    textToTotalInterval(s): gaol::textToTotalInterval() with the names of the
+    standard (GAOL v5): an interval as textToInterval() reads one, without
+    iota, or an interval literal followed by "U {iota}". The empty set, without
+    iota, for any other string, after a signal of UndefinedOperation, as
+    textToInterval() gives the empty set
+  */
+  GAOL_NODISCARD extern GAOL_PUBLIC total_interval textToTotalInterval(const std::string& s);
+  //! textToTotalInterval(s) for a C string: a null pointer throws std::invalid_argument, as for textToInterval()
+  GAOL_NODISCARD extern GAOL_PUBLIC total_interval textToTotalInterval(const char* s);
+  //! intervalToText(x): that of the interval part, followed by " U {iota}" where x holds iota, which textToTotalInterval() reads
+  template <int = 0>
+  GAOL_NODISCARD inline std::string intervalToText(const total_interval& x) { return ::gaol_detail::total::interval_to_text(x); }
+  //! intervalToExact(x): exact_string(x), which textToTotalInterval() reads back as x
+  template <int = 0>
+  GAOL_NODISCARD inline std::string intervalToExact(const total_interval& x) { return ::gaol_core::exact_string(x); }
+  //! intervalPart(x): the interval part of x
+  template <int = 0>
+  GAOL_NODISCARD inline interval intervalPart(const total_interval& x) { return x.interval_part(); }
+
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval neg(const total_interval& x) { return -x; }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval add(const total_interval& x, const total_interval& y) { return x + y; }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval sub(const total_interval& x, const total_interval& y) { return x - y; }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval mul(const total_interval& x, const total_interval& y) { return x * y; }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval div(const total_interval& x, const total_interval& y) { return x / y; }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval recip(const total_interval& x) { return ::gaol_core::inverse(x); }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval pown(const total_interval& x, int p) { return ::gaol_core::gaol_pown_ll(x, p); }
+  //! pown(x, p) for an integer p of another type, as for a bare interval
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline total_interval pown(const D& operand, T p)
+  {
+    // Converted here, as for a decorated interval
+    const total_interval& x = operand;
+    return ::gaol_core::gaol_pown_ll(x, ::gaol_detail::integer_as_long_long(p));
+  }
+  //! pown(x, p) with a floating-point p does not compile (GAOL v5), as for a bare interval
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_floating<T> = 0>
+  total_interval pown(const D& operand, T p) = delete;
+  // pown(x, p) for an unscoped enumeration, the integer of its underlying type:
+  // no +p, which an operator+ of the enumeration would take
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD inline total_interval pown(const D& operand, T p)
+  {
+    return pown(operand, +static_cast<typename std::underlying_type<T>::type>(p));
+  }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval pow(const total_interval& x, const total_interval& y) { return ::gaol_core::pow_standard(x, y); }
+  //! pow(x, p) of a double p, the exact parameter [p], {iota} for an infinite p or a NaN, which is no number
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval pow(const total_interval& x, double p)
+  {
+    return ::gaol_detail::dec_parameter(p) ? ::gaol_core::pow_standard(x, total_interval(interval(p, ::gaol_detail::silent)))
+                                           : total_interval::only_iota();
+  }
+  //! pow(x, p) of an integer p, the tightest interval containing p, as for a bare interval (GAOL v5)
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline total_interval pow(const D& operand, T p)
+  {
+    const total_interval& x = operand;
+    return ::gaol_core::pow_standard(x, total_interval(p));
+  }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval roundTiesToEven(const total_interval& x) { return ::gaol_core::round_ties_to_even(x); }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval roundTiesToAway(const total_interval& x) { return ::gaol_core::round_ties_to_away(x); }
+  //! rootn(x, q) for an integer q of any type (see nth_root())
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline total_interval rootn(const D& operand, T q)
+  {
+    const total_interval& x = operand;
+    return ::gaol_core::nth_root(x, q);
+  }
+  //! rootn(x, q) for an unscoped enumeration, the integer of its underlying type
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_unscoped_enum<T> = 0>
+  GAOL_NODISCARD inline total_interval rootn(const D& operand, T q)
+  {
+    return rootn(operand, +static_cast<typename std::underlying_type<T>::type>(q));
+  }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval logp1(const total_interval& x) { return ::gaol_core::log1p(x); }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval rSqrt(const total_interval& x) { return ::gaol_core::rsqrt(x); }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval sinPi(const total_interval& x) { return ::gaol_core::sinpi(x); }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval cosPi(const total_interval& x) { return ::gaol_core::cospi(x); }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval tanPi(const total_interval& x) { return ::gaol_core::tanpi(x); }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval asinPi(const total_interval& x) { return ::gaol_core::asinpi(x); }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval acosPi(const total_interval& x) { return ::gaol_core::acospi(x); }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval atanPi(const total_interval& x) { return ::gaol_core::atanpi(x); }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval atan2Pi(const total_interval& y, const total_interval& x) { return ::gaol_core::atan2pi(y, x); }
+
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval cancelMinus(const total_interval& x, const total_interval& y) { return ::gaol_core::cancel_minus(x, y); }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval cancelPlus(const total_interval& x, const total_interval& y) { return ::gaol_core::cancel_plus(x, y); }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval intersection(const total_interval& x, const total_interval& y) { return x & y; }
+  template <int = 0>
+  GAOL_NODISCARD inline total_interval convexHull(const total_interval& x, const total_interval& y) { return x | y; }
+
+  // The numeric functions: those of the interval part
+  template <int = 0>
+  GAOL_NODISCARD inline double inf(const total_interval& x) { return inf(::gaol_detail::part(x)); }
+  template <int = 0>
+  GAOL_NODISCARD inline double sup(const total_interval& x) { return sup(::gaol_detail::part(x)); }
+  template <int = 0>
+  GAOL_NODISCARD inline double mid(const total_interval& x) { return mid(::gaol_detail::part(x)); }
+  template <int = 0>
+  GAOL_NODISCARD inline double wid(const total_interval& x) { return wid(::gaol_detail::part(x)); }
+  template <int = 0>
+  GAOL_NODISCARD inline double rad(const total_interval& x) { return rad(::gaol_detail::part(x)); }
+  template <int = 0>
+  GAOL_NODISCARD inline double mag(const total_interval& x) { return mag(::gaol_detail::part(x)); }
+  template <int = 0>
+  GAOL_NODISCARD inline double mig(const total_interval& x) { return mig(::gaol_detail::part(x)); }
+  template <int = 0>
+  inline void midRad(const total_interval& x, double& m, double& r) { midRad(::gaol_detail::part(x), m, r); }
+
+  // The relations of sets, iota an element beside the numbers, and away from
+  // them: a set that holds it is interior to one that holds it too
+  template <int = 0>
+  GAOL_NODISCARD inline bool isEmpty(const total_interval& x) { return isEmpty(::gaol_detail::part(x)) && !x.has_iota(); }
+  template <int = 0>
+  GAOL_NODISCARD inline bool isEntire(const total_interval& x) { return isEntire(::gaol_detail::part(x)) && !x.has_iota(); }
+  template <int = 0>
+  GAOL_NODISCARD inline bool isCommonInterval(const total_interval& x) { return isCommonInterval(::gaol_detail::part(x)) && !x.has_iota(); }
+  template <int = 0>
+  GAOL_NODISCARD inline bool isSingleton(const total_interval& x) { return isSingleton(::gaol_detail::part(x)) && !x.has_iota(); }
+  //! isMember(m, x) of a number m, iota being none
+  template <int = 0>
+  GAOL_NODISCARD inline bool isMember(double m, const total_interval& x) { return isMember(m, ::gaol_detail::part(x)); }
+  template <class D, class T, ::gaol_detail::if_iota<D> = 0, ::gaol_detail::if_integer<T> = 0>
+  GAOL_NODISCARD inline bool isMember(T n, const D& operand)
+  {
+    const total_interval& x = operand;
+    return isMember(n, ::gaol_detail::part(x));
+  }
+  //! equal(a, b): a == b
+  template <int = 0>
+  GAOL_NODISCARD inline bool equal(const total_interval& a, const total_interval& b)
+  {
+    return equal(::gaol_detail::part(a), ::gaol_detail::part(b)) && a.has_iota() == b.has_iota();
+  }
+  template <int = 0>
+  GAOL_NODISCARD inline bool subset(const total_interval& a, const total_interval& b)
+  {
+    return subset(::gaol_detail::part(a), ::gaol_detail::part(b)) && (!a.has_iota() || b.has_iota());
+  }
+  template <int = 0>
+  GAOL_NODISCARD inline bool interior(const total_interval& a, const total_interval& b)
+  {
+    return interior(::gaol_detail::part(a), ::gaol_detail::part(b)) && (!a.has_iota() || b.has_iota());
+  }
+  template <int = 0>
+  GAOL_NODISCARD inline bool disjoint(const total_interval& a, const total_interval& b)
+  {
+    return disjoint(::gaol_detail::part(a), ::gaol_detail::part(b)) && !(a.has_iota() && b.has_iota());
+  }
+  // The order relations and overlap() order numbers: the interval parts
+#define GAOL_TOTAL_ORDER(name) \
+  template <int = 0> \
+  GAOL_NODISCARD inline bool name(const total_interval& a, const total_interval& b) \
+  { return name(::gaol_detail::part(a), ::gaol_detail::part(b)); }
+  GAOL_TOTAL_ORDER(less)
+  GAOL_TOTAL_ORDER(strictLess)
+  GAOL_TOTAL_ORDER(precedes)
+  GAOL_TOTAL_ORDER(strictPrecedes)
+#undef GAOL_TOTAL_ORDER
+  template <int = 0>
+  GAOL_NODISCARD inline overlapping_state overlap(const total_interval& a, const total_interval& b)
+  {
+    return overlap(::gaol_detail::part(a), ::gaol_detail::part(b));
+  }
 
   /*
     Not provided, GAOL having no such operation:

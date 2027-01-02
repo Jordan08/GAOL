@@ -98,6 +98,8 @@ set(GAOL_TESTS
   exceptions
   # The decorated intervals of IEEE 1788-2015 (GAOL v5)
   decorated
+  # The total intervals and the flag iota (GAOL v5)
+  iota
 )
 # The rounding direction after the automatic cleanup of GAOL, read after the
 # end of main() by a function registered in a constructor of priority 101,
@@ -133,11 +135,12 @@ foreach(test ${GAOL_TESTS})
   set_tests_properties(${test} PROPERTIES LABELS unit SKIP_RETURN_CODE 77)
   list(APPEND GAOL_CHECK_TARGETS gaol_test_${test})
 endforeach()
-# The functions of the decorated intervals are compiled in the programs, with
+# The functions of the marked intervals are compiled in the programs, with
 # their warnings: -Wswitch-default, which -Wall and -Wextra do not give, stopped
 # a program built with -Werror on a switch of their header (GAOL v5)
 if(NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(gaol_test_decorated PRIVATE -Werror=switch-default)
+  target_compile_options(gaol_test_iota PRIVATE -Werror=switch-default)
 endif()
 # u128_select, a program in C, as the sources of CORE-MATH are: the choice
 # between two 128-bit integers, which the GCC 14.2, 15.3 and 16.2 for 32-bit

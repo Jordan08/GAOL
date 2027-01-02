@@ -1920,7 +1920,7 @@ set(GAOL_CORE_HEADERS
   gaol/core/gaol_interval_core.h gaol/core/gaol_interval_detail.h
   gaol/core/gaol_interval_fpu.h gaol/core/gaol_interval_neon.h
   gaol/core/gaol_interval_sse.h gaol/core/gaol_marked_interval.h
-  gaol/core/gaol_marked_functions.h gaol/core/gaol_decorated.h)
+  gaol/core/gaol_marked_functions.h gaol/core/gaol_decorated.h gaol/core/gaol_iota.h)
 # The header of the parser of the strings, which gaol/gaol_ieee1788.h includes:
 # installed in gaol/parser/ as in the sources
 set(GAOL_PARSER_HEADERS
