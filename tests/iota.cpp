@@ -527,6 +527,8 @@ public:
         TEST_TRUE(is(dx & dy, I(2.0, 3.0), ix && iy));
         TEST_TRUE(is(dx | dy, I(1.0, 4.0), ix || iy));
         TEST_TRUE((dx & dy).decoration_part() == decoration::trv && (dx | dy).decoration_part() == decoration::trv);
+        TEST_TRUE(is(dx % dy, ix && iy ? interval::universe() : a % b, ix));
+        TEST_TRUE((dx % dy).decoration_part() == decoration::trv);
       }
     }
     // {iota} is kept where both hold it, even where the parts are disjoint
@@ -535,8 +537,8 @@ public:
     TEST_FALSE(gaol::nai().has_iota());
   }
 
-  // x % y of total intervals, the z with z t in x for a t of y, iota among
-  // them: div_rel(x, y, [-oo, +oo] U {iota})
+  // x % y of total and decorated intervals, the z with z t in x for a t of y,
+  // iota among them: div_rel(x, y, [-oo, +oo] U {iota})
   void test_relational_division()
   {
     const total_interval any = with(interval::universe());
@@ -566,6 +568,12 @@ public:
             total_interval w = x;
             w %= y;
             TEST_TRUE(w == q);
+            const decorated_interval dx = ix ? dec_iota(a) : dec(a), dy = iy ? dec_iota(b) : dec(b);
+            const decorated_interval dq = dx % dy;
+            TEST_TRUE(is(dq, expected, !no_value && ix) && dq.decoration_part() == decoration::trv);
+            decorated_interval dw = dx;
+            dw %= dy;
+            TEST_TRUE(is(dw, expected, !no_value && ix));
           }
         }
       }
@@ -619,13 +627,17 @@ public:
     TEST_FALSE(gaol::new_dec(none).has_iota());
     TEST_TRUE(dec_iota(I(1.0, 2.0)).decoration_part() == decoration::trv);
     TEST_TRUE(gaol_ieee1788::decorationPart(dec_iota(I(1.0, 2.0))) == decoration::trv);
-    // The reverse functions give no iota, mulRevToPair() in its two branches,
-    // b without 0 and b with it
+    // mulRevToPair() in its two branches, b without 0 and b with it: every
+    // number where b and c both hold iota, and no output holds it
     for (const interval& b : { I(1.0, 2.0), I(-1.0, 1.0) }) {
       const std::pair<decorated_interval, decorated_interval> p =
           gaol_ieee1788::mulRevToPair(dec_iota(b), dec_iota(I(4.0, 6.0)));
-      TEST_TRUE(!p.first.has_iota() && !p.second.has_iota());
+      TEST_TRUE(is(p.first, interval::universe(), false) && is(p.second, none, false));
       TEST_TRUE(p.first.decoration_part() == decoration::trv && p.second.decoration_part() == decoration::trv);
+      const std::pair<decorated_interval, decorated_interval> one =
+          gaol_ieee1788::mulRevToPair(dec_iota(b), dec(I(4.0, 6.0)));
+      const std::pair<interval, interval> bare = gaol_ieee1788::mulRevToPair(b, I(4.0, 6.0));
+      TEST_TRUE(is(one.first, bare.first, false) && is(one.second, bare.second, false));
     }
   }
 
